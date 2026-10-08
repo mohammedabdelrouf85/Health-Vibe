@@ -348,10 +348,27 @@ const CONSENT_REQUIRED_SCREENS = ["assessment"];
 function applyRouteGuards(targetScreen) {
   const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
 
+  // ── GUARD 0: Unknown Screen Handling ─────────────────────────────────────
+  const allKnownScreens = (window.NavigationController && window.NavigationController.KNOWN_SCREENS) || [
+    "patient","consent","profile","assessment","pending","result",
+    "history","appointments","feedback","assistant","report",
+    "verification","doctor","kpi","admin","audit","verify-report","verify","case-progress"
+  ];
+  if (targetScreen && !allKnownScreens.includes(String(targetScreen).toLowerCase())) {
+    console.warn(`[RouteGuard] ❓ Unknown destination '${targetScreen}'. Redirecting to default.`);
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Page not found. Redirected to home." : "الصفحة المطلوبة غير موجودة. تم توجيهك إلى الرئيسية.");
+    }
+    return getRoleDefaultScreen(selectedRole);
+  }
+
   // ── GUARD 1: Authentication ────────────────────────────────────────────────
   const user = (typeof getActiveUser === "function") ? getActiveUser() : (auth && auth.currentUser);
   if (!user && AUTH_REQUIRED_SCREENS.includes(targetScreen)) {
     console.warn(`[RouteGuard] 🔒 Auth required for '${targetScreen}'. Redirecting to login.`);
+    if (window.NavigationController && typeof window.NavigationController.saveIntendedDestination === "function") {
+      window.NavigationController.saveIntendedDestination(targetScreen, window._selectedReportCaseId || null);
+    }
     if (typeof showToast === "function") {
       showToast(isEn
         ? "🔒 Please sign in to access this section."
@@ -5372,11 +5389,47 @@ function transitionToApp(user, options = {}) {
     app.style.display = "grid";
   }
   if (navigate && typeof showScreen === "function") {
-    let savedScreen = "";
-    try { savedScreen = ""; } catch(e) {}
-    const defaultScreen = getRoleDefaultScreen(selectedRole);
-    const targetScreen = (savedScreen && canAccessScreen(savedScreen)) ? savedScreen : defaultScreen;
-    showScreen(targetScreen);
+    let targetScreen = null;
+    let targetCaseId = null;
+
+    // 1. Recover intended destination saved before sign-in
+    if (window.NavigationController && typeof window.NavigationController.getAndClearIntendedDestination === "function") {
+      const intended = window.NavigationController.getAndClearIntendedDestination();
+      if (intended && intended.screen) {
+        const canAccess = typeof canAccessScreen === "function" ? canAccessScreen(intended.screen) : true;
+        if (canAccess) {
+          console.info(`[transitionToApp] 🎯 Recovered intended destination: '${intended.screen}' (Case: ${intended.caseId || 'none'})`);
+          targetScreen = intended.screen;
+          targetCaseId = intended.caseId;
+        } else {
+          console.warn(`[transitionToApp] 🚫 Intended destination '${intended.screen}' restricted for role '${selectedRole}'.`);
+          if (typeof showToast === "function") {
+            const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+            showToast(isEn ? "Access restricted for your role. Directed to your dashboard." : "القسم المطلوب غير متاح لدورك. تم توجيهك إلى لوحة التحكم.");
+          }
+        }
+      }
+    }
+
+    // 2. Refresh restoration from URL hash or sessionStorage
+    if (!targetScreen && window.NavigationController && typeof window.NavigationController.getScreenToRestore === "function") {
+      const restored = window.NavigationController.getScreenToRestore();
+      if (restored && restored.screen) {
+        const canAccess = typeof canAccessScreen === "function" ? canAccessScreen(restored.screen) : true;
+        if (canAccess) {
+          targetScreen = restored.screen;
+          targetCaseId = restored.caseId;
+          console.info(`[transitionToApp] 🔄 Restoring screen '${targetScreen}' from ${restored.source}.`);
+        }
+      }
+    }
+
+    // 3. Fallback to role default screen
+    if (!targetScreen) {
+      targetScreen = getRoleDefaultScreen(selectedRole);
+    }
+
+    showScreen(targetScreen, { caseId: targetCaseId, fromRefresh: true });
   }
   applyLanguage(currentLanguage);
   dismissLoader();
@@ -6895,6 +6948,21 @@ window.loadUserProfileData = loadUserProfileData;
 window.saveUserProfileData = saveUserProfileData;
 
 function showScreen(name) {
+  const options = (arguments.length > 1 && typeof arguments[1] === "object" && arguments[1] !== null) ? arguments[1] : {};
+
+  // Intercept unsaved changes if navigating manually
+  if (!options.fromPopState && !options.skipUnsavedCheck && !options.fromRefresh && !options.fromIntendedDestination) {
+    if (window.NavigationController && typeof window.NavigationController.hasUnsavedChanges === "function" && window.NavigationController.hasUnsavedChanges()) {
+      const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+      const confirmMsg = isEn
+        ? "You have unsaved changes. Are you sure you want to navigate away?"
+        : "لديك تعديلات غير محفوظة. هل أنت متأكد من المغادرة دون حفظ؟";
+      const leave = window.confirm ? window.confirm(confirmMsg) : true;
+      if (!leave) return false;
+      if (window.NavigationController.clearUnsavedChanges) window.NavigationController.clearUnsavedChanges();
+    }
+  }
+
   // Reset tempAllowDoctorApplication unless we're going to verification
   if (name !== "verification") {
     tempAllowDoctorApplication = false;
@@ -6905,6 +6973,20 @@ function showScreen(name) {
   if (resolvedName !== name) {
     console.warn(`[showScreen] Redirected '${name}' → '${resolvedName}' by route guard.`);
     name = resolvedName;
+  }
+
+  const activeCaseId = options.caseId || (name === "report" ? window._selectedReportCaseId : null);
+  if (options.caseId) {
+    window._selectedReportCaseId = options.caseId;
+  }
+  window._currentActiveScreen = name;
+
+  if (window.NavigationController) {
+    if (!options.fromPopState) {
+      window.NavigationController.pushScreenState(name, activeCaseId);
+    } else {
+      window.NavigationController.saveCurrentScreen(name, activeCaseId);
+    }
   }
 
   try {
@@ -6962,7 +7044,14 @@ function showScreen(name) {
     }
   }
   if (name === "report") {
-    renderReportScreen(window._selectedReportCaseId || null);
+    renderReportScreen(options.caseId || window._selectedReportCaseId || null);
+  }
+  if (name === "case-progress") {
+    if (typeof window.renderCaseProgressForPatient === "function" && (options.caseId || window._selectedReportCaseId)) {
+      window.renderCaseProgressForPatient(options.caseId || window._selectedReportCaseId);
+    } else if (typeof renderPatientDashboard === "function") {
+      renderPatientDashboard();
+    }
   }
   if (name === "result") {
     renderResultScreen();
@@ -15445,26 +15534,69 @@ checkUrlAuthAction();
   function handleHashChange() {
     const hash = window.location.hash; // e.g. "#screen=doctor" or "#doctor"
     if (!hash || hash.length <= 1) return;
-    const screenFromHash = hash.startsWith("#screen=")
+
+    // Purge any PHI parameters from the URL immediately
+    if (window.NavigationController && typeof window.NavigationController.cleanUrlFromPhi === "function") {
+      const cleanCheck = window.NavigationController.cleanUrlFromPhi(hash);
+      if (cleanCheck.strippedPhi) {
+        history.replaceState(null, "", window.location.pathname + cleanCheck.cleanedUrl);
+      }
+    }
+
+    let rawScreen = hash.startsWith("#screen=")
       ? hash.slice(8)
       : hash.slice(1); // strip leading #
-    const knownScreens = Object.keys(
-      typeof ROLE_ALLOWED_SCREENS !== "undefined" ? ROLE_ALLOWED_SCREENS[ROLES.SUPER_ADMIN] || {} : {}
-    );
-    // Only navigate if it looks like a known screen name (not an anchor ID)
-    const allScreenNames = [
+    
+    let caseIdFromHash = null;
+    if (rawScreen.includes("?")) {
+      const parts = rawScreen.split("?");
+      rawScreen = parts[0];
+      const params = new URLSearchParams(parts[1]);
+      caseIdFromHash = params.get("caseId") || params.get("case") || params.get("ref");
+    }
+
+    const screenFromHash = rawScreen.trim().toLowerCase();
+    const allScreenNames = (window.NavigationController && window.NavigationController.KNOWN_SCREENS) || [
       "patient","consent","profile","assessment","pending","result",
       "history","appointments","feedback","assistant","report",
-      "verification","doctor","kpi","admin","audit","verify-report","verify"
+      "verification","doctor","kpi","admin","audit","verify-report","verify","case-progress"
     ];
+
     if (allScreenNames.includes(screenFromHash)) {
-      console.info(`[HashRouter] Hash navigation to '${screenFromHash}'.`);
-      showScreen(screenFromHash);
-      // Clear the hash so repeated back-button presses don't re-trigger
+      if (caseIdFromHash) {
+        showScreen(screenFromHash, { caseId: caseIdFromHash });
+      } else {
+        showScreen(screenFromHash);
+      }
+      
+      // Preserve clean URL without PHI in browser history
+      if (window.NavigationController && typeof window.NavigationController.buildCleanUrl === "function") {
+        const cleanUrl = window.NavigationController.buildCleanUrl(screenFromHash, caseIdFromHash);
+        history.replaceState(
+          window.NavigationController.getSafeCurrentState(screenFromHash, caseIdFromHash),
+          "",
+          cleanUrl
+        );
+      } else {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    } else {
+      console.warn(`[HashRouter] ❓ Unknown hash destination '${screenFromHash}'. Redirecting to default.`);
+      const defaultScreen = typeof getRoleDefaultScreen === "function" ? getRoleDefaultScreen(selectedRole) : "patient";
+      showScreen(defaultScreen);
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }
+
   window.addEventListener("hashchange", handleHashChange, false);
+
+  // Predictable popstate listener for browser Back and Forward button navigation
+  window.addEventListener("popstate", function(event) {
+    if (window.NavigationController && typeof window.NavigationController.handlePopState === "function") {
+      window.NavigationController.handlePopState(event, showScreen);
+    }
+  }, false);
+
   // Run once on load in case URL already has a hash
   if (window.location.hash) handleHashChange();
 })();
