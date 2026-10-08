@@ -490,6 +490,9 @@
           </div>
         </div>
 
+        <!-- Case Progress Active Section (Authoritative Persisted Workflow Events) -->
+        <div id="patientActiveCaseProgressSection"></div>
+
         <article class="hv-onboarding-strip" aria-label="Product onboarding">
           <div>
             <span class="eyebrow">How Health Vibe AI Works</span>
@@ -1076,6 +1079,10 @@
             <div class="active"><b></b><span data-i18n="pending.timelineReview">مراجعة الطبيب</span></div>
             <div><b></b><span data-i18n="pending.timelineReport">إصدار التقرير</span></div>
           </div>
+
+          <!-- Dynamic Case Progress View Container -->
+          <div id="pendingCaseProgressContainer" style="width: 100%; max-width: 820px; margin: 16px auto 0;"></div>
+
           <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px;">
             <button class="solid-button large" data-screen="patient" data-i18n="pending.returnHome">العودة للرئيسية ومتابعة الحالة</button>
             <button class="soft-button large" data-screen="history" data-i18n="pending.viewHistory">عرض سجل الفحوصات</button>
@@ -2985,6 +2992,8 @@
   <script defer src="./modules/auth/auth-ui.js?v=1.0"></script>
   <script defer src="./modules/patient/patient-service.js?v=1.0"></script>
   <script defer src="./modules/patient/patient-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/case-progress-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/case-progress-ui.js?v=1.0"></script>
   <script defer src="./modules/assessment/assessment-validation.js?v=1.0"></script>
   <script defer src="./modules/assessment/assessment-service.js?v=1.0"></script>
   <script defer src="./modules/assessment/assessment-ui.js?v=1.0"></script>

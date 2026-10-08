@@ -143,6 +143,20 @@ class CaseHandoverService {
     return this.casesStore.get(caseId) || null;
   }
 
+  getCaseHandovers(caseId) {
+    const handoverIds = this.caseHandoverIndex.get(caseId);
+    if (!handoverIds) return [];
+    return Array.from(handoverIds).map(id => this.handoversStore.get(id)).filter(Boolean);
+  }
+
+  getCaseEscalations(caseId) {
+    const results = [];
+    for (const esc of this.escalationsStore.values()) {
+      if (esc.caseId === caseId) results.push(esc);
+    }
+    return results;
+  }
+
   // ===========================================================================
   // 2. EXPLICIT HANDOVER INITIATION (REQUEST)
   // ===========================================================================

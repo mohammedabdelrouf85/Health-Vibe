@@ -33,6 +33,8 @@
     "test:admin-counters": "node tests/admin_counters_and_bulk_governance.test.js",
     "test:rules-governance": "node tests/rules_governance_and_safety_register.test.js",
     "test:evaluation": "node tests/dataset_and_clinical_evaluation.test.js",
+    "test:case-progress": "node tests/case_progress_view.test.js",
+    "test:research-eval": "node tests/comprehensive_clinical_research_evaluation.test.js",
     "test:pdf-share-verify": "node tests/report_pdf_share_verification.test.js",
     "test:assistant": "node tests/assistant_governance_and_guardrails.test.js",
     "test:rules": "node tests/run_rules_emulator.js",

@@ -5930,5 +5930,810 @@ body.dark .diff-val-cell .val-text.highlight-change {
   }
 }
 
+/* ==========================================================================
+   🏥 PATIENT-FACING CASE PROGRESS VIEW STYLES
+   ========================================================================== */
+
+.hv-case-progress-view {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  margin: 16px 0 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+  font-family: inherit;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+body.dark .hv-case-progress-view {
+  background: var(--surface-1, #1e293b);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.hv-case-progress-view.lang-ar {
+  direction: rtl;
+  text-align: right;
+}
+
+.hv-case-progress-view.lang-en {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Header Banner */
+.hv-progress-header {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hv-header-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hv-header-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hv-case-ref {
+  font-family: monospace;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 3px 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+.hv-priority-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.hv-priority-badge.priority-urgent,
+.hv-priority-badge.priority-emergency {
+  background: rgba(220, 38, 38, 0.12);
+  color: #dc2626;
+  border: 1px solid rgba(220, 38, 38, 0.25);
+}
+
+.hv-priority-badge.priority-high {
+  background: rgba(234, 88, 12, 0.12);
+  color: #ea580c;
+  border: 1px solid rgba(234, 88, 12, 0.25);
+}
+
+.hv-priority-badge.priority-routine,
+.hv-priority-badge.priority-normal {
+  background: rgba(14, 165, 164, 0.12);
+  color: var(--teal);
+  border: 1px solid rgba(14, 165, 164, 0.25);
+}
+
+.hv-o2-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+}
+
+.hv-progress-headline {
+  margin: 4px 0 10px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.3px;
+}
+
+.hv-header-sub {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hv-primary-state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.hv-submitted-time {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Emergency Alert */
+.hv-progress-emergency-alert {
+  display: flex;
+  gap: 14px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1.5px solid #ef4444;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+
+.hv-alert-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.hv-alert-body strong {
+  display: block;
+  font-size: 15px;
+  color: #b91c1c;
+  margin-bottom: 4px;
+}
+
+body.dark .hv-alert-body strong {
+  color: #f87171;
+}
+
+.hv-alert-body p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.hv-emergency-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #dc2626;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 7px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.hv-emergency-call-btn:hover {
+  opacity: 0.9;
+}
+
+/* Escalation & Handover Cards */
+.hv-handover-card,
+.hv-escalation-card {
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  border: 1.5px solid;
+}
+
+.hv-handover-card.hv-handover-confirmed {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: #10b981;
+}
+
+.hv-handover-card.hv-handover-pending {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: #f59e0b;
+}
+
+.hv-escalation-card {
+  background: rgba(220, 38, 38, 0.06);
+  border-color: #ef4444;
+}
+
+.hv-card-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hv-handover-badge,
+.hv-escalation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.hv-handover-badge.confirmed {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.hv-handover-badge.pending {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.hv-escalation-badge {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.hv-handover-timestamp,
+.hv-escalation-timestamp {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hv-handover-content h4,
+.hv-escalation-content h4 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hv-handover-content p,
+.hv-escalation-content p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.hv-handover-meta,
+.hv-escalation-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* 5-Stage Stepper */
+.hv-stepper-container {
+  margin-bottom: 24px;
+}
+
+.hv-section-title {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hv-stages-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.hv-stage-col {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.hv-stage-node {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.hv-stage-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  z-index: 2;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.hv-stage-col.completed .hv-stage-icon {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.hv-stage-col.current .hv-stage-icon {
+  background: var(--teal);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(14, 165, 164, 0.3);
+  animation: hvPulseNode 2s infinite;
+}
+
+@keyframes hvPulseNode {
+  0% { box-shadow: 0 0 0 0 rgba(14, 165, 164, 0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(14, 165, 164, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(14, 165, 164, 0); }
+}
+
+.hv-stage-col.upcoming .hv-stage-icon {
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.hv-stage-line {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+  margin-inline-start: 6px;
+  border-radius: 2px;
+}
+
+.hv-stage-col.completed .hv-stage-line {
+  background: #16a34a;
+}
+
+.hv-stage-col:last-child .hv-stage-line {
+  display: none;
+}
+
+.hv-stage-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hv-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hv-stage-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.hv-stage-pill.completed {
+  background: rgba(22, 163, 74, 0.12);
+  color: #16a34a;
+}
+
+.hv-stage-pill.current {
+  background: rgba(14, 165, 164, 0.14);
+  color: var(--teal);
+}
+
+.hv-stage-pill.upcoming {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.hv-stage-time {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.hv-stage-title {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.hv-stage-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* 2-Column Responsive Grid */
+.hv-progress-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.hv-progress-card {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+body.dark .hv-progress-card {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.hv-progress-card.hv-next-action-card.action-needed {
+  border-color: #ea580c;
+  background: rgba(234, 88, 12, 0.04);
+}
+
+.hv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hv-card-title-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(14, 165, 164, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.hv-card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hv-card-subtitle {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Care Provider Info */
+.hv-care-provider-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hv-provider-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.hv-provider-name {
+  font-size: 15px;
+  color: var(--ink);
+  display: block;
+}
+
+.hv-provider-specialty {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.hv-provider-clinic {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.hv-care-notes {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+  background: var(--surface);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--line);
+}
+
+/* Next Action Elements */
+.hv-action-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.hv-action-badge.needed {
+  background: #ea580c;
+  color: #ffffff;
+}
+
+.hv-action-badge.info {
+  background: rgba(14, 165, 164, 0.12);
+  color: var(--teal);
+}
+
+.hv-action-instructions {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Interactive Reply Controls */
+.hv-action-reply-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 4px;
+}
+
+.hv-field-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.hv-form-textarea {
+  width: 100%;
+  min-height: 70px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.hv-action-reply-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hv-input-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hv-form-number {
+  width: 75px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.hv-btn-primary {
+  background: var(--teal);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+
+.hv-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.hv-btn-success {
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hv-btn-outline {
+  background: transparent;
+  color: var(--teal);
+  border: 1.5px solid var(--teal);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Delay Transparency Notice */
+.hv-delay-transparency-card {
+  background: rgba(14, 165, 164, 0.04);
+  border: 1px dashed rgba(14, 165, 164, 0.35);
+}
+
+.hv-delay-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--teal);
+}
+
+.hv-delay-text {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hv-delay-warning {
+  font-size: 12px;
+  color: #b91c1c;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+body.dark .hv-delay-warning {
+  color: #f87171;
+}
+
+/* Persisted Workflow Events Audit Trail */
+.hv-progress-events-details {
+  margin-top: 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+.hv-events-summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: var(--ink);
+  outline: none;
+  user-select: none;
+}
+
+.hv-events-count {
+  font-size: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.hv-events-timeline {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--line);
+}
+
+.hv-event-item {
+  position: relative;
+}
+
+.hv-event-bullet {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+  position: absolute;
+  top: 4px;
+  inset-inline-start: -24px;
+  border: 2px solid var(--surface);
+}
+
+.hv-event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hv-event-title {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.hv-event-time {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.hv-event-desc {
+  margin: 4px 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.hv-event-actor {
+  font-size: 11px;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* Responsive Adaptations for Mobile Screens */
+@media (max-width: 860px) {
+  .hv-stages-stepper {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--line);
+  }
+
+  .hv-stage-line {
+    display: none;
+  }
+
+  .hv-stage-node {
+    margin-bottom: 4px;
+    position: absolute;
+    inset-inline-start: -30px;
+    top: 0;
+  }
+
+  .hv-stage-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 11px;
+  }
+
+  .hv-stage-col {
+    position: relative;
+    padding-bottom: 8px;
+  }
+
+  .hv-progress-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 

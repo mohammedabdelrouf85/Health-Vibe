@@ -403,8 +403,24 @@
         minutesAgo: "منذ {count} دقيقة",
         hoursAgo: "منذ {count} ساعة",
         daysAgo: "منذ {count} يوم"
+      },
+      caseProgress: {
+        title: "مسار تقدم الحالة والمتابعة السريرية",
+        stagesTitle: "مراحل سير الحالة السريرية",
+        careTeam: "فريق الرعاية الطبية المعالج",
+        nextAction: "الإجراء المطلوب من المريض",
+        eventsTitle: "سجل أحداث سير العمل الموثقة (Audit Trail)",
+        delayTransparency: "توضيح أوقات الفحص وقوائم الانتظار الطبية",
+        unassigned: "في قائمة الفرز (غير مسند بعد)",
+        awaitingReview: "قيد الفحص السريري من الطبيب",
+        infoRequested: "مطلوب إجراء / بيانات إضافية",
+        handedOver: "تم تسليم / نقل الرعاية",
+        approved: "معتمد سريرياً وجاهز",
+        closed: "مكتمل ومغلق",
+        escalated: "تصعيد سريري عاجل"
       }
     },
+
 
     en: {
       common: {
@@ -789,9 +805,25 @@
         minutesAgo: "{count}m ago",
         hoursAgo: "{count}h ago",
         daysAgo: "{count}d ago"
+      },
+      caseProgress: {
+        title: "Clinical Case Progress & Care Trajectory",
+        stagesTitle: "Case Progression Stages",
+        careTeam: "Responsible Care Team",
+        nextAction: "Patient Next Required Action",
+        eventsTitle: "Persisted Workflow Events Audit Trail",
+        delayTransparency: "Clinical Triage & Review Time Transparency",
+        unassigned: "In Triage Queue (Unassigned)",
+        awaitingReview: "Under Physician Review",
+        infoRequested: "Action Required / Info Requested",
+        handedOver: "Handed Over / Transferred",
+        approved: "Approved & Certified",
+        closed: "Consultation Closed",
+        escalated: "Urgent Escalation"
       }
     }
   };
+
 
   /**
    * Safe getter for nested objects by dot-notation path

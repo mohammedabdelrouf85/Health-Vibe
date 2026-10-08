@@ -7161,6 +7161,14 @@ async function renderPatientDashboard() {
           }
         }
 
+        // ── عرض مسار تقدم الحالة السريرية المعتمد على أحداث سير العمل الموثقة ─────────
+        const activeProgressMount = document.getElementById("patientActiveCaseProgressSection");
+        if (activeProgressMount && window.HealthVibes?.CaseProgressUI && window.HealthVibes?.CaseProgressService) {
+          const evaluatedProgress = window.HealthVibes.CaseProgressService.evaluateCaseProgress(c, { isEn });
+          activeProgressMount.innerHTML = window.HealthVibes.CaseProgressUI.renderCaseProgressHTML(evaluatedProgress, { isEn });
+        }
+
+
         // ── التنبيهات ─────────────────────────────────────────────────────
         const alertNoteText = isSupport ? "" : (c.doctorNote ? c.doctorNote + " • " : "");
         if (isApproved) {
@@ -7709,29 +7717,24 @@ async function renderReportScreen(targetCaseId = null) {
             </div>
           </div>
 
-          <!-- 4-STEP MEDICAL SAFETY PIPELINE -->
-          <div class="clinical-stepper">
-            <div class="step-col done">
-              <div class="circle">✓</div>
-              <strong>${isEn ? "1. Submitted" : "1. استلام البيانات"}</strong>
-              <span>${isEn ? "Vitals recorded" : "تم تسجيل العلامات"}</span>
-            </div>
-            <div class="step-col done">
-              <div class="circle">✓</div>
-              <strong>${isEn ? "2. AI Triaged" : "2. الفرز الإرشادي"}</strong>
-              <span>${isEn ? "Priority ranked" : "تحديد الأولوية"}</span>
-            </div>
-            <div class="step-col active">
-              <div class="circle">⏳</div>
-              <strong>${isEn ? "3. Doctor Review" : "3. الفحص السريري"}</strong>
-              <span style="color: var(--teal); font-weight: 700;">${isEn ? "In Progress" : "قيد المراجعة حالياً"}</span>
-            </div>
-            <div class="step-col locked">
-              <div class="circle">🔒</div>
-              <strong>${isEn ? "4. Certified Report" : "4. صدور التقرير"}</strong>
-              <span>${isEn ? "Awaiting approval" : "مغلق حتى الاعتماد"}</span>
-            </div>
+          <!-- PERSISTED WORKFLOW CASE PROGRESS VIEW -->
+          <div class="hv-case-progress-report-mount" style="margin-top: 14px;">
+            ${(window.HealthVibes?.CaseProgressUI && window.HealthVibes?.CaseProgressService)
+              ? window.HealthVibes.CaseProgressUI.renderCaseProgressHTML(
+                  window.HealthVibes.CaseProgressService.evaluateCaseProgress(caseData, { isEn }),
+                  { isEn }
+                )
+              : `
+              <!-- Fallback stepper -->
+              <div class="clinical-stepper">
+                <div class="step-col done"><div class="circle">✓</div><strong>${isEn ? "1. Submitted" : "1. استلام البيانات"}</strong></div>
+                <div class="step-col done"><div class="circle">✓</div><strong>${isEn ? "2. AI Triaged" : "2. الفرز الإرشادي"}</strong></div>
+                <div class="step-col active"><div class="circle">⏳</div><strong>${isEn ? "3. Doctor Review" : "3. الفحص السريري"}</strong></div>
+                <div class="step-col locked"><div class="circle">🔒</div><strong>${isEn ? "4. Certified Report" : "4. صدور التقرير"}</strong></div>
+              </div>
+            `}
           </div>
+
 
           <div class="locked-footer-actions">
             <button class="solid-button large" onclick="showScreen('patient')">
@@ -14318,6 +14321,16 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
 
         // حفظ caseId للاستخدام لاحقاً (مثلاً لمتابعة الحالة)
         window._currentCaseId = docRef.id;
+
+        const pendingProgressMount = document.getElementById("pendingCaseProgressContainer");
+        if (pendingProgressMount && window.HealthVibes?.CaseProgressUI && window.HealthVibes?.CaseProgressService) {
+          const evaluated = window.HealthVibes.CaseProgressService.evaluateCaseProgress({
+            id: docRef.id,
+            ...caseData,
+            status: 'submitted'
+          }, { isEn });
+          pendingProgressMount.innerHTML = window.HealthVibes.CaseProgressUI.renderCaseProgressHTML(evaluated, { isEn });
+        }
 
       } catch (error) {
         console.error("❌ Error saving case:", error);

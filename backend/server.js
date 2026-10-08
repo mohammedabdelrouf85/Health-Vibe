@@ -74,6 +74,7 @@ const diagnosticIntegrationService = require('./diagnostic-integration-service')
 const clinicalInfoExchangeService = require('./clinical-info-exchange-service');
 const operationalSwitchesService = require('./operational-switches-service');
 const caseHandoverService = require('./case-handover-service');
+const caseProgressService = require('./case-progress-service');
 
 // =============================================================================
 // 🌍 DUAL ENVIRONMENT CONFIGURATION (Development vs Production)
@@ -12009,5 +12010,65 @@ app.post('/api/cases/:caseId/claim', requireAuth, requireVerifiedEmail, requireD
   }
 });
 
+app.caseProgressService = caseProgressService;
+
+/**
+ * GET /api/cases/:caseId/progress
+ * Patient-facing case progress projection based on persisted workflow events.
+ * Enforces Zero-Trust RBAC: Patient can view their own case; Clinicians/Admins can view clinic cases.
+ */
+app.get('/api/cases/:caseId/progress', requireAuth, async (req, res) => {
+  try {
+    const { caseId } = req.params;
+    let targetCase = null;
+
+    if (db) {
+      const snap = await db.collection('cases').doc(caseId).get();
+      if (snap.exists) {
+        targetCase = { id: snap.id, ...snap.data() };
+      }
+    }
+
+    if (!targetCase) {
+      targetCase = caseProgressService.getCase(caseId) ||
+                   (caseHandoverService ? caseHandoverService.getCase(caseId) : null) ||
+                   (clinicalInfoExchangeService ? clinicalInfoExchangeService.getCase(caseId) : null);
+    }
+
+    if (!targetCase) {
+      return res.status(404).json({ error: 'CASE_NOT_FOUND', message: `Case '${caseId}' not found.` });
+    }
+
+    // RBAC: Verify patient or authorized clinician access
+    const isOwner = Boolean(req.user.isOwner);
+    const isDoctor = req.user.role === 'doctor' || req.user.role === 'admin' || req.user.role === 'super_admin';
+    const isSelfPatient = [targetCase.patientId, targetCase.patientUid, targetCase.userId, targetCase.uid].includes(req.user.uid) ||
+                          (req.user.email && [targetCase.patientEmail, targetCase.email].includes(req.user.email));
+
+    if (!isSelfPatient && !isDoctor && !isOwner) {
+      return res.status(403).json({ error: 'FORBIDDEN_CASE_ACCESS', message: 'You do not have permission to view progress for this case.' });
+    }
+
+    // Fetch related handovers and escalations if available
+    const handovers = (caseHandoverService && typeof caseHandoverService.getCaseHandovers === 'function')
+      ? caseHandoverService.getCaseHandovers(caseId)
+      : (targetCase.handoverHistory || []);
+
+    const escalations = (caseHandoverService && typeof caseHandoverService.getCaseEscalations === 'function')
+      ? caseHandoverService.getCaseEscalations(caseId)
+      : (targetCase.escalationHistory || []);
+
+    const progress = caseProgressService.buildCaseProgress(targetCase, {
+      handovers,
+      escalations
+    });
+
+    res.json({ success: true, progress });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({ error: err.code || 'CASE_PROGRESS_FAILED', message: err.message });
+  }
+});
+
 module.exports = app;
+
 
