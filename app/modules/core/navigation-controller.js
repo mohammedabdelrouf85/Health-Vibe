@@ -590,21 +590,28 @@
    */
   function handleAccountSwitch(newRole, showScreenFn) {
     const s = currentScreen;
-    const canAccess = typeof window.canAccessScreen === "function" ? window.canAccessScreen(s) : true;
+    const canAccess = (typeof window !== "undefined" && typeof window.canAccessScreen === "function")
+      ? window.canAccessScreen(s)
+      : (typeof globalThis.HealthVibes?.Permissions?.canAccessScreen === "function"
+          ? globalThis.HealthVibes.Permissions.canAccessScreen(s, newRole)
+          : true);
 
     if (!canAccess) {
-      const defaultScreen = typeof window.getRoleDefaultScreen === "function"
+      const defaultScreen = (typeof window !== "undefined" && typeof window.getRoleDefaultScreen === "function")
         ? window.getRoleDefaultScreen(newRole)
-        : "patient";
+        : (typeof globalThis.HealthVibes?.Permissions?.getRoleDefaultScreen === "function"
+            ? globalThis.HealthVibes.Permissions.getRoleDefaultScreen(newRole)
+            : "patient");
 
       console.warn(`[NavigationController] 🔄 Role switched to '${newRole}'. Screen '${s}' forbidden. Redirecting to '${defaultScreen}'.`);
-      if (typeof window.showToast === "function") {
-        const isEn = window.currentLanguage === "en";
+      if (typeof window !== "undefined" && typeof window.showToast === "function") {
+        const isEn = typeof window.currentLanguage !== "undefined" && window.currentLanguage === "en";
         window.showToast(isEn ? "Role changed: Redirected to your dashboard." : "تم تغيير الحساب: تم توجيهك إلى لوحة التحكم الخاصة بك.");
       }
       if (typeof showScreenFn === "function") {
         showScreenFn(defaultScreen, { force: true });
       }
+      currentScreen = defaultScreen;
       return defaultScreen;
     }
 
@@ -620,7 +627,7 @@
 
     if (typeof window !== "undefined") {
       if (typeof window.showToast === "function") {
-        const isEn = window.currentLanguage === "en";
+        const isEn = typeof window.currentLanguage !== "undefined" && window.currentLanguage === "en";
         window.showToast(isEn ? "Your session has expired. Please sign in again." : "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مرة أخرى.");
       }
       if (typeof window.setAuthMode === "function") window.setAuthMode("signin");
@@ -638,7 +645,11 @@
     const intended = getAndClearIntendedDestination();
     if (intended && intended.screen) {
       const targetScreen = intended.screen;
-      const canAccess = typeof window.canAccessScreen === "function" ? window.canAccessScreen(targetScreen) : true;
+      const canAccess = (typeof window !== "undefined" && typeof window.canAccessScreen === "function")
+        ? window.canAccessScreen(targetScreen)
+        : (typeof globalThis.HealthVibes?.Permissions?.canAccessScreen === "function"
+            ? globalThis.HealthVibes.Permissions.canAccessScreen(targetScreen, user.role)
+            : true);
 
       if (canAccess) {
         console.info(`[NavigationController] 🚀 Recovered intended destination: '${targetScreen}' after sign-in.`);
@@ -648,10 +659,20 @@
         return true;
       } else {
         console.warn(`[NavigationController] 🚫 Intended destination '${targetScreen}' forbidden for current role.`);
-        if (typeof window.showToast === "function") {
-          const isEn = window.currentLanguage === "en";
+        if (typeof window !== "undefined" && typeof window.showToast === "function") {
+          const isEn = typeof window.currentLanguage !== "undefined" && window.currentLanguage === "en";
           window.showToast(isEn ? "Access restricted for your role. Directed to your dashboard." : "القسم المطلوب غير متاح لدورك. تم توجيهك إلى لوحتك.");
         }
+        const defaultScreen = (typeof window !== "undefined" && typeof window.getRoleDefaultScreen === "function")
+          ? window.getRoleDefaultScreen(user.role)
+          : (typeof globalThis.HealthVibes?.Permissions?.getRoleDefaultScreen === "function"
+              ? globalThis.HealthVibes.Permissions.getRoleDefaultScreen(user.role)
+              : "patient");
+        if (typeof showScreenFn === "function") {
+          showScreenFn(defaultScreen, { force: true });
+        }
+        currentScreen = defaultScreen;
+        return true;
       }
     }
 

@@ -390,6 +390,85 @@ service cloud.firestore {
       allow delete: if isOwner() || isPlatformAdmin() || isClinicAdminFor(resource.data);
     }
 
+    function caseDoc(caseId) {
+      return get(/databases/$(database)/documents/cases/$(caseId));
+    }
+
+    function caseExists(caseId) {
+      return exists(/databases/$(database)/documents/cases/$(caseId));
+    }
+
+    function isAssignedDoctorForCaseId(caseId) {
+      return isAuthenticated() &&
+             isVerifiedDoctor() &&
+             caseExists(caseId) &&
+             isDoctorLinkedRecord(caseDoc(caseId).data);
+    }
+
+    function hasAllowedCaseFileExtension(fileName) {
+      return fileName.matches('.*\\.([pP][dD][fF]|[jJ][pP][eE][gG]|[jJ][pP][gG]|[pP][nN][gG]|[wW][eE][bB][pP])$');
+    }
+
+    function hasBlockedExecutableExtension(fileName) {
+      return fileName.matches('.*\\.([eE][xX][eE]|[dD][lL][lL]|[bB][aA][tT]|[cC][mM][dD]|[cC][oO][mM]|[mM][sS][iI]|[pP][sS]1|[sS][hH]|[jJ][sS]|[vV][bB][sS]|[sS][cC][rR]|[jJ][aA][rR]|[aA][pP][kK]|[dD][mM][gG])$');
+    }
+
+    function isValidCaseFileCreate(data, fileId) {
+      return data.keys().hasAll([
+               'patientId', 'caseId', 'fileName', 'safeFileName', 'contentType',
+               'size', 'storagePath', 'scanStatus', 'availability', 'uploadStatus',
+               'createdBy', 'createdAt'
+             ]) &&
+             data.patientId == request.auth.uid &&
+             data.createdBy == request.auth.uid &&
+             data.caseId is string &&
+             caseExists(data.caseId) &&
+             caseDoc(data.caseId).data.patientId == request.auth.uid &&
+             data.safeFileName is string &&
+             hasAllowedCaseFileExtension(data.safeFileName) &&
+             !hasBlockedExecutableExtension(data.safeFileName) &&
+             data.contentType in ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'] &&
+             data.size is number &&
+             data.size > 0 &&
+             data.size <= 10 * 1024 * 1024 &&
+             data.storagePath == 'case_files/' + request.auth.uid + '/' + data.caseId + '/' + fileId + '/' + data.safeFileName &&
+             data.scanStatus in ['upload_pending', 'pending', 'quarantined'] &&
+             data.availability == 'quarantined' &&
+             data.uploadStatus in ['metadata_created', 'uploading'];
+    }
+
+    function isPatientCaseFileMaintenance() {
+      return resource.data.patientId == request.auth.uid &&
+             request.resource.data.patientId == resource.data.patientId &&
+             request.resource.data.caseId == resource.data.caseId &&
+             request.resource.data.storagePath == resource.data.storagePath &&
+             request.resource.data.scanStatus in [resource.data.scanStatus, 'pending'] &&
+             request.resource.data.availability in [resource.data.availability, 'quarantined'] &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'uploadStatus', 'progress', 'scanStatus', 'availability', 'uploadedAt', 'updatedAt', 'deletedAt', 'deletedBy'
+             ]) &&
+             request.resource.data.uploadStatus in ['uploading', 'uploaded', 'cancelled', 'deleted', 'failed'];
+    }
+
+    match /case_files/{fileId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (resource.data.patientId == request.auth.uid ||
+                     isAssignedDoctorForCaseId(resource.data.caseId) ||
+                     isOwner() ||
+                     tokenClinicAdminFor(resource.data));
+
+      allow create: if isAuthenticated() &&
+                      request.auth.token.role == 'patient' &&
+                      isEmailVerified() &&
+                      isValidCaseFileCreate(request.resource.data, fileId);
+
+      allow update: if isAuthenticated() && isPatientCaseFileMaintenance();
+
+      allow delete: if isAuthenticated() &&
+                      (resource.data.patientId == request.auth.uid || isOwner() || tokenClinicAdminFor(resource.data));
+    }
+
     match /assessments/{assessmentId} {
       allow read: if isAuthenticated() &&
                     !('role' in request.auth.token && request.auth.token.role == 'support') &&
@@ -424,6 +503,90 @@ service cloud.firestore {
                       ('approvingDoctorId' in resource.data) && resource.data.approvingDoctorId == request.auth.uid) ||
                      ('role' in request.auth.token && request.auth.token.role == 'super_admin') ||
                      tokenClinicAdminFor(resource.data));
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // 3.1 📊 MEASUREMENTS & VITALS (/measurements/{measurementId})
+    // =========================================================================
+    match /measurements/{measurementId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (isPatientOwnedRecord(resource.data) ||
+                     isDoctorLinkedRecord(resource.data) ||
+                     tokenClinicAdminFor(resource.data) ||
+                     ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+
+      allow create: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    requesterClinicMatchesCreate(request.resource.data) &&
+                    (
+                      (request.auth.token.role == 'patient' &&
+                       request.resource.data.patientId == request.auth.uid &&
+                       ('source' in request.resource.data && request.resource.data.source in ['patient_self_reported', 'device_synced'])) ||
+                      (isVerifiedDoctor() && isDoctorLinkedRecord(request.resource.data)) ||
+                      ('role' in request.auth.token && request.auth.token.role == 'super_admin')
+                    );
+
+      allow update, delete: if isOwner() || isPlatformAdmin() || isClinicAdminFor(resource.data);
+    }
+
+    match /wearable_readings/{readingId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (isPatientOwnedRecord(resource.data) ||
+                     isDoctorLinkedRecord(resource.data) ||
+                     tokenClinicAdminFor(resource.data) ||
+                     ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+
+      allow create: if isAuthenticated() &&
+                    request.auth.token.role == 'patient' &&
+                    request.resource.data.patientId == request.auth.uid;
+
+      allow update, delete: if isOwner() || isPlatformAdmin();
+    }
+
+    // =========================================================================
+    // 3.2 💊 PRESCRIPTIONS & MEDICATIONS (/prescriptions/{prescriptionId})
+    // =========================================================================
+    match /prescriptions/{prescriptionId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (isPatientOwnedRecord(resource.data) ||
+                     isDoctorLinkedRecord(resource.data) ||
+                     tokenClinicAdminFor(resource.data) ||
+                     ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+
+      // Prescriptions require server cryptographic digital signature
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // 3.3 🔬 OCR DRAFTS & DIAGNOSTIC RESULTS
+    // =========================================================================
+    match /ocr_drafts/{draftId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (isPatientOwnedRecord(resource.data) ||
+                     isDoctorLinkedRecord(resource.data) ||
+                     tokenClinicAdminFor(resource.data) ||
+                     ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+
+      allow create, update: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    (request.resource.data.patientId == request.auth.uid || isVerifiedDoctor());
+
+      allow delete: if isOwner() || isPlatformAdmin() || isClinicAdminFor(resource.data);
+    }
+
+    match /diagnostic_results/{resultId} {
+      allow read: if isAuthenticated() &&
+                    !('role' in request.auth.token && request.auth.token.role == 'support') &&
+                    ((isPatientOwnedRecord(resource.data) && ('doctorApproved' in resource.data && resource.data.doctorApproved == true)) ||
+                     isDoctorLinkedRecord(resource.data) ||
+                     tokenClinicAdminFor(resource.data) ||
+                     ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+
       allow create, update, delete: if false;
     }
 

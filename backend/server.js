@@ -75,6 +75,7 @@ const clinicalInfoExchangeService = require('./clinical-info-exchange-service');
 const operationalSwitchesService = require('./operational-switches-service');
 const caseHandoverService = require('./case-handover-service');
 const caseProgressService = require('./case-progress-service');
+const dataSourceAuditService = require('./data-source-audit-service');
 
 // =============================================================================
 // 🌍 DUAL ENVIRONMENT CONFIGURATION (Development vs Production)
@@ -12040,12 +12041,35 @@ app.get('/api/cases/:caseId/progress', requireAuth, async (req, res) => {
     }
 
     // RBAC: Verify patient or authorized clinician access
-    const isOwner = Boolean(req.user.isOwner);
-    const isDoctor = req.user.role === 'doctor' || req.user.role === 'admin' || req.user.role === 'super_admin';
+    const isOwner = Boolean(req.user.isOwner) || req.user.role === 'super_admin';
+    const isClinicAdmin = req.user.role === 'clinic_admin' || req.user.role === 'admin';
+    const isDoctor = ['doctor', 'doctor_verified'].includes(req.user.role);
     const isSelfPatient = [targetCase.patientId, targetCase.patientUid, targetCase.userId, targetCase.uid].includes(req.user.uid) ||
                           (req.user.email && [targetCase.patientEmail, targetCase.email].includes(req.user.email));
 
-    if (!isSelfPatient && !isDoctor && !isOwner) {
+    // Support role is strictly barred from clinical case data
+    if (req.user.role === 'support') {
+      return res.status(403).json({ error: 'FORBIDDEN_CASE_ACCESS', message: 'Support role is barred from clinical case data.' });
+    }
+
+    if (isClinicAdmin) {
+      const caseClinic = targetCase.clinicId || targetCase.clinic;
+      if (req.user.clinicId && caseClinic && caseClinic !== req.user.clinicId) {
+        return res.status(403).json({ error: 'CROSS_CLINIC_ACCESS_DENIED', message: 'Clinic Admin cannot access cases from other clinics.' });
+      }
+    }
+
+    if (isDoctor && !isOwner) {
+      const caseClinic = targetCase.clinicId || targetCase.clinic;
+      if (req.user.clinicId && caseClinic && caseClinic !== req.user.clinicId) {
+        const isAssigned = [targetCase.assignedDoctorId, targetCase.doctorId, targetCase.doctorUid].includes(req.user.uid);
+        if (!isAssigned) {
+          return res.status(403).json({ error: 'CROSS_CLINIC_ACCESS_DENIED', message: 'Unassigned doctor cannot access cases from other clinics.' });
+        }
+      }
+    }
+
+    if (!isSelfPatient && !isDoctor && !isClinicAdmin && !isOwner) {
       return res.status(403).json({ error: 'FORBIDDEN_CASE_ACCESS', message: 'You do not have permission to view progress for this case.' });
     }
 
@@ -12066,6 +12090,122 @@ app.get('/api/cases/:caseId/progress', requireAuth, async (req, res) => {
     res.json({ success: true, progress });
   } catch (err) {
     res.status(err.statusCode || 500).json({ error: err.code || 'CASE_PROGRESS_FAILED', message: err.message });
+  }
+});
+
+app.dataSourceAuditService = dataSourceAuditService;
+
+/**
+ * GET /api/audit/data-sources
+ * Returns the authoritative audit catalog for all 7 clinical data sources:
+ * schemas, foreign key relationships, validated queries, provenance rules, and empty states.
+ */
+app.get('/api/audit/data-sources', requireAuth, (req, res) => {
+  try {
+    res.json({
+      success: true,
+      timestamp: new Date().toISOString(),
+      dataSources: dataSourceAuditService.DATA_SOURCES,
+      collections: dataSourceAuditService.DATA_SOURCE_COLLECTIONS,
+      provenanceSources: dataSourceAuditService.PROVENANCE_SOURCES,
+      measurementTypes: dataSourceAuditService.MEASUREMENT_TYPES,
+      constraints: dataSourceAuditService.MEASUREMENT_CONSTRAINTS,
+      emptyStatesCatalog: dataSourceAuditService.EMPTY_STATES
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'DATA_SOURCE_AUDIT_CATALOG_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/queries/validate
+ * Validates a client query before execution to ensure foreign key integrity,
+ * multi-tenant clinic bounds, index alignment, and access permissions.
+ */
+app.post('/api/queries/validate', requireAuth, (req, res) => {
+  try {
+    const { sourceName, queryParams } = req.body;
+    const result = dataSourceAuditService.validateDatabaseQuery(sourceName, queryParams, req.user);
+    if (!result.isValid) {
+      return res.status(400).json({ success: false, error: 'QUERY_VALIDATION_FAILED', message: result.error });
+    }
+    res.json({ success: true, validatedQuery: result.sanitizedQuery });
+  } catch (err) {
+    res.status(500).json({ error: 'QUERY_VALIDATION_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/data-sources/summary
+ * Audits all 7 clinical data sources for a target patient:
+ * validates relationships, preserves provenance and genuine timestamps,
+ * enforces access permissions, and returns explicit empty/unavailable states for missing data.
+ */
+app.get('/api/patient/:patientId/data-sources/summary', requireAuth, async (req, res) => {
+  try {
+    const { patientId } = req.params;
+    const isOwner = Boolean(req.user.isOwner) || req.user.role === 'super_admin';
+    const isClinicAdmin = req.user.role === 'clinic_admin' || req.user.role === 'admin';
+    const isDoctor = ['doctor', 'doctor_verified'].includes(req.user.role);
+    const isSelfPatient = req.user.uid === patientId;
+
+    // Support role is strictly barred from clinical patient summary
+    if (req.user.role === 'support') {
+      return res.status(403).json({
+        error: 'ACCESS_DENIED',
+        message: 'Support role is barred from clinical patient records.'
+      });
+    }
+
+    if (!isSelfPatient && !isDoctor && !isClinicAdmin && !isOwner) {
+      return res.status(403).json({
+        error: 'ACCESS_DENIED',
+        message: 'You are not authorized to audit clinical data sources for this patient.'
+      });
+    }
+
+    // Build database store from Firestore or services
+    const store = {
+      users: {},
+      cases: [],
+      measurements: [],
+      appointments: [],
+      clinical_reports: [],
+      prescriptions: [],
+      case_files: []
+    };
+
+    if (db) {
+      try {
+        const userDoc = await db.collection('users').doc(patientId).get();
+        if (userDoc.exists) store.users[patientId] = { id: userDoc.id, ...userDoc.data() };
+
+        const casesSnap = await db.collection('cases').where('patientId', '==', patientId).get();
+        casesSnap.forEach(d => store.cases.push({ id: d.id, ...d.data() }));
+
+        const measSnap = await db.collection('measurements').where('patientId', '==', patientId).get();
+        measSnap.forEach(d => store.measurements.push({ id: d.id, ...d.data() }));
+
+        const apptSnap = await db.collection('appointments').where('patientId', '==', patientId).get();
+        apptSnap.forEach(d => store.appointments.push({ id: d.id, ...d.data() }));
+
+        const repSnap = await db.collection('clinical_reports').where('patientId', '==', patientId).get();
+        repSnap.forEach(d => store.clinical_reports.push({ id: d.id, ...d.data() }));
+
+        const prescSnap = await db.collection('prescriptions').where('patientId', '==', patientId).get();
+        prescSnap.forEach(d => store.prescriptions.push({ id: d.id, ...d.data() }));
+
+        const filesSnap = await db.collection('case_files').where('patientId', '==', patientId).get();
+        filesSnap.forEach(d => store.case_files.push({ id: d.id, ...d.data() }));
+      } catch (dbErr) {
+        console.warn('Firestore fetch failed in audit summary:', dbErr.message);
+      }
+    }
+
+    const auditSummary = await dataSourceAuditService.auditPatientDataSources(patientId, req.user, store);
+    res.json({ success: true, auditSummary });
+  } catch (err) {
+    res.status(500).json({ error: 'AUDIT_SUMMARY_FAILED', message: err.message });
   }
 });
 

@@ -91,31 +91,31 @@
   const ROLE_ALLOWED_SCREENS = {
     [ROLES.PATIENT]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
-      "history", "appointments", "feedback", "assistant", "report", "verify-report"
+      "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify", "case-progress"
     ],
     [ROLES.DOCTOR_PENDING]: [
-      "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report"
+      "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify", "case-progress"
     ],
     [ROLES.DOCTOR]: [
-      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report"
+      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report"
+      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify", "case-progress"
     ],
     [ROLES.SUPPORT]: [
-      "profile", "kpi", "verify-report"
+      "profile", "kpi", "verify-report", "verify"
     ],
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
       "history", "appointments", "feedback", "assistant", "verification",
-      "doctor", "kpi", "report", "admin", "audit", "verify-report"
+      "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify", "case-progress"
     ]
   };
 
   const AUTH_REQUIRED_SCREENS = [
     "consent", "profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "report",
-    "verification", "doctor", "kpi", "admin", "audit"
+    "verification", "doctor", "kpi", "admin", "audit", "case-progress"
   ];
 
   const VERIFICATION_REQUIRED_SCREENS = [

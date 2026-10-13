@@ -275,16 +275,16 @@ const ROLE_PERMISSIONS_MAP = {
 const ROLE_ALLOWED_SCREENS = {
   [ROLES.PATIENT]: [
     "patient", "consent", "profile", "assessment", "pending", "result",
-    "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify"
+    "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify", "case-progress"
   ],
   [ROLES.DOCTOR_PENDING]: [
-    "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify"
+    "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify", "case-progress"
   ],
   [ROLES.DOCTOR]: [
-    "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify"
+    "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress"
   ],
   [ROLES.CLINIC_ADMIN]: [
-    "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify"
+    "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify", "case-progress"
   ],
   [ROLES.SUPPORT]: [
     "profile", "kpi", "verify-report", "verify"
@@ -292,7 +292,7 @@ const ROLE_ALLOWED_SCREENS = {
   [ROLES.SUPER_ADMIN]: [
     "patient", "consent", "profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "verification",
-    "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify"
+    "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify", "case-progress"
   ]
 };
 
@@ -317,7 +317,7 @@ window.handleOpenDoctorApply = handleOpenDoctorApply;
 const AUTH_REQUIRED_SCREENS = [
   "consent", "profile", "assessment", "pending", "result",
   "history", "appointments", "feedback", "assistant", "report",
-  "verification", "doctor", "kpi", "admin", "audit"
+  "verification", "doctor", "kpi", "admin", "audit", "case-progress"
 ];
 
 /**
@@ -15570,10 +15570,12 @@ checkUrlAuthAction();
       }
       
       // Preserve clean URL without PHI in browser history
+      // If route guards redirected screenFromHash, reflect the actual permitted destination in browser URL
+      const actualScreen = (window.NavigationController && typeof window.NavigationController.getCurrentScreen === "function" && window.NavigationController.getCurrentScreen()) || window._currentActiveScreen || screenFromHash;
       if (window.NavigationController && typeof window.NavigationController.buildCleanUrl === "function") {
-        const cleanUrl = window.NavigationController.buildCleanUrl(screenFromHash, caseIdFromHash);
+        const cleanUrl = window.NavigationController.buildCleanUrl(actualScreen, caseIdFromHash);
         history.replaceState(
-          window.NavigationController.getSafeCurrentState(screenFromHash, caseIdFromHash),
+          window.NavigationController.getSafeCurrentState(actualScreen, caseIdFromHash),
           "",
           cleanUrl
         );
@@ -17100,8 +17102,25 @@ function updateMobileBottomNav() {
       { screen: "profile", icon: "👤", label: isEn ? "Profile" : "الملف" },
       { isMenu: true, icon: "☰", label: isEn ? "Menu" : "المزيد" }
     ];
+  } else if (currentRole === ROLES.SUPPORT) {
+    // Technical Support: KPIs, profile, verify report, menu (zero clinical/patient screens)
+    items = [
+      { screen: "kpi", icon: "📊", label: isEn ? "KPIs" : "المؤشرات" },
+      { screen: "profile", icon: "👤", label: isEn ? "Profile" : "الملف" },
+      { screen: "verify-report", icon: "🔍", label: isEn ? "Verify" : "التحقق" },
+      { isMenu: true, icon: "☰", label: isEn ? "Menu" : "المزيد" }
+    ];
+  } else if (currentRole === ROLES.CLINIC_ADMIN) {
+    // Clinic Admin: admin dashboard, clinic queue, KPIs, audit log, menu
+    items = [
+      { screen: "admin", icon: "⚙️", label: isEn ? "Admin" : "الإدارة" },
+      { screen: "doctor", icon: "🩺", label: isEn ? "Queue" : "الحالات" },
+      { screen: "kpi", icon: "📊", label: isEn ? "KPIs" : "المؤشرات" },
+      { screen: "audit", icon: "📜", label: isEn ? "Audit" : "السجل" },
+      { isMenu: true, icon: "☰", label: isEn ? "Menu" : "المزيد" }
+    ];
   } else if (isAdminRole(currentRole)) {
-    // Admin / Owner
+    // Super Admin / Owner: universal overview
     items = [
       { screen: "admin", icon: "⚙️", label: isEn ? "Admin" : "الإدارة" },
       { screen: "kpi", icon: "📊", label: isEn ? "KPIs" : "المؤشرات" },

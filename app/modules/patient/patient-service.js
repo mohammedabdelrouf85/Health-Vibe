@@ -1,12 +1,125 @@
 /**
- * Health Vibe AI - Patient Data Service
+ * Health Vibe AI - Patient Data Service & Multi-Source Clinical Data Manager
  * 
- * Manages patient profiles, medical records history, and timeline aggregation
- * independently of UI rendering.
+ * Manages patient profiles, medical records history, timeline aggregation,
+ * validated queries across all 7 data sources, relational key integrity,
+ * and explicit empty/unavailable states.
  */
 
 (function (global) {
   "use strict";
+
+  const DATA_SOURCES = {
+    PATIENT_PROFILES: "patient_profiles",
+    ASSESSMENTS: "assessments",
+    MEASUREMENTS: "measurements",
+    APPOINTMENTS: "appointments",
+    REPORTS: "reports",
+    MEDICATIONS: "medications",
+    ATTACHMENTS: "attachments"
+  };
+
+  const EMPTY_STATES = {
+    patient_profiles: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_PROFILE_DATA",
+      icon: "👤",
+      titleAr: "الملف الطبي الأساسي غير مكتمل",
+      titleEn: "Medical Profile Incomplete",
+      messageAr: "لم يتم تسجيل المؤشرات الحيوية أو التاريخ المرضي الأساسي بعد. يرجى تحديث ملفك.",
+      messageEn: "Baseline physiological history has not been recorded yet. Please update your profile.",
+      suggestedAction: "edit_profile"
+    },
+    assessments: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_ASSESSMENTS_RECORDED",
+      icon: "🩺",
+      titleAr: "لا توجد تقييمات سريرية مسجلة",
+      titleEn: "No Clinical Assessments Recorded",
+      messageAr: "لم يتم تقديم أي تقييم تنفسي حتى الآن. يمكنك بدء فحص جديد عند شعورك بأي أعراض.",
+      messageEn: "No breathing assessment has been submitted yet. You can start an assessment whenever needed.",
+      suggestedAction: "start_assessment"
+    },
+    measurements: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_MEASUREMENTS_RECORDED",
+      icon: "📊",
+      titleAr: "لا توجد قياسات أو مؤشرات حيوية مسجلة",
+      titleEn: "No Measurements Recorded",
+      messageAr: "لم يتم رصد أي علامات حيوية (أكسجين، نبض، ضغط، حرارة) لهذا المريض. البيانات ليست مصطنعة أو مفترضة.",
+      messageEn: "No vital signs or biometric measurements logged for this patient. Values are never fabricated.",
+      suggestedAction: "record_measurement"
+    },
+    appointments: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_APPOINTMENTS_SCHEDULED",
+      icon: "📅",
+      titleAr: "لا توجد مواعيد استشارة محجوزة",
+      titleEn: "No Appointments Scheduled",
+      messageAr: "لا توجد مواعيد قادمة أو سابقة مسجلة. يمكنك حجز استشارة سريرية مع أحد أطباء العيادة.",
+      messageEn: "No past or upcoming appointments found. You can book a clinical consultation with our doctors.",
+      suggestedAction: "book_appointment"
+    },
+    reports: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_CERTIFIED_REPORTS",
+      icon: "📋",
+      titleAr: "لا توجد تقارير طبية معتمدة",
+      titleEn: "No Certified Reports Published",
+      messageAr: "التقارير الطبية المعتمدة تظهر هنا فقط بعد مراجعة الطبيب وتوقيعه إلكترونياً. لا يتم توليد تقارير تلقائية بدون اعتماد.",
+      messageEn: "Certified medical reports will only appear here after review and digital signature by an attending physician.",
+      suggestedAction: "await_doctor_review"
+    },
+    medications: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_MEDICATIONS_RECORDED",
+      icon: "💊",
+      titleAr: "لا توجد أدوية أو وصفات علاجية مسجلة",
+      titleEn: "No Prescriptions or Medications Recorded",
+      messageAr: "لم يتم تسجيل أي وصفة طبية نشطة من الطبيب المعالج.",
+      messageEn: "No active prescriptions or medications have been prescribed by an attending physician.",
+      suggestedAction: "consult_physician"
+    },
+    attachments: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_ATTACHMENTS_UPLOADED",
+      icon: "📎",
+      titleAr: "لا توجد مستندات أو فحوصات مرفقة",
+      titleEn: "No Medical Attachments Uploaded",
+      messageAr: "لم يتم رفع تقارير أشعة أو تحاليل طبية. يمكنك رفع ملفات PDF أو صور الفحوصات بأمان.",
+      messageEn: "No lab reports or radiology scans attached. You can securely upload PDF or image files.",
+      suggestedAction: "upload_file"
+    }
+  };
+
+  /**
+   * Returns explicit empty or unavailable state object for a data source.
+   */
+  function getDataSourceEmptyState(sourceKey, overrides = {}) {
+    const base = EMPTY_STATES[sourceKey] || {
+      status: "empty",
+      isAvailable: false,
+      code: "DATA_UNAVAILABLE",
+      icon: "ℹ️",
+      titleAr: "البيانات غير متوفرة",
+      titleEn: "Data Unavailable",
+      messageAr: "لا توجد سجلات متوفرة.",
+      messageEn: "No records available."
+    };
+    return {
+      ...base,
+      ...overrides,
+      checkedAt: new Date().toISOString(),
+      isFabricated: false
+    };
+  }
 
   /**
    * Fetches patient profile document from Firestore or backend.
@@ -28,7 +141,7 @@
   }
 
   /**
-   * Updates patient profile fields.
+   * Updates patient profile fields with provenance timestamps.
    * @param {string} uid
    * @param {object} updates
    * @param {object} [dbInstance]
@@ -38,10 +151,159 @@
     if (!uid) throw new Error("Patient UID is required");
     const db = dbInstance || global.db;
     if (!db) throw new Error("Database service unavailable");
+    const now = new Date().toISOString();
     await db.collection("users").doc(uid).set({
       ...updates,
-      updatedAt: global.firebase?.firestore?.FieldValue?.serverTimestamp() || new Date()
+      updatedAt: global.firebase?.firestore?.FieldValue?.serverTimestamp() || now,
+      "provenance.updatedAt": now,
+      "provenance.updatedBy": uid
     }, { merge: true });
+  }
+
+  /**
+   * Fetches validated assessments for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientAssessments(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("assessments") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("assessments") };
+    try {
+      const snap = await db.collection("cases").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("assessments", { patientId: uid }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching assessments:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("assessments", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches validated physiological measurements for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientMeasurements(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("measurements") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("measurements") };
+    try {
+      const snap = await db.collection("measurements").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("measurements", { patientId: uid }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching measurements:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("measurements", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches validated appointments for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientAppointments(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("appointments") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("appointments") };
+    try {
+      const snap = await db.collection("appointments").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("appointments", { patientId: uid }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching appointments:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("appointments", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches published certified reports for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientReports(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("reports") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("reports") };
+    try {
+      const snap = await db.collection("clinical_reports").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("reports", { patientId: uid }) };
+      }
+      const records = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(r => r.status === "approved" || r.doctorApproved === true);
+      if (!records.length) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("reports", { patientId: uid, reason: "pending_review" }) };
+      }
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching reports:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("reports", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches active medications & prescriptions for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientMedications(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medications") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medications") };
+    try {
+      const snap = await db.collection("prescriptions").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medications", { patientId: uid }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching medications:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medications", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches case files & medical attachments for a patient.
+   * @param {string} uid
+   * @param {string} [caseId]
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientAttachments(uid, caseId = null, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("attachments") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("attachments") };
+    try {
+      let query = db.collection("case_files").where("patientId", "==", uid);
+      if (caseId) query = query.where("caseId", "==", caseId);
+      const snap = await query.get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("attachments", { patientId: uid, caseId }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching attachments:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("attachments", { error: err.message }) };
+    }
   }
 
   /**
@@ -101,8 +363,17 @@
   }
 
   const PatientService = {
+    DATA_SOURCES,
+    EMPTY_STATES,
+    getDataSourceEmptyState,
     fetchPatientProfile,
     updatePatientProfile,
+    fetchPatientAssessments,
+    fetchPatientMeasurements,
+    fetchPatientAppointments,
+    fetchPatientReports,
+    fetchPatientMedications,
+    fetchPatientAttachments,
     fetchPatientTimeline,
     filterTimelineItems
   };
