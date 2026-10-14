@@ -142,7 +142,9 @@ const titles = {
   audit: "سجل التدقيق",
   report: "التقرير",
   feedback: "التقييم والملاحظات",
-  kpi: "مؤشرات الأداء السريري (KPIs)"
+  kpi: "مؤشرات الأداء السريري (KPIs)",
+  "verify-report": "التحقق من صحة التقرير",
+  verify: "التحقق من صحة التقرير"
 };
 
 // --- Real Role-Based Access Control (RBAC) Engine ---
@@ -775,7 +777,9 @@ const englishTitles = {
   audit: "Audit Log",
   report: "Report",
   feedback: "Feedback & Rating",
-  kpi: "KPI Dashboard"
+  kpi: "KPI Dashboard",
+  "verify-report": "Report Verification",
+  verify: "Report Verification"
 };
 
 const englishRoleLabels = {
@@ -6887,66 +6891,84 @@ async function loadUserProfileData() {
 }
 
 async function saveUserProfileData() {
-  const user = getActiveUser();
-  const payload = gatherMedicalProfileFormData();
+  if (saveUserProfileData._pending) return;
+  saveUserProfileData._pending = true;
 
-  const calculatedAge = payload.dateOfBirth ? calculateAge(payload.dateOfBirth) : null;
-  if (!window._cachedUserDoc) window._cachedUserDoc = {};
-  window._cachedUserDoc.name = payload.fullName;
-  window._cachedUserDoc.dateOfBirth = payload.dateOfBirth;
-  window._cachedUserDoc.dob = payload.dateOfBirth;
-  window._cachedUserDoc.age = calculatedAge !== null ? String(calculatedAge) : "";
-  window._cachedUserDoc.phoneNumber = payload.phone;
-  window._cachedUserDoc.bloodType = payload.bloodType;
-  window._cachedUserDoc.height = payload.heightCm;
-  window._cachedUserDoc.weight = payload.weightKg;
-  window._cachedUserDoc.sex = payload.biologicalSex;
-  window._cachedUserDoc.biologicalSex = payload.biologicalSex;
-  window._cachedUserDoc.clinicId = payload.clinicLinkage.clinicId;
-  window._cachedUserDoc.linkedDoctor = payload.clinicLinkage.linkedDoctorName;
+  const saveBtn = document.getElementById("btnSaveProfile");
+  const origText = saveBtn ? saveBtn.innerHTML : "";
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = `<span>⏳</span> ${currentLanguage === "en" ? "Saving Profile..." : "جاري حفظ الملف الطبي..."}`;
+  }
 
-  let savedOnBackend = false;
   try {
-    const res = await authenticatedFetch('/api/patient/medical-profile', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    if (res.ok) {
-      savedOnBackend = true;
-      const data = await res.json();
-      if (data.profile?.dataProvenance) {
-        const badge = document.getElementById("profileProvenanceBadge");
-        if (badge) badge.textContent = currentLanguage === "en" ? `Version v${data.profile.dataProvenance.version}` : `الإصدار v${data.profile.dataProvenance.version}`;
+    const user = getActiveUser();
+    const payload = gatherMedicalProfileFormData();
+
+    const calculatedAge = payload.dateOfBirth ? calculateAge(payload.dateOfBirth) : null;
+    if (!window._cachedUserDoc) window._cachedUserDoc = {};
+    window._cachedUserDoc.name = payload.fullName;
+    window._cachedUserDoc.dateOfBirth = payload.dateOfBirth;
+    window._cachedUserDoc.dob = payload.dateOfBirth;
+    window._cachedUserDoc.age = calculatedAge !== null ? String(calculatedAge) : "";
+    window._cachedUserDoc.phoneNumber = payload.phone;
+    window._cachedUserDoc.bloodType = payload.bloodType;
+    window._cachedUserDoc.height = payload.heightCm;
+    window._cachedUserDoc.weight = payload.weightKg;
+    window._cachedUserDoc.sex = payload.biologicalSex;
+    window._cachedUserDoc.biologicalSex = payload.biologicalSex;
+    window._cachedUserDoc.clinicId = payload.clinicLinkage.clinicId;
+    window._cachedUserDoc.linkedDoctor = payload.clinicLinkage.linkedDoctorName;
+
+    let savedOnBackend = false;
+    try {
+      const res = await authenticatedFetch('/api/patient/medical-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        savedOnBackend = true;
+        const data = await res.json();
+        if (data.profile?.dataProvenance) {
+          const badge = document.getElementById("profileProvenanceBadge");
+          if (badge) badge.textContent = currentLanguage === "en" ? `Version v${data.profile.dataProvenance.version}` : `الإصدار v${data.profile.dataProvenance.version}`;
+        }
+      }
+    } catch (err) {
+      console.warn("Backend save error, attempting direct Firestore save:", err);
+    }
+
+    if (!savedOnBackend && user && user.uid && typeof db !== "undefined" && db) {
+      try {
+        await db.collection("users").doc(user.uid).set({
+          name: payload.fullName || user.displayName || "مريض",
+          displayName: payload.fullName || user.displayName || "مريض",
+          dateOfBirth: payload.dateOfBirth || null,
+          age: calculatedAge !== null ? String(calculatedAge) : null,
+          phoneNumber: payload.phone || null,
+          bloodType: payload.bloodType || 'unknown',
+          height: payload.heightCm || null,
+          weight: payload.weightKg || null,
+          sex: payload.biologicalSex || 'not_specified',
+          clinicId: payload.clinicLinkage.clinicId || null,
+          linkedDoctor: payload.clinicLinkage.linkedDoctorName || null,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch(err) {
+        console.warn("Could not save profile to Firestore:", err);
       }
     }
-  } catch (err) {
-    console.warn("Backend save error, attempting direct Firestore save:", err);
-  }
 
-  if (!savedOnBackend && user && user.uid && typeof db !== "undefined" && db) {
-    try {
-      await db.collection("users").doc(user.uid).set({
-        name: payload.fullName || user.displayName || "مريض",
-        displayName: payload.fullName || user.displayName || "مريض",
-        dateOfBirth: payload.dateOfBirth || null,
-        age: calculatedAge !== null ? String(calculatedAge) : null,
-        phoneNumber: payload.phone || null,
-        bloodType: payload.bloodType || 'unknown',
-        height: payload.heightCm || null,
-        weight: payload.weightKg || null,
-        sex: payload.biologicalSex || 'not_specified',
-        clinicId: payload.clinicLinkage.clinicId || null,
-        linkedDoctor: payload.clinicLinkage.linkedDoctorName || null,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-    } catch(err) {
-      console.warn("Could not save profile to Firestore:", err);
+    purgeSensitiveLegacyStorage();
+    showToast(currentLanguage === "en" ? "Medical profile updated successfully!" : "تم حفظ وتحديث الملف الطبي بنجاح!");
+  } finally {
+    saveUserProfileData._pending = false;
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      if (origText) saveBtn.innerHTML = origText;
     }
   }
-
-  purgeSensitiveLegacyStorage();
-  showToast(currentLanguage === "en" ? "Medical profile updated successfully!" : "تم حفظ وتحديث الملف الطبي بنجاح!");
 }
 
 async function handleCorrectProfileClick() {
@@ -6959,10 +6981,20 @@ async function handleCorrectProfileClick() {
     return;
   }
 
-  const payload = gatherMedicalProfileFormData();
-  payload.correctionReason = reason;
+  if (handleCorrectProfileClick._pending) return;
+  handleCorrectProfileClick._pending = true;
+
+  const correctBtn = document.getElementById("btnCorrectProfile");
+  const origText = correctBtn ? correctBtn.innerHTML : "";
+  if (correctBtn) {
+    correctBtn.disabled = true;
+    correctBtn.innerHTML = `<span>⏳</span> ${currentLanguage === "en" ? "Submitting correction..." : "جاري حفظ التصحيح..."}`;
+  }
 
   try {
+    const payload = gatherMedicalProfileFormData();
+    payload.correctionReason = reason;
+
     const res = await authenticatedFetch('/api/patient/medical-profile/correct', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -6983,6 +7015,12 @@ async function handleCorrectProfileClick() {
     }
   } catch (err) {
     showToast(currentLanguage === "en" ? "Correction error. Please try again." : "حدث خطأ أثناء حفظ التصحيح.");
+  } finally {
+    handleCorrectProfileClick._pending = false;
+    if (correctBtn) {
+      correctBtn.disabled = false;
+      if (origText) correctBtn.innerHTML = origText;
+    }
   }
 }
 
@@ -7137,6 +7175,9 @@ function showScreen(name) {
   }
   if (name === "audit") {
     loadAuditEvents();
+  }
+  if (name === "pending") {
+    renderPendingScreen(options.caseId, options.caseData);
   }
 }
 
@@ -8666,6 +8707,146 @@ window.openShareReportModal = function(caseId) {
     window.HealthVibes.ReportsUI.openShareReportModal(caseObj);
   }
 };
+
+window.loadKpiMetrics = function loadKpiMetrics() {
+  if (typeof renderKpiDashboard === "function") {
+    return renderKpiDashboard();
+  }
+};
+
+window.renderAuditScreen = function renderAuditScreen() {
+  if (typeof loadAuditEvents === "function") {
+    return loadAuditEvents();
+  }
+};
+
+async function renderPendingScreen(optionalCaseId, optionalCaseData) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const user = typeof getActiveUser === "function" ? getActiveUser() : (typeof auth !== "undefined" && auth.currentUser ? auth.currentUser : null);
+
+  let targetCaseId = optionalCaseId || window._currentCaseId || null;
+  let caseData = optionalCaseData || null;
+
+  if (!caseData && user) {
+    try {
+      if (typeof getPatientDatabaseHistoryRecords === "function") {
+        const historyRecords = await getPatientDatabaseHistoryRecords(user);
+        const pendingCase = (historyRecords || []).find(r => r.status === "submitted" || r.status === "pending" || r.status === "more_info_requested");
+        if (pendingCase) {
+          caseData = pendingCase;
+          if (!targetCaseId) targetCaseId = pendingCase.id;
+        }
+      }
+      if (!caseData && typeof db !== "undefined" && db && user.uid) {
+        const snap = await db.collection("cases").where("patientId", "==", user.uid).limit(5).get();
+        if (!snap.empty) {
+          const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const pendingDoc = docs.find(d => d.status === "submitted" || d.status === "pending" || d.status === "more_info_requested") || docs[0];
+          if (pendingDoc) {
+            caseData = pendingDoc;
+            if (!targetCaseId) targetCaseId = pendingDoc.id;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn("Could not retrieve pending case records:", e);
+    }
+  }
+
+  const priorityAr = { urgent: "عاجل", high: "أولوية عالية", normal: "عادي", low: "منخفض" };
+  const priorityEn = { urgent: "Urgent", high: "High Priority", normal: "Normal", low: "Low" };
+  const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  const idFormatted = targetCaseId ? `#${String(targetCaseId).slice(-6).toUpperCase()}` : "--";
+  const patientDisplayName = (caseData && (caseData.patientName || caseData.name)) || (user && (user.displayName || user.email)) || "--";
+  const oxygenVal = caseData && (caseData.oxygenLevel !== undefined && caseData.oxygenLevel !== null) ? Number(caseData.oxygenLevel) : null;
+  const o2Formatted = oxygenVal !== null ? `${oxygenVal}%` : "--%";
+  const priorityVal = (caseData && caseData.priority) ? String(caseData.priority).toLowerCase() : "normal";
+  const priorityFormatted = isEn ? (priorityEn[priorityVal] || priorityVal) : (priorityAr[priorityVal] || priorityVal);
+
+  let timeFormatted = "--";
+  if (caseData && (caseData.timestamp || caseData.submittedAt || caseData.createdAt)) {
+    const ts = caseData.timestamp || caseData.submittedAt || caseData.createdAt;
+    const ms = typeof toMillis === "function" ? toMillis(ts) : (ts && ts.toMillis ? ts.toMillis() : (ts instanceof Date ? ts.getTime() : Number(ts) || Date.now()));
+    timeFormatted = new Date(ms).toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
+  } else {
+    timeFormatted = new Date().toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  safeSet("pendingCaseId", idFormatted);
+  safeSet("pendingCaseName", patientDisplayName);
+  safeSet("pendingCaseO2", o2Formatted);
+  safeSet("pendingCasePriority", priorityFormatted);
+  safeSet("pendingCaseTime", timeFormatted);
+
+  if (targetCaseId) {
+    window._currentCaseId = targetCaseId;
+  }
+
+  const pendingAlertEl = document.getElementById("pendingEmergencyAlert");
+  if (pendingAlertEl) {
+    if (oxygenVal !== null && oxygenVal > 0 && oxygenVal < 90) {
+      pendingAlertEl.hidden = false;
+      pendingAlertEl.className = "emergency-pending-banner critical";
+      pendingAlertEl.innerHTML = `
+        <div class="emergency-banner-top">
+          <span class="emergency-pulsing-icon">🚨</span>
+          <div>
+            <h2 class="emergency-banner-title">${isEn ? 'CRITICAL EMERGENCY ALERT — Seek Immediate Emergency Care' : 'تنبيه طوارئ فوري — لا تنتظر مراجعة الطبيب الإلكترونية'}</h2>
+            <p class="emergency-banner-desc">
+              ${isEn
+                ? `Recorded oxygen level (<strong style="color:#ef4444;font-size:16px;">${oxygenVal}%</strong>) is critically low (severe hypoxemia). Online clinical review cannot replace emergency department care. Please call 123 or proceed to the nearest ER now.`
+                : `نسبة الأكسجين المسجلة (<strong style="color:#ef4444;font-size:16px;">${oxygenVal}%</strong>) حرجة للغاية (نقص أكسجين حاد). المراجعة الإلكترونية الروتينية لا تغني عن الطوارئ. يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف الآن.`}
+            </p>
+          </div>
+        </div>
+        <div class="emergency-banner-footer">
+          <a href="tel:123" class="emergency-big-call-btn">
+            <span>📞</span> <strong>${isEn ? 'Call Ambulance (123) Immediately' : 'اتصال بالإسعاف (123) فوراً'}</strong>
+          </a>
+          <button type="button" class="emergency-banner-guide-btn" onclick="openEmergencyGuideModal()">
+            📋 ${isEn ? 'First Aid Guide' : 'إرشادات الإسعافات الأولية'}
+          </button>
+        </div>
+      `;
+    } else if (oxygenVal !== null && oxygenVal >= 90 && oxygenVal < 93) {
+      pendingAlertEl.hidden = false;
+      pendingAlertEl.className = "emergency-pending-banner warning";
+      pendingAlertEl.innerHTML = `
+        <div class="emergency-banner-top">
+          <span class="emergency-pulsing-icon">⚠️</span>
+          <div>
+            <h2 class="emergency-banner-title">${isEn ? 'High Priority Alert — Low Oxygen (' + oxygenVal + '%)' : 'أولوية عاجلة — نسبة الأكسجين منخفضة (' + oxygenVal + '%)'}</h2>
+            <p class="emergency-banner-desc">
+              ${isEn
+                ? `Your case has been escalated with high priority for the doctor. If shortness of breath worsens or chest pain develops, seek emergency care immediately.`
+                : `تم إرسال حالتك بأولوية عاجلة للطبيب. إذا شعرت بزيادة حادة في صعوبة التنفس أو ألم بالصدر، توجه للطوارئ فوراً أو اتصل بالإسعاف (123).`}
+            </p>
+          </div>
+        </div>
+        <div class="emergency-banner-footer">
+          <a href="tel:123" class="emergency-big-call-btn warning-btn">
+            <span>📞</span> <strong>${isEn ? 'Call Emergency (123)' : 'طلب الطوارئ (123)'}</strong>
+          </a>
+        </div>
+      `;
+    } else {
+      pendingAlertEl.hidden = true;
+      pendingAlertEl.innerHTML = "";
+    }
+  }
+
+  const pendingProgressMount = document.getElementById("pendingCaseProgressContainer");
+  if (pendingProgressMount && window.HealthVibes?.CaseProgressUI && window.HealthVibes?.CaseProgressService) {
+    const evaluated = window.HealthVibes.CaseProgressService.evaluateCaseProgress({
+      id: targetCaseId || 'pending_case',
+      ...(caseData || {}),
+      status: (caseData && caseData.status) ? caseData.status : 'submitted'
+    }, { isEn });
+    pendingProgressMount.innerHTML = window.HealthVibes.CaseProgressUI.renderCaseProgressHTML(evaluated, { isEn });
+  }
+}
+window.renderPendingScreen = renderPendingScreen;
 
 async function renderResultScreen() {
   const container = document.getElementById("resultContainer");
@@ -14783,61 +14964,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
           timestamp: firebase.firestore.FieldValue.serverTimestamp(),
         });
 
-        showScreen("pending");
-
-        // ── تفعيل بانر الطوارئ البارز في شاشة الانتظار ──────────────────
-        const pendingAlertEl = document.getElementById("pendingEmergencyAlert");
-        if (pendingAlertEl) {
-          if (oxygenLevel > 0 && oxygenLevel < 90) {
-            pendingAlertEl.hidden = false;
-            pendingAlertEl.className = "emergency-pending-banner critical";
-            pendingAlertEl.innerHTML = `
-              <div class="emergency-banner-top">
-                <span class="emergency-pulsing-icon">🚨</span>
-                <div>
-                  <h2 class="emergency-banner-title">${isEn ? 'CRITICAL EMERGENCY ALERT — Seek Immediate Emergency Care' : 'تنبيه طوارئ فوري — لا تنتظر مراجعة الطبيب الإلكترونية'}</h2>
-                  <p class="emergency-banner-desc">
-                    ${isEn
-                      ? `Recorded oxygen level (<strong style="color:#ef4444;font-size:16px;">${oxygenLevel}%</strong>) is critically low (severe hypoxemia). Online clinical review cannot replace emergency department care. Please call 123 or proceed to the nearest ER now.`
-                      : `نسبة الأكسجين المسجلة (<strong style="color:#ef4444;font-size:16px;">${oxygenLevel}%</strong>) حرجة للغاية (نقص أكسجين حاد). المراجعة الإلكترونية الروتينية لا تغني عن الطوارئ. يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف الآن.`}
-                  </p>
-                </div>
-              </div>
-              <div class="emergency-banner-footer">
-                <a href="tel:123" class="emergency-big-call-btn">
-                  <span>📞</span> <strong>${isEn ? 'Call Ambulance (123) Immediately' : 'اتصال بالإسعاف (123) فوراً'}</strong>
-                </a>
-                <button type="button" class="emergency-banner-guide-btn" onclick="openEmergencyGuideModal()">
-                  📋 ${isEn ? 'First Aid Guide' : 'إرشادات الإسعافات الأولية'}
-                </button>
-              </div>
-            `;
-          } else if (oxygenLevel >= 90 && oxygenLevel < 93) {
-            pendingAlertEl.hidden = false;
-            pendingAlertEl.className = "emergency-pending-banner warning";
-            pendingAlertEl.innerHTML = `
-              <div class="emergency-banner-top">
-                <span class="emergency-pulsing-icon">⚠️</span>
-                <div>
-                  <h2 class="emergency-banner-title">${isEn ? 'High Priority Alert — Low Oxygen (' + oxygenLevel + '%)' : 'أولوية عاجلة — نسبة الأكسجين منخفضة (' + oxygenLevel + '%)'}</h2>
-                  <p class="emergency-banner-desc">
-                    ${isEn
-                      ? `Your case has been escalated with high priority for the doctor. If shortness of breath worsens or chest pain develops, seek emergency care immediately.`
-                      : `تم إرسال حالتك بأولوية عاجلة للطبيب. إذا شعرت بزيادة حادة في صعوبة التنفس أو ألم بالصدر، توجه للطوارئ فوراً أو اتصل بالإسعاف (123).`}
-                  </p>
-                </div>
-              </div>
-              <div class="emergency-banner-footer">
-                <a href="tel:123" class="emergency-big-call-btn warning-btn">
-                  <span>📞</span> <strong>${isEn ? 'Call Emergency (123)' : 'طلب الطوارئ (123)'}</strong>
-                </a>
-              </div>
-            `;
-          } else {
-            pendingAlertEl.hidden = true;
-            pendingAlertEl.innerHTML = "";
-          }
-        }
+        showScreen("pending", { caseId: docRef.id, caseData });
 
         showToast(
           priority === "urgent"
@@ -14847,27 +14974,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
             : (isEn ? "✅ Assessment confirmed and sent to doctor" : "✅ تم تأكيد وإرسال التقييم للطبيب بنجاح")
         );
 
-        // ── ملء بطاقة الحالة في شاشة الانتظار ───────────────────────
-        const now = new Date().toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
-        const safeSet = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        safeSet("pendingCaseId",    `#${docRef.id.slice(-6).toUpperCase()}`);
-        safeSet("pendingCaseName",  caseData.patientName || user.displayName || user.email);
-        safeSet("pendingCaseO2",    oxygenLevel ? `${oxygenLevel}%` : "--");
-        safeSet("pendingCasePriority", priorityAr[priority] || priority);
-        safeSet("pendingCaseTime",  now);
-
-        // حفظ caseId للاستخدام لاحقاً (مثلاً لمتابعة الحالة)
-        window._currentCaseId = docRef.id;
-
-        const pendingProgressMount = document.getElementById("pendingCaseProgressContainer");
-        if (pendingProgressMount && window.HealthVibes?.CaseProgressUI && window.HealthVibes?.CaseProgressService) {
-          const evaluated = window.HealthVibes.CaseProgressService.evaluateCaseProgress({
-            id: docRef.id,
-            ...caseData,
-            status: 'submitted'
-          }, { isEn });
-          pendingProgressMount.innerHTML = window.HealthVibes.CaseProgressUI.renderCaseProgressHTML(evaluated, { isEn });
-        }
+        await renderPendingScreen(docRef.id, caseData);
 
       } catch (error) {
         console.error("❌ Error saving case:", error);
@@ -17790,6 +17897,7 @@ async function loadAuditEvents() {
   const container = document.getElementById('auditLogsContainer');
   const countSummary = document.getElementById('auditCountSummary');
   const scopeBadge = document.getElementById('auditClinicScopeBadge');
+  if (typeof initInteractiveControlEnhancements === "function") initInteractiveControlEnhancements();
   if (!container) return;
 
   const isEn = typeof currentLanguage !== 'undefined' && currentLanguage === 'en';
@@ -18011,15 +18119,31 @@ function initAsyncContextProtections() {
   });
 }
 
+function initInteractiveControlEnhancements() {
+  const auditInput = document.getElementById("auditSearchInput");
+  if (auditInput && !auditInput._auditKeydownBound) {
+    auditInput._auditKeydownBound = true;
+    auditInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (typeof loadAuditEvents === "function") loadAuditEvents();
+      }
+    });
+  }
+}
+window.initInteractiveControlEnhancements = initInteractiveControlEnhancements;
+
 // Initialize on DOM ready
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", () => {
     initAsyncContextProtections();
     initMobileTouchGestures();
     updateMobileBottomNav();
+    initInteractiveControlEnhancements();
   });
 } else {
   initAsyncContextProtections();
   initMobileTouchGestures();
   updateMobileBottomNav();
+  initInteractiveControlEnhancements();
 }
