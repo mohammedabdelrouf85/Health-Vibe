@@ -16,7 +16,12 @@
     APPOINTMENTS: "appointments",
     REPORTS: "reports",
     MEDICATIONS: "medications",
-    ATTACHMENTS: "attachments"
+    ATTACHMENTS: "attachments",
+    MEDICAL_HISTORY: "medical_history",
+    DOCTOR_RECORDS: "doctor_records",
+    CLINICS: "clinics",
+    NOTIFICATIONS: "notifications",
+    UPLOADED_DOCUMENTS: "uploaded_documents"
   };
 
   const PROVENANCE_SOURCES = {
@@ -49,13 +54,15 @@
     const role = currentUser.role || "patient";
     const targetPatientId = params.patientId || params.userId;
 
-    // Patient access check: can only query own records
+    // Patient access check: can only query own records (except public doctor/clinic directories)
     if (role === "patient") {
-      if (!targetPatientId || targetPatientId !== currentUser.uid) {
-        return {
-          isValid: false,
-          error: "ACCESS_DENIED: Patients are strictly restricted to querying their own records."
-        };
+      if (![DATA_SOURCES.DOCTOR_RECORDS, DATA_SOURCES.CLINICS].includes(sourceName)) {
+        if (!targetPatientId || targetPatientId !== currentUser.uid) {
+          return {
+            isValid: false,
+            error: "ACCESS_DENIED: Patients are strictly restricted to querying their own records."
+          };
+        }
       }
     }
 
@@ -65,7 +72,9 @@
       DATA_SOURCES.MEASUREMENTS,
       DATA_SOURCES.REPORTS,
       DATA_SOURCES.MEDICATIONS,
-      DATA_SOURCES.ATTACHMENTS
+      DATA_SOURCES.ATTACHMENTS,
+      DATA_SOURCES.MEDICAL_HISTORY,
+      DATA_SOURCES.UPLOADED_DOCUMENTS
     ].includes(sourceName)) {
       return {
         isValid: false,

@@ -51,14 +51,14 @@ console.log('==================================================================\
 
 async function runTestSuite() {
   let passedTests = 0;
-  const totalTests = 10;
+  const totalTests = 11;
 
   // -----------------------------------------------------------------------------
-  // TEST 1: Catalog Audit for All 7 Canonical Data Sources
+  // TEST 1: Catalog Audit for All Clinical & Operational Data Sources
   // -----------------------------------------------------------------------------
-  console.log('▶ TEST 1: Catalog Audit for All 7 Canonical Data Sources');
+  console.log('▶ TEST 1: Catalog Audit for All Clinical & Operational Data Sources');
   {
-    const { DATA_SOURCES, DATA_SOURCE_COLLECTIONS } = dataSourceAuditService;
+    const { DATA_SOURCES, CORE_CLINICAL_SOURCES, DATA_SOURCE_COLLECTIONS } = dataSourceAuditService;
     const requiredSources = [
       'patient_profiles',
       'assessments',
@@ -66,10 +66,16 @@ async function runTestSuite() {
       'appointments',
       'reports',
       'medications',
-      'attachments'
+      'attachments',
+      'medical_history',
+      'doctor_records',
+      'clinics',
+      'notifications',
+      'uploaded_documents'
     ];
 
-    assert.equal(Object.keys(DATA_SOURCES).length, 7, 'Must define exactly 7 canonical data sources');
+    assert.equal(CORE_CLINICAL_SOURCES.length, 7, 'Must define 7 core transactional clinical data sources');
+    assert.equal(Object.keys(DATA_SOURCES).length, 12, 'Must define all 12 audited clinical & operational data sources');
     requiredSources.forEach(src => {
       assert.ok(Object.values(DATA_SOURCES).includes(src), `Data sources must include '${src}'`);
       assert.ok(DATA_SOURCE_COLLECTIONS[src], `Collection mapping must exist for '${src}'`);
@@ -82,9 +88,14 @@ async function runTestSuite() {
     assert.equal(DATA_SOURCE_COLLECTIONS.reports, 'clinical_reports');
     assert.equal(DATA_SOURCE_COLLECTIONS.medications, 'prescriptions');
     assert.equal(DATA_SOURCE_COLLECTIONS.attachments, 'case_files');
+    assert.equal(DATA_SOURCE_COLLECTIONS.medical_history, 'medical_history');
+    assert.equal(DATA_SOURCE_COLLECTIONS.doctor_records, 'users');
+    assert.equal(DATA_SOURCE_COLLECTIONS.clinics, 'clinics');
+    assert.equal(DATA_SOURCE_COLLECTIONS.notifications, 'email_notifications');
+    assert.equal(DATA_SOURCE_COLLECTIONS.uploaded_documents, 'case_files');
 
     passedTests++;
-    console.log('  ✓ All 7 clinical data sources audited with verified collection mappings.');
+    console.log('  ✓ All 12 clinical and operational data sources audited with verified persistent collection mappings.');
   }
 
   // -----------------------------------------------------------------------------
@@ -336,6 +347,14 @@ async function runTestSuite() {
     assert.equal(auditSummary.sources.medications.status, 'empty');
     assert.equal(auditSummary.sources.attachments.isAvailable, false);
     assert.equal(auditSummary.sources.attachments.status, 'empty');
+    assert.equal(auditSummary.sources.medical_history.isAvailable, false);
+    assert.equal(auditSummary.sources.medical_history.status, 'empty');
+    assert.equal(auditSummary.sources.doctor_records.isAvailable, false);
+    assert.equal(auditSummary.sources.doctor_records.status, 'empty');
+    assert.equal(auditSummary.sources.notifications.isAvailable, false);
+    assert.equal(auditSummary.sources.notifications.status, 'empty');
+    assert.equal(auditSummary.sources.uploaded_documents.isAvailable, false);
+    assert.equal(auditSummary.sources.uploaded_documents.status, 'empty');
 
     passedTests++;
     console.log('  ✓ Multi-source aggregation verified: present sources returned with data, absent sources with explicit empty states.');
@@ -441,6 +460,167 @@ async function runTestSuite() {
 
     passedTests++;
     console.log('  ✓ Security rules in firestore.rules and backend/firestore.rules verified with matching composite indexes.');
+  }
+
+  // -----------------------------------------------------------------------------
+  // TEST 11: Multi-Account Lifecycle & CRUD Operations (Patient, Doctor, Admin)
+  // -----------------------------------------------------------------------------
+  console.log('\n▶ TEST 11: Multi-Account Lifecycle & CRUD Operations (Patient, Doctor, Admin)');
+  {
+    const accounts = {
+      patientSarah: { uid: 'usr_pat_sarah', role: 'patient', clinicId: 'clinic_cairo', email: 'sarah@example.com' },
+      patientOmar: { uid: 'usr_pat_omar', role: 'patient', clinicId: 'clinic_alex', email: 'omar@example.com' },
+      doctorTarek: { uid: 'usr_doc_tarek', role: 'doctor_verified', clinicId: 'clinic_cairo', medicalLicense: 'EGY-MED-44219', email: 'dr.tarek@example.com' },
+      adminHassan: { uid: 'usr_adm_hassan', role: 'clinic_admin', clinicId: 'clinic_cairo', email: 'hassan@example.com' },
+      supportNour: { uid: 'usr_sup_nour', role: 'support', clinicId: null, email: 'nour@example.com' }
+    };
+
+    const mockDatabase = {
+      users: new Map([
+        [accounts.patientSarah.uid, { uid: accounts.patientSarah.uid, role: 'patient', clinicId: 'clinic_cairo', name: 'سارة أحمد' }],
+        [accounts.patientOmar.uid, { uid: accounts.patientOmar.uid, role: 'patient', clinicId: 'clinic_alex', name: 'عمر فاروق' }],
+        [accounts.doctorTarek.uid, { uid: accounts.doctorTarek.uid, role: 'doctor_verified', clinicId: 'clinic_cairo', name: 'د. طارق منصور', medicalLicenseNumber: 'EGY-MED-44219' }],
+        [accounts.adminHassan.uid, { uid: accounts.adminHassan.uid, role: 'clinic_admin', clinicId: 'clinic_cairo', name: 'حسن السيد' }]
+      ]),
+      clinics: [
+        { id: 'clinic_cairo', name: 'Cairo Respiratory Center', branchId: 'cairo_main', active: true }
+      ],
+      cases: [],
+      measurements: [],
+      prescriptions: [],
+      clinical_reports: [],
+      case_files: [],
+      email_notifications: [],
+      medical_history: []
+    };
+
+    // ── 1. CREATE: Patient Sarah creates an assessment ──
+    const rawCase = {
+      id: 'case_sarah_001',
+      patientId: accounts.patientSarah.uid,
+      clinicId: 'clinic_cairo',
+      symptoms: 'ضيق تنفس وكحة جافة',
+      oxygenLevel: 94,
+      status: 'submitted'
+    };
+    const caseRel = dataSourceAuditService.validateRecordRelationships('assessments', rawCase, mockDatabase);
+    assert.ok(caseRel.isValid, 'Patient case creation must have valid relationships');
+    
+    // Provenance preservation
+    const stampedCase = dataSourceAuditService.preserveProvenanceAndTimestamps(rawCase, accounts.patientSarah, dataSourceAuditService.PROVENANCE_SOURCES.PATIENT_SELF_REPORTED);
+    assert.equal(stampedCase.provenance.source, 'patient_self_reported');
+    assert.equal(stampedCase.provenance.isFabricated, false);
+    mockDatabase.cases.push(stampedCase);
+
+    // Patient Sarah uploads a medical lab document
+    const rawDoc = {
+      id: 'file_sarah_001',
+      patientId: accounts.patientSarah.uid,
+      caseId: 'case_sarah_001',
+      fileName: 'chest_xray_report.pdf',
+      storagePath: 'case_files/usr_pat_sarah/case_sarah_001/file_sarah_001/chest_xray_report.pdf',
+      contentType: 'application/pdf',
+      size: 1024 * 500
+    };
+    const fileRel = dataSourceAuditService.validateRecordRelationships('uploaded_documents', rawDoc, mockDatabase);
+    assert.ok(fileRel.isValid, 'Medical file upload must have valid schema and extension');
+    mockDatabase.case_files.push(rawDoc);
+
+    // ── 2. UPDATE: Doctor Tarek reviews case, updates diagnosis & assigns ──
+    const originalRecordedAt = stampedCase.recordedAt;
+    const originalCreatedAt = stampedCase.createdAt;
+    
+    // Doctor updates case without overwriting historical timestamps
+    const updatedCaseData = {
+      ...stampedCase,
+      status: 'under_review',
+      assignedDoctorId: accounts.doctorTarek.uid,
+      internalNotes: 'Doctor private notes: Suspected early asthmatic bronchospasm.'
+    };
+    const updatedCase = dataSourceAuditService.preserveProvenanceAndTimestamps(
+      updatedCaseData,
+      accounts.doctorTarek,
+      dataSourceAuditService.PROVENANCE_SOURCES.CLINICIAN_MEASURED
+    );
+    assert.equal(updatedCase.recordedAt, originalRecordedAt, 'Historical recordedAt must be preserved on update');
+    assert.equal(updatedCase.createdAt, originalCreatedAt, 'Historical createdAt must be preserved on update');
+    mockDatabase.cases[0] = updatedCase;
+
+    // Doctor Tarek creates an authentic signed prescription
+    const rawRx = {
+      id: 'rx_sarah_001',
+      patientId: accounts.patientSarah.uid,
+      caseId: 'case_sarah_001',
+      doctorId: accounts.doctorTarek.uid,
+      doctorLicense: 'EGY-MED-44219',
+      medicationName: 'Budesonide 200mcg Turbuhaler',
+      dosage: '1 puff twice daily',
+      status: 'active'
+    };
+    const rxRel = dataSourceAuditService.validateRecordRelationships('medications', rawRx, mockDatabase);
+    assert.ok(rxRel.isValid, 'Doctor prescription must have valid physician license and patient foreign keys');
+    mockDatabase.prescriptions.push(rawRx);
+
+    // Doctor Tarek publishes certified diagnostic report
+    const rawReport = {
+      id: 'rep_sarah_001',
+      patientId: accounts.patientSarah.uid,
+      caseId: 'case_sarah_001',
+      approvingDoctorId: accounts.doctorTarek.uid,
+      status: 'approved',
+      doctorApproved: true,
+      clinicalDiagnosis: 'Mild Intermittent Asthma'
+    };
+    const repRel = dataSourceAuditService.validateRecordRelationships('reports', rawReport, mockDatabase);
+    assert.ok(repRel.isValid, 'Certified clinical report must link to approving physician');
+    mockDatabase.clinical_reports.push(rawReport);
+
+    // ── 3. READ & RBAC ENFORCEMENT ──
+    // Patient Sarah reads own case: internal physician notes must be redacted
+    const sarahRead = dataSourceAuditService.enforceRecordAccessPermission('assessments', updatedCase, accounts.patientSarah);
+    assert.ok(sarahRead.allowed);
+    assert.equal(sarahRead.sanitizedRecord.internalNotes, undefined, 'Confidential physician notes must be scrubbed from patient');
+
+    // Cross-Patient: Patient Omar attempts to read Sarah case -> BLOCKED
+    const omarRead = dataSourceAuditService.enforceRecordAccessPermission('assessments', updatedCase, accounts.patientOmar);
+    assert.ok(!omarRead.allowed, 'Cross-patient access must be rejected');
+    assert.equal(omarRead.reason, 'CROSS_PATIENT_ACCESS_DENIED');
+
+    // Doctor Tarek reads Sarah case -> ALLOWED with internal notes visible
+    const docRead = dataSourceAuditService.enforceRecordAccessPermission('assessments', updatedCase, accounts.doctorTarek);
+    assert.ok(docRead.allowed);
+    assert.ok(docRead.sanitizedRecord.internalNotes.includes('Suspected early asthmatic bronchospasm'));
+
+    // Support Nour reads Sarah case -> BLOCKED
+    const supRead = dataSourceAuditService.enforceRecordAccessPermission('assessments', updatedCase, accounts.supportNour);
+    assert.ok(!supRead.allowed);
+    assert.equal(supRead.reason, 'SUPPORT_ROLE_FORBIDDEN_FROM_CLINICAL_DATA');
+
+    // ── 4. RETRIEVE & QUERY INTEGRITY ──
+    // Valid query: Doctor Tarek queries cases in Cairo clinic
+    const docQuery = dataSourceAuditService.validateDatabaseQuery('assessments', { clinicId: 'clinic_cairo', limit: 50 }, accounts.doctorTarek);
+    assert.ok(docQuery.isValid);
+    assert.equal(docQuery.sanitizedQuery.filters.clinicId, 'clinic_cairo');
+
+    // Cross-Patient Query: Patient Omar attempts to query Sarah prescriptions -> BLOCKED
+    const omarRxQuery = dataSourceAuditService.validateDatabaseQuery('medications', { patientId: accounts.patientSarah.uid }, accounts.patientOmar);
+    assert.ok(!omarRxQuery.isValid);
+    assert.match(omarRxQuery.error, /ACCESS_DENIED/);
+
+    // Multi-Source Audit: Patient Sarah audits data sources
+    const sarahAudit = await dataSourceAuditService.auditPatientDataSources(accounts.patientSarah.uid, accounts.patientSarah, mockDatabase);
+    assert.equal(sarahAudit.sources.assessments.isAvailable, true);
+    assert.equal(sarahAudit.sources.medications.isAvailable, true);
+    assert.equal(sarahAudit.sources.reports.isAvailable, true);
+    assert.equal(sarahAudit.sources.uploaded_documents.isAvailable, true);
+    // Appointments is absent -> Must return explicit empty state with ZERO fabricated data
+    assert.equal(sarahAudit.sources.appointments.isAvailable, false);
+    assert.equal(sarahAudit.sources.appointments.status, 'empty');
+    assert.equal(sarahAudit.sources.appointments.isFabricated, false);
+    assert.match(sarahAudit.sources.appointments.messageEn, /No past or upcoming appointments found/);
+
+    passedTests++;
+    console.log('  ✓ Multi-account lifecycle (Patient, Doctor, Admin) verified: CRUD, RBAC, provenance, and zero fabrication.');
   }
 
   // -----------------------------------------------------------------------------

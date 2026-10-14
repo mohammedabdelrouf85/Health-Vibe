@@ -12172,7 +12172,10 @@ app.get('/api/patient/:patientId/data-sources/summary', requireAuth, async (req,
       appointments: [],
       clinical_reports: [],
       prescriptions: [],
-      case_files: []
+      case_files: [],
+      medical_history: [],
+      clinics: [],
+      email_notifications: []
     };
 
     if (db) {
@@ -12197,6 +12200,15 @@ app.get('/api/patient/:patientId/data-sources/summary', requireAuth, async (req,
 
         const filesSnap = await db.collection('case_files').where('patientId', '==', patientId).get();
         filesSnap.forEach(d => store.case_files.push({ id: d.id, ...d.data() }));
+
+        const histSnap = await db.collection('medical_history').where('patientId', '==', patientId).get();
+        histSnap.forEach(d => store.medical_history.push({ id: d.id, ...d.data() }));
+
+        const notifSnap = await db.collection('email_notifications').where('patientId', '==', patientId).get();
+        notifSnap.forEach(d => store.email_notifications.push({ id: d.id, ...d.data() }));
+
+        const clinicsSnap = await db.collection('clinics').get();
+        clinicsSnap.forEach(d => store.clinics.push({ id: d.id, ...d.data() }));
       } catch (dbErr) {
         console.warn('Firestore fetch failed in audit summary:', dbErr.message);
       }

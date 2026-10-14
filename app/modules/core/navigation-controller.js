@@ -591,7 +591,7 @@
   function handleAccountSwitch(newRole, showScreenFn) {
     const s = currentScreen;
     const canAccess = (typeof window !== "undefined" && typeof window.canAccessScreen === "function")
-      ? window.canAccessScreen(s)
+      ? window.canAccessScreen(s, newRole)
       : (typeof globalThis.HealthVibes?.Permissions?.canAccessScreen === "function"
           ? globalThis.HealthVibes.Permissions.canAccessScreen(s, newRole)
           : true);

@@ -16,7 +16,12 @@
     APPOINTMENTS: "appointments",
     REPORTS: "reports",
     MEDICATIONS: "medications",
-    ATTACHMENTS: "attachments"
+    ATTACHMENTS: "attachments",
+    MEDICAL_HISTORY: "medical_history",
+    DOCTOR_RECORDS: "doctor_records",
+    CLINICS: "clinics",
+    NOTIFICATIONS: "notifications",
+    UPLOADED_DOCUMENTS: "uploaded_documents"
   };
 
   const EMPTY_STATES = {
@@ -95,6 +100,61 @@
       titleEn: "No Medical Attachments Uploaded",
       messageAr: "لم يتم رفع تقارير أشعة أو تحاليل طبية. يمكنك رفع ملفات PDF أو صور الفحوصات بأمان.",
       messageEn: "No lab reports or radiology scans attached. You can securely upload PDF or image files.",
+      suggestedAction: "upload_file"
+    },
+    medical_history: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_MEDICAL_HISTORY_RECORDED",
+      icon: "📜",
+      titleAr: "لا يوجد تاريخ مرضي مسجل",
+      titleEn: "No Medical History Recorded",
+      messageAr: "لم يتم تسجيل أمراض مزمنة، حساسيات، أو جراحات سابقة لهذا المريض.",
+      messageEn: "No chronic conditions, allergies, or past surgeries recorded for this patient.",
+      suggestedAction: "edit_profile"
+    },
+    doctor_records: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_DOCTOR_RECORDS",
+      icon: "👨‍⚕️",
+      titleAr: "لا توجد سجلات أطباء متاحة",
+      titleEn: "No Doctor Records Available",
+      messageAr: "لا يوجد أطباء معتمدون متاحون في هذه العيادة حالياً.",
+      messageEn: "No verified practitioners currently linked to this clinic.",
+      suggestedAction: "contact_support"
+    },
+    clinics: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_CLINICS_RECORDED",
+      icon: "🏥",
+      titleAr: "لا توجد عيادات مسجلة",
+      titleEn: "No Clinics Available",
+      messageAr: "لا توجد مراكز أو عيادات معتمدة مرتبطة حالياً.",
+      messageEn: "No verified clinic branches registered currently.",
+      suggestedAction: "contact_support"
+    },
+    notifications: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_NOTIFICATIONS_RECORDED",
+      icon: "🔔",
+      titleAr: "لا توجد إشعارات مسجلة",
+      titleEn: "No Notifications Recorded",
+      messageAr: "لا توجد إشعارات سريرية أو تنبيهات مواعيد سابقة لهذا الحساب.",
+      messageEn: "No clinical alerts or appointment notifications sent to this account.",
+      suggestedAction: "check_settings"
+    },
+    uploaded_documents: {
+      status: "empty",
+      isAvailable: false,
+      code: "NO_DOCUMENTS_UPLOADED",
+      icon: "📁",
+      titleAr: "لا توجد مستندات مرفوعة",
+      titleEn: "No Uploaded Documents",
+      messageAr: "لم يتم رفع مستندات طبية، تقارير مختبر أو أشعة لهذا الملف.",
+      messageEn: "No medical documents, lab reports, or scans uploaded for this file.",
       suggestedAction: "upload_file"
     }
   };
@@ -307,6 +367,72 @@
   }
 
   /**
+   * Fetches medical history baseline or conditions for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientMedicalHistory(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medical_history") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medical_history") };
+    try {
+      const snap = await db.collection("medical_history").where("patientId", "==", uid).get();
+      if (!snap.empty) {
+        const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        return { isAvailable: true, count: records.length, records };
+      }
+      // Check user profile baseline
+      const profile = await fetchPatientProfile(uid, db);
+      if (profile && (profile.medicalProfile || profile.conditions)) {
+        return {
+          isAvailable: true,
+          count: 1,
+          records: [{ patientId: uid, ...(profile.medicalProfile || {}), conditions: profile.conditions || [], source: "patient_profile_baseline" }]
+        };
+      }
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medical_history", { patientId: uid }) };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching medical history:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("medical_history", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches notifications for a patient.
+   * @param {string} uid
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientNotifications(uid, dbInstance = null) {
+    if (!uid) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("notifications") };
+    const db = dbInstance || global.db;
+    if (!db) return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("notifications") };
+    try {
+      const snap = await db.collection("email_notifications").where("patientId", "==", uid).get();
+      if (snap.empty) {
+        return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("notifications", { patientId: uid }) };
+      }
+      const records = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      return { isAvailable: true, count: records.length, records };
+    } catch (err) {
+      console.warn("[PatientService] Error fetching notifications:", err);
+      return { isAvailable: false, count: 0, records: [], emptyState: getDataSourceEmptyState("notifications", { error: err.message }) };
+    }
+  }
+
+  /**
+   * Fetches uploaded medical documents for a patient.
+   * @param {string} uid
+   * @param {string} [caseId]
+   * @param {object} [dbInstance]
+   * @returns {Promise<{ isAvailable: boolean, count: number, records: Array<object>, emptyState?: object }>}
+   */
+  async function fetchPatientUploadedDocuments(uid, caseId = null, dbInstance = null) {
+    return fetchPatientAttachments(uid, caseId, dbInstance);
+  }
+
+  /**
    * Aggregates unified patient timeline records (API or local cases).
    * @param {string} uid
    * @param {object} [filters={}]
@@ -374,6 +500,9 @@
     fetchPatientReports,
     fetchPatientMedications,
     fetchPatientAttachments,
+    fetchPatientMedicalHistory,
+    fetchPatientNotifications,
+    fetchPatientUploadedDocuments,
     fetchPatientTimeline,
     filterTimelineItems
   };

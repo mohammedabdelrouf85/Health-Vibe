@@ -381,6 +381,32 @@ function applyRouteGuards(targetScreen) {
     return getRoleDefaultScreen(selectedRole); // stay on safest screen
   }
 
+  // ── GUARD 1.5: Account Suspension ──────────────────────────────────────────
+  const isSuspended = Boolean(
+    window._isUserSuspended === true ||
+    (window._cachedUserDoc && (
+      window._cachedUserDoc.suspended === true ||
+      window._cachedUserDoc.isSuspended === true ||
+      window._cachedUserDoc.status === "suspended" ||
+      window._cachedUserDoc.accountStatus === "suspended" ||
+      window._cachedUserDoc.disabled === true
+    ))
+  );
+  if (user && isSuspended && !(typeof isOwnerUser === "function" && isOwnerUser(user.email || user))) {
+    console.warn(`[RouteGuard] 🛑 Suspended user tried navigating to '${targetScreen}'. Blocking & signing out.`);
+    if (typeof showCentralErrorModal === "function") {
+      showCentralErrorModal({
+        category: isEn ? "Account Status" : "حالة الحساب",
+        title: isEn ? "Account Suspended" : "الحساب موقوف",
+        message: isEn ? "This account has been disabled by platform administration." : "تم تعطيل هذا الحساب بواسطة إدارة المنصة لمراجعة أمنية أو إدارية.",
+        action: isEn ? "Please contact support if you believe this is in error." : "يرجى التواصل مع الدعم الفني للاستفسار والمراجعة."
+      });
+    }
+    if (typeof clearActiveSession === "function") clearActiveSession();
+    if (auth && typeof auth.signOut === "function") auth.signOut().catch(() => {});
+    return "patient";
+  }
+
   // ── GUARD 2: Role-Based Access Control ────────────────────────────────────
   if (!canAccessScreen(targetScreen)) {
     const roleDefault = getRoleDefaultScreen(selectedRole);
@@ -475,11 +501,11 @@ function hasPermission(permission) {
   return perms.includes(permission);
 }
 
-function canAccessScreen(screenName) {
+function canAccessScreen(screenName, overrideRole) {
   const user = (typeof getActiveUser === "function") ? getActiveUser() : ((typeof auth !== "undefined" && auth) ? auth.currentUser : null);
   const isOwner = Boolean(user && isOwnerUser(user));
-  // Resolve the active role: respect selectedRole (owner may be testing as patient/doctor).
-  const role = normalizeRole((typeof selectedRole !== "undefined" && selectedRole) ? selectedRole : (user?.role || ROLES.PATIENT), isOwner);
+  // Resolve the active role: respect overrideRole or selectedRole (owner may be testing as patient/doctor).
+  const role = normalizeRole(overrideRole || ((typeof selectedRole !== "undefined" && selectedRole) ? selectedRole : (user?.role || ROLES.PATIENT)), isOwner);
   if (screenName === "verification" && tempAllowDoctorApplication && role === ROLES.PATIENT) {
     return true;
   }
@@ -489,6 +515,8 @@ function canAccessScreen(screenName) {
   }
   return allowed.includes(screenName);
 }
+window.canAccessScreen = canAccessScreen;
+window.getRoleDefaultScreen = getRoleDefaultScreen;
 window.setSelectedRole = function(r) { selectedRole = r; };
 
 function escapeHtml(value) {
@@ -4230,9 +4258,14 @@ async function renderDoctorQueue() {
   }
   if (typeof db !== "undefined" && db) {
     try {
-      const queueQuery = typeof db.collection("cases").limit === "function"
-        ? db.collection("cases").limit(50)
-        : db.collection("cases");
+      const activeUser = (typeof getActiveUser === "function") ? getActiveUser() : (auth ? auth.currentUser : null);
+      let queueQuery = db.collection("cases");
+      if (selectedRole === ROLES.DOCTOR && !(typeof isOwnerUser === "function" && isOwnerUser(activeUser?.email))) {
+        queueQuery = queueQuery.where("assignedDoctorId", "==", activeUser ? activeUser.uid : "");
+      }
+      if (typeof queueQuery.limit === "function") {
+        queueQuery = queueQuery.limit(50);
+      }
       window._doctorQueueUnsub = queueQuery.onSnapshot(
         (snapshot) => {
           if (window.asyncContextManager) {
@@ -9007,8 +9040,8 @@ async function loadAvailableAppointmentDoctors() {
     }
   }
 
-  // Fallback to DOCTORS_WORK_SCHEDULES registry if Firestore is empty
-  if (doctors.length === 0) {
+  // Fallback to DOCTORS_WORK_SCHEDULES registry ONLY in development when demo seeding is explicitly enabled
+  if (doctors.length === 0 && (window.APP_ENV?.isLocalhost && window.APP_ENV?.allowDemoSeed)) {
     for (const docKey of Object.keys(DOCTORS_WORK_SCHEDULES)) {
       const s = DOCTORS_WORK_SCHEDULES[docKey];
       doctors.push({
@@ -12285,6 +12318,11 @@ async function changeUserRole(userId, newRole, userName, userEmail) {
     if (auth && auth.currentUser && (auth.currentUser.uid === userId || (userEmail && auth.currentUser.email.toLowerCase() === userEmail.toLowerCase()))) {
       selectedRole = newRole;
       saveActiveSession(auth.currentUser, newRole);
+      if (window.NavigationController && typeof window.NavigationController.handleAccountSwitch === "function") {
+        window.NavigationController.handleAccountSwitch(newRole, showScreen);
+      } else if (!canAccessScreen(window._currentActiveScreen || "patient", newRole)) {
+        showScreen(getRoleDefaultScreen(newRole));
+      }
       if (typeof updateNavVisibility === "function") updateNavVisibility(auth.currentUser);
     }
 

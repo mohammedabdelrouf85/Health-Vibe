@@ -45,8 +45,23 @@ const DATA_SOURCES = {
   APPOINTMENTS: 'appointments',
   REPORTS: 'reports',
   MEDICATIONS: 'medications',
-  ATTACHMENTS: 'attachments'
+  ATTACHMENTS: 'attachments',
+  MEDICAL_HISTORY: 'medical_history',
+  DOCTOR_RECORDS: 'doctor_records',
+  CLINICS: 'clinics',
+  NOTIFICATIONS: 'notifications',
+  UPLOADED_DOCUMENTS: 'uploaded_documents'
 };
+
+const CORE_CLINICAL_SOURCES = [
+  DATA_SOURCES.PATIENT_PROFILES,
+  DATA_SOURCES.ASSESSMENTS,
+  DATA_SOURCES.MEASUREMENTS,
+  DATA_SOURCES.APPOINTMENTS,
+  DATA_SOURCES.REPORTS,
+  DATA_SOURCES.MEDICATIONS,
+  DATA_SOURCES.ATTACHMENTS
+];
 
 const DATA_SOURCE_COLLECTIONS = {
   [DATA_SOURCES.PATIENT_PROFILES]: 'users',
@@ -55,7 +70,12 @@ const DATA_SOURCE_COLLECTIONS = {
   [DATA_SOURCES.APPOINTMENTS]: 'appointments',
   [DATA_SOURCES.REPORTS]: 'clinical_reports',
   [DATA_SOURCES.MEDICATIONS]: 'prescriptions',
-  [DATA_SOURCES.ATTACHMENTS]: 'case_files'
+  [DATA_SOURCES.ATTACHMENTS]: 'case_files',
+  [DATA_SOURCES.MEDICAL_HISTORY]: 'medical_history',
+  [DATA_SOURCES.DOCTOR_RECORDS]: 'users',
+  [DATA_SOURCES.CLINICS]: 'clinics',
+  [DATA_SOURCES.NOTIFICATIONS]: 'email_notifications',
+  [DATA_SOURCES.UPLOADED_DOCUMENTS]: 'case_files'
 };
 
 const PROVENANCE_SOURCES = {
@@ -177,6 +197,61 @@ const EMPTY_STATES = {
     messageAr: 'لم يتم رفع تقارير أشعة أو تحاليل طبية. يمكنك رفع ملفات PDF أو صور الفحوصات بأمان.',
     messageEn: 'No lab reports or radiology scans attached. You can securely upload PDF or image files.',
     suggestedAction: 'upload_file'
+  },
+  [DATA_SOURCES.MEDICAL_HISTORY]: {
+    status: 'empty',
+    code: 'NO_MEDICAL_HISTORY_RECORDED',
+    isAvailable: false,
+    icon: '📜',
+    titleAr: 'لا يوجد تاريخ مرضي مسجل',
+    titleEn: 'No Medical History Recorded',
+    messageAr: 'لم يتم تسجيل أمراض مزمنة، حساسيات، أو جراحات سابقة لهذا المريض.',
+    messageEn: 'No chronic conditions, allergies, or past surgeries recorded for this patient.',
+    suggestedAction: 'edit_profile'
+  },
+  [DATA_SOURCES.DOCTOR_RECORDS]: {
+    status: 'empty',
+    code: 'NO_DOCTOR_RECORDS',
+    isAvailable: false,
+    icon: '👨‍⚕️',
+    titleAr: 'لا توجد سجلات أطباء متاحة',
+    titleEn: 'No Doctor Records Available',
+    messageAr: 'لا يوجد أطباء معتمدون متاحون في هذه العيادة حالياً.',
+    messageEn: 'No verified practitioners currently linked to this clinic.',
+    suggestedAction: 'contact_support'
+  },
+  [DATA_SOURCES.CLINICS]: {
+    status: 'empty',
+    code: 'NO_CLINICS_RECORDED',
+    isAvailable: false,
+    icon: '🏥',
+    titleAr: 'لا توجد عيادات مسجلة',
+    titleEn: 'No Clinics Available',
+    messageAr: 'لا توجد مراكز أو عيادات معتمدة مرتبطة حالياً.',
+    messageEn: 'No verified clinic branches registered currently.',
+    suggestedAction: 'contact_support'
+  },
+  [DATA_SOURCES.NOTIFICATIONS]: {
+    status: 'empty',
+    code: 'NO_NOTIFICATIONS_RECORDED',
+    isAvailable: false,
+    icon: '🔔',
+    titleAr: 'لا توجد إشعارات مسجلة',
+    titleEn: 'No Notifications Recorded',
+    messageAr: 'لا توجد إشعارات سريرية أو تنبيهات مواعيد سابقة لهذا الحساب.',
+    messageEn: 'No clinical alerts or appointment notifications sent to this account.',
+    suggestedAction: 'check_settings'
+  },
+  [DATA_SOURCES.UPLOADED_DOCUMENTS]: {
+    status: 'empty',
+    code: 'NO_DOCUMENTS_UPLOADED',
+    isAvailable: false,
+    icon: '📁',
+    titleAr: 'لا توجد مستندات مرفوعة',
+    titleEn: 'No Uploaded Documents',
+    messageAr: 'لم يتم رفع مستندات طبية، تقارير مختبر أو أشعة لهذا الملف.',
+    messageEn: 'No medical documents, lab reports, or scans uploaded for this file.',
+    suggestedAction: 'upload_file'
   }
 };
 
@@ -227,8 +302,9 @@ function validateRecordRelationships(sourceName, record = {}, contextDatabase = 
     return { isValid: false, errors: ['Record must be a non-null object.'], validatedKeys };
   }
 
-  // 1. Patient Profile Linkage (All records except users must link to a valid patient)
-  if (sourceName !== DATA_SOURCES.PATIENT_PROFILES) {
+  // 1. Patient Profile Linkage (All records except users, clinics, and doctor records must link to a valid patient)
+  const nonPatientSources = [DATA_SOURCES.PATIENT_PROFILES, DATA_SOURCES.CLINICS, DATA_SOURCES.DOCTOR_RECORDS];
+  if (!nonPatientSources.includes(sourceName)) {
     const patientId = record.patientId || record.userId;
     if (!patientId || typeof patientId !== 'string' || !patientId.trim()) {
       errors.push(`Missing mandatory foreign key 'patientId' for ${sourceName}.`);
@@ -251,10 +327,10 @@ function validateRecordRelationships(sourceName, record = {}, contextDatabase = 
     validatedKeys.clinicId = clinicId;
   }
 
-  // 3. Clinical Case Linkage (for measurements, reports, attachments, and prescriptions)
-  if ([DATA_SOURCES.REPORTS, DATA_SOURCES.ATTACHMENTS].includes(sourceName) || (record.caseId)) {
+  // 3. Clinical Case Linkage (for measurements, reports, attachments, uploaded documents, and prescriptions)
+  if ([DATA_SOURCES.REPORTS, DATA_SOURCES.ATTACHMENTS, DATA_SOURCES.UPLOADED_DOCUMENTS].includes(sourceName) || (record.caseId)) {
     const caseId = record.caseId || record.originalCaseId;
-    if ([DATA_SOURCES.REPORTS, DATA_SOURCES.ATTACHMENTS].includes(sourceName) && !caseId) {
+    if ([DATA_SOURCES.REPORTS, DATA_SOURCES.ATTACHMENTS, DATA_SOURCES.UPLOADED_DOCUMENTS].includes(sourceName) && !caseId) {
       errors.push(`Missing mandatory foreign key 'caseId' for ${sourceName}.`);
     } else if (caseId) {
       validatedKeys.caseId = String(caseId).trim();
@@ -305,6 +381,58 @@ function validateRecordRelationships(sourceName, record = {}, contextDatabase = 
     }
   }
 
+  // 7. Doctor Records Specific Linkage
+  if (sourceName === DATA_SOURCES.DOCTOR_RECORDS) {
+    const docUid = record.id || record.uid || record.doctorId;
+    if (!docUid) {
+      errors.push(`Doctor records must contain a valid practitioner identifier ('id' or 'doctorId').`);
+    } else {
+      validatedKeys.doctorId = String(docUid).trim();
+    }
+    const hasLicense = record.medicalLicenseNumber || record.licenseNumber || record.doctorLicense || record.license;
+    if (!hasLicense) {
+      errors.push(`Doctor records must contain verified medical syndicate license credentials.`);
+    }
+  }
+
+  // 8. Clinics Specific Linkage
+  if (sourceName === DATA_SOURCES.CLINICS) {
+    const cId = record.id || record.clinicId;
+    if (!cId) {
+      errors.push(`Clinic records must contain a valid clinic identifier ('id' or 'clinicId').`);
+    } else {
+      validatedKeys.clinicId = String(cId).trim();
+    }
+    const clinicName = record.name || record.clinicName;
+    if (!clinicName || !String(clinicName).trim()) {
+      errors.push(`Clinic records must contain a verified clinic name.`);
+    }
+  }
+
+  // 9. Notifications Specific Linkage
+  if (sourceName === DATA_SOURCES.NOTIFICATIONS) {
+    const notifId = record.id || record.notificationId;
+    if (!notifId) {
+      errors.push(`Notifications must contain a distinct notification identifier.`);
+    }
+    const recipient = record.recipient || record.patientEmail || record.email || record.patientId;
+    if (!recipient) {
+      errors.push(`Notifications must link to a verified recipient address or patientId.`);
+    }
+  }
+
+  // 10. Uploaded Documents Specific Linkage
+  if (sourceName === DATA_SOURCES.UPLOADED_DOCUMENTS) {
+    const filePath = record.storagePath || record.downloadURL || record.path;
+    if (!filePath) {
+      errors.push(`Uploaded documents must contain a secure persistent storagePath.`);
+    }
+    const fileName = record.fileName || record.safeFileName || '';
+    if (fileName && !fileName.match(/\.(pdf|jpg|jpeg|png|webp)$/i)) {
+      errors.push(`Uploaded documents must have an allowed medical file extension (PDF, JPG, PNG, WEBP).`);
+    }
+  }
+
   return {
     isValid: errors.length === 0,
     errors,
@@ -341,7 +469,16 @@ function validateDatabaseQuery(sourceName, queryParams = {}, requesterUser = {})
   const isSupport = role === 'support';
 
   // 🛑 SUPPORT ROLE RESTRICTION: Barred from clinical collections
-  if (isSupport && [DATA_SOURCES.ASSESSMENTS, DATA_SOURCES.MEASUREMENTS, DATA_SOURCES.REPORTS, DATA_SOURCES.MEDICATIONS, DATA_SOURCES.ATTACHMENTS].includes(sourceName)) {
+  const clinicalSources = [
+    DATA_SOURCES.ASSESSMENTS,
+    DATA_SOURCES.MEASUREMENTS,
+    DATA_SOURCES.REPORTS,
+    DATA_SOURCES.MEDICATIONS,
+    DATA_SOURCES.ATTACHMENTS,
+    DATA_SOURCES.MEDICAL_HISTORY,
+    DATA_SOURCES.UPLOADED_DOCUMENTS
+  ];
+  if (isSupport && clinicalSources.includes(sourceName)) {
     return { isValid: false, error: 'ACCESS_DENIED: Support role is strictly forbidden from querying clinical records.' };
   }
 
@@ -350,11 +487,15 @@ function validateDatabaseQuery(sourceName, queryParams = {}, requesterUser = {})
 
   // 🛡️ PATIENT PRIVACY ENFORCEMENT: Patient can only query their own records
   if (role === 'patient') {
-    if (!targetPatientId) {
-      return { isValid: false, error: `Patient queries on ${sourceName} must explicitly filter by their own 'patientId'.` };
-    }
-    if (targetPatientId !== requesterUser.uid) {
-      return { isValid: false, error: `ACCESS_DENIED: Cross-patient data access forbidden. Requester '${requesterUser.uid}' cannot query '${targetPatientId}'.` };
+    if ([DATA_SOURCES.DOCTOR_RECORDS, DATA_SOURCES.CLINICS].includes(sourceName)) {
+      // Patients are permitted to query public verified doctor directory and clinic branches
+    } else {
+      if (!targetPatientId) {
+        return { isValid: false, error: `Patient queries on ${sourceName} must explicitly filter by their own 'patientId'.` };
+      }
+      if (targetPatientId !== requesterUser.uid) {
+        return { isValid: false, error: `ACCESS_DENIED: Cross-patient data access forbidden. Requester '${requesterUser.uid}' cannot query '${targetPatientId}'.` };
+      }
     }
   }
 
@@ -481,14 +622,42 @@ function enforceRecordAccessPermission(sourceName, record = {}, requesterUser = 
   }
 
   // 2. Support role is completely barred from clinical content
-  if (isSupport) {
-    if ([DATA_SOURCES.ASSESSMENTS, DATA_SOURCES.MEASUREMENTS, DATA_SOURCES.REPORTS, DATA_SOURCES.MEDICATIONS, DATA_SOURCES.ATTACHMENTS].includes(sourceName)) {
-      return { allowed: false, reason: 'SUPPORT_ROLE_FORBIDDEN_FROM_CLINICAL_DATA' };
-    }
+  const clinicalSources = [
+    DATA_SOURCES.ASSESSMENTS,
+    DATA_SOURCES.MEASUREMENTS,
+    DATA_SOURCES.REPORTS,
+    DATA_SOURCES.MEDICATIONS,
+    DATA_SOURCES.ATTACHMENTS,
+    DATA_SOURCES.MEDICAL_HISTORY,
+    DATA_SOURCES.UPLOADED_DOCUMENTS
+  ];
+  if (isSupport && clinicalSources.includes(sourceName)) {
+    return { allowed: false, reason: 'SUPPORT_ROLE_FORBIDDEN_FROM_CLINICAL_DATA' };
   }
 
   // 3. Patient self-ownership verification
   if (role === 'patient') {
+    if (sourceName === DATA_SOURCES.DOCTOR_RECORDS) {
+      const sanitized = { ...record };
+      delete sanitized.phone;
+      delete sanitized.personalEmail;
+      delete sanitized.internalNotes;
+      delete sanitized.nationalId;
+      return { allowed: true, sanitizedRecord: sanitized };
+    }
+
+    if (sourceName === DATA_SOURCES.CLINICS) {
+      return { allowed: true, sanitizedRecord: { ...record } };
+    }
+
+    if (sourceName === DATA_SOURCES.NOTIFICATIONS) {
+      const isRecipient = (record.patientId === requesterUser.uid) || (record.userId === requesterUser.uid) || (record.recipient === requesterUser.email);
+      if (!isRecipient) {
+        return { allowed: false, reason: 'CROSS_PATIENT_ACCESS_DENIED' };
+      }
+      return { allowed: true, sanitizedRecord: { ...record } };
+    }
+
     if (patientId !== requesterUser.uid) {
       return { allowed: false, reason: 'CROSS_PATIENT_ACCESS_DENIED' };
     }
@@ -548,13 +717,13 @@ function enforceRecordAccessPermission(sourceName, record = {}, requesterUser = 
 // =============================================================================
 
 /**
- * Authoritatively audits and aggregates all 7 data sources for a target patient.
+ * Authoritatively audits and aggregates all data sources for a target patient.
  * Resolves database relationships, enforces permissions, preserves provenance,
  * and substitutes explicit empty/unavailable states for absent data.
  *
  * @param {string} patientId
  * @param {object} requesterUser { uid, role, clinicId }
- * @param {object} databaseStore Mock or live store { users, cases, measurements, appointments, reports, prescriptions, files }
+ * @param {object} databaseStore Mock or live store { users, cases, measurements, appointments, reports, prescriptions, files, medical_history, clinics, notifications }
  * @returns {Promise<object>} Comprehensive audit summary
  */
 async function auditPatientDataSources(patientId, requesterUser = {}, databaseStore = {}) {
@@ -584,9 +753,9 @@ async function auditPatientDataSources(patientId, requesterUser = {}, databaseSt
   const getRecords = (collection, filterField = 'patientId') => {
     let raw = [];
     if (Array.isArray(collection)) {
-      raw = collection.filter(r => r[filterField] === patientId);
+      raw = collection.filter(r => r && (r[filterField] === patientId || (filterField === 'patientId' && r.userId === patientId)));
     } else if (collection && typeof collection === 'object') {
-      raw = Object.values(collection).filter(r => r && r[filterField] === patientId);
+      raw = Object.values(collection).filter(r => r && (r[filterField] === patientId || (filterField === 'patientId' && r.userId === patientId)));
     }
     return raw;
   };
@@ -699,6 +868,104 @@ async function auditPatientDataSources(patientId, requesterUser = {}, databaseSt
     ? { isAvailable: true, count: allowedFiles.length, records: allowedFiles }
     : getExplicitEmptyState(DATA_SOURCES.ATTACHMENTS, { patientId });
 
+  // 8. Medical History
+  const rawHistory = getRecords(databaseStore.medical_history || databaseStore[DATA_SOURCE_COLLECTIONS[DATA_SOURCES.MEDICAL_HISTORY]]);
+  if (rawHistory.length === 0 && userDoc && userDoc.medicalProfile) {
+    rawHistory.push({ patientId, ...userDoc.medicalProfile, source: 'patient_profile_baseline' });
+  }
+  const allowedHistory = [];
+  for (const h of rawHistory) {
+    const perm = enforceRecordAccessPermission(DATA_SOURCES.MEDICAL_HISTORY, h, requesterUser);
+    if (perm.allowed) {
+      const rel = validateRecordRelationships(DATA_SOURCES.MEDICAL_HISTORY, h, databaseStore);
+      allowedHistory.push({
+        ...perm.sanitizedRecord,
+        _relationalIntegrity: rel
+      });
+    }
+  }
+
+  const medicalHistoryState = allowedHistory.length > 0
+    ? { isAvailable: true, count: allowedHistory.length, records: allowedHistory }
+    : getExplicitEmptyState(DATA_SOURCES.MEDICAL_HISTORY, { patientId });
+
+  // 9. Doctor Records (Linked Attending Doctors)
+  const linkedDocIds = new Set();
+  [...allowedCases, ...allowedAppts, ...allowedReports, ...allowedMeds].forEach(r => {
+    const dId = r.assignedDoctorId || r.approvingDoctorId || r.doctorId || r.doctorUid;
+    if (dId) linkedDocIds.add(dId);
+  });
+  if (userDoc?.assignedDoctorId) linkedDocIds.add(userDoc.assignedDoctorId);
+
+  const allowedDoctorRecords = [];
+  for (const docId of linkedDocIds) {
+    const docRecord = databaseStore.users?.get ? databaseStore.users.get(docId) : (databaseStore.users?.[docId] || databaseStore.doctors?.[docId]);
+    if (docRecord) {
+      const perm = enforceRecordAccessPermission(DATA_SOURCES.DOCTOR_RECORDS, docRecord, requesterUser);
+      if (perm.allowed) {
+        allowedDoctorRecords.push(perm.sanitizedRecord);
+      }
+    }
+  }
+
+  const doctorRecordsState = allowedDoctorRecords.length > 0
+    ? { isAvailable: true, count: allowedDoctorRecords.length, records: allowedDoctorRecords }
+    : getExplicitEmptyState(DATA_SOURCES.DOCTOR_RECORDS, { patientId });
+
+  // 10. Clinics
+  const linkedClinicIds = new Set();
+  if (userDoc?.clinicId) linkedClinicIds.add(userDoc.clinicId);
+  [...allowedCases, ...allowedAppts].forEach(r => {
+    if (r.clinicId) linkedClinicIds.add(r.clinicId);
+  });
+
+  const allowedClinics = [];
+  for (const cId of linkedClinicIds) {
+    const clinicRecord = databaseStore.clinics?.get ? databaseStore.clinics.get(cId) : (databaseStore.clinics?.[cId] || (Array.isArray(databaseStore.clinics) ? databaseStore.clinics.find(c => c.id === cId) : null));
+    if (clinicRecord) {
+      const perm = enforceRecordAccessPermission(DATA_SOURCES.CLINICS, clinicRecord, requesterUser);
+      if (perm.allowed) {
+        allowedClinics.push(perm.sanitizedRecord);
+      }
+    }
+  }
+
+  const clinicsState = allowedClinics.length > 0
+    ? { isAvailable: true, count: allowedClinics.length, records: allowedClinics }
+    : getExplicitEmptyState(DATA_SOURCES.CLINICS, { patientId });
+
+  // 11. Notifications
+  const rawNotifs = getRecords(databaseStore.email_notifications || databaseStore.notifications || databaseStore[DATA_SOURCE_COLLECTIONS[DATA_SOURCES.NOTIFICATIONS]]);
+  const allowedNotifs = [];
+  for (const n of rawNotifs) {
+    const perm = enforceRecordAccessPermission(DATA_SOURCES.NOTIFICATIONS, n, requesterUser);
+    if (perm.allowed) {
+      allowedNotifs.push(perm.sanitizedRecord);
+    }
+  }
+
+  const notificationsState = allowedNotifs.length > 0
+    ? { isAvailable: true, count: allowedNotifs.length, records: allowedNotifs }
+    : getExplicitEmptyState(DATA_SOURCES.NOTIFICATIONS, { patientId });
+
+  // 12. Uploaded Documents
+  const rawUploads = getRecords(databaseStore.case_files || databaseStore.uploaded_documents || databaseStore[DATA_SOURCE_COLLECTIONS[DATA_SOURCES.UPLOADED_DOCUMENTS]]);
+  const allowedUploads = [];
+  for (const u of rawUploads) {
+    const perm = enforceRecordAccessPermission(DATA_SOURCES.UPLOADED_DOCUMENTS, u, requesterUser);
+    if (perm.allowed) {
+      const rel = validateRecordRelationships(DATA_SOURCES.UPLOADED_DOCUMENTS, u, databaseStore);
+      allowedUploads.push({
+        ...perm.sanitizedRecord,
+        _relationalIntegrity: rel
+      });
+    }
+  }
+
+  const uploadedDocumentsState = allowedUploads.length > 0
+    ? { isAvailable: true, count: allowedUploads.length, records: allowedUploads }
+    : getExplicitEmptyState(DATA_SOURCES.UPLOADED_DOCUMENTS, { patientId });
+
   return {
     patientId,
     auditedAt: new Date().toISOString(),
@@ -710,13 +977,19 @@ async function auditPatientDataSources(patientId, requesterUser = {}, databaseSt
       [DATA_SOURCES.APPOINTMENTS]: appointmentsState,
       [DATA_SOURCES.REPORTS]: reportsState,
       [DATA_SOURCES.MEDICATIONS]: medicationsState,
-      [DATA_SOURCES.ATTACHMENTS]: attachmentsState
+      [DATA_SOURCES.ATTACHMENTS]: attachmentsState,
+      [DATA_SOURCES.MEDICAL_HISTORY]: medicalHistoryState,
+      [DATA_SOURCES.DOCTOR_RECORDS]: doctorRecordsState,
+      [DATA_SOURCES.CLINICS]: clinicsState,
+      [DATA_SOURCES.NOTIFICATIONS]: notificationsState,
+      [DATA_SOURCES.UPLOADED_DOCUMENTS]: uploadedDocumentsState
     }
   };
 }
 
 module.exports = {
   DATA_SOURCES,
+  CORE_CLINICAL_SOURCES,
   DATA_SOURCE_COLLECTIONS,
   PROVENANCE_SOURCES,
   MEASUREMENT_TYPES,
