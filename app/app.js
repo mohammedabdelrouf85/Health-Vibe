@@ -9566,10 +9566,25 @@ async function renderPatientAppointmentsList() {
 
   if (db && user && !user.isAnonymous) {
     try {
-      const snap = await db.collection("appointments").where("patientId", "==", patientId).get();
-      snap.forEach(doc => {
-        appts.push(doc.data());
-      });
+      let snap;
+      if (selectedRole === ROLES.DOCTOR) {
+        snap = await db.collection("appointments").where("doctorId", "==", user.uid).get();
+      } else if (selectedRole === ROLES.CLINIC_ADMIN) {
+        const profile = window._cachedUserDoc || {};
+        const clinicId = profile.clinicId || profile.clinic;
+        if (clinicId) {
+          snap = await db.collection("appointments").where("clinicId", "==", clinicId).get();
+        } else {
+          snap = await db.collection("appointments").where("patientId", "==", patientId).get();
+        }
+      } else {
+        snap = await db.collection("appointments").where("patientId", "==", patientId).get();
+      }
+      if (snap) {
+        snap.forEach(doc => {
+          appts.push(doc.data());
+        });
+      }
     } catch (e) {
       console.warn("Could not query appointments from Firestore, using local cache:", e);
     }
@@ -9583,15 +9598,23 @@ async function renderPatientAppointmentsList() {
 
   const countBadge = document.getElementById("patientApptsCount");
   if (countBadge) {
-    countBadge.textContent = isEn ? `${merged.length} appointments` : `${merged.length} مواعيد`;
+    countBadge.textContent = isEn
+      ? (selectedRole === ROLES.DOCTOR ? `${merged.length} consultations` : `${merged.length} appointments`)
+      : (selectedRole === ROLES.DOCTOR ? `${merged.length} استشارات` : `${merged.length} مواعيد`);
   }
 
   if (merged.length === 0) {
+    const emptyTitle = isEn
+      ? (selectedRole === ROLES.DOCTOR ? "No Consultations Scheduled" : "No Appointments Scheduled")
+      : (selectedRole === ROLES.DOCTOR ? "لا توجد مواعيد استشارة محجوزة معك" : "لا توجد مواعيد محجوزة حالياً");
+    const emptyMsg = isEn
+      ? (selectedRole === ROLES.DOCTOR ? "Patients have not booked any appointments with your clinic profile yet. Scheduled appointments will appear here." : "Select your preferred date, doctor, and time slot above to schedule an authentic medical consultation.")
+      : (selectedRole === ROLES.DOCTOR ? "لم يقم أي مريض بحجز موعد استشارة معك حتى الآن. تظهر المواعيد هنا فور تأكيدها من المرضى." : "يمكنك اختيار الطبيب واليوم والفترة الزمنية المناسبة من النموذج أعلاه لحجز استشارتك الطبية.");
     container.innerHTML = `
       <div class="hv-state-card" style="margin: 16px 0; padding: 28px 16px;">
         <span class="state-icon">📅</span>
-        <h4>${isEn ? "No Appointments Scheduled" : "لا توجد مواعيد محجوزة حالياً"}</h4>
-        <p>${isEn ? "Select your preferred date, doctor, and time slot above to schedule an authentic medical consultation." : "يمكنك اختيار الطبيب واليوم والفترة الزمنية المناسبة من النموذج أعلاه لحجز استشارتك الطبية."}</p>
+        <h4>${emptyTitle}</h4>
+        <p>${emptyMsg}</p>
       </div>
     `;
     return;
@@ -9645,10 +9668,10 @@ async function renderPatientAppointmentsList() {
             <span class="pill" style="background:var(--surface-3); color:var(--ink); font-size:11px;">⏰ ${appt.dateLabel || appt.date} - ${appt.timeSlot}</span>
           </div>
           <strong style="display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px;">
-            ${appt.doctorName}
+            ${selectedRole === ROLES.DOCTOR ? (appt.patientName || appt.patientEmail || (isEn ? "Patient Consultation" : "استشارة مريض")) : appt.doctorName}
           </strong>
           <span style="font-size: 12px; color: var(--muted); display: block;">
-            ${appt.clinicName || appt.doctorSpecialty}
+            ${selectedRole === ROLES.DOCTOR ? (appt.patientEmail || appt.patientPhone || (isEn ? "Registered Patient" : "مريض مسجل")) : (appt.clinicName || appt.doctorSpecialty)}
           </span>
           ${appt.notes ? `<p style="margin: 6px 0 0; font-size: 12px; color: var(--ink); opacity: 0.85;">💬 ${appt.notes}</p>` : ""}
           ${appt.history && appt.history.length > 1 ? `
