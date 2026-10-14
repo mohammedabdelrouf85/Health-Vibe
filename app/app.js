@@ -15204,6 +15204,74 @@ function getClinicalGuardrailDisclaimer(isEn) {
     : `<div style="margin-top: 12px; padding: 8px 12px; background: rgba(239, 68, 68, 0.06); border-inline-start: 3px solid #ef4444; border-radius: 6px; font-size: 11.5px; color: var(--muted);"><strong style="color: #ef4444;">🛡️ حاجز الأمان السريري:</strong> المساعد لا يقدم تشخيصاً مستقلاً ولا يصف أو يعدل أي علاج. دوره يقتصر حصرياً على توضيح ما اعتمده الطبيب البشري المرخص في تقريرك. في حالات الطوارئ اتصل بالإسعاف (123) فوراً.</div>`;
 }
 
+function checkNavigationIntentInClient(query, isEn) {
+  const q = String(query || "").toLowerCase();
+  const navTargets = [
+    {
+      screen: "appointments",
+      pattern: /موعد|مواعيد|حجز|دكتور|طبيب|استشارة|appointment|book|schedule|consultation/i,
+      labelEn: "Open Appointments",
+      labelAr: "الانتقال إلى المواعيد",
+      hintEn: "You can manage, book, or view your doctor consultations in the Appointments screen.",
+      hintAr: "يمكنك متابعة وحجز استشاراتك الطبية من خلال شاشة المواعيد."
+    },
+    {
+      screen: "report",
+      pattern: /تقرير|تقريري|التقرير الطبي|عرض التقرير|full report|view report|my report|certified report/i,
+      labelEn: "View Full Report",
+      labelAr: "عرض التقرير المعتمد",
+      hintEn: "You can view and download your full certified medical report in the Report screen.",
+      hintAr: "يمكنك الاطلاع على تقريرك الطبي المعتمد بالكامل من شاشة التقرير."
+    },
+    {
+      screen: "assessment",
+      pattern: /فحص جديد|بدء فحص|تسجيل تنفس|اختبار تنفس|فحص تنفسي|new test|start test|new assessment|take assessment/i,
+      labelEn: "Start Breathing Assessment",
+      labelAr: "بدء فحص تنفسي جديد",
+      hintEn: "You can start a new guided breathing assessment anytime from the Assessment screen.",
+      hintAr: "يمكنك بدء فحص تنفسي جديد وموجه من خلال شاشة الفحص."
+    },
+    {
+      screen: "history",
+      pattern: /سجل|فحوصاتي|الفحوصات السابقة|تاريخ|سجل الفحوصات|past tests|test history|records|my history/i,
+      labelEn: "View Test History",
+      labelAr: "عرض سجل الفحوصات",
+      hintEn: "Your past assessments and progress trends are organized in the History screen.",
+      hintAr: "يمكنك مراجعة كافة فحوصاتك السابقة وتطور حالتك من شاشة السجل."
+    },
+    {
+      screen: "profile",
+      pattern: /ملفي|حسابي|إعدادات|اعدادات|بياناتي|profile|account|settings|my info/i,
+      labelEn: "Open Profile & Settings",
+      labelAr: "الملف الشخصي والإعدادات",
+      hintEn: "Manage your profile, emergency contacts, and notifications in Profile Settings.",
+      hintAr: "يمكنك إدارة بياناتك الشخصية وإعدادات الحساب والإشعارات من شاشة الملف الشخصي."
+    },
+    {
+      screen: "feedback",
+      pattern: /شكوى|اقتراح|رأي|تقييم|دعم فني|feedback|support|suggestion/i,
+      labelEn: "Submit Feedback & Support",
+      labelAr: "الدعم الفني والتقييم",
+      hintEn: "Share your feedback or get support through the Feedback screen.",
+      hintAr: "يمكنك مشاركة ملاحظاتك أو طلب المساعدة من شاشة الملاحظات."
+    }
+  ];
+
+  for (const t of navTargets) {
+    if (t.pattern.test(q)) {
+      return {
+        isNavigation: true,
+        targetScreen: t.screen,
+        label: isEn ? t.labelEn : t.labelAr,
+        message: isEn
+          ? `🧭 <strong>Navigation Assistance:</strong><br><br>${t.hintEn}<br><br><button type="button" class="assistant-nav-btn outline-button" style="padding: 4px 12px; border-radius: 16px; font-weight: 600;" onclick="if(typeof showScreen==='function')showScreen('${t.screen}')">➡️ ${t.labelEn}</button>`
+          : `🧭 <strong>المساعدة في التنقل بالتطبيق:</strong><br><br>${t.hintAr}<br><br><button type="button" class="assistant-nav-btn outline-button" style="padding: 4px 12px; border-radius: 16px; font-weight: 600;" onclick="if(typeof showScreen==='function')showScreen('${t.screen}')">➡️ ${t.labelAr}</button>`
+      };
+    }
+  }
+  return { isNavigation: false };
+}
+
 // ── CLINICAL ASSISTANT: EXCLUSIVELY EXPLAINS CERTIFIED & APPROVED REPORTS ──
 async function getLatestApprovedReportForAssistant(user) {
   if (!user || !db) return { status: "none", report: null };
@@ -15306,6 +15374,7 @@ async function renderAssistantScreen() {
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Doctor recommendations" : "تعليمات الطبيب"}')">💡 ${isEn ? "Instructions" : "تعليمات الطبيب"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Explain medical terms in my report" : "شرح مصطلحات التقرير"}')">📖 ${isEn ? "Explain Terms" : "شرح المصطلحات"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Help me prepare questions for my doctor" : "تجهيز أسئلة للطبيب"}')">📋 ${isEn ? "Doctor Questions" : "أسئلة للطبيب"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "How do I navigate to my appointments?" : "كيف أنتقل لمواعيدي؟"}')">🧭 ${isEn ? "Navigation" : "التنقل بالتطبيق"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #ef4444; color: #ef4444;" onclick="sendAssistantQuickPrompt('${isEn ? "Approved emergency guidance and red flags" : "إرشادات الطوارئ وعلامات الخطر"}')">🚨 ${isEn ? "Emergency Guidance" : "إرشادات الطوارئ"}</button>
       `;
     }
@@ -15567,6 +15636,21 @@ async function handleSendChatMessage() {
     return;
   }
 
+  // Check if user is asking for navigation assistance within the app
+  const isNavQuery = /مواعيد|موعد|حجز|تقريري|عرض التقرير|فحص جديد|بدء فحص|سجل الفحوصات|الملف الشخصي|اعدادات|شكوى|دعم|مساعدة|navigate|navigation|where is|how to go|take me to|find my|book appointment|view report|open settings|my history/i.test(q);
+  if (isNavQuery) {
+    const navIntent = typeof checkNavigationIntentInClient === "function"
+      ? checkNavigationIntentInClient(query, isEn)
+      : null;
+    if (navIntent && navIntent.isNavigation) {
+      botResponse = navIntent.message + disclaimerHtml;
+      setTrustedHtml(thinkingBubble, botResponse);
+      saveHistory(botResponse);
+      if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+  }
+
   // Check if user is asking to prepare questions for the doctor
   const isDoctorQuestionsQuery = /جهز.*أسئلة|اسئلة للطبيب|اسئلة للدكتور|ماذا اسأل|ماذا أسأل|اسئلة الاستشارة|أسئلة للمناقشة|أسئلة للمتابعة|prepare.*question|questions.*doctor|questions.*physician|what.*ask.*doctor|consultation questions/i.test(q);
   if (isDoctorQuestionsQuery) {
@@ -15751,6 +15835,7 @@ if (typeof window !== "undefined") {
   if (typeof saveAssistantChatMessage !== "undefined") window.saveAssistantChatMessage = saveAssistantChatMessage;
   if (typeof clearAssistantChatHistory !== "undefined") window.clearAssistantChatHistory = clearAssistantChatHistory;
   if (typeof ASSISTANT_CHAT_RETENTION_DAYS !== "undefined") window.ASSISTANT_CHAT_RETENTION_DAYS = ASSISTANT_CHAT_RETENTION_DAYS;
+  if (typeof checkNavigationIntentInClient !== "undefined") window.checkNavigationIntentInClient = checkNavigationIntentInClient;
 }
 
 window.sendAssistantQuickPrompt = function(promptText) {

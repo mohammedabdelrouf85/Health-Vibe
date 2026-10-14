@@ -76,6 +76,7 @@ const operationalSwitchesService = require('./operational-switches-service');
 const caseHandoverService = require('./case-handover-service');
 const caseProgressService = require('./case-progress-service');
 const dataSourceAuditService = require('./data-source-audit-service');
+const assistantService = require('./assistant-service');
 
 // =============================================================================
 // 🌍 DUAL ENVIRONMENT CONFIGURATION (Development vs Production)
@@ -307,7 +308,9 @@ function maskServerSecrets(value) {
     'JWT_SECRET',
     'APP_CHECK_SECRET',
     'STORAGE_SIGNING_KEY',
-    'ENCRYPTION_KEY'
+    'ENCRYPTION_KEY',
+    'GEMINI_API_KEY',
+    'OPENAI_API_KEY'
   ];
 
   for (const envKey of sensitiveEnvKeys) {
@@ -11535,6 +11538,89 @@ app.post('/api/scribe/purge-recordings', requireAuth, requireAdmin, (req, res) =
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
   }
+});
+
+app.assistantService = assistantService;
+
+// =============================================================================
+// 🤖 CLINICAL AI ASSISTANT ROUTES
+// Explaining approved reports, terminology, doctor questions, navigation & AI providers
+// =============================================================================
+
+/**
+ * POST /api/assistant/chat
+ * Secure clinical AI assistant query handler.
+ * Enforces zero-trust patient authorization, grounded reporting, safety guardrails,
+ * and handles AI provider availability cleanly without hallucinating or fabricating responses.
+ */
+app.post('/api/assistant/chat', operationalSwitchesService.requireFeatureEnabled('assistant'), requireAuth, async (req, res) => {
+  try {
+    const { query, caseId, isEn, forceAiProvider } = req.body || {};
+
+    const result = await assistantService.processAssistantQuery({
+      user: req.user,
+      query,
+      caseId,
+      db,
+      isEn,
+      forceAiProvider: Boolean(forceAiProvider)
+    });
+
+    res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    const statusCode = err.statusCode || (err.code === 'UNAUTHORIZED_ACCESS' || err.code === 'REPORT_NOT_APPROVED' ? 403 : 400);
+    res.status(statusCode).json({
+      success: false,
+      error: err.code || 'ASSISTANT_QUERY_FAILED',
+      message: err.message,
+      provider: err.provider || null
+    });
+  }
+});
+
+/**
+ * GET /api/assistant/history
+ * Fetches conversation history governed by 30-day retention rules.
+ */
+app.get('/api/assistant/history', requireAuth, (req, res) => {
+  try {
+    const { caseId } = req.query || {};
+    const history = assistantService.pruneChatHistory(req.user.uid, caseId);
+    res.json({ success: true, history, retentionDays: assistantService.ASSISTANT_CHAT_RETENTION_DAYS });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * POST /api/assistant/history/clear
+ * Clears conversation history on patient request (right to erasure).
+ */
+app.post('/api/assistant/history/clear', requireAuth, (req, res) => {
+  try {
+    const { caseId } = req.body || {};
+    assistantService.clearChatHistory(req.user.uid, caseId);
+    res.json({ success: true, message: 'Conversation history cleared successfully.' });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/assistant/provider-status
+ * Returns non-sensitive status of configured AI providers.
+ */
+app.get('/api/assistant/provider-status', requireAuth, (req, res) => {
+  const provider = assistantService.getConfiguredProvider();
+  res.json({
+    configured: provider.type !== 'none',
+    provider: provider.type,
+    model: provider.model,
+    supportedFunctions: Object.values(assistantService.SUPPORTED_FUNCTIONS)
+  });
 });
 
 // =============================================================================
