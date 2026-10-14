@@ -8923,6 +8923,19 @@ function checkDoctorLeaveClient(doctor, dateStr) {
   return { onLeave: false };
 }
 
+function formatTimeStringsClient(timeStr) {
+  const [hStr, mStr] = timeStr.split(":");
+  let h = parseInt(hStr, 10);
+  const m = parseInt(mStr, 10);
+  const isPm = h >= 12;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const padH = String(h12).padStart(2, "0");
+  const padM = String(m).padStart(2, "0");
+  const timeEn = `${padH}:${padM} ${isPm ? "PM" : "AM"}`;
+  const timeAr = `${padH}:${padM} ${isPm ? "مساءً" : "صباحًا"}`;
+  return { timeEn, timeAr };
+}
+
 function calculateSlotsForDoctor(doctor, dateStr) {
   if (!doctor) {
     return { available: false, reason: "NO_DOCTOR", slots: [] };
@@ -8959,18 +8972,123 @@ function calculateSlotsForDoctor(doctor, dateStr) {
     };
   }
 
+  // Check clinic operating days
+  if (clinic.operatingHours && Array.isArray(clinic.operatingHours.workingDays)) {
+    if (!clinic.operatingHours.workingDays.includes(dayOfWeek)) {
+      return {
+        available: false,
+        reason: "CLINIC_CLOSED",
+        clinic,
+        timeZone,
+        slots: []
+      };
+    }
+  }
+
+  // Dynamic slot generation from shifts if defined
+  const shifts = Array.isArray(schedule.shifts) && schedule.shifts.length > 0 ? schedule.shifts : null;
+  if (shifts) {
+    const slots = [];
+    const slotDuration = schedule.slotDurationMinutes || 30;
+    const breaks = Array.isArray(schedule.breakPeriods) ? schedule.breakPeriods : [];
+
+    for (const shift of shifts) {
+      const [startH, startM] = shift.start.split(":").map(Number);
+      const [endH, endM] = shift.end.split(":").map(Number);
+      let currentTotalMinutes = startH * 60 + startM;
+      const endTotalMinutes = endH * 60 + endM;
+
+      while (currentTotalMinutes + slotDuration <= endTotalMinutes) {
+        const slotStartH = Math.floor(currentTotalMinutes / 60);
+        const slotStartM = currentTotalMinutes % 60;
+        const slotEndTotal = currentTotalMinutes + slotDuration;
+        const slotEndH = Math.floor(slotEndTotal / 60);
+        const slotEndM = slotEndTotal % 60;
+
+        const startTimeStr = `${String(slotStartH).padStart(2, "0")}:${String(slotStartM).padStart(2, "0")}`;
+        const endTimeStr = `${String(slotEndH).padStart(2, "0")}:${String(slotEndM).padStart(2, "0")}`;
+
+        const inBreak = breaks.some(b => {
+          const [bStartH, bStartM] = b.start.split(":").map(Number);
+          const [bEndH, bEndM] = b.end.split(":").map(Number);
+          const bStart = bStartH * 60 + bStartM;
+          const bEnd = bEndH * 60 + bEndM;
+          return currentTotalMinutes >= bStart && currentTotalMinutes < bEnd;
+        });
+
+        if (!inBreak) {
+          const slotId = `slot_${startTimeStr.replace(":", "")}`;
+          const { timeEn, timeAr } = formatTimeStringsClient(startTimeStr);
+
+          let periodAr = "استشارة سريرية - 30 دقيقة";
+          let periodEn = "Clinical Consultation - 30 min";
+          if (currentTotalMinutes < 12 * 60) {
+            periodAr = "استشارة صباحية - 30 دقيقة";
+            periodEn = "Morning Consultation - 30 min";
+          } else if (currentTotalMinutes >= 18 * 60) {
+            periodAr = "استشارة مسائية متقدمة";
+            periodEn = "Late Evening Telehealth";
+          }
+
+          slots.push({
+            id: slotId,
+            startTime: startTimeStr,
+            endTime: endTimeStr,
+            timeAr,
+            timeEn,
+            periodAr,
+            periodEn,
+            timeZone,
+            clinicName: clinic.name,
+            isoDateTime: `${dateStr}T${startTimeStr}:00`
+          });
+        }
+        currentTotalMinutes += slotDuration;
+      }
+    }
+
+    if (slots.length > 0) {
+      return {
+        available: true,
+        reason: "AVAILABLE",
+        clinic,
+        timeZone,
+        slots
+      };
+    }
+  }
+
+  // Fallback to enriched AVAILABLE_APPOINTMENT_SLOTS
+  const enrichedFallback = AVAILABLE_APPOINTMENT_SLOTS.map(s => {
+    let startTime = "10:00";
+    let endTime = "10:30";
+    if (s.id === "slot_1130") { startTime = "11:30"; endTime = "12:00"; }
+    else if (s.id === "slot_1600") { startTime = "16:00"; endTime = "16:30"; }
+    else if (s.id === "slot_1830") { startTime = "18:30"; endTime = "19:00"; }
+    else if (s.id === "slot_2000") { startTime = "20:00"; endTime = "20:30"; }
+    return {
+      ...s,
+      startTime,
+      endTime,
+      timeZone,
+      clinicName: clinic.name,
+      isoDateTime: `${dateStr}T${startTime}:00`
+    };
+  });
+
   return {
     available: true,
     reason: "AVAILABLE",
     clinic,
     timeZone,
-    slots: AVAILABLE_APPOINTMENT_SLOTS
+    slots: enrichedFallback
   };
 }
 
 let apptDaysList = [];
 let apptSelectedDate = null;
 let apptSelectedSlot = null;
+let apptCurrentDoctorSlots = [];
 let apptSelectedType = "video";
 let cachedAppointmentDoctors = null;
 
@@ -9250,10 +9368,11 @@ async function renderAppointmentsScreen() {
   const currentDoctor = (approvedDoctors || []).find(d => d.id === doctorId);
   const docAvailability = calculateSlotsForDoctor(currentDoctor, apptSelectedDate.dateStr);
   const isDoctorOnLeave = !docAvailability.available && docAvailability.reason === "ON_LEAVE";
-  const isDoctorOffDuty = !docAvailability.available && docAvailability.reason === "NON_WORKING_DAY";
+  const isDoctorOffDuty = !docAvailability.available && (docAvailability.reason === "NON_WORKING_DAY" || docAvailability.reason === "CLINIC_CLOSED");
   const activeTemplateSlots = docAvailability.available && Array.isArray(docAvailability.slots) && docAvailability.slots.length > 0
     ? docAvailability.slots
     : AVAILABLE_APPOINTMENT_SLOTS;
+  apptCurrentDoctorSlots = activeTemplateSlots;
 
   // Query confirmed bookings to prevent double-booking
   const [doctorBookings, patientBookings] = await Promise.all([
@@ -9411,7 +9530,10 @@ function selectAppointmentDate(dateStr) {
 }
 
 function selectAppointmentSlot(slotId) {
-  const found = AVAILABLE_APPOINTMENT_SLOTS.find(s => s.id === slotId);
+  const pool = (Array.isArray(apptCurrentDoctorSlots) && apptCurrentDoctorSlots.length > 0)
+    ? apptCurrentDoctorSlots
+    : AVAILABLE_APPOINTMENT_SLOTS;
+  const found = pool.find(s => s.id === slotId) || AVAILABLE_APPOINTMENT_SLOTS.find(s => s.id === slotId);
   if (found) {
     apptSelectedSlot = found;
     renderAppointmentsScreen();
@@ -9517,6 +9639,9 @@ async function confirmAppointmentBooking() {
       date: apptSelectedDate.dateStr,
       dateLabel: dateLabel,
       timeSlot: timeLabel,
+      startTime: apptSelectedSlot.startTime || "10:00",
+      endTime: apptSelectedSlot.endTime || "10:30",
+      timeZone: apptSelectedSlot.timeZone || "Africa/Cairo",
       slotId: apptSelectedSlot.id,
       slotKey: `${doctorId}_${apptSelectedDate.dateStr}_${apptSelectedSlot.id}`,
       patientSlotKey: `${patientId}_${apptSelectedDate.dateStr}_${apptSelectedSlot.id}`,

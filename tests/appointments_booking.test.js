@@ -358,6 +358,306 @@ assert.strictEqual(overlapResult.allowed, false, "Patient overlapping booking at
 assert.strictEqual(overlapResult.reason, "patient_conflict");
 console.log("  ✓ Patient Self-Overlap conflict detected and strictly BLOCKED.");
 
-console.log("\n==================================================================");
-console.log("🎉 ALL 9 APPOINTMENTS BOOKING & ANTI-DOUBLE BOOKING TESTS PASSED!");
-console.log("==================================================================");
+
+// ── TEST 10: Dynamic Slot Generation from Doctor Shifts & Break Exclusion ─────
+console.log("\n▶ TEST 10: Dynamic Slot Generation from Doctor Shifts & Break Exclusion");
+
+// Intercept optional mail/google dependencies for testing scheduling service
+const Module = require('module');
+const origModuleLoad = Module._load;
+Module._load = function(req, parent, isMain) {
+  if (req === 'nodemailer') return { createTransport: () => ({ sendMail: async () => ({}) }) };
+  if (req === 'googleapis') return { google: {} };
+  return origModuleLoad(req, parent, isMain);
+};
+
+const schedulingService = require('../backend/scheduling-service');
+
+const sundayWorkingDate = "2026-10-18"; // Sunday
+const monaSchedule = schedulingService.DOCTOR_SCHEDULES.dr_mona;
+const slotsCalc = schedulingService.calculateDoctorSlots(monaSchedule, sundayWorkingDate);
+
+assert.strictEqual(slotsCalc.available, true, "Dr. Mona should be available on Sunday working day");
+assert(Array.isArray(slotsCalc.slots), "Should return array of slots");
+assert.strictEqual(slotsCalc.timeZone, "Africa/Cairo", "Should assign Cairo time zone to Dr. Mona");
+
+// Verify break periods (13:00 to 16:00) are excluded
+const breakSlots = slotsCalc.slots.filter(s => {
+  const [h, m] = s.startTime.split(':').map(Number);
+  const total = h * 60 + m;
+  return total >= 13 * 60 && total < 16 * 60;
+});
+assert.strictEqual(breakSlots.length, 0, "Break period 13:00-16:00 must be excluded from generated slots");
+
+// Verify working shift slots exist (10:00 - 13:00 and 16:00 - 20:30)
+assert(slotsCalc.slots.some(s => s.startTime === "10:00" && s.endTime === "10:30"), "Must have 10:00 slot");
+assert(slotsCalc.slots.some(s => s.startTime === "16:00" && s.endTime === "16:30"), "Must have 16:00 slot");
+assert(slotsCalc.slots.some(s => s.startTime === "20:00" && s.endTime === "20:30"), "Must have 20:00 slot");
+console.log(`  ✓ Successfully generated ${slotsCalc.slots.length} shift-based slots with breaks strictly excluded.`);
+
+// ── TEST 11: Leave & Clinic Operating Hours Availability Guards ──────────────
+console.log("\n▶ TEST 11: Doctor Leave & Clinic Schedule Availability Guards");
+
+// 1. Doctor on approved leave
+const leaveDate = "2026-10-11"; // Dr. Mona conference leave
+const leaveCalc = schedulingService.calculateDoctorSlots(monaSchedule, leaveDate);
+assert.strictEqual(leaveCalc.available, false, "Doctor on approved leave must be unavailable");
+assert.strictEqual(leaveCalc.reason, "ON_LEAVE", "Reason must be ON_LEAVE");
+assert(leaveCalc.leave && leaveCalc.leave.reason.includes("Pulmonology"), "Must return leave details");
+console.log("  ✓ Doctor approved leave correctly blocks slot generation with leave details.");
+
+// 2. Doctor non-working day
+const fridayDate = "2026-10-16"; // Friday (off in Cairo clinic)
+const fridayCalc = schedulingService.calculateDoctorSlots(monaSchedule, fridayDate);
+assert.strictEqual(fridayCalc.available, false, "Doctor must be unavailable on non-working day (Friday)");
+assert.strictEqual(fridayCalc.reason, "NON_WORKING_DAY", "Reason must be NON_WORKING_DAY");
+console.log("  ✓ Off-duty day correctly blocks slot generation.");
+
+// 3. Clinic operating hours and timezones
+const riyadhClinic = schedulingService.CLINICS.clinic_riyadh_pulmonary;
+assert.strictEqual(riyadhClinic.timeZone, "Asia/Riyadh", "Riyadh clinic must have Asia/Riyadh timezone");
+const cairoClinic = schedulingService.CLINICS.clinic_cairo_main;
+assert.strictEqual(cairoClinic.timeZone, "Africa/Cairo", "Cairo clinic must have Africa/Cairo timezone");
+console.log("  ✓ Clinic operating hours and distinct regional timezones verified.");
+
+// ── TEST 12: Atomic Transactional Booking & Conflict Lock Protection ────────
+console.log("\n▶ TEST 12: Atomic Transactional Booking & Conflict Lock Protection");
+
+function createMockFirestore() {
+  const store = new Map();
+  function getDocRef(col, id) {
+    const key = `${col}/${id}`;
+    return {
+      id,
+      path: key,
+      get: async () => {
+        const data = store.get(key);
+        return {
+          exists: Boolean(data),
+          id,
+          data: () => (data ? JSON.parse(JSON.stringify(data)) : null)
+        };
+      },
+      set: async (data, opts) => {
+        if (opts && opts.merge && store.has(key)) {
+          store.set(key, { ...store.get(key), ...JSON.parse(JSON.stringify(data)) });
+        } else {
+          store.set(key, JSON.parse(JSON.stringify(data)));
+        }
+      },
+      update: async (data) => {
+        const cur = store.get(key) || {};
+        store.set(key, { ...cur, ...JSON.parse(JSON.stringify(data)) });
+      },
+      delete: async () => {
+        store.delete(key);
+      }
+    };
+  }
+
+  return {
+    _store: store,
+    collection: (colName) => ({
+      doc: (docId) => getDocRef(colName, docId),
+      add: async (data) => {
+        const id = 'auto_' + Math.random().toString(36).slice(2);
+        const ref = getDocRef(colName, id);
+        await ref.set(data);
+        return ref;
+      },
+      where: (field, op, val) => ({
+        get: async () => {
+          const docs = [];
+          for (const [key, valData] of store.entries()) {
+            if (key.startsWith(`${colName}/`) && valData[field] === val) {
+              docs.push({
+                id: valData.id || key.split('/')[1],
+                data: () => JSON.parse(JSON.stringify(valData))
+              });
+            }
+          }
+          return {
+            empty: docs.length === 0,
+            size: docs.length,
+            docs,
+            forEach: (cb) => docs.forEach(cb)
+          };
+        }
+      })
+    }),
+    runTransaction: async (updateFn) => {
+      const transaction = {
+        get: async (ref) => ref.get(),
+        set: (ref, data, opts) => {
+          ref.set(data, opts);
+        },
+        update: (ref, data) => {
+          ref.update(data);
+        },
+        delete: (ref) => {
+          ref.delete();
+        }
+      };
+      return await updateFn(transaction);
+    }
+  };
+}
+
+(async () => {
+  try {
+    schedulingService.clearMemorySlotLocks();
+    const mockDb = createMockFirestore();
+    const patientUser1 = { uid: "patient_user_001", email: "p1@healthvibes.org", role: "patient" };
+    const patientUser2 = { uid: "patient_user_002", email: "p2@healthvibes.org", role: "patient" };
+
+    const workingTestDate = "2026-10-21"; // Wednesday (both Dr. Mona and Dr. Ahmed working, no leaves)
+    const bookingPayload1 = {
+      doctorId: "dr_mona",
+      date: workingTestDate,
+      slotId: "slot_1600",
+      type: "video",
+      notes: "Routine follow-up"
+    };
+
+    const bookedAppt = await schedulingService.bookAppointmentTransaction(mockDb, bookingPayload1, patientUser1);
+    assert.strictEqual(bookedAppt.status, "confirmed", "New appointment must have status confirmed");
+    assert.strictEqual(bookedAppt.patientId, patientUser1.uid, "Must bind to authenticated patient uid");
+    assert.strictEqual(bookedAppt.clinicTimeZone, "Africa/Cairo", "Must record clinic timezone");
+    assert(Array.isArray(bookedAppt.history), "Must initialize audit history array");
+    assert.strictEqual(bookedAppt.history[0].action, "BOOKED", "History action must be BOOKED");
+    assert.strictEqual(bookedAppt.history[0].actorUid, patientUser1.uid, "History must record actorUid");
+
+    // Verify slot lock was set in database
+    const lockDocRef = mockDb.collection("appointment_locks").doc(schedulingService.getDoctorLockDocId("dr_mona", workingTestDate, "slot_1600"));
+    const lockSnap = await lockDocRef.get();
+    assert.strictEqual(lockSnap.exists, true, "Doctor slot lock document must exist in database");
+    assert.strictEqual(lockSnap.data().status, "active", "Doctor slot lock status must be active");
+    console.log("  ✓ Appointment booked atomically with active slot lock and audit trail.");
+
+    // Attempt concurrent double-booking of same doctor slot by patient 2
+    let doctorConflictCaught = false;
+    try {
+      await schedulingService.bookAppointmentTransaction(mockDb, {
+        doctorId: "dr_mona",
+        date: workingTestDate,
+        slotId: "slot_1600",
+        type: "clinic"
+      }, patientUser2);
+    } catch (err) {
+      doctorConflictCaught = true;
+      assert.strictEqual(err.code, "DOCTOR_SLOT_CONFLICT", "Must throw DOCTOR_SLOT_CONFLICT");
+      assert.strictEqual(err.statusCode, 409, "Must return 409 conflict status code");
+    }
+    assert(doctorConflictCaught, "Doctor double booking must be blocked by atomic transaction");
+    console.log("  ✓ Concurrent booking for same doctor slot rejected with 409 DOCTOR_SLOT_CONFLICT.");
+
+    // Attempt patient self-overlap booking at same date/slot with different doctor
+    let patientConflictCaught = false;
+    try {
+      await schedulingService.bookAppointmentTransaction(mockDb, {
+        doctorId: "dr_ahmed",
+        date: workingTestDate,
+        slotId: "slot_1600",
+        type: "video"
+      }, patientUser1);
+    } catch (err) {
+      patientConflictCaught = true;
+      assert.strictEqual(err.code, "PATIENT_SLOT_CONFLICT", "Must throw PATIENT_SLOT_CONFLICT");
+      assert.strictEqual(err.statusCode, 409, "Must return 409 conflict status code");
+    }
+    assert(patientConflictCaught, "Patient self-overlap must be blocked by atomic transaction");
+    console.log("  ✓ Patient self-overlap for same timeslot rejected with 409 PATIENT_SLOT_CONFLICT.");
+
+    // ── TEST 13: Atomic Rescheduling & Slot Lock Transfer ─────────────────────
+    console.log("\n▶ TEST 13: Atomic Rescheduling & Slot Lock Transfer");
+
+    const rescheduleResult = await schedulingService.rescheduleAppointmentTransaction(mockDb, {
+      appointmentId: bookedAppt.id,
+      newDate: workingTestDate,
+      newSlotId: "slot_1630",
+      reason: "Patient schedule conflict"
+    }, patientUser1);
+
+    assert.strictEqual(rescheduleResult.success, true, "Reschedule should succeed");
+    assert.strictEqual(rescheduleResult.status, "rescheduled", "Status must update to rescheduled");
+    assert.strictEqual(rescheduleResult.appointment.slotId, "slot_1630", "Must update slotId to replacement slot");
+    assert.strictEqual(rescheduleResult.appointment.history.length, 2, "Audit history must have 2 entries");
+    assert.strictEqual(rescheduleResult.appointment.history[1].action, "RESCHEDULED", "History entry must be RESCHEDULED");
+    assert.strictEqual(rescheduleResult.appointment.history[1].details.previousSlotId, "slot_1600", "Audit must log previous slotId");
+
+    // Old slot lock must be released
+    const oldLockSnap = await lockDocRef.get();
+    assert.strictEqual(oldLockSnap.exists, true, "Old slot lock doc still exists as audit record");
+    assert.strictEqual(oldLockSnap.data().status, "released", "Old slot lock status must be released");
+
+    // New slot lock must be active
+    const newLockDocRef = mockDb.collection("appointment_locks").doc(schedulingService.getDoctorLockDocId("dr_mona", workingTestDate, "slot_1630"));
+    const newLockSnap = await newLockDocRef.get();
+    assert.strictEqual(newLockSnap.exists, true, "New slot lock document must exist");
+    assert.strictEqual(newLockSnap.data().status, "active", "New slot lock must be active");
+
+    // Previously occupied slot_1600 can now be booked by patient 2
+    const freedSlotBooking = await schedulingService.bookAppointmentTransaction(mockDb, {
+      doctorId: "dr_mona",
+      date: workingTestDate,
+      slotId: "slot_1600",
+      type: "clinic"
+    }, patientUser2);
+    assert.strictEqual(freedSlotBooking.status, "confirmed", "Freed slot must now be bookable by another patient");
+    console.log("  ✓ Rescheduling atomically transferred slot locks and preserved complete change history.");
+    console.log("  ✓ Previously occupied slot immediately freed and booked by another patient.");
+
+    // ── TEST 14: Cancellation Policy & Change History Audit Retention ─────────
+    console.log("\n▶ TEST 14: Cancellation Policy & Change History Audit Retention");
+
+    // Unauthorized patient cannot cancel another patient's appointment
+    let unauthorizedCancelBlocked = false;
+    try {
+      await schedulingService.cancelAppointmentTransaction(mockDb, bookedAppt.id, {
+        uid: "third_party_user",
+        role: "patient"
+      }, { reason: "Malicious cancellation attempt" });
+    } catch (err) {
+      unauthorizedCancelBlocked = true;
+      assert.strictEqual(err.statusCode, 403, "Must reject cancellation with 403 Forbidden");
+    }
+    assert(unauthorizedCancelBlocked, "Unauthorized third party must not be allowed to cancel appointment");
+    console.log("  ✓ Role-based permissions strictly enforce that only owner/doctor/admin can cancel.");
+
+    // Legitimate cancellation by the booking patient
+    const cancelResult = await schedulingService.cancelAppointmentTransaction(mockDb, bookedAppt.id, patientUser1, {
+      reason: "Personal reasons"
+    });
+    assert.strictEqual(cancelResult.success, true, "Cancellation must succeed");
+    assert.strictEqual(cancelResult.status, "cancelled", "Status must update to cancelled");
+
+    // Fetch updated appointment doc from db
+    const apptDocSnap = await mockDb.collection("appointments").doc(bookedAppt.id).get();
+    const updatedAppt = apptDocSnap.data();
+    assert.strictEqual(updatedAppt.status, "cancelled", "Status in database must be cancelled");
+    assert.strictEqual(updatedAppt.history.length, 3, "History must contain BOOKED, RESCHEDULED, and CANCELLED");
+    assert.strictEqual(updatedAppt.history[2].action, "CANCELLED", "Latest history action must be CANCELLED");
+    assert.strictEqual(updatedAppt.history[2].details.reason, "Personal reasons", "Audit reason must be preserved");
+
+    // Lock on slot_1630 must be released
+    const slot1630Snap = await newLockDocRef.get();
+    assert.strictEqual(slot1630Snap.exists, true, "Slot lock doc exists as audit trail");
+    assert.strictEqual(slot1630Snap.data().status, "released", "Slot lock status must be released on cancellation");
+    console.log("  ✓ Cancellation atomically released slot locks and recorded full audit trail.");
+
+    // Upcoming and past partition test
+    const historyResult = await schedulingService.getAppointmentsHistory(mockDb, { patientId: patientUser1.uid }, patientUser1);
+    assert(Array.isArray(historyResult.past), "History should return past array");
+    assert(historyResult.past.some(a => a.id === bookedAppt.id), "Cancelled appointment should appear in past/cancelled partition");
+    console.log("  ✓ Appointments history correctly partitions upcoming and past/cancelled records.");
+
+    console.log("\n==================================================================");
+    console.log("🎉 ALL 14 APPOINTMENTS BOOKING, SHIFTS, TIMEZONE & ATOMIC TESTS PASSED!");
+    console.log("==================================================================");
+    process.exit(0);
+  } catch (err) {
+    console.error("Test execution failed:", err);
+    process.exit(1);
+  }
+})();
+
