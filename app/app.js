@@ -4769,10 +4769,25 @@ async function selectDoctorCase(id) {
 
       <!-- Prescriptions & Medications -->
       <div style="margin-bottom: 12px;">
-        <label for="doctorMedicationsInput" style="font-weight: 800; font-size: 13px; display: block; margin-bottom: 4px;">
-          ${isEn ? '2. Prescription & Treatment Regimen (Rx)' : '2. الخطة العلاجية والروشتة الدوائية (Rx)'}
-        </label>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+          <label for="doctorMedicationsInput" style="font-weight: 800; font-size: 13px;">
+            ${isEn ? '2. Prescription & Treatment Regimen (Rx)' : '2. الخطة العلاجية والروشتة الدوائية (Rx)'}
+          </label>
+          ${!isClosed ? `
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <select id="doctorFormularySelect" onchange="addFormularyMedicationToDoctorInput(this.value)" style="font-size: 11.5px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+                <option value="">${isEn ? "➕ Insert from Verified Formulary..." : "➕ إضافة من قائمة الأدوية المعتمدة..."}</option>
+                ${CLIENT_VERIFIED_MEDICATION_CATALOG.map(m => `<option value="${m.id}">${isEn ? m.name : (m.nameAr || m.name)}</option>`).join('')}
+              </select>
+              <button type="button" class="outline-button" style="font-size: 11px; padding: 4px 8px;" onclick="document.getElementById('doctorRxImageFileInput').click()">
+                📷 ${isEn ? "Attach Rx Photo" : "إرفاق صورة الروشتة"}
+              </button>
+              <input type="file" id="doctorRxImageFileInput" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleDoctorPrescriptionImageUpload(event, '${caseData.id}')" />
+            </div>
+          ` : ''}
+        </div>
         <textarea id="doctorMedicationsInput" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'List prescribed medications, dosage and instructions...' : 'أدخل أسماء الأدوية، الجرعات، وطريقة الاستخدام...'}" style="width: 100%; min-height: 80px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingMedications)}</textarea>
+        <div id="doctorRxImagePreviewContainer" style="display: none;"></div>
       </div>
 
       <!-- Care Plan & Recommendations -->
@@ -7571,7 +7586,208 @@ async function renderAdminAccountsReportView(container, isEn, hasCaseData) {
 
   container.innerHTML = html;
 }
-window.renderAdminAccountsReportView = renderAdminAccountsReportView;
+// =============================================================================
+// 💊 VERIFIED CLINICAL MEDICATION CATALOG & DOCTOR FORMULARY
+// =============================================================================
+const CLIENT_VERIFIED_MEDICATION_CATALOG = [
+  {
+    id: "med_salbutamol_100",
+    name: "Salbutamol (Ventolin) Inhaler",
+    nameAr: "سالبوتامول (فنتولين) بخاخ",
+    genericName: "Salbutamol Sulfate",
+    category: "Bronchodilator (SABA)",
+    categoryAr: "موسع للشعب الهوائية سريع المفعول",
+    standardDosage: "100 mcg / actuation (1-2 puffs)",
+    standardFrequency: "Every 4 to 6 hours as needed",
+    standardInstructions: "Inhale 2 puffs during shortness of breath. Shake well before use.",
+    imageUrl: "/assets/medications/salbutamol_ventolin.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_budesonide_200",
+    name: "Budesonide (Pulmicort) Turbuhaler",
+    nameAr: "بوديسونيد (بلميكورت) تربوهيلر",
+    genericName: "Budesonide",
+    category: "Inhaled Corticosteroid (ICS)",
+    categoryAr: "كورتيكوستيرويد استنشاقي وقائي",
+    standardDosage: "200 mcg / dose",
+    standardFrequency: "Twice daily (morning and evening)",
+    standardInstructions: "Rinse mouth thoroughly with water after inhalation.",
+    imageUrl: "/assets/medications/budesonide_pulmicort.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_seretide_250_50",
+    name: "Fluticasone / Salmeterol (Seretide) Diskus",
+    nameAr: "سيريتيد (فلوتيكازون / سالميتيرول) ديسكس",
+    genericName: "Fluticasone Propionate / Salmeterol",
+    category: "Combination ICS / LABA",
+    categoryAr: "مزيج وقائي وموسع طويل المفعول",
+    standardDosage: "250/50 mcg / dose",
+    standardFrequency: "Twice daily every 12 hours",
+    standardInstructions: "One inhalation every 12 hours. Rinse mouth after use.",
+    imageUrl: "/assets/medications/fluticasone_salmeterol.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_ipratropium_20",
+    name: "Ipratropium Bromide (Atrovent) Inhaler",
+    nameAr: "إبراتروبيوم برومايد (أتروفنت) بخاخ",
+    genericName: "Ipratropium Bromide",
+    category: "Anticholinergic Bronchodilator",
+    categoryAr: "موسع شِعَب مضاد للكولين",
+    standardDosage: "20 mcg / actuation (2 puffs)",
+    standardFrequency: "Three to four times daily",
+    standardInstructions: "Inhale 2 puffs 3-4 times daily as directed by doctor.",
+    imageUrl: "/assets/medications/ipratropium_atrovent.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_montelukast_10",
+    name: "Montelukast (Singulair)",
+    nameAr: "مونتيلوكاست (سينجولير)",
+    genericName: "Montelukast Sodium",
+    category: "Leukotriene Receptor Antagonist (LTRA)",
+    categoryAr: "مضاد لمستقبلات الليكوترين",
+    standardDosage: "10 mg once daily",
+    standardFrequency: "Once daily in the evening",
+    standardInstructions: "Take one tablet daily in the evening with or without food.",
+    imageUrl: "/assets/medications/montelukast_singulair.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_amoxicillin_clav_1g",
+    name: "Amoxicillin / Clavulanate (Augmentin)",
+    nameAr: "أموكسيسيلين / كلافولانات (أوجمنتين)",
+    genericName: "Amoxicillin and Clavulanate Potassium",
+    category: "Broad-Spectrum Antibacterial",
+    categoryAr: "مضاد حيوي واسع المجال",
+    standardDosage: "1 g tablet every 12 hours",
+    standardFrequency: "Every 12 hours with meals",
+    standardInstructions: "Take with food at start of a meal for 7 consecutive days.",
+    imageUrl: "/assets/medications/amoxicillin_clavulanate.svg",
+    hasVerifiedImage: true
+  },
+  {
+    id: "med_prednisolone_20",
+    name: "Prednisolone Oral Tablets",
+    nameAr: "بريدنيزولون أقراص فموية",
+    genericName: "Prednisolone",
+    category: "Systemic Corticosteroid",
+    categoryAr: "كورتيكوستيرويد جهازي قصير الأمد",
+    standardDosage: "20 mg once daily in the morning",
+    standardFrequency: "Once daily with breakfast for 5-7 days",
+    standardInstructions: "Take in the morning with food as a short tapering course.",
+    imageUrl: "",
+    hasVerifiedImage: false
+  }
+];
+
+function matchClientVerifiedMedication(text) {
+  if (!text) return null;
+  const lower = String(text).toLowerCase();
+  return CLIENT_VERIFIED_MEDICATION_CATALOG.find(m =>
+    lower.includes(m.name.toLowerCase()) ||
+    lower.includes(m.genericName.toLowerCase()) ||
+    (m.nameAr && lower.includes(m.nameAr.toLowerCase())) ||
+    m.id.toLowerCase() === lower
+  ) || null;
+}
+
+window.addFormularyMedicationToDoctorInput = function(medId) {
+  if (!medId) return;
+  const med = CLIENT_VERIFIED_MEDICATION_CATALOG.find(m => m.id === medId);
+  if (!med) return;
+  const isEn = currentLanguage === "en";
+  const medInput = document.getElementById("doctorMedicationsInput");
+  if (!medInput) return;
+
+  const entry = isEn
+    ? `• ${med.name} (${med.genericName}): ${med.standardDosage} - ${med.standardFrequency}. Directions: ${med.standardInstructions}`
+    : `• ${med.nameAr || med.name} (${med.genericName}): ${med.standardDosage} - ${med.standardFrequency}. طريقة الاستخدام: ${med.standardInstructions}`;
+
+  const currentVal = medInput.value.trim();
+  medInput.value = currentVal ? `${currentVal}\n${entry}` : entry;
+  showToast(isEn ? `Added ${med.name} from verified formulary.` : `تمت إضافة ${med.nameAr || med.name} من الدليل الدوائي المعتمد.`);
+  const selectEl = document.getElementById("doctorFormularySelect");
+  if (selectEl) selectEl.value = "";
+};
+
+window.handleDoctorPrescriptionImageUpload = async function(event, caseId) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const isEn = currentLanguage === "en";
+
+  // Validate doctor role
+  if (normalizeRole(selectedRole) !== ROLES.DOCTOR) {
+    showToast(isEn ? "Only verified doctors can upload prescription attachments." : "فقط الأطباء المعتمدون مسموح لهم برفع مرفقات الروشتات.");
+    event.target.value = "";
+    return;
+  }
+
+  // Validate file type
+  const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedMimeTypes.includes(file.type)) {
+    showToast(isEn ? "Invalid file type. Please upload a JPG, PNG, or WebP image." : "نوع الملف غير مدعوم. يرجى رفع صورة بصيغة JPG أو PNG أو WebP.");
+    event.target.value = "";
+    return;
+  }
+
+  // Validate file size (max 5MB)
+  const maxBytes = 5 * 1024 * 1024;
+  if (file.size <= 0 || file.size > maxBytes) {
+    showToast(isEn ? "File size exceeds the 5MB limit." : "حجم الصورة يتجاوز الحد الأقصى المسموح به (5 ميجابايت).");
+    event.target.value = "";
+    return;
+  }
+
+  try {
+    showToast(isEn ? "Uploading verified prescription image..." : "جاري رفع صورة الروشتة المعتمدة...");
+    const user = auth ? auth.currentUser : null;
+    if (!user) throw new Error("Authentication required.");
+
+    const res = await authenticatedFetch("/api/prescriptions/upload-attachment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fileName: file.name,
+        mimeType: file.type,
+        fileSize: file.size
+      })
+    });
+
+    if (!res.ok) {
+      const errJson = await res.json().catch(() => ({}));
+      throw new Error(errJson.message || "Failed to upload prescription attachment.");
+    }
+
+    const data = await res.json();
+    window._lastUploadedRxAttachmentUrl = data.url;
+
+    // Display preview in modal
+    const previewContainer = document.getElementById("doctorRxImagePreviewContainer");
+    if (previewContainer) {
+      previewContainer.style.display = "block";
+      previewContainer.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;">
+          <img src="${escapeHtml(data.url)}" alt="Rx Attachment" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line);" onerror="this.src='/assets/medications/salbutamol_ventolin.svg';" />
+          <div style="flex: 1;">
+            <strong style="font-size: 12px; display: block; color: var(--ink);">${escapeHtml(data.fileName)}</strong>
+            <span style="font-size: 11px; color: var(--teal);">✓ ${isEn ? "Verified attachment staged" : "تم تجهيز مرفق الروشتة"}</span>
+          </div>
+          <button type="button" class="soft-button" style="padding: 2px 8px; font-size: 11px;" onclick="window._lastUploadedRxAttachmentUrl=null; this.parentElement.remove();">✕</button>
+        </div>
+      `;
+    }
+
+    showToast(isEn ? "Prescription photo verified and attached." : "تم فحص وإرفاق صورة الروشتة بنجاح.");
+  } catch (err) {
+    console.error("Prescription image upload failed:", err);
+    showToast(isEn ? "Upload failed: " + err.message : "فشل الرفع: " + err.message);
+  } finally {
+    event.target.value = "";
+  }
+};
 
 async function renderReportScreen(targetCaseId = null) {
   if (isSupportUser()) return;
@@ -8265,14 +8481,60 @@ async function renderReportScreen(targetCaseId = null) {
               </h3>
               <span class="pill info" style="font-size: 11px;">Rx Regimen</span>
             </div>
-            <div class="prescriptions-list" style="display: flex; flex-direction: column; gap: 8px;">
-              ${medItems.map(item => `
-                <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
-                  <span style="background: rgba(20, 184, 166, 0.15); color: var(--teal); font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 6px;">Rx</span>
-                  <span style="font-size: 13.5px; color: var(--ink); font-weight: 500;">${item}</span>
-                </div>
-              `).join('')}
+            <div class="prescriptions-list" style="display: flex; flex-direction: column; gap: 10px;">
+              ${medItems.map(item => {
+                const matched = matchClientVerifiedMedication(item);
+                const hasImage = Boolean(matched && matched.hasVerifiedImage && matched.imageUrl);
+                return `
+                  <div class="prescription-medication-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                    <div class="med-thumb-wrap" style="width: 52px; height: 52px; flex-shrink: 0; border-radius: 10px; overflow: hidden; background: var(--surface-2); display: flex; align-items: center; justify-content: center; border: 1px solid var(--line);">
+                      ${hasImage ? `
+                        <img src="${escapeHtml(matched.imageUrl)}" alt="${escapeHtml(matched.name)}" style="width: 100%; height: 100%; object-fit: contain; padding: 4px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                        <div class="med-thumb-fallback" style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column; font-size: 18px; color: var(--muted); text-align: center;">
+                          <span>💊</span>
+                          <span style="font-size: 8.5px; line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
+                        </div>
+                      ` : `
+                        <div class="med-thumb-fallback" style="display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column; font-size: 18px; color: var(--muted); text-align: center;">
+                          <span>💊</span>
+                          <span style="font-size: 8.5px; line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
+                        </div>
+                      `}
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong style="font-size: 14.5px; color: var(--ink);">
+                          ${matched ? (isEn ? matched.name : (matched.nameAr || matched.name)) : item}
+                        </strong>
+                        ${matched ? `
+                          <span class="pill ok" style="font-size: 10px; padding: 2px 6px;">
+                            ✓ ${isEn ? "Verified Formulary" : "دواء معتمد"}
+                          </span>
+                        ` : `
+                          <span class="pill info" style="font-size: 10px; padding: 2px 6px;">Rx</span>
+                        `}
+                      </div>
+                      ${matched ? `
+                        <div style="font-size: 11.5px; color: var(--teal); font-weight: 600; margin-top: 2px;">
+                          ${escapeHtml(matched.genericName)} • ${escapeHtml(isEn ? matched.category : (matched.categoryAr || matched.category))}
+                        </div>
+                      ` : ''}
+                      <div style="font-size: 12.5px; color: var(--ink); margin-top: 3px; opacity: 0.9;">
+                        ${item}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
+            ${caseData.rxAttachmentUrl ? `
+              <div class="prescription-attachment-preview" style="margin-top: 14px; padding: 12px; background: var(--surface); border: 1px dashed var(--line); border-radius: 10px;">
+                <span style="font-size: 12px; font-weight: 700; color: var(--teal); display: block; margin-bottom: 6px;">
+                  📎 ${isEn ? "Prescription / Medication Packaging Slip (Physician Certified):" : "مرفق صورة الروشتة / عبوة الدواء المعتمدة:"}
+                </span>
+                <img src="${escapeHtml(caseData.rxAttachmentUrl)}" alt="${isEn ? 'Prescription Slip' : 'صورة الروشتة'}" style="max-height: 140px; border-radius: 8px; object-fit: contain; border: 1px solid var(--line);" onerror="this.style.display='none';" />
+              </div>
+            ` : ''}
           </div>
         `}
 

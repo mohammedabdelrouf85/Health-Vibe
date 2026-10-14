@@ -345,7 +345,249 @@ console.log('==================================================================\
     console.log('  ✓ End-to-end dispensing status tracking confirmed: issued -> sent -> received -> dispensed.');
   }
 
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 7: Verified Medication Catalog & Auto-Linking');
+  // ---------------------------------------------------------------------------
+  {
+    const catalog = prescriptionService.getVerifiedMedicationsCatalog();
+    assert.ok(Array.isArray(catalog), 'Catalog must be an array');
+    assert.ok(catalog.length >= 6, 'Catalog must contain at least 6 verified clinical drugs');
+
+    const ventolin = prescriptionService.findVerifiedMedication('Salbutamol');
+    assert.ok(ventolin, 'Must find Salbutamol in verified catalog');
+    assert.equal(ventolin.id, 'med_salbutamol_100');
+    assert.equal(ventolin.genericName, 'Salbutamol Sulfate');
+    assert.equal(ventolin.hasVerifiedImage, true);
+    assert.ok(ventolin.imageUrl.endsWith('.svg'));
+
+    // Validate auto-enrichment during prescription item validation
+    const enriched = prescriptionService.validatePrescriptionItems([
+      {
+        name: 'Salbutamol (Ventolin) Inhaler',
+        dosage: '100 mcg / dose',
+        duration: '7 days',
+        frequency: 'Every 6 hours PRN'
+      }
+    ]);
+
+    assert.equal(enriched[0].medicationId, 'med_salbutamol_100');
+    assert.equal(enriched[0].genericName, 'Salbutamol Sulfate');
+    assert.equal(enriched[0].hasVerifiedImage, true);
+    assert.equal(enriched[0].imageUrl, '/assets/medications/salbutamol_ventolin.svg');
+
+    console.log(`  ✓ Verified catalog loaded ${catalog.length} authorized clinical medications.`);
+    console.log('  ✓ Prescriptions auto-link to verified medication records and approved image assets.');
+  }
+
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 8: Medication Image Assets & URL Safety Guards');
+  // ---------------------------------------------------------------------------
+  {
+    const fs = require('fs');
+    const path = require('path');
+
+    const verifiedImages = [
+      'salbutamol_ventolin.svg',
+      'budesonide_pulmicort.svg',
+      'fluticasone_salmeterol.svg',
+      'ipratropium_atrovent.svg',
+      'montelukast_singulair.svg',
+      'amoxicillin_clavulanate.svg'
+    ];
+
+    for (const imgName of verifiedImages) {
+      const diskPath = path.join(__dirname, '..', 'app', 'assets', 'medications', imgName);
+      assert.ok(fs.existsSync(diskPath), `Verified medication image must exist on disk: ${imgName}`);
+      const content = fs.readFileSync(diskPath, 'utf8');
+      assert.ok(content.startsWith('<svg'), `Image file ${imgName} must be valid SVG`);
+      assert.ok(content.includes('viewBox='), `SVG ${imgName} must define viewBox`);
+    }
+
+    // Safety URL validation
+    assert.equal(prescriptionService.isSafeImageUrl('/assets/medications/salbutamol_ventolin.svg'), true);
+    assert.equal(prescriptionService.isSafeImageUrl('https://storage.googleapis.com/healthvibe/med.png'), true);
+    assert.equal(prescriptionService.isSafeImageUrl('http://localhost:3000/assets/med.svg'), true);
+    assert.equal(prescriptionService.isSafeImageUrl('javascript:alert(1)'), false, 'javascript: URL must be blocked');
+    assert.equal(prescriptionService.isSafeImageUrl('data:text/html;base64,PHNjcmlwdD4='), false, 'Dangerous data URI must be blocked');
+
+    console.log(`  ✓ All ${verifiedImages.length} verified medication SVG assets exist and pass integrity checks.`);
+    console.log('  ✓ Image URL safety validator blocks malicious and unsafe schemes.');
+  }
+
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 9: Missing Image Handling & Graceful Fallback');
+  // ---------------------------------------------------------------------------
+  {
+    const prednisolone = prescriptionService.findVerifiedMedication('Prednisolone');
+    assert.ok(prednisolone, 'Prednisolone must exist in verified catalog');
+    assert.equal(prednisolone.hasVerifiedImage, false, 'Prednisolone has no verified image fixture');
+    assert.equal(prednisolone.imageUrl, '', 'imageUrl must be empty string');
+
+    const validated = prescriptionService.validatePrescriptionItems([
+      {
+        name: 'Prednisolone Oral Tablets',
+        dosage: '20 mg once daily',
+        duration: '5 days',
+        frequency: 'Morning with food'
+      }
+    ]);
+
+    assert.equal(validated[0].hasVerifiedImage, false, 'hasVerifiedImage must be false when image is missing');
+    assert.equal(validated[0].imageUrl, '', 'imageUrl must remain empty');
+    assert.ok(validated[0].genericName, 'Generic name must still be preserved');
+
+    console.log('  ✓ Missing images handled gracefully without breaking prescription items or fabricating graphics.');
+  }
+
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 10: Authorized Medication Image & Attachment Upload Validation');
+  // ---------------------------------------------------------------------------
+  {
+    // 1. Valid upload by approved doctor
+    const validUpload = prescriptionService.validateMedicationImageFile({
+      fileName: 'rx_salbutamol_packaging.png',
+      mimeType: 'image/png',
+      fileSize: 1024 * 500, // 500 KB
+      doctorIdentity: verifiedDoctor
+    });
+    assert.equal(validUpload.valid, true);
+    assert.equal(validUpload.sanitizedFileName, 'rx_salbutamol_packaging.png');
+
+    // 2. Reject file exceeding 5MB
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'oversized_scan.jpg',
+          mimeType: 'image/jpeg',
+          fileSize: 6 * 1024 * 1024, // 6MB
+          doctorIdentity: verifiedDoctor
+        });
+      },
+      err => {
+        assert.equal(err.code, 'FILE_TOO_LARGE');
+        assert.equal(err.statusCode, 400);
+        return true;
+      }
+    );
+
+    // 3. Reject empty file (0 bytes)
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'empty.png',
+          mimeType: 'image/png',
+          fileSize: 0,
+          doctorIdentity: verifiedDoctor
+        });
+      },
+      err => {
+        assert.equal(err.code, 'INVALID_FILE_SIZE');
+        return true;
+      }
+    );
+
+    // 4. Reject unsupported MIME type
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'prescription.pdf',
+          mimeType: 'application/pdf',
+          fileSize: 2048,
+          doctorIdentity: verifiedDoctor
+        });
+      },
+      err => {
+        assert.equal(err.code, 'INVALID_MIME_TYPE');
+        return true;
+      }
+    );
+
+    // 5. Reject dangerous executable extension
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'exploit.png.exe',
+          mimeType: 'image/png',
+          fileSize: 2048,
+          doctorIdentity: verifiedDoctor
+        });
+      },
+      err => {
+        assert.equal(err.code, 'INVALID_FILE_EXTENSION');
+        return true;
+      }
+    );
+
+    // 6. Filename sanitization against path traversal
+    const sanitized = prescriptionService.sanitizeImageFileName('../../etc/passwd/rx.jpg');
+    assert.ok(!sanitized.includes('..'), 'Path traversal must be neutralized');
+
+    console.log('  ✓ File size limit (5MB) and empty file guards strictly enforced.');
+    console.log('  ✓ Disallowed MIME types and dangerous extensions strictly blocked.');
+    console.log('  ✓ Filename sanitization prevents directory traversal attacks.');
+  }
+
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 11: Unauthorized Access & Storage Permissions');
+  // ---------------------------------------------------------------------------
+  {
+    // 1. Patient attempting to upload prescription image must be rejected
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'patient_rx.jpg',
+          mimeType: 'image/jpeg',
+          fileSize: 1024,
+          doctorIdentity: null // Patient has no doctorIdentity
+        });
+      },
+      err => {
+        assert.equal(err.code, 'UNAUTHORIZED_IMAGE_UPLOAD');
+        assert.equal(err.statusCode, 403);
+        return true;
+      }
+    );
+
+    // 2. Suspended / revoked doctor attempting to upload image must be rejected
+    assert.throws(
+      () => {
+        prescriptionService.validateMedicationImageFile({
+          fileName: 'suspended_doc_rx.jpg',
+          mimeType: 'image/jpeg',
+          fileSize: 1024,
+          doctorIdentity: suspendedDoctor
+        });
+      },
+      err => {
+        assert.equal(err.code, 'UNAUTHORIZED_IMAGE_UPLOAD');
+        assert.equal(err.statusCode, 403);
+        return true;
+      }
+    );
+
+    // 3. Patient attempting to issue a prescription directly
+    await assert.rejects(
+      async () => {
+        await prescriptionService.issuePrescription({
+          caseId: 'case_hacked_001',
+          patientId: patient.uid,
+          doctorIdentity: { uid: patient.uid, role: 'patient', status: 'unapproved' },
+          medications: standardMedications
+        });
+      },
+      err => {
+        assert.equal(err.code, 'DOCTOR_CREDENTIALS_REQUIRED');
+        assert.equal(err.statusCode, 403);
+        return true;
+      }
+    );
+
+    console.log('  ✓ Patients and unauthorized accounts strictly blocked from prescription image uploads (403).');
+    console.log('  ✓ Suspended doctors strictly prohibited from creating, amending, or uploading prescriptions.');
+  }
+
   console.log('\n==================================================================');
-  console.log('🎉 ALL PRESCRIPTION & PHARMACY SANDBOX TESTS PASSED 100%!');
+  console.log('🎉 ALL 11 PRESCRIPTION, MEDICATION & IMAGE INTEGRITY TESTS PASSED 100%!');
   console.log('==================================================================\n');
 })();
+

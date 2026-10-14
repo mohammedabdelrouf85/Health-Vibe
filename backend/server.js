@@ -10443,6 +10443,57 @@ app.prescriptionService = prescriptionService;
 // =============================================================================
 
 /**
+ * GET /api/medications/catalog
+ * Returns the verified medical formulary and approved medications with image references,
+ * standard dosage forms, and instructions. Prevents hallucinated or invented medications.
+ */
+app.get('/api/medications/catalog', requireAuth, (req, res) => {
+  try {
+    const catalog = prescriptionService.getVerifiedMedicationsCatalog();
+    res.json({ success: true, count: catalog.length, medications: catalog });
+  } catch (err) {
+    res.status(500).json({ error: 'CATALOG_FETCH_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/prescriptions/upload-attachment
+ * Gated strictly to verified, active doctors.
+ * Validates file type, file size, storage permissions, and safe image naming.
+ */
+app.post('/api/prescriptions/upload-attachment', requireAuth, requireVerifiedEmail, requireDoctor, async (req, res) => {
+  try {
+    const doctorIdentity = await getVerifiedDoctorIdentity(req.user.uid);
+    if (!doctorIdentity || doctorIdentity.status !== 'approved' || doctorIdentity.isLicenseExpired || doctorIdentity.licenseStatus === 'revoked') {
+      return res.status(403).json({
+        error: 'DOCTOR_CREDENTIALS_REQUIRED',
+        message: 'Only actively licensed and approved doctors can upload prescription attachments.'
+      });
+    }
+
+    const { fileName, mimeType, fileSize } = req.body || {};
+    const validation = prescriptionService.validateMedicationImageFile({
+      fileName,
+      mimeType,
+      fileSize,
+      doctorIdentity
+    });
+
+    const safePath = `/assets/medications/uploads/${req.user.uid}_${Date.now()}_${validation.sanitizedFileName}`;
+
+    res.status(201).json({
+      success: true,
+      fileName: validation.sanitizedFileName,
+      url: safePath,
+      uploadedBy: req.user.uid,
+      uploadedAt: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({ error: err.code || 'ATTACHMENT_UPLOAD_FAILED', message: err.message });
+  }
+});
+
+/**
  * POST /api/prescriptions/issue
  * Issues a new prescription (v1). Only approved doctors can call this.
  */

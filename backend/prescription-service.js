@@ -60,6 +60,212 @@ const REMINDER_STATUS = {
 };
 
 // =============================================================================
+// 📋 VERIFIED CLINICAL MEDICATION CATALOG & FORMULARY
+// =============================================================================
+const VERIFIED_MEDICATION_CATALOG = [
+  {
+    id: 'med_salbutamol_100',
+    name: 'Salbutamol (Ventolin) Inhaler',
+    nameAr: 'سالبوتامول (فنتولين) بخاخ',
+    genericName: 'Salbutamol Sulfate',
+    category: 'Bronchodilator (SABA)',
+    categoryAr: 'موسع للشعب الهوائية سريع المفعول',
+    standardForm: 'Metered Dose Inhaler (100 mcg/puff)',
+    standardDosages: ['100 mcg / actuation (1-2 puffs)', '200 mcg PRN'],
+    standardFrequencies: ['Every 4 to 6 hours as needed', 'Before exercise'],
+    imageUrl: '/assets/medications/salbutamol_ventolin.svg',
+    hasVerifiedImage: true,
+    route: 'Inhalation',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_budesonide_200',
+    name: 'Budesonide (Pulmicort) Turbuhaler',
+    nameAr: 'بوديسونيد (بلميكورت) تربوهيلر',
+    genericName: 'Budesonide',
+    category: 'Inhaled Corticosteroid (ICS)',
+    categoryAr: 'كورتيكوستيرويد استنشاقي وقائي',
+    standardForm: 'Dry Powder Inhaler (200 mcg/dose)',
+    standardDosages: ['200 mcg / dose', '400 mcg / dose'],
+    standardFrequencies: ['Twice daily (morning and evening)', 'Once daily in the evening'],
+    imageUrl: '/assets/medications/budesonide_pulmicort.svg',
+    hasVerifiedImage: true,
+    route: 'Inhalation',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_seretide_250_50',
+    name: 'Fluticasone / Salmeterol (Seretide) Diskus',
+    nameAr: 'سيريتيد (فلوتيكازون / سالميتيرول) ديسكس',
+    genericName: 'Fluticasone Propionate / Salmeterol',
+    category: 'Combination ICS / LABA',
+    categoryAr: 'مزيج وقائي وموسع طويل المفعول',
+    standardForm: 'Inhalation Powder (250/50 mcg)',
+    standardDosages: ['100/50 mcg / dose', '250/50 mcg / dose', '500/50 mcg / dose'],
+    standardFrequencies: ['One inhalation twice daily', 'Twice daily every 12 hours'],
+    imageUrl: '/assets/medications/fluticasone_salmeterol.svg',
+    hasVerifiedImage: true,
+    route: 'Inhalation',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_ipratropium_20',
+    name: 'Ipratropium Bromide (Atrovent) Inhaler',
+    nameAr: 'إبراتروبيوم برومايد (أتروفنت) بخاخ',
+    genericName: 'Ipratropium Bromide',
+    category: 'Anticholinergic Bronchodilator',
+    categoryAr: 'موسع شِعَب مضاد للكولين',
+    standardForm: 'Aerosol Solution (20 mcg/actuation)',
+    standardDosages: ['20 mcg / actuation (2 puffs)', '40 mcg / actuation'],
+    standardFrequencies: ['Three to four times daily', 'Every 6 to 8 hours'],
+    imageUrl: '/assets/medications/ipratropium_atrovent.svg',
+    hasVerifiedImage: true,
+    route: 'Inhalation',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_montelukast_10',
+    name: 'Montelukast (Singulair)',
+    nameAr: 'مونتيلوكاست (سينجولير)',
+    genericName: 'Montelukast Sodium',
+    category: 'Leukotriene Receptor Antagonist (LTRA)',
+    categoryAr: 'مضاد لمستقبلات الليكوترين',
+    standardForm: 'Film-coated Tablet (10 mg)',
+    standardDosages: ['10 mg once daily', '5 mg chewable (pediatric)'],
+    standardFrequencies: ['Once daily in the evening'],
+    imageUrl: '/assets/medications/montelukast_singulair.svg',
+    hasVerifiedImage: true,
+    route: 'Oral',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_amoxicillin_clav_1g',
+    name: 'Amoxicillin / Clavulanate (Augmentin)',
+    nameAr: 'أموكسيسيلين / كلافولانات (أوجمنتين)',
+    genericName: 'Amoxicillin and Clavulanate Potassium',
+    category: 'Broad-Spectrum Antibacterial',
+    categoryAr: 'مضاد حيوي واسع المجال',
+    standardForm: 'Film-coated Tablet (1 g / 625 mg)',
+    standardDosages: ['1 g tablet every 12 hours', '625 mg tablet every 8 hours'],
+    standardFrequencies: ['Every 12 hours with meals', 'Every 8 hours with meals'],
+    imageUrl: '/assets/medications/amoxicillin_clavulanate.svg',
+    hasVerifiedImage: true,
+    route: 'Oral',
+    prescriptionRequired: true
+  },
+  {
+    id: 'med_prednisolone_20',
+    name: 'Prednisolone Oral Tablets',
+    nameAr: 'بريدنيزولون أقراص فموية',
+    genericName: 'Prednisolone',
+    category: 'Systemic Corticosteroid',
+    categoryAr: 'كورتيكوستيرويد جهازي قصير الأمد',
+    standardForm: 'Oral Tablet (5 mg / 20 mg)',
+    standardDosages: ['20 mg once daily in the morning', '30-40 mg tapering course'],
+    standardFrequencies: ['Once daily with breakfast for 5-7 days'],
+    imageUrl: '', // Deliberately empty to verify graceful fallback for missing images
+    hasVerifiedImage: false,
+    route: 'Oral',
+    prescriptionRequired: true
+  }
+];
+
+function getVerifiedMedicationsCatalog() {
+  return VERIFIED_MEDICATION_CATALOG.map(m => ({ ...m }));
+}
+
+function findVerifiedMedication(nameOrId) {
+  if (!nameOrId) return null;
+  const q = String(nameOrId).trim().toLowerCase();
+  return VERIFIED_MEDICATION_CATALOG.find(m =>
+    m.id.toLowerCase() === q ||
+    m.name.toLowerCase() === q ||
+    m.nameAr.toLowerCase() === q ||
+    m.genericName.toLowerCase() === q ||
+    q.includes(m.genericName.toLowerCase()) ||
+    m.name.toLowerCase().includes(q)
+  ) || null;
+}
+
+// =============================================================================
+// 🖼️ MEDICATION IMAGE VALIDATION & SAFE RENDERING GUARDS
+// =============================================================================
+const ALLOWED_MEDICATION_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_MEDICATION_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.svg'];
+const BLOCKED_FILE_EXTENSIONS = ['.exe', '.dll', '.bat', '.cmd', '.msi', '.ps1', '.sh', '.js', '.vbs', '.php', '.py'];
+const MAX_MEDICATION_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+function sanitizeImageFileName(fileName) {
+  const base = require('path').basename(String(fileName || 'medication_image.png'));
+  return base
+    .normalize('NFKD')
+    .replace(/\.{2,}/g, '.')
+    .replace(/^\.+/, '')
+    .replace(/[^\w.\-]+/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 100) || 'medication_image.png';
+}
+
+function isSafeImageUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  // Safe relative paths: /assets/...
+  if (trimmed.startsWith('/assets/') || trimmed.startsWith('./assets/')) return true;
+  // Safe HTTPS URLs
+  if (trimmed.startsWith('https://')) return true;
+  // Safe localhost for testing
+  if (trimmed.startsWith('http://localhost') || trimmed.startsWith('http://127.0.0.1')) return true;
+  // Safe data URIs for PNG/JPEG/WEBP only
+  if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) return true;
+  return false;
+}
+
+function validateMedicationImageFile({ file, fileName, mimeType, fileSize, doctorIdentity }) {
+  if (!doctorIdentity || doctorIdentity.status !== 'approved' || doctorIdentity.isLicenseExpired || doctorIdentity.licenseStatus === 'revoked') {
+    const err = new Error('Unauthorized: Only approved and actively licensed doctors can upload prescription medication images.');
+    err.code = 'UNAUTHORIZED_IMAGE_UPLOAD';
+    err.statusCode = 403;
+    throw err;
+  }
+
+  const size = Number(fileSize || (file && file.size) || 0);
+  if (size <= 0) {
+    const err = new Error('Invalid file: File is empty (0 bytes).');
+    err.code = 'INVALID_FILE_SIZE';
+    err.statusCode = 400;
+    throw err;
+  }
+  if (size > MAX_MEDICATION_IMAGE_SIZE_BYTES) {
+    const err = new Error(`File size (${(size / (1024 * 1024)).toFixed(1)}MB) exceeds maximum allowed limit of 5MB.`);
+    err.code = 'FILE_TOO_LARGE';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const type = String(mimeType || (file && file.type) || '').toLowerCase();
+  if (!ALLOWED_MEDICATION_IMAGE_TYPES.includes(type)) {
+    const err = new Error(`Unsupported image MIME type: '${type}'. Only JPEG, PNG, and WebP are allowed.`);
+    err.code = 'INVALID_MIME_TYPE';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const name = String(fileName || (file && file.name) || '').toLowerCase();
+  const hasAllowedExt = ALLOWED_MEDICATION_IMAGE_EXTENSIONS.some(ext => name.endsWith(ext));
+  const hasBlockedExt = BLOCKED_FILE_EXTENSIONS.some(ext => name.endsWith(ext));
+
+  if (hasBlockedExt || !hasAllowedExt) {
+    const err = new Error(`Unsupported or dangerous file extension in '${name}'. Only .jpg, .jpeg, .png, and .webp are permitted.`);
+    err.code = 'INVALID_FILE_EXTENSION';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const sanitizedFileName = sanitizeImageFileName(name);
+  return { valid: true, sanitizedFileName };
+}
+
+// =============================================================================
 // 1. DIGITAL SIGNATURE GENERATION & VERIFICATION
 // =============================================================================
 function generatePrescriptionSignature({ prescriptionId, caseId, patientId, doctorId, doctorLicense, version, medications, issuedAt }) {
@@ -121,13 +327,32 @@ function validatePrescriptionItems(medications) {
     if (!duration) throw new Error(`Medication [${name}] requires a valid duration.`);
     if (!frequency) throw new Error(`Medication [${name}] requires a valid frequency.`);
 
+    // Connect to verified medication record if available
+    const verified = findVerifiedMedication(item.medicationId || name);
+    let imageUrl = item.imageUrl || (verified && verified.imageUrl) || null;
+    let hasVerifiedImage = Boolean(verified && verified.hasVerifiedImage);
+
+    // Validate safe image rendering
+    if (imageUrl && !isSafeImageUrl(imageUrl)) {
+      imageUrl = null;
+      hasVerifiedImage = false;
+    }
+
     return {
       id: item.id || `rx_item_${index + 1}`,
+      medicationId: verified ? verified.id : (item.medicationId || null),
       name,
+      nameAr: verified ? verified.nameAr : (item.nameAr || null),
+      genericName: verified ? verified.genericName : (item.genericName || null),
+      category: verified ? verified.category : (item.category || null),
+      categoryAr: verified ? verified.categoryAr : (item.categoryAr || null),
       dosage,
       duration,
       frequency,
-      instructions: instructions || 'Use as directed by prescribing physician.'
+      instructions: instructions || 'Use as directed by prescribing physician.',
+      imageUrl: imageUrl || '',
+      hasVerifiedImage: Boolean(hasVerifiedImage && imageUrl),
+      attachmentUrl: item.attachmentUrl && isSafeImageUrl(item.attachmentUrl) ? item.attachmentUrl : null
     };
   });
 }
@@ -767,6 +992,15 @@ module.exports = {
   REMINDER_STATUS,
   PHARMACY_CONTRACT_VERSION,
   PHARMACY_INTEGRATION_MODE,
+  VERIFIED_MEDICATION_CATALOG,
+  getVerifiedMedicationsCatalog,
+  findVerifiedMedication,
+  ALLOWED_MEDICATION_IMAGE_TYPES,
+  ALLOWED_MEDICATION_IMAGE_EXTENSIONS,
+  MAX_MEDICATION_IMAGE_SIZE_BYTES,
+  validateMedicationImageFile,
+  isSafeImageUrl,
+  sanitizeImageFileName,
   validatePrescriptionItems,
   assertNoAlternativeTreatmentSuggestions,
   generatePrescriptionSignature,
