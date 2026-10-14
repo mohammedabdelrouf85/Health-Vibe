@@ -52,6 +52,7 @@
     "test:concurrency": "node tests/appointments_concurrency_and_schedules.test.js",
     "test:appointments-lifecycle": "node tests/appointments_lifecycle_and_rbac.test.js",
     "test:notifications": "node tests/email_notifications.test.js",
+    "test:email-sms": "node tests/email_and_sms_integrations.test.js",
     "test:notification-engine": "node tests/notification_engine_and_scheduler.test.js",
     "test:owners": "node tests/owner_accounts_and_privileges.test.js",
     "test:feedback": "node tests/feedback_system.test.js",

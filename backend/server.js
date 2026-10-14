@@ -4289,16 +4289,16 @@ app.post('/api/auth/recover-account', async (req, res) => {
 
       if (resetLink) {
         sendClinicalNotificationEmail({
-          to: cleanEmail,
-          subject: 'Health Vibe - Account Recovery Link',
+          type: NOTIFICATION_TYPES.PASSWORD_RESET,
+          recipient: cleanEmail,
+          patientEmail: cleanEmail,
           recipientName: userRecord.displayName || cleanEmail.split('@')[0],
-          role: 'patient',
-          caseId: 'ACCOUNT_RECOVERY',
-          patientName: 'Account Owner',
-          status: 'password_reset',
-          clinicName: 'Health Vibe Security',
-          notes: `A request was made to recover your account. Click the secure link to reset your password: ${resetLink}. If you did not request this, please ignore this email.`
-        }).catch(() => {});
+          resetUrl: resetLink,
+          expiresMinutes: 15,
+          db
+        }).catch((emailErr) => {
+          console.warn('[RECOVER ACCOUNT EMAIL WARNING]:', emailErr.message);
+        });
       }
     }
 
@@ -7669,9 +7669,11 @@ app.post('/api/auth/send-verification-email', requireAuth, async (req, res) => {
 
   const code = Math.floor(100000 + Math.random() * 900000).toString();
   const expiresAt = Date.now() + 10 * 60 * 1000;
+  const hashSecret = process.env.OTP_HASH_SECRET || process.env.SESSION_SECRET || 'health-vibe-local-otp-secret';
+  const codeHash = crypto.createHmac('sha256', hashSecret).update(`${userId}:${userEmail}:${code}`).digest('hex');
 
   activeEmailOtps.set(userId, {
-    code,
+    codeHash,
     expiresAt,
     createdAt: Date.now(),
     email: userEmail
@@ -7734,13 +7736,34 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
   }
 
   const record = activeEmailOtps.get(userId);
-  if (!record || record.expiresAt < Date.now() || record.code !== String(code).trim()) {
+  if (!record) {
+    return res.status(400).json({
+      error: 'CODE_NOT_FOUND',
+      message: 'لا يوجد رمز تحقق نشط لهذا الحساب أو انتهت صلاحيته.'
+    });
+  }
+
+  if (Date.now() > record.expiresAt) {
+    activeEmailOtps.delete(userId);
+    return res.status(400).json({
+      error: 'CODE_EXPIRED',
+      message: 'انتهت صلاحية رمز التحقق. يرجى طلب رمز جديد.'
+    });
+  }
+
+  const hashSecret = process.env.OTP_HASH_SECRET || process.env.SESSION_SECRET || 'health-vibe-local-otp-secret';
+  const candidateHash = crypto.createHmac('sha256', hashSecret).update(`${userId}:${userEmail}:${String(code).trim()}`).digest('hex');
+  const isMatch = record.codeHash
+    ? crypto.timingSafeEqual(Buffer.from(record.codeHash), Buffer.from(candidateHash))
+    : record.code === String(code).trim();
+
+  if (!isMatch) {
     const status = recordOtpFailure(lockoutKey);
     const remaining = Math.max(5 - status.attempts, 0);
     return res.status(400).json({
       error: 'CODE_MISMATCH',
       message: remaining > 0
-        ? `رمز التحقق غير صحيح أو منتهي الصلاحية. المتبقي: ${remaining} محاولات.`
+        ? `رمز التحقق غير صحيح. المتبقي: ${remaining} محاولات.`
         : 'تم استنفاد المحاولات. تم قفل التحقق مؤقتاً لمدة 15 دقيقة.'
     });
   }

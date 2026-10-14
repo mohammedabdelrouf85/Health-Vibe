@@ -25,7 +25,19 @@
  *    - Automatically cancels pending reminders when appointments are cancelled or rescheduled.
  */
 
-const nodemailer = require('nodemailer');
+let nodemailer = null;
+try {
+  nodemailer = require('nodemailer');
+} catch (e) {
+  nodemailer = null;
+}
+
+let whatsappBot = null;
+try {
+  whatsappBot = require('./whatsapp-bot');
+} catch (e) {
+  whatsappBot = null;
+}
 
 // In-memory log for local testing and inspection
 const sentEmailsLog = [];
@@ -55,7 +67,9 @@ const NOTIFICATION_TYPES = {
   APPOINTMENT_RESCHEDULED: 'appointment_rescheduled',
   APPOINTMENT_CANCELLED: 'appointment_cancelled',
   APPOINTMENT_REMINDER: 'appointment_reminder',
-  VERIFICATION: 'verification'
+  VERIFICATION: 'verification',
+  PASSWORD_RESET: 'password_reset',
+  PASSWORD_RECOVERY: 'password_recovery'
 };
 
 function escapeHtml(value) {
@@ -668,6 +682,87 @@ ${code}
 }
 
 /**
+ * 7. Password Reset / Account Recovery Email Template
+ */
+function buildPasswordResetEmail({
+  recipientName,
+  resetUrl,
+  code,
+  expiresMinutes = 15,
+  appUrl
+}) {
+  const portalUrl = normalizeAppBaseUrl(appUrl || process.env.APP_BASE_URL);
+  const safeName = escapeHtml(recipientName || 'المستخدم');
+  const safeCode = escapeHtml(code || '');
+  const link = resetUrl || `${portalUrl}/app/index.html?screen=reset-password&code=${encodeURIComponent(code || '')}`;
+  const safeLink = escapeHtml(link);
+  const safeExp = escapeHtml(expiresMinutes);
+
+  const subject = `🔐 استعادة كلمة المرور لحسابك - Health Vibe AI`;
+
+  const html = `
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8">
+  <title>${subject}</title>
+</head>
+<body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b; direction: rtl; text-align: right;">
+  <div style="max-width: 500px; margin: 0 auto; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+    <div style="background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); padding: 24px; color: #ffffff; text-align: center;">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700;">Health Vibe AI 🔐</h1>
+      <p style="margin: 6px 0 0; font-size: 13.5px; opacity: 0.9;">استعادة كلمة المرور وأمان الحساب</p>
+    </div>
+    <div style="padding: 28px 24px; text-align: center;">
+      <p style="font-size: 15px; margin-top: 0; text-align: right;">مرحباً / ${safeName}،</p>
+      <p style="font-size: 14px; color: #475569; text-align: right; line-height: 1.6;">
+        تلقينا طلباً لاستعادة كلمة المرور الخاصة بحسابك في منصة Health Vibe AI. يمكنك إتمام العملية عبر الرابط الآمن التالي:
+      </p>
+      
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="${safeLink}" target="_blank" rel="noopener noreferrer" style="background: #0d9488; color: #ffffff; text-decoration: none; padding: 13px 26px; border-radius: 10px; font-weight: 700; font-size: 14.5px; display: inline-block;">
+          🔑 إعادة تعيين كلمة المرور الآن
+        </a>
+      </div>
+
+      ${safeCode ? `
+        <div style="background: #f0fdfa; border: 1px dashed #0d9488; border-radius: 10px; padding: 12px; margin: 18px auto; max-width: 240px;">
+          <span style="font-size: 12px; color: #0f766e; display: block; margin-bottom: 4px;">رمز التأكيد:</span>
+          <span style="font-family: monospace; font-size: 24px; font-weight: 800; letter-spacing: 4px; color: #0f766e;">
+            ${safeCode}
+          </span>
+        </div>
+      ` : ''}
+
+      <p style="font-size: 13px; color: #64748b; margin-bottom: 4px;">
+        صلاحية هذا الرابط والرمز تنتهي خلال <strong>${safeExp} دقيقة</strong>.
+      </p>
+      <p style="font-size: 12px; color: #94a3b8; margin-top: 14px; text-align: right; line-height: 1.5;">
+        ⚠️ إذا لم تكن قد طلبت استعادة كلمة المرور، يرجى تجاهل هذه الرسالة والتأكد من أمان حسابك.
+      </p>
+    </div>
+    <div style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px; font-size: 12px; color: #94a3b8; text-align: center;">
+      © Health Vibe AI - منظومة الأمان والخصوصية الطبية
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const text = `Health Vibe AI - استعادة كلمة المرور
+===================================
+مرحباً / ${recipientName || 'المستخدم'}،
+تلقينا طلباً لإعادة تعيين كلمة المرور لحسابك.
+رابط إعادة التعيين الآمن:
+${link}
+${code ? `رمز التأكيد: ${code}\n` : ''}
+تنتهي صلاحية هذا الطلب خلال ${expiresMinutes} دقيقة.
+إذا لم تطلب هذا، يرجى تجاهل هذه الرسالة.
+© Health Vibe AI`;
+
+  return { subject, html, text };
+}
+
+/**
  * Universal template resolver supporting all 6 categories
  */
 function buildNotificationEmailTemplate(type, payload = {}) {
@@ -703,11 +798,20 @@ function buildNotificationEmailTemplate(type, payload = {}) {
     case NOTIFICATION_TYPES.VERIFICATION:
       return buildVerificationEmail(payload);
 
+    case NOTIFICATION_TYPES.PASSWORD_RESET:
+    case NOTIFICATION_TYPES.PASSWORD_RECOVERY:
+    case 'password_reset':
+    case 'password_recovery':
+      return buildPasswordResetEmail(payload);
+
     default:
       // Fallback
       if (normType.includes('appointment')) {
         const action = normType.includes('cancel') ? 'cancelled' : (normType.includes('resched') ? 'rescheduled' : (normType.includes('remind') ? 'reminder' : 'booked'));
         return buildAppointmentEmail({ ...payload, action });
+      }
+      if (normType.includes('password') || normType.includes('recovery')) {
+        return buildPasswordResetEmail(payload);
       }
       throw new Error(`Unsupported notification template type: '${type}'.`);
   }
@@ -1821,6 +1925,7 @@ async function updateUserNotificationPreferences(db, userId, updates = {}) {
 async function dispatchNotificationWithPreferences(db, {
   userId,
   recipientEmail,
+  recipientPhone,
   eventType,
   type,
   title,
@@ -1835,7 +1940,9 @@ async function dispatchNotificationWithPreferences(db, {
   appointmentId = null,
   caseId = null,
   forceEmail = false,
-  strictSmtp = false
+  forceSms = false,
+  strictSmtp = false,
+  idempotencyKey = null
 }) {
   const resolvedType = eventType || type || 'system_alert';
   const isUrgent = isUrgentEvent({ eventType: resolvedType, urgent, priority, severity });
@@ -1850,8 +1957,12 @@ async function dispatchNotificationWithPreferences(db, {
     ticketId: payload.ticketId
   });
 
+  const targetEmail = (recipientEmail || payload.email || (userId && userId.includes('@') ? userId : null));
+  const targetPhone = (recipientPhone || payload.phone || payload.phoneNumber || null);
+
   let inAppNotification = null;
   let emailResult = null;
+  let smsResult = null;
   let queuedItem = null;
 
   // 1. In-App Notification:
@@ -1873,7 +1984,7 @@ async function dispatchNotificationWithPreferences(db, {
   }
 
   // 2. External Delivery (Email):
-  const shouldDeliverEmail = Boolean(recipientEmail) && (prefs.channels.email !== false || isUrgent || forceEmail);
+  const shouldDeliverEmail = Boolean(targetEmail) && (prefs.channels.email !== false || isUrgent || forceEmail);
 
   if (shouldDeliverEmail) {
     if (quietHoursActive && !isUrgent) {
@@ -1881,8 +1992,8 @@ async function dispatchNotificationWithPreferences(db, {
       const scheduledAt = calculateNextQuietHoursEnd(prefs);
       queuedItem = await enqueueNotification(db, {
         type: resolvedType,
-        recipient: recipientEmail,
-        idempotencyKey: payload.idempotencyKey || `defer_${userId}_${resolvedType}_${Date.now()}`,
+        recipient: targetEmail,
+        idempotencyKey: idempotencyKey || payload.idempotencyKey || `defer_${userId}_${resolvedType}_${Date.now()}`,
         scheduledAt: scheduledAt.toISOString(),
         priority: 'deferred',
         payload: {
@@ -1895,61 +2006,83 @@ async function dispatchNotificationWithPreferences(db, {
           deferredDueToQuietHours: true
         }
       });
-
-      return {
-        success: true,
-        deliveredImmediately: false,
-        deferred: true,
-        quietHoursActive: true,
-        scheduledAt: scheduledAt.toISOString(),
-        inAppNotification,
-        queuedItem,
-        urgentBypass: false,
-        channels: {
-          in_app: Boolean(inAppNotification),
-          email: 'deferred'
-        }
-      };
     } else {
       // Outside quiet hours OR urgent event (urgent bypasses quiet hours and channel muting)
       emailResult = await sendClinicalNotificationEmail({
         type: resolvedType,
-        recipient: recipientEmail,
+        recipient: targetEmail,
         strictSmtp,
         db,
         ...payload,
         caseId: caseId || payload.caseId,
         appointmentId: appointmentId || payload.appointmentId
       });
-
-      return {
-        success: true,
-        deliveredImmediately: true,
-        deferred: false,
-        quietHoursActive,
-        urgentBypass: isUrgent && quietHoursActive,
-        inAppNotification,
-        emailResult,
-        channels: {
-          in_app: Boolean(inAppNotification),
-          email: emailResult?.status || 'sent'
-        }
-      };
     }
   }
 
+  // 3. External Delivery (SMS / WhatsApp):
+  const shouldDeliverSms = Boolean(targetPhone) && (prefs.channels.sms || prefs.channels.whatsapp || isUrgent || forceSms);
+
+  if (shouldDeliverSms && whatsappBot) {
+    const channelChoice = prefs.channels.whatsapp !== false ? 'whatsapp' : 'sms';
+    if (quietHoursActive && !isUrgent) {
+      smsResult = {
+        status: 'deferred',
+        deferred: true,
+        channel: channelChoice
+      };
+    } else {
+      smsResult = await whatsappBot.sendNotification({
+        recipient: targetPhone,
+        templateType: resolvedType,
+        data: {
+          ...payload,
+          caseId: caseId || payload.caseId,
+          appointmentId: appointmentId || payload.appointmentId,
+          doctorName: payload.doctorName,
+          date: payload.date,
+          timeSlot: payload.timeSlot,
+          clinicName: payload.clinicName,
+          reportRef: payload.reportRef,
+          title,
+          message: message || body
+        },
+        userId,
+        channel: channelChoice,
+        idempotencyKey: idempotencyKey ? `sms_${idempotencyKey}` : null,
+        priority: isUrgent ? 'high' : priority
+      });
+    }
+  }
+
+  const isDeferred = Boolean(queuedItem || smsResult?.deferred);
+  const deliveredImmediately = Boolean(
+    emailResult?.success ||
+    (smsResult?.success && !smsResult?.deferred) ||
+    (inAppNotification && !shouldDeliverEmail && !shouldDeliverSms)
+  );
+
   return {
     success: true,
-    deliveredImmediately: Boolean(inAppNotification),
-    deferred: false,
+    deliveredImmediately: isDeferred ? false : deliveredImmediately,
+    deferred: isDeferred,
     quietHoursActive,
-    urgentBypass: false,
+    scheduledAt: queuedItem ? queuedItem.scheduledAt : null,
+    urgentBypass: isUrgent && quietHoursActive,
     inAppNotification,
+    emailResult,
+    smsResult,
+    queuedItem,
     channels: {
       in_app: Boolean(inAppNotification),
-      email: 'disabled'
+      email: queuedItem ? 'deferred' : (emailResult ? (emailResult.status || 'sent') : 'disabled'),
+      sms: smsResult ? (smsResult.status || 'sent') : 'disabled'
     }
   };
+}
+
+async function dispatchMultiChannelNotification(db, options) {
+  return dispatchNotificationWithPreferences(db, options);
 }
 
 /**
@@ -1998,6 +2131,7 @@ module.exports = {
   buildEscalationEmail,
   buildAppointmentEmail,
   buildVerificationEmail,
+  buildPasswordResetEmail,
   buildNotificationEmailTemplate,
   enqueueNotification,
   processNotificationQueue,
@@ -2021,6 +2155,7 @@ module.exports = {
   isUrgentEvent,
   generateAuthorizedDestinationLink,
   dispatchNotificationWithPreferences,
+  dispatchMultiChannelNotification,
   clearNotificationHistoryLog,
   clearPreferencesLog
 };

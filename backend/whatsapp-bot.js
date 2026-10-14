@@ -59,6 +59,23 @@ const DELIVERY_STATUS = Object.freeze({
   FAILED: 'failed'
 });
 
+const NOTIFICATION_TEMPLATES = Object.freeze({
+  SECURITY_OTP: 'security_otp',
+  VERIFICATION: 'verification',
+  PASSWORD_RESET: 'password_reset',
+  PASSWORD_RECOVERY: 'password_recovery',
+  APPOINTMENT_CONFIRMED: 'appointment_confirmed',
+  APPOINTMENT_BOOKED: 'appointment_booked',
+  APPOINTMENT_REMINDER: 'appointment_reminder',
+  APPOINTMENT_RESCHEDULED: 'appointment_rescheduled',
+  APPOINTMENT_CANCELLED: 'appointment_cancelled',
+  DOCTOR_ASSIGNED: 'doctor_assigned',
+  INFORMATION_REQUESTED: 'information_requested',
+  RESULT_READY: 'result_ready',
+  REPORT_APPROVED: 'report_approved',
+  CLINICAL_ESCALATION: 'clinical_escalation'
+});
+
 class WhatsAppBotService {
   constructor() {
     this.botName = "Health Vibe AI Automated Verification Bot";
@@ -66,6 +83,8 @@ class WhatsAppBotService {
     // Active in-memory registries (backward-compatible Map for privacy-service and existing tests)
     this.activeOtps = new Map(); // key -> { codeHash, expiresAt, createdAt, phoneNumber, attempts, deliveryId }
     this.consumedOtps = new Map(); // codeHash -> { consumedAt, key, phoneNumber }
+    this.activePasswordResetCodes = new Map(); // key -> { codeHash, expiresAt, createdAt, phoneNumber, attempts }
+    this.dispatchedIdempotencyKeys = new Map(); // key -> { timestamp, messageId, status }
     
     // Rate-limiting & Quotas
     this.phoneUsage = new Map(); // cleanPhone -> { lastSentAt, hourlyTimestamps: [], dailyTimestamps: [] }
@@ -719,6 +738,566 @@ class WhatsAppBotService {
   }
 
   // ─────────────────────────────────────────────────────────────────
+  // CLINICAL & TRANSACTIONAL NOTIFICATION ENGINE
+  // ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Safely formats and redacts notification templates.
+   * STRICT PRIVACY RULE: Zero Protected Health Information (PHI) like raw SpO2,
+   * vital signs, symptoms, or confidential diagnoses are rendered in messages.
+   */
+  renderMessageTemplate(templateType, data = {}) {
+    const normType = String(templateType || '').toLowerCase();
+    const portalUrl = (data.appUrl || process.env.APP_BASE_URL || 'https://app.healthvibe.ai').replace(/\/+$/, '');
+    const doctorName = data.doctorName || 'الطبيب المعالج';
+    const date = data.date || '';
+    const timeSlot = data.timeSlot || '';
+    const clinicName = data.clinicName || 'عيادة الصدر المتخصصة';
+    const reportRef = data.reportRef || (data.caseId ? 'HV-REP-' + String(data.caseId).slice(-8).toUpperCase() : 'HV-REPORT');
+    const code = data.code || '000000';
+    const expiresInMinutes = data.expiresInMinutes || 5;
+
+    switch (normType) {
+      case NOTIFICATION_TEMPLATES.SECURITY_OTP:
+      case NOTIFICATION_TEMPLATES.VERIFICATION:
+      case 'otp_verification':
+      case 'otp_code':
+        return `كود التحقق الخاص بك في Health Vibe AI هو: ${code}\nصالح لمدة ${expiresInMinutes} دقائق. لا تشارك هذا الرمز مع أي شخص للحفاظ على سرية بياناتك.`;
+
+      case NOTIFICATION_TEMPLATES.PASSWORD_RESET:
+      case NOTIFICATION_TEMPLATES.PASSWORD_RECOVERY:
+        return `طلب استعادة كلمة المرور في Health Vibe AI: رمز التأكيد السري الخاص بك هو: ${code}\nصالح لمدة ${expiresInMinutes} دقائق. إذا لم تطلب استعادة الحساب، يرجى تجاهل هذه الرسالة.`;
+
+      case NOTIFICATION_TEMPLATES.APPOINTMENT_CONFIRMED:
+      case NOTIFICATION_TEMPLATES.APPOINTMENT_BOOKED:
+        return `تم تأكيد موعدك الطبي في Health Vibe AI مع ${doctorName} (${clinicName}) بتاريخ ${date} في تمام ${timeSlot}.\nلإدارة موعدك أو الانضمام للاستشارة:\n${portalUrl}/app/index.html?screen=appointments`;
+
+      case NOTIFICATION_TEMPLATES.APPOINTMENT_REMINDER:
+        return `⏰ تذكير: موعد استشارتك الطبية القادمة في Health Vibe AI مع ${doctorName} غداً ${date} في تمام ${timeSlot}.\nيرجى التواجد قبل الموعد بـ 10 دقائق:\n${portalUrl}/app/index.html?screen=appointments`;
+
+      case NOTIFICATION_TEMPLATES.APPOINTMENT_RESCHEDULED:
+        return `🔄 تم تعديل موعدك الطبي في Health Vibe AI مع ${doctorName}. الموعد الجديد: ${date} في تمام ${timeSlot}.\nتفاصيل الموعد:\n${portalUrl}/app/index.html?screen=appointments`;
+
+      case NOTIFICATION_TEMPLATES.APPOINTMENT_CANCELLED:
+        return `❌ إشعار: تم إلغاء موعدك الطبي في Health Vibe AI مع ${doctorName} بتاريخ ${date}.\nلحجز موعد جديد أو التواصل مع الدعم:\n${portalUrl}/app/index.html?screen=appointments`;
+
+      case NOTIFICATION_TEMPLATES.DOCTOR_ASSIGNED:
+        return `👨‍⚕️ تم تعيين ${doctorName} لمراجعة حالتك وفحصك السريري في Health Vibe AI.\nلمتابعة حالة الفحص مباشرة:\n${portalUrl}/app/index.html?screen=pending`;
+
+      case NOTIFICATION_TEMPLATES.INFORMATION_REQUESTED:
+      case 'more_info_requested':
+        return `⚠️ طلب استكمال بيانات: طلب ${doctorName} في Health Vibe AI استكمال بعض القياسات أو البيانات الإضافية لحالتك.\nيرجى إرسال المطلوب عبر بوابتك الطبية الآمنة:\n${portalUrl}/app/index.html?screen=chat`;
+
+      case NOTIFICATION_TEMPLATES.RESULT_READY:
+      case NOTIFICATION_TEMPLATES.REPORT_APPROVED:
+        return `🩺 نتيجة الفحص معتمدة: تم اعتماد تقرير فحصك السريري رقم (${reportRef}) من قبل الطبيب المعالج.\nيرجى تسجيل الدخول إلى بوابتك الطبية الآمنة للاطلاع على التقرير والتوصيات الكاملة:\n${portalUrl}/app/index.html?screen=report`;
+
+      case NOTIFICATION_TEMPLATES.CLINICAL_ESCALATION:
+      case 'escalation':
+        return `🚨 تنبيه طبي عاجل من Health Vibe AI: تم رصد مؤشرات سريرية تستدعي المتابعة الفورية. يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (123).\nإرشادات الطوارئ:\n${portalUrl}/app/index.html?screen=emergency`;
+
+      default:
+        return `إشعار من Health Vibe AI: لديك تحديث طبي جديد في بوابتك الصحية.\n${portalUrl}/app/index.html`;
+    }
+  }
+
+  mapTemplateToCategory(templateType) {
+    const norm = String(templateType || '').toLowerCase();
+    if (norm.includes('otp') || norm.includes('verification') || norm.includes('password')) {
+      return NOTIFICATION_CATEGORIES.SECURITY_OTP;
+    }
+    if (norm.includes('appointment')) {
+      return NOTIFICATION_CATEGORIES.APPOINTMENT_REMINDERS;
+    }
+    if (norm.includes('report') || norm.includes('result') || norm.includes('doctor') || norm.includes('info')) {
+      return NOTIFICATION_CATEGORIES.CLINICAL_REPORTS;
+    }
+    if (norm.includes('escalat') || norm.includes('emergency')) {
+      return NOTIFICATION_CATEGORIES.TRIAGE_FOLLOWUPS;
+    }
+    return NOTIFICATION_CATEGORIES.CLINICAL_REPORTS;
+  }
+
+  /**
+   * Unified notification dispatcher across configured SMS / WhatsApp providers.
+   * Strictly enforces consent, deduplication, rate limits, and actual provider evidence.
+   */
+  async sendNotification({
+    recipient,
+    templateType,
+    data = {},
+    userId = null,
+    channel = 'whatsapp',
+    idempotencyKey = null,
+    priority = 'normal'
+  }) {
+    const cleanPhone = this.normalizePhoneNumber(recipient);
+    if (!cleanPhone) {
+      return { success: false, reason: 'INVALID_PHONE_NUMBER', message: 'رقم الهاتف غير صالح أو مفقود.' };
+    }
+
+    // 1. Idempotency deduplication check
+    if (idempotencyKey) {
+      const existing = this.dispatchedIdempotencyKeys.get(idempotencyKey);
+      if (existing && (Date.now() - existing.timestamp < 10 * 60 * 1000)) {
+        return {
+          success: true,
+          duplicatePrevented: true,
+          messageId: existing.messageId,
+          status: existing.status,
+          idempotencyKey
+        };
+      }
+    }
+
+    // 2. Consent and preferences check
+    const category = this.mapTemplateToCategory(templateType);
+    const consentCheck = this.canSendNotification({
+      userId,
+      phoneNumber: cleanPhone,
+      category,
+      channel
+    });
+
+    if (!consentCheck.allowed) {
+      return {
+        success: false,
+        reason: consentCheck.reason,
+        message: consentCheck.message,
+        allowed: false
+      };
+    }
+
+    // 3. Rate-limiting check
+    try {
+      this.checkAbuseGuards({
+        key: (userId || cleanPhone).toLowerCase(),
+        phoneNumber: cleanPhone
+      });
+    } catch (rateErr) {
+      return {
+        success: false,
+        reason: rateErr.code || 'RATE_LIMITED',
+        message: rateErr.message,
+        retryAfterSeconds: rateErr.retryAfterSeconds || null
+      };
+    }
+
+    // 4. Render validated template safely (redacts raw vitals/diagnosis)
+    const messageText = this.renderMessageTemplate(templateType, data);
+
+    // 5. Provider dispatch
+    const provider = this.getActiveProvider();
+    const startTime = Date.now();
+
+    // ──────────────────────────────
+    // 5A. SANDBOX PROVIDER
+    // ──────────────────────────────
+    if (provider === WHATSAPP_PROVIDERS.SANDBOX) {
+      if (this.sandboxMode.simulateDelayMs > 0) {
+        await new Promise(r => setTimeout(r, this.sandboxMode.simulateDelayMs));
+      }
+
+      const latencyMs = Date.now() - startTime;
+
+      if (this.sandboxMode.simulateFailure) {
+        const failureRecord = this.recordDelivery({
+          messageId: `sand_fail_${Date.now()}`,
+          recipient: cleanPhone,
+          channel,
+          provider: WHATSAPP_PROVIDERS.SANDBOX,
+          templateName: templateType,
+          status: DELIVERY_STATUS.FAILED,
+          errorReason: this.sandboxMode.failReason || 'SIMULATED_PROVIDER_FAILURE',
+          latencyMs,
+          userId
+        });
+        return {
+          success: false,
+          error: failureRecord.errorReason,
+          deliveryId: failureRecord.recordId,
+          status: DELIVERY_STATUS.FAILED
+        };
+      }
+
+      const sandboxMessageId = `sand_msg_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      this.sandboxMessages.push({
+        messageId: sandboxMessageId,
+        to: cleanPhone,
+        text: messageText,
+        templateType,
+        channel,
+        timestamp: Date.now(),
+        latencyMs
+      });
+
+      // Provider accepted: initial state is SENT (never claiming delivered without provider evidence)
+      const initialStatus = this.sandboxMode.simulateDeliveryStatus === DELIVERY_STATUS.DELIVERED
+        ? DELIVERY_STATUS.SENT
+        : (this.sandboxMode.simulateDeliveryStatus || DELIVERY_STATUS.SENT);
+
+      const delivery = this.recordDelivery({
+        messageId: sandboxMessageId,
+        recipient: cleanPhone,
+        channel,
+        provider: WHATSAPP_PROVIDERS.SANDBOX,
+        templateName: templateType,
+        status: initialStatus,
+        latencyMs,
+        userId
+      });
+
+      if (idempotencyKey) {
+        this.dispatchedIdempotencyKeys.set(idempotencyKey, {
+          timestamp: Date.now(),
+          messageId: sandboxMessageId,
+          status: initialStatus
+        });
+      }
+
+      this.recordUsage({ phoneNumber: cleanPhone });
+
+      return {
+        success: true,
+        messageId: sandboxMessageId,
+        deliveryId: delivery.recordId,
+        status: initialStatus,
+        provider: WHATSAPP_PROVIDERS.SANDBOX,
+        maskedPhone: this.maskPhoneNumber(cleanPhone),
+        delivered: false // Sent != Delivered
+      };
+    }
+
+    // ──────────────────────────────
+    // 5B. META WHATSAPP CLOUD API
+    // ──────────────────────────────
+    if (provider === WHATSAPP_PROVIDERS.META_CLOUD) {
+      const waToken = process.env.WHATSAPP_API_TOKEN || process.env.META_WA_ACCESS_TOKEN;
+      const waPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+
+      if (!waToken || !waPhoneId) {
+        const err = new Error('WhatsApp Bot is not configured. Missing WHATSAPP_API_TOKEN or WHATSAPP_PHONE_NUMBER_ID.');
+        err.statusCode = 503;
+        err.code = 'BOT_NOT_CONFIGURED';
+        throw err;
+      }
+
+      const payload = {
+        messaging_product: "whatsapp",
+        recipient_type: "individual",
+        to: cleanPhone,
+        type: "text",
+        text: { preview_url: false, body: messageText }
+      };
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
+      try {
+        const res = await fetch(`https://graph.facebook.com/v20.0/${waPhoneId}/messages`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${waToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        }).finally(() => clearTimeout(timeout));
+
+        const latencyMs = Date.now() - startTime;
+        const resData = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const errorMsg = resData.error?.message || `Meta WhatsApp API error HTTP ${res.status}`;
+          this.recordDelivery({
+            recipient: cleanPhone,
+            channel,
+            provider: WHATSAPP_PROVIDERS.META_CLOUD,
+            templateName: templateType,
+            status: DELIVERY_STATUS.FAILED,
+            errorReason: errorMsg,
+            latencyMs,
+            userId
+          });
+          return {
+            success: false,
+            error: errorMsg,
+            status: DELIVERY_STATUS.FAILED
+          };
+        }
+
+        const metaMsgId = resData.messages?.[0]?.id || `wamid_${Date.now()}`;
+        const delivery = this.recordDelivery({
+          messageId: metaMsgId,
+          recipient: cleanPhone,
+          channel,
+          provider: WHATSAPP_PROVIDERS.META_CLOUD,
+          templateName: templateType,
+          status: DELIVERY_STATUS.SENT,
+          latencyMs,
+          userId
+        });
+
+        if (idempotencyKey) {
+          this.dispatchedIdempotencyKeys.set(idempotencyKey, {
+            timestamp: Date.now(),
+            messageId: metaMsgId,
+            status: DELIVERY_STATUS.SENT
+          });
+        }
+
+        this.recordUsage({ phoneNumber: cleanPhone });
+
+        return {
+          success: true,
+          messageId: metaMsgId,
+          deliveryId: delivery.recordId,
+          status: DELIVERY_STATUS.SENT,
+          provider: WHATSAPP_PROVIDERS.META_CLOUD,
+          maskedPhone: this.maskPhoneNumber(cleanPhone),
+          delivered: false
+        };
+      } catch (err) {
+        return {
+          success: false,
+          error: err.message,
+          status: DELIVERY_STATUS.FAILED
+        };
+      }
+    }
+
+    // ──────────────────────────────
+    // 5C. TWILIO SMS / WHATSAPP API
+    // ──────────────────────────────
+    if (provider === WHATSAPP_PROVIDERS.TWILIO) {
+      const twilioSid = process.env.TWILIO_ACCOUNT_SID;
+      const twilioAuth = process.env.TWILIO_AUTH_TOKEN;
+      const twilioFrom = process.env.TWILIO_WHATSAPP_FROM || 'whatsapp:+14155238886';
+
+      if (!twilioSid || !twilioAuth) {
+        const err = new Error('Twilio WhatsApp is not configured. Missing TWILIO_ACCOUNT_SID or TWILIO_AUTH_TOKEN.');
+        err.statusCode = 503;
+        err.code = 'BOT_NOT_CONFIGURED';
+        throw err;
+      }
+
+      const postData = new URLSearchParams({
+        From: twilioFrom.startsWith('whatsapp:') ? twilioFrom : `whatsapp:${twilioFrom}`,
+        To: `whatsapp:+${cleanPhone}`,
+        Body: messageText
+      });
+
+      const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${twilioSid}/Messages.json`, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Basic ' + Buffer.from(`${twilioSid}:${twilioAuth}`).toString('base64'),
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: postData.toString()
+      });
+
+      const latencyMs = Date.now() - startTime;
+      const resData = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const errorMsg = resData.message || `Twilio error HTTP ${res.status}`;
+        this.recordDelivery({
+          recipient: cleanPhone,
+          channel,
+          provider: WHATSAPP_PROVIDERS.TWILIO,
+          templateName: templateType,
+          status: DELIVERY_STATUS.FAILED,
+          errorReason: errorMsg,
+          latencyMs,
+          userId
+        });
+        return {
+          success: false,
+          error: errorMsg,
+          status: DELIVERY_STATUS.FAILED
+        };
+      }
+
+      const twilioMsgId = resData.sid || `SM_${Date.now()}`;
+      const delivery = this.recordDelivery({
+        messageId: twilioMsgId,
+        recipient: cleanPhone,
+        channel,
+        provider: WHATSAPP_PROVIDERS.TWILIO,
+        templateName: templateType,
+        status: DELIVERY_STATUS.SENT,
+        latencyMs,
+        userId
+      });
+
+      if (idempotencyKey) {
+        this.dispatchedIdempotencyKeys.set(idempotencyKey, {
+          timestamp: Date.now(),
+          messageId: twilioMsgId,
+          status: DELIVERY_STATUS.SENT
+        });
+      }
+
+      this.recordUsage({ phoneNumber: cleanPhone });
+
+      return {
+        success: true,
+        messageId: twilioMsgId,
+        deliveryId: delivery.recordId,
+        status: DELIVERY_STATUS.SENT,
+        provider: WHATSAPP_PROVIDERS.TWILIO,
+        maskedPhone: this.maskPhoneNumber(cleanPhone),
+        delivered: false
+      };
+    }
+
+    return {
+      success: false,
+      error: `Unsupported provider '${provider}'`
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────────
+  // PASSWORD RECOVERY / RESET ENGINE VIA SMS/WHATSAPP
+  // ─────────────────────────────────────────────────────────────────
+
+  /**
+   * Request password reset code via SMS / WhatsApp.
+   * Cryptographically generates 6-digit OTP, hashes with salted HMAC-SHA256,
+   * enforces rate limits and zero disclosure in response or logs.
+   */
+  async requestPasswordResetCode({ userId, userEmail, phoneNumber, ip = null }) {
+    this.cleanupExpiredOtps();
+    const cleanPhone = this.normalizePhoneNumber(phoneNumber);
+    const key = (userId || userEmail || cleanPhone || 'guest').toLowerCase();
+
+    if (!cleanPhone) {
+      const err = new Error('A valid phone number is required for password recovery.');
+      err.statusCode = 400;
+      err.code = 'PHONE_REQUIRED';
+      throw err;
+    }
+
+    this.checkAbuseGuards({ key, phoneNumber: cleanPhone, ip });
+
+    const code = this.generateOtp();
+    const expiresAt = Date.now() + this.otpTtlMs;
+    const codeHash = this.hashOtp({ key, code, phoneNumber: cleanPhone });
+
+    this.inFlightLocks.add(cleanPhone);
+    this.inFlightLocks.add(key);
+
+    try {
+      const dispatchResult = await this.sendNotification({
+        recipient: cleanPhone,
+        templateType: NOTIFICATION_TEMPLATES.PASSWORD_RESET,
+        data: {
+          code,
+          expiresInMinutes: Math.floor(this.otpTtlMs / 60000)
+        },
+        userId,
+        idempotencyKey: `pwd_reset_${cleanPhone}_${Date.now()}`
+      });
+
+      if (!dispatchResult.success) {
+        const err = new Error(dispatchResult.error || dispatchResult.message || 'Failed to dispatch password recovery code.');
+        err.statusCode = 503;
+        err.code = 'PASSWORD_RESET_DISPATCH_FAILED';
+        throw err;
+      }
+
+      this.activePasswordResetCodes.set(key, {
+        codeHash,
+        expiresAt,
+        createdAt: Date.now(),
+        attempts: 0,
+        phoneNumber: cleanPhone,
+        deliveryId: dispatchResult.deliveryId
+      });
+
+      this.recordUsage({ phoneNumber: cleanPhone, ip });
+
+      return {
+        success: true,
+        expiresInSeconds: Math.floor(this.otpTtlMs / 1000),
+        retryAfterSeconds: Math.floor(this.requestCooldownMs / 1000),
+        maskedPhone: this.maskPhoneNumber(cleanPhone),
+        provider: dispatchResult.provider,
+        deliveryId: dispatchResult.deliveryId,
+        message: 'تم إرسال رمز استعادة كلمة المرور بنجاح.'
+      };
+    } finally {
+      this.inFlightLocks.delete(cleanPhone);
+      this.inFlightLocks.delete(key);
+    }
+  }
+
+  /**
+   * Constant-time verification of password reset code.
+   * Enforces expiration, attempt limits (5 max), and single-use invalidation.
+   */
+  verifyPasswordResetCodeDetailed({ userId, userEmail, code, phoneNumber }) {
+    const cleanPhone = this.normalizePhoneNumber(phoneNumber);
+    const key = (userId || userEmail || cleanPhone || 'guest').toLowerCase();
+    const cleanCode = String(code || '').trim();
+
+    if (!cleanCode || cleanCode.length !== 6) {
+      return { isValid: false, reason: 'INVALID_CODE_FORMAT', message: 'رمز التحقق يجب أن يتكون من 6 أرقام.' };
+    }
+    if (!cleanPhone) {
+      return { isValid: false, reason: 'INVALID_PHONE_NUMBER', message: 'رقم الهاتف غير صالح.' };
+    }
+
+    const candidateHash = this.hashOtp({ key, code: cleanCode, phoneNumber: cleanPhone });
+    if (this.consumedOtps.has(candidateHash)) {
+      return { isValid: false, reason: 'CODE_ALREADY_USED', message: 'تم استخدام هذا الرمز مسبقاً.' };
+    }
+
+    const record = this.activePasswordResetCodes.get(key);
+    if (!record) {
+      return { isValid: false, reason: 'CODE_NOT_FOUND', message: 'لا يوجد رمز استعادة نشط أو انتهت صلاحيته.' };
+    }
+
+    if (Date.now() > record.expiresAt) {
+      this.activePasswordResetCodes.delete(key);
+      return { isValid: false, reason: 'CODE_EXPIRED', message: 'انتهت صلاحية رمز استعادة كلمة المرور.' };
+    }
+
+    if (cleanPhone !== record.phoneNumber) {
+      return { isValid: false, reason: 'PHONE_MISMATCH', message: 'رقم الهاتف غير متطابق.' };
+    }
+
+    record.attempts = (record.attempts || 0) + 1;
+    if (record.attempts > this.maxVerifyAttempts) {
+      this.activePasswordResetCodes.delete(key);
+      return { isValid: false, reason: 'TOO_MANY_FAILED_ATTEMPTS', message: 'تم استنفاد محاولات إدخال الرمز.' };
+    }
+
+    const isMatch = crypto.timingSafeEqual(Buffer.from(record.codeHash), Buffer.from(candidateHash));
+    if (!isMatch) {
+      if (record.attempts >= this.maxVerifyAttempts) {
+        this.activePasswordResetCodes.delete(key);
+        return { isValid: false, reason: 'TOO_MANY_FAILED_ATTEMPTS', message: 'تم استنفاد محاولات إدخال الرمز.' };
+      }
+      const remainingAttempts = Math.max(this.maxVerifyAttempts - record.attempts, 0);
+      return { isValid: false, reason: 'CODE_MISMATCH', remainingAttempts, message: `رمز التحقق غير صحيح. متبقي ${remainingAttempts} محاولات.` };
+    }
+
+    this.activePasswordResetCodes.delete(key);
+    this.consumedOtps.set(candidateHash, {
+      consumedAt: Date.now(),
+      key,
+      phoneNumber: cleanPhone
+    });
+
+    return {
+      isValid: true,
+      phoneNumber: cleanPhone,
+      verifiedAt: new Date().toISOString()
+    };
+  }
+
+  // ─────────────────────────────────────────────────────────────────
   // PUBLIC SERVER-SIDE OTP ENDPOINTS
   // ─────────────────────────────────────────────────────────────────
 
@@ -962,4 +1541,15 @@ class WhatsAppBotService {
   }
 }
 
-module.exports = new WhatsAppBotService();
+const instance = new WhatsAppBotService();
+instance.WHATSAPP_PROVIDERS = WHATSAPP_PROVIDERS;
+instance.NOTIFICATION_CATEGORIES = NOTIFICATION_CATEGORIES;
+instance.DELIVERY_STATUS = DELIVERY_STATUS;
+instance.NOTIFICATION_TEMPLATES = NOTIFICATION_TEMPLATES;
+
+module.exports = instance;
+module.exports.WHATSAPP_PROVIDERS = WHATSAPP_PROVIDERS;
+module.exports.NOTIFICATION_CATEGORIES = NOTIFICATION_CATEGORIES;
+module.exports.DELIVERY_STATUS = DELIVERY_STATUS;
+module.exports.NOTIFICATION_TEMPLATES = NOTIFICATION_TEMPLATES;
+
