@@ -16296,6 +16296,7 @@ window.switchLegalTab = function(tab = "privacy") {
     if (tab === "privacy") title.textContent = isEn ? "Privacy Policy & Clinical Data Protection" : "سياسة الخصوصية وحماية البيانات السريرية";
     else if (tab === "terms") title.textContent = isEn ? "Terms of Service" : "شروط الاستخدام والخدمة";
     else if (tab === "disclaimer") title.textContent = isEn ? "Clinical & Medical Disclaimer" : "إخلاء المسؤولية الطبي وتنبيهات الطوارئ";
+    else if (tab === "about") title.textContent = isEn ? "Vision, Mission & Core Values" : "الرؤية والرسالة والقيم الجوهرية";
   }
 
   const scrollBody = document.getElementById("legalModalBody");

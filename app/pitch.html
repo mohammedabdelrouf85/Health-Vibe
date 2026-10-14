@@ -301,6 +301,7 @@
     <div class="deck-actions">
       <button class="action-btn" onclick="toggleDeckLang()" id="btnLangToggle">English</button>
       <button class="action-btn" onclick="toggleFullscreen()" title="ملء الشاشة">⛶ Fullscreen</button>
+      <a href="./index.html#about" class="action-btn" id="deckAboutLink">🎯 الرؤية والرسالة</a>
       <a href="./clinics.html" class="action-btn" style="background: var(--primary); color: #061515;">🏥 بوابة العيادات</a>
     </div>
   </header>
@@ -661,6 +662,10 @@
       document.getElementById("btnLangToggle").textContent = isEnglish ? "العربية" : "English";
       document.getElementById("btnPrevSlide").textContent = isEnglish ? "←" : "→";
       document.getElementById("btnNextSlide").textContent = isEnglish ? "→" : "←";
+      const aboutLink = document.getElementById("deckAboutLink");
+      if (aboutLink) {
+        aboutLink.textContent = isEnglish ? "🎯 Vision & Mission" : "🎯 الرؤية والرسالة";
+      }
     }
 
     // Initialize
