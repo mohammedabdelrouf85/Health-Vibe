@@ -1,0 +1,99 @@
+# =============================================================================
+# Health Vibe AI - Horizontal Scaling & Load Balancing Composition Overlay
+# =============================================================================
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.scaling.yml up -d --scale backend-node=3 --scale ml-service=2
+#
+# Key Features:
+# 1. Multi-Replica Backend Scaling: 3x Node.js workers across isolated app tier.
+# 2. Multi-Replica ML Triage Engine: 2x FastAPI Python workers for heavy AI inferences.
+# 3. Dedicated Load Balancer with least_conn pooling and keepalive sockets.
+# 4. Strict Resource Limits per replica to prevent memory starvation.
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # 🌐 Ingress Load Balancer with Multi-Replica Upstream Pooling
+  frontend:
+    volumes:
+      - ./deployments/docker/nginx-lb.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 50
+    networks:
+      - frontend_tier
+      - app_internal_tier
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M
+
+  # ⚙️ Horizontally Scaled Node.js API Service (3 Replicas)
+  backend-node:
+    # Remove fixed container name to enable dynamic Docker Compose scaling
+    container_name: null
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    networks:
+      - app_internal_tier
+      - data_isolated_tier
+    deploy:
+      mode: replicated
+      replicas: 3
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 512M
+        reservations:
+          cpus: '0.20'
+          memory: 128M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+  # 🧠 Horizontally Scaled FastAPI ML Inference Engine (2 Replicas)
+  ml-service:
+    container_name: null
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    networks:
+      - app_internal_tier
+    deploy:
+      mode: replicated
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1.50'
+          memory: 1024M
+        reservations:
+          cpus: '0.50'
+          memory: 256M
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s

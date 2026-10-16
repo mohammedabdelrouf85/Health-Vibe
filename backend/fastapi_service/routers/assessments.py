@@ -18,6 +18,9 @@ from ..schemas.assessments import (
 from ..schemas.auth import UserProfileResponse, UserRole
 from ..core.security import get_current_user, verify_patient_sandbox, verify_clinic_tenant_access
 from ..core.crypto_vault import encrypt_phi, decrypt_phi
+from ..core.triage_engine import TriageEngine
+from ..core.triage_telemetry import triage_telemetry
+from ..core.ml_model import ClinicalMlPredictor
 
 router = APIRouter(prefix="/assessments", tags=["2. التقييمات والفرز السريري (Assessments & Triage)"])
 
@@ -62,76 +65,46 @@ async def submit_assessment(
     vitals = payload.vitals
     symptoms = payload.symptoms
     
-    # Clinical Rules Evaluation Engine
-    score = 0
-    triggered: List[TriggeredRule] = []
-    is_emergency = False
-    emergency_instructions = None
-    
-    # Rule 1: Severe Hypoxemia (SpO2 < 88%)
-    if vitals.spo2 < 88.0:
-        score += 50
-        is_emergency = True
-        emergency_instructions = "🚨 تحذير سريري حرج: نسبة الأكسجين منخفضة للغاية. يلزم التوجه لأقرب طوارئ أو طلب الإسعاف (123) فوراً."
-        triggered.append(TriggeredRule(
-            rule_id="R-O2-CRITICAL",
-            label_ar="نقص حاد في تشبع الأكسجين (أقل من 88%)",
-            label_en="Severe Hypoxemia (SpO2 < 88%)",
-            severity_points=50
-        ))
-    elif vitals.spo2 < 92.0:
-        score += 30
-        triggered.append(TriggeredRule(
-            rule_id="R-O2-LOW",
-            label_ar="نقص أكسجين معتدل يستلزم فحصاً عاجلاً (88-91%)",
-            label_en="Moderate Hypoxemia (88-91%)",
-            severity_points=30
-        ))
-    elif vitals.spo2 < 95.0:
-        score += 15
-        triggered.append(TriggeredRule(
-            rule_id="R-O2-BORDERLINE",
-            label_ar="أكسجين في الحد الأدنى المقبول (92-94%)",
-            label_en="Borderline Oxygen Saturation (92-94%)",
-            severity_points=15
-        ))
-        
-    # Rule 2: Chest Pain
-    if symptoms.chest_pain:
-        score += 35
-        is_emergency = True
-        if not emergency_instructions:
-            emergency_instructions = "🚨 تنبيه: ألم الصدر الحاد يستوجب تخطيط قلب وفحص سريري طارئ لنفي المتلازمة الإكليلية."
-        triggered.append(TriggeredRule(
-            rule_id="R-CHEST-PAIN",
-            label_ar="ألم أو ضغط مستمر بالصدر",
-            label_en="Acute Persistent Chest Pain",
-            severity_points=35
-        ))
-        
-    # Rule 3: Tachypnea (Respiratory Rate > 24)
-    if vitals.respiratory_rate and vitals.respiratory_rate > 24:
-        score += 20
-        triggered.append(TriggeredRule(
-            rule_id="R-TACHYPNEA",
-            label_ar="تسارع معدل التنفس (أكثر من 24 نفس/د)",
-            label_en="Tachypnea (>24 breaths/min)",
-            severity_points=20
-        ))
+    # Clinical Rules Evaluation Engine via TriageEngine
+    t0 = time.time()
+    triage_result = TriageEngine.calculate_triage_score(vitals, symptoms)
+    dur_ms = round((time.time() - t0) * 1000.0, 3)
 
-    # Priority Stratification
-    if score >= 50 or is_emergency:
-        priority = PriorityLevel.CRITICAL
-        label_ar = "حالة حرجة - طوارئ مستعجلة"
-    elif score >= 30:
-        priority = PriorityLevel.HIGH
-        label_ar = "أولوية مرتفعة - فحص عاجل"
-    elif score >= 15:
-        priority = PriorityLevel.MEDIUM
-        label_ar = "أولوية معتادة"
-    else:
-        priority = PriorityLevel.LOW
-        label_ar = "حالة مستقرة / فحص روتيني"
+    # Machine Learning Clinical Inference
+    ml_inference = ClinicalMlPredictor.predict(
+        spo2=vitals.spo2,
+        temperature=vitals.temperature,
+        respiratory_rate=vitals.respiratory_rate,
+        heart_rate=vitals.heart_rate,
+        chest_pain=symptoms.chest_pain,
+        breathing_difficulty=symptoms.breathing_difficulty,
+        cough_severity=symptoms.cough_severity,
+        duration_days=symptoms.duration_days
+    )
+
+    score = triage_result.score
+    triggered = triage_result.triggered_rules
+    is_emergency = triage_result.is_emergency
+    emergency_instructions = triage_result.emergency_instructions_ar
+    priority = triage_result.priority
+    label_ar = triage_result.priority_label_ar
+
+    # Record real-time cloud telemetry for critical triage logic and E2E pipeline
+    triage_telemetry.record_triage_evaluation(
+        urgency_level=priority,
+        score=score,
+        critical_flags=[r.label_ar for r in triggered if r.severity_points >= 30],
+        duration_ms=dur_ms
+    )
+    triage_telemetry.record_e2e_execution(
+        total_duration_ms=dur_ms,
+        predicted_condition=ml_inference.predicted_pathology_en,
+        is_critical=is_emergency
+    )
+    triage_telemetry.record_ml_prediction(
+        condition=ml_inference.predicted_pathology_en,
+        confidence=ml_inference.confidence_score
+    )
         
     now_str = datetime.datetime.now(datetime.timezone.utc).isoformat()
     clinic_tenant = payload.clinic_id or current_user.clinic_id or "clinic-nile-chest"
@@ -139,7 +112,7 @@ async def submit_assessment(
     # Encrypt sensitive clinical PHI payload using AES-256-GCM Vault (Law 151/2020)
     encrypted_symptoms_vault = encrypt_phi(symptoms.dict(), associated_data=case_id)
     
-    # Persist case record with encrypted vault
+    # Persist case record with encrypted vault and ML inference
     case_record = {
         "case_id": case_id,
         "patient_id": current_user.uid,
@@ -148,6 +121,7 @@ async def submit_assessment(
         "status": CaseStatus.SUBMITTED,
         "vitals": vitals.dict(),
         "symptoms": symptoms.dict(),
+        "ml_inference": ml_inference.model_dump(),
         "encrypted_phi_vault": encrypted_symptoms_vault,
         "submitted_at": now_str,
         "rule_score": score,

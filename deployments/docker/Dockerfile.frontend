@@ -1,0 +1,50 @@
+# =============================================================================
+# Stage 1: Assets Preparation & Validation
+# =============================================================================
+FROM alpine:3.20 AS builder
+
+WORKDIR /build
+
+# Copy client-side single page application assets
+COPY app/ ./app/
+
+# Validate that critical web assets exist before container packaging
+RUN test -f ./app/index.html && test -f ./app/app.js
+
+# =============================================================================
+# Stage 2: Production Non-Root Web Gateway (Nginx Alpine)
+# =============================================================================
+FROM nginx:1.27-alpine AS runner
+
+# Set metadata labels for container traceability & SLSA attestation
+LABEL maintainer="Health Vibe AI Engineering Team <security@healthvibe.ai>" \
+      org.opencontainers.image.title="Health Vibe Web Application Gateway" \
+      org.opencontainers.image.description="Multi-stage production container for Health Vibe Single Page Application" \
+      org.opencontainers.image.version="1.0.0"
+
+# Copy custom security-hardened reverse proxy configuration
+COPY deployments/docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copy verified static web assets from builder stage
+COPY --from=builder /build/app /usr/share/nginx/html
+
+# Security hardening: configure unprivileged runtime directories
+RUN chown -R nginx:nginx /usr/share/nginx/html \
+    && chmod -R 755 /usr/share/nginx/html \
+    && chown -R nginx:nginx /var/cache/nginx \
+    && chown -R nginx:nginx /var/log/nginx \
+    && touch /var/run/nginx.pid \
+    && chown -R nginx:nginx /var/run/nginx.pid
+
+# Switch to unprivileged non-root user
+USER nginx
+
+# Expose standard web ingress port
+EXPOSE 80
+
+# Health check probe against local gateway
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:80/health || exit 1
+
+# Start Nginx in foreground mode
+CMD ["nginx", "-g", "daemon off;"]

@@ -1,0 +1,47 @@
+# =============================================================================
+# Health Vibe AI - Development Docker Compose Overlay (docker-compose.dev.yml)
+# =============================================================================
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up
+# Features:
+# - Live source code bind mounts for hot-reload.
+# - Direct port bindings for developer inspection (4000, 8000, 5432).
+# - Verbose debug logging.
+# =============================================================================
+
+version: '3.8'
+
+services:
+  frontend:
+    volumes:
+      - ./app:/usr/share/nginx/html:ro
+
+  backend-node:
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=development
+      - DEBUG=healthvibe:*
+    volumes:
+      - ./backend:/usr/src/app:ro
+      - /usr/src/app/node_modules
+
+  ml-service:
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - RELOAD=true
+    volumes:
+      - ./backend/fastapi_service:/app/backend/fastapi_service:ro
+      - ./dataset:/app/dataset:ro
+      - ./evaluation:/app/evaluation:ro
+    command: ["uvicorn", "backend.fastapi_service.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"

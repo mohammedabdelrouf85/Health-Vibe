@@ -309,5 +309,293 @@
     "version": "1.0.0",
     "status": "failed",
     "error": "Command failed: npx firebase-tools deploy --project health-vibes-staging --only hosting,functions,firestore,storage"
+  },
+  {
+    "releaseId": "rel_staging_1792171410403",
+    "timestamp": "2026-10-16T17:23:30.403Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:23:30.404Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171410406",
+    "timestamp": "2026-10-16T17:23:30.406Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1790808037744",
+    "rolledBackToCommit": "0f27d7dbf80fdc07130ff638b57b4cddf468a234",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171565942",
+    "timestamp": "2026-10-16T17:26:05.942Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:26:05.943Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171565945",
+    "timestamp": "2026-10-16T17:26:05.945Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171410403",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171596559",
+    "timestamp": "2026-10-16T17:26:36.559Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:26:36.560Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171596706",
+    "timestamp": "2026-10-16T17:26:36.706Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171565942",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171616316",
+    "timestamp": "2026-10-16T17:26:56.316Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:26:56.317Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171616472",
+    "timestamp": "2026-10-16T17:26:56.472Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171596559",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171672104",
+    "timestamp": "2026-10-16T17:27:52.104Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:27:52.105Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171672216",
+    "timestamp": "2026-10-16T17:27:52.216Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171616316",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171672605",
+    "timestamp": "2026-10-16T17:27:52.605Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:27:52.605Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171672608",
+    "timestamp": "2026-10-16T17:27:52.608Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171672104",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171915077",
+    "timestamp": "2026-10-16T17:31:55.083Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:dd5f8cda43077b5b0883b377970c05bc80ffcbd55a12c1f37192493578fec442",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:31:55.084Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171915193",
+    "timestamp": "2026-10-16T17:31:55.193Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171672605",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792171915520",
+    "timestamp": "2026-10-16T17:31:55.525Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:5be8c4dc56775134d49dcac8dca1edb8b1665e53e9d43c73c69ae1f9a6a75575",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:31:55.525Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792171915526",
+    "timestamp": "2026-10-16T17:31:55.526Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171915077",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172037667",
+    "timestamp": "2026-10-16T17:33:57.673Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:549feae9cb810f4bcaac659081d6660b9197e05594002929d1b9d837725ae6b3",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:33:57.674Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172037796",
+    "timestamp": "2026-10-16T17:33:57.796Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792171915520",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172038173",
+    "timestamp": "2026-10-16T17:33:58.189Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:0de957726d02991407a816797b5c822d4f7d1938f15beabee2ea445d38f667f0",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:33:58.190Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172038191",
+    "timestamp": "2026-10-16T17:33:58.191Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792172037667",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172526129",
+    "timestamp": "2026-10-16T17:42:06.135Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:b66d1f918ce3f3d86ccfd9906d5ded8d20520515ae16cc2b09c70c83c97c4009",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:42:06.136Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172526276",
+    "timestamp": "2026-10-16T17:42:06.276Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792172038173",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172535336",
+    "timestamp": "2026-10-16T17:42:15.341Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:8e30c26944723415b7435780d76bc18cdb0ba203115c88b786184d0c854f2255",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:42:15.342Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172535343",
+    "timestamp": "2026-10-16T17:42:15.343Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792172526129",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172905126",
+    "timestamp": "2026-10-16T17:48:25.131Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:ac2b1ffd4e66f300dc105c4962bd1b3ba2cf5286416ad0fbfda20b0479b0324a",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:48:25.131Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172905239",
+    "timestamp": "2026-10-16T17:48:25.239Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792172535336",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
+  },
+  {
+    "releaseId": "rel_staging_1792172918797",
+    "timestamp": "2026-10-16T17:48:38.802Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+    "gitBranch": "Sondos",
+    "version": "1.0.0",
+    "attestationDigest": "sha256:f5ae33ac5de4936a223d380b828ce8adeb9eaf994411c6c7483531bf7327c04b",
+    "status": "deployed",
+    "deployedAt": "2026-10-16T17:48:38.802Z"
+  },
+  {
+    "releaseId": "rollback_staging_1792172918803",
+    "timestamp": "2026-10-16T17:48:38.804Z",
+    "environment": "staging",
+    "projectId": "health-vibes-staging",
+    "rolledBackToReleaseId": "rel_staging_1792172905126",
+    "rolledBackToCommit": "5161226702619ac400870d27200c29e90567218d",
+    "status": "rolled_back"
   }
 ]

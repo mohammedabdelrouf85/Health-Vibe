@@ -182,6 +182,45 @@ service firebase.storage {
              isAllowedCaseFile(fileName);
     }
 
+    function isAllowedMedicalReportFile(fileName) {
+      return request.resource != null &&
+             request.resource.size <= 15 * 1024 * 1024 &&
+             request.resource.contentType in ['application/pdf'] &&
+             fileName.matches('.*\\.([pP][dD][fF])$') &&
+             !hasBlockedExecutableExtension(fileName);
+    }
+
+    function isAllowedDoctorCredentialFile(fileName) {
+      return request.resource != null &&
+             request.resource.size <= 20 * 1024 * 1024 &&
+             request.resource.contentType in [
+               'application/pdf',
+               'image/jpeg',
+               'image/png',
+               'image/webp'
+             ] &&
+             hasAllowedDoctorApplicationExtension(fileName) &&
+             !hasBlockedExecutableExtension(fileName);
+    }
+
+    function isAllowedDiagnosticImageFile(fileName) {
+      return request.resource != null &&
+             request.resource.size <= 50 * 1024 * 1024 &&
+             request.resource.contentType in [
+               'application/pdf',
+               'image/jpeg',
+               'image/png',
+               'image/webp',
+               'application/dicom',
+               'image/dicom'
+             ] &&
+             (
+               hasAllowedCaseFileExtension(fileName) ||
+               fileName.matches('.*\\.([dD][cC][mM]|[dD][iI][cC][oO][mM])$')
+             ) &&
+             !hasBlockedExecutableExtension(fileName);
+    }
+
     match /doctor_applications/{userId}/{appId}/{fileName} {
       allow read: if !isSuspended() && (isOwner(userId) || adminCanReadDoctorApplicationFile(userId, appId));
       allow create, update: if ownerCanWriteDoctorApplicationFile(userId, appId) &&
@@ -196,6 +235,33 @@ service firebase.storage {
                     fileExists(fileId) &&
                     fileDoc(fileId).data.patientId == patientId &&
                     fileDoc(fileId).data.caseId == caseId &&
+                    (isOwner(patientId) || isPlatformAdmin());
+    }
+
+    match /medical_reports/{tenantId}/{patientId}/{caseId}/{fileId}/{fileName} {
+      allow read: if !isSuspended() && canReadCleanCaseFile(patientId, caseId, fileId);
+      allow create, update: if canCreateCaseFile(patientId, caseId, fileId, fileName) &&
+                            isAllowedMedicalReportFile(fileName);
+      allow delete: if !isSuspended() &&
+                    fileExists(fileId) &&
+                    fileDoc(fileId).data.patientId == patientId &&
+                    (isOwner(patientId) || isPlatformAdmin());
+    }
+
+    match /doctor_credentials/{doctorId}/{appId}/{fileId}/{fileName} {
+      allow read: if !isSuspended() && (isOwner(doctorId) || adminCanReadDoctorApplicationFile(doctorId, appId));
+      allow create, update: if ownerCanWriteDoctorApplicationFile(doctorId, appId) &&
+                            isAllowedDoctorCredentialFile(fileName);
+      allow delete: if ownerCanWriteDoctorApplicationFile(doctorId, appId);
+    }
+
+    match /diagnostic_images/{tenantId}/{patientId}/{caseId}/{fileId}/{fileName} {
+      allow read: if !isSuspended() && canReadCleanCaseFile(patientId, caseId, fileId);
+      allow create, update: if canCreateCaseFile(patientId, caseId, fileId, fileName) &&
+                            isAllowedDiagnosticImageFile(fileName);
+      allow delete: if !isSuspended() &&
+                    fileExists(fileId) &&
+                    fileDoc(fileId).data.patientId == patientId &&
                     (isOwner(patientId) || isPlatformAdmin());
     }
 

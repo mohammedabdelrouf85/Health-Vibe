@@ -29,10 +29,17 @@ concurrency:
   group: staging-operations
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  deployments: write
+
 jobs:
   staging-operation:
     name: Staging ${{ github.event.inputs.action || 'deploy' }}
     runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://health-vibes-staging.web.app
 
     steps:
       - name: Checkout Repository
@@ -51,6 +58,15 @@ jobs:
           npm ci
           cd backend && npm ci && cd ..
 
+      - name: Execute Automated Zero-Leak Secret Scan
+        run: node scripts/secret-scan.js
+
+      - name: Generate Cryptographic Artifact Attestation
+        run: node scripts/artifact-integrity.js --generate --env=staging
+
+      - name: Verify Anti-Tamper Artifact Integrity
+        run: node scripts/artifact-integrity.js --verify --env=staging
+
       # DEPLOY STEP
       - name: Execute Staging Deployment
         if: "${{ (github.event.inputs.action || 'deploy') == 'deploy' }}"
@@ -61,8 +77,24 @@ jobs:
           npm run test:staging
           node scripts/deploy.js --env=staging ${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}
 
-      # ROLLBACK STEP
-      - name: Execute Staging Rollback
+      # POST-DEPLOY SMOKE TEST STEP
+      - name: Execute Post-Deployment Smoke Test
+        if: "${{ (github.event.inputs.action || 'deploy') == 'deploy' }}"
+        run: |
+          node scripts/smoke-test.js --env=staging ${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}
+
+      # AUTOMATED FAST ROLLBACK ON FAILURE
+      - name: Automated Fast Rollback on Staging Failure
+        if: "${{ failure() && (github.event.inputs.action || 'deploy') == 'deploy' }}"
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dryRun || 'false' }}
+        run: |
+          echo "⚠️ Staging deployment or smoke test failed! Triggering automatic rollback to last stable release..."
+          node scripts/rollback.js --env=staging ${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}
+
+      # MANUAL ROLLBACK STEP
+      - name: Execute Manual Staging Rollback
         if: "${{ github.event.inputs.action == 'rollback' }}"
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}

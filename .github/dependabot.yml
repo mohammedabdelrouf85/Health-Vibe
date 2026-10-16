@@ -1,0 +1,74 @@
+# Health Vibe AI - Dependabot Multi-Ecosystem Automated Security Configuration
+# Manages automated dependency updates and security vulnerability PRs across all tiers.
+version: 2
+
+updates:
+  # 1. Root Frontend / Vanilla JS Dependencies
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 10
+    labels:
+      - "security"
+      - "dependencies"
+      - "frontend"
+    commit-message:
+      prefix: "build(deps)"
+      include: "scope"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  # 2. Node.js Express / Realtime Backend
+  - package-ecosystem: "npm"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:30"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 10
+    labels:
+      - "security"
+      - "dependencies"
+      - "backend-node"
+    commit-message:
+      prefix: "fix(deps-backend)"
+      include: "scope"
+
+  # 3. Python FastAPI & Machine Learning Core
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "04:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 10
+    labels:
+      - "security"
+      - "dependencies"
+      - "python-fastapi"
+    commit-message:
+      prefix: "fix(deps-python)"
+      include: "scope"
+
+  # 4. GitHub Actions CI/CD Workflow Workflows
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      day: "first-day-of-month"
+      time: "04:30"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 5
+    labels:
+      - "ci/cd"
+      - "actions"
+      - "security"
+    commit-message:
+      prefix: "ci(actions)"

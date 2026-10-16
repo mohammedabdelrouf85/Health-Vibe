@@ -1012,9 +1012,19 @@
           </article>
           <article class="panel">
             <div class="panel-head"><h3>ملفات طبية</h3><span class="pill info">اختياري</span></div>
+            <div class="storage-bucket-selector" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;" role="radiogroup" aria-label="Cloud Storage Vault Selector">
+              <label class="bucket-pill" id="bucketTabDiagnostics" style="cursor: pointer; padding: 6px 14px; border-radius: 20px; font-size: 12px; border: 1px solid var(--teal); background: rgba(9, 184, 182, 0.1); font-weight: 600; color: var(--teal-2);">
+                <input type="radio" name="medicalBucketType" id="bucketTypeDiag" value="diagnostic-images" checked style="display: none;" onchange="updateMedicalUploadBucketSelection('diagnostic-images')">
+                <span>🔬 صور التحاليل والأشعة (50MB)</span>
+              </label>
+              <label class="bucket-pill" id="bucketTabReports" style="cursor: pointer; padding: 6px 14px; border-radius: 20px; font-size: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--muted);">
+                <input type="radio" name="medicalBucketType" id="bucketTypeRep" value="medical-reports" style="display: none;" onchange="updateMedicalUploadBucketSelection('medical-reports')">
+                <span>📄 تقارير وملخصات طبية PDF (15MB)</span>
+              </label>
+            </div>
             <div class="upload-zone" id="uploadZone">
-              <strong>رفع تحليل أو أشعة أو صورة دواء</strong>
-              <span>يتم رفع الملفات بأمان وربطها بالحالة، وتبقى في الحجر حتى اكتمال الفحص الأمني.</span>
+              <strong id="uploadZoneTitle">رفع تحليل أو أشعة أو صورة دواء</strong>
+              <span id="uploadZoneDesc">يتم رفع الملفات بأمان وربطها بالحالة، وتبقى في الحجر حتى اكتمال الفحص الأمني.</span>
               <input id="fileUpload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp">
             </div>
             <div id="fileList" class="file-list">
@@ -1087,6 +1097,550 @@
             <div id="activeSessionsContainer" style="border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; background: rgba(0,0,0,0.01); margin-top: 8px;">
               <div id="activeSessionsList">
                 <div style="padding: 12px; color: var(--muted); font-size: 13px;">انقر "تحديث الجلسات" لعرض الأجهزة المتصلة بحسابك.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CI/CD Pipeline & Deployment Operations Console -->
+          <article class="panel" id="cicdPipelineConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(14, 165, 164, 0.2)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: var(--teal, #0ea5a4); font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>🚀</span> خط أنابيب التكامل والنشر المستمر (CI/CD Pipeline & Deployments)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  متابعة حالة النشر لبيئات التجربة (Staging) والإنتاج (Production)، وتفعيل بوابات التحقق والفحوصات والاسترجاع الآلي.
+                </p>
+              </div>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <span id="cicdStagingStatusBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">Staging: جاهز</span>
+                <span id="cicdProdStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">Production: مستقر</span>
+                <button type="button" class="soft-button" id="btnRefreshCicdStatus" onclick="refreshCicdPipelineStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث الحالة
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Progressive Execution Banner -->
+            <div id="cicdProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(14, 165, 164, 0.08); border: 1px solid rgba(14, 165, 164, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #0ea5a4; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="cicdProgressStage" style="color: var(--teal, #0ea5a4); font-size: 13px;">جاري معالجة المرحلة...</strong>
+              </div>
+              <div id="cicdProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">جاري الاتصال بخدمة النشر والتحقق من التوقيع الرقمي...</div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="cicdErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="cicdErrorMessage">خطأ أثناء تنفيذ العملية</span>
+                </div>
+                <button type="button" onclick="dismissCicdError()" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0 4px;">&times;</button>
+              </div>
+            </div>
+
+            <!-- Environment Deployment Controls Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 12px;">
+              <!-- Staging Environment Panel -->
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 14px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="font-size: 14px; color: #3b82f6; display: flex; align-items: center; gap: 6px;">
+                    <span>🧪</span> بيئة العرض والتجربة (Staging)
+                  </strong>
+                  <span id="cicdStagingReleaseId" style="font-size: 11px; font-family: monospace; color: var(--muted);">-</span>
+                </div>
+                <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">نشر مستمر لكل فرع تطوير واختبار آلي شامل وفحص الأمان والشهادات الرقمية.</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="soft-button" id="btnTriggerStagingDeploy" onclick="triggerStagingDeployment()" style="font-size: 12px; padding: 6px 12px;">
+                    ⚡ نشر Staging
+                  </button>
+                  <button type="button" class="outline-button" id="btnSmokeStaging" onclick="runStagingSmokeProbes()" style="font-size: 12px; padding: 6px 12px;">
+                    🔍 فحص الدخان
+                  </button>
+                  <button type="button" class="outline-button" id="btnRollbackStaging" onclick="triggerStagingRollback()" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444; font-size: 12px; padding: 6px 12px;">
+                    ⏪ استرجاع
+                  </button>
+                </div>
+              </div>
+
+              <!-- Production Environment Panel -->
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 14px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="font-size: 14px; color: #10b981; display: flex; align-items: center; gap: 6px;">
+                    <span>🛡️</span> بيئة الإنتاج المعتمدة (Production)
+                  </strong>
+                  <span id="cicdProdReleaseId" style="font-size: 11px; font-family: monospace; color: var(--muted);">-</span>
+                </div>
+                <p style="font-size: 12px; color: var(--muted); margin: 0 0 12px;">بوابة تحقق مشددة: لا يُسمح بالنشر للإنتاج إلا بعد استقرار بيئة Staging بنجاح.</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="solid-button" id="btnTriggerProdDeploy" onclick="triggerProdDeployment()" style="font-size: 12px; padding: 6px 12px; background: #10b981;">
+                    🚀 نشر للإنتاج
+                  </button>
+                  <button type="button" class="outline-button" id="btnSmokeProd" onclick="runProdSmokeProbes()" style="font-size: 12px; padding: 6px 12px;">
+                    🔍 فحص الدخان
+                  </button>
+                  <button type="button" class="outline-button" id="btnRollbackProd" onclick="triggerProdRollback()" style="border-color: rgba(239, 68, 68, 0.4); color: #ef4444; font-size: 12px; padding: 6px 12px;">
+                    🛑 تراجع طارئ
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Smoke Test Results Viewer -->
+            <div id="cicdSmokeResults" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 نتائج فحوصات الدخان الحية (Smoke Probes)</strong>
+                <span id="cicdSmokeOverallStatus" class="pill info" style="font-size: 11px;">قيد الفحص</span>
+              </div>
+              <ul id="cicdSmokeProbesList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Docker Containers & Microservices Operations Console -->
+          <article class="panel" id="dockerContainerConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(2, 132, 199, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #0284c7; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>🐳</span> إدارة ومراقبة حاويات التشغيل والذكاء الاصطناعي (Docker Containers & ML Engine)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  متابعة حالة الحاويات الخمس، وفحص الجاهزية اللحظية، ومراقبة استهلاك الموارد وعزل الشبكات متعددة الطبقات.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <button type="button" class="soft-button" id="btnRefreshContainerStatus" onclick="refreshContainerStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث الحاويات
+                </button>
+                <button type="button" class="solid-button" id="btnProbeAllContainers" onclick="probeAllContainers()" style="font-size: 13px; padding: 8px 14px; background: #0284c7; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🩺</span> فحص الجاهزية الشامل
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Operation Progress Banner -->
+            <div id="containerProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #0284c7; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="containerProgressStage" style="color: #0284c7; font-size: 13px;">جاري فحص الحاويات...</strong>
+              </div>
+              <div id="containerProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">جاري الاتصال بنقاط فحص الجاهزية للحاويات...</div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="containerErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="containerErrorMessage">خطأ أثناء فحص الحاوية</span>
+                </div>
+                <button type="button" onclick="dismissContainerError()" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0 4px;">&times;</button>
+              </div>
+            </div>
+
+            <!-- Containers Grid (5 Services) -->
+            <div id="containersGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 12px;">
+              <!-- 1. Frontend Gateway -->
+              <div class="container-card" style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🌐</span> Frontend Gateway
+                  </strong>
+                  <span id="containerFrontendBadge" class="pill success" style="font-size: 11px;">نشط</span>
+                </div>
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace;">nginx:1.27-alpine | Non-Root (UID 101)</div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">بوابة الدخول وتوجيه المسارات وعزل الـ SPA والتشفير.</div>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="outline-button" id="btnRestartFrontend" onclick="restartContainerService('frontend')" style="font-size: 11px; padding: 4px 10px;">
+                    🔄 إعادة تشغيل
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. Backend Node.js API -->
+              <div class="container-card" style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>⚙️</span> Backend Node API
+                  </strong>
+                  <span id="containerBackendBadge" class="pill success" style="font-size: 11px;">نشط</span>
+                </div>
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace;">node:20-alpine | Non-Root (node)</div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">معالجة العمليات السريرية والمصادقة وسجلات التدقيق.</div>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="outline-button" id="btnRestartBackend" onclick="restartContainerService('backend-node')" style="font-size: 11px; padding: 4px 10px;">
+                    🔄 إعادة تشغيل
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. ML FastAPI Service -->
+              <div class="container-card" style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🧠</span> ML FastAPI Engine
+                  </strong>
+                  <span id="containerMlBadge" class="pill success" style="font-size: 11px;">نشط</span>
+                </div>
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace;">python:3.11-slim | Non-Root (appuser)</div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">محرك الفرز السريري الذكي ومطابقة المؤشرات الحيوية.</div>
+                <div style="display: flex; gap: 6px;">
+                  <button type="button" class="outline-button" id="btnRestartMl" onclick="restartContainerService('ml-service')" style="font-size: 11px; padding: 4px 10px;">
+                    🔄 إعادة تشغيل
+                  </button>
+                </div>
+              </div>
+
+              <!-- 4. PostgreSQL Database -->
+              <div class="container-card" style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🗄️</span> PostgreSQL Database
+                  </strong>
+                  <span id="containerPostgresBadge" class="pill success" style="font-size: 11px;">جاهز</span>
+                </div>
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace;">postgres:16-alpine | data_isolated_tier</div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">تخزين علائقي محصن على شبكة داخلية بدون كشف منافذ المضيف.</div>
+              </div>
+
+              <!-- 5. Redis Cache -->
+              <div class="container-card" style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>⚡</span> Redis In-Memory Cache
+                  </strong>
+                  <span id="containerRedisBadge" class="pill success" style="font-size: 11px;">جاهز</span>
+                </div>
+                <div style="font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: monospace;">redis:7-alpine | data_isolated_tier</div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">مخزن الجلسات السريعة وإدارة طوابير مهام الذكاء الاصطناعي.</div>
+              </div>
+            </div>
+
+            <!-- Health Probes Live Inspection Output -->
+            <div id="containerProbeResults" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 نتائج فحص جاهزية الحاويات الحية (Container Probes)</strong>
+                <span id="containerProbeOverallStatus" class="pill success" style="font-size: 11px;">100% سليم</span>
+              </div>
+              <ul id="containerProbeList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Horizontal Scaling & Cloud Load Balancer Console -->
+          <article class="panel" id="horizontalScalingConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(16, 185, 129, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #059669; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>⚖️</span> التوسع الأفقي وتوازن الأحمال السحابية (Horizontal Scaling & Load Balancer)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  متابعة توزيع حركة المرور عبر موازن الأحمال (least_conn)، وتوسيع النسخ المتماثلة، واختبار الطفرات التزامنية لمئات المرضى والأطباء.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="scalingBackendReplicasBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">Node API: 3 نسخ</span>
+                <span id="scalingMlReplicasBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">FastAPI ML: 2 نسخ</span>
+                <span id="scalingLbModeBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">LB: least_conn</span>
+                <button type="button" class="soft-button" id="btnRefreshScalingStatus" onclick="refreshScalingStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث موازن الأحمال
+                </button>
+                <button type="button" class="solid-button" id="btnSurgeStressTest" onclick="runConcurrencySurgeTest()" style="font-size: 13px; padding: 8px 14px; background: #059669; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>⚡</span> اختبار طفرة التزامن (Surge Test)
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Operation Progress Banner -->
+            <div id="scalingProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #059669; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="scalingProgressStage" style="color: #059669; font-size: 13px;">جاري معالجة التوسع...</strong>
+              </div>
+              <div id="scalingProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">جاري الاتصال بموازن الأحمال وتحديث مجمع النسخ...</div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="scalingErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="scalingErrorMessage">خطأ أثناء معالجة التوسع</span>
+                </div>
+                <button type="button" onclick="dismissScalingError()" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0 4px;">&times;</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Scaling & Replicas Management Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px;">
+              <!-- Backend Scaling Panel -->
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>⚙️</span> عنقود Node.js Core API
+                  </strong>
+                  <span id="scalingBackendCountLabel" class="pill success" style="font-size: 11px;">3 Replicas نشطة</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">معالجة العمليات السريرية والمصادقة وسجلات التدقيق عبر أنوية المعالج المتعددة.</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="soft-button" id="btnScaleBackendUp" onclick="scaleServiceReplicas('backend-node', 4)" style="font-size: 11px; padding: 5px 10px;">
+                    ➕ زيادة نسخة (Scale to 4)
+                  </button>
+                  <button type="button" class="outline-button" id="btnRollingRestartWorkers" onclick="triggerWorkersRollingRestart()" style="font-size: 11px; padding: 5px 10px;">
+                    🔄 تدوير بدون توقف (Zero-Downtime)
+                  </button>
+                </div>
+              </div>
+
+              <!-- ML Service Scaling Panel -->
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🧠</span> عنقود FastAPI ML Triage
+                  </strong>
+                  <span id="scalingMlCountLabel" class="pill success" style="font-size: 11px;">2 Replicas نشطة</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">توزيع استدلال نماذج الذكاء الاصطناعي السريرية ومطابقة الحالات الحرجة.</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="soft-button" id="btnScaleMlUp" onclick="scaleServiceReplicas('ml-service', 3)" style="font-size: 11px; padding: 5px 10px;">
+                    ➕ زيادة نسخة (Scale to 3)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Surge Benchmark Inspection Output -->
+            <div id="scalingBenchmarkResults" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 نتائج اختبار طفرة التزامن (Concurrency Surge Benchmark)</strong>
+                <span id="scalingBenchmarkP95" class="pill success" style="font-size: 11px;">P95: 28ms | 100% نجاح</span>
+              </div>
+              <ul id="scalingBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Redis Caching Operations Console -->
+          <article class="panel" id="redisCacheConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(234, 88, 12, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #ea580c; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>⚡</span> التخزين المؤقت للبيانات العامة (Redis Non-Sensitive Caching)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  تسريع استعلامات العيادات والتخصصات والترجمات (&lt; 5ms) مع الحماية التامة من انهيار قاعدة البيانات وحظر بيانات المرضى (Zero-PHI).
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="cacheEngineBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">المحرك: Redis 7</span>
+                <span id="cacheHitRatioBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">نسبة الإصابة: 98.4%</span>
+                <span id="cacheEntriesBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">العناصر: 85 مخبأ</span>
+                <button type="button" class="soft-button" id="btnRefreshCacheMetrics" onclick="refreshCacheMetrics()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث المؤشرات
+                </button>
+                <button type="button" class="solid-button" id="btnWarmupCache" onclick="warmupCacheCatalogs()" style="font-size: 13px; padding: 8px 14px; background: #ea580c; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔥</span> تدفئة الكتالوجات (Pre-warm)
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Operation Progress Banner -->
+            <div id="cacheProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(234, 88, 12, 0.08); border: 1px solid rgba(234, 88, 12, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #ea580c; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="cacheProgressStage" style="color: #ea580c; font-size: 13px;">جاري معالجة الذاكرة المؤقتة...</strong>
+              </div>
+              <div id="cacheProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">جاري الاتصال بخادم Redis وتدقيق التوقيع الرقمي HMAC...</div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="cacheErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="cacheErrorMessage">خطأ أثناء معالجة الذاكرة المؤقتة</span>
+                </div>
+                <button type="button" onclick="dismissCacheError()" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0 4px;">&times;</button>
+              </div>
+            </div>
+
+            <!-- Invalidation & Benchmark Controls Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px;">
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🩺</span> كاش التخصصات الطبية
+                  </strong>
+                  <span class="pill info" style="font-size: 11px;">TTL: 30 دقيقة</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">جدول التخصصات والفئات الطبية المعتمدة من النقابة.</div>
+                <button type="button" class="outline-button" id="btnPurgeSpecialtiesCache" onclick="purgeDomainCache('specialties')" style="font-size: 11px; padding: 5px 10px;">
+                  🧹 تفريغ كاش التخصصات
+                </button>
+              </div>
+
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🏥</span> كاش دليل العيادات
+                  </strong>
+                  <span class="pill info" style="font-size: 11px;">TTL: 10 دقائق</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">قوائم العيادات العامة والفروع ومواعيد العمل.</div>
+                <button type="button" class="outline-button" id="btnPurgeClinicsCache" onclick="purgeDomainCache('clinics')" style="font-size: 11px; padding: 5px 10px;">
+                  🧹 تفريغ كاش العيادات
+                </button>
+              </div>
+
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>🌐</span> كاش الترجمات الطبية
+                  </strong>
+                  <span class="pill info" style="font-size: 11px;">TTL: 60 دقيقة</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">القواميس الطبية المعتمدة والنصوص التوعوية السريرية.</div>
+                <button type="button" class="outline-button" id="btnPurgeTranslationsCache" onclick="purgeDomainCache('translations')" style="font-size: 11px; padding: 5px 10px;">
+                  🧹 تفريغ كاش الترجمات
+                </button>
+              </div>
+
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>⚡</span> اختبار زمن الاستجابة
+                  </strong>
+                  <span class="pill success" style="font-size: 11px;">الهدف: &lt; 5ms</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">قياس سرعة استرجاع 50 استعلام متتالي والتحقق من التوقيع.</div>
+                <button type="button" class="soft-button" id="btnBenchmarkCacheLatency" onclick="benchmarkCacheLatency()" style="font-size: 11px; padding: 5px 10px; color: #ea580c;">
+                  ⚡ فحص سرعة الكاش
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Cache Benchmark Results Card -->
+            <div id="cacheBenchmarkResultsCard" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 نتائج فحص أداء وسرعة الكاش (Cache Latency SLA)</strong>
+                <span id="cacheBenchmarkLatencyBadge" class="pill success" style="font-size: 11px;">P95: 1.8ms | ممتاز</span>
+              </div>
+              <ul id="cacheBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Asynchronous Task Queue Console -->
+          <article class="panel" id="asyncTaskConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(14, 165, 233, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #0284c7; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>⚡</span> طابور المهام السريرية غير المتزامنة (Async Task Queue)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  توليد ملفات الـ PDF والروشتات وإرسال رسائل البريد والـ SMS في الخلفية دون تجميد واجهة الطبيب مع حماية تامة ومتابعة فورية للإنجاز.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="taskActiveWorkersBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">العمال النشطون: 0</span>
+                <span id="taskQueuedCountBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">في الانتظار: 0</span>
+                <span id="taskCompletedCountBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">المكتملة: 0</span>
+                <button type="button" class="soft-button" id="btnRefreshQueueStats" onclick="refreshTaskQueueStats()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث الإحصائيات
+                </button>
+              </div>
+            </div>
+
+            <!-- Task Dispatch Actions Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px;">
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>📄</span> تقرير طبي / روشتة (PDF)
+                  </strong>
+                  <span class="pill info" style="font-size: 11px;">أولوية: عالية (P2)</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">توليد ملف PDF عالي الدقة موثق ببصمة SHA-256 وخاتم النقابة في الخلفية.</div>
+                <button type="button" class="solid-button" id="btnDispatchPdfReport" onclick="dispatchBackgroundPdfReport()" style="font-size: 12px; padding: 6px 12px; background: #0284c7; color: #ffffff;">
+                  🚀 إصدار تقرير PDF
+                </button>
+              </div>
+
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>✉️</span> إشعار بريدي سريري (Email)
+                  </strong>
+                  <span class="pill success" style="font-size: 11px;">أولوية: عادية (P3)</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">إرسال تفاصيل الاستشارة والملخص السريري عبر خادم SMTP دون تأخير الجلسة.</div>
+                <button type="button" class="outline-button" id="btnDispatchEmailNotice" onclick="dispatchBackgroundEmail()" style="font-size: 12px; padding: 6px 12px;">
+                  ✉️ إرسال بريد سريري
+                </button>
+              </div>
+
+              <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                  <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <span>📱</span> رسالة قصيرة فورية (SMS)
+                  </strong>
+                  <span class="pill info" style="font-size: 11px;">أولوية: طوارئ (P1/P2)</span>
+                </div>
+                <div style="font-size: 12px; color: var(--muted); margin-bottom: 10px;">إرسال رسالة نصية للمريض متوافقة مع ضوابط تنظيم الاتصالات (NTRA).</div>
+                <button type="button" class="outline-button" id="btnDispatchSmsNotice" onclick="dispatchBackgroundSms()" style="font-size: 12px; padding: 6px 12px;">
+                  📱 إرسال رسالة SMS
+                </button>
+              </div>
+            </div>
+
+            <!-- Real-time Progress & Loading State Card -->
+            <div id="taskProgressContainer" style="display: none; padding: 14px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(2, 132, 199, 0.06); border: 1px solid rgba(2, 132, 199, 0.2);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="taskLoadingSpinner" class="spinner" style="display: inline-block; width: 14px; height: 14px; border: 2px solid #0284c7; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                  <strong id="taskCurrentStepLabel" style="color: #0284c7; font-size: 13px;">جاري إعداد المهمة السريرية في الخلفية...</strong>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span id="taskProgressPercentage" style="font-weight: bold; color: #0284c7; font-size: 13px;">0%</span>
+                  <button type="button" id="btnCancelQueuedTask" onclick="cancelCurrentTask()" style="background: none; border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer;">إلغاء</button>
+                </div>
+              </div>
+              <div id="taskProgressBarContainer" style="width: 100%; height: 8px; background: rgba(0,0,0,0.06); border-radius: 4px; overflow: hidden;">
+                <div id="taskProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.3s ease; border-radius: 4px;"></div>
+              </div>
+            </div>
+
+            <!-- Task Result & Artifact Card -->
+            <div id="taskResultCard" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25);">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="color: #16a34a; font-size: 16px;">✅</span>
+                  <div>
+                    <strong style="color: #16a34a; font-size: 13px;">اكتملت المهمة السريرية بنجاح</strong>
+                    <div id="taskResultSummary" style="font-size: 12px; color: var(--muted); margin-top: 2px;">تم توليد المستند وحفظه بالخزينة الطبية المشفرة.</div>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                  <a id="btnDownloadGeneratedPdf" href="#" target="_blank" class="solid-button" style="display: none; font-size: 12px; padding: 6px 14px; background: #16a34a; color: #ffffff; text-decoration: none; border-radius: 6px;">
+                    ⬇️ تحميل ملف الـ PDF
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="taskErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="taskErrorMessage">حدث خطأ أثناء معالجة المهمة السريرية.</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <button type="button" id="btnRetryFailedTask" onclick="retryLastFailedTask()" style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer;">إعادة المحاولة</button>
+                  <button type="button" onclick="dismissTaskError()" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0 4px;">&times;</button>
+                </div>
               </div>
             </div>
           </article>
@@ -5543,6 +6097,11 @@
   <!-- Modular Architecture: Core, Auth, Permissions, Patient, Assessment, Doctor, Reports, Appointments, Admin, Notifications -->
   <script defer src="./modules/core/async-context-manager.js?v=1.0"></script>
   <script defer src="./modules/core/operational-switches-client.js?v=1.0"></script>
+  <script defer src="./modules/core/cicd-pipeline-client.js?v=1.0"></script>
+  <script defer src="./modules/core/container-ops-client.js?v=1.0"></script>
+  <script defer src="./modules/core/scaling-ops-client.js?v=1.0"></script>
+  <script defer src="./modules/core/redis-cache-client.js?v=1.0"></script>
+  <script defer src="./modules/core/async-task-queue-client.js?v=1.0"></script>
   <script defer src="./modules/core/validation.js?v=1.0"></script>
   <script defer src="./modules/core/error-handler.js?v=1.0"></script>
   <script defer src="./modules/core/navigation-controller.js?v=1.0"></script>

@@ -1,0 +1,126 @@
+# Health Vibe AI - Google Cloud Storage (GCS) Security & Isolation Configuration
+# Production Architecture Blueprint for Egyptian Law 151/2020 & Clinical Data Isolation
+
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: healthvibe-prod-medical-reports-vault
+  labels:
+    tier: medical-vault
+    compliance: egyptian-law-151-2020
+    retention: 15-years
+spec:
+  location: europe-west3 # Frankfurt (GDPR & high clinical compliance)
+  storageClass: STANDARD
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+
+  encryption:
+    kmsKeyRef:
+      name: projects/health-vibes-prod/locations/europe-west3/keyRings/healthvibe-vault-kr/cryptoKeys/medical-reports-cmek
+
+  retentionPolicy:
+    retentionPeriod: 473040000 # 15 years in seconds
+    isLocked: true
+
+  lifecycleRule:
+    - action:
+        type: SetStorageClass
+        storageClass: NEARLINE
+      condition:
+        age: 90
+    - action:
+        type: SetStorageClass
+        storageClass: COLDLINE
+      condition:
+        age: 365
+
+  cors:
+    - origin:
+        - "https://healthvibe.ai"
+        - "https://app.healthvibe.ai"
+      method:
+        - "GET"
+        - "PUT"
+        - "HEAD"
+      responseHeader:
+        - "Content-Type"
+        - "x-goog-encryption-kms-key-name"
+        - "x-goog-meta-*"
+      maxAgeSeconds: 3600
+
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: healthvibe-prod-doctor-credentials-vault
+  labels:
+    tier: credentials-vault
+    compliance: dpo-law-151
+spec:
+  location: europe-west3
+  storageClass: STANDARD
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+
+  encryption:
+    kmsKeyRef:
+      name: projects/health-vibes-prod/locations/europe-west3/keyRings/healthvibe-vault-kr/cryptoKeys/doctor-credentials-cmek
+
+  cors:
+    - origin:
+        - "https://healthvibe.ai"
+        - "https://app.healthvibe.ai"
+        - "https://admin.healthvibe.ai"
+      method:
+        - "GET"
+        - "PUT"
+      responseHeader:
+        - "Content-Type"
+      maxAgeSeconds: 3600
+
+---
+apiVersion: storage.cnrm.cloud.google.com/v1beta1
+kind: StorageBucket
+metadata:
+  name: healthvibe-prod-diagnostic-images-vault
+  labels:
+    tier: diagnostics-vault
+    data-type: dicom-radiology
+spec:
+  location: europe-west3
+  storageClass: STANDARD
+  uniformBucketLevelAccess: true
+  publicAccessPrevention: enforced
+
+  encryption:
+    kmsKeyRef:
+      name: projects/health-vibes-prod/locations/europe-west3/keyRings/healthvibe-vault-kr/cryptoKeys/diagnostic-images-cmek
+
+  retentionPolicy:
+    retentionPeriod: 473040000 # 15 years
+    isLocked: true
+
+  lifecycleRule:
+    - action:
+        type: SetStorageClass
+        storageClass: NEARLINE
+      condition:
+        age: 60
+    - action:
+        type: SetStorageClass
+        storageClass: COLDLINE
+      condition:
+        age: 180
+
+  cors:
+    - origin:
+        - "https://healthvibe.ai"
+        - "https://app.healthvibe.ai"
+      method:
+        - "GET"
+        - "PUT"
+        - "HEAD"
+      responseHeader:
+        - "Content-Type"
+      maxAgeSeconds: 3600

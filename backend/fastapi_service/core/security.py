@@ -66,7 +66,8 @@ def create_access_token(data: dict, expires_delta_seconds: Optional[int] = None)
     payload = data.copy()
     
     expire_time = int(time.time()) + (expires_delta_seconds or (settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60))
-    payload.update({"exp": expire_time, "iat": int(time.time())})
+    payload_iat = payload.get("iat", int(time.time()))
+    payload.update({"exp": expire_time, "iat": payload_iat})
     
     header_b64 = _base64url_encode(json.dumps(header, separators=(',', ':')).encode('utf-8'))
     payload_b64 = _base64url_encode(json.dumps(payload, separators=(',', ':')).encode('utf-8'))
@@ -107,6 +108,12 @@ def decode_access_token(token: str) -> dict:
             raise ValueError("Invalid JWT format")
         
         header_b64, payload_b64, sig_b64 = parts
+        header = json.loads(_base64url_decode(header_b64).decode('utf-8'))
+        if header.get("alg") != "HS256":
+            raise ValueError("Algorithm confusion attack detected: only HS256 is supported")
+        if header.get("typ") != "JWT":
+            raise ValueError("Invalid JWT token type")
+
         signing_input = f"{header_b64}.{payload_b64}".encode('utf-8')
         
         expected_sig = _base64url_encode(
@@ -120,6 +127,9 @@ def decode_access_token(token: str) -> dict:
         
         if payload.get("exp") and time.time() > payload["exp"]:
             raise ValueError("Token has expired")
+            
+        if payload.get("iat") and payload["iat"] > time.time() + 300:
+            raise ValueError("Token issued in the future (clock drift violation)")
             
         return payload
     except HTTPException:
@@ -155,9 +165,9 @@ async def get_current_user(authorization: Optional[str] = Header(None)) -> UserP
     if not user_email or user_email not in _USERS_DB:
         # Fallback to token payload claims if user exists in dynamic session
         return UserProfileResponse(
-            uid=payload.get("uid", "temp_uid"),
+            uid=payload.get("uid") or payload.get("sub") or "temp_uid",
             email=user_email or "unknown@healthvibe.ai",
-            full_name=payload.get("name", "User"),
+            full_name=payload.get("full_name") or payload.get("name") or "User",
             role=payload.get("role", UserRole.PATIENT),
             clinic_id=payload.get("clinic_id"),
             is_verified_doctor=payload.get("is_verified_doctor", False),

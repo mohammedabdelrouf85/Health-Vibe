@@ -1,0 +1,81 @@
+# =============================================================================
+# Health Vibe AI - Container Image Exclusion Policy (.dockerignore)
+# =============================================================================
+
+# 1. Version Control & Git Metadata
+.git
+.gitignore
+.gitattributes
+.github
+
+# 2. Local Environment & Secret Files (Zero-Secret Leakage Defense)
+.env*
+!.env.example
+*.pem
+*.key
+*.cert
+*.p12
+*.crt
+id_rsa*
+serviceAccountKey.json
+google-credentials*.json
+firebase-debug.log*
+
+# 3. Dependencies & Package Cache (Will be cleanly installed inside image)
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-store
+
+# Python Virtual Environments & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 4. Testing, Coverage & Scratch Files
+tests/
+coverage/
+.nyc_output/
+.coverage
+htmlcov/
+.pytest_cache/
+scratch/
+brain/
+.gemini/
+
+# 5. IDE, Editor & OS Artefacts
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 6. CI/CD Deployment Audit Trails (Keep outside runtime containers)
+.deployments/
+records/
+reports/
+*.pptx
+*.pdf

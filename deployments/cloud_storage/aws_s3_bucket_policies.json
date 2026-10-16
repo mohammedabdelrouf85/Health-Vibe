@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Health Vibe AI - AWS S3 Medical Object Storage Security & Isolation Policies",
+  "version": "1.0.0",
+  "description": "Production-grade IAM, Bucket Policies, KMS Encryption, and Lifecycle configurations for isolated medical vaults (Law 151/2020 & HIPAA compliant).",
+  "vaults": {
+    "medical_reports_vault": {
+      "bucketName": "healthvibe-prod-medical-reports-vault",
+      "purpose": "Encrypted clinical assessment summaries, doctor prescriptions, and discharge PDFs",
+      "kmsKeyArn": "arn:aws:kms:eu-central-1:123456789012:key/medical-reports-cmk",
+      "publicAccessBlock": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "serverSideEncryptionConfiguration": {
+        "rules": [
+          {
+            "applyServerSideEncryptionByDefault": {
+              "sseAlgorithm": "aws:kms",
+              "kmsMasterKeyId": "arn:aws:kms:eu-central-1:123456789012:key/medical-reports-cmk"
+            },
+            "bucketKeyEnabled": true
+          }
+        ]
+      },
+      "bucketPolicy": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "DenyUnencryptedInTransitTraffic",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+              "arn:aws:s3:::healthvibe-prod-medical-reports-vault",
+              "arn:aws:s3:::healthvibe-prod-medical-reports-vault/*"
+            ],
+            "Condition": {
+              "Bool": {
+                "aws:SecureTransport": "false"
+              }
+            }
+          },
+          {
+            "Sid": "EnforceKMSEncryptionOnUpload",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::healthvibe-prod-medical-reports-vault/*",
+            "Condition": {
+              "StringNotEquals": {
+                "s3:x-amz-server-side-encryption": "aws:kms"
+              }
+            }
+          },
+          {
+            "Sid": "EnforceSpecificKMSKey",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::healthvibe-prod-medical-reports-vault/*",
+            "Condition": {
+              "StringNotEqualsIfExists": {
+                "s3:x-amz-server-side-encryption-aws-kms-key-id": "arn:aws:kms:eu-central-1:123456789012:key/medical-reports-cmk"
+              }
+            }
+          }
+        ]
+      },
+      "cors": [
+        {
+          "allowedOrigins": [
+            "https://healthvibe.ai",
+            "https://app.healthvibe.ai",
+            "https://admin.healthvibe.ai"
+          ],
+          "allowedMethods": ["GET", "PUT", "HEAD"],
+          "allowedHeaders": [
+            "Content-Type",
+            "x-amz-server-side-encryption",
+            "x-amz-server-side-encryption-aws-kms-key-id",
+            "x-amz-meta-*"
+          ],
+          "exposeHeaders": ["ETag", "x-amz-version-id"],
+          "maxAgeSeconds": 3600
+        }
+      ],
+      "lifecycleRules": [
+        {
+          "id": "StatutoryClinicalRetention15Years",
+          "status": "Enabled",
+          "transitions": [
+            {
+              "days": 90,
+              "storageClass": "STANDARD_IA"
+            },
+            {
+              "days": 365,
+              "storageClass": "GLACIER_IR"
+            }
+          ],
+          "expiration": {
+            "days": 5475
+          }
+        }
+      ]
+    },
+    "doctor_credentials_vault": {
+      "bucketName": "healthvibe-prod-doctor-credentials-vault",
+      "purpose": "High-security isolated vault for doctor syndicate IDs, practicing licenses, and credentials",
+      "kmsKeyArn": "arn:aws:kms:eu-central-1:123456789012:key/doctor-credentials-cmk",
+      "publicAccessBlock": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "serverSideEncryptionConfiguration": {
+        "rules": [
+          {
+            "applyServerSideEncryptionByDefault": {
+              "sseAlgorithm": "aws:kms",
+              "kmsMasterKeyId": "arn:aws:kms:eu-central-1:123456789012:key/doctor-credentials-cmk"
+            },
+            "bucketKeyEnabled": true
+          }
+        ]
+      },
+      "bucketPolicy": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "DenyUnencryptedInTransitTraffic",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+              "arn:aws:s3:::healthvibe-prod-doctor-credentials-vault",
+              "arn:aws:s3:::healthvibe-prod-doctor-credentials-vault/*"
+            ],
+            "Condition": {
+              "Bool": {
+                "aws:SecureTransport": "false"
+              }
+            }
+          },
+          {
+            "Sid": "EnforceKMSEncryptionOnUpload",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::healthvibe-prod-doctor-credentials-vault/*",
+            "Condition": {
+              "StringNotEquals": {
+                "s3:x-amz-server-side-encryption": "aws:kms"
+              }
+            }
+          }
+        ]
+      },
+      "cors": [
+        {
+          "allowedOrigins": [
+            "https://healthvibe.ai",
+            "https://app.healthvibe.ai",
+            "https://admin.healthvibe.ai"
+          ],
+          "allowedMethods": ["GET", "PUT", "HEAD"],
+          "allowedHeaders": [
+            "Content-Type",
+            "x-amz-server-side-encryption",
+            "x-amz-server-side-encryption-aws-kms-key-id",
+            "x-amz-meta-*"
+          ],
+          "exposeHeaders": ["ETag"],
+          "maxAgeSeconds": 3600
+        }
+      ]
+    },
+    "diagnostic_images_vault": {
+      "bucketName": "healthvibe-prod-diagnostic-images-vault",
+      "purpose": "High-capacity vault for chest X-rays, lab panel scans, and DICOM imaging",
+      "kmsKeyArn": "arn:aws:kms:eu-central-1:123456789012:key/diagnostic-images-cmk",
+      "publicAccessBlock": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "serverSideEncryptionConfiguration": {
+        "rules": [
+          {
+            "applyServerSideEncryptionByDefault": {
+              "sseAlgorithm": "aws:kms",
+              "kmsMasterKeyId": "arn:aws:kms:eu-central-1:123456789012:key/diagnostic-images-cmk"
+            },
+            "bucketKeyEnabled": true
+          }
+        ]
+      },
+      "bucketPolicy": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "DenyUnencryptedInTransitTraffic",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": [
+              "arn:aws:s3:::healthvibe-prod-diagnostic-images-vault",
+              "arn:aws:s3:::healthvibe-prod-diagnostic-images-vault/*"
+            ],
+            "Condition": {
+              "Bool": {
+                "aws:SecureTransport": "false"
+              }
+            }
+          },
+          {
+            "Sid": "EnforceKMSEncryptionOnUpload",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:PutObject",
+            "Resource": "arn:aws:s3:::healthvibe-prod-diagnostic-images-vault/*",
+            "Condition": {
+              "StringNotEquals": {
+                "s3:x-amz-server-side-encryption": "aws:kms"
+              }
+            }
+          }
+        ]
+      },
+      "cors": [
+        {
+          "allowedOrigins": [
+            "https://healthvibe.ai",
+            "https://app.healthvibe.ai"
+          ],
+          "allowedMethods": ["GET", "PUT", "HEAD"],
+          "allowedHeaders": [
+            "Content-Type",
+            "x-amz-server-side-encryption",
+            "x-amz-server-side-encryption-aws-kms-key-id",
+            "x-amz-meta-*"
+          ],
+          "exposeHeaders": ["ETag"],
+          "maxAgeSeconds": 3600
+        }
+      ],
+      "lifecycleRules": [
+        {
+          "id": "DiagnosticImagesTiering",
+          "status": "Enabled",
+          "transitions": [
+            {
+              "days": 60,
+              "storageClass": "STANDARD_IA"
+            },
+            {
+              "days": 180,
+              "storageClass": "GLACIER_IR"
+            }
+          ],
+          "expiration": {
+            "days": 5475
+          }
+        }
+      ]
+    }
+  }
+}

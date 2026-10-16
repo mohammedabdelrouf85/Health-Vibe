@@ -1,0 +1,37 @@
+# Health Vibe AI - Bandit Python SAST Security Configuration
+# Enforces Static Application Security Testing for FastAPI & Machine Learning tiers
+# Target directories configured for production SAST scans: backend/fastapi_service
+
+# Directories or glob patterns to exclude from scanning
+exclude_dirs:
+  - "tests"
+  - ".git"
+  - "node_modules"
+  - "__pycache__"
+  - ".pytest_cache"
+
+# Profile & Test Plugin Configuration
+# Focus on High-Assurance vulnerabilities: Remote Code Execution, SQLi, Insecure Deserialization,
+# Cryptographic Misconfigurations, Command Injections, and Broken Authentication.
+tests:
+  - B301 # pickle / unpickle unsafe deserialization
+  - B302 # marshal unsafe deserialization
+  - B303 # MD5 / SHA1 insecure hash algorithms
+  - B304 # Insecure ciphers (DES, RC4, etc.)
+  - B307 # eval() execution
+  - B308 # mark_safe XSS
+  - B311 # Standard pseudo-random generators for cryptographic purposes
+  - B501 # Request with verify=False (SSL validation disabled)
+  - B502 # ssl.wrap_socket with insecure SSL version
+  - B506 # yaml.load without SafeLoader
+  - B601 # shell injection via paramiko
+  - B602 # subprocess call with shell=True
+  - B608 # Hardcoded SQL string formatting
+
+# Skipped tests (hand-reviewed and managed via Architectural Guardrails)
+skips:
+  - B101 # assert used in internal contract invariant assertions
+  - B104 # 0.0.0.0 bind allowed in dockerized container run scripts
+  - B105 # Dummy passwords in OpenAPI documentation examples (e.g. 'StrongPassword123!')
+  - B106 # OpenAPI token_type="bearer" parameter
+  - B107 # Pydantic schema model default examples

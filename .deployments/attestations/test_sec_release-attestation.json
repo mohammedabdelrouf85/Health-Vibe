@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "type": "https://healthvibe.ai/attestations/release/v1",
+  "releaseId": "test_sec_release",
+  "environment": "staging",
+  "timestamp": "2026-10-16T17:48:34.310Z",
+  "gitCommit": "local-build-commit",
+  "rootDigest": "sha256:c8994a6252abdceedd2028f68a0db5a67732e819bbd326af5900dec2120159f5",
+  "artifactCount": 14,
+  "files": {
+    "app/index.html": {
+      "sha256": "fd717154983c842466d0f7643dd09659d84165851beccb62c87c4d441fc85271",
+      "sizeBytes": 476937
+    },
+    "app/app.js": {
+      "sha256": "dfbf24ce7381db94da9aecb140e6f443d48d626b5f84b080156971a4a68959d4",
+      "sizeBytes": 1204270
+    },
+    "app/config.js": {
+      "sha256": "b992127e08d95a7d3ddf022213c2ecd17d6d29a7bb22707d8ba0fa17dee78d05",
+      "sizeBytes": 10718
+    },
+    "app/build-info.json": {
+      "sha256": "8d8f2465615fa0d553ad2ef38764622a6376938a2b883518ce30d12fc0016d49",
+      "sizeBytes": 225
+    },
+    "backend/index.js": {
+      "sha256": "88ef2dccc2514333642a105f7ad81c1203f83e6354c623518d0ae49f70afef91",
+      "sizeBytes": 1111
+    },
+    "backend/server.js": {
+      "sha256": "0b66962b7bdab76f63be6ecacd8a070dee7cb3098f09245d18ffca196f84882f",
+      "sizeBytes": 585661
+    },
+    "backend/medical-storage-service.js": {
+      "sha256": "aa8ce9468520e697a7a32cb8b5a9e569f0ae7d9e705d0232456cd7fa505cae59",
+      "sizeBytes": 49229
+    },
+    "backend/storage-telemetry-service.js": {
+      "sha256": "39a7b975626601d8120291d55dd40056d677ab40f6baf4a24e7895351ebc3b55",
+      "sizeBytes": 10903
+    },
+    "backend/package.json": {
+      "sha256": "05d94b0e2884e567f07b9b57a4cd5c7687a9242631ac3b4b89023b23a090585e",
+      "sizeBytes": 701
+    },
+    "firebase.json": {
+      "sha256": "6c8370cb186e884ffa513381dc218e429091ace1f7376a6dcc7f8456ff8eafe3",
+      "sizeBytes": 3152
+    },
+    "firestore.rules": {
+      "sha256": "d27b1b76f1e1c87e26531f1c98c64b7472f2fe3d22552ce45f832a1196b45a23",
+      "sizeBytes": 43816
+    },
+    "firestore.indexes.json": {
+      "sha256": "ddcbb25e565e1b9052fc1388c6d45dac710f8a6e2426cb9681749dc1a0b3065f",
+      "sizeBytes": 6660
+    },
+    "storage.rules": {
+      "sha256": "adaa1ae2efdc5ed251c7a2ca35c5d0148ea33873f6035a11cf64e138c855246e",
+      "sizeBytes": 11798
+    },
+    "package.json": {
+      "sha256": "896f4913d852cbe4e7213d22620e7a535229d8d7263b4d0b1994e5db48bebdcb",
+      "sizeBytes": 12285
+    }
+  }
+}

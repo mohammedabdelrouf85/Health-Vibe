@@ -7,6 +7,7 @@ import time
 import math
 from typing import List, Dict, Any
 from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import PlainTextResponse
 from ..config import settings
 from ..schemas.telemetry import (
     BeaconTelemetryRequest,
@@ -15,6 +16,7 @@ from ..schemas.telemetry import (
     HealthProbeResponse
 )
 from ..core.crypto_vault import redact_sensitive_identifiers, HAS_AESGCM
+from ..core.triage_telemetry import triage_telemetry
 
 router = APIRouter(prefix="/telemetry", tags=["5. فحص الجاهزية والنظام (System Health & Observability)"])
 
@@ -153,3 +155,26 @@ async def readiness_probe():
         vault=vault_status,
         timestamp=time.time()
     )
+
+
+@router.get(
+    "/triage-metrics",
+    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
+    summary="مؤشرات أداء محرك الفرز السريري والإنذارات الحمراء (Critical Triage Telemetry)",
+    description="استرجاع تفصيلي لمؤشرات الفرز: نسب الحالات الحرجة، الإنذارات الحمراء، أخطاء الإدخال 422، وانتهاكات الصلاحيات 403."
+)
+async def get_critical_triage_metrics():
+    return triage_telemetry.get_metrics_summary()
+
+
+@router.get(
+    "/prometheus",
+    response_class=PlainTextResponse,
+    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
+    summary="تصدير مقاييس Prometheus لمحرك الفرز الحرج (Prometheus OpenMetrics Exposition)",
+    description="تصدير كافة المقاييس السريرية بصيغة نصية قياسية متوافقة مع Prometheus و Grafana و OpenTelemetry."
+)
+async def get_prometheus_metrics():
+    content = triage_telemetry.export_prometheus_metrics()
+    return PlainTextResponse(content=content, media_type="text/plain; version=0.0.4; charset=utf-8")
+

@@ -1,0 +1,50 @@
+# =============================================================================
+# Stage 1: Dependency Resolver & Build Cache
+# =============================================================================
+FROM node:20-alpine AS builder
+
+WORKDIR /usr/src/app
+
+# Install dependencies separately to leverage Docker layer caching
+COPY backend/package*.json ./
+
+RUN npm ci --omit=dev --ignore-scripts
+
+# =============================================================================
+# Stage 2: Minimal Production Runtime
+# =============================================================================
+FROM node:20-alpine AS runner
+
+LABEL maintainer="Health Vibe AI Engineering Team <security@healthvibe.ai>" \
+      org.opencontainers.image.title="Health Vibe Node.js Backend API" \
+      org.opencontainers.image.description="Multi-stage production container for Health Vibe Express REST API" \
+      org.opencontainers.image.version="1.0.0"
+
+ENV NODE_ENV=production \
+    PORT=4000
+
+WORKDIR /usr/src/app
+
+# Copy production node_modules from builder stage
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+COPY backend/package*.json ./
+
+# Copy application source code
+COPY backend/ ./
+
+# Create data directories and enforce non-root ownership
+RUN mkdir -p /usr/src/app/.deployments /usr/src/app/data \
+    && chown -R node:node /usr/src/app
+
+# Switch to official unprivileged Node user (UID 1000)
+USER node
+
+# Expose backend API port
+EXPOSE 4000
+
+# Automated Healthcheck Probe
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:4000/api/health || exit 1
+
+# Launch Node.js API server
+CMD ["node", "server.js"]

@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "lastUpdated": "2026-10-15T18:07:37.425Z",
+  "lastUpdated": "2026-10-16T18:43:26.450Z",
   "governorates": [
     {
       "id": "gov_cai",
@@ -11,7 +11,7 @@
       "regionAr": "إقليم القاهرة الكبرى والعاصمة",
       "order": 1,
       "status": "active",
-      "updatedAt": "2026-10-15T18:07:37.419Z"
+      "updatedAt": "2026-10-16T18:43:26.446Z"
     },
     {
       "id": "gov_gza",
@@ -274,7 +274,7 @@
       "status": "active"
     },
     {
-      "id": "gov_nac_mv9upy9y",
+      "id": "gov_nac_mvbbfv58",
       "code": "NAC",
       "nameAr": "العاصمة الإدارية الجديدة",
       "nameEn": "New Administrative Capital",
@@ -282,8 +282,8 @@
       "regionAr": "القاهرة الكبرى والعاصمة",
       "order": 28,
       "status": "active",
-      "createdAt": "2026-10-15T18:07:37.415Z",
-      "updatedAt": "2026-10-15T18:07:37.415Z"
+      "createdAt": "2026-10-16T18:43:26.444Z",
+      "updatedAt": "2026-10-16T18:43:26.444Z"
     }
   ],
   "cities": [
@@ -698,7 +698,7 @@
       "order": 41
     },
     {
-      "id": "city_new_sheikh_zayed_mv9upya4",
+      "id": "city_new_sheikh_zayed_mvbbfv5b",
       "governorateId": "gov_gza",
       "code": "NEW_SHEIKH_ZAYED",
       "nameAr": "الشيخ زايد الجديدة",
@@ -706,8 +706,8 @@
       "postalCode": "12599",
       "status": "inactive",
       "order": 50,
-      "createdAt": "2026-10-15T18:07:37.420Z",
-      "updatedAt": "2026-10-15T18:07:37.421Z"
+      "createdAt": "2026-10-16T18:43:26.447Z",
+      "updatedAt": "2026-10-16T18:43:26.448Z"
     }
   ],
   "specialties": [
@@ -985,7 +985,7 @@
       "order": 21
     },
     {
-      "id": "spec_nuclear_medicine_mv9upya6",
+      "id": "spec_nuclear_medicine_mvbbfv5d",
       "code": "NUCLEAR_MEDICINE",
       "nameAr": "الطب النووي والتصوير الجزيئي",
       "nameEn": "Nuclear Medicine & Molecular Imaging",
@@ -996,8 +996,8 @@
       "telehealthSupported": true,
       "status": "inactive",
       "order": 25,
-      "createdAt": "2026-10-15T18:07:37.422Z",
-      "updatedAt": "2026-10-15T18:07:37.424Z"
+      "createdAt": "2026-10-16T18:43:26.449Z",
+      "updatedAt": "2026-10-16T18:43:26.450Z"
     }
   ]
 }

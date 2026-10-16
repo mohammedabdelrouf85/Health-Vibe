@@ -10,6 +10,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Run Test Suite (Node ${{ matrix.node-version }})
@@ -38,6 +41,9 @@ jobs:
           npm ci
           cd ..
 
+      - name: Execute Automated Zero-Leak Secret Scan
+        run: node scripts/secret-scan.js
+
       - name: Validate Staging & Prod Build Readiness
         run: |
           npm run build:staging
@@ -48,3 +54,14 @@ jobs:
 
       - name: Verify Staging Deployment & Rollback Pipeline
         run: npm run test:staging
+
+      - name: Verify CI/CD Pipeline & GitHub Workflows
+        run: |
+          npm run test:cicd
+          npm run test:cicd-security
+          npm run test:cicd-regression
+
+      - name: Execute Post-Deploy Smoke Probes (Dry-Run Mode)
+        run: |
+          npm run smoke:staging -- --dry-run
+          npm run smoke:prod -- --dry-run

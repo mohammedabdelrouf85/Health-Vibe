@@ -41,3 +41,6 @@ __pycache__/
 *.sqlite3
 *.db
 .pytest_cache/
+.coverage
+.coverage.*
+htmlcov/

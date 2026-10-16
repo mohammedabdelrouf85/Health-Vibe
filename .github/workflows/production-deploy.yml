@@ -1,0 +1,163 @@
+name: Production - Zero-Downtime Deploy & Fast Rollback
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'Operation to perform on Production'
+        required: true
+        default: 'deploy'
+        type: choice
+        options:
+          - deploy
+          - rollback
+      targetRelease:
+        description: 'Target Release ID or Git commit for rollback (optional, defaults to previous)'
+        required: false
+        default: ''
+        type: string
+      dryRun:
+        description: 'Run in dry-run mode (simulated deployment without cloud egress)'
+        required: false
+        default: false
+        type: boolean
+      force:
+        description: 'Force deployment bypassing staging gate (Emergency hotfixes only)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: production-operations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  production-preflight:
+    name: Production Staging Gate & Pre-Flight Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: |
+          npm ci
+          cd backend && npm ci && cd ..
+
+      - name: Execute Automated Zero-Leak Secret Scan
+        run: node scripts/secret-scan.js
+
+      - name: Verify Staging Gate Compliance
+        if: "${{ (github.event.inputs.action || 'deploy') == 'deploy' && github.event.inputs.force != 'true' }}"
+        run: |
+          echo "🛡️ Verifying Staging Verification Gate before Production Deployment..."
+          node -e "require('./scripts/deploy').checkStagingGate(process.cwd())"
+
+      - name: Build Production Assets & Validate Indexes
+        run: npm run build:prod
+
+      - name: Generate Software Bill of Materials (SBOM)
+        run: node scripts/generate-sbom.js
+
+      - name: Generate Cryptographic Artifact Attestation
+        run: node scripts/artifact-integrity.js --generate --env=production
+
+      - name: Execute Security & Regression Pre-Flight Suite
+        run: |
+          npm run test:security
+          npm run test:staging
+          npm run smoke:prod -- --dry-run
+
+  production-deploy:
+    name: Production ${{ github.event.inputs.action || 'deploy' }}
+    needs: [production-preflight]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://health-vibes-a4b3b.web.app
+    permissions:
+      contents: write
+      deployments: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: |
+          npm ci
+          cd backend && npm ci && cd ..
+
+      - name: Verify Anti-Tamper Artifact Integrity Prior to Cloud Deploy
+        run: node scripts/artifact-integrity.js --verify --env=production
+
+      # 1. LIVE / DRY-RUN PRODUCTION DEPLOYMENT
+      - name: Execute Production Deployment
+        if: "${{ (github.event.inputs.action || 'deploy') == 'deploy' }}"
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dryRun || 'false' }}
+          HEALTH_VIBE_STAGING_APPROVED: 'true'
+        run: |
+          FORCE_ARG="${{ (github.event.inputs.force == 'true') && '--force' || '' }}"
+          DRY_ARG="${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}"
+          node scripts/deploy.js --env=production $FORCE_ARG $DRY_ARG
+
+      # 2. POST-DEPLOY PRODUCTION SMOKE TESTS
+      - name: Run Production Smoke & Health Checks
+        if: "${{ (github.event.inputs.action || 'deploy') == 'deploy' }}"
+        run: |
+          DRY_ARG="${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}"
+          node scripts/smoke-test.js --env=production $DRY_ARG
+
+      # 3. AUTOMATED PRODUCTION ROLLBACK ON SMOKE FAILURE
+      - name: Automated Production Rollback on Smoke Failure
+        if: "${{ failure() && (github.event.inputs.action || 'deploy') == 'deploy' }}"
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dryRun || 'false' }}
+        run: |
+          echo "🚨 CRITICAL ALERT: Production deployment or smoke tests failed!"
+          echo "⏪ Initiating emergency automatic rollback to last stable release snapshot..."
+          DRY_ARG="${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}"
+          node scripts/rollback.js --env=production $DRY_ARG
+
+      # 4. MANUAL ROLLBACK EXECUTION
+      - name: Execute Manual Production Rollback
+        if: "${{ github.event.inputs.action == 'rollback' }}"
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dryRun || 'false' }}
+        run: |
+          TARGET_ARG=""
+          if [ -n "${{ github.event.inputs.targetRelease }}" ]; then
+            TARGET_ARG="--target=${{ github.event.inputs.targetRelease }}"
+          fi
+          DRY_ARG="${{ (github.event.inputs.dryRun == 'true') && '--dry-run' || '' }}"
+          node scripts/rollback.js --env=production $TARGET_ARG $DRY_ARG

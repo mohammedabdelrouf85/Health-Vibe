@@ -9,6 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { runBuild } = require('./build');
+const { generateArtifactAttestation } = require('./artifact-integrity');
 
 const ENV_PROJECT_MAP = {
   staging: 'health-vibes-staging',
@@ -98,11 +99,13 @@ function runDeploy({ env = 'staging', dryRun = false, force = false } = {}) {
   const buildInfo = runBuild(env);
 
   // 3. Deployment preparation & history snapshot
-  console.log('\n[2/4] Recording release point for audit & rollback...');
+  console.log('\n[2/4] Recording release point & cryptographic attestation...');
   const depDir = ensureDeploymentsDir(rootDir);
   const history = loadHistory(depDir, env);
 
   const releaseId = `rel_${env}_${Date.now()}`;
+  const attestation = generateArtifactAttestation({ env, releaseId, gitCommit: buildInfo.gitCommit });
+
   const releaseRecord = {
     releaseId,
     timestamp: new Date().toISOString(),
@@ -111,6 +114,7 @@ function runDeploy({ env = 'staging', dryRun = false, force = false } = {}) {
     gitCommit: buildInfo.gitCommit,
     gitBranch: buildInfo.gitBranch,
     version: buildInfo.version,
+    attestationDigest: attestation.rootDigest,
     status: 'in_progress'
   };
 

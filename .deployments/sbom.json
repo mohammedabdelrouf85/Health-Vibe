@@ -1,0 +1,97 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "serialNumber": "urn:uuid:ba5c9fbd-a51f-422b-ae67-ad92e98e4d0a",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-10-16T17:48:44.656Z",
+    "tools": [
+      {
+        "vendor": "Health Vibe AI",
+        "name": "SBOM Generator",
+        "version": "1.0.0"
+      }
+    ],
+    "component": {
+      "type": "application",
+      "name": "health-vibe-ai",
+      "version": "1.0.0",
+      "description": "Health Vibe AI - Smart Respiratory Clinical Assessment"
+    }
+  },
+  "componentsCount": 12,
+  "components": [
+    {
+      "type": "library",
+      "name": "@firebase/rules-unit-testing",
+      "version": "5.0.2",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "axe-core",
+      "version": "4.13.0",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "firebase",
+      "version": "12.19.0",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "firebase-functions",
+      "version": "7.4.0",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "firebase-tools",
+      "version": "15.31.0",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "puppeteer-core",
+      "version": "25.12.0",
+      "scope": "root-development"
+    },
+    {
+      "type": "library",
+      "name": "cors",
+      "version": "2.8.5",
+      "scope": "backend-production"
+    },
+    {
+      "type": "library",
+      "name": "dotenv",
+      "version": "16.4.5",
+      "scope": "backend-production"
+    },
+    {
+      "type": "library",
+      "name": "express",
+      "version": "4.19.2",
+      "scope": "backend-production"
+    },
+    {
+      "type": "library",
+      "name": "firebase-admin",
+      "version": "12.2.0",
+      "scope": "backend-production"
+    },
+    {
+      "type": "library",
+      "name": "firebase-functions",
+      "version": "7.4.0",
+      "scope": "backend-production"
+    },
+    {
+      "type": "library",
+      "name": "nodemailer",
+      "version": "10.0.10",
+      "scope": "backend-production"
+    }
+  ]
+}

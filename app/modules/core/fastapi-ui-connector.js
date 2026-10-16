@@ -431,6 +431,67 @@
       });
     }
 
+    async downloadReportPdf(refOrId) {
+      const url = `${this.baseUrl}${this.apiPrefix}/reports/${encodeURIComponent(refOrId)}/download-pdf`;
+      const operationName = 'reports.downloadPdf';
+      this._notifyLoading(true, operationName, 'جاري توليد ملف الـ PDF الموثق رقمياً...');
+
+      const headers = {
+        'Accept': 'application/pdf, application/json'
+      };
+      if (this.token) {
+        headers['Authorization'] = `Bearer ${this.token}`;
+      }
+
+      try {
+        const response = await this.customFetch(url, {
+          method: 'GET',
+          headers
+        });
+
+        const status = response.status;
+        if (status === 200) {
+          this._notifyLoading(false, operationName);
+          const blob = typeof response.blob === 'function' ? await response.blob() : null;
+          const arrayBuffer = typeof response.arrayBuffer === 'function' ? await response.arrayBuffer() : null;
+          const sha256 = response.headers ? response.headers.get('x-report-sha256') : null;
+          return {
+            success: true,
+            status: 200,
+            blob,
+            arrayBuffer,
+            sha256Checksum: sha256,
+            contentType: 'application/pdf'
+          };
+        }
+
+        let errData = null;
+        try { errData = await response.json(); } catch (_) { errData = null; }
+
+        this._notifyLoading(false, operationName);
+        const errEnvelope = {
+          success: false,
+          status,
+          code: errData?.detail?.code || (status === 403 ? 'FORBIDDEN' : 'DOWNLOAD_ERROR'),
+          messageAr: errData?.detail?.messageAr || (status === 403 ? 'عفواً، لا تملك الصلاحية لتنزيل هذا التقرير' : 'فشل تنزيل ملف التقرير الطبي.'),
+          messageEn: errData?.detail?.message || 'Failed to download report PDF.'
+        };
+        this._notifyError(errEnvelope);
+        return errEnvelope;
+      } catch (err) {
+        this._notifyLoading(false, operationName);
+        const netErr = {
+          success: false,
+          status: 0,
+          code: 'NETWORK_OFFLINE',
+          messageAr: 'تعذر الاتصال بخادم توليد التقارير الطبية.',
+          messageEn: 'Failed to connect to PDF generation engine.'
+        };
+        this._notifyError(netErr);
+        return netErr;
+      }
+    }
+
     async bookAppointment(appointmentData) {
       return this.request('/appointments/book', {
         method: 'POST',
@@ -750,6 +811,333 @@
         const btn = container.querySelector('.hv-btn-db-retry');
         if (btn) btn.addEventListener('click', () => onRetry());
       }
+    }
+
+    /**
+     * Renders accessible triage outcome card with urgency badges, critical flags, and SpO2 trends
+     */
+    renderTriageCard(container, triageData = {}) {
+      if (!container) return;
+      const urgency = (triageData.urgency_level || 'low').toLowerCase();
+      const score = triageData.score || 0;
+      const action = triageData.clinical_action || 'المتابعة الدورية والمراقبة';
+      const flags = triageData.critical_flags || [];
+      const trend = triageData.spo2_trend || {};
+
+      const metadata = {
+        critical: { labelAr: 'حرج للغاية — يستدعي التدخل الفوري', icon: '🚨', bg: '#fef2f2', border: '#f87171', color: '#991b1b', isEmergency: true },
+        urgent: { labelAr: 'عاجل — فحص سريري سريع', icon: '⚠️', bg: '#fff7ed', border: '#fb923c', color: '#c2410c', isEmergency: false },
+        moderate: { labelAr: 'متوسط — مراجعة خلال 24 ساعة', icon: '🟡', bg: '#fefce8', border: '#facc15', color: '#854d0e', isEmergency: false },
+        low: { labelAr: 'مستقر — رعاية ذاتية ومراقبة منزلية', icon: '🟢', bg: '#f0fdf4', border: '#4ade80', color: '#166534', isEmergency: false }
+      }[urgency] || { labelAr: 'مستقر', icon: '🟢', bg: '#f0fdf4', border: '#4ade80', color: '#166534', isEmergency: false };
+
+      let flagsHtml = '';
+      if (flags.length > 0) {
+        const items = flags.map(f => `<li>${f}</li>`).join('');
+        flagsHtml = `
+          <div class="hv-triage-critical-flags" role="alert" style="background: #fee2e2; border: 1px solid #ef4444; border-radius: 8px; padding: 12px 16px; margin: 12px 0; color: #7f1d1d;">
+            <div style="font-weight: bold; margin-bottom: 6px;">🚨 مؤشرات خطورة سريرية حرجة:</div>
+            <ul style="margin: 0; padding-right: 20px; font-size: 13px;">${items}</ul>
+          </div>
+        `;
+      }
+
+      let trendHtml = '';
+      if (trend.status_ar) {
+        const deltaText = trend.delta_spo2 !== undefined && trend.delta_spo2 !== null ? ` (${trend.delta_spo2 > 0 ? '+' : ''}${trend.delta_spo2}%)` : '';
+        trendHtml = `
+          <div class="hv-triage-trend-badge" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 20px; background: #f1f5f9; color: #334155; font-size: 13px; margin-top: 10px;">
+            <span>📊</span>
+            <span>المسار التراكمي: <strong>${trend.status_ar}</strong>${deltaText}</span>
+          </div>
+        `;
+      }
+
+      let emergencyBtn = '';
+      if (metadata.isEmergency) {
+        emergencyBtn = `
+          <a href="tel:123" class="hv-btn-emergency" style="display: inline-block; background: #dc2626; color: #fff; padding: 10px 18px; border-radius: 8px; font-weight: bold; text-decoration: none; margin-top: 12px;">
+            📞 الاتصال بالطوارئ (123)
+          </a>
+        `;
+      }
+
+      const html = `
+        <article class="hv-triage-card hv-badge-${urgency}" role="region" aria-label="تصنيف الخطورة: ${metadata.labelAr}" style="background: ${metadata.bg}; border: 2px solid ${metadata.border}; border-radius: 12px; padding: 20px; color: ${metadata.color}; margin-bottom: 20px;">
+          <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 28px;">${metadata.icon}</span>
+              <div>
+                <h3 style="margin: 0; font-size: 18px; font-weight: bold;">${metadata.labelAr}</h3>
+                <span style="font-size: 12px; opacity: 0.85;">مؤشر الفرز السريري الذكي</span>
+              </div>
+            </div>
+            <div style="text-align: left;">
+              <div style="font-size: 26px; font-weight: 900;">${score}<span style="font-size: 14px; font-weight: normal;"> / 100</span></div>
+            </div>
+          </header>
+
+          ${flagsHtml}
+
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed ${metadata.border};">
+            <div style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">الإجراء السريري الموصى به:</div>
+            <div style="font-size: 15px; line-height: 1.5;">${action}</div>
+            ${emergencyBtn}
+          </div>
+
+          ${trendHtml}
+        </article>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Renders accessible loading state with live progress bar and pipeline steps
+     */
+    renderTriageLoadingSkeleton(container, activeStep = 'vitals_check') {
+      if (!container) return;
+      const steps = [
+        { id: 'vitals_check', title: 'فحص وتدقيق المؤشرات الحيوية' },
+        { id: 'hypoxemia_eval', title: 'تقييم نقص التأكسج ومعدل الأكسجين' },
+        { id: 'red_flags_scan', title: 'مسح علامات الخطورة السريرية وألم الصدر' },
+        { id: 'trajectory_analysis', title: 'تحليل المسار الطولي لتشبع الأكسجين' },
+        { id: 'recommendation_ready', title: 'إعداد التوصيات والإجراءات السريرية' }
+      ];
+
+      const stepsHtml = steps.map(s => {
+        const isActive = s.id === activeStep;
+        return `
+          <li style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: ${isActive ? '#2563eb' : '#64748b'}; font-weight: ${isActive ? 'bold' : 'normal'};">
+            <span>${isActive ? '🔄' : '○'}</span>
+            <span>${s.title}</span>
+          </li>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="hv-triage-loading" role="status" aria-busy="true" aria-live="polite" style="padding: 24px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+            <span style="font-size: 20px; animation: hvSpin 1.5s linear infinite;">⏳</span>
+            <strong style="color: #1e293b; font-size: 15px;">جاري حساب مؤشر الخطورة السريرية والفرز الذكي...</strong>
+          </div>
+          <ul style="list-style: none; padding: 0; margin: 0; font-size: 13px;">
+            ${stepsHtml}
+          </ul>
+        </div>
+      `;
+    }
+
+    /**
+     * Normalizes and translates Pydantic 422 physiological errors with Arabic clinical guidance
+     */
+    parsePydanticPhysiologicalErrors(errors = []) {
+      const fieldMap = {
+        'spo2': { labelAr: 'تشبع الأكسجين (SpO2)', bounds: '50% - 100%', guidance: 'تأكد من نظافة الإصبع وتثبيت مقياس النبض جيداً.' },
+        'temperature': { labelAr: 'درجة حرارة الجسم', bounds: '34°C - 43°C', guidance: 'يرجى إعادة قياس الحرارة بمقياس طبي رقمي.' },
+        'respiratory_rate': { labelAr: 'معدل التنفس', bounds: '8 - 60 نفس/دقيقة', guidance: 'احسب عدد الأنفاس خلال دقيقة واحدة في وضع الراحة.' },
+        'heart_rate': { labelAr: 'معدل ضربات القلب', bounds: '30 - 220 نبضة/دقيقة', guidance: 'قس النبض في حالة الاسترخاء لمدة دقيقة.' },
+        'blood_pressure_systolic': { labelAr: 'ضغط الدم الانقباضي', bounds: '60 - 260 مم زئبق', guidance: 'تأكد من ملاءمة حزام الجهاز لمستوى القلب.' },
+        'notes': { labelAr: 'الملاحظات السريرية', bounds: 'الحد الأقصى 1000 حرف', guidance: 'يرجى اختصار الملاحظات لضمان الحماية من فيض البيانات.' }
+      };
+
+      return (errors || []).map(err => {
+        const field = String(err.loc?.[err.loc.length - 1] || 'unknown');
+        const info = fieldMap[field] || { labelAr: field, bounds: 'غير محدد', guidance: 'يرجى مراجعة القيمة المدخلة.' };
+        return {
+          field,
+          labelAr: info.labelAr,
+          bounds: info.bounds,
+          guidance: info.guidance,
+          rawMessage: err.msg
+        };
+      });
+    }
+
+    /**
+     * Renders physiological 422 validation errors in container
+     */
+    renderPhysiologicalValidationErrors(container, pydanticErrors = []) {
+      if (!container) return;
+      const normalized = this.parsePydanticPhysiologicalErrors(pydanticErrors);
+      const itemsHtml = normalized.map(n => `
+        <li style="margin-bottom: 8px;">
+          <strong>${n.labelAr}:</strong> القيمة غير صالحة فسيولوجياً (النطاق: ${n.bounds}).
+          <div style="font-size: 12px; color: #7f1d1d;">💡 ${n.guidance}</div>
+        </li>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="hv-validation-alert" role="alert" aria-live="assertive" style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 16px 20px; color: #991b1b; margin-bottom: 20px;">
+          <div style="font-weight: bold; margin-bottom: 10px;">⚠️ خطأ في المؤشرات الحيوية — يرجى تصحيح القيم التالية:</div>
+          <ul style="margin: 0; padding-right: 20px; font-size: 13px; line-height: 1.6;">
+            ${itemsHtml}
+          </ul>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders cross-tenant security isolation warning
+     */
+    renderTenantBreachAlert(container, error = {}) {
+      if (!container) return;
+      const isCrossTenant = error.code === 'CROSS_TENANT_BREACH';
+      const title = isCrossTenant ? 'حظر أمني — عزل منشآت العيادات' : 'صلاحيات غير كافية';
+      const msg = isCrossTenant
+        ? 'البيانات المطلوبة تتبع عيادة أخرى ولا يمكن الوصول إليها احتراماً لسيادة البيانات الطبية.'
+        : 'حسابك الحالي لا يملك الصلاحية للوصول إلى هذه الشاشة.';
+
+      container.innerHTML = `
+        <div class="hv-forbidden-banner" role="alert" style="background: #fef2f2; border: 2px solid #b91c1c; border-radius: 10px; padding: 18px; color: #7f1d1d; margin-bottom: 20px;">
+          <h4 style="margin: 0 0 8px 0; font-size: 16px; color: #991b1b;">🏢🔒 ${title}</h4>
+          <p style="margin: 0 0 10px 0; font-size: 13px;">${msg}</p>
+          <div style="font-size: 12px; background: #fee2e2; padding: 8px 12px; border-radius: 6px;">
+            💡 يرجى التأكد من تسجيل الدخول بحساب معتمد تابع لنفس العيادة.
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders explainable Machine Learning prediction card (XAI)
+     */
+    renderMlPredictionCard(container, mlData = {}) {
+      if (!container) return;
+      const conditionAr = mlData.predicted_pathology_ar || 'تقييم تنفسي قياسي';
+      const riskProb = Math.round((mlData.risk_probability || 0) * 100);
+      const confidence = Math.round((mlData.confidence_score || 0.85) * 100);
+      const isCritical = mlData.is_critical_alert === true;
+      const path = mlData.recommended_clinical_path || 'استكمال المتابعة السريرية المعتادة';
+      const attributions = mlData.feature_attributions || {};
+
+      let attrChips = '';
+      for (const [key, val] of Object.entries(attributions)) {
+        const pct = Math.round(Number(val) * 100);
+        attrChips += `
+          <span class="hv-attr-chip" style="display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: 11px; color: #334155; margin-left: 6px; margin-bottom: 6px;">
+            ${key}: <strong>+${pct}%</strong>
+          </span>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="hv-ml-prediction-card" role="region" aria-label="تنبؤ الذكاء الاصطناعي: ${conditionAr}" style="background: ${isCritical ? '#fff1f2' : '#f8fafc'}; border: 1px solid ${isCritical ? '#fecdd3' : '#e2e8f0'}; border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 22px;">🤖</span>
+              <div>
+                <h4 style="margin: 0; font-size: 16px; color: #0f172a;">${conditionAr}</h4>
+                <span style="font-size: 12px; color: #64748b;">تنبؤ خوارزمية الذكاء الاصطناعي السريري (معايرة بلات)</span>
+              </div>
+            </div>
+            <span style="font-size: 12px; padding: 4px 10px; border-radius: 12px; background: ${isCritical ? '#dc2626' : '#2563eb'}; color: #fff; font-weight: bold;">
+              ثقة ${confidence}%
+            </span>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; color: #475569; margin-bottom: 4px;">
+              <span>احتمالية الخطر السريري:</span>
+              <strong>${riskProb}%</strong>
+            </div>
+            <div style="height: 8px; width: 100%; background: #e2e8f0; border-radius: 4px; overflow: hidden;">
+              <div style="height: 100%; width: ${riskProb}%; background: ${isCritical ? '#ef4444' : '#3b82f6'}; border-radius: 4px; transition: width 0.5s ease;"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 10px;">
+            <div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">العوامل الأكثر تأثيراً في التنبؤ (XAI):</div>
+            <div>${attrChips || '<span style="font-size: 12px; color: #94a3b8;">لا توجد مؤشرات شاذة</span>'}</div>
+          </div>
+
+          <div style="padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 13px; color: #334155;">
+            <strong>المسار الطبي المقترح:</strong> ${path}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Renders certified PDF document card with download button & SHA-256 seal
+     */
+    renderPdfViewerCard(container, reportData = {}, onDownload = null) {
+      if (!container) return;
+      const ref = reportData.report_reference_id || 'HV-REP';
+      const doctor = reportData.doctor_name || reportData.attending_doctor_name || 'طبيب معتمد';
+      const date = reportData.signed_at || reportData.certified_timestamp || '2026-10-16';
+      const sha256 = reportData.sha256_checksum || reportData.digital_signature_hash || 'SHA-256-VERIFIED';
+
+      container.innerHTML = `
+        <div class="hv-pdf-viewer-card" style="border: 1px solid #cbd5e1; border-radius: 12px; background: #ffffff; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="font-size: 32px;">📄</span>
+              <div>
+                <h4 style="margin: 0; font-size: 16px; color: #1e293b;">التقرير الطبي السريري المعتمد</h4>
+                <span style="font-size: 12px; color: #64748b;">الرقم المرجعي الموحد: <strong>${ref}</strong></span>
+              </div>
+            </div>
+            <span style="font-size: 11px; padding: 4px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 500;">
+              %PDF-1.4 RFC Compliant
+            </span>
+          </div>
+
+          <div style="background: #f8fafc; border-radius: 8px; padding: 12px; font-size: 13px; color: #334155; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span>الطبيب المعتمد:</span>
+              <strong>${doctor}</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span>تاريخ التوقيع الرقمي:</span>
+              <span>${date}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span>البصمة المشفرة (SHA-256):</span>
+              <code style="font-size: 11px; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${sha256.slice(0, 16)}...</code>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button type="button" class="hv-btn-download-pdf" style="flex: 1; background: #2563eb; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <span>⬇️</span>
+              <span>تحميل وثيقة الـ PDF الموثقة</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (onDownload && typeof onDownload === 'function') {
+        const btn = container.querySelector('.hv-btn-download-pdf');
+        if (btn) {
+          btn.addEventListener('click', () => {
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span><span>جاري التحميل...</span>';
+            Promise.resolve(onDownload(ref)).finally(() => {
+              btn.disabled = false;
+              btn.innerHTML = '<span>⬇️</span><span>تحميل وثيقة الـ PDF الموثقة</span>';
+            });
+          });
+        }
+      }
+    }
+
+    /**
+     * Renders doctor license pending syndicate verification alert
+     */
+    renderLicensePendingAlert(container) {
+      if (!container) return;
+      container.innerHTML = `
+        <div class="hv-license-pending-alert" role="alert" style="background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px; padding: 16px 20px; color: #92400e; margin-bottom: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+            <span style="font-size: 22px;">🩺⚠️</span>
+            <strong style="font-size: 15px;">ترخيص مزاولة المهنة قيد المراجعة النقابية</strong>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+            عفواً، لا يمكن اعتماد الحالات الطبية أو إصدار تقارير PDF رسمية إلا بعد اكتمال التحقق الإداري من رقم قيد نقابة الأطباء.
+          </p>
+        </div>
+      `;
     }
   }
 

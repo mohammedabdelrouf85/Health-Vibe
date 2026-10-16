@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "type": "https://healthvibe.ai/attestations/release/v1",
+  "releaseId": "rel_staging_1792172005832",
+  "environment": "staging",
+  "timestamp": "2026-10-16T17:33:25.835Z",
+  "gitCommit": "5161226702619ac400870d27200c29e90567218d",
+  "rootDigest": "sha256:3527f664b09a9e51f71f46eed888dffaf6c3042b04a1b7cfdeeb17d474e6aaa7",
+  "artifactCount": 14,
+  "files": {
+    "app/index.html": {
+      "sha256": "95607cd78f877e470638c0aa3ceb411ba9bd25acdbb58d42e6f25b345b9ad4b6",
+      "sizeBytes": 468389
+    },
+    "app/app.js": {
+      "sha256": "8c6f0be8315b148675bd1c5908911bf42d0a9018f57e9dd3b9f2d92b5c2254d5",
+      "sizeBytes": 1192707
+    },
+    "app/config.js": {
+      "sha256": "b992127e08d95a7d3ddf022213c2ecd17d6d29a7bb22707d8ba0fa17dee78d05",
+      "sizeBytes": 10718
+    },
+    "app/build-info.json": {
+      "sha256": "fc6e6eb2284c93432adcd7fcac4858b5269f1176d8d4d055a7e6f83b97db7830",
+      "sizeBytes": 222
+    },
+    "backend/index.js": {
+      "sha256": "88ef2dccc2514333642a105f7ad81c1203f83e6354c623518d0ae49f70afef91",
+      "sizeBytes": 1111
+    },
+    "backend/server.js": {
+      "sha256": "d3017fd033b3969af20ff85b411e7a91b10e9205041dfabc16aef3b2bfef422d",
+      "sizeBytes": 577229
+    },
+    "backend/medical-storage-service.js": {
+      "sha256": "aa8ce9468520e697a7a32cb8b5a9e569f0ae7d9e705d0232456cd7fa505cae59",
+      "sizeBytes": 49229
+    },
+    "backend/storage-telemetry-service.js": {
+      "sha256": "39a7b975626601d8120291d55dd40056d677ab40f6baf4a24e7895351ebc3b55",
+      "sizeBytes": 10903
+    },
+    "backend/package.json": {
+      "sha256": "05d94b0e2884e567f07b9b57a4cd5c7687a9242631ac3b4b89023b23a090585e",
+      "sizeBytes": 701
+    },
+    "firebase.json": {
+      "sha256": "6c8370cb186e884ffa513381dc218e429091ace1f7376a6dcc7f8456ff8eafe3",
+      "sizeBytes": 3152
+    },
+    "firestore.rules": {
+      "sha256": "d27b1b76f1e1c87e26531f1c98c64b7472f2fe3d22552ce45f832a1196b45a23",
+      "sizeBytes": 43816
+    },
+    "firestore.indexes.json": {
+      "sha256": "ddcbb25e565e1b9052fc1388c6d45dac710f8a6e2426cb9681749dc1a0b3065f",
+      "sizeBytes": 6660
+    },
+    "storage.rules": {
+      "sha256": "adaa1ae2efdc5ed251c7a2ca35c5d0148ea33873f6035a11cf64e138c855246e",
+      "sizeBytes": 11798
+    },
+    "package.json": {
+      "sha256": "b75cf6ea6d3e6421ce615ef2869d2dcad14fb9af09de6ae819540173fcfb0d31",
+      "sizeBytes": 12187
+    }
+  }
+}
