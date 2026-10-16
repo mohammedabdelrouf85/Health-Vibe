@@ -55,8 +55,10 @@ const context = { require: n => n === 'firebase-admin' ? firebase : n === 'doten
   process: { env: { NODE_ENV: 'development', FIREBASE_PROJECT_ID: 'health-vibes-dev', EXPECTED_FIREBASE_PROJECT_ID: 'health-vibes-dev', USE_FIREBASE_EMULATOR: 'true', FIRESTORE_EMULATOR_HOST: 'localhost:8080', FIREBASE_AUTH_EMULATOR_HOST: 'localhost:9099', FIREBASE_STORAGE_EMULATOR_HOST: 'localhost:9199' }, on() {}, uptime: () => 1 }
 };
 vm.runInNewContext(fs.readFileSync(serverPath,'utf8'),context,{filename:serverPath});
-(async () => {
- const server = context.module.exports.listen(0,'127.0.0.1'); await new Promise(r=>server.once('listening',r));
+ (async () => {
+  const server = context.module.exports.listen(0,'127.0.0.1'); await new Promise(r=>server.once('listening',r));
+  await new Promise(r => setTimeout(r, 100));
+  effects.length = 0;
  let count=0;
  async function request(role, route, body, method='POST') {
   count++;

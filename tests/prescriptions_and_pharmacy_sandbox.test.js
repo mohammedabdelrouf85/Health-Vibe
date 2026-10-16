@@ -586,8 +586,103 @@ console.log('==================================================================\
     console.log('  ✓ Suspended doctors strictly prohibited from creating, amending, or uploading prescriptions.');
   }
 
+  // ---------------------------------------------------------------------------
+  console.log('\n▶ TEST 12: Certified E-Prescription with Home Delivery & Pharmacy Dispatch');
+  // ---------------------------------------------------------------------------
+  {
+    // 1. Inquire accredited partner pharmacies catalog
+    const partnerPharmacies = prescriptionService.getAccreditedPartnerPharmacies();
+    assert.ok(partnerPharmacies.length >= 4, 'Should provide at least 4 accredited partner pharmacies');
+    const elEzaby = partnerPharmacies.find(p => p.id === 'el_ezaby_cairo');
+    assert.ok(elEzaby, 'El Ezaby pharmacy must be accredited');
+    assert.equal(elEzaby.hasColdChain, true, 'El Ezaby should support cold chain storage');
+
+    // 2. Doctor issues certified Rx with Home Delivery enabled
+    const deliveryRx = await prescriptionService.issuePrescription({
+      caseId: 'case_delivery_test_101',
+      patientId: patient.uid,
+      patientName: patient.name,
+      doctorIdentity: verifiedDoctor,
+      medications: [
+        {
+          name: 'Salbutamol Inhaler',
+          dosage: '100 mcg / dose',
+          duration: '10 days',
+          frequency: 'Every 6 hours as needed',
+          instructions: 'Inhale 2 puffs for acute wheezing.'
+        }
+      ],
+      clinicalNotes: 'Prescription verified with priority home delivery enabled.',
+      deliveryOptions: {
+        allowHomeDelivery: true,
+        preferredPharmacyId: 'el_ezaby_cairo',
+        deliveryPriority: 'express',
+        deliveryNotes: 'Urgent delivery required. Patient has acute wheeze.',
+        requiresColdChain: false
+      }
+    });
+
+    assert.equal(deliveryRx.deliveryOptions.allowHomeDelivery, true);
+    assert.equal(deliveryRx.deliveryOptions.deliveryPriority, 'express');
+    assert.equal(deliveryRx.deliveryOptions.preferredPharmacyId, 'el_ezaby_cairo');
+
+    // 3. Patient grants explicit consent for home delivery
+    const consent = await prescriptionService.recordPharmacyConsent({
+      prescriptionId: deliveryRx.id,
+      patientId: patient.uid,
+      pharmacyId: 'el_ezaby_cairo',
+      accepted: true
+    });
+    assert.equal(consent.accepted, true);
+
+    // 4. Dispatch with patient home address and contact details
+    const deliveryDetails = {
+      deliveryAddress: 'شارع 9، المعادي، عمارة 14، شقة 5، القاهرة',
+      deliveryPhone: '01012345678',
+      deliveryMethod: 'express_home_delivery',
+      paymentMethod: 'cash_on_delivery',
+      specialInstructions: 'الاتصال بالمريض قبل الوصول'
+    };
+
+    const dispatch = await prescriptionService.sendToPharmacy({
+      prescriptionId: deliveryRx.id,
+      user: patient,
+      targetPharmacyId: 'el_ezaby_cairo',
+      deliveryDetails
+    });
+
+    assert.equal(dispatch.success, true);
+    assert.equal(dispatch.status, prescriptionService.PHARMACY_STATUS.RECEIVED_BY_PHARMACY);
+
+    // 5. Update to Out for Delivery
+    const outForDelivery = await prescriptionService.updatePharmacyDispenseStatus({
+      transmissionId: dispatch.transmissionId,
+      status: prescriptionService.PHARMACY_STATUS.OUT_FOR_DELIVERY,
+      dispenseReference: 'COURIER_EZABY_TRK_99182',
+      notes: 'Out for express home delivery with courier #14'
+    });
+    assert.equal(outForDelivery.status, 'out_for_delivery');
+
+    // 6. Complete Home Delivery and Dispensing
+    const delivered = await prescriptionService.updatePharmacyDispenseStatus({
+      transmissionId: dispatch.transmissionId,
+      status: prescriptionService.PHARMACY_STATUS.DISPENSED,
+      dispenseReference: 'DELIVERED_EGY_EZABY_99182',
+      notes: 'Medications delivered successfully to patient home.'
+    });
+    assert.equal(delivered.status, 'dispensed');
+
+    const updatedRx = prescriptionService.getPrescriptionById(deliveryRx.id);
+    assert.equal(updatedRx.status, 'dispensed');
+    assert.equal(updatedRx.pharmacyTracking.status, 'dispensed');
+
+    console.log('  ✓ Doctor issued official certified prescription with express home delivery options.');
+    console.log('  ✓ Patient granted explicit consent and provided validated home delivery address.');
+    console.log('  ✓ Full lifecycle tracking verified: issued -> received -> out_for_delivery -> dispensed.');
+  }
+
   console.log('\n==================================================================');
-  console.log('🎉 ALL 11 PRESCRIPTION, MEDICATION & IMAGE INTEGRITY TESTS PASSED 100%!');
+  console.log('🎉 ALL 12 PRESCRIPTION, MEDICATION & HOME DELIVERY TESTS PASSED 100%!');
   console.log('==================================================================\n');
 })();
 

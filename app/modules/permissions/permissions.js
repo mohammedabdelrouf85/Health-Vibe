@@ -100,7 +100,7 @@
       "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify", "case-progress"
+      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery"
     ],
     [ROLES.SUPPORT]: [
       "profile", "kpi", "verify-report", "verify"
@@ -108,18 +108,18 @@
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
       "history", "appointments", "feedback", "assistant", "verification",
-      "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify", "case-progress"
+      "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery"
     ]
   };
 
   const AUTH_REQUIRED_SCREENS = [
     "consent", "profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "report",
-    "verification", "doctor", "kpi", "admin", "audit", "case-progress"
+    "verification", "doctor", "kpi", "admin", "audit", "compliance", "telehealth-governance", "backup-disaster-recovery", "case-progress"
   ];
 
   const VERIFICATION_REQUIRED_SCREENS = [
-    "assessment", "result", "doctor", "admin", "audit", "kpi", "report"
+    "assessment", "result", "doctor", "admin", "audit", "compliance", "telehealth-governance", "backup-disaster-recovery", "kpi", "report"
   ];
 
   const CONSENT_REQUIRED_SCREENS = ["assessment"];

@@ -131,7 +131,7 @@ class ClinicalInfoExchangeService {
       clinicalRevision,
       status: caseData.status || existing.status || 'under_review',
       patientId: caseData.patientId || existing.patientId,
-      assignedDoctorId: caseData.assignedDoctorId || existing.assignedDoctorId,
+      assignedDoctorId: caseData.assignedDoctorId !== undefined ? caseData.assignedDoctorId : null,
       currentAssessment: {
         ...(existing.currentAssessment || {}),
         ...(caseData.currentAssessment || {}),
@@ -217,7 +217,7 @@ class ClinicalInfoExchangeService {
     }
 
     // If case has assignedDoctorId, verify assignment unless doctor is admin/owner
-    if (clinicalCase.assignedDoctorId && clinicalCase.assignedDoctorId !== doctor.uid && doctor.role !== 'owner' && doctor.role !== 'admin') {
+    if (!clinicalCase.assignedDoctorId || (clinicalCase.assignedDoctorId !== doctor.uid && doctor.role !== 'owner' && doctor.role !== 'admin')) {
       const err = new Error('Only the assigned physician can issue information requests for this case.');
       err.code = 'FORBIDDEN_UNASSIGNED_DOCTOR';
       err.statusCode = 403;
@@ -227,7 +227,7 @@ class ClinicalInfoExchangeService {
     // 2. State Transition Check: Case must be under_review
     if (clinicalCase.status !== 'under_review') {
       const err = new Error(`Cannot request more information when case is in status '${clinicalCase.status}'. Valid source status is 'under_review'.`);
-      err.code = 'INVALID_CASE_STATUS_TRANSITION';
+      err.code = clinicalCase.status === 'closed' ? 'CASE_CLOSED' : 'INVALID_CASE_STATUS_TRANSITION';
       err.statusCode = 400;
       throw err;
     }

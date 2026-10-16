@@ -440,7 +440,8 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
         'doctorApproved', 'approvingDoctorId', 'approvingDoctorEmail',
         'approvingDoctorName', 'doctorLicense', 'doctorSpecialty', 'clinicName',
-        'doctorIdentity', 'approvedAt', 'reportGeneratedAt', 'generatedAt'
+        'doctorIdentity', 'approvedAt', 'reportGeneratedAt', 'generatedAt',
+        'physicianSignOff', 'reportRef'
       ]) && (!(request.resource.data.status in ['approved', 'closed']) || request.resource.data.status == resource.data.status) &&
       (!('doctorApproved' in resource.data) || resource.data.doctorApproved != true ||
        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
@@ -804,6 +805,50 @@ service cloud.firestore {
     match /privacy_tombstones/{tombstoneId} {
       allow read: if isOwner() || isPlatformAdmin();
       allow write: if false;
+    }
+
+    // =========================================================================
+    // 🇪🇬 EGYPTIAN LAW 151/2020: PRIVACY CONSENTS & COMPLIANCE LEDGERS
+    // =========================================================================
+    match /privacy_consents/{consentId} {
+      allow read: if isOwner() || isPlatformAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid) || (isClinicAdmin() && hasSameClinic(resource.data));
+      allow write: if false; // Server Admin SDK Authoritative with Audit Logging
+    }
+
+    match /compliance_ropa/{activityId} {
+      allow read: if isOwner() || isPlatformAdmin() || isClinicAdmin();
+      allow write: if false; // Server authoritative RoPA updates only
+    }
+
+    match /audit_events/{eventId} {
+      allow read: if isOwner() || isPlatformAdmin() || (isClinicAdmin() && hasSameClinic(resource.data));
+      allow write: if false; // Immutable Append-Only: Client SDK blocked
+    }
+
+    // =========================================================================
+    // 🇪🇬 EGYPTIAN TELEHEALTH & MEDICAL LIABILITY: CERTIFIED REPORTS & SIGNOFFS
+    // =========================================================================
+    match /telehealth_reports/{reportId} {
+      allow read: if isOwner() || isPlatformAdmin() || 
+                     (isClinicAdmin() && hasSameClinic(resource.data)) ||
+                     (isVerifiedDoctor() && isDoctorLinkedRecord(resource.data)) ||
+                     (isAuthenticated() && resource.data.patientId == request.auth.uid && resource.data.doctorApproved == true);
+      allow write: if false; // Server Admin SDK Authoritative after Human Sign-Off
+    }
+
+    match /telehealth_signoffs/{signoffId} {
+      allow read: if isOwner() || isPlatformAdmin() || 
+                     (isClinicAdmin() && hasSameClinic(resource.data)) ||
+                     (isVerifiedDoctor() && (resource.data.doctorId == request.auth.uid || resource.data.physician.uid == request.auth.uid));
+      allow write: if false; // Immutable Append-Only: Client SDK blocked
+    }
+
+    // =========================================================================
+    // 🚀 CLINICAL PILOT FEEDBACK & READINESS DECISION ENGINE (AFTER OCT 20)
+    // =========================================================================
+    match /pilot_feedback/{feedbackId} {
+      allow read: if isOwner() || isPlatformAdmin() || (isClinicAdmin() && hasSameClinic(resource.data));
+      allow write: if false; // Server Admin SDK Authoritative after Zero-PHI & HMAC verification
     }
 
     // =========================================================================

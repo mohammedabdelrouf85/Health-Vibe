@@ -48,6 +48,7 @@ const PHARMACY_STATUS = {
   CONSENTED: 'consented',
   SENT_TO_PHARMACY: 'sent_to_pharmacy',
   RECEIVED_BY_PHARMACY: 'received_by_pharmacy',
+  OUT_FOR_DELIVERY: 'out_for_delivery',
   DISPENSED: 'dispensed',
   REJECTED: 'rejected',
   CANCELLED: 'cancelled'
@@ -185,6 +186,80 @@ function findVerifiedMedication(nameOrId) {
     q.includes(m.genericName.toLowerCase()) ||
     m.name.toLowerCase().includes(q)
   ) || null;
+}
+
+// =============================================================================
+// 🏥 ACCREDITED PARTNER PHARMACIES & HOME DELIVERY NETWORK
+// =============================================================================
+const ACCREDITED_PARTNER_PHARMACIES = [
+  {
+    id: 'el_ezaby_cairo',
+    name: 'El Ezaby Pharmacies',
+    nameAr: 'صيدليات العزبي',
+    logo: '🏥',
+    branch: 'فرع القاهرة الكبرى / المعادي والمقطم',
+    branchEn: 'Greater Cairo / Maadi Branch',
+    hotline: '19600',
+    deliveryTimeEst: '30-45 دقيقة',
+    deliveryTimeEstEn: '30-45 mins',
+    rating: '4.9 ⭐',
+    deliveryFee: '15 ج.م (أو مجاني للطلبات فوق 200 ج.م)',
+    deliveryFeeEn: '15 EGP (Free above 200 EGP)',
+    hasColdChain: true,
+    accreditationNumber: 'MOH-EGY-RX-10928'
+  },
+  {
+    id: 'seif_pharmacies',
+    name: 'Seif Pharmacies',
+    nameAr: 'صيدليات سيف',
+    logo: '💊',
+    branch: 'فرع الدقي والمهندسين وجاردن سيتي',
+    branchEn: 'Dokki & Mohandessin Branch',
+    hotline: '19199',
+    deliveryTimeEst: '35-50 دقيقة',
+    deliveryTimeEstEn: '35-50 mins',
+    rating: '4.8 ⭐',
+    deliveryFee: '15 ج.م',
+    deliveryFeeEn: '15 EGP',
+    hasColdChain: true,
+    accreditationNumber: 'MOH-EGY-RX-20419'
+  },
+  {
+    id: 'rosshdy_pharmacy',
+    name: 'Rosshdy Pharmacies',
+    nameAr: 'صيدليات رشدي',
+    logo: '🩺',
+    branch: 'فرع مصر الجديدة ومدينة نصر',
+    branchEn: 'Heliopolis & Nasr City Branch',
+    hotline: '19661',
+    deliveryTimeEst: '40-60 دقيقة',
+    deliveryTimeEstEn: '40-60 mins',
+    rating: '4.8 ⭐',
+    deliveryFee: '15 ج.م',
+    deliveryFeeEn: '15 EGP',
+    hasColdChain: true,
+    accreditationNumber: 'MOH-EGY-RX-31804'
+  },
+  {
+    id: 'cairo_central_pharmacy',
+    name: 'Cairo Central Accredited Pharmacy (Sandbox Partner)',
+    nameAr: 'الصيدلية المركزية المعتمدة (شريك ساندبوكس الرقمي)',
+    logo: '⚡',
+    branch: 'مركز الصرف الرقمي والتوصيل الفوري الذكي',
+    branchEn: 'Smart Digital Dispense & Express Hub',
+    hotline: '16000',
+    deliveryTimeEst: '25-40 دقيقة (توصيل عاجل)',
+    deliveryTimeEstEn: '25-40 mins (Express)',
+    rating: '5.0 ⭐',
+    deliveryFee: 'توصيل مجاني لروشتات Health Vibe AI',
+    deliveryFeeEn: 'Free Delivery for Health Vibe AI Rx',
+    hasColdChain: true,
+    accreditationNumber: 'HV-MOH-SANDBOX-001'
+  }
+];
+
+function getAccreditedPartnerPharmacies() {
+  return ACCREDITED_PARTNER_PHARMACIES.map(p => ({ ...p }));
 }
 
 // =============================================================================
@@ -403,7 +478,8 @@ async function issuePrescription({
   patientName,
   doctorIdentity,
   medications,
-  clinicalNotes
+  clinicalNotes,
+  deliveryOptions
 }) {
   if (!doctorIdentity || doctorIdentity.status !== 'approved' || doctorIdentity.isLicenseExpired || doctorIdentity.licenseStatus === 'revoked') {
     const error = new Error('Only an approved and actively licensed doctor can issue prescriptions.');
@@ -450,6 +526,13 @@ async function issuePrescription({
     status: PRESCRIPTION_STATUS.ISSUED,
     medications: validatedMeds,
     clinicalNotes: clinicalNotes ? String(clinicalNotes).trim() : '',
+    deliveryOptions: {
+      allowHomeDelivery: deliveryOptions?.allowHomeDelivery !== false,
+      preferredPharmacyId: deliveryOptions?.preferredPharmacyId || 'cairo_central_pharmacy',
+      deliveryPriority: deliveryOptions?.deliveryPriority || 'standard',
+      deliveryNotes: deliveryOptions?.deliveryNotes || '',
+      requiresColdChain: Boolean(deliveryOptions?.requiresColdChain)
+    },
     digitalSignature: {
       algorithm: 'HMAC-SHA256',
       signatureHash,
@@ -790,7 +873,7 @@ async function recordPharmacyConsent({ prescriptionId, patientId, pharmacyId, ac
  * Transmits prescription to pharmacy partner or sandbox.
  * Strictly verifies patient consent and digital signature before transmission.
  */
-async function sendToPharmacy({ prescriptionId, user, targetPharmacyId }) {
+async function sendToPharmacy({ prescriptionId, user, targetPharmacyId, deliveryDetails }) {
   const prescription = prescriptionsStore.get(prescriptionId);
   if (!prescription) {
     const error = new Error(`Prescription '${prescriptionId}' not found.`);
@@ -874,6 +957,7 @@ async function sendToPharmacy({ prescriptionId, user, targetPharmacyId }) {
     status: PHARMACY_STATUS.SENT_TO_PHARMACY,
     sentAt: nowIso,
     sentByUid: user.uid,
+    deliveryDetails: deliveryDetails || null,
     contractPayload,
     responses: []
   };
@@ -926,6 +1010,7 @@ async function updatePharmacyDispenseStatus({ transmissionId, status, dispenseRe
 
   const validStatuses = [
     PHARMACY_STATUS.RECEIVED_BY_PHARMACY,
+    PHARMACY_STATUS.OUT_FOR_DELIVERY,
     PHARMACY_STATUS.DISPENSED,
     PHARMACY_STATUS.REJECTED,
     PHARMACY_STATUS.CANCELLED
@@ -1016,5 +1101,7 @@ module.exports = {
   updatePharmacyDispenseStatus,
   getPrescriptionById,
   getCasePrescriptions,
+  ACCREDITED_PARTNER_PHARMACIES,
+  getAccreditedPartnerPharmacies,
   resetPrescriptionStoreForTesting
 };

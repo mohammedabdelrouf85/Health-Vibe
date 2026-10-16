@@ -1,0 +1,60 @@
+"""
+Health Vibe AI - FastAPI Service Configuration & Cloud Environment Settings
+Settings management supporting Local Development, Staging, and Production Cloud Tiers.
+"""
+
+import os
+from typing import List, Optional
+from pydantic import BaseModel, Field, model_validator
+
+class Settings(BaseModel):
+    PROJECT_NAME: str = "Health Vibe AI - Clinical REST API"
+    VERSION: str = "2.0.0"
+    API_V1_STR: str = "/api/v1"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
+    HOST: str = os.getenv("HOST", "0.0.0.0")
+    PORT: int = int(os.getenv("PORT", "8000"))
+    
+    DESCRIPTION: str = (
+        "منظومة Health Vibe AI للفرز السريري الذكي ومتابعة الجهاز التنفسي.\n\n"
+        "Authoritative OpenAPI & Swagger REST Gateway providing headless endpoints "
+        "for authentication, clinical assessments, physician triage reviews, and certified reports."
+    )
+    
+    # Cryptographic & Security Keys
+    SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "healthvibe_clinical_jwt_super_secret_key_2026")
+    AES_VAULT_KEY: str = os.getenv("AES_VAULT_KEY", "healthvibe_vault_aes_256_master_key_2026")
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+    
+    # CORS (Strict Domain Whitelisting)
+    BACKEND_CORS_ORIGINS: List[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:4000",
+        "http://127.0.0.1:4000",
+        "https://healthvibe.ai",
+        "https://app.healthvibe.ai",
+        "https://staging.healthvibe.ai",
+        "https://admin.healthvibe.ai"
+    ]
+    
+    # Cloud Governance, SLAs & Budgeting
+    SLA_P95_LATENCY_THRESHOLD_MS: float = float(os.getenv("SLA_P95_LATENCY_THRESHOLD_MS", "400.0"))
+    MONTHLY_BUDGET_CAP_EGP: float = float(os.getenv("MONTHLY_BUDGET_CAP_EGP", "5000.0"))
+    ENFORCE_STRICT_TENANT_ISOLATION: bool = True
+    
+    # External Services & Databases
+    DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./healthvibe.db")
+    REDIS_URL: Optional[str] = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+    SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN", None)
+
+    @model_validator(mode="after")
+    def validate_production_hardening(self):
+        """Enforces zero weak defaults in production environments"""
+        if self.ENVIRONMENT == "production":
+            if "super_secret_key" in self.SECRET_KEY or len(self.SECRET_KEY) < 32:
+                raise ValueError("PRODUCTION SECURITY VIOLATION: JWT_SECRET_KEY must be a cryptographically strong key (at least 32 bytes).")
+        return self
+
+settings = Settings()

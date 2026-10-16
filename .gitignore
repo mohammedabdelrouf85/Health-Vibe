@@ -33,3 +33,11 @@ scratch/
 *serviceAccount*.json
 *.key
 *.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+*.db
+.pytest_cache/

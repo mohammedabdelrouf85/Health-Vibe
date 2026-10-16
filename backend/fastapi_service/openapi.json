@@ -1,0 +1,1924 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Health Vibe AI - Clinical REST API",
+    "description": "منظومة Health Vibe AI للفرز السريري الذكي ومتابعة الجهاز التنفسي.\n\nAuthoritative OpenAPI & Swagger REST Gateway providing headless endpoints for authentication, clinical assessments, physician triage reviews, and certified reports.",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "1. المصادقة والجلسات (Authentication & Profile)"
+        ],
+        "summary": "تسجيل حساب جديد (Register New User)",
+        "description": "إنشاء حساب جديد لمريض أو طبيب أو مسؤول عيادة مع إصدار فوري لرمز الوصول المشفر (JWT Bearer).",
+        "operationId": "register_api_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "1. المصادقة والجلسات (Authentication & Profile)"
+        ],
+        "summary": "تسجيل الدخول (Sign-in & Issue Token)",
+        "description": "التحقق من بيانات الاعتماد وإصدار رمز الوصول المشفر Bearer JWT مع تحديد الصلاحيات السريرية والإدارية.",
+        "operationId": "login_api_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/profile": {
+      "get": {
+        "tags": [
+          "1. المصادقة والجلسات (Authentication & Profile)"
+        ],
+        "summary": "استعلام الملف التعريفي المعتمد (Get Authenticated Profile)",
+        "description": "استرجاع بيانات الجلسة الحالية والصلاحيات المعتمدة سريرياً (Server-Authoritative Role).",
+        "operationId": "get_profile_api_v1_auth_profile_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": [
+          "1. المصادقة والجلسات (Authentication & Profile)"
+        ],
+        "summary": "تسجيل الخروج وإبطال الرمز (Revoke Session / Logout)",
+        "description": "إنهاء جلسة المستخدم وإبطال رمز المصادقة الفوري وإضافته للقائمة المحظورة.",
+        "operationId": "logout_api_v1_auth_logout_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/new": {
+      "post": {
+        "tags": [
+          "2. التقييمات والفرز السريري (Assessments & Triage)"
+        ],
+        "summary": "تسجيل تقييم سريري ذكي (Submit Clinical Assessment)",
+        "description": "إرسال العلامات الحيوية (SpO2, الحرارة، معدل التنفس) والأعراض التنفسية. يقوم محرك القواعد السريرية بتصنيف أولوية الحالة (حرج / عاجل / معتاد) ورصد إشارات الإنذار الأحمر.",
+        "operationId": "submit_assessment_api_v1_assessments_new_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentSubmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/patient/{patient_id}/latest": {
+      "get": {
+        "tags": [
+          "2. التقييمات والفرز السريري (Assessments & Triage)"
+        ],
+        "summary": "استعلام آخر تقييم سريري للمريض (Get Patient's Latest Assessment)",
+        "description": "استرجاع تفاصيل آخر تقييم سريري مع فرض قيود ساندبوكس المريض ومنع التعدي بين العيادات.",
+        "operationId": "get_latest_patient_assessment_api_v1_assessments_patient__patient_id__latest_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TriageEvaluationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/assessments/patient/{patient_id}/compare": {
+      "get": {
+        "tags": [
+          "2. التقييمات والفرز السريري (Assessments & Triage)"
+        ],
+        "summary": "مقارنة التطور السريري التراكمي (Longitudinal Vitals Comparison)",
+        "description": "مقارنة مؤشرات الأكسجين الحالية بالسابقة لقياس مسار التعافي مع التحقق من الصلاحيات السريرية.",
+        "operationId": "compare_patient_assessments_api_v1_assessments_patient__patient_id__compare_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentComparisonResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/cases": {
+      "get": {
+        "tags": [
+          "3. مراجعات الأطباء والفرز السريري (Doctor Reviews & Triage Workspace)"
+        ],
+        "summary": "استعلام طابور الحالات السريرية للعيادة (Get Doctor Clinical Queue)",
+        "description": "استرجاع الحالات السريرية المسندة لعيادة الطبيب مع ترتيبها حسب الأولوية السريرية (الحالات الحرجة تتصدر الطابور) وتطبيق عزل العيادات والمستأجرين.",
+        "operationId": "list_doctor_cases_api_v1_doctor_cases_get",
+        "parameters": [
+          {
+            "name": "status_filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CaseStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "فلترة حسب حالة المراجعة",
+              "title": "Status Filter"
+            },
+            "description": "فلترة حسب حالة المراجعة"
+          },
+          {
+            "name": "priority_filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PriorityLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "فلترة حسب درجة الأولوية",
+              "title": "Priority Filter"
+            },
+            "description": "فلترة حسب درجة الأولوية"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CaseListItemResponse"
+                  },
+                  "title": "Response List Doctor Cases Api V1 Doctor Cases Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doctor/cases/{case_id}/review": {
+      "post": {
+        "tags": [
+          "3. مراجعات الأطباء والفرز السريري (Doctor Reviews & Triage Workspace)"
+        ],
+        "summary": "اعتماد الفحص والتشخيص السريري (Doctor Clinical Review & Sign-off)",
+        "description": "اعتماد الطبيب المرخص للتشخيص، كتابة الملاحظات الطبية، وإصدار الوصفة العلاجية. يتم إنشاء رقم مرجعي رسمي وبصمة رقمية مشفرة غير قابلة للتلاعب.",
+        "operationId": "review_case_api_v1_doctor_cases__case_id__review_post",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DoctorReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{case_id}/doctor-identity": {
+      "get": {
+        "tags": [
+          "4. التقارير المعتمدة والتحقق الرقمي (Certified Reports & Verification)"
+        ],
+        "summary": "استعلام هوية وترخيص الطبيب المعتمد (Get Attending Doctor Identity)",
+        "description": "التحقق من بيانات الطبيب الفاحص وترخيصه السريري المسجل بنقابة الأطباء.",
+        "operationId": "get_doctor_identity_api_v1_reports__case_id__doctor_identity_get",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoctorIdentityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/verify/{ref_or_id}": {
+      "get": {
+        "tags": [
+          "4. التقارير المعتمدة والتحقق الرقمي (Certified Reports & Verification)"
+        ],
+        "summary": "التحقق الرقمي من صحة التقرير الطبي (Public Report Verification by QR/Ref)",
+        "description": "نقطة نهاية برمجية عامة تتيح للمرضى والصيدليات وشركات التأمين فحص صحة التقرير عبر مسح رمز الاستجابة السريعة (QR Code) والتأكد من بصمته الرقمية وعدم تزويره.",
+        "operationId": "verify_report_api_v1_reports_verify__ref_or_id__get",
+        "parameters": [
+          {
+            "name": "ref_or_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref Or Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportVerificationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/metrics": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "استعلام مؤشرات الأداء السحابية ومعدلات الـ SLA (Cloud Metrics & SLAs)",
+        "description": "استرجاع مؤشرات الأداء الحية: زمن الاستجابة p95 و p50، معدل الأخطاء، مدة تشغيل الخادم، ومؤشرات استهلاك الميزانية السحابية بالجنيه المصري.",
+        "operationId": "get_telemetry_metrics_api_v1_telemetry_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TelemetryMetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/beacon": {
+      "post": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "استقبال مؤشرات الأداء من الواجهة الأمامية (Client Telemetry Beacon)",
+        "description": "استقبال مقاييس الأداء (Core Web Vitals) وتجريدها من أي بيانات هوية شخصية وفق القانون 151.",
+        "operationId": "ingest_telemetry_beacon_api_v1_telemetry_beacon_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeaconTelemetryRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/liveness": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)",
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص حيوية الحاوية السحابية (Kubernetes / Cloud Run Liveness Probe)",
+        "operationId": "liveness_probe_api_v1_telemetry_liveness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/telemetry/readiness": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)",
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص جاهزية الخادم وقواعد البيانات والتشفير (Readiness Probe)",
+        "operationId": "readiness_probe_api_v1_telemetry_readiness_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthProbeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص الجاهزية v1 (API v1 Health Check)",
+        "operationId": "health_check_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص الجاهزية العام (System Health Check)",
+        "description": "التحقق من جاهزية طبقة الـ FastAPI REST Layer ومطابقة النسخة المعتمدة.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AssessmentComparisonResponse": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "current_spo2": {
+            "type": "number",
+            "title": "Current Spo2"
+          },
+          "previous_spo2": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Spo2"
+          },
+          "spo2_delta": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spo2 Delta"
+          },
+          "trend_ar": {
+            "type": "string",
+            "title": "Trend Ar",
+            "description": "مسار التطور: تحسن ملحوظ | استقرار | تراجع يستلزم التدخل"
+          },
+          "evaluations_count": {
+            "type": "integer",
+            "title": "Evaluations Count",
+            "description": "إجمالي عدد التقييمات السابقة للمريض"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "current_spo2",
+          "trend_ar",
+          "evaluations_count"
+        ],
+        "title": "AssessmentComparisonResponse"
+      },
+      "AssessmentSubmissionRequest": {
+        "properties": {
+          "vitals": {
+            "$ref": "#/components/schemas/VitalSignsInput",
+            "description": "العلامات الحيوية المدخلة"
+          },
+          "symptoms": {
+            "$ref": "#/components/schemas/SymptomsInput",
+            "description": "الأعراض التنفسية المصاحبة"
+          },
+          "patient_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Notes",
+            "description": "ملاحظات المريض السريرية الإضافية"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id",
+            "description": "معرف العيادة التابع لها المريض"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vitals"
+        ],
+        "title": "AssessmentSubmissionRequest"
+      },
+      "BeaconTelemetryRequest": {
+        "properties": {
+          "page_url": {
+            "type": "string",
+            "title": "Page Url",
+            "description": "المسار أو الصفحة التي سجلت المقياس (مع حجب المعرفات الشخصية)"
+          },
+          "client_platform": {
+            "type": "string",
+            "title": "Client Platform",
+            "description": "المنصة (web, mobile_flutter, nextjs)",
+            "default": "web"
+          },
+          "metric_name": {
+            "type": "string",
+            "title": "Metric Name",
+            "description": "اسم المقياس (LCP, FID, CLS, TTFB, API_LATENCY)"
+          },
+          "metric_value": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Metric Value",
+            "description": "قيمة المقياس الرقمية"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating",
+            "description": "تقييم الأداء (good, needs-improvement, poor)"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp",
+            "description": "توقيت التسجيل بنظام ISO"
+          }
+        },
+        "type": "object",
+        "required": [
+          "page_url",
+          "metric_name",
+          "metric_value"
+        ],
+        "title": "BeaconTelemetryRequest"
+      },
+      "CaseListItemResponse": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityLevel"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id"
+          },
+          "vitals_summary": {
+            "$ref": "#/components/schemas/VitalSignsInput"
+          },
+          "submitted_at": {
+            "type": "string",
+            "title": "Submitted At"
+          },
+          "assigned_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Doctor Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "patient_id",
+          "priority",
+          "status",
+          "vitals_summary",
+          "submitted_at"
+        ],
+        "title": "CaseListItemResponse"
+      },
+      "CaseStatus": {
+        "type": "string",
+        "enum": [
+          "submitted",
+          "under_review",
+          "approved",
+          "needs_followup",
+          "rejected",
+          "closed"
+        ],
+        "title": "CaseStatus"
+      },
+      "CloudBudgetStatus": {
+        "properties": {
+          "budget_cap_egp": {
+            "type": "number",
+            "title": "Budget Cap Egp",
+            "description": "الحد الشهري الأقصى للميزانية بالجنيه المصري"
+          },
+          "consumed_egp": {
+            "type": "number",
+            "title": "Consumed Egp",
+            "description": "المصروف الفعلي حتى الآن بالجنيه المصري"
+          },
+          "usage_percentage": {
+            "type": "number",
+            "title": "Usage Percentage",
+            "description": "نسبة استهلاك الميزانية المئوية"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "حالة الميزانية (NORMAL, CAUTION, CRITICAL, CIRCUIT_BROKEN)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "budget_cap_egp",
+          "consumed_egp",
+          "usage_percentage",
+          "status"
+        ],
+        "title": "CloudBudgetStatus"
+      },
+      "DoctorIdentityResponse": {
+        "properties": {
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name"
+          },
+          "license_number": {
+            "type": "string",
+            "title": "License Number"
+          },
+          "specialty_ar": {
+            "type": "string",
+            "title": "Specialty Ar"
+          },
+          "clinic_name_ar": {
+            "type": "string",
+            "title": "Clinic Name Ar"
+          },
+          "is_verified_license": {
+            "type": "boolean",
+            "title": "Is Verified License"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "doctor_id",
+          "doctor_name",
+          "license_number",
+          "specialty_ar",
+          "clinic_name_ar",
+          "is_verified_license"
+        ],
+        "title": "DoctorIdentityResponse"
+      },
+      "DoctorReviewRequest": {
+        "properties": {
+          "primary_diagnosis_ar": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Primary Diagnosis Ar",
+            "description": "التشخيص السريري المعتمد باللغة العربية"
+          },
+          "clinical_notes": {
+            "type": "string",
+            "minLength": 5,
+            "title": "Clinical Notes",
+            "description": "الملاحظات والتوجيهات الطبية المفصلة"
+          },
+          "prescriptions": {
+            "items": {
+              "$ref": "#/components/schemas/PrescriptionItem"
+            },
+            "type": "array",
+            "title": "Prescriptions",
+            "description": "الوصفة الطبية المعتمدة"
+          },
+          "recommended_followup_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 60.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Followup Days",
+            "description": "موعد المتابعة المقترح بالأيام"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "الإجراء: approve (اعتماد) | request_followup (طلب فحوصات)",
+            "default": "approve"
+          }
+        },
+        "type": "object",
+        "required": [
+          "primary_diagnosis_ar",
+          "clinical_notes"
+        ],
+        "title": "DoctorReviewRequest",
+        "example": {
+          "action": "approve",
+          "clinical_notes": "استجابة أولية جيدة، تم تأكيد عدم وجود علامات ضيق تنفس حرج. ينصح بالراحة والإكثار من السوائل الدافئة.",
+          "prescriptions": [
+            {
+              "dosage": "1 قرص",
+              "drug_name": "Paracetamol 500mg",
+              "duration_days": 4,
+              "frequency_ar": "عند اللزوم كل 8 ساعات"
+            }
+          ],
+          "primary_diagnosis_ar": "التهاب شعبي حاد غير معقد مع استقرار مؤشرات الأكسجين",
+          "recommended_followup_days": 7
+        }
+      },
+      "DoctorReviewResponse": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id",
+            "description": "رقم الحالة المعتمدة"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus",
+            "description": "الحالة المحدثة بعد المراجعة"
+          },
+          "reviewed_by_doctor_id": {
+            "type": "string",
+            "title": "Reviewed By Doctor Id",
+            "description": "معرف الطبيب المعتمد"
+          },
+          "doctor_name": {
+            "type": "string",
+            "title": "Doctor Name",
+            "description": "اسم الطبيب الفاحص"
+          },
+          "doctor_license_number": {
+            "type": "string",
+            "title": "Doctor License Number",
+            "description": "رقم ترخيص مزاولة المهنة المعتمد"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "title": "Reviewed At",
+            "description": "تاريخ ووقت التوثيق السريري"
+          },
+          "report_reference_id": {
+            "type": "string",
+            "title": "Report Reference Id",
+            "description": "الرقم المرجعي الموحد للتقرير الطبي المعتمد"
+          },
+          "integrity_signature": {
+            "type": "string",
+            "title": "Integrity Signature",
+            "description": "البصمة الرقمية للتقرير لمنع التلاعب (HMAC/SHA-256)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "status",
+          "reviewed_by_doctor_id",
+          "doctor_name",
+          "doctor_license_number",
+          "reviewed_at",
+          "report_reference_id",
+          "integrity_signature"
+        ],
+        "title": "DoctorReviewResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthProbeResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "حالة الجاهزية (healthy, ready, degraded)"
+          },
+          "database": {
+            "type": "string",
+            "title": "Database",
+            "description": "حالة الاتصال بقاعدة البيانات"
+          },
+          "cache": {
+            "type": "string",
+            "title": "Cache",
+            "description": "حالة خادم التخزين المؤقت"
+          },
+          "vault": {
+            "type": "string",
+            "title": "Vault",
+            "description": "حالة خزانة التشفير AES-256-GCM"
+          },
+          "timestamp": {
+            "type": "number",
+            "title": "Timestamp",
+            "description": "الوقت الحالي بالنظام الزمني"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "cache",
+          "vault",
+          "timestamp"
+        ],
+        "title": "HealthProbeResponse"
+      },
+      "PrescriptionItem": {
+        "properties": {
+          "drug_name": {
+            "type": "string",
+            "title": "Drug Name",
+            "description": "اسم الدواء العلمي أو التجاري"
+          },
+          "dosage": {
+            "type": "string",
+            "title": "Dosage",
+            "description": "الجرعة الطبية (مثال: 500mg)"
+          },
+          "frequency_ar": {
+            "type": "string",
+            "title": "Frequency Ar",
+            "description": "معدل التكرار (مثال: مرتين يومياً بعد الأكل)"
+          },
+          "duration_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Duration Days",
+            "description": "مدة العلاج بالأيام",
+            "default": 5
+          },
+          "instructions_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions Ar",
+            "description": "تعليمات الاستخدام السريرية"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drug_name",
+          "dosage",
+          "frequency_ar"
+        ],
+        "title": "PrescriptionItem"
+      },
+      "PriorityLevel": {
+        "type": "string",
+        "enum": [
+          "critical",
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "PriorityLevel"
+      },
+      "ReportVerificationResponse": {
+        "properties": {
+          "is_valid": {
+            "type": "boolean",
+            "title": "Is Valid",
+            "description": "صحة وسلامة التقرير الطبي"
+          },
+          "report_reference_id": {
+            "type": "string",
+            "title": "Report Reference Id",
+            "description": "الرقم المرجعي المفحوص"
+          },
+          "status_ar": {
+            "type": "string",
+            "title": "Status Ar",
+            "description": "حالة التقرير: معتمد وموثق سريرياً | ملغي | غير موجود"
+          },
+          "attending_doctor_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attending Doctor Name",
+            "description": "اسم الطبيب المصدر"
+          },
+          "license_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Number",
+            "description": "رقم ترخيص مزاولة المهنة المعتمد"
+          },
+          "clinic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Name",
+            "description": "اسم العيادة الطبية"
+          },
+          "certified_timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certified Timestamp",
+            "description": "تاريخ وساعة الإصدار الرسمي"
+          },
+          "tamper_check_passed": {
+            "type": "boolean",
+            "title": "Tamper Check Passed",
+            "description": "تأكيد عدم تلاعب أي طرف بمحتوى التقرير"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_valid",
+          "report_reference_id",
+          "status_ar",
+          "tamper_check_passed"
+        ],
+        "title": "ReportVerificationResponse"
+      },
+      "SymptomsInput": {
+        "properties": {
+          "cough_severity": {
+            "type": "string",
+            "title": "Cough Severity",
+            "description": "شدة السعال: mild | moderate | severe",
+            "default": "mild"
+          },
+          "chest_pain": {
+            "type": "boolean",
+            "title": "Chest Pain",
+            "description": "وجود ألم أو ضغط في منطقة الصدر",
+            "default": false
+          },
+          "breathing_difficulty": {
+            "type": "boolean",
+            "title": "Breathing Difficulty",
+            "description": "صعوبة أو ضيق في التنفس",
+            "default": false
+          },
+          "has_fever": {
+            "type": "boolean",
+            "title": "Has Fever",
+            "description": "إحساس بالحمى أو القشعريرة",
+            "default": false
+          },
+          "duration_days": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 1.0,
+            "title": "Duration Days",
+            "description": "مدة استمرار الأعراض بالأيام",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "SymptomsInput"
+      },
+      "TelemetryMetricsResponse": {
+        "properties": {
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds",
+            "description": "مدة تشغيل الخادم بالثواني"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "بيئة التشغيل السحابية (development, staging, production)"
+          },
+          "total_requests": {
+            "type": "integer",
+            "title": "Total Requests",
+            "description": "إجمالي الطلبات المعالجة"
+          },
+          "total_errors": {
+            "type": "integer",
+            "title": "Total Errors",
+            "description": "إجمالي أخطاء الخادم (4xx, 5xx)"
+          },
+          "error_rate_percentage": {
+            "type": "number",
+            "title": "Error Rate Percentage",
+            "description": "نسبة الأخطاء المئوية"
+          },
+          "latency_p50_ms": {
+            "type": "number",
+            "title": "Latency P50 Ms",
+            "description": "متوسط زمن الاستجابة p50 بالمللي ثانية"
+          },
+          "latency_p95_ms": {
+            "type": "number",
+            "title": "Latency P95 Ms",
+            "description": "مؤشر زمن الاستجابة p95 بالمللي ثانية"
+          },
+          "sla_p95_target_ms": {
+            "type": "number",
+            "title": "Sla P95 Target Ms",
+            "description": "الهدف التعاقدي لزمن الاستجابة p95"
+          },
+          "sla_compliance": {
+            "type": "boolean",
+            "title": "Sla Compliance",
+            "description": "هل النظام ملتزم باتفاقية مستوى الخدمة SLA؟"
+          },
+          "cloud_budget": {
+            "$ref": "#/components/schemas/CloudBudgetStatus",
+            "description": "مؤشرات استهلاك الميزانية السحابية"
+          },
+          "active_tenants_count": {
+            "type": "integer",
+            "title": "Active Tenants Count",
+            "description": "عدد العيادات والمستأجرين النشطين"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uptime_seconds",
+          "environment",
+          "total_requests",
+          "total_errors",
+          "error_rate_percentage",
+          "latency_p50_ms",
+          "latency_p95_ms",
+          "sla_p95_target_ms",
+          "sla_compliance",
+          "cloud_budget",
+          "active_tenants_count"
+        ],
+        "title": "TelemetryMetricsResponse"
+      },
+      "TokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token",
+            "description": "رمز الوصول المشفر JWT Bearer"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "description": "نوع الرمز",
+            "default": "bearer"
+          },
+          "expires_in_minutes": {
+            "type": "integer",
+            "title": "Expires In Minutes",
+            "description": "صلاحية الرمز بالدقائق",
+            "default": 1440
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserProfileResponse",
+            "description": "بيانات المستخدم الأساسية"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "user"
+        ],
+        "title": "TokenResponse"
+      },
+      "TriageEvaluationResponse": {
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "title": "Case Id",
+            "description": "رقم المعرف الفريد للحالة السريرية"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id",
+            "description": "معرف المريض صاحب الحالة"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/PriorityLevel",
+            "description": "تصنيف الفرز السريري (critical, high, medium, low)"
+          },
+          "priority_label_ar": {
+            "type": "string",
+            "title": "Priority Label Ar",
+            "description": "وصف التصنيف باللغة العربية"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CaseStatus",
+            "description": "حالة المراجعة السريرية",
+            "default": "submitted"
+          },
+          "rule_score": {
+            "type": "integer",
+            "title": "Rule Score",
+            "description": "مجموع درجات مصفوفة قواعد الفرز"
+          },
+          "is_emergency": {
+            "type": "boolean",
+            "title": "Is Emergency",
+            "description": "مؤشر الخطر الحرج المستعجل"
+          },
+          "emergency_instructions_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Instructions Ar",
+            "description": "إرشادات الطوارئ المباشرة عند هبوط الأكسجين أو ألم الصدر"
+          },
+          "triggered_rules": {
+            "items": {
+              "$ref": "#/components/schemas/TriggeredRule"
+            },
+            "type": "array",
+            "title": "Triggered Rules",
+            "description": "القواعد السريرية المفعلة"
+          },
+          "submitted_at": {
+            "type": "string",
+            "title": "Submitted At",
+            "description": "تاريخ ووقت الإرسال الموثق"
+          }
+        },
+        "type": "object",
+        "required": [
+          "case_id",
+          "patient_id",
+          "priority",
+          "priority_label_ar",
+          "rule_score",
+          "is_emergency",
+          "submitted_at"
+        ],
+        "title": "TriageEvaluationResponse"
+      },
+      "TriggeredRule": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "severity_points": {
+            "type": "integer",
+            "title": "Severity Points"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label_ar",
+          "label_en",
+          "severity_points"
+        ],
+        "title": "TriggeredRule"
+      },
+      "UserLoginRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "pattern": "^[\\w\\.-]+@[\\w\\.-]+\\.\\w+$",
+            "title": "Email",
+            "description": "البريد الإلكتروني"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password",
+            "description": "كلمة المرور"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "UserLoginRequest",
+        "example": {
+          "email": "doctor.tarek@nilechest.com",
+          "password": "StrongPassword123!"
+        }
+      },
+      "UserProfileResponse": {
+        "properties": {
+          "uid": {
+            "type": "string",
+            "title": "Uid",
+            "description": "المعرف الرقمي الفريد للمستخدم"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "البريد الإلكتروني"
+          },
+          "full_name": {
+            "type": "string",
+            "title": "Full Name",
+            "description": "الاسم الكامل"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole",
+            "description": "الدور المعتمد سريرياً"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id",
+            "description": "معرف العيادة المعتمد"
+          },
+          "is_verified_doctor": {
+            "type": "boolean",
+            "title": "Is Verified Doctor",
+            "description": "حالة اعتماد ترخيص مزاولة المهنة للأطباء",
+            "default": false
+          },
+          "email_verified": {
+            "type": "boolean",
+            "title": "Email Verified",
+            "description": "حالة تأكيد البريد الإلكتروني",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "uid",
+          "email",
+          "full_name",
+          "role"
+        ],
+        "title": "UserProfileResponse"
+      },
+      "UserRegisterRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "pattern": "^[\\w\\.-]+@[\\w\\.-]+\\.\\w+$",
+            "title": "Email",
+            "description": "البريد الإلكتروني للمستخدم"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "title": "Password",
+            "description": "كلمة المرور (8 محارف كحد أدنى)"
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 3,
+            "title": "Full Name",
+            "description": "الاسم الكامل"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "رقم الهاتف (اختياري)"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole",
+            "description": "دور الحساب",
+            "default": "patient"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id",
+            "description": "معرف العيادة (للأطباء ومديري الفروع)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "full_name"
+        ],
+        "title": "UserRegisterRequest",
+        "example": {
+          "clinic_id": "clinic-nile-chest",
+          "email": "doctor.tarek@nilechest.com",
+          "full_name": "د. طارق محمود",
+          "password": "StrongPassword123!",
+          "phone": "+201012345678",
+          "role": "doctor"
+        }
+      },
+      "UserRole": {
+        "type": "string",
+        "enum": [
+          "patient",
+          "doctor",
+          "clinic_admin",
+          "super_admin",
+          "support"
+        ],
+        "title": "UserRole"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VitalSignsInput": {
+        "properties": {
+          "spo2": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 50.0,
+            "title": "Spo2",
+            "description": "نسبة تشبع الأكسجين في الدم (50% إلى 100%)"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 43.0,
+                "minimum": 34.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature",
+            "description": "درجة حرارة الجسم بالدرجات المئوية"
+          },
+          "respiratory_rate": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 60.0,
+                "minimum": 8.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Respiratory Rate",
+            "description": "معدل التنفس (نفس في الدقيقة)"
+          },
+          "heart_rate": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 220.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heart Rate",
+            "description": "معدل ضربات القلب (نبضة في الدقيقة)"
+          },
+          "blood_pressure_systolic": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 260.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Pressure Systolic",
+            "description": "الضغط الانقباضي"
+          },
+          "blood_pressure_diastolic": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 160.0,
+                "minimum": 40.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blood Pressure Diastolic",
+            "description": "الضغط الانبساطي"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spo2"
+        ],
+        "title": "VitalSignsInput",
+        "example": {
+          "heart_rate": 78,
+          "respiratory_rate": 18,
+          "spo2": 95.0,
+          "temperature": 37.2
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "1. المصادقة والجلسات (Authentication & Profile)",
+      "description": "نقاط نهاية إدارة الحسابات، تسجيل الدخول المشفر بـ JWT، وفحص الصلاحيات السريرية والإدارية."
+    },
+    {
+      "name": "2. التقييمات والفرز السريري (Assessments & Triage)",
+      "description": "إدخال العلامات الحيوية (SpO2، الحرارة، معدل التنفس)، تطبيق القواعد السريرية، ورصد مؤشرات الخطر الحرج."
+    },
+    {
+      "name": "3. مراجعات الأطباء والفرز السريري (Doctor Reviews & Triage Workspace)",
+      "description": "مساحة عمل الطبيب المرخص لفحص الحالات، اعتماد التشخيصات السريرية، وإصدار الروشتة العلاجية المعتمدة."
+    },
+    {
+      "name": "4. التقارير المعتمدة والتحقق الرقمي (Certified Reports & Verification)",
+      "description": "استخراج وتوثيق التقارير الطبية المعتمدة بنظام التوقيع الرقمي، والتحقق العام عبر رمز الـ QR."
+    },
+    {
+      "name": "5. فحص الجاهزية والنظام (System Health & Observability)",
+      "description": "مؤشرات فحص جاهزية الخادم ومعدلات الاستجابة السحابية."
+    }
+  ]
+}

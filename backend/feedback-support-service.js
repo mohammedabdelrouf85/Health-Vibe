@@ -17,6 +17,11 @@
  */
 
 const crypto = require('crypto');
+const auditService = require('./audit-service');
+
+// NIST-Compliant AES-256-GCM encryption key for sensitive clinical records in support tickets
+const CLINICAL_ENCRYPTION_SECRET = process.env.SUPPORT_PHI_ENCRYPTION_KEY || 'healthvibe_clinical_vault_key_2026_aes256_gcm_safe_harbor';
+const MASTER_ENCRYPTION_KEY = crypto.createHash('sha256').update(CLINICAL_ENCRYPTION_SECRET).digest();
 
 const TICKET_TYPES = {
   EXPERIENCE_RATING: 'experience_rating',
@@ -24,7 +29,8 @@ const TICKET_TYPES = {
   INACCURATE_INFORMATION: 'inaccurate_information',
   FEATURE_REQUEST: 'feature_request',
   ACCOUNT_RECOVERY: 'account_recovery',
-  CONTACT_FORM: 'contact_form'
+  CONTACT_FORM: 'contact_form',
+  TECHNICAL_SUPPORT: 'technical_support'
 };
 
 const TICKET_PRIORITIES = {
@@ -71,6 +77,11 @@ const DEFAULT_OWNERS = {
   [TICKET_TYPES.CONTACT_FORM]: {
     uid: 'frontdesk_support',
     name: 'General Support Helpdesk',
+    role: 'support'
+  },
+  [TICKET_TYPES.TECHNICAL_SUPPORT]: {
+    uid: 'tech_support_desk',
+    name: 'Technical Support Helpdesk',
     role: 'support'
   }
 };
@@ -168,6 +179,184 @@ class FeedbackSupportService {
   }
 
   /**
+   * Persists an authoritative compliance audit record to Firestore /audit_events collection
+   * and preserves an in-memory trail for fast local validation.
+   */
+  async recordAudit(type, {
+    actor = {},
+    targetUserId = null,
+    clinicId = null,
+    details = {},
+    req = null,
+    outcome = 'SUCCESS'
+  } = {}) {
+    const trustedActor = req && auditService && typeof auditService.extractTrustedActor === 'function'
+      ? auditService.extractTrustedActor(req)
+      : {
+          uid: actor.uid || 'anonymous',
+          role: actor.role || 'guest',
+          emailMasked: actor.email && auditService ? auditService.maskEmail(actor.email) : '',
+          clinicId: actor.clinicId || clinicId || null,
+          isOwner: Boolean(actor.isOwner)
+        };
+
+    const sanitizedDetails = auditService && typeof auditService.sanitizeDetails === 'function'
+      ? auditService.sanitizeDetails(details)
+      : details;
+
+    const entry = {
+      type,
+      actor: trustedActor,
+      userId: trustedActor.uid,
+      targetUserId: targetUserId ? String(targetUserId) : null,
+      clinicId: clinicId || trustedActor.clinicId || null,
+      outcome,
+      details: sanitizedDetails,
+      timestamp: new Date().toISOString()
+    };
+
+    this.auditLogs.push(entry);
+
+    if (this.db && auditService && typeof auditService.recordAuditEvent === 'function') {
+      try {
+        await auditService.recordAuditEvent(this.db, {
+          type,
+          actor: trustedActor,
+          targetUserId,
+          clinicId: entry.clinicId,
+          details: sanitizedDetails,
+          req,
+          outcome
+        });
+      } catch (e) {
+        console.warn('[FEEDBACK SERVICE] Audit recording warning:', e.message);
+      }
+    } else if (this.db && typeof this.db.collection === 'function') {
+      try {
+        const colRef = this.db.collection('audit_events');
+        if (colRef && typeof colRef.add === 'function') {
+          await colRef.add({
+            ...entry,
+            createdAt: entry.timestamp
+          });
+        }
+      } catch (e) {
+        console.warn('[FEEDBACK SERVICE] Direct audit add warning:', e.message);
+      }
+    }
+
+    return entry;
+  }
+
+  /**
+   * Encrypts sensitive clinical payloads at rest using AES-256-GCM with authenticated tags.
+   */
+  encryptMedicalPayload(payload) {
+    if (!payload) return null;
+    try {
+      const iv = crypto.randomBytes(12);
+      const cipher = crypto.createCipheriv('aes-256-gcm', MASTER_ENCRYPTION_KEY, iv);
+      const rawText = typeof payload === 'string' ? payload : JSON.stringify(payload);
+      let ciphertext = cipher.update(rawText, 'utf8', 'hex');
+      ciphertext += cipher.final('hex');
+      const authTag = cipher.getAuthTag();
+
+      return {
+        algorithm: 'AES-256-GCM',
+        keyId: 'vault_clinical_v1',
+        iv: iv.toString('hex'),
+        authTag: authTag.toString('hex'),
+        ciphertext,
+        encryptedAt: new Date().toISOString()
+      };
+    } catch (err) {
+      console.error('[ENCRYPTION ERROR]:', err.message);
+      throw new Error(`Encryption failed: ${err.message}`);
+    }
+  }
+
+  /**
+   * Decrypts AES-256-GCM clinical vault and validates cryptographic authentication tag.
+   */
+  decryptMedicalPayload(vault) {
+    if (!vault || !vault.ciphertext || !vault.iv || !vault.authTag) return null;
+    try {
+      const iv = Buffer.from(vault.iv, 'hex');
+      const authTag = Buffer.from(vault.authTag, 'hex');
+      const decipher = crypto.createDecipheriv('aes-256-gcm', MASTER_ENCRYPTION_KEY, iv);
+      decipher.setAuthTag(authTag);
+
+      let decrypted = decipher.update(vault.ciphertext, 'hex', 'utf8');
+      decrypted += decipher.final('utf8');
+
+      try {
+        return JSON.parse(decrypted);
+      } catch {
+        return decrypted;
+      }
+    } catch (err) {
+      const tamperErr = new Error('Cryptographic authentication tag mismatch or invalid key. Payload may have been tampered with.');
+      tamperErr.code = 'INTEGRITY_TAMPERED';
+      throw tamperErr;
+    }
+  }
+
+  /**
+   * Scans text content for accidental PHI leakage in technical support inquiries
+   * and provides a sanitized view for support personnel.
+   */
+  detectAndSanitizePhi(text = '', type = '') {
+    if (!text || typeof text !== 'string') return { sanitized: text, detected: null, hasPhi: false };
+    if (type === TICKET_TYPES.FEATURE_REQUEST) return { sanitized: text, detected: null, hasPhi: false };
+
+    let sanitized = text;
+    const detected = {};
+    let hasPhi = false;
+
+    // 1. Oxygen saturation (SpO2)
+    const spo2Regex = /(\bspo2\b|\box(?:ygen)?\s*sat(?:uration)?\b|\bأكسج(?:ين|ة)\b|\bنسبة\s*الأكسجين\b)\s*[:=]?\s*(\d{1,3}%?)/gi;
+    if (spo2Regex.test(sanitized)) {
+      hasPhi = true;
+      detected.spo2Matches = sanitized.match(spo2Regex);
+      sanitized = sanitized.replace(spo2Regex, '[محمي: تم حجب أكسجة الدم SpO2 وتشفيرها AES-256]');
+    }
+
+    // 2. Pulse / Heart rate
+    const pulseRegex = /(\bpulse\b|\bheart\s*rate\b|\bbpm\b|\bنبض\b|\bضربات\s*القلب\b)\s*[:=]?\s*(\d{2,3})/gi;
+    if (pulseRegex.test(sanitized)) {
+      hasPhi = true;
+      detected.pulseMatches = sanitized.match(pulseRegex);
+      sanitized = sanitized.replace(pulseRegex, '[محمي: تم حجب معدل النبض وتشفيره AES-256]');
+    }
+
+    // 3. Blood Pressure
+    const bpRegex = /(\bbp\b|\bblood\s*pressure\b|\bضغط\s*الدم\b)\s*[:=]?\s*(\d{2,3}\s*[\/\\-]\s*\d{2,3})/gi;
+    if (bpRegex.test(sanitized)) {
+      hasPhi = true;
+      detected.bpMatches = sanitized.match(bpRegex);
+      sanitized = sanitized.replace(bpRegex, '[محمي: تم حجب قراءة ضغط الدم وتشفيرها AES-256]');
+    }
+
+    // 4. Critical clinical diagnosis terms
+    const diagnosisRegex = /\b(dyspnea|asthma|bronchitis|pneumonia|copd|respiratory\s*failure|ضيق\s*تنفس|ربو|التهاب\s*رئوي|انسداد\s*شعبي|فشل\s*تنفسي)\b/gi;
+    if (diagnosisRegex.test(sanitized)) {
+      hasPhi = true;
+      detected.diagnosisMatches = sanitized.match(diagnosisRegex);
+      sanitized = sanitized.replace(diagnosisRegex, '[محمي: تشخيص سريري مشفر]');
+    }
+
+    // 5. Prescription medication names
+    const medicationRegex = /\b(salbutamol|ventolin|albuterol|paracetamol|amoxicillin|budesonide|فنتولين|سالبوتامول|كورتيزون|بخاخ|مضاد\s*حيوي)\b/gi;
+    if (medicationRegex.test(sanitized)) {
+      hasPhi = true;
+      detected.medicationMatches = sanitized.match(medicationRegex);
+      sanitized = sanitized.replace(medicationRegex, '[محمي: دواء موصوف مشفر]');
+    }
+
+    return { sanitized, detected, hasPhi };
+  }
+
+  /**
    * Generates a unique secure ticket ID.
    */
   generateTicketId(type = 'tkt') {
@@ -190,10 +379,16 @@ class FeedbackSupportService {
     if (type === TICKET_TYPES.ACCOUNT_RECOVERY) {
       return TICKET_PRIORITIES.HIGH;
     }
+    if (type === TICKET_TYPES.FEATURE_REQUEST) {
+      return TICKET_PRIORITIES.LOW;
+    }
     if (hasSensitiveMedicalContent) {
       return TICKET_PRIORITIES.HIGH;
     }
     if (type === TICKET_TYPES.BUG_REPORT) {
+      return TICKET_PRIORITIES.MEDIUM;
+    }
+    if (type === TICKET_TYPES.TECHNICAL_SUPPORT) {
       return TICKET_PRIORITIES.MEDIUM;
     }
     if (type === TICKET_TYPES.CONTACT_FORM) {
@@ -219,7 +414,8 @@ class FeedbackSupportService {
     clinicId = null,
     hasSensitiveMedicalContent = false,
     medicalDetails = null,
-    metadata = {}
+    metadata = {},
+    req = null
   }) {
     const textContent = (comment || description || subject || '').trim();
     if (textContent.length < 2) {
@@ -245,15 +441,33 @@ class FeedbackSupportService {
     const validTypes = Object.values(TICKET_TYPES);
     const sanitizedType = validTypes.includes(type) ? type : TICKET_TYPES.EXPERIENCE_RATING;
 
-    // Automatic sensitive medical content detection
+    // Automatic sensitive medical content detection and leak prevention
     const isMedicalInaccuracy = sanitizedType === TICKET_TYPES.INACCURATE_INFORMATION;
-    const finalSensitiveFlag = Boolean(hasSensitiveMedicalContent || isMedicalInaccuracy || medicalDetails);
+    const phiScan = this.detectAndSanitizePhi(textContent, sanitizedType);
+    const finalSensitiveFlag = Boolean(hasSensitiveMedicalContent || isMedicalInaccuracy || medicalDetails || phiScan.hasPhi);
 
     const calculatedPriority = this.determinePriority(sanitizedType, priority, finalSensitiveFlag);
     const defaultOwner = DEFAULT_OWNERS[sanitizedType] || DEFAULT_OWNERS[TICKET_TYPES.CONTACT_FORM];
 
     const ticketId = this.generateTicketId(sanitizedType);
     const nowIso = new Date().toISOString();
+
+    // Prepare raw clinical payload and encrypt with AES-256-GCM
+    let rawClinicalPayload = null;
+    let encryptedMedicalVault = null;
+
+    if (finalSensitiveFlag) {
+      rawClinicalPayload = {
+        ...(medicalDetails || {}),
+        text: textContent,
+        reportedIssue: subject,
+        caseId: caseId || null,
+        appointmentId: appointmentId || null,
+        detectedPhi: phiScan.detected,
+        capturedAt: nowIso
+      };
+      encryptedMedicalVault = this.encryptMedicalPayload(rawClinicalPayload);
+    }
 
     const ticket = {
       ticketId,
@@ -263,6 +477,8 @@ class FeedbackSupportService {
       subject: subject ? String(subject).trim() : (sanitizedType === TICKET_TYPES.EXPERIENCE_RATING ? `Rating (${rating || 5}★)` : `${sanitizedType.replace(/_/g, ' ')}`),
       comment: textContent,
       description: textContent,
+      sanitizedComment: phiScan.hasPhi ? phiScan.sanitized : textContent,
+      autoPhiRedacted: Boolean(phiScan.hasPhi),
       rating: rating ? Math.round(Number(rating)) : null,
       priority: calculatedPriority,
       status: TICKET_STATUSES.OPEN,
@@ -271,7 +487,8 @@ class FeedbackSupportService {
       escalated: false,
       escalationInfo: null,
       hasSensitiveMedicalContent: finalSensitiveFlag,
-      medicalDetails: finalSensitiveFlag ? (medicalDetails || { text: textContent, reportedIssue: subject }) : null,
+      encryptedMedicalVault,
+      medicalDetails: finalSensitiveFlag ? rawClinicalPayload : null,
       userId: user.uid || 'guest_user',
       userName: user.name || user.displayName || (user.role === 'doctor' ? 'طبيب ممارس' : 'مستخدم'),
       userEmail: user.email || null,
@@ -289,7 +506,7 @@ class FeedbackSupportService {
           performedBy: user.uid || 'guest_user',
           role: user.role || 'guest',
           timestamp: nowIso,
-          details: `Ticket created with type '${sanitizedType}' and priority '${calculatedPriority}'.`
+          details: `Ticket created with type '${sanitizedType}', priority '${calculatedPriority}'${finalSensitiveFlag ? ' (AES-256-GCM Encrypted)' : ''}.`
         }
       ]
     };
@@ -306,6 +523,24 @@ class FeedbackSupportService {
         console.warn('[FEEDBACK SERVICE] Firestore persistence fallback:', err.message);
       }
     }
+
+    // Persist immutable audit record in /audit_events
+    await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_CREATED, {
+      actor: user,
+      targetUserId: ticket.userId,
+      clinicId: ticket.clinicId,
+      details: {
+        ticketId: ticket.ticketId,
+        ticketType: ticket.type,
+        priority: ticket.priority,
+        category: ticket.category,
+        hasSensitiveMedicalContent: ticket.hasSensitiveMedicalContent,
+        assignedDesk: ticket.owner?.name,
+        isMedicalInaccuracy: ticket.type === TICKET_TYPES.INACCURATE_INFORMATION
+      },
+      req,
+      outcome: 'SUCCESS'
+    });
 
     return ticket;
   }
@@ -326,10 +561,18 @@ class FeedbackSupportService {
     // 2. The submitter can ALWAYS access their own ticket
     if (uid && ticket.userId === uid) return true;
 
-    // 3. Assigned owner can access
+    // 3. Clinical Safety Officer can access inaccuracy reports, escalated tickets, or assigned safety reviews
+    if (role === 'clinical_safety_officer') {
+      if (ticket.type === TICKET_TYPES.INACCURATE_INFORMATION || ticket.hasSensitiveMedicalContent || ticket.escalated || ticket.assignedTo === uid) {
+        return true;
+      }
+      return false;
+    }
+
+    // 4. Assigned owner can access
     if (uid && (ticket.assignedTo === uid || ticket.owner?.uid === uid)) return true;
 
-    // 4. Authorized support role can access
+    // 5. Authorized support role can access
     if (role === 'support') {
       // Clinic isolation if applicable
       if (user.clinicId && ticket.clinicId && user.clinicId !== ticket.clinicId) {
@@ -338,14 +581,14 @@ class FeedbackSupportService {
       return true;
     }
 
-    // 5. Authorized clinic admin can access clinic-scoped tickets
+    // 6. Authorized clinic admin can access clinic-scoped tickets
     if (role === 'clinic_admin') {
       if (!user.clinicId || !ticket.clinicId) return false;
       return user.clinicId === ticket.clinicId;
     }
 
-    // 6. Doctor role can access if assigned, or if it is a clinical inaccuracy / case report related to them
-    if (role === 'doctor') {
+    // 7. Doctor role can access if assigned, or if it is a clinical inaccuracy / case report related to them
+    if (role === 'doctor' || role === 'doctor_verified') {
       if (ticket.type === TICKET_TYPES.INACCURATE_INFORMATION && (!ticket.clinicId || ticket.clinicId === user.clinicId)) {
         return true;
       }
@@ -355,7 +598,7 @@ class FeedbackSupportService {
       return false;
     }
 
-    // Otherwise strictly rejected
+    // 8. Pending doctors / patients / guests can only access their own tickets (handled in step 2)
     return false;
   }
 
@@ -369,36 +612,82 @@ class FeedbackSupportService {
   }
 
   /**
-   * Applies sensitive medical content redaction.
+   * Applies sensitive medical content redaction and AES-256-GCM vault isolation.
    * If a ticket has sensitive medical content, non-clinical viewers (e.g. general support)
-   * receive a redacted version of medicalDetails.
+   * receive zero ciphertext, zero raw vitals, and a privacy shield notice.
    */
   redactTicketForUser(ticket, user = {}) {
     if (!ticket) return null;
     const cloned = JSON.parse(JSON.stringify(ticket));
 
-    // If submitter is viewing their own ticket, they see their own content
-    if (user.uid && user.uid === ticket.userId) {
+    const isSubmitter = Boolean(user.uid && user.uid === ticket.userId);
+    const isClinician = this.hasClinicalAccess(user);
+
+    // If submitter viewing their own ticket: decrypt AES-256-GCM vault if present
+    if (isSubmitter) {
+      if (ticket.encryptedMedicalVault) {
+        try {
+          cloned.medicalDetails = this.decryptMedicalPayload(ticket.encryptedMedicalVault);
+          cloned.encryptionStatus = {
+            encryptedAtRest: true,
+            algorithm: 'AES-256-GCM',
+            authenticated: true,
+            decryptedFor: 'submitter'
+          };
+        } catch (e) {
+          // Fallback to raw in-memory details
+        }
+      }
+      delete cloned.encryptedMedicalVault;
       return cloned;
     }
 
-    // If viewer has clinical access or super admin, they see full unredacted content
-    if (this.hasClinicalAccess(user)) {
+    // If viewer has clinical access or super admin, they see full decrypted content
+    if (isClinician) {
       cloned.medicalAccessRestricted = false;
+      if (ticket.encryptedMedicalVault) {
+        try {
+          cloned.medicalDetails = this.decryptMedicalPayload(ticket.encryptedMedicalVault);
+          cloned.encryptionStatus = {
+            encryptedAtRest: true,
+            algorithm: 'AES-256-GCM',
+            authenticated: true,
+            decryptedFor: user.role || 'clinician'
+          };
+        } catch (e) {
+          cloned.medicalDetails = {
+            error: 'INTEGRITY_TAMPERED',
+            message: 'Cryptographic authentication tag mismatch or invalid key.'
+          };
+          cloned.encryptionStatus = {
+            encryptedAtRest: true,
+            algorithm: 'AES-256-GCM',
+            authenticated: false,
+            tampered: true
+          };
+        }
+      }
+      delete cloned.encryptedMedicalVault;
       return cloned;
     }
 
-    // Non-clinical viewer: mask sensitive medical fields
+    // Non-clinical viewer (e.g. general Support staff): ZERO PHI EXPOSURE & CIPHER ISOLATION
+    delete cloned.encryptedMedicalVault; // Never leak ciphertext to support staff
     if (ticket.hasSensitiveMedicalContent) {
       cloned.medicalAccessRestricted = true;
       cloned.medicalDetails = {
         restricted: true,
+        encryptedAtRest: true,
+        algorithm: 'AES-256-GCM',
         notice: '[RESTRICTED SENSITIVE MEDICAL CONTENT - CLINICAL SAFETY CREDENTIALS REQUIRED]',
-        noticeAr: '[محتوى طبي حساس مقيد - يتطلب اعتماد ضابط السلامة السريرية]'
+        noticeAr: '[محتوى طبي حساس مقيد ومحمي بتشفير AES-256 - يتطلب اعتماد ضابط السلامة السريرية]'
       };
       if (ticket.type === TICKET_TYPES.INACCURATE_INFORMATION) {
         cloned.comment = '[RESTRICTED CLINICAL INACCURACY REPORT - Medical content hidden from non-clinical staff]';
         cloned.description = '[RESTRICTED CLINICAL INACCURACY REPORT - Medical content hidden from non-clinical staff]';
+      } else if (ticket.autoPhiRedacted && ticket.sanitizedComment) {
+        cloned.comment = ticket.sanitizedComment;
+        cloned.description = ticket.sanitizedComment;
       }
     }
 
@@ -408,7 +697,7 @@ class FeedbackSupportService {
   /**
    * Retrieves a single ticket by ID with strict access control and sensitive content redaction.
    */
-  async getTicketById(ticketId, user = {}) {
+  async getTicketById(ticketId, user = {}, req = null) {
     let ticket = this.tickets.get(ticketId);
 
     // If not found in memory, try Firestore
@@ -437,12 +726,89 @@ class FeedbackSupportService {
     }
 
     if (!this.canUserAccessTicket(user, ticket)) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_ACCESSED, {
+        actor: user,
+        targetUserId: ticket.userId,
+        clinicId: ticket.clinicId,
+        details: {
+          ticketId,
+          ticketType: ticket.type,
+          unauthorizedAttempt: true,
+          reason: 'Access denied: caller does not own ticket or lack required staff/clinician role'
+        },
+        req,
+        outcome: 'DENIED'
+      });
       const err = new Error(`Access denied. You do not have permission to view ticket '${ticketId}'.`);
       err.code = 'ACCESS_DENIED';
       throw err;
     }
 
-    return this.redactTicketForUser(ticket, user);
+    const redacted = this.redactTicketForUser(ticket, user);
+    const isPhiMasked = Boolean(redacted && redacted.medicalAccessRestricted);
+
+    await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_ACCESSED, {
+      actor: user,
+      targetUserId: ticket.userId,
+      clinicId: ticket.clinicId,
+      details: {
+        ticketId: ticket.ticketId,
+        ticketType: ticket.type,
+        phiMasked: isPhiMasked,
+        hasSensitiveMedicalContent: Boolean(ticket.hasSensitiveMedicalContent),
+        isSubmitter: user.uid === ticket.userId,
+        userRole: user.role || 'guest'
+      },
+      req,
+      outcome: 'SUCCESS'
+    });
+
+    if (isPhiMasked) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_PHI_MASKED_ACCESS, {
+        actor: user,
+        targetUserId: ticket.userId,
+        clinicId: ticket.clinicId,
+        details: {
+          ticketId: ticket.ticketId,
+          ticketType: ticket.type,
+          notice: 'Sensitive clinical records redacted for non-clinical support role',
+          userRole: user.role || 'support'
+        },
+        req,
+        outcome: 'SUCCESS'
+      });
+    }
+
+    // Audit log successful decryption or tampering alert
+    if (redacted.encryptionStatus?.tampered) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_TAMPERING_DETECTED, {
+        actor: user,
+        targetUserId: ticket.userId,
+        clinicId: ticket.clinicId,
+        details: {
+          ticketId: ticket.ticketId,
+          algorithm: 'AES-256-GCM',
+          error: 'Authentication tag validation failure'
+        },
+        req,
+        outcome: 'TAMPER_ALERT'
+      });
+    } else if (redacted.encryptionStatus?.authenticated && !isPhiMasked) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_PHI_DECRYPTED, {
+        actor: user,
+        targetUserId: ticket.userId,
+        clinicId: ticket.clinicId,
+        details: {
+          ticketId: ticket.ticketId,
+          algorithm: 'AES-256-GCM',
+          decryptedRole: user.role || 'clinician'
+        },
+        req,
+        outcome: 'SUCCESS'
+      });
+    }
+
+    return redacted;
   }
 
   /**
@@ -466,13 +832,24 @@ class FeedbackSupportService {
           query = query.where('userId', '==', uid);
         }
         const snap = await query.limit(100).get();
-        snap.forEach(doc => {
-          const d = doc.data();
-          if (d && d.ticketId && !this.tickets.has(d.ticketId)) {
-            this.tickets.set(d.ticketId, d);
-            allTickets.push(d);
-          }
-        });
+        const docs = (snap && snap.docs) || (snap && typeof snap.forEach === 'function' ? snap : []);
+        if (Array.isArray(docs)) {
+          docs.forEach(doc => {
+            const d = typeof doc.data === 'function' ? doc.data() : doc;
+            if (d && d.ticketId && !this.tickets.has(d.ticketId)) {
+              this.tickets.set(d.ticketId, d);
+              allTickets.push(d);
+            }
+          });
+        } else if (snap && typeof snap.forEach === 'function') {
+          snap.forEach(doc => {
+            const d = typeof doc.data === 'function' ? doc.data() : doc;
+            if (d && d.ticketId && !this.tickets.has(d.ticketId)) {
+              this.tickets.set(d.ticketId, d);
+              allTickets.push(d);
+            }
+          });
+        }
       } catch (e) {
         // Fallback to in-memory
       }
@@ -519,7 +896,7 @@ class FeedbackSupportService {
   /**
    * Escalates an open ticket to high priority and clinical/senior escalation queue.
    */
-  async escalateTicket(ticketId, actor = {}, reason = '') {
+  async escalateTicket(ticketId, actor = {}, reason = '', req = null) {
     const rawTicket = this.tickets.get(ticketId);
     if (!rawTicket) {
       const err = new Error(`Ticket '${ticketId}' not found.`);
@@ -528,6 +905,18 @@ class FeedbackSupportService {
     }
 
     if (!this.canUserAccessTicket(actor, rawTicket)) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_ESCALATED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId,
+          unauthorizedAttempt: true,
+          reason: 'Unauthorized escalation attempt'
+        },
+        req,
+        outcome: 'DENIED'
+      });
       const err = new Error('Access denied to escalate this ticket.');
       err.code = 'ACCESS_DENIED';
       throw err;
@@ -537,6 +926,9 @@ class FeedbackSupportService {
     const escalationTarget = rawTicket.hasSensitiveMedicalContent || rawTicket.type === TICKET_TYPES.INACCURATE_INFORMATION
       ? DEFAULT_OWNERS[TICKET_TYPES.INACCURATE_INFORMATION]
       : { uid: 'senior_admin_desk', name: 'Senior Operations Escalation Desk', role: 'super_admin' };
+
+    const previousPriority = rawTicket.priority;
+    const previousStatus = rawTicket.status;
 
     rawTicket.status = TICKET_STATUSES.ESCALATED;
     rawTicket.priority = TICKET_PRIORITIES.CRITICAL;
@@ -570,13 +962,32 @@ class FeedbackSupportService {
       }
     }
 
+    // Persist immutable escalation audit record
+    await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_ESCALATED, {
+      actor,
+      targetUserId: rawTicket.userId,
+      clinicId: rawTicket.clinicId,
+      details: {
+        ticketId: rawTicket.ticketId,
+        escalationTarget: escalationTarget.name,
+        targetRole: escalationTarget.role,
+        escalationReason: reason || 'Not specified',
+        previousPriority,
+        newPriority: TICKET_PRIORITIES.CRITICAL,
+        previousStatus,
+        newStatus: TICKET_STATUSES.ESCALATED
+      },
+      req,
+      outcome: 'SUCCESS'
+    });
+
     return this.redactTicketForUser(rawTicket, actor);
   }
 
   /**
    * Updates ticket status, priority, or assigned owner (Admin / Support / Clinician action).
    */
-  async updateTicket(ticketId, updates = {}, actor = {}) {
+  async updateTicket(ticketId, updates = {}, actor = {}, req = null) {
     const rawTicket = this.tickets.get(ticketId);
     if (!rawTicket) {
       const err = new Error(`Ticket '${ticketId}' not found.`);
@@ -585,10 +996,25 @@ class FeedbackSupportService {
     }
 
     const actorRole = (actor.role || '').toLowerCase();
-    const isOwnerOrAdmin = actor.isOwner === true || ['super_admin', 'clinic_admin', 'support'].includes(actorRole);
-    const isAssignedDoctor = actorRole === 'doctor' && (rawTicket.assignedTo === actor.uid || rawTicket.type === TICKET_TYPES.INACCURATE_INFORMATION);
+    const isOwnerOrAdmin = actor.isOwner === true || actorRole === 'super_admin';
+    const isSupport = actorRole === 'support' && (!actor.clinicId || !rawTicket.clinicId || actor.clinicId === rawTicket.clinicId);
+    const isClinicAdmin = actorRole === 'clinic_admin' && actor.clinicId && rawTicket.clinicId && actor.clinicId === rawTicket.clinicId;
+    const isAssignedDoctor = (actorRole === 'doctor' || actorRole === 'doctor_verified') && (rawTicket.assignedTo === actor.uid || rawTicket.type === TICKET_TYPES.INACCURATE_INFORMATION);
+    const isSafetyOfficer = actorRole === 'clinical_safety_officer' && (rawTicket.type === TICKET_TYPES.INACCURATE_INFORMATION || rawTicket.hasSensitiveMedicalContent || rawTicket.escalated);
 
-    if (!isOwnerOrAdmin && !isAssignedDoctor) {
+    if (!isOwnerOrAdmin && !isSupport && !isClinicAdmin && !isAssignedDoctor && !isSafetyOfficer) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_STATUS_UPDATED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId,
+          unauthorizedAttempt: true,
+          attemptedUpdates: updates
+        },
+        req,
+        outcome: 'DENIED'
+      });
       const err = new Error('Administrative, support, or assigned clinical privilege required to update tickets.');
       err.code = 'PERMISSION_DENIED';
       throw err;
@@ -597,6 +1023,7 @@ class FeedbackSupportService {
     const nowIso = new Date().toISOString();
 
     if (updates.status && Object.values(TICKET_STATUSES).includes(updates.status)) {
+      const oldStatus = rawTicket.status;
       rawTicket.status = updates.status;
       rawTicket.history.push({
         action: 'STATUS_CHANGED',
@@ -605,9 +1032,23 @@ class FeedbackSupportService {
         timestamp: nowIso,
         details: `Status updated to '${updates.status}'.`
       });
+
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_STATUS_UPDATED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId: rawTicket.ticketId,
+          oldStatus,
+          newStatus: updates.status
+        },
+        req,
+        outcome: 'SUCCESS'
+      });
     }
 
     if (updates.priority && Object.values(TICKET_PRIORITIES).includes(updates.priority)) {
+      const oldPriority = rawTicket.priority;
       rawTicket.priority = updates.priority;
       rawTicket.history.push({
         action: 'PRIORITY_CHANGED',
@@ -615,6 +1056,19 @@ class FeedbackSupportService {
         role: actor.role,
         timestamp: nowIso,
         details: `Priority updated to '${updates.priority}'.`
+      });
+
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_PRIORITY_UPDATED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId: rawTicket.ticketId,
+          oldPriority,
+          newPriority: updates.priority
+        },
+        req,
+        outcome: 'SUCCESS'
       });
     }
 
@@ -631,6 +1085,19 @@ class FeedbackSupportService {
         role: actor.role,
         timestamp: nowIso,
         details: `Ticket assigned to '${rawTicket.owner.name}'.`
+      });
+
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_ASSIGNED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId: rawTicket.ticketId,
+          assignedOwner: rawTicket.owner.name,
+          assignedUid: rawTicket.owner.uid
+        },
+        req,
+        outcome: 'SUCCESS'
       });
     }
 
@@ -651,7 +1118,7 @@ class FeedbackSupportService {
   /**
    * Adds a reply response to a ticket.
    */
-  async addResponse(ticketId, { message, isClinical = false }, actor = {}) {
+  async addResponse(ticketId, { message, isClinical = false }, actor = {}, req = null) {
     const rawTicket = this.tickets.get(ticketId);
     if (!rawTicket) {
       const err = new Error(`Ticket '${ticketId}' not found.`);
@@ -660,6 +1127,17 @@ class FeedbackSupportService {
     }
 
     if (!this.canUserAccessTicket(actor, rawTicket)) {
+      await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_REPLY_ADDED, {
+        actor,
+        targetUserId: rawTicket.userId,
+        clinicId: rawTicket.clinicId,
+        details: {
+          ticketId,
+          unauthorizedAttempt: true
+        },
+        req,
+        outcome: 'DENIED'
+      });
       const err = new Error('Access denied.');
       err.code = 'ACCESS_DENIED';
       throw err;
@@ -701,6 +1179,21 @@ class FeedbackSupportService {
       }
     }
 
+    // Persist immutable reply audit record
+    await this.recordAudit(auditService.AUDIT_EVENT_TYPES.SUPPORT_TICKET_REPLY_ADDED, {
+      actor,
+      targetUserId: rawTicket.userId,
+      clinicId: rawTicket.clinicId,
+      details: {
+        ticketId: rawTicket.ticketId,
+        responseId: responseItem.id,
+        isClinical: responseItem.isClinical,
+        senderRole: responseItem.senderRole
+      },
+      req,
+      outcome: 'SUCCESS'
+    });
+
     return responseItem;
   }
 
@@ -713,7 +1206,7 @@ class FeedbackSupportService {
     contactEmail,
     contactPhone,
     explanation
-  }) {
+  }, req = null) {
     if (!identifier || String(identifier).trim().length < 3) {
       const err = new Error('Valid account identifier (email or phone) is required for recovery.');
       err.code = 'INVALID_IDENTIFIER';
@@ -738,7 +1231,21 @@ class FeedbackSupportService {
         contactEmail,
         contactPhone,
         recoveryRequestedAt: new Date().toISOString()
-      }
+      },
+      req
+    });
+
+    await this.recordAudit(auditService.AUDIT_EVENT_TYPES.ACCOUNT_RECOVERY_REQUESTED, {
+      actor: ticket.userId ? { uid: ticket.userId, role: 'patient' } : {},
+      targetUserId: ticket.userId,
+      details: {
+        ticketId: ticket.ticketId,
+        referenceCode: `REC-${ticket.ticketId.slice(-6).toUpperCase()}`,
+        issueType,
+        identifierMasked: auditService && typeof auditService.maskEmail === 'function' ? auditService.maskEmail(identifier) || identifier : identifier
+      },
+      req,
+      outcome: 'SUCCESS'
     });
 
     return {

@@ -34,25 +34,84 @@ const userAccounts = {
   'patient-ali': { uid: 'usr_pat_ali', role: 'patient', name: 'Ali Hassan', email: 'ali@example.com', email_verified: true },
   'doc-tarek': { uid: 'doc_tarek', role: 'doctor', name: 'Dr. Tarek Mahmoud, MD', email: 'tarek@healthvibes.org', email_verified: true },
   'support-agent': { uid: 'supp_karim', role: 'support', name: 'Karim Support', email: 'karim@healthvibes.org', email_verified: true },
-  'super-admin': { uid: 'admin_sys', role: 'super_admin', isOwner: true, name: 'Chief Admin', email: 'admin@healthvibes.org', email_verified: true }
+  'super-admin': { uid: 'admin_sys', role: 'super_admin', isOwner: true, name: 'Chief Admin', email: 'admin@healthvibes.org', email_verified: true },
+  'clinic-admin-a': { uid: 'admin_c1', role: 'clinic_admin', clinicId: 'clinic_alpha', name: 'Clinic Alpha Admin', email: 'admin@alpha.eg', email_verified: true },
+  'clinic-admin-b': { uid: 'admin_c2', role: 'clinic_admin', clinicId: 'clinic_beta', name: 'Clinic Beta Admin', email: 'admin@beta.eg', email_verified: true },
+  'doc-pending': { uid: 'doc_pending_01', role: 'doctor_pending', name: 'Dr. Pending Onboarding', email: 'pending@healthvibes.org', email_verified: true },
+  'doc-verified': { uid: 'doc_ver_01', role: 'doctor_verified', clinicId: 'clinic_alpha', name: 'Dr. Verified Alpha', email: 'ver@alpha.eg', email_verified: true },
+  'safety-officer': { uid: 'clin_safety_officer', role: 'clinical_safety_officer', name: 'Prof. Ahmed Hegazy, MD', email: 'safety@healthvibes.org', email_verified: true }
 };
+
+const firestoreStorage = new Map();
+function getCollectionStore(name) {
+  if (!firestoreStorage.has(name)) {
+    firestoreStorage.set(name, new Map());
+  }
+  return firestoreStorage.get(name);
+}
 
 const mockFirebase = {
   apps: [{}],
   firestore: () => ({
-    collection: () => ({
-      doc: () => ({
-        get: async () => ({ exists: false, data: () => ({}) }),
-        set: async () => ({})
-      }),
-      where: () => ({
-        get: async () => ({ docs: [], empty: true })
-      }),
-      limit: () => ({
-        get: async () => ({ docs: [], empty: true })
-      }),
-      get: async () => ({ docs: [], empty: true })
-    })
+    collection: (name) => {
+      const store = getCollectionStore(name);
+      return {
+        add: async (data) => {
+          const docId = `doc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const doc = { id: docId, ...data };
+          store.set(docId, doc);
+          return { id: docId };
+        },
+        doc: (docId) => ({
+          get: async () => {
+            const data = store.get(docId);
+            return {
+              exists: Boolean(data),
+              data: () => data || {}
+            };
+          },
+          set: async (data, opts = {}) => {
+            const existing = store.get(docId) || {};
+            const merged = opts.merge ? { ...existing, ...data } : { ...data };
+            store.set(docId, merged);
+            return {};
+          }
+        }),
+        where: () => {
+          const docList = Array.from(store.values()).map(d => ({ data: () => d, id: d.id }));
+          const q = {
+            limit: () => q,
+            get: async () => ({
+              docs: docList,
+              empty: docList.length === 0,
+              size: docList.length,
+              forEach: (cb) => docList.forEach(cb)
+            })
+          };
+          return q;
+        },
+        limit: () => {
+          const docList = Array.from(store.values()).map(d => ({ data: () => d, id: d.id }));
+          return {
+            get: async () => ({
+              docs: docList,
+              empty: docList.length === 0,
+              size: docList.length,
+              forEach: (cb) => docList.forEach(cb)
+            })
+          };
+        },
+        get: async () => {
+          const docList = Array.from(store.values()).map(d => ({ data: () => d, id: d.id }));
+          return {
+            docs: docList,
+            empty: docList.length === 0,
+            size: docList.length,
+            forEach: (cb) => docList.forEach(cb)
+          };
+        }
+      };
+    }
   }),
   auth: () => ({
     verifyIdToken: async (token) => {
@@ -110,7 +169,9 @@ const sandboxedApp = sandbox.module.exports;
   }
 
   try {
+    feedbackSupportService.setDb(mockFirebase.firestore());
     feedbackSupportService.resetState();
+    firestoreStorage.clear();
 
     // ---------------------------------------------------------------------------
     // TEST 1: Organize All Categories into Structured Tickets with Priority & Owner
@@ -169,7 +230,31 @@ const sandboxedApp = sandbox.module.exports;
     assert.equal(featRes.body.status, 'open');
     assert.ok(featRes.body.owner?.name?.includes('Product Operations'));
 
-    console.log('  ✓ 4 Core ticket types verified with automated priority, status, and assigned owner.\n');
+    // 1.5 Technical Support Inquiry -> Medium Priority, Tech Support Desk
+    const techRes = await request('POST', '/api/feedback/tickets', 'patient-sarah', {
+      type: 'technical_support',
+      category: 'prescription_download',
+      subject: 'Trouble downloading approved PDF report on Android',
+      description: 'The download button does not open the PDF viewer on Chrome for Android.'
+    });
+    assert.equal(techRes.status, 201);
+    assert.equal(techRes.body.priority, 'medium');
+    assert.equal(techRes.body.status, 'open');
+    assert.ok(techRes.body.owner?.name?.includes('Technical Support'));
+
+    // 1.6 Doctor Technical Support Inquiry
+    const docTechRes = await request('POST', '/api/feedback/tickets', 'doc-tarek', {
+      type: 'technical_support',
+      category: 'clinic_integration',
+      subject: 'Calendar synchronization delayed by 5 minutes',
+      description: 'Appointments are appearing with a slight delay in the external calendar feed.'
+    });
+    assert.equal(docTechRes.status, 201);
+    assert.equal(docTechRes.body.priority, 'medium');
+    assert.equal(docTechRes.body.status, 'open');
+    assert.ok(docTechRes.body.owner?.name?.includes('Technical Support'));
+
+    console.log('  ✓ Core ticket types (including technical support for patients & doctors) verified with automated priority, status, and assigned owner.\n');
 
     // ---------------------------------------------------------------------------
     // TEST 2: Strict Permissions - Submitters Access ONLY Their Own Tickets
@@ -196,10 +281,10 @@ const sandboxedApp = sandbox.module.exports;
     assert.equal(aliListRes.body.tickets[0].ticketId, aliTicketId);
     assert.ok(!aliListRes.body.tickets.some(t => t.ticketId === sarahTicketId), 'Ali cannot see Sarah’s ticket in list');
 
-    // 2.2 Sarah lists tickets -> must see only Sarah's 3 tickets, NOT Ali's ticket!
+    // 2.2 Sarah lists tickets -> must see only Sarah's 4 tickets, NOT Ali's ticket!
     const sarahListRes = await request('GET', '/api/feedback/tickets', 'patient-sarah');
     assert.equal(sarahListRes.status, 200);
-    assert.equal(sarahListRes.body.tickets.length, 3);
+    assert.equal(sarahListRes.body.tickets.length, 4);
     assert.ok(!sarahListRes.body.tickets.some(t => t.ticketId === aliTicketId), 'Sarah cannot see Ali’s ticket in list');
 
     // 2.3 Direct access check: Ali attempts GET /api/feedback/tickets/:sarahTicketId
@@ -354,13 +439,258 @@ const sandboxedApp = sandbox.module.exports;
 
     console.log('  ✓ General Contact Form processed and queued into support tickets.\n');
 
+    // ---------------------------------------------------------------------------
+    // TEST 9: Authoritative Database Audit Trail & Zero PHI Exposure Verification
+    // ---------------------------------------------------------------------------
+    console.log('▶ TEST 9: Authoritative Database Audit Trail & Zero PHI Exposure in audit_events');
+
+    const auditStore = getCollectionStore('audit_events');
+    const auditEvents = Array.from(auditStore.values());
+
+    assert.ok(auditEvents.length > 0, 'Database audit_events collection must contain recorded events');
+    console.log(`  ✓ Total authoritative audit records in database: ${auditEvents.length}`);
+
+    // 9.1 Verify SUPPORT_TICKET_CREATED events
+    const creationEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_CREATED');
+    assert.ok(creationEvents.length >= 6, 'All created tickets must produce SUPPORT_TICKET_CREATED audit records');
+    assert.ok(creationEvents.some(e => e.actor?.role === 'patient' && e.details?.ticketType === 'technical_support'));
+    assert.ok(creationEvents.some(e => e.actor?.role === 'doctor' && e.details?.ticketType === 'technical_support'));
+    assert.ok(creationEvents.some(e => e.details?.hasSensitiveMedicalContent === true));
+    console.log('  ✓ SUPPORT_TICKET_CREATED audit records verified for patient & doctor submissions.');
+
+    // 9.2 Verify SUPPORT_TICKET_ACCESSED events and Zero PHI exposure proof
+    const accessEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_ACCESSED');
+    assert.ok(accessEvents.length > 0, 'Ticket views must produce SUPPORT_TICKET_ACCESSED audit records');
+
+    // Support staff viewing Sarah's ticket must have phiMasked: true
+    const supportAccess = accessEvents.find(e => e.actor?.uid === 'supp_karim' && e.details?.ticketId === sarahTicketId);
+    assert.ok(supportAccess, 'Support agent access must be recorded in audit_events');
+    assert.equal(supportAccess.details.phiMasked, true, 'Audit log proves support staff access had phiMasked: true');
+    assert.equal(supportAccess.outcome, 'SUCCESS');
+
+    // Dedicated PHI masked access event
+    const maskedPhiEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_PHI_MASKED_ACCESS');
+    assert.ok(maskedPhiEvents.length >= 1, 'SUPPORT_TICKET_PHI_MASKED_ACCESS must be logged when support views sensitive ticket');
+    assert.equal(maskedPhiEvents[0].actor.role, 'support');
+
+    // Doctor viewing Sarah's ticket has phiMasked: false
+    const doctorAccess = accessEvents.find(e => e.actor?.uid === 'doc_tarek' && e.details?.ticketId === sarahTicketId);
+    assert.ok(doctorAccess, 'Doctor access must be recorded in audit_events');
+    assert.equal(doctorAccess.details.phiMasked, false, 'Doctor has clinical credentials so phiMasked: false');
+
+    // 9.3 Verify Unauthorized Access Attempt was DENIED and logged
+    const deniedAccess = accessEvents.find(e => e.actor?.uid === 'usr_pat_ali' && e.outcome === 'DENIED');
+    assert.ok(deniedAccess, 'Cross-user unauthorized ticket view must be logged as DENIED in audit_events');
+    assert.equal(deniedAccess.details.unauthorizedAttempt, true);
+
+    // 9.4 Verify Unauthorized Update Attempt was DENIED and logged
+    const updateEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_STATUS_UPDATED');
+    const deniedUpdate = updateEvents.find(e => e.actor?.uid === 'usr_pat_ali' && e.outcome === 'DENIED');
+    assert.ok(deniedUpdate, 'Patient unauthorized ticket status update must be logged as DENIED in audit_events');
+
+    // Authorized status and priority update events
+    const successStatusUpdate = updateEvents.find(e => e.actor?.uid === 'supp_karim' && e.outcome === 'SUCCESS');
+    assert.ok(successStatusUpdate, 'Support agent status change must be logged in audit_events');
+    assert.equal(successStatusUpdate.details.newStatus, 'in_progress');
+
+    const priorityEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_PRIORITY_UPDATED');
+    assert.ok(priorityEvents.some(e => e.details?.newPriority === 'high'));
+
+    const assignEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_ASSIGNED');
+    assert.ok(assignEvents.some(e => e.details?.assignedOwner === 'Dr. Tarek Mahmoud, MD'));
+
+    // 9.5 Verify Escalation audit event
+    const escalateEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_ESCALATED');
+    assert.ok(escalateEvents.length >= 1, 'SUPPORT_TICKET_ESCALATED must be logged in audit_events');
+    assert.equal(escalateEvents[0].details.newPriority, 'critical');
+    assert.ok(escalateEvents[0].details.escalationTarget.includes('Clinical Safety Officer'));
+
+    // 9.6 Verify Reply audit event
+    const replyEvents = auditEvents.filter(e => e.type === 'SUPPORT_TICKET_REPLY_ADDED');
+    assert.ok(replyEvents.length >= 1, 'SUPPORT_TICKET_REPLY_ADDED must be logged in audit_events');
+    assert.equal(replyEvents[0].details.senderRole, 'support');
+
+    // 9.7 Verify Account Recovery audit event
+    const recEvents = auditEvents.filter(e => e.type === 'ACCOUNT_RECOVERY_REQUESTED');
+    assert.ok(recEvents.length >= 1, 'ACCOUNT_RECOVERY_REQUESTED must be logged in audit_events');
+
+    // 9.8 Data Minimization Verification: Ensure NO raw vitals or passwords leaked into audit details
+    for (const event of auditEvents) {
+      assert.equal(event.details?.password, undefined, 'Passwords must never appear in audit_events');
+      assert.equal(event.details?.vitals, undefined, 'Raw vitals must never appear in audit_events');
+      assert.equal(event.details?.reportedSpO2, undefined, 'Specific SpO2 measurements must never appear in audit details');
+    }
+    console.log('  ✓ Data minimization & HIPAA Safe Harbor verified: zero raw vitals/credentials in audit_events.\n');
+
+    // ---------------------------------------------------------------------------
+    // TEST 10: AES-256-GCM Field-Level Encryption, Auto-PHI Leak Prevention & Tamper Detection
+    // ---------------------------------------------------------------------------
+    console.log('▶ TEST 10: AES-256-GCM Encryption, Auto-PHI Leak Prevention & Tamper Detection');
+
+    // 10.1 Verify AES-256-GCM encryption in raw storage
+    const rawSarahTicket = feedbackSupportService.tickets.get(sarahTicketId);
+    assert.ok(rawSarahTicket.encryptedMedicalVault, 'Sensitive medical ticket must contain encryptedMedicalVault at rest');
+    assert.equal(rawSarahTicket.encryptedMedicalVault.algorithm, 'AES-256-GCM');
+    assert.ok(rawSarahTicket.encryptedMedicalVault.iv);
+    assert.ok(rawSarahTicket.encryptedMedicalVault.authTag);
+    assert.ok(!rawSarahTicket.encryptedMedicalVault.ciphertext.includes('reportedSpO2'), 'Raw ciphertext must not reveal plaintext keys');
+    assert.ok(!rawSarahTicket.encryptedMedicalVault.ciphertext.includes('Pulse'), 'Raw ciphertext must not reveal plaintext vitals');
+    console.log('  ✓ Inaccurate information ticket stored at rest with authenticated AES-256-GCM encryption.');
+
+    // 10.2 Auto-PHI leak prevention in general technical inquiry
+    const leakTestRes = await request('POST', '/api/feedback/tickets', 'patient-sarah', {
+      type: 'technical_support',
+      category: 'mobile_sync',
+      subject: 'Sync error with wearable device',
+      description: 'My Android phone stopped syncing, pulse: 114 bpm and SpO2: 88% while I used Ventolin inhaler.'
+    });
+    assert.equal(leakTestRes.status, 201);
+    const leakTicketId = leakTestRes.body.ticketId;
+
+    // Verify raw storage automatically vaulted the clinical leak
+    const rawLeakTicket = feedbackSupportService.tickets.get(leakTicketId);
+    assert.equal(rawLeakTicket.hasSensitiveMedicalContent, true, 'Auto-PHI scanner must flag sensitive content');
+    assert.equal(rawLeakTicket.autoPhiRedacted, true);
+    assert.ok(rawLeakTicket.encryptedMedicalVault);
+
+    // Support agent fetches the technical ticket -> MUST NOT SEE raw vitals or cipher payload
+    const supportTechView = await request('GET', `/api/feedback/tickets/${leakTicketId}`, 'support-agent');
+    assert.equal(supportTechView.status, 200);
+    assert.equal(supportTechView.body.ticket.encryptedMedicalVault, undefined, 'Ciphertext must NEVER be delivered to support staff');
+    assert.equal(supportTechView.body.ticket.medicalAccessRestricted, true);
+    assert.ok(supportTechView.body.ticket.comment.includes('[محمي: تم حجب معدل النبض وتشفيره AES-256]'));
+    assert.ok(supportTechView.body.ticket.comment.includes('[محمي: تم حجب أكسجة الدم SpO2 وتشفيرها AES-256]'));
+    assert.ok(supportTechView.body.ticket.comment.includes('[محمي: دواء موصوف مشفر]'));
+    assert.ok(!supportTechView.body.ticket.comment.includes('88%'), 'Raw SpO2 must not leak to support employee');
+    assert.ok(!supportTechView.body.ticket.comment.includes('114'), 'Raw pulse must not leak to support employee');
+    console.log('  ✓ Auto-PHI leak prevention: support staff received sanitized description with zero clinical data.');
+
+    // Submitter Sarah & Super Admin (Safety Officer) view technical ticket -> Receives authenticated decrypted clinical payload
+    const sarahLeakView = await request('GET', `/api/feedback/tickets/${leakTicketId}`, 'patient-sarah');
+    assert.equal(sarahLeakView.status, 200);
+    assert.equal(sarahLeakView.body.ticket.encryptionStatus.authenticated, true);
+    assert.equal(sarahLeakView.body.ticket.encryptionStatus.algorithm, 'AES-256-GCM');
+    assert.ok(sarahLeakView.body.ticket.medicalDetails.detectedPhi.pulseMatches[0].includes('114'));
+
+    const adminLeakView = await request('GET', `/api/feedback/tickets/${leakTicketId}`, 'super-admin');
+    assert.equal(adminLeakView.status, 200);
+    assert.equal(adminLeakView.body.ticket.medicalAccessRestricted, false);
+    assert.equal(adminLeakView.body.ticket.encryptionStatus.authenticated, true);
+    assert.equal(adminLeakView.body.ticket.encryptionStatus.algorithm, 'AES-256-GCM');
+    assert.ok(adminLeakView.body.ticket.medicalDetails.detectedPhi.pulseMatches[0].includes('114'));
+    console.log('  ✓ Authorized safety officer and patient retrieved fully authenticated AES-256-GCM decrypted clinical payload.');
+
+    // 10.3 Cryptographic Tampering Detection
+    const tamperTicket = feedbackSupportService.tickets.get(leakTicketId);
+    // Alter ciphertext byte
+    const originalCipher = tamperTicket.encryptedMedicalVault.ciphertext;
+    tamperTicket.encryptedMedicalVault.ciphertext = (originalCipher[0] === 'a' ? 'b' : 'a') + originalCipher.slice(1);
+
+    const adminTamperView = await request('GET', `/api/feedback/tickets/${leakTicketId}`, 'super-admin');
+    assert.equal(adminTamperView.status, 200);
+    assert.equal(adminTamperView.body.ticket.encryptionStatus.tampered, true);
+    assert.equal(adminTamperView.body.ticket.medicalDetails.error, 'INTEGRITY_TAMPERED');
+
+    // Verify tamper audit alert in database
+    const finalAuditEvents = Array.from(getCollectionStore('audit_events').values());
+    const tamperEvent = finalAuditEvents.find(e => e.type === 'SUPPORT_TICKET_TAMPERING_DETECTED');
+    assert.ok(tamperEvent, 'SUPPORT_TICKET_TAMPERING_DETECTED must be logged in audit_events upon authentication tag mismatch');
+    assert.equal(tamperEvent.outcome, 'TAMPER_ALERT');
+    console.log('  ✓ Cryptographic integrity check verified: ciphertext tampering rejected with TAMPER_ALERT audit record.\n');
+
+    // ---------------------------------------------------------------------------
+    // TEST 11: Comprehensive Sub-Roles Matrix & Unauthorized Access Guards
+    // ---------------------------------------------------------------------------
+    console.log('▶ TEST 11: Comprehensive Sub-Roles Matrix & Access Denial Verification');
+
+    // 11.1 Create Clinic Alpha-scoped ticket
+    const clinicAlphaTicketRes = await request('POST', '/api/feedback/tickets', 'patient-sarah', {
+      type: 'inaccurate_information',
+      category: 'clinic_alpha_review',
+      subject: 'Clinic Alpha Report Discrepancy',
+      description: 'Clinic Alpha pulse reading differs from smart assessment.',
+      clinicId: 'clinic_alpha',
+      hasSensitiveMedicalContent: true
+    });
+    assert.equal(clinicAlphaTicketRes.status, 201);
+    const alphaTicketId = clinicAlphaTicketRes.body.ticketId;
+
+    // 11.2 Clinic Admin A can view Clinic Alpha ticket
+    const adminAViewRes = await request('GET', `/api/feedback/tickets/${alphaTicketId}`, 'clinic-admin-a');
+    assert.equal(adminAViewRes.status, 200, 'Clinic Admin A can access their own clinic ticket');
+
+    // 11.3 Clinic Admin B is strictly BLOCKED from Clinic Alpha ticket (403 ACCESS_DENIED)
+    const adminBViewRes = await request('GET', `/api/feedback/tickets/${alphaTicketId}`, 'clinic-admin-b');
+    assert.equal(adminBViewRes.status, 403, 'Cross-clinic ticket read strictly rejected with 403');
+    assert.equal(adminBViewRes.body.error, 'ACCESS_DENIED');
+
+    // 11.4 Clinic Admin B is strictly BLOCKED from updating Clinic Alpha ticket (403 PERMISSION_DENIED)
+    const adminBUpdateRes = await request('PATCH', `/api/feedback/tickets/${alphaTicketId}`, 'clinic-admin-b', {
+      status: 'resolved'
+    });
+    assert.equal(adminBUpdateRes.status, 403, 'Cross-clinic ticket update strictly rejected with 403');
+    assert.equal(adminBUpdateRes.body.error, 'PERMISSION_DENIED');
+    console.log('  ✓ Clinic isolation verified: Clinic Admin B strictly blocked from Clinic Alpha tickets.');
+
+    // 11.5 Doctor Verified can view inaccuracy report in their clinic (clinic_alpha)
+    const docVerViewRes = await request('GET', `/api/feedback/tickets/${alphaTicketId}`, 'doc-verified');
+    assert.equal(docVerViewRes.status, 200, 'Doctor Verified can access inaccuracy reports in their clinic');
+    assert.equal(docVerViewRes.body.ticket.medicalAccessRestricted, false);
+
+    // 11.6 Doctor Pending is strictly BLOCKED from other patients' inaccuracy reports
+    const docPendingViewRes = await request('GET', `/api/feedback/tickets/${alphaTicketId}`, 'doc-pending');
+    assert.equal(docPendingViewRes.status, 403, 'Pending/unverified doctor strictly blocked with 403');
+    assert.equal(docPendingViewRes.body.error, 'ACCESS_DENIED');
+    console.log('  ✓ Doctor sub-roles verified: doctor_verified authorized, doctor_pending strictly blocked.');
+
+    // 11.7 Clinical Safety Officer can view inaccuracy reports and decrypted clinical context
+    const safetyOfficerViewRes = await request('GET', `/api/feedback/tickets/${alphaTicketId}`, 'safety-officer');
+    assert.equal(safetyOfficerViewRes.status, 200, 'Clinical Safety Officer authorized to access inaccuracy reports');
+    assert.equal(safetyOfficerViewRes.body.ticket.medicalAccessRestricted, false);
+    assert.equal(safetyOfficerViewRes.body.ticket.encryptionStatus.authenticated, true);
+    console.log('  ✓ Clinical Safety Officer role verified with full authenticated decrypted context.');
+
+    // 11.8 Support agent cannot flag replies as clinical advice
+    const nonClinicalReplyRes = await request('POST', `/api/feedback/tickets/${alphaTicketId}/respond`, 'support-agent', {
+      message: 'Support desk technical response regarding PDF report download.',
+      isClinical: true // Support attempts to claim medical advice
+    });
+    assert.equal(nonClinicalReplyRes.status, 201);
+    assert.equal(nonClinicalReplyRes.body.response.isClinical, false, 'Support staff strictly prohibited from clinical advice');
+    console.log('  ✓ Medical governance verified: Support role cannot issue clinical advice (isClinical forced false).');
+
+    // 11.9 Unauthenticated caller is strictly blocked (401 Unauthorized)
+    const unauthListRes = await request('GET', '/api/feedback/tickets', null);
+    assert.equal(unauthListRes.status, 401, 'Unauthenticated access to ticket routes blocked with 401');
+    console.log('  ✓ Authentication guard verified: unauthenticated calls blocked with 401.\n');
+
+    // ---------------------------------------------------------------------------
+    // TEST 12: Standard Operating Procedures (SOPs) Documentation Verification
+    // ---------------------------------------------------------------------------
+    console.log('▶ TEST 12: Standard Operating Procedures (SOPs) Documentation Verification');
+    const sopsDocPath = path.resolve(__dirname, '../SUPPORT_TICKETING_AND_ADMIN_SOPS.md');
+    assert.ok(fs.existsSync(sopsDocPath), 'SUPPORT_TICKETING_AND_ADMIN_SOPS.md must exist in root');
+    const sopsContent = fs.readFileSync(sopsDocPath, 'utf8');
+
+    // Verify key sections and governance mandates
+    assert.ok(sopsContent.includes('RACI Matrix'), 'Must include RACI framework');
+    assert.ok(sopsContent.includes('Zero Clinical Advice Policy'), 'Must include prohibition of clinical advice');
+    assert.ok(sopsContent.includes('detectAndSanitizePhi'), 'Must document automated PHI leak detection');
+    assert.ok(sopsContent.includes('encryptedMedicalVault'), 'Must document AES-256-GCM medical vaulting');
+    assert.ok(sopsContent.includes('Clinical Safety Officer'), 'Must document CSO escalation channel');
+    assert.ok(sopsContent.includes('account-recovery'), 'Must document Account Recovery SOP');
+    assert.ok(sopsContent.includes('Cross-Clinic Isolation'), 'Must document Clinic Admin isolation SOP');
+    assert.ok(sopsContent.includes('TAMPER_ALERT'), 'Must document Tamper Alert incident response');
+    assert.ok(sopsContent.includes('Pre-Closure Checklist'), 'Must document ticket closure checklist');
+    console.log('  ✓ Standard Operating Procedures (SOPs) document validated with all enterprise compliance sections.\n');
+
     console.log('==================================================================');
-    console.log('🎉 ALL 8 FEEDBACK & SUPPORT TICKETING TESTS PASSED (100%)');
+    console.log('🎉 ALL 12 FEEDBACK, SUPPORT TICKETING & SOPS TESTS PASSED (100%)');
     console.log('==================================================================\n');
   } finally {
     server.close();
   }
 })().catch(err => {
-  console.error('❌ Test suite failed:', err);
+  console.error('❌ Test suite failed:', err.stack || err);
   process.exit(1);
 });

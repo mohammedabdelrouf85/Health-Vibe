@@ -1,0 +1,763 @@
+/**
+ * Health Vibe AI - FastAPI UI Connector & State Lifecycle Manager
+ * Version: 2.0.0 | Authoritative Engineering Standard
+ * 
+ * Bridges React, Vue, and Vanilla Web UI to the FastAPI REST Layer:
+ * 1. Reactive Loading States & Accessible Skeleton Displays (aria-busy="true").
+ * 2. Actionable Error Recovery: Bilingual error normalization & Pydantic 422 parser.
+ * 3. Rate-Limiting Protection (429) with interactive countdown timers.
+ * 4. Automatic Session Expiry (401) interception and secure token invalidation.
+ * 5. Network Resiliency & Exponential Backoff Retries.
+ * 6. Tenant-Isolated Queries and Patient Sandbox enforcement.
+ */
+
+(function (global) {
+  'use strict';
+
+  // Pydantic Error Localization Map for Egyptian / Arab Patients & Doctors
+  const PYDANTIC_FIELD_LABELS = {
+    'spo2': 'نسبة تشبع الأكسجين في الدم (SpO2)',
+    'temperature': 'درجة حرارة الجسم (°C)',
+    'respiratory_rate': 'معدل التنفس (نفس/دقيقة)',
+    'heart_rate': 'معدل ضربات القلب (نبضة/دقيقة)',
+    'cough_severity': 'شدة السعال',
+    'chest_pain': 'ألم الصدر',
+    'breathing_difficulty': 'صعوبة التنفس',
+    'primary_diagnosis_ar': 'التشخيص السريري المعتمد',
+    'clinical_notes': 'الملاحظات الطبية والتوجيهات',
+    'prescriptions': 'الوصفة الطبية والعلاجات',
+    'drug_name': 'اسم الدواء',
+    'dosage': 'الجرعة العلاجية',
+    'frequency_ar': 'معدل تكرار الجرعة',
+    'duration_days': 'مدة العلاج بالأيام'
+  };
+
+  class FastApiUiConnector {
+    constructor(options = {}) {
+      this.baseUrl = options.baseUrl || 'http://127.0.0.1:8000';
+      this.apiPrefix = options.apiPrefix || '/api/v1';
+      this.timeoutMs = options.timeoutMs || 10000;
+      this.maxRetries = options.maxRetries || 2;
+      this.token = options.token || null;
+      this.customFetch = options.fetch || (typeof fetch !== 'undefined' ? fetch : null);
+      
+      // Reactive state listeners
+      this.listeners = {
+        loading: new Set(),
+        error: new Set(),
+        rateLimit: new Set(),
+        sessionExpired: new Set()
+      };
+      
+      this.currentRateLimitTimer = null;
+    }
+
+    /**
+     * Subscribes a listener to a specific state event: 'loading', 'error', 'rateLimit', 'sessionExpired'
+     */
+    on(event, callback) {
+      if (this.listeners[event]) {
+        this.listeners[event].add(callback);
+      }
+      return () => this.off(event, callback);
+    }
+
+    off(event, callback) {
+      if (this.listeners[event]) {
+        this.listeners[event].delete(callback);
+      }
+    }
+
+    setToken(token) {
+      this.token = token;
+    }
+
+    clearToken() {
+      this.token = null;
+    }
+
+    _notifyLoading(isLoading, operation = '', messageAr = '') {
+      for (const listener of this.listeners.loading) {
+        try {
+          listener({ isLoading, operation, messageAr });
+        } catch (e) {
+          console.error('[FastApiUiConnector] Error in loading listener:', e);
+        }
+      }
+    }
+
+    _notifyError(error) {
+      for (const listener of this.listeners.error) {
+        try {
+          listener(error);
+        } catch (e) {
+          console.error('[FastApiUiConnector] Error in error listener:', e);
+        }
+      }
+    }
+
+    _notifyRateLimit(remainingSeconds) {
+      for (const listener of this.listeners.rateLimit) {
+        try {
+          listener({ remainingSeconds, isBlocked: remainingSeconds > 0 });
+        } catch (e) {
+          console.error('[FastApiUiConnector] Error in rateLimit listener:', e);
+        }
+      }
+    }
+
+    _notifySessionExpired() {
+      this.clearToken();
+      for (const listener of this.listeners.sessionExpired) {
+        try {
+          listener({ messageAr: 'انتهت صلاحية جلسة العمل، يرجى تسجيل الدخول مجدداً' });
+        } catch (e) {
+          console.error('[FastApiUiConnector] Error in sessionExpired listener:', e);
+        }
+      }
+    }
+
+    /**
+     * Parses FastAPI/Pydantic validation errors (HTTP 422) into clear Arabic messages
+     */
+    parsePydanticErrors(detailArray) {
+      if (!Array.isArray(detailArray)) {
+        return 'بيانات المدخلات الطبية غير صالحة، يرجى مراجعة الحقول.';
+      }
+
+      const parsedErrors = detailArray.map(err => {
+        const fieldKey = err.loc ? err.loc[err.loc.length - 1] : 'field';
+        const fieldLabel = PYDANTIC_FIELD_LABELS[fieldKey] || fieldKey;
+        
+        if (err.type === 'missing') {
+          return `حقل "${fieldLabel}" مطلوب ولا يمكن تركه فارغاً.`;
+        }
+        if (err.type === 'less_than_equal') {
+          return `قيمة "${fieldLabel}" تتجاوز الحد الأقصى المسموح (${err.ctx?.le || 'المسموح'}).`;
+        }
+        if (err.type === 'greater_than_equal') {
+          return `قيمة "${fieldLabel}" أقل من الحد الأدنى المقبول (${err.ctx?.ge || 'المقبول'}).`;
+        }
+        if (err.type === 'string_too_short') {
+          return `نص "${fieldLabel}" قصير للغاية، يلزم إدخال ${err.ctx?.min_length || 3} أحرف على الأقل.`;
+        }
+        return `خطأ في "${fieldLabel}": ${err.msg}`;
+      });
+
+      return parsedErrors.join(' | ');
+    }
+
+    /**
+     * Centralized network request dispatcher with exponential backoff & error lifecycle
+     */
+    async request(endpoint, options = {}) {
+      const url = `${this.baseUrl}${this.apiPrefix}${endpoint}`;
+      const method = options.method || 'GET';
+      const operationName = options.operation || endpoint;
+      const loadingMessageAr = options.loadingMessageAr || 'جاري معالجة الطلب...';
+      
+      this._notifyLoading(true, operationName, loadingMessageAr);
+
+      const headers = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...(options.headers || {})
+      };
+
+      if (this.token) {
+        headers['Authorization'] = `Bearer ${this.token}`;
+      }
+
+      let attempt = 0;
+      let lastError = null;
+
+      while (attempt <= this.maxRetries) {
+        attempt++;
+        try {
+          const fetchPromise = this.customFetch(url, {
+            method,
+            headers,
+            body: options.body ? (typeof options.body === 'string' ? options.body : JSON.stringify(options.body)) : undefined
+          });
+
+          // Timeout wrapper
+          const timeoutPromise = new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('REQUEST_TIMEOUT')), this.timeoutMs)
+          );
+
+          const response = await Promise.race([fetchPromise, timeoutPromise]);
+          const status = response.status;
+          let data = null;
+
+          const contentType = response.headers ? response.headers.get('content-type') : '';
+          if (contentType && contentType.includes('application/json')) {
+            data = await response.json();
+          } else if (typeof response.json === 'function') {
+            try { data = await response.json(); } catch (_) { data = null; }
+          }
+
+          // Case: 2xx Success
+          if (status >= 200 && status < 300) {
+            this._notifyLoading(false, operationName);
+            return {
+              success: true,
+              status,
+              data,
+              headers: response.headers
+            };
+          }
+
+          // Case: 401 Unauthorized (Session Expired / Token Invalid)
+          if (status === 401) {
+            this._notifyLoading(false, operationName);
+            this._notifySessionExpired();
+            const errEnvelope = {
+              success: false,
+              status: 401,
+              code: data?.detail?.code || 'UNAUTHORIZED',
+              messageAr: data?.detail?.messageAr || 'غير مصرح بالوصول أو انتهت صلاحية الجلسة.',
+              messageEn: data?.detail?.message || 'Unauthorized access or session expired.'
+            };
+            this._notifyError(errEnvelope);
+            return errEnvelope;
+          }
+
+          // Case: 429 Rate Limit Exceeded
+          if (status === 429) {
+            this._notifyLoading(false, operationName);
+            const retryAfterHeader = response.headers ? response.headers.get('Retry-After') : null;
+            const retrySeconds = parseInt(retryAfterHeader || data?.retry_after_seconds || '60', 10);
+            
+            this.handleRateLimitCountdown(retrySeconds);
+
+            const errEnvelope = {
+              success: false,
+              status: 429,
+              code: 'RATE_LIMIT_EXCEEDED',
+              retryAfterSeconds: retrySeconds,
+              messageAr: data?.messageAr || `تم تجاوز عدد المحاولات. يرجى الانتظار ${retrySeconds} ثانية.`,
+              messageEn: data?.message || `Rate limit exceeded. Please retry after ${retrySeconds} seconds.`
+            };
+            this._notifyError(errEnvelope);
+            return errEnvelope;
+          }
+
+          // Case: 422 Unprocessable Entity (Pydantic Validation Guardrails)
+          if (status === 422) {
+            this._notifyLoading(false, operationName);
+            const formattedMessageAr = this.parsePydanticErrors(data?.detail);
+            const errEnvelope = {
+              success: false,
+              status: 422,
+              code: 'VALIDATION_ERROR',
+              pydanticDetail: data?.detail,
+              messageAr: formattedMessageAr,
+              messageEn: 'Physiological vitals or payload validation failed.'
+            };
+            this._notifyError(errEnvelope);
+            return errEnvelope;
+          }
+
+          // Case: 403 Forbidden (RBAC or Cross-Tenant violation)
+          if (status === 403) {
+            this._notifyLoading(false, operationName);
+            const errEnvelope = {
+              success: false,
+              status: 403,
+              code: data?.detail?.code || 'FORBIDDEN',
+              messageAr: data?.detail?.messageAr || 'عفواً، لا تملك الصلاحية اللازمة لتنفيذ هذا الإجراء.',
+              messageEn: data?.detail?.message || 'Access forbidden by security policy.'
+            };
+            this._notifyError(errEnvelope);
+            return errEnvelope;
+          }
+
+          // Transient server errors (502, 503, 504) -> trigger retry if attempts remain
+          if ([502, 503, 504].includes(status) && attempt <= this.maxRetries) {
+            const backoffMs = Math.pow(2, attempt) * 200;
+            await new Promise(r => setTimeout(r, backoffMs));
+            continue;
+          }
+
+          // Other 4xx/5xx errors
+          this._notifyLoading(false, operationName);
+          const errEnvelope = {
+            success: false,
+            status,
+            code: data?.detail?.code || data?.code || 'SERVER_ERROR',
+            messageAr: data?.detail?.messageAr || data?.messageAr || 'حدث خطأ في معالجة الطلب السحابي.',
+            messageEn: data?.detail?.message || data?.message || 'Server error occurred.'
+          };
+          this._notifyError(errEnvelope);
+          return errEnvelope;
+
+        } catch (netErr) {
+          lastError = netErr;
+          if (attempt <= this.maxRetries) {
+            const backoffMs = Math.pow(2, attempt) * 200;
+            await new Promise(r => setTimeout(r, backoffMs));
+            continue;
+          }
+        }
+      }
+
+      this._notifyLoading(false, operationName);
+      const isTimeout = lastError?.message === 'REQUEST_TIMEOUT';
+      const networkError = {
+        success: false,
+        status: isTimeout ? 408 : 0,
+        code: isTimeout ? 'TIMEOUT_ERROR' : 'NETWORK_OFFLINE',
+        messageAr: isTimeout ? 'استغرق الطلب وقتاً أطول من المعتاد، يرجى إعادة المحاولة.' : 'تعذر الاتصال بالخادم، يرجى التأكد من اتصال الإنترنت.',
+        messageEn: isTimeout ? 'Request timed out.' : 'Network connection failed.'
+      };
+      this._notifyError(networkError);
+      return networkError;
+    }
+
+    /**
+     * Handles 429 countdown ticker and emits remaining time to UI components
+     */
+    handleRateLimitCountdown(seconds) {
+      if (this.currentRateLimitTimer) {
+        clearInterval(this.currentRateLimitTimer);
+      }
+
+      let remaining = seconds;
+      this._notifyRateLimit(remaining);
+
+      this.currentRateLimitTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(this.currentRateLimitTimer);
+          this.currentRateLimitTimer = null;
+          this._notifyRateLimit(0);
+        } else {
+          this._notifyRateLimit(remaining);
+        }
+      }, 1000);
+    }
+
+    // =========================================================================
+    // Domain Specific Operations
+    // =========================================================================
+
+    async login(email, password) {
+      const res = await this.request('/auth/login', {
+        method: 'POST',
+        operation: 'auth.login',
+        loadingMessageAr: 'جاري التحقق من بيانات الدخول...',
+        body: { email, password }
+      });
+      if (res.success && res.data?.access_token) {
+        this.setToken(res.data.access_token);
+      }
+      return res;
+    }
+
+    async register(userData) {
+      return this.request('/auth/register', {
+        method: 'POST',
+        operation: 'auth.register',
+        loadingMessageAr: 'جاري إنشاء الحساب السريري...',
+        body: userData
+      });
+    }
+
+    async getProfile() {
+      return this.request('/auth/profile', {
+        operation: 'auth.profile',
+        loadingMessageAr: 'جاري استرجاع بيانات الملف الشخصي...'
+      });
+    }
+
+    async logout() {
+      const res = await this.request('/auth/logout', {
+        method: 'POST',
+        operation: 'auth.logout',
+        loadingMessageAr: 'جاري إنهاء الجلسة وإبطال الرمز...'
+      });
+      this.clearToken();
+      return res;
+    }
+
+    async submitAssessment(assessmentData) {
+      return this.request('/assessments/new', {
+        method: 'POST',
+        operation: 'assessments.submit',
+        loadingMessageAr: 'جاري الفرز والتقييم السريري الذكي...',
+        body: assessmentData
+      });
+    }
+
+    async getLatestPatientAssessment(patientId) {
+      return this.request(`/assessments/patient/${patientId}/latest`, {
+        operation: 'assessments.latest',
+        loadingMessageAr: 'جاري استدعاء آخر فحص تنفسي للمريض...'
+      });
+    }
+
+    async comparePatientAssessments(patientId) {
+      return this.request(`/assessments/patient/${patientId}/compare`, {
+        operation: 'assessments.compare',
+        loadingMessageAr: 'جاري مقارنة التطور السريري التراكمي...'
+      });
+    }
+
+    async listDoctorCases(filters = {}) {
+      const queryParams = new URLSearchParams();
+      if (filters.status) queryParams.append('status_filter', filters.status);
+      if (filters.priority) queryParams.append('priority_filter', filters.priority);
+      const queryStr = queryParams.toString() ? `?${queryParams.toString()}` : '';
+
+      return this.request(`/doctor/cases${queryStr}`, {
+        operation: 'doctor.cases',
+        loadingMessageAr: 'جاري جلب طابور الحالات السريرية للعيادة...'
+      });
+    }
+
+    async reviewCase(caseId, reviewPayload) {
+      return this.request(`/doctor/cases/${caseId}/review`, {
+        method: 'POST',
+        operation: 'doctor.review',
+        loadingMessageAr: 'جاري اعتماد التشخيص والوصفة الطبية...',
+        body: reviewPayload
+      });
+    }
+
+    async verifyReport(refOrId) {
+      return this.request(`/reports/verify/${encodeURIComponent(refOrId)}`, {
+        operation: 'reports.verify',
+        loadingMessageAr: 'جاري التحقق الرقمي من صحة التقرير...'
+      });
+    }
+
+    async bookAppointment(appointmentData) {
+      return this.request('/appointments/book', {
+        method: 'POST',
+        operation: 'appointments.book',
+        loadingMessageAr: 'جاري حجز الموعد السريري وتأكيد الغرفة الافتراضية...',
+        body: appointmentData
+      });
+    }
+
+    async listAppointments(filters = {}) {
+      const queryParams = new URLSearchParams();
+      if (filters.clinicId) queryParams.append('clinic_id', filters.clinicId);
+      if (filters.patientId) queryParams.append('patient_id', filters.patientId);
+      if (filters.doctorId) queryParams.append('doctor_id', filters.doctorId);
+      const queryStr = queryParams.toString() ? `?${queryParams.toString()}` : '';
+
+      return this.request(`/appointments/list${queryStr}`, {
+        operation: 'appointments.list',
+        loadingMessageAr: 'جاري استدعاء جدول المواعيد السريرية...'
+      });
+    }
+
+    async getAuditLogs(clinicId, limit = 50) {
+      return this.request(`/audit/logs?clinic_id=${encodeURIComponent(clinicId)}&limit=${limit}`, {
+        operation: 'audit.logs',
+        loadingMessageAr: 'جاري استدعاء وفحص سلسلة التدقيق الجنائي الموثقة...'
+      });
+    }
+
+    // =========================================================================
+    // DOM UI Rendering & Accessible State Helpers
+    // =========================================================================
+
+    /**
+     * Renders accessible loading skeletons in target container
+     */
+    renderLoadingSkeleton(container, options = {}) {
+      if (!container) return;
+      const rows = options.rows || 3;
+      const ariaLabel = options.ariaLabel || 'جاري تحميل البيانات الطبية...';
+
+      let skeletonHtml = `
+        <div class="hv-skeleton-wrapper" role="status" aria-busy="true" aria-label="${ariaLabel}">
+          <div class="hv-skeleton-header" style="height: 24px; width: 60%; background: #e2e8f0; border-radius: 6px; margin-bottom: 12px; animation: hvPulse 1.5s infinite;"></div>
+      `;
+
+      for (let i = 0; i < rows; i++) {
+        const width = 85 - (i * 12);
+        skeletonHtml += `
+          <div class="hv-skeleton-row" style="height: 16px; width: ${width}%; background: #f1f5f9; border-radius: 4px; margin-bottom: 8px; animation: hvPulse 1.5s infinite;"></div>
+        `;
+      }
+
+      skeletonHtml += `
+          <span class="sr-only" style="position:absolute; width:1px; height:1px; overflow:hidden;">${ariaLabel}</span>
+        </div>
+      `;
+
+      container.innerHTML = skeletonHtml;
+    }
+
+    /**
+     * Renders actionable, bilingual error alert with retry button
+     */
+    renderErrorAlert(container, error, onRetry = null) {
+      if (!container) return;
+      const messageAr = error?.messageAr || 'حدث خطأ في الاتصال، يرجى المحاولة لاحقاً.';
+      const code = error?.code || 'ERROR';
+
+      let html = `
+        <div class="hv-alert-error" role="alert" style="padding: 14px 18px; border-radius: 8px; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 20px;">⚠️</span>
+              <div>
+                <strong style="display: block; font-size: 14px;">${messageAr}</strong>
+                <span style="font-size: 12px; color: #b91c1c; opacity: 0.85;">رمز الخطأ: ${code}</span>
+              </div>
+            </div>
+      `;
+
+      if (onRetry && typeof onRetry === 'function') {
+        html += `
+            <button type="button" class="hv-btn-retry" style="background: #dc2626; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;">
+              🔄 إعادة المحاولة
+            </button>
+        `;
+      }
+
+      html += `
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      if (onRetry && typeof onRetry === 'function') {
+        const retryBtn = container.querySelector('.hv-btn-retry');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => onRetry());
+        }
+      }
+    }
+
+    /**
+     * Renders verification badge for certified medical reports
+     */
+    renderVerificationBadge(container, verificationResult) {
+      if (!container) return;
+      const isValid = verificationResult?.is_valid === true;
+      const doctorName = verificationResult?.attending_doctor_name || 'طبيب معتمد';
+      const ref = verificationResult?.report_reference_id || 'HV-REP';
+      const license = verificationResult?.license_number || 'EGY-DOC';
+
+      const html = `
+        <div class="hv-verification-card" style="padding: 16px; border-radius: 10px; background: ${isValid ? '#f0fdf4' : '#fef2f2'}; border: 1px solid ${isValid ? '#bbf7d0' : '#fecaca'};">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <span style="font-size: 24px;">${isValid ? '✅' : '❌'}</span>
+            <div>
+              <h4 style="margin: 0; font-size: 15px; color: ${isValid ? '#166534' : '#991b1b'};">
+                ${isValid ? 'تقرير طبي معتمد وموثق رقمياً' : 'تقرير غير صالح أو تم التلاعب به'}
+              </h4>
+              <span style="font-size: 12px; color: #4b5563;">الرقم المرجعي: <strong>${ref}</strong></span>
+            </div>
+          </div>
+          ${isValid ? `
+            <div style="font-size: 13px; color: #374151; border-top: 1px solid #dcfce7; padding-top: 8px; margin-top: 8px;">
+              <div>الطبيب الفاحص: <strong>${doctorName}</strong></div>
+              <div>رقم القيد بنقابة الأطباء: <strong>${license}</strong></div>
+              <div style="margin-top: 4px; color: #15803d; font-weight: 500;">بصمة التوقيع الرقمي (SHA-256) مطابقة وسليمة 🔒</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Renders appointment booking slots with status and mode indicators
+     */
+    renderAppointmentSlots(container, appointments = [], onSelect = null) {
+      if (!container) return;
+      if (!appointments || appointments.length === 0) {
+        container.innerHTML = `
+          <div class="hv-empty-appointments" style="padding: 20px; text-align: center; color: #64748b; background: #f8fafc; border-radius: 8px;">
+            لا توجد مواعيد مسجلة حالياً في جدول الطبيب.
+          </div>
+        `;
+        return;
+      }
+
+      let html = `<div class="hv-appointments-grid" style="display: grid; gap: 12px;">`;
+      for (const app of appointments) {
+        const isTelehealth = app.mode === 'telehealth_video';
+        const isConfirmed = app.status === 'confirmed';
+        html += `
+          <div class="hv-appointment-card" data-app-id="${app.id}" style="padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 600; color: #1e293b; margin-bottom: 4px;">
+                ${isTelehealth ? '📹 استشارة مرئية (Telehealth)' : '🏥 كشف سريري بالعيادة'}
+              </div>
+              <div style="font-size: 13px; color: #64748b;">
+                البداية: ${app.scheduled_start} | الأجر: ${app.consultation_fee_egp || 0} ج.م
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="hv-badge-status" style="font-size: 12px; padding: 4px 10px; border-radius: 12px; background: ${isConfirmed ? '#dcfce7' : '#fef3c7'}; color: ${isConfirmed ? '#166534' : '#92400e'};">
+                ${isConfirmed ? 'مؤكد' : app.status}
+              </span>
+              ${onSelect ? `
+                <button type="button" class="hv-btn-select-app" data-id="${app.id}" style="background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; cursor: pointer;">
+                  اختيار
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      container.innerHTML = html;
+
+      if (onSelect) {
+        const btns = container.querySelectorAll('.hv-btn-select-app');
+        btns.forEach(b => {
+          b.addEventListener('click', () => {
+            const appId = b.getAttribute('data-id');
+            const found = appointments.find(a => a.id === appId);
+            onSelect(found);
+          });
+        });
+      }
+    }
+
+    /**
+     * Renders audit ledger with cryptographic SHA-256 hash badges (Law 151/2020)
+     */
+    renderAuditLedger(container, auditData) {
+      if (!container) return;
+      const isIntact = auditData?.chain_intact === true;
+      const records = auditData?.records || [];
+
+      let html = `
+        <div class="hv-audit-ledger-card" style="border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff;">
+          <div style="padding: 14px 18px; background: ${isIntact ? '#f0fdf4' : '#fef2f2'}; border-bottom: 1px solid ${isIntact ? '#bbf7d0' : '#fecaca'}; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 20px;">${isIntact ? '🛡️' : '🚨'}</span>
+              <strong style="color: ${isIntact ? '#166534' : '#991b1b'}; font-size: 14px;">
+                ${isIntact ? 'سجل التدقيق الجنائي غير القابل للتلاعب (موثق بالتجزئة المشفرة Law 151)' : 'تحذير: تم رصد انقطاع أو تعديل غير مصرح به في سلسلة التدقيق'}
+              </strong>
+            </div>
+            <span style="font-size: 12px; padding: 4px 10px; border-radius: 12px; background: ${isIntact ? '#22c55e' : '#ef4444'}; color: #fff; font-weight: bold;">
+              ${isIntact ? 'سلسلة سليمة 100%' : 'تلاعب بالسجل!'}
+            </span>
+          </div>
+          <div style="max-height: 320px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: right;">
+              <thead>
+                <tr style="background: #f8fafc; color: #475569; border-bottom: 1px solid #e2e8f0;">
+                  <th style="padding: 10px 14px;">الوقت</th>
+                  <th style="padding: 10px 14px;">العملية</th>
+                  <th style="padding: 10px 14px;">الكيان</th>
+                  <th style="padding: 10px 14px;">تجزئة السجل السابق</th>
+                  <th style="padding: 10px 14px;">تجزئة السجل الحالي</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+
+      for (const r of records) {
+        html += `
+          <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 8px 14px; color: #64748b;">${r.created_at?.slice(0, 19) || ''}</td>
+            <td style="padding: 8px 14px; font-weight: 600; color: #1e293b;">${r.action}</td>
+            <td style="padding: 8px 14px; color: #334155;">${r.resource_type}:${(r.resource_id || '').slice(0, 8)}</td>
+            <td style="padding: 8px 14px; font-family: monospace; color: #94a3b8;">${(r.prev_record_hash || '').slice(0, 12)}...</td>
+            <td style="padding: 8px 14px; font-family: monospace; color: #15803d; font-weight: bold;">${(r.curr_record_hash || '').slice(0, 12)}...</td>
+          </tr>
+        `;
+      }
+
+      html += `
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Renders conflict resolution alert when appointment slot is booked (409)
+     */
+    renderConflictResolution(container, error, onAcceptSuggested = null) {
+      if (!container) return;
+      const suggestedSlot = error?.details?.suggested_next_slot;
+      const messageAr = error?.messageAr || 'الموعد محجوز مسبقاً لدى الطبيب.';
+
+      let html = `
+        <div class="hv-conflict-resolution-card" role="alert" style="padding: 16px; border-radius: 8px; background: #fffbeb; border: 1px solid #fef3c7; color: #92400e; margin-bottom: 16px;">
+          <div style="display: flex; align-items: flex-start; gap: 10px;">
+            <span style="font-size: 22px;">⏳</span>
+            <div style="flex: 1;">
+              <strong style="display: block; font-size: 14px; margin-bottom: 4px;">${messageAr}</strong>
+              ${suggestedSlot ? `
+                <div style="font-size: 13px; color: #78350f; margin-bottom: 10px;">
+                  أقرب موعد متاح لدى الطبيب: <strong>${suggestedSlot}</strong>
+                </div>
+              ` : ''}
+              ${suggestedSlot && onAcceptSuggested ? `
+                <button type="button" class="hv-btn-accept-slot" style="background: #d97706; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer;">
+                  📅 حجز الموعد المقترح
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+
+      if (suggestedSlot && onAcceptSuggested) {
+        const btn = container.querySelector('.hv-btn-accept-slot');
+        if (btn) {
+          btn.addEventListener('click', () => onAcceptSuggested(suggestedSlot));
+        }
+      }
+    }
+
+    /**
+     * Renders database pool exhaustion (503) retry banner
+     */
+    renderDatabasePoolExhaustionAlert(container, error, onRetry = null) {
+      if (!container) return;
+      const messageAr = 'خادم قاعدة البيانات يخضع لضغط مرتفع حالياً، جاري إعادة المحاولة التلقائية...';
+
+      let html = `
+        <div class="hv-db-pool-alert" role="status" aria-live="polite" style="padding: 14px 18px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 20px; animation: hvSpin 2s linear infinite;">🔄</span>
+            <div>
+              <strong style="display: block; font-size: 13px;">${messageAr}</strong>
+              <span style="font-size: 12px; color: #3b82f6;">مجمّع اتصالات PostgreSQL قيد استعادة الموارد</span>
+            </div>
+          </div>
+          ${onRetry ? `
+            <button type="button" class="hv-btn-db-retry" style="background: #2563eb; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;">
+              إعادة الاتصال
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      container.innerHTML = html;
+      if (onRetry) {
+        const btn = container.querySelector('.hv-btn-db-retry');
+        if (btn) btn.addEventListener('click', () => onRetry());
+      }
+    }
+  }
+
+  // Export module
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = FastApiUiConnector;
+  }
+  global.HealthVibes = global.HealthVibes || {};
+  global.HealthVibes.FastApiUiConnector = FastApiUiConnector;
+
+})(typeof globalThis !== 'undefined' ? globalThis : this);

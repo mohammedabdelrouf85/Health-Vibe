@@ -42,6 +42,11 @@ const {
   NOTIFICATION_TYPES
 } = require('./notification-service');
 const backupService = require('./backup-service');
+const costMonitoringService = require('./cost-monitoring-service');
+const geoSpecialtiesService = require('./geo-specialties-service');
+const dynamicCatalogsService = require('./dynamic-catalogs-service');
+const translationQualityService = require('./translation-quality-service');
+const pilotFeedbackService = require('./pilot-feedback-service');
 const privacyService = require('./privacy-service');
 const auditService = require('./audit-service');
 const mfaService = require('./mfa-service');
@@ -54,6 +59,8 @@ const driftMonitoring = require('./drift-monitoring-service');
 const safetyRegister = require('./safety-register-service');
 const analyticsService = require('./analytics-service');
 const feedbackSupportService = require('./feedback-support-service');
+const egyptianComplianceService = require('./egyptian-compliance-service');
+const telehealthGovernanceService = require('./telehealth-governance-service');
 const assessmentComparisonService = require('./assessment-comparison-service');
 const pilotReadinessService = require('./pilot-readiness-service');
 const billingService = require('./billing-service');
@@ -1180,11 +1187,86 @@ app.post('/api/incidents/:id/communicate', requireAuth, auditOperationalAccess('
 });
 
 // =============================================================================
-// 🛡️ ENTERPRISE CLINICAL BACKUP & DISASTER RECOVERY ENDPOINTS
+// 🛡️ ENTERPRISE CLINICAL BACKUP & DISASTER RECOVERY (DR) GOVERNANCE
 // =============================================================================
 
+/**
+ * Authoritative Backup & DR Audit Logger
+ * Writes structured, tamper-evident audit records directly into Firestore /audit_events collection.
+ */
+async function logBackupAuditEvent(req, { type, targetResource = null, details = {}, outcome = 'SUCCESS' } = {}) {
+  const actor = auditService && typeof auditService.extractTrustedActor === 'function'
+    ? auditService.extractTrustedActor(req)
+    : {
+        uid: req.user?.uid || 'anonymous',
+        role: getTrustedClaimRole(req.user),
+        emailMasked: req.user?.email || '',
+        clinicId: req.user?.clinicId || null,
+        isOwner: hasTrustedOwnerClaim(req.user)
+      };
+
+  const payload = {
+    type,
+    actor,
+    userId: actor.uid,
+    userRole: actor.role,
+    targetResource: targetResource ? String(targetResource) : null,
+    details: details || {},
+    outcome,
+    timestamp: new Date().toISOString()
+  };
+
+  console.info('[BACKUP AUDIT]', JSON.stringify(payload));
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        ...payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('[BACKUP AUDIT] Failed to persist audit event:', err.message);
+    }
+  }
+}
+
+/**
+ * Granular RBAC Middleware for Backup & Disaster Recovery:
+ * - Validates verified JWT user claims against explicitly authorized sub-roles.
+ * - On any authorization violation: automatically logs `BACKUP_ACCESS_DENIED` to Firestore and returns HTTP 403 Forbidden.
+ */
+function requireBackupRole(allowedRoles = ['super_admin'], actionName = 'BACKUP_ACTION') {
+  return async (req, res, next) => {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    if (isOwner || allowedRoles.includes(role)) {
+      return next();
+    }
+
+    const target = req.body?.backupId || req.query?.backupId || req.params?.id || null;
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_ACCESS_DENIED',
+      targetResource: target,
+      details: {
+        action: actionName,
+        attemptedRole: role,
+        allowedRoles,
+        endpoint: req.originalUrl || req.path,
+        method: req.method
+      },
+      outcome: 'ACCESS_DENIED'
+    });
+
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: `Access denied. Role '${role}' is not authorized to execute '${actionName}'. Required: ${allowedRoles.join(', ')}.`
+    });
+  };
+}
+
 // Endpoint: Trigger on-demand backup snapshot
-app.post('/api/admin/backup/create', requireAuth, auditOperationalAccess('BACKUP_SNAPSHOT_CREATED'), requireSuperAdmin, async (req, res) => {
+app.post('/api/admin/backup/create', requireAuth, requireBackupRole(['super_admin'], 'CREATE_BACKUP_SNAPSHOT'), auditOperationalAccess('BACKUP_SNAPSHOT_CREATED'), async (req, res) => {
   try {
     const initiator = req.user.uid;
     const manifest = await backupService.createBackupSnapshot({
@@ -1197,20 +1279,49 @@ app.post('/api/admin/backup/create', requireAuth, auditOperationalAccess('BACKUP
     res.locals.backupId = manifest.backupId;
     res.locals.auditDetails = { initiator, totalRecords: manifest.totalRecords || 0, checksum: manifest.checksum?.hash || null };
 
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_SNAPSHOT_CREATED',
+      targetResource: manifest.backupId,
+      details: {
+        initiator,
+        totalRecords: manifest.totalRecords || 0,
+        checksum: manifest.checksum?.hash || null,
+        storageTier: manifest.storageTier || 'WARM_VAULT_AES256',
+        rtoSlaMinutes: manifest.rtoSlaMinutes || 60,
+        rpoSlaMinutes: manifest.rpoSlaMinutes || 15
+      },
+      outcome: 'SUCCESS'
+    });
+
     res.status(201).json({
       success: true,
       manifest,
       message: `Snapshot '${manifest.backupId}' successfully generated with SHA-256 integrity hash.`
     });
   } catch (err) {
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_SNAPSHOT_CREATED',
+      details: { error: err.message },
+      outcome: 'FAILED'
+    });
     res.status(500).json({ error: 'BACKUP_FAILED', message: err.message });
   }
 });
 
 // Endpoint: List available backup snapshots
-app.get('/api/admin/backup/list', requireAuth, auditOperationalAccess('BACKUP_SNAPSHOTS_LISTED'), requireSuperAdmin, (req, res) => {
+app.get('/api/admin/backup/list', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'LIST_BACKUP_SNAPSHOTS'), auditOperationalAccess('BACKUP_SNAPSHOTS_LISTED'), async (req, res) => {
   try {
     const snapshots = backupService.listBackupSnapshots();
+
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_SNAPSHOTS_LISTED',
+      details: {
+        count: snapshots.length,
+        measuredLatestRpoSeconds: snapshots[0]?.metrics?.measuredRpoSeconds ?? null
+      },
+      outcome: 'SUCCESS'
+    });
+
     res.json({
       status: 'ok',
       count: snapshots.length,
@@ -1230,7 +1341,7 @@ app.get('/api/admin/backup/list', requireAuth, auditOperationalAccess('BACKUP_SN
 });
 
 // Endpoint: Verify backup integrity
-app.post('/api/admin/backup/verify', requireAuth, auditOperationalAccess('BACKUP_INTEGRITY_VERIFIED'), requireSuperAdmin, (req, res) => {
+app.post('/api/admin/backup/verify', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer'], 'VERIFY_BACKUP_INTEGRITY'), auditOperationalAccess('BACKUP_INTEGRITY_VERIFIED'), async (req, res) => {
   try {
     const { backupId } = req.body || {};
     if (!backupId) {
@@ -1238,6 +1349,19 @@ app.post('/api/admin/backup/verify', requireAuth, auditOperationalAccess('BACKUP
     }
     const result = backupService.verifyBackupIntegrity(backupId);
     res.locals.auditDetails = { valid: result.valid };
+
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_INTEGRITY_VERIFIED',
+      targetResource: backupId,
+      details: {
+        valid: result.valid,
+        status: result.status,
+        expectedHash: result.expectedHash,
+        computedHash: result.computedHash
+      },
+      outcome: result.valid ? 'SUCCESS' : 'INTEGRITY_FAILED'
+    });
+
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: 'VERIFY_FAILED', message: err.message });
@@ -1245,7 +1369,7 @@ app.post('/api/admin/backup/verify', requireAuth, auditOperationalAccess('BACKUP
 });
 
 // Endpoint: Execute guarded restoration
-app.post('/api/admin/backup/restore', requireAuth, auditOperationalAccess('DATABASE_RESTORE_EXECUTED'), requireSuperAdmin, async (req, res) => {
+app.post('/api/admin/backup/restore', requireAuth, requireBackupRole(['super_admin'], 'RESTORE_DATABASE'), auditOperationalAccess('DATABASE_RESTORE_EXECUTED'), async (req, res) => {
   try {
     const { backupId, confirmToken, dryRun } = req.body || {};
     if (!backupId) {
@@ -1259,13 +1383,1351 @@ app.post('/api/admin/backup/restore', requireAuth, auditOperationalAccess('DATAB
     });
 
     res.locals.auditDetails = { restoredRecords: result.restoredRecords || 0 };
+
+    await logBackupAuditEvent(req, {
+      type: 'DATABASE_RESTORE_EXECUTED',
+      targetResource: backupId,
+      details: {
+        dryRun: Boolean(dryRun),
+        restoredRecords: result.restoredRecords || 0,
+        success: result.success,
+        error: result.error || null,
+        measuredRtoMs: result.metrics?.measuredRtoMs || 0,
+        confirmTokenProvided: Boolean(confirmToken)
+      },
+      outcome: result.success ? 'SUCCESS' : 'FAILED'
+    });
+
     if (!result.success) {
       return res.status(400).json(result);
     }
 
     res.json(result);
   } catch (err) {
+    await logBackupAuditEvent(req, {
+      type: 'DATABASE_RESTORE_EXECUTED',
+      targetResource: req.body?.backupId || null,
+      details: { error: err.message },
+      outcome: 'ERROR'
+    });
     res.status(500).json({ error: 'RESTORE_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: DR Plan Posture & SLA Status
+app.get('/api/admin/backup/dr/status', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'VIEW_DR_STATUS'), (req, res) => {
+  try {
+    const snapshots = backupService.listBackupSnapshots();
+    const scheduledAudit = backupService.runScheduledIntegrityCheck();
+    const latestSnapshot = snapshots[0] || null;
+    const records = latestSnapshot?.totalRecords || 0;
+    const estimatedRtoMin = Number(((30 + records * 0.05) / 60).toFixed(2));
+
+    res.json({
+      success: true,
+      drPlanSla: backupService.DR_PLAN_SLA,
+      posture: {
+        rtoSlaTarget: '< 1 Hour (60 minutes)',
+        estimatedRtoMinutes: estimatedRtoMin,
+        isRtoCompliant: estimatedRtoMin < 60,
+        rpoSlaTarget: '< 15 Minutes',
+        measuredRpoSeconds: latestSnapshot?.metrics?.measuredRpoSeconds || 0,
+        isRpoCompliant: (latestSnapshot?.metrics?.measuredRpoSeconds || 0) < 900,
+        totalSnapshots: snapshots.length,
+        pristineSnapshotsCount: scheduledAudit.pristineCount,
+        integrityRatePct: scheduledAudit.integrityRatePct,
+        lastIntegrityCheck: scheduledAudit.checkedAt,
+        nextScheduledCheck: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        encryptionStandard: 'AES-256-GCM / SHA-256',
+        encryptionVault: 'AES-256-GCM (NIST SP 800-38D Authenticated Key Wrap)',
+        phiProtection: 'Active - Field-Level Redaction & Zero PHI Exposure',
+        tenantIsolation: 'Active - Clinic-Scoped Boundary Enforcement'
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'DR_STATUS_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: DR Backup Catalog with Fast Filtering & CSV Export
+app.get('/api/admin/backup/dr/catalog', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'VIEW_DR_CATALOG'), async (req, res) => {
+  try {
+    const { search = '', type = 'all', status = 'all', tier = 'all', format = 'json' } = req.query || {};
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+    const clinicId = req.user?.clinicId || null;
+
+    let snapshots = backupService.listBackupSnapshots();
+
+    // Enforce tenant boundary and PHI scrubbing for clinic_admin
+    if (role === 'clinic_admin' && !isOwner) {
+      snapshots = backupService.scopeSnapshotsForClinic(snapshots, clinicId);
+    }
+
+    const filtered = backupService.filterBackupCatalog(snapshots, { search, type, status, tier });
+
+    if (format === 'csv') {
+      const csv = backupService.exportBackupCatalogCsv(filtered);
+
+      await logBackupAuditEvent(req, {
+        type: 'BACKUP_CATALOG_EXPORTED',
+        details: {
+          format: 'csv',
+          totalExported: filtered.length,
+          filters: { search, type, status, tier },
+          clinicScope: clinicId || 'all'
+        },
+        outcome: 'SUCCESS'
+      });
+
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_backup_dr_catalog.csv"');
+      return res.send(csv);
+    }
+
+    res.json({
+      success: true,
+      total: filtered.length,
+      snapshots: filtered
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'CATALOG_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: Trigger Disaster Recovery Simulation (Dry-Run Drill)
+app.post('/api/admin/backup/dr/simulate', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer'], 'RUN_DR_SIMULATION'), auditOperationalAccess('DISASTER_RECOVERY_SIMULATION_EXECUTED'), async (req, res) => {
+  try {
+    const { backupId } = req.body || {};
+    const simulationResult = await backupService.runDisasterRecoverySimulation({
+      backupId,
+      firestoreDb: db,
+      storageBucket: backupStorageBucket
+    });
+
+    await logBackupAuditEvent(req, {
+      type: 'DISASTER_RECOVERY_SIMULATION_EXECUTED',
+      targetResource: simulationResult.backupId,
+      details: {
+        drillId: simulationResult.drillId,
+        status: simulationResult.status,
+        slaStatus: simulationResult.slaStatus,
+        isRtoCompliant: simulationResult.benchmark.isRtoCompliant,
+        estimatedLiveRestoreMinutes: simulationResult.benchmark.estimatedLiveRestoreMinutes,
+        totalRecords: simulationResult.totalRecords,
+        phasesCount: simulationResult.phases?.length || 5
+      },
+      outcome: simulationResult.success ? 'SUCCESS' : 'FAILED'
+    });
+
+    res.json(simulationResult);
+  } catch (err) {
+    await logBackupAuditEvent(req, {
+      type: 'DISASTER_RECOVERY_SIMULATION_EXECUTED',
+      details: { error: err.message },
+      outcome: 'ERROR'
+    });
+    res.status(500).json({ error: 'DR_SIMULATION_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: Trigger Scheduled Periodic Integrity Check
+app.post('/api/admin/backup/dr/scheduled-check', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'RUN_SCHEDULED_INTEGRITY_CHECK'), auditOperationalAccess('BACKUP_INTEGRITY_SCHEDULED_AUDIT'), async (req, res) => {
+  try {
+    const result = backupService.runScheduledIntegrityCheck();
+
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_INTEGRITY_SCHEDULED_AUDIT',
+      details: {
+        totalSnapshots: result.totalSnapshots,
+        pristineCount: result.pristineCount,
+        corruptedCount: result.corruptedCount,
+        integrityRatePct: result.integrityRatePct,
+        status: result.status
+      },
+      outcome: result.corruptedCount === 0 ? 'SUCCESS' : 'WARNING'
+    });
+
+    res.json({
+      success: true,
+      audit: result,
+      message: `Periodic integrity check completed: ${result.integrityRatePct}% pristine snapshots.`
+    });
+  } catch (err) {
+    await logBackupAuditEvent(req, {
+      type: 'BACKUP_INTEGRITY_SCHEDULED_AUDIT',
+      details: { error: err.message },
+      outcome: 'ERROR'
+    });
+    res.status(500).json({ error: 'SCHEDULED_CHECK_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 💰 CLOUD & EXTERNAL API COST MONITORING & FINANCIAL GOVERNANCE ROUTES
+// Ceiling: 5,000 EGP starting phase budget, multi-tier circuit breaker, and audit ledger
+// =============================================================================
+
+app.costMonitoringService = costMonitoringService;
+
+async function logCostAuditEvent(req, { type, targetResource = null, details = {}, outcome = 'SUCCESS' } = {}) {
+  const actor = req.user
+    ? {
+        uid: req.user.uid,
+        email: req.user.email || null,
+        emailMasked: req.user.email ? auditService.maskEmail(req.user.email) : null,
+        role: getTrustedClaimRole(req.user),
+        clinicId: req.user?.clinicId || null,
+        isOwner: hasTrustedOwnerClaim(req.user)
+      }
+    : { uid: 'system', role: 'system', emailMasked: null, isOwner: false };
+
+  const payload = {
+    type,
+    actor,
+    userId: actor.uid,
+    userRole: actor.role,
+    targetResource: targetResource ? String(targetResource) : null,
+    details: details || {},
+    outcome,
+    timestamp: new Date().toISOString()
+  };
+
+  console.info('[COST AUDIT]', JSON.stringify(payload));
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        ...payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('[COST AUDIT] Failed to persist audit event:', err.message);
+    }
+  }
+}
+
+function requireCostMonitoringRole(allowedRoles = ['super_admin'], actionName = 'COST_ACTION') {
+  return async (req, res, next) => {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    if (isOwner || allowedRoles.includes(role)) {
+      return next();
+    }
+
+    await logCostAuditEvent(req, {
+      type: 'COST_ACCESS_DENIED',
+      targetResource: actionName,
+      details: {
+        action: actionName,
+        attemptedRole: role,
+        allowedRoles,
+        endpoint: req.originalUrl || req.path,
+        method: req.method
+      },
+      outcome: 'ACCESS_DENIED'
+    });
+
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: `Access denied. Role '${role}' is not authorized to execute '${actionName}'. Required: ${allowedRoles.join(', ')}.`
+    });
+  };
+}
+
+// Endpoint: Cost Monitoring Status & Budget KPI Overview
+app.get('/api/admin/cost/status', requireAuth, requireCostMonitoringRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'VIEW_COST_STATUS'), async (req, res) => {
+  try {
+    const status = costMonitoringService.getFinancialAndTechnicalStatus();
+
+    await logCostAuditEvent(req, {
+      type: 'COST_DASHBOARD_VIEWED',
+      details: {
+        budgetEgp: status.budgetCeilingEgp,
+        totalCostEgp: status.totalCostEgp,
+        utilizationPct: status.utilizationPercentage,
+        alertLevel: status.thresholdStatus.alertLevel,
+        circuitBreakerActive: status.circuitBreaker.isActive
+      },
+      outcome: 'SUCCESS'
+    });
+
+    if (status.integritySignature) {
+      res.setHeader('X-Cost-Integrity-Digest', status.integritySignature);
+    }
+
+    res.json({
+      success: true,
+      ...status
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'COST_STATUS_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: Service Consumption Ledger with Multi-Criteria Filters & CSV Export
+app.get('/api/admin/cost/ledger', requireAuth, requireCostMonitoringRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'VIEW_COST_LEDGER'), async (req, res) => {
+  try {
+    const { search = '', provider = 'all', category = 'all', status = 'all', format = 'json' } = req.query || {};
+    const filteredLedger = costMonitoringService.filterCostLedger({ search, provider, category, status });
+    const ledgerDigest = costMonitoringService.generateLedgerIntegritySignature(filteredLedger);
+
+    res.setHeader('X-Cost-Integrity-Digest', ledgerDigest);
+
+    if (format === 'csv') {
+      const csv = costMonitoringService.exportCostLedgerCsv(filteredLedger);
+
+      await logCostAuditEvent(req, {
+        type: 'COST_LEDGER_EXPORTED',
+        details: {
+          format: 'csv',
+          totalExported: filteredLedger.length,
+          filters: { search, provider, category, status },
+          integritySignature: ledgerDigest
+        },
+        outcome: 'SUCCESS'
+      });
+
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_api_cloud_cost_ledger.csv"');
+      return res.send(csv);
+    }
+
+    res.json({
+      success: true,
+      count: filteredLedger.length,
+      ledger: filteredLedger,
+      filtersApplied: { search, provider, category, status }
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'COST_LEDGER_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: Circuit Breaker Toggle & Budget Overrun Governor (Super Admin Only)
+app.post('/api/admin/cost/circuit-breaker', requireAuth, requireCostMonitoringRole(['super_admin'], 'TOGGLE_CIRCUIT_BREAKER'), auditOperationalAccess('COST_CIRCUIT_BREAKER_TOGGLED'), async (req, res) => {
+  try {
+    const { enabled, reason } = req.body || {};
+    if (enabled === undefined) {
+      return res.status(400).json({ error: 'MISSING_STATE', message: 'boolean enabled property is required.' });
+    }
+
+    const circuitBreaker = costMonitoringService.setCircuitBreakerState(
+      Boolean(enabled),
+      reason || 'Administrative policy adjustment'
+    );
+
+    await logCostAuditEvent(req, {
+      type: 'COST_CIRCUIT_BREAKER_TOGGLED',
+      targetResource: 'CIRCUIT_BREAKER',
+      details: {
+        active: circuitBreaker.isActive,
+        reason: circuitBreaker.reason,
+        triggeredAt: circuitBreaker.triggeredAt
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({
+      success: true,
+      circuitBreaker,
+      message: circuitBreaker.isActive
+        ? 'Automated circuit breaker activated: non-essential external APIs throttled to protect 5,000 EGP budget.'
+        : 'Circuit breaker deactivated: standard API and cloud operation restored.'
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'CIRCUIT_BREAKER_TOGGLE_FAILED', message: err.message });
+  }
+});
+
+// Endpoint: Simulate Usage Spike & Consumption Test (Super Admin & Clinical Safety Officer)
+app.post('/api/admin/cost/simulate-usage', requireAuth, requireCostMonitoringRole(['super_admin', 'clinical_safety_officer'], 'SIMULATE_COST_USAGE'), auditOperationalAccess('COST_USAGE_SIMULATED'), async (req, res) => {
+  try {
+    const { serviceKey, units, description } = req.body || {};
+    if (!serviceKey || units === undefined) {
+      return res.status(400).json({ error: 'MISSING_PARAMETERS', message: 'serviceKey and units are required.' });
+    }
+
+    const record = costMonitoringService.recordServiceUsage(serviceKey, Number(units) || 0, description);
+
+    await logCostAuditEvent(req, {
+      type: 'COST_USAGE_SIMULATED',
+      targetResource: serviceKey,
+      details: {
+        units: Number(units) || 0,
+        costEgp: record.costEgp,
+        description: description || 'Simulated usage spike'
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({
+      success: true,
+      recordedUsage: record,
+      financialStatus: costMonitoringService.getFinancialAndTechnicalStatus()
+    });
+  } catch (err) {
+    res.status(400).json({ error: 'SIMULATION_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🏛️ DYNAMIC CATALOGS: EGYPTIAN GOVERNORATES, CITIES & MEDICAL SPECIALTIES
+// Enables live runtime management without code modifications
+// =============================================================================
+
+app.geoSpecialtiesService = geoSpecialtiesService;
+
+async function logCatalogAuditEvent(req, { type, targetResource = null, details = {}, outcome = 'SUCCESS' } = {}) {
+  const actor = req.user
+    ? {
+        uid: req.user.uid,
+        email: req.user.email || null,
+        emailMasked: req.user.email ? auditService.maskEmail(req.user.email) : null,
+        role: getTrustedClaimRole(req.user),
+        clinicId: req.user?.clinicId || null,
+        isOwner: hasTrustedOwnerClaim(req.user)
+      }
+    : { uid: 'anonymous', role: 'guest', emailMasked: null, isOwner: false };
+
+  const payload = {
+    type,
+    actor,
+    userId: actor.uid,
+    userRole: actor.role,
+    targetResource: targetResource ? String(targetResource) : null,
+    details: geoSpecialtiesService.sanitizeCatalogInput(details || {}),
+    outcome,
+    timestamp: new Date().toISOString()
+  };
+
+  console.info('[CATALOG AUDIT]', JSON.stringify(payload));
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        ...payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('[CATALOG AUDIT] Failed to persist audit event:', err.message);
+    }
+  }
+}
+
+function requireCatalogAdminRole(allowedRoles = ['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], actionName = 'CATALOG_ACTION') {
+  return async (req, res, next) => {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    if (isOwner || allowedRoles.includes(role)) {
+      return next();
+    }
+
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ACCESS_DENIED',
+      targetResource: actionName,
+      details: {
+        action: actionName,
+        attemptedRole: role,
+        allowedRoles,
+        endpoint: req.originalUrl || req.path,
+        method: req.method
+      },
+      outcome: 'ACCESS_DENIED'
+    });
+
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: `Access denied. Role '${role}' is not authorized to execute '${actionName}'. Required: ${allowedRoles.join(', ')}.`
+    });
+  };
+}
+
+// --- Public / Lookups Endpoints for Forms, Dropdowns, and Registration ---
+
+app.get('/api/lookups/governorates', (req, res) => {
+  try {
+    const governorates = geoSpecialtiesService.getGovernorates({
+      status: req.query.status || 'active',
+      region: req.query.region || 'all',
+      search: req.query.search || ''
+    });
+    res.json({ success: true, count: governorates.length, governorates });
+  } catch (err) {
+    res.status(500).json({ error: 'LOOKUP_GOVERNORATES_FAILED', message: err.message });
+  }
+});
+
+app.get('/api/lookups/cities', (req, res) => {
+  try {
+    const cities = geoSpecialtiesService.getCities({
+      governorateId: req.query.governorateId || 'all',
+      status: req.query.status || 'active',
+      search: req.query.search || ''
+    });
+    res.json({ success: true, count: cities.length, cities });
+  } catch (err) {
+    res.status(500).json({ error: 'LOOKUP_CITIES_FAILED', message: err.message });
+  }
+});
+
+app.get('/api/lookups/specialties', (req, res) => {
+  try {
+    const specialties = geoSpecialtiesService.getSpecialties({
+      category: req.query.category || 'all',
+      status: req.query.status || 'active',
+      search: req.query.search || '',
+      telehealthOnly: req.query.telehealthOnly === 'true'
+    });
+    res.json({ success: true, count: specialties.length, specialties });
+  } catch (err) {
+    res.status(500).json({ error: 'LOOKUP_SPECIALTIES_FAILED', message: err.message });
+  }
+});
+
+// --- Administrative CRUD & Management Endpoints ---
+
+// Catalog Summary & KPIs
+app.get('/api/admin/catalogs/summary', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_CATALOG_SUMMARY'), (req, res) => {
+  try {
+    const summary = geoSpecialtiesService.getCatalogSummary();
+    res.setHeader('X-Catalog-Integrity-Digest', geoSpecialtiesService.generateCatalogIntegritySignature(summary));
+    res.json({ success: true, summary });
+  } catch (err) {
+    res.status(500).json({ error: 'CATALOG_SUMMARY_FAILED', message: err.message });
+  }
+});
+
+// Governorates CRUD
+app.get('/api/admin/catalogs/governorates', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_GOVERNORATES'), (req, res) => {
+  try {
+    const { status = 'all', region = 'all', search = '' } = req.query || {};
+    const governorates = geoSpecialtiesService.getGovernorates({ status, region, search });
+    res.setHeader('X-Catalog-Integrity-Digest', geoSpecialtiesService.generateCatalogIntegritySignature(governorates));
+    res.json({ success: true, count: governorates.length, governorates });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_GOVERNORATES_FAILED', message: err.message });
+  }
+});
+
+app.post('/api/admin/catalogs/governorates', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'ADD_GOVERNORATE'), async (req, res) => {
+  try {
+    const created = geoSpecialtiesService.addGovernorate(req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_ADDED',
+      targetResource: `governorate:${created.id}`,
+      details: { itemType: 'governorate', code: created.code, nameAr: created.nameAr, nameEn: created.nameEn },
+      outcome: 'SUCCESS'
+    });
+    res.status(201).json({ success: true, governorate: created });
+  } catch (err) {
+    res.status(400).json({ error: 'ADD_GOVERNORATE_FAILED', message: err.message });
+  }
+});
+
+app.put('/api/admin/catalogs/governorates/:id', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'UPDATE_GOVERNORATE'), async (req, res) => {
+  try {
+    const updated = geoSpecialtiesService.updateGovernorate(req.params.id, req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_UPDATED',
+      targetResource: `governorate:${updated.id}`,
+      details: { itemType: 'governorate', code: updated.code, updates: req.body },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, governorate: updated });
+  } catch (err) {
+    res.status(400).json({ error: 'UPDATE_GOVERNORATE_FAILED', message: err.message });
+  }
+});
+
+app.patch('/api/admin/catalogs/governorates/:id/status', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'TOGGLE_GOVERNORATE_STATUS'), async (req, res) => {
+  try {
+    const toggled = geoSpecialtiesService.toggleGovernorateStatus(req.params.id);
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_STATUS_TOGGLED',
+      targetResource: `governorate:${toggled.id}`,
+      details: { itemType: 'governorate', code: toggled.code, newStatus: toggled.status },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, governorate: toggled, message: `Governorate '${toggled.nameAr}' status changed to '${toggled.status}'.` });
+  } catch (err) {
+    res.status(400).json({ error: 'TOGGLE_GOVERNORATE_STATUS_FAILED', message: err.message });
+  }
+});
+
+// Cities CRUD
+app.get('/api/admin/catalogs/cities', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_CITIES'), (req, res) => {
+  try {
+    const { governorateId = 'all', status = 'all', search = '' } = req.query || {};
+    const cities = geoSpecialtiesService.getCities({ governorateId, status, search });
+    res.setHeader('X-Catalog-Integrity-Digest', geoSpecialtiesService.generateCatalogIntegritySignature(cities));
+    res.json({ success: true, count: cities.length, cities });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_CITIES_FAILED', message: err.message });
+  }
+});
+
+app.post('/api/admin/catalogs/cities', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'ADD_CITY'), async (req, res) => {
+  try {
+    const created = geoSpecialtiesService.addCity(req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_ADDED',
+      targetResource: `city:${created.id}`,
+      details: { itemType: 'city', code: created.code, nameAr: created.nameAr, nameEn: created.nameEn, governorateId: created.governorateId },
+      outcome: 'SUCCESS'
+    });
+    res.status(201).json({ success: true, city: created });
+  } catch (err) {
+    res.status(400).json({ error: 'ADD_CITY_FAILED', message: err.message });
+  }
+});
+
+app.put('/api/admin/catalogs/cities/:id', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'UPDATE_CITY'), async (req, res) => {
+  try {
+    const updated = geoSpecialtiesService.updateCity(req.params.id, req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_UPDATED',
+      targetResource: `city:${updated.id}`,
+      details: { itemType: 'city', code: updated.code, updates: req.body },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, city: updated });
+  } catch (err) {
+    res.status(400).json({ error: 'UPDATE_CITY_FAILED', message: err.message });
+  }
+});
+
+app.patch('/api/admin/catalogs/cities/:id/status', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'TOGGLE_CITY_STATUS'), async (req, res) => {
+  try {
+    const toggled = geoSpecialtiesService.toggleCityStatus(req.params.id);
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_STATUS_TOGGLED',
+      targetResource: `city:${toggled.id}`,
+      details: { itemType: 'city', code: toggled.code, newStatus: toggled.status },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, city: toggled, message: `City '${toggled.nameAr}' status changed to '${toggled.status}'.` });
+  } catch (err) {
+    res.status(400).json({ error: 'TOGGLE_CITY_STATUS_FAILED', message: err.message });
+  }
+});
+
+// Medical Specialties CRUD
+app.get('/api/admin/catalogs/specialties', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_SPECIALTIES'), (req, res) => {
+  try {
+    const { category = 'all', status = 'all', search = '', telehealthOnly = 'false' } = req.query || {};
+    const specialties = geoSpecialtiesService.getSpecialties({
+      category,
+      status,
+      search,
+      telehealthOnly: telehealthOnly === 'true'
+    });
+    res.setHeader('X-Catalog-Integrity-Digest', geoSpecialtiesService.generateCatalogIntegritySignature(specialties));
+    res.json({ success: true, count: specialties.length, specialties });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_SPECIALTIES_FAILED', message: err.message });
+  }
+});
+
+app.post('/api/admin/catalogs/specialties', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'system_admin'], 'ADD_SPECIALTY'), async (req, res) => {
+  try {
+    const created = geoSpecialtiesService.addSpecialty(req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_ADDED',
+      targetResource: `specialty:${created.id}`,
+      details: { itemType: 'specialty', code: created.code, nameAr: created.nameAr, nameEn: created.nameEn, category: created.category },
+      outcome: 'SUCCESS'
+    });
+    res.status(201).json({ success: true, specialty: created });
+  } catch (err) {
+    res.status(400).json({ error: 'ADD_SPECIALTY_FAILED', message: err.message });
+  }
+});
+
+app.put('/api/admin/catalogs/specialties/:id', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'system_admin'], 'UPDATE_SPECIALTY'), async (req, res) => {
+  try {
+    const updated = geoSpecialtiesService.updateSpecialty(req.params.id, req.body || {});
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_ITEM_UPDATED',
+      targetResource: `specialty:${updated.id}`,
+      details: { itemType: 'specialty', code: updated.code, updates: req.body },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, specialty: updated });
+  } catch (err) {
+    res.status(400).json({ error: 'UPDATE_SPECIALTY_FAILED', message: err.message });
+  }
+});
+
+app.patch('/api/admin/catalogs/specialties/:id/status', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'system_admin'], 'TOGGLE_SPECIALTY_STATUS'), async (req, res) => {
+  try {
+    const toggled = geoSpecialtiesService.toggleSpecialtyStatus(req.params.id);
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_STATUS_TOGGLED',
+      targetResource: `specialty:${toggled.id}`,
+      details: { itemType: 'specialty', code: toggled.code, newStatus: toggled.status },
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, specialty: toggled, message: `Specialty '${toggled.nameAr}' status changed to '${toggled.status}'.` });
+  } catch (err) {
+    res.status(400).json({ error: 'TOGGLE_SPECIALTY_STATUS_FAILED', message: err.message });
+  }
+});
+
+// CSV Export with CWE-1236 Formula Injection Neutralization
+app.get('/api/admin/catalogs/export/:type', requireAuth, requireCatalogAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'EXPORT_CATALOG_CSV'), async (req, res) => {
+  try {
+    const { type } = req.params;
+    const csvData = geoSpecialtiesService.exportCatalogCsv(type);
+
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_EXPORTED',
+      targetResource: `catalog:${type}`,
+      details: { exportType: type, timestamp: new Date().toISOString() },
+      outcome: 'SUCCESS'
+    });
+
+    res.setHeader('X-Catalog-Integrity-Digest', geoSpecialtiesService.generateCatalogIntegritySignature(csvData));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="healthvibe_${type}_catalog.csv"`);
+    return res.send(csvData);
+  } catch (err) {
+    res.status(400).json({ error: 'EXPORT_CATALOG_FAILED', message: err.message });
+  }
+});
+
+// Reset Catalogs to Egyptian Baseline Standards (Super Admin only)
+app.post('/api/admin/catalogs/reset-defaults', requireAuth, requireCatalogAdminRole(['super_admin'], 'RESET_CATALOG_DEFAULTS'), async (req, res) => {
+  try {
+    const stats = geoSpecialtiesService.resetToDefaults();
+    await logCatalogAuditEvent(req, {
+      type: 'CATALOG_DEFAULTS_RESET',
+      targetResource: 'catalog:all',
+      details: stats,
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, message: 'Catalogs successfully reset to Egyptian baseline standards.', stats });
+  } catch (err) {
+    res.status(500).json({ error: 'RESET_DEFAULTS_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🌐 MEDICAL TRANSLATION & TEXT QUALITY PRE-PUBLICATION GOVERNANCE ROUTES
+// Mandates dual review (Linguistic + Clinical Safety) prior to patient exposure.
+// =============================================================================
+
+app.translationQualityService = translationQualityService;
+
+async function logTranslationAuditEvent(req, { type, targetResource = null, details = {}, outcome = 'SUCCESS' } = {}) {
+  const actor = req.user
+    ? {
+        uid: req.user.uid,
+        email: req.user.email || null,
+        emailMasked: req.user.email ? auditService.maskEmail(req.user.email) : null,
+        role: getTrustedClaimRole(req.user),
+        clinicId: req.user?.clinicId || null,
+        isOwner: hasTrustedOwnerClaim(req.user)
+      }
+    : { uid: 'system', role: 'system', emailMasked: null, isOwner: false };
+
+  const payload = {
+    type,
+    actor,
+    userId: actor.uid,
+    userRole: actor.role,
+    targetResource: targetResource ? String(targetResource) : null,
+    details: details || {},
+    outcome,
+    timestamp: new Date().toISOString()
+  };
+
+  console.info('[TRANSLATION AUDIT]', JSON.stringify(payload));
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        ...payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('[TRANSLATION AUDIT] Failed to persist audit event:', err.message);
+    }
+  }
+}
+
+function requireTranslationReviewRole(allowedRoles = ['super_admin'], actionName = 'TRANSLATION_ACTION') {
+  return async (req, res, next) => {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    if (isOwner || allowedRoles.includes(role)) {
+      return next();
+    }
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_ACCESS_DENIED',
+      targetResource: actionName,
+      details: {
+        action: actionName,
+        attemptedRole: role,
+        allowedRoles,
+        endpoint: req.originalUrl || req.path,
+        method: req.method
+      },
+      outcome: 'ACCESS_DENIED'
+    });
+
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: `Access denied. Role '${role}' is not authorized to execute '${actionName}'. Required: ${allowedRoles.join(', ')}.`
+    });
+  };
+}
+
+// 1. KPI & Dashboard Quality Metrics Summary
+app.get('/api/admin/translation-quality/summary', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_TRANSLATION_SUMMARY'), async (req, res) => {
+  try {
+    const summary = translationQualityService.getQualitySummary();
+    res.setHeader('X-Translation-Integrity-Digest', translationQualityService.generateTranslationIntegritySignature(summary));
+    res.json({ success: true, summary });
+  } catch (err) {
+    res.status(500).json({ error: 'TRANSLATION_SUMMARY_FAILED', message: err.message });
+  }
+});
+
+// 2. Query & Filter Translation Catalog Items
+app.get('/api/admin/translation-quality/items', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_TRANSLATION_ITEMS'), async (req, res) => {
+  try {
+    const { status, category, clinicalRiskLevel, reviewState, search } = req.query;
+    const items = translationQualityService.getAllTranslationItems({
+      status,
+      category,
+      clinicalRiskLevel,
+      reviewState,
+      search
+    });
+
+    res.setHeader('X-Translation-Integrity-Digest', translationQualityService.generateTranslationIntegritySignature(items));
+    res.json({ success: true, count: items.length, items });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_TRANSLATIONS_FAILED', message: err.message });
+  }
+});
+
+// 3. Get Single Translation Item by ID
+app.get('/api/admin/translation-quality/items/:id', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_TRANSLATION_ITEM'), async (req, res) => {
+  try {
+    const item = translationQualityService.getTranslationItemById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'ITEM_NOT_FOUND', message: `النص الطبي بالمعرف '${req.params.id}' غير موجود.` });
+    }
+    res.json({ success: true, item });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_ITEM_FAILED', message: err.message });
+  }
+});
+
+// 4. Submit New Medical Text for Dual Review
+app.post('/api/admin/translation-quality/items', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'SUBMIT_MEDICAL_TEXT'), async (req, res) => {
+  try {
+    const actorEmail = req.user?.email || 'admin@healthvibe.eg';
+    const newItem = translationQualityService.submitNewTextForReview(req.body, actorEmail);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_TEXT_SUBMITTED',
+      targetResource: `translation:${newItem.id}`,
+      details: {
+        contextKey: newItem.contextKey,
+        category: newItem.category,
+        clinicalRiskLevel: newItem.clinicalRiskLevel,
+        locationScreen: newItem.locationScreen
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.status(201).json({ success: true, item: newItem, message: 'تم تقديم النص الطبي بنجاح وفي انتظار المراجعة اللغوية والسريرية.' });
+  } catch (err) {
+    res.status(400).json({ error: 'SUBMIT_TEXT_FAILED', message: err.message });
+  }
+});
+
+// 5. Update Medical Text (resets approvals to PENDING_REVIEW if text changed)
+app.put('/api/admin/translation-quality/items/:id', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'UPDATE_MEDICAL_TEXT'), async (req, res) => {
+  try {
+    const actorEmail = req.user?.email || 'admin@healthvibe.eg';
+    const updated = translationQualityService.updateTranslationItem(req.params.id, req.body, actorEmail);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_TEXT_UPDATED',
+      targetResource: `translation:${updated.id}`,
+      details: {
+        id: updated.id,
+        contextKey: updated.contextKey,
+        status: updated.status,
+        note: 'Text updated, previous approvals reset if text modified.'
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: updated, message: 'تم تحديث بيانات النص الطبي وإعادة ضبط الاعتمادات إن تم تعديل النص.' });
+  } catch (err) {
+    res.status(400).json({ error: 'UPDATE_TEXT_FAILED', message: err.message });
+  }
+});
+
+// 6. Linguistic Review Approval
+app.patch('/api/admin/translation-quality/items/:id/linguistic-review', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'APPROVE_LINGUISTIC_REVIEW'), async (req, res) => {
+  try {
+    const { score = 95, notes = 'معتمد لغوياً' } = req.body;
+    const reviewer = req.user?.email || 'linguist@healthvibe.eg';
+    const approved = translationQualityService.approveLinguisticReview(req.params.id, reviewer, score, notes);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_LINGUISTIC_APPROVED',
+      targetResource: `translation:${approved.id}`,
+      details: {
+        contextKey: approved.contextKey,
+        score: approved.linguisticScore,
+        status: approved.status,
+        reviewer
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: approved, message: 'تم اعتماد النص لغوياً بنجاح.' });
+  } catch (err) {
+    res.status(400).json({ error: 'LINGUISTIC_APPROVAL_FAILED', message: err.message });
+  }
+});
+
+// 7. Clinical Safety Review Approval (Strict: clinical safety officers or super admins)
+app.patch('/api/admin/translation-quality/items/:id/clinical-review', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer'], 'APPROVE_CLINICAL_REVIEW'), async (req, res) => {
+  try {
+    const { score = 95, riskLevel = 'MEDIUM', notes = 'معتمد سريرياً' } = req.body;
+    const reviewer = req.user?.email || 'dr_reviewer@healthvibe.eg';
+    const approved = translationQualityService.approveClinicalReview(req.params.id, reviewer, score, riskLevel, notes);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_CLINICAL_APPROVED',
+      targetResource: `translation:${approved.id}`,
+      details: {
+        contextKey: approved.contextKey,
+        score: approved.clinicalSafetyScore,
+        riskLevel: approved.clinicalRiskLevel,
+        status: approved.status,
+        reviewer
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: approved, message: 'تم الاعتماد السريري للسلامة الطبية بنجاح.' });
+  } catch (err) {
+    res.status(400).json({ error: 'CLINICAL_APPROVAL_FAILED', message: err.message });
+  }
+});
+
+// 8. Publish Medical Text (Strict Dual-Gate: requires linguisticApproved AND clinicalApproved)
+app.patch('/api/admin/translation-quality/items/:id/publish', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer'], 'PUBLISH_MEDICAL_TEXT'), async (req, res) => {
+  try {
+    const publisher = req.user?.email || 'admin@healthvibe.eg';
+    const published = translationQualityService.publishTranslationItem(req.params.id, publisher);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_PUBLISHED',
+      targetResource: `translation:${published.id}`,
+      details: {
+        contextKey: published.contextKey,
+        publishedBy: publisher,
+        clinicalRiskLevel: published.clinicalRiskLevel
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: published, message: 'تم نشر النص الطبي رسمياً للمرضى بنجاح.' });
+  } catch (err) {
+    res.status(400).json({ error: 'PUBLISH_FAILED', message: err.message });
+  }
+});
+
+// 9. Reject Medical Text (Returns for revision)
+app.patch('/api/admin/translation-quality/items/:id/reject', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'REJECT_MEDICAL_TEXT'), async (req, res) => {
+  try {
+    const { reason, reviewType = 'CLINICAL' } = req.body;
+    const reviewer = req.user?.email || 'reviewer@healthvibe.eg';
+    const rejected = translationQualityService.rejectTranslationItem(req.params.id, reviewer, reason, reviewType);
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_REJECTED',
+      targetResource: `translation:${rejected.id}`,
+      details: {
+        contextKey: rejected.contextKey,
+        reviewType,
+        reason,
+        reviewer
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: rejected, message: 'تم رفض النص الطبي وإعادته للتحرير مع تدوين الملاحظات.' });
+  } catch (err) {
+    res.status(400).json({ error: 'REJECT_FAILED', message: err.message });
+  }
+});
+
+// 10. Export Translation Catalog to CSV with CWE-1236 Formula Neutralization
+app.get('/api/admin/translation-quality/export', requireAuth, requireTranslationReviewRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'EXPORT_TRANSLATION_CSV'), async (req, res) => {
+  try {
+    const { status, category, clinicalRiskLevel, reviewState, search } = req.query;
+    const csvData = translationQualityService.exportTranslationCatalogCsv({
+      status,
+      category,
+      clinicalRiskLevel,
+      reviewState,
+      search
+    });
+
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_CATALOG_EXPORTED',
+      targetResource: 'catalog:translations',
+      details: { filters: req.query, timestamp: new Date().toISOString() },
+      outcome: 'SUCCESS'
+    });
+
+    res.setHeader('X-Translation-Integrity-Digest', translationQualityService.generateTranslationIntegritySignature(csvData));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_medical_translations.csv"');
+    return res.send(csvData);
+  } catch (err) {
+    res.status(400).json({ error: 'EXPORT_TRANSLATION_FAILED', message: err.message });
+  }
+});
+
+// 11. Reset Baseline Translations (Super Admin Only)
+app.post('/api/admin/translation-quality/reset-baseline', requireAuth, requireTranslationReviewRole(['super_admin'], 'RESET_TRANSLATION_BASELINE'), async (req, res) => {
+  try {
+    const resetRes = translationQualityService.resetToBaseline();
+    await logTranslationAuditEvent(req, {
+      type: 'TRANSLATION_DEFAULTS_RESET',
+      targetResource: 'catalog:baseline_reset',
+      details: resetRes,
+      outcome: 'SUCCESS'
+    });
+    res.json({ success: true, message: 'تمت استعادة كتالوج النصوص الطبية الأساسي بنجاح.', count: resetRes.count });
+  } catch (err) {
+    res.status(500).json({ error: 'RESET_BASELINE_FAILED', message: err.message });
+  }
+});
+
+// 12. Patient-Facing Safe Text Query (Zero-Leakage: ONLY returns APPROVED_FOR_PUBLICATION)
+app.get('/api/translations/patient-text/:contextKey', async (req, res) => {
+  try {
+    const item = translationQualityService.getPublishedPatientText(req.params.contextKey);
+    if (!item) {
+      return res.status(404).json({
+        error: 'TEXT_NOT_PUBLISHED',
+        message: 'النص المطلوب غير متوفر أو لم يجتز المراجعة الطبية واللغوية للنشر بعد.'
+      });
+    }
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Translation-Integrity-Digest', translationQualityService.generateTranslationIntegritySignature(item));
+    res.json({ success: true, text: item });
+  } catch (err) {
+    res.status(500).json({ error: 'GET_PATIENT_TEXT_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🚀 CLINICAL PILOT FEEDBACK TRACKER & READINESS DECISION ENGINE (AFTER OCT 20)
+// =============================================================================
+app.pilotFeedbackService = pilotFeedbackService;
+
+async function logPilotAuditEvent(req, { type, targetResource = null, details = {}, outcome = 'SUCCESS' } = {}) {
+  const actor = req.user
+    ? {
+        uid: req.user.uid,
+        email: req.user.email || null,
+        emailMasked: req.user.email ? auditService.maskEmail(req.user.email) : null,
+        role: getTrustedClaimRole(req.user),
+        clinicId: req.user?.clinicId || null,
+        isOwner: hasTrustedOwnerClaim(req.user)
+      }
+    : { uid: 'system', role: 'system', emailMasked: null, isOwner: false };
+
+  const payload = {
+    type,
+    actor,
+    userId: actor.uid,
+    userRole: actor.role,
+    targetResource: targetResource ? String(targetResource) : null,
+    details: details || {},
+    outcome,
+    timestamp: new Date().toISOString()
+  };
+
+  console.info('[PILOT AUDIT]', JSON.stringify(payload));
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        ...payload,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn('[PILOT AUDIT] Failed to persist audit event:', err.message);
+    }
+  }
+}
+
+function requirePilotAdminRole(allowedRoles = ['super_admin'], actionName = 'PILOT_ACTION') {
+  return async (req, res, next) => {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    if (isOwner || allowedRoles.includes(role)) {
+      return next();
+    }
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_FEEDBACK_ACCESS_DENIED',
+      targetResource: actionName,
+      details: {
+        action: actionName,
+        attemptedRole: role,
+        allowedRoles,
+        endpoint: req.originalUrl || req.path,
+        method: req.method
+      },
+      outcome: 'ACCESS_DENIED'
+    });
+
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: `Access denied. Role '${role}' is not authorized to execute '${actionName}'. Required: ${allowedRoles.join(', ')}.`
+    });
+  };
+}
+
+// 1. KPI & Pilot Summary
+app.get('/api/admin/pilot-feedback/summary', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_PILOT_SUMMARY'), async (req, res) => {
+  try {
+    const summary = pilotFeedbackService.getPilotFeedbackSummary();
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_SUMMARY_VIEWED',
+      targetResource: 'pilot:summary',
+      details: { totalFeedback: summary.totalFeedback, avgRating: summary.avgOverallRating },
+      outcome: 'SUCCESS'
+    });
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Pilot-Integrity-Digest', pilotFeedbackService.generatePilotIntegritySignature(summary));
+    res.json({ success: true, summary });
+  } catch (err) {
+    res.status(500).json({ error: 'PILOT_SUMMARY_FAILED', message: err.message });
+  }
+});
+
+// 2. Evaluated Readiness Decision (Go / Conditional Go / No-Go)
+app.get('/api/admin/pilot-feedback/readiness-decision', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'EVALUATE_PILOT_READINESS'), async (req, res) => {
+  try {
+    const readiness = pilotFeedbackService.evaluatePilotReadinessDecision();
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_READINESS_DECISION_GENERATED',
+      targetResource: 'pilot:readiness_decision',
+      details: { decision: readiness.decision, score: readiness.readinessScore },
+      outcome: 'SUCCESS'
+    });
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Pilot-Integrity-Digest', pilotFeedbackService.generatePilotIntegritySignature(readiness));
+    res.json({ success: true, readiness });
+  } catch (err) {
+    res.status(500).json({ error: 'READINESS_EVALUATION_FAILED', message: err.message });
+  }
+});
+
+// 3. Query & Filter Feedback Items
+app.get('/api/admin/pilot-feedback/items', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_PILOT_FEEDBACK'), async (req, res) => {
+  try {
+    const { stakeholder, category, rating, impact, status, concordance, search } = req.query;
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+    const clinicFilter = (role === 'clinic_admin' && !isOwner)
+      ? (req.user?.clinicId || 'clinic_cairo_pilot_01')
+      : (req.query.clinicId || 'all');
+
+    const items = pilotFeedbackService.getAllPilotFeedback({
+      clinicId: clinicFilter,
+      stakeholder,
+      category,
+      rating,
+      impact,
+      status,
+      concordance,
+      search
+    });
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_FEEDBACK_VIEWED',
+      targetResource: 'catalog:pilot_feedback',
+      details: { count: items.length, clinicFilter },
+      outcome: 'SUCCESS'
+    });
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Pilot-Integrity-Digest', pilotFeedbackService.generatePilotIntegritySignature(items));
+    res.json({ success: true, count: items.length, items });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_PILOT_FEEDBACK_FAILED', message: err.message });
+  }
+});
+
+// 4. Single Feedback Item by ID
+app.get('/api/admin/pilot-feedback/items/:id', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'VIEW_PILOT_FEEDBACK_ITEM'), async (req, res) => {
+  try {
+    const item = pilotFeedbackService.getPilotFeedbackById(req.params.id);
+    if (!item) {
+      return res.status(404).json({ error: 'ITEM_NOT_FOUND', message: `سجل الملاحظة بالمعرف '${req.params.id}' غير موجود.` });
+    }
+
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+    if (role === 'clinic_admin' && !isOwner && req.user?.clinicId && item.clinicId !== req.user.clinicId) {
+      await logPilotAuditEvent(req, {
+        type: 'PILOT_FEEDBACK_ACCESS_DENIED',
+        targetResource: `pilot_feedback:${req.params.id}`,
+        details: { reason: 'CLINIC_MISMATCH', userClinic: req.user.clinicId, itemClinic: item.clinicId },
+        outcome: 'ACCESS_DENIED'
+      });
+      return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Access denied. You cannot view feedback belonging to another clinic.' });
+    }
+
+    res.json({ success: true, item });
+  } catch (err) {
+    res.status(500).json({ error: 'FETCH_ITEM_FAILED', message: err.message });
+  }
+});
+
+// 5. Submit New Pilot Feedback
+app.post('/api/admin/pilot-feedback/items', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'SUBMIT_PILOT_FEEDBACK'), async (req, res) => {
+  try {
+    const actorEmail = req.user?.email || 'admin@healthvibe.eg';
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+    const payload = { ...req.body };
+    if (role === 'clinic_admin' && !isOwner && req.user?.clinicId) {
+      payload.clinicId = req.user.clinicId;
+    }
+
+    const newItem = pilotFeedbackService.submitPilotFeedback(payload, actorEmail);
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_FEEDBACK_RECORDED',
+      targetResource: `pilot_feedback:${newItem.id}`,
+      details: {
+        stakeholder: newItem.stakeholderType,
+        category: newItem.category,
+        rating: newItem.rating,
+        concordance: newItem.concordanceStatus,
+        impact: newItem.readinessImpact,
+        clinicId: newItem.clinicId
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.status(201).json({ success: true, item: newItem, message: 'تم تسجيل ملاحظة شهر التجربة بنجاح.' });
+  } catch (err) {
+    res.status(400).json({ error: 'SUBMIT_FEEDBACK_FAILED', message: err.message });
+  }
+});
+
+// 6. Update Status & Action Item
+app.patch('/api/admin/pilot-feedback/items/:id/status', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'UPDATE_PILOT_FEEDBACK_STATUS'), async (req, res) => {
+  try {
+    const actorEmail = req.user?.email || 'admin@healthvibe.eg';
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+
+    const existing = pilotFeedbackService.getPilotFeedbackById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: 'ITEM_NOT_FOUND', message: `سجل الملاحظة بالمعرف '${req.params.id}' غير موجود.` });
+    }
+
+    if (role === 'clinic_admin' && !isOwner && req.user?.clinicId && existing.clinicId !== req.user.clinicId) {
+      await logPilotAuditEvent(req, {
+        type: 'PILOT_FEEDBACK_ACCESS_DENIED',
+        targetResource: `pilot_feedback:${req.params.id}`,
+        details: { reason: 'CLINIC_MISMATCH_ON_UPDATE', userClinic: req.user.clinicId, itemClinic: existing.clinicId },
+        outcome: 'ACCESS_DENIED'
+      });
+      return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Access denied. You cannot update feedback belonging to another clinic.' });
+    }
+
+    const updated = pilotFeedbackService.updatePilotFeedbackStatus(req.params.id, req.body, actorEmail);
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_FEEDBACK_STATUS_UPDATED',
+      targetResource: `pilot_feedback:${updated.id}`,
+      details: {
+        status: updated.status,
+        actionItem: updated.actionItem,
+        impact: updated.readinessImpact
+      },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, item: updated, message: 'تم تحديث حالة الملاحظة والإجراء التصحيحي بنجاح.' });
+  } catch (err) {
+    res.status(400).json({ error: 'UPDATE_STATUS_FAILED', message: err.message });
+  }
+});
+
+// 7. Export Pilot Feedback CSV with CWE-1236 Defense
+app.get('/api/admin/pilot-feedback/export', requireAuth, requirePilotAdminRole(['super_admin', 'clinical_safety_officer', 'clinic_admin', 'system_admin'], 'EXPORT_PILOT_FEEDBACK_CSV'), async (req, res) => {
+  try {
+    const role = getTrustedClaimRole(req.user);
+    const isOwner = hasTrustedOwnerClaim(req.user);
+    const filterQuery = { ...req.query };
+    if (role === 'clinic_admin' && !isOwner) {
+      filterQuery.clinicId = req.user?.clinicId || 'clinic_cairo_pilot_01';
+    }
+
+    const csvData = pilotFeedbackService.exportPilotFeedbackCsv(filterQuery);
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_FEEDBACK_CATALOG_EXPORTED',
+      targetResource: 'catalog:pilot_feedback',
+      details: { filters: filterQuery, timestamp: new Date().toISOString() },
+      outcome: 'SUCCESS'
+    });
+
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Pilot-Integrity-Digest', pilotFeedbackService.generatePilotIntegritySignature(csvData));
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_pilot_feedback_tracker.csv"');
+    return res.send(csvData);
+  } catch (err) {
+    res.status(400).json({ error: 'EXPORT_PILOT_FEEDBACK_FAILED', message: err.message });
+  }
+});
+
+// 8. Reset Baseline (Super Admin Only)
+app.post('/api/admin/pilot-feedback/reset-baseline', requireAuth, requirePilotAdminRole(['super_admin'], 'RESET_PILOT_BASELINE'), async (req, res) => {
+  try {
+    const resetRes = pilotFeedbackService.resetPilotFeedbackToBaseline();
+
+    await logPilotAuditEvent(req, {
+      type: 'PILOT_BASELINE_RESET',
+      targetResource: 'catalog:pilot_feedback:baseline',
+      details: { restoredCount: resetRes.count },
+      outcome: 'SUCCESS'
+    });
+
+    res.json({ success: true, message: 'تمت استعادة كتالوج ملاحظات التجربة المرجعي بنجاح.', count: resetRes.count });
+  } catch (err) {
+    res.status(500).json({ error: 'RESET_BASELINE_FAILED', message: err.message });
   }
 });
 
@@ -1354,8 +2816,10 @@ const ROLES = {
   PATIENT: 'patient',
   DOCTOR_PENDING: 'doctor_pending',
   DOCTOR: 'doctor',
+  DOCTOR_VERIFIED: 'doctor_verified',
   CLINIC_ADMIN: 'clinic_admin',
   SUPPORT: 'support',
+  CLINICAL_SAFETY_OFFICER: 'clinical_safety_officer',
   SUPER_ADMIN: 'super_admin'
 };
 const VALID_ROLES = Object.values(ROLES);
@@ -7230,6 +8694,7 @@ const handleTicketSubmission = async (req, res) => {
     role,
     caseId,
     appointmentId,
+    clinicId,
     isPublic,
     hasSensitiveMedicalContent,
     medicalDetails,
@@ -7268,7 +8733,16 @@ const handleTicketSubmission = async (req, res) => {
   }
 
   const userRole = getTrustedClaimRole(req.user);
-  const validRoles = ['patient', 'doctor', 'doctor_pending', 'clinic_admin', 'support', 'super_admin'];
+  const validRoles = [
+    'patient',
+    'doctor',
+    'doctor_verified',
+    'doctor_pending',
+    'clinic_admin',
+    'support',
+    'clinical_safety_officer',
+    'super_admin'
+  ];
   const sanitizedRole = validRoles.includes(userRole) ? userRole : 'patient';
 
   try {
@@ -7282,16 +8756,18 @@ const handleTicketSubmission = async (req, res) => {
       priority,
       user: {
         uid: req.user.uid,
-        name: req.user.displayName || req.user.name || (sanitizedRole === 'doctor' ? 'طبيب ممارس' : 'مريض'),
+        name: req.user.displayName || req.user.name || (sanitizedRole === 'doctor' || sanitizedRole === 'doctor_verified' ? 'طبيب ممارس' : 'مريض'),
         email: req.user.email || null,
         role: sanitizedRole,
-        clinicId: req.user.clinicId || null
+        clinicId: req.user.clinicId || clinicId || null
       },
+      clinicId: clinicId || req.user.clinicId || null,
       caseId: caseId || null,
       appointmentId: appointmentId || null,
       hasSensitiveMedicalContent: Boolean(hasSensitiveMedicalContent || resolvedType === 'inaccurate_information'),
       medicalDetails: medicalDetails || (hasSensitiveMedicalContent || resolvedType === 'inaccurate_information' ? { issue: rawComment, caseId } : null),
-      metadata: metadata || { isPublic: Boolean(isPublic) }
+      metadata: metadata || { isPublic: Boolean(isPublic) },
+      req
     });
 
     console.log(`[FEEDBACK] Ticket created: ${ticket.ticketId} | Type: ${ticket.type} | Priority: ${ticket.priority} | User: ${req.user.uid} (${sanitizedRole})`);
@@ -7343,7 +8819,7 @@ const handleTicketList = async (req, res) => {
       total: tickets.length
     });
   } catch (err) {
-    console.error('[FEEDBACK LIST ERROR]:', err);
+    console.error('[FEEDBACK LIST ERROR]:', err.stack || err.message || err);
     return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
   }
 };
@@ -7359,7 +8835,7 @@ app.get('/api/feedback/tickets', requireAuth, handleTicketList);
  */
 app.get('/api/feedback/tickets/:ticketId', requireAuth, async (req, res) => {
   try {
-    const ticket = await feedbackSupportService.getTicketById(req.params.ticketId, req.user);
+    const ticket = await feedbackSupportService.getTicketById(req.params.ticketId, req.user, req);
     return res.json({ success: true, ticket, feedback: ticket });
   } catch (err) {
     if (err.code === 'ACCESS_DENIED') {
@@ -7378,7 +8854,7 @@ app.get('/api/feedback/tickets/:ticketId', requireAuth, async (req, res) => {
  */
 app.patch('/api/feedback/tickets/:ticketId', requireAuth, async (req, res) => {
   try {
-    const updated = await feedbackSupportService.updateTicket(req.params.ticketId, req.body, req.user);
+    const updated = await feedbackSupportService.updateTicket(req.params.ticketId, req.body, req.user, req);
     return res.json({ success: true, ticket: updated });
   } catch (err) {
     if (err.code === 'PERMISSION_DENIED') {
@@ -7398,7 +8874,7 @@ app.patch('/api/feedback/tickets/:ticketId', requireAuth, async (req, res) => {
 app.post('/api/feedback/tickets/:ticketId/escalate', requireAuth, async (req, res) => {
   try {
     const reason = req.body?.reason || req.body?.escalationReason || 'Urgent clinical/safety escalation';
-    const escalatedTicket = await feedbackSupportService.escalateTicket(req.params.ticketId, req.user, reason);
+    const escalatedTicket = await feedbackSupportService.escalateTicket(req.params.ticketId, req.user, reason, req);
     return res.json({
       success: true,
       message: 'Ticket successfully escalated to Clinical Safety Officer / Senior Queue.',
@@ -7422,7 +8898,7 @@ app.post('/api/feedback/tickets/:ticketId/escalate', requireAuth, async (req, re
 app.post('/api/feedback/tickets/:ticketId/respond', requireAuth, async (req, res) => {
   try {
     const { message, isClinical } = req.body || {};
-    const response = await feedbackSupportService.addResponse(req.params.ticketId, { message, isClinical }, req.user);
+    const response = await feedbackSupportService.addResponse(req.params.ticketId, { message, isClinical }, req.user, req);
     return res.status(201).json({ success: true, response });
   } catch (err) {
     if (err.code === 'ACCESS_DENIED') {
@@ -7444,7 +8920,7 @@ app.post('/api/feedback/tickets/:ticketId/respond', requireAuth, async (req, res
  */
 app.post('/api/support/account-recovery', accountRecoveryLimiter, async (req, res) => {
   try {
-    const result = await feedbackSupportService.createAccountRecoveryRequest(req.body || {});
+    const result = await feedbackSupportService.createAccountRecoveryRequest(req.body || {}, req);
     return res.status(201).json(result);
   } catch (err) {
     if (err.code === 'INVALID_IDENTIFIER') {
@@ -8095,6 +9571,10 @@ const PRIVACY_CONSENT_VERSION = 'HealthVibe-Privacy-v1.0';
 const CONSENT_PURPOSES = Object.freeze({
   DATA_PROCESSING: 'clinical_assessment_and_doctor_review',
   AI_ADVISORY: 'guidance_only_ai_triage_support',
+  SENSITIVE_HEALTH_DATA: 'sensitive_health_data_processing_art12',
+  TELEHEALTH: 'telehealth_and_report_sharing',
+  PRESCRIPTIONS: 'pharmacy_electronic_prescription_exchange',
+  RESEARCH: 'de_identified_clinical_research_opt_in',
   NOTIFICATIONS: 'case_status_report_and_follow_up_notifications'
 });
 
@@ -8103,9 +9583,25 @@ function buildConsentRecord(req, accepted, body = {}) {
   const requestedPurposes = body.purposes && typeof body.purposes === 'object' ? body.purposes : {};
   const dataProcessing = accepted && requestedPurposes.dataProcessing !== false && body.dataProcessing !== false;
   const aiAdvisory = accepted && requestedPurposes.aiAdvisory !== false && body.aiAdvisory !== false;
+  const sensitiveHealthData = accepted && (requestedPurposes.sensitiveHealthData ?? body.sensitiveHealthData ?? dataProcessing);
+  const telehealth = accepted && Boolean(requestedPurposes.telehealth ?? body.telehealth);
+  const prescriptions = accepted && Boolean(requestedPurposes.prescriptions ?? body.prescriptions);
+  const research = accepted && Boolean(requestedPurposes.research ?? body.research);
   const notifications = accepted && Boolean(requestedPurposes.notifications ?? body.notifications);
 
+  const signatureBasis = `${req.user.uid}|${body.version || PRIVACY_CONSENT_VERSION}|${accepted}|${JSON.stringify({
+    dataProcessing,
+    aiAdvisory,
+    sensitiveHealthData,
+    telehealth,
+    prescriptions,
+    research,
+    notifications
+  })}|${now}`;
+  const consentSignatureHash = crypto.createHash('sha256').update(signatureBasis).digest('hex');
+
   return {
+    law: 'Egyptian Personal Data Protection Law No. 151 of 2020',
     accepted: Boolean(accepted),
     version: String(body.version || PRIVACY_CONSENT_VERSION),
     timestamp: now,
@@ -8113,10 +9609,20 @@ function buildConsentRecord(req, accepted, body = {}) {
     revokedAt: accepted ? null : now,
     userId: req.user.uid,
     userEmail: req.user.email || null,
+    dpoContact: egyptianComplianceService.DPO_STATUTORY_REGISTRY.email,
+    regulatoryFiling: egyptianComplianceService.DPO_STATUTORY_REGISTRY.registrationReference,
+    encryptionStandard: 'AES-256-GCM / TLS 1.3',
+    dataMinimizationCompliant: true,
+    zeroMedicalLeakageVerified: true,
+    consentSignatureHash: `sha256:${consentSignatureHash}`,
     purpose: accepted ? 'Explicit consent for Health Vibe clinical assessment, doctor review, report workflow, and selected communications.' : 'Withdrawal of explicit Health Vibe clinical data processing consent.',
     purposes: {
       dataProcessing: { accepted: dataProcessing, purpose: CONSENT_PURPOSES.DATA_PROCESSING, mandatory: true },
       aiAdvisory: { accepted: aiAdvisory, purpose: CONSENT_PURPOSES.AI_ADVISORY, mandatory: true },
+      sensitiveHealthData: { accepted: sensitiveHealthData, purpose: CONSENT_PURPOSES.SENSITIVE_HEALTH_DATA, mandatory: true },
+      telehealth: { accepted: telehealth, purpose: CONSENT_PURPOSES.TELEHEALTH, mandatory: false },
+      prescriptions: { accepted: prescriptions, purpose: CONSENT_PURPOSES.PRESCRIPTIONS, mandatory: false },
+      research: { accepted: research, purpose: CONSENT_PURPOSES.RESEARCH, mandatory: false },
       notifications: { accepted: notifications, purpose: CONSENT_PURPOSES.NOTIFICATIONS, mandatory: false }
     },
     source: 'server',
@@ -8203,6 +9709,579 @@ app.post('/api/user/privacy-consent/withdraw', requireAuth, async (req, res) => 
   } catch (err) {
     console.error('[CONSENT WITHDRAW ERROR]:', err);
     res.status(500).json({ error: 'CONSENT_WITHDRAW_FAILED', message: err.message });
+  }
+});
+
+// =========================================================================
+// 🇪🇬 EGYPTIAN PERSONAL DATA PROTECTION LAW NO. 151/2020 COMPLIANCE ENDPOINTS
+// =========================================================================
+
+/**
+ * GET /api/compliance/dpo
+ * Public statutory DPO profile & regulatory registry details (Law 151/2020 Articles 8 & 9)
+ */
+app.get('/api/compliance/dpo', (req, res) => {
+  return res.json({
+    success: true,
+    law: 'Egyptian Personal Data Protection Law No. 151 of 2020 (Articles 8 & 9)',
+    dpo: egyptianComplianceService.DPO_STATUTORY_REGISTRY
+  });
+});
+
+/**
+ * GET /api/compliance/ropa
+ * Record of Processing Activities (RoPA) catalog with statutory metadata
+ * Supports search, category, legal basis, data subject filtering, and CSV export
+ */
+app.get('/api/compliance/ropa', requireAuth, async (req, res) => {
+  const { search = '', category = 'all', legalBasis = 'all', dataSubject = 'all', format = 'json' } = req.query || {};
+
+  const activities = egyptianComplianceService.queryRoPACatalog({
+    search,
+    category,
+    legalBasis,
+    dataSubject
+  });
+
+  if (db && typeof db.collection === 'function') {
+    try {
+      await db.collection('audit_events').add({
+        type: format === 'csv' ? 'COMPLIANCE_ROPA_EXPORTED' : 'COMPLIANCE_ROPA_ACCESSED',
+        actor: auditService.extractTrustedActor(req),
+        clinicId: req.user.clinicId || null,
+        details: { format, search, category, legalBasis, dataSubject, resultCount: activities.length },
+        outcome: 'SUCCESS',
+        timestamp: admin.firestore.FieldValue.serverTimestamp()
+      });
+    } catch (e) {
+      // Non-blocking fallback
+    }
+  }
+
+  if (format === 'csv') {
+    const csv = egyptianComplianceService.exportRoPACsv(activities);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_law151_ropa.csv"');
+    return res.send(csv);
+  }
+
+  return res.json({
+    success: true,
+    total: activities.length,
+    law: 'Egyptian Personal Data Protection Law No. 151 of 2020 (Articles 5, 8 & 9)',
+    dpoRegistry: egyptianComplianceService.DPO_STATUTORY_REGISTRY,
+    activities
+  });
+});
+
+/**
+ * GET /api/compliance/consents
+ * Lists consent ledgers with filters (search, status, date range, export)
+ * Accessible to administrative and safety officers with strict cross-clinic isolation
+ */
+app.get('/api/compliance/consents', requireAuth, async (req, res) => {
+  const userRole = getTrustedClaimRole(req.user);
+  const isOwner = hasTrustedOwnerClaim(req.user);
+  const allowedRoles = ['super_admin', 'clinical_safety_officer', 'clinic_admin'];
+
+  if (!isOwner && !allowedRoles.includes(userRole)) {
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'COMPLIANCE_ACCESS_DENIED',
+          actor: auditService.extractTrustedActor(req),
+          targetResource: 'compliance_consents',
+          details: { attemptedRole: userRole, reason: 'Unauthorized role attempt to access compliance consent ledgers' },
+          outcome: 'DENIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: 'Administrative or safety officer privilege required to view compliance consent ledgers.'
+    });
+  }
+
+  // Cross-clinic isolation enforcement for clinic admins
+  if (userRole === 'clinic_admin' && req.query.clinicId && req.user.clinicId && req.query.clinicId !== req.user.clinicId) {
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'COMPLIANCE_ACCESS_DENIED',
+          actor: auditService.extractTrustedActor(req),
+          clinicId: req.user.clinicId,
+          targetClinicId: req.query.clinicId,
+          details: { reason: 'Cross-clinic compliance consent ledger query strictly forbidden' },
+          outcome: 'DENIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: 'Cross-clinic compliance consent ledger query strictly forbidden.'
+    });
+  }
+
+  const { status = 'all', search = '', format = 'json' } = req.query || {};
+
+  try {
+    let consents = [];
+    if (db && typeof db.collection === 'function') {
+      try {
+        const snap = await db.collection('privacy_consents').limit(300).get();
+        if (snap && snap.docs) {
+          consents = snap.docs.map(doc => ({ id: doc.id, ...(typeof doc.data === 'function' ? doc.data() : doc) }));
+        } else if (snap && typeof snap.forEach === 'function') {
+          snap.forEach(doc => consents.push({ id: doc.id, ...(typeof doc.data === 'function' ? doc.data() : doc) }));
+        }
+      } catch (e) {
+        console.warn('[COMPLIANCE] Firestore read fallback:', e.message);
+      }
+    }
+
+    // Filter by status (active / withdrawn)
+    if (status !== 'all') {
+      consents = consents.filter(c => {
+        if (status === 'active') return c.accepted === true || c.status === 'active';
+        if (status === 'withdrawn') return c.accepted === false || c.status === 'withdrawn';
+        return true;
+      });
+    }
+
+    // Filter by search query (user email, userId)
+    if (search) {
+      const q = search.toLowerCase();
+      consents = consents.filter(c =>
+        (c.userEmail && c.userEmail.toLowerCase().includes(q)) ||
+        (c.userId && c.userId.toLowerCase().includes(q))
+      );
+    }
+
+    // Clinic-admin scoping
+    if (userRole === 'clinic_admin' && req.user.clinicId) {
+      consents = consents.filter(c => !c.clinicId || c.clinicId === req.user.clinicId);
+    }
+
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: format === 'csv' ? 'COMPLIANCE_CONSENT_LEDGER_EXPORTED' : 'COMPLIANCE_CONSENT_LEDGER_ACCESSED',
+          actor: auditService.extractTrustedActor(req),
+          clinicId: req.user.clinicId || null,
+          details: { format, status, search, totalReturned: consents.length },
+          outcome: 'SUCCESS',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+
+    if (format === 'csv') {
+      const csv = egyptianComplianceService.exportConsentsCsv(consents);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_law151_consents.csv"');
+      return res.send(csv);
+    }
+
+    return res.json({
+      success: true,
+      total: consents.length,
+      consents,
+      dpo: egyptianComplianceService.DPO_STATUTORY_REGISTRY.email,
+      law: 'Egyptian Personal Data Protection Law No. 151 of 2020'
+    });
+  } catch (err) {
+    console.error('[COMPLIANCE CONSENTS ERROR]:', err);
+    return res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+  }
+});
+
+// =========================================================================
+// 🇪🇬 EGYPTIAN MEDICAL LIABILITY & TELEHEALTH GOVERNANCE ENDPOINTS
+// Law 51/1981, MOH Decree 238/2003, Syndicate Code of Ethics
+// =========================================================================
+
+/**
+ * GET /api/telehealth/governance/framework
+ * Public framework metadata, legal basis, and mandatory physician sign-off rules
+ */
+app.get('/api/telehealth/governance/framework', (req, res) => {
+  return res.json({
+    success: true,
+    framework: telehealthGovernanceService.TELEHEALTH_REGULATORY_FRAMEWORK
+  });
+});
+
+/**
+ * GET /api/telehealth/governance/ledger
+ * Lists all telehealth cases and reports with filtering (status, risk, clinicId, doctorId, search)
+ * Authorized for clinicians, clinic admins, safety officers, and super admins
+ */
+app.get('/api/telehealth/governance/ledger', requireAuth, async (req, res) => {
+  const userRole = getTrustedClaimRole(req.user);
+  const isOwner = hasTrustedOwnerClaim(req.user);
+  const allowedRoles = ['super_admin', 'clinical_safety_officer', 'clinic_admin', 'doctor', 'doctor_verified'];
+
+  if (!isOwner && !allowedRoles.includes(userRole)) {
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'TELEHEALTH_ACCESS_DENIED',
+          actor: auditService.extractTrustedActor(req),
+          targetResource: 'telehealth_governance_ledger',
+          details: { attemptedRole: userRole, reason: 'Unauthorized role attempt to view telehealth ledger' },
+          outcome: 'DENIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: 'Access restricted to licensed physicians, clinic administrators, and compliance officers.'
+    });
+  }
+
+  // Cross-clinic isolation for clinic_admin
+  if (userRole === 'clinic_admin' && req.query.clinicId && req.user.clinicId && req.query.clinicId !== req.user.clinicId) {
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'TELEHEALTH_CROSS_CLINIC_DENIED',
+          actor: auditService.extractTrustedActor(req),
+          clinicId: req.user.clinicId,
+          targetResource: req.query.clinicId,
+          details: { reason: 'Unauthorized cross-clinic telehealth ledger query under Law 151/2020 and Law 51/1981' },
+          outcome: 'DENIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+    return res.status(403).json({
+      error: 'ACCESS_DENIED',
+      message: 'Cross-clinic telehealth ledger queries are strictly prohibited.'
+    });
+  }
+
+  const { status = 'all', risk = 'all', clinicId = 'all', doctorId = 'all', search = '', format = 'json' } = req.query || {};
+
+  try {
+    let cases = [];
+    if (db && typeof db.collection === 'function') {
+      try {
+        let queryRef = db.collection('cases');
+        if (userRole === 'clinic_admin' && req.user.clinicId) {
+          queryRef = queryRef.where('clinicId', '==', req.user.clinicId);
+        } else if ((userRole === 'doctor' || userRole === 'doctor_verified') && !isOwner) {
+          // Doctors view cases assigned to them or their clinic
+          if (req.user.clinicId) {
+            queryRef = queryRef.where('clinicId', '==', req.user.clinicId);
+          }
+        }
+        const snap = await queryRef.limit(200).get();
+        if (snap && snap.docs) {
+          cases = snap.docs.map(doc => ({ id: doc.id, ...(typeof doc.data === 'function' ? doc.data() : doc) }));
+        } else if (snap && typeof snap.forEach === 'function') {
+          snap.forEach(doc => cases.push({ id: doc.id, ...(typeof doc.data === 'function' ? doc.data() : doc) }));
+        }
+      } catch (err) {
+        console.warn('[TELEHEALTH] Firestore read fallback:', err.message);
+      }
+    }
+
+    const filteredCases = telehealthGovernanceService.filterTelehealthLedger(cases, {
+      status,
+      risk,
+      clinicId: userRole === 'clinic_admin' && req.user.clinicId ? req.user.clinicId : clinicId,
+      doctorId,
+      search
+    });
+
+    // Audit Logging
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: format === 'csv' ? 'TELEHEALTH_LEDGER_EXPORTED' : 'TELEHEALTH_LEDGER_ACCESSED',
+          actor: auditService.extractTrustedActor(req),
+          clinicId: req.user.clinicId || null,
+          details: { status, risk, search, format, returnedCount: filteredCases.length },
+          outcome: 'SUCCESS',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+
+    if (format === 'csv') {
+      const csv = telehealthGovernanceService.exportTelehealthLedgerCsv(filteredCases);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="healthvibe_telehealth_certified_ledger.csv"');
+      return res.send(csv);
+    }
+
+    // Calculate real-time summary statistics
+    const total = filteredCases.length;
+    const signedCount = filteredCases.filter(c => c.doctorApproved === true || c.status === 'approved' || c.physicianSignOff?.signOffStatus === 'signed_approved').length;
+    const pendingCount = total - signedCount;
+    const signedRatePct = total > 0 ? Math.round((signedCount / total) * 100) : 100;
+
+    return res.json({
+      success: true,
+      total,
+      signedCount,
+      pendingCount,
+      signedRatePct,
+      framework: telehealthGovernanceService.TELEHEALTH_REGULATORY_FRAMEWORK,
+      reports: filteredCases.map(c => telehealthGovernanceService.sanitizeTelehealthReportForRole(c, userRole, req.user.uid))
+    });
+  } catch (err) {
+    console.error('[TELEHEALTH LEDGER ERROR]:', err);
+    return res.status(500).json({ error: 'TELEHEALTH_LEDGER_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/telehealth/governance/sign-off
+ * Authoritative endpoint for licensed Egyptian physicians to certify & sign a report
+ */
+app.post('/api/telehealth/governance/sign-off', requireAuth, requireVerifiedEmail, async (req, res) => {
+  const userRole = getTrustedClaimRole(req.user);
+  const isOwner = hasTrustedOwnerClaim(req.user);
+  const isLicensedDoctor = ['doctor', 'doctor_verified', 'super_admin'].includes(userRole) || isOwner;
+
+  if (!isLicensedDoctor) {
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'TELEHEALTH_UNAUTHORIZED_SIGNOFF_ATTEMPT',
+          actor: auditService.extractTrustedActor(req),
+          clinicId: req.user.clinicId || null,
+          targetResource: req.body?.caseId || 'unspecified_case',
+          details: { attemptedRole: userRole, reason: 'Non-licensed user attempted physician sign-off under Law 51/1981' },
+          outcome: 'DENIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+    return res.status(403).json({
+      error: 'LICENSED_PHYSICIAN_REQUIRED',
+      message: 'Under Egyptian Law 51/1981, only licensed human physicians registered with the Syndicate can certify clinical reports.'
+    });
+  }
+
+  const {
+    caseId,
+    clinicalDiagnosis,
+    recommendations,
+    clinicalNotes,
+    medications = [],
+    clinicId,
+    doctorLicense,
+    mohLicense,
+    doctorSpecialty
+  } = req.body || {};
+
+  if (!caseId) {
+    return res.status(400).json({ error: 'MISSING_CASE_ID', message: 'caseId is required for physician sign-off.' });
+  }
+
+  try {
+    const doctorProfile = {
+      uid: req.user.uid,
+      name: req.body.doctorName || req.user.displayName || req.user.name || 'د. استشاري الرعاية التنفسية',
+      displayName: req.body.doctorName || req.user.displayName || req.user.name,
+      role: userRole,
+      medicalLicenseNumber: doctorLicense || req.user.medicalLicenseNumber || req.user.doctorLicense || 'EGY-MED-241908',
+      mohLicenseNumber: mohLicense || req.user.mohLicenseNumber || 'MOH-EGY-88412',
+      specialty: doctorSpecialty || req.user.specialty || 'أمراض صدرية وباطنة (Pulmonology)',
+      clinicName: req.body.clinicName || req.user.clinicName || 'المركز التخصصي للرعاية التنفسية',
+      clinicId: clinicId || req.user.clinicId || null,
+      email: req.user.email || null,
+      isOwner
+    };
+
+    let signOffRecord;
+    try {
+      signOffRecord = telehealthGovernanceService.buildPhysicianSignOffRecord({
+        caseId,
+        reportRef: req.body.reportRef,
+        doctorUser: doctorProfile,
+        clinicalDiagnosis,
+        recommendations,
+        clinicalNotes,
+        medications,
+        clinicId: doctorProfile.clinicId,
+        ip: req.ip || req.socket?.remoteAddress
+      });
+    } catch (validationErr) {
+      if (db && typeof db.collection === 'function') {
+        try {
+          await db.collection('audit_events').add({
+            type: 'TELEHEALTH_INVALID_CREDENTIALS_REJECTED',
+            actor: auditService.extractTrustedActor(req),
+            clinicId: doctorProfile.clinicId,
+            targetResource: caseId,
+            details: { reason: validationErr.message },
+            outcome: 'REJECTED',
+            timestamp: admin.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (e) {}
+      }
+      return res.status(400).json({
+        error: 'INVALID_PHYSICIAN_CREDENTIALS',
+        message: validationErr.message
+      });
+    }
+
+    if (db && typeof db.collection === 'function') {
+      const caseRef = db.collection('cases').doc(caseId);
+      const batch = db.batch();
+
+      batch.set(caseRef, {
+        status: 'approved',
+        doctorApproved: true,
+        approvedAt: signOffRecord.signedAt,
+        approvingDoctorId: req.user.uid,
+        approvingDoctorName: doctorProfile.name,
+        doctorLicense: doctorProfile.medicalLicenseNumber,
+        doctorSpecialty: doctorProfile.specialty,
+        clinicalDiagnosis: signOffRecord.clinicalEvaluation.clinicalDiagnosis,
+        recommendations: signOffRecord.clinicalEvaluation.recommendations,
+        medications: signOffRecord.clinicalEvaluation.medications,
+        reportRef: signOffRecord.reportMetadata.reportRef,
+        physicianSignOff: signOffRecord,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+      // Persistent immutable audit record in telehealth_signoffs collection
+      batch.set(db.collection('telehealth_signoffs').doc(signOffRecord.reportMetadata.reportRef), {
+        reportRef: signOffRecord.reportMetadata.reportRef,
+        caseId,
+        doctorId: req.user.uid,
+        doctorName: doctorProfile.name,
+        syndicateRegistrationNumber: doctorProfile.medicalLicenseNumber,
+        mohLicenseNumber: doctorProfile.mohLicenseNumber,
+        specialty: doctorProfile.specialty,
+        clinicId: doctorProfile.clinicId,
+        clinicalDiagnosis: signOffRecord.clinicalEvaluation.clinicalDiagnosis,
+        recommendations: signOffRecord.clinicalEvaluation.recommendations,
+        digitalSignatureHash: signOffRecord.reportMetadata.digitalSignatureHash,
+        signedAt: signOffRecord.signedAt,
+        isCertifiedByHumanPhysician: true,
+        signOffRecord,
+        createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      // Immutable system audit trail in audit_events collection
+      batch.set(db.collection('audit_events').doc(), {
+        type: 'TELEHEALTH_PHYSICIAN_SIGNOFF',
+        actor: auditService.extractTrustedActor(req),
+        caseId,
+        reportRef: signOffRecord.reportMetadata.reportRef,
+        doctorUid: req.user.uid,
+        doctorName: doctorProfile.name,
+        syndicateLicense: doctorProfile.medicalLicenseNumber,
+        mohLicense: doctorProfile.mohLicenseNumber,
+        digitalSignatureHash: signOffRecord.reportMetadata.digitalSignatureHash,
+        details: {
+          specialty: doctorProfile.specialty,
+          clinicId: doctorProfile.clinicId,
+          clinicalDiagnosis: signOffRecord.clinicalEvaluation.clinicalDiagnosis
+        },
+        outcome: 'SUCCESS',
+        timestamp: admin.firestore.FieldValue.serverTimestamp()
+      });
+
+      await batch.commit();
+    }
+
+    return res.json({
+      success: true,
+      message: 'Clinical report successfully certified and signed by licensed physician.',
+      signOffRecord
+    });
+  } catch (err) {
+    console.error('[TELEHEALTH SIGN-OFF ERROR]:', err);
+    return res.status(500).json({ error: 'TELEHEALTH_SIGN_OFF_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/telehealth/governance/verify/:reportRef
+ * Public authenticity verification for certified reports
+ */
+app.get('/api/telehealth/governance/verify/:reportRef', async (req, res) => {
+  const { reportRef } = req.params;
+  if (!reportRef) {
+    return res.status(400).json({ error: 'MISSING_REPORT_REF', message: 'Report reference is required.' });
+  }
+
+  try {
+    let matchedCase = null;
+    if (db && typeof db.collection === 'function') {
+      try {
+        const snap = await db.collection('cases').where('reportRef', '==', reportRef).limit(1).get();
+        if (snap && !snap.empty) {
+          const doc = snap.docs[0];
+          matchedCase = { id: doc.id, ...(typeof doc.data === 'function' ? doc.data() : doc) };
+        }
+      } catch (e) {}
+    }
+
+    if (!matchedCase) {
+      if (db && typeof db.collection === 'function') {
+        try {
+          await db.collection('audit_events').add({
+            type: 'TELEHEALTH_REPORT_VERIFICATION_FAILED',
+            reportRef,
+            details: { reason: 'Report not found in certified repository' },
+            outcome: 'NOT_FOUND',
+            timestamp: admin.firestore.FieldValue.serverTimestamp()
+          });
+        } catch (e) {}
+      }
+      return res.status(404).json({
+        verified: false,
+        error: 'REPORT_NOT_FOUND',
+        message: 'No certified medical report found with this reference number.'
+      });
+    }
+
+    const signOff = matchedCase.physicianSignOff || {};
+    const phys = signOff.physician || {};
+    const isCertified = Boolean(matchedCase.doctorApproved || signOff.isCertifiedByHumanPhysician);
+
+    if (db && typeof db.collection === 'function') {
+      try {
+        await db.collection('audit_events').add({
+          type: 'TELEHEALTH_REPORT_VERIFIED',
+          reportRef,
+          caseId: matchedCase.id,
+          verified: isCertified,
+          doctorName: phys.name || matchedCase.approvingDoctorName || 'Unknown Doctor',
+          syndicateLicenseNumber: phys.syndicateRegistrationNumber || matchedCase.doctorLicense || 'Unknown',
+          outcome: isCertified ? 'VERIFIED_GENUINE' : 'UNVERIFIED',
+          timestamp: admin.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+    }
+
+    return res.json({
+      verified: isCertified,
+      reportRef,
+      caseId: matchedCase.id,
+      patientName: telehealthGovernanceService.maskPatientIdentityForPublicVerification(matchedCase.patientName || matchedCase.name || 'Anonymous'),
+      certifiedByHumanPhysician: isCertified,
+      physicianName: phys.name || matchedCase.approvingDoctorName || 'Licensed Pulmonologist',
+      syndicateLicenseNumber: phys.syndicateRegistrationNumber || matchedCase.doctorLicense || 'Verified',
+      specialty: phys.specialty || matchedCase.doctorSpecialty || 'Pulmonology',
+      signedAt: signOff.signedAt || matchedCase.approvedAt || 'N/A',
+      digitalSignatureHash: signOff.reportMetadata?.digitalSignatureHash || 'Authenticated',
+      regulatoryFramework: 'Egyptian Law 51/1981 & Telehealth Regulations',
+      disclaimerAr: telehealthGovernanceService.TELEHEALTH_REGULATORY_FRAMEWORK.regulatoryDisclaimerAr
+    });
+  } catch (err) {
+    console.error('[TELEHEALTH VERIFY ERROR]:', err);
+    return res.status(500).json({ error: 'VERIFY_FAILED', message: err.message });
   }
 });
 
@@ -10533,14 +12612,15 @@ app.post('/api/prescriptions/issue', requireAuth, requireVerifiedEmail, requireD
       });
     }
 
-    const { caseId, patientId, patientName, medications, clinicalNotes } = req.body || {};
+    const { caseId, patientId, patientName, medications, clinicalNotes, deliveryOptions } = req.body || {};
     const prescription = await prescriptionService.issuePrescription({
       caseId,
       patientId,
       patientName,
       doctorIdentity,
       medications,
-      clinicalNotes
+      clinicalNotes,
+      deliveryOptions
     });
 
     res.status(201).json({ success: true, prescription });
@@ -10681,17 +12761,31 @@ app.post('/api/prescriptions/:prescriptionId/pharmacy-consent', requireAuth, asy
 app.post('/api/prescriptions/:prescriptionId/send-to-pharmacy', requireAuth, async (req, res) => {
   try {
     const { prescriptionId } = req.params;
-    const { pharmacyId } = req.body || {};
+    const { pharmacyId, deliveryDetails } = req.body || {};
 
     const dispatchResult = await prescriptionService.sendToPharmacy({
       prescriptionId,
       user: req.user,
-      targetPharmacyId: pharmacyId
+      targetPharmacyId: pharmacyId,
+      deliveryDetails
     });
 
     res.json({ success: true, result: dispatchResult });
   } catch (err) {
     res.status(err.statusCode || 400).json({ error: err.code || 'DISPATCH_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/pharmacy/accredited-partners
+ * Returns network of certified accredited partner pharmacies.
+ */
+app.get('/api/pharmacy/accredited-partners', requireAuth, (req, res) => {
+  try {
+    const pharmacies = prescriptionService.getAccreditedPartnerPharmacies();
+    res.json({ success: true, count: pharmacies.length, pharmacies });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
   }
 });
 

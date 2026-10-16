@@ -88,6 +88,13 @@
         report: "التقرير",
         admin: "لوحة الإدارة",
         audit: "سجل التدقيق",
+        compliance: "الامتثال وقانون 151",
+        telehealthGov: "المسؤولية الطبية والتطبيب عن بُعد",
+        backupDR: "النسخ الاحتياطي والتعافي (DR Plan)",
+        cloudCost: "مراقبة التكلفة والـ APIs (5,000 EGP)",
+        dynamicCatalogs: "المحافظات والتخصصات الطبية",
+        translationQuality: "فحص جودة الترجمات والنصوص الطبية",
+        pilotFeedback: "متابعة شهر التجربة والجاهزية",
         kpi: "لوحة المؤشرات",
         clinicsSales: "حلول العيادات (Sales)",
         publicLanding: "الموقع التعريفي الرئيسي",
@@ -328,6 +335,17 @@
         urgentOnly: "الحالات الحرجة",
         moreInfoRequested: "طلب إيضاحات إضافية"
       },
+      prescriptions: {
+        certifiedRxTitle: "الروشتة الإلكترونية المعتمدة",
+        homeDeliveryTitle: "طلب الأدوية والتوصيل للمنزل",
+        issueRx: "إصدار روشتة إلكترونية معتمدة",
+        viewRxSlip: "عرض الروشتة المعتمدة (طباعة)",
+        orderDelivery: "طلب صرف الدواء وتوصيله للمنزل",
+        rxStudio: "محرر الروشتة المعتمدة",
+        partnerPharmacies: "الصيدليات المعتمدة الشريكة",
+        consentNotice: "الموافقة الصريحة لمشاركة بيانات الروشتة مع الصيدلية",
+        trackingStatus: "متابعة حالة التوصيل المباشر"
+      },
       history: {
         title: "السجل الطبي الموحد",
         subtitle: "جميع التقييمات، التقارير، المواعيد، والملفات في مسار زمني واحد",
@@ -525,6 +543,13 @@
         report: "Report",
         admin: "Admin Dashboard",
         audit: "Audit Log",
+        compliance: "Compliance & Law 151",
+        telehealthGov: "Telehealth & Medical Liability",
+        backupDR: "Backups & Disaster Recovery (DR)",
+        cloudCost: "Cost & Cloud APIs (5,000 EGP)",
+        dynamicCatalogs: "Egyptian Catalogs & Specialties",
+        translationQuality: "Medical Texts & Translation QA",
+        pilotFeedback: "Pilot Feedback & Readiness Tracker",
         kpi: "KPI Dashboard",
         clinicsSales: "Clinic Solutions (Sales)",
         publicLanding: "Public Website / Landing",
@@ -764,6 +789,17 @@
         pendingOnly: "Pending Only",
         urgentOnly: "Urgent Only",
         moreInfoRequested: "More Info Requested"
+      },
+      prescriptions: {
+        certifiedRxTitle: "Certified Electronic Prescription",
+        homeDeliveryTitle: "Pharmacy Dispense & Home Delivery",
+        issueRx: "Issue Certified E-Prescription",
+        viewRxSlip: "View Certified Rx Slip (Print)",
+        orderDelivery: "Order Home Delivery from Pharmacy",
+        rxStudio: "E-Prescription Studio",
+        partnerPharmacies: "Accredited Partner Pharmacies",
+        consentNotice: "Explicit consent for sharing prescription with partner pharmacy",
+        trackingStatus: "Real-time Delivery Tracking"
       },
       history: {
         title: "Unified Medical History",
