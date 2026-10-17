@@ -18,7 +18,8 @@ from .routers import (
     reports_router,
     telemetry_router,
     appointments_router,
-    audit_router
+    audit_router,
+    migrations_router
 )
 from .routers.telemetry import record_telemetry
 
@@ -43,6 +44,10 @@ OPENAPI_TAGS = [
     {
         "name": "5. فحص الجاهزية والنظام (System Health & Observability)",
         "description": "مؤشرات فحص جاهزية الخادم ومعدلات الاستجابة السحابية."
+    },
+    {
+        "name": "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)",
+        "description": "إدارة وترحيل جداول قاعدة البيانات بأمان تام مع ضمان عدم فقدان بيانات المرضى، وفحص محاكاة SQL، وسجلات التدقيق الجنائي المشفرة."
     }
 ]
 
@@ -106,6 +111,7 @@ app.include_router(reports_router, prefix=settings.API_V1_STR)
 app.include_router(telemetry_router, prefix=settings.API_V1_STR)
 app.include_router(appointments_router, prefix=settings.API_V1_STR)
 app.include_router(audit_router, prefix=settings.API_V1_STR)
+app.include_router(migrations_router, prefix=settings.API_V1_STR)
 
 @app.get(
     "/health",

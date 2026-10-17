@@ -1,0 +1,106 @@
+# Prometheus Alerting Rules for Health Vibe Database Migrations (Alembic)
+# Compliance: Egyptian Data Protection Law 151/2020 (Articles 12 & 14) & HIPAA § 164.312
+# Version: 1.0 (Production SRE & Clinical Safety)
+
+groups:
+  - name: healthvibe_database_migrations_alerts
+    rules:
+      # P1_CRITICAL: Zero-Patient-Data-Loss Violation
+      - alert: AlembicMigrationDataLossViolation
+        expr: increase(alembic_migration_zero_data_loss_violations_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: clinical_data_safety
+          compliance: egyptian_law_151_article_12
+          hipaa: "164.312"
+        annotations:
+          summary: "CRITICAL: Zero-Patient-Data-Loss violation detected during migration"
+          description: "A database migration attempted to modify schema resulting in an unexpected reduction of patient clinical records in table {{ $labels.table }}. Transaction halted or alerted."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/db-migration-data-loss-incident"
+
+      # P1_CRITICAL: Audit Ledger Cryptographic Chain Broken
+      - alert: AlembicAuditChainBroken
+        expr: alembic_audit_chain_intact == 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: security_compliance
+          compliance: egyptian_law_151_article_14
+        annotations:
+          summary: "CRITICAL: Law 151 Migration Audit Ledger Chain Broken"
+          description: "The SHA-256 cryptographic chain of schema migration audit events failed hash verification, indicating possible unauthorized tampering or out-of-band DB mutation."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/migration-audit-chain-tampering"
+
+      # P1_CRITICAL: Destructive DDL Intercepted & Blocked
+      - alert: AlembicDestructiveDDLBlocked
+        expr: increase(alembic_destructive_ddl_attempts_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: security_defense
+          compliance: egyptian_law_151
+        annotations:
+          summary: "CRITICAL: Destructive DDL command intercepted by MigrationSecurityGuard"
+          description: "An unauthorized destructive statement ({{ $labels.operation }}) was detected in migration script and blocked before execution."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/destructive-ddl-blocked"
+
+      # P1_CRITICAL: Database Migration Execution Failed
+      - alert: AlembicMigrationExecutionFailed
+        expr: increase(alembic_migration_execution_total{status="failure"}[10m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: database_reliability
+        annotations:
+          summary: "CRITICAL: Database schema migration execution failed and rolled back"
+          description: "Alembic upgrade or downgrade failed on environment {{ $labels.environment }}. Database transaction was rolled back to previous consistent revision."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/migration-execution-failure"
+
+      # P2_HIGH: Migration Table Lock Timeout Exceeded
+      - alert: AlembicMigrationLockTimeoutExceeded
+        expr: increase(alembic_migration_lock_timeouts_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: P2_HIGH
+          tier: database_performance
+        annotations:
+          summary: "HIGH: Migration DDL exclusive lock timeout exceeded"
+          description: "Exclusive table lock acquisition exceeded the configured lock_timeout threshold (10s), preventing clinical API blockage."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/migration-lock-timeout"
+
+      # P2_HIGH: Schema Drift Detected
+      - alert: AlembicSchemaDriftDetected
+        expr: alembic_schema_drift_detected == 1
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: schema_governance
+        annotations:
+          summary: "HIGH: Database Schema Drift Detected"
+          description: "Discrepancy detected between SQLAlchemy ORM models and the live database schema. Unsynchronized migrations or out-of-band alterations detected."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/schema-drift-remediation"
+
+      # P2_HIGH: Migration Duration Spike
+      - alert: AlembicMigrationDurationSpike
+        expr: alembic_migration_last_duration_seconds > 60
+        for: 0m
+        labels:
+          severity: P2_HIGH
+          tier: performance_monitoring
+        annotations:
+          summary: "HIGH: Migration execution time exceeded 60s"
+          description: "Migration revision {{ $labels.revision }} took {{ $value }}s to complete, exceeding SLA thresholds for clinical database availability."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/slow-migration-investigation"
+
+      # P3_WARNING: Pending Migrations Not Synced to Head
+      - alert: AlembicDatabaseUnsyncedPendingMigrations
+        expr: alembic_migration_current_revision{is_head="0"} == 1
+        for: 15m
+        labels:
+          severity: P3_WARNING
+          tier: deployment_ops
+        annotations:
+          summary: "WARNING: Live database has unapplied pending migrations"
+          description: "Database revision on {{ $labels.environment }} is lagging behind codebase head revision for more than 15 minutes."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/pending-migrations-sync"

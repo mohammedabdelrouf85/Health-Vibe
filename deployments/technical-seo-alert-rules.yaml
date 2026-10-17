@@ -1,0 +1,125 @@
+# Prometheus & Google Cloud Monitoring Alerting Rules for Technical SEO & Search Performance
+# Compliance: Egyptian Personal Data Protection Law 151/2020 & HIPAA Privacy Rule § 164.514
+# Standards: Google Search Central Core Web Vitals, Schema.org MedicalOrganization & ISO-8601
+# File: deployments/technical-seo-alert-rules.yaml
+
+groups:
+  - name: healthvibe_technical_seo_alerts
+    rules:
+      # =========================================================================
+      # 🚨 P1_CRITICAL ALERTS (Immediate Page / On-Call Incident Response)
+      # =========================================================================
+
+      # 1. Zero-PHI Invariance Breach in Public Metadata
+      - alert: SeoZeroPhiViolationBreach
+        expr: healthvibe_seo_zero_phi_violations_total > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: data_privacy_compliance
+          law: egypt_law_151_2020
+          standard: hipaa_164_514
+        annotations:
+          summary: "CRITICAL: Potential Personal Identifiers (PHI/PII) Detected in Public SEO Metadata"
+          description: "Automated scanner detected Egyptian National ID, personal mobile number, or clinical patient record in public tags. Immediate rollback and scrubber execution required."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/seo-zero-phi-incident"
+
+      # 2. Sitemap.xml Availability or XML Schema Failure
+      - alert: SeoSitemapCrawlErrorSpike
+        expr: rate(healthvibe_seo_sitemap_errors_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: P1_CRITICAL
+          tier: search_indexing
+          component: sitemap_xml
+        annotations:
+          summary: "CRITICAL: sitemap.xml endpoint returning 404/5xx or invalid XML schema"
+          description: "Search engine crawlers (Googlebot, Bingbot) cannot fetch sitemap.xml. Risk of de-indexing and organic traffic drops."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/sitemap-outage-recovery"
+
+      # 3. Core Web Vitals LCP Degradation on Egyptian Mobile Networks
+      - alert: SeoCoreWebVitalsLcpDegradation
+        expr: healthvibe_seo_web_vitals_p75{metric="LCP"} > 2500
+        for: 5m
+        labels:
+          severity: P1_CRITICAL
+          tier: user_experience_core_web_vitals
+          metric: LargestContentfulPaint
+          region: egypt
+        annotations:
+          summary: "CRITICAL: P75 LCP exceeds 2.5 seconds on Egyptian mobile connections"
+          description: "75th percentile of mobile visitors in Egypt experience LCP of {{ $value }}ms. Search ranking penalties and bounce rate surge expected."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/cwv-lcp-optimization"
+
+      # =========================================================================
+      # ⚠️ P2_HIGH ALERTS (15-Minute SLA / Operational Triage)
+      # =========================================================================
+
+      # 4. Cumulative Layout Shift (CLS) Degradation
+      - alert: SeoCoreWebVitalsClsShiftSurge
+        expr: healthvibe_seo_web_vitals_p75{metric="CLS"} > 0.1
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: layout_stability
+          metric: CumulativeLayoutShift
+        annotations:
+          summary: "HIGH: P75 CLS exceeds 0.1 on public pages"
+          description: "Cumulative Layout Shift measured at {{ $value }}. Unstable layout observed during font/banner rendering."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/cls-layout-stabilization"
+
+      # 5. Schema.org Structured Data Syntax / Parsing Failure
+      - alert: SeoSchemaOrgSyntaxAnomaly
+        expr: rate(healthvibe_seo_schema_errors_total[10m]) > 0
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: structured_data
+          component: schema_org_medical
+        annotations:
+          summary: "HIGH: Invalid JSON-LD Schema.org block on public landing page"
+          description: "Google Search crawler detected malformed MedicalOrganization or MedicalBusiness JSON-LD syntax."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/schema-org-repair"
+
+      # 6. Edge Cache Miss Ratio Spike on SEO Assets
+      - alert: SeoEdgeCacheMissRatioHigh
+        expr: (1 - (healthvibe_seo_edge_cache_hits_total / healthvibe_seo_edge_cache_requests_total)) > 0.15
+        for: 10m
+        labels:
+          severity: P2_HIGH
+          tier: edge_caching_performance
+          component: cloudflare_fastly_edge
+        annotations:
+          summary: "HIGH: SEO Edge Cache Miss Ratio exceeded 15% (Target > 90% hit ratio)"
+          description: "High volume of sitemap.xml or robots.txt requests hitting origin Express server, increasing latency for search bots."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/seo-edge-cache-tuning"
+
+      # 7. Aggressive Scraper / Abusive Crawler Rate-Limiting Surge
+      - alert: SeoAggressiveScrapingDetected
+        expr: rate(healthvibe_seo_crawler_429_total[5m]) > 5
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: anti_scraping_security
+          component: publicSeoLimiter
+        annotations:
+          summary: "HIGH: Rogue crawler or scraper triggering high rate-limit (HTTP 429) events"
+          description: "Surge in unauthorized automated crawlers attempting to scrape Egyptian medical directory or lead forms."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/crawler-rate-limiting-investigation"
+
+      # =========================================================================
+      # ℹ️ P3_WARNING ALERTS (Daily Review / Fleet Trend Monitoring)
+      # =========================================================================
+
+      # 8. Googlebot Crawl Volume Drop Anomaly
+      - alert: SeoGooglebotCrawlDropAnomaly
+        expr: sum(rate(healthvibe_seo_crawler_requests_total{crawler="Googlebot"}[1h])) < 0.1
+        for: 2h
+        labels:
+          severity: P3_WARNING
+          tier: crawl_budget_governance
+          bot: Googlebot
+        annotations:
+          summary: "WARNING: Googlebot crawl activity dropped below expected baseline"
+          description: "Googlebot has not crawled public hubs in over 2 hours. Verify Google Search Console indexing status."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/googlebot-crawl-anomaly"

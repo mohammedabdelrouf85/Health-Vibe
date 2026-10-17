@@ -1,0 +1,83 @@
+# Prometheus Alerting Rules for Health Vibe Cross-Browser & Device Compatibility QA
+# Compliance: Egyptian Data Protection Law 151/2020 & WCAG 2.1 AA Ergonomics
+# Version: 1.0 (Production SRE & Fleet Operations)
+
+groups:
+  - name: healthvibe_device_compatibility_alerts
+    rules:
+      # P1_CRITICAL: Fleet-wide Compatibility Score Drop
+      - alert: LowFleetCompatibilityScoreBreach
+        expr: healthvibe_device_fleet_compatibility_score < 90.0
+        for: 3m
+        labels:
+          severity: P1_CRITICAL
+          tier: user_experience
+          category: cross_browser_fleet
+        annotations:
+          summary: "CRITICAL: Mobile Fleet Compatibility Score below 90%"
+          description: "Fleet compatibility score degraded to {{ $value }}%, indicating layout shifts, unhandled engines, or severe rendering regressions."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/fleet-compatibility-score-breach"
+
+      # P1_CRITICAL: Samsung Internet Forced Dark Contrast Anomaly
+      - alert: SamsungInternetForcedDarkBreakageSpike
+        expr: rate(healthvibe_device_mitigations_total{mitigation="samsung_forced_dark_fix"}[5m]) == 0 and healthvibe_device_telemetry_total{engine="samsung_internet"} > 20
+        for: 5m
+        labels:
+          severity: P1_CRITICAL
+          tier: visual_ergonomics
+          browser: samsung_internet
+        annotations:
+          summary: "CRITICAL: Samsung Internet Dark Mode Mitigations Inactive"
+          description: "Samsung Internet users are browsing without forced-color-adjust mitigations, causing unreadable clinical lab charts."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/samsung-dark-mode-anomaly"
+
+      # P2_HIGH: iOS Safari Viewport Auto-Zoom & Drift Anomaly
+      - alert: SafariViewportZoomDriftSpike
+        expr: rate(healthvibe_device_mitigations_total{mitigation="safari_ios_zoom_fix"}[5m]) == 0 and healthvibe_device_telemetry_total{engine="safari_webkit"} > 20
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: mobile_ergonomics
+          browser: safari_ios
+        annotations:
+          summary: "HIGH: iOS Safari 16px Font Auto-Zoom Mitigations Missing"
+          description: "Safari on iOS is registering input focus events without 16px font-size constraints, triggering viewport zoom drift."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/safari-zoom-drift-incident"
+
+      # P2_HIGH: Budget Phone Performance Degradation in Egypt
+      - alert: BudgetHardwarePerformanceDegradation
+        expr: (healthvibe_device_low_power_devices_total / healthvibe_device_telemetry_submissions_total) > 0.65
+        for: 10m
+        labels:
+          severity: P2_HIGH
+          tier: budget_hardware_adaptation
+          region: egypt
+        annotations:
+          summary: "HIGH: Over 65% of mobile traffic is on resource-constrained budget hardware"
+          description: "High volume of budget Android phones (Galaxy A03/A12, Redmi 9A); ensure backdrop-filter and particle animations remain disabled."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/budget-phone-optimization"
+
+      # P2_HIGH: Slow Cellular Network Lag Surge (2G/3G in Upper Egypt / Delta)
+      - alert: SlowCellularNetworkLagSurge
+        expr: rate(healthvibe_device_slow_network_total[10m]) > 10
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: network_reliability
+          region: egypt_cellular
+        annotations:
+          summary: "HIGH: Surge in high-latency (>500ms RTT) or 2G/3G mobile traffic"
+          description: "Mobile users are experiencing high cellular latency. Offline queueing and aggressive static caching must be verified."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/cellular-network-lag"
+
+      # P3_MEDIUM: Unknown Browser Engine Surge
+      - alert: UnknownBrowserEngineSurge
+        expr: (healthvibe_device_telemetry_total{engine="unknown_engine"} / healthvibe_device_telemetry_submissions_total) > 0.08
+        for: 15m
+        labels:
+          severity: P3_MEDIUM
+          tier: browser_identification
+        annotations:
+          summary: "MEDIUM: More than 8% of incoming mobile users have unknown browser engines"
+          description: "A new regional browser or in-app webview (e.g. TikTok, WhatsApp, Facebook mobile browser) is undetected."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/unknown-browser-engine"

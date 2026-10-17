@@ -30,6 +30,18 @@ from .reports import (
     CertifiedReportResponse,
     ReportVerificationResponse
 )
+from .migrations import (
+    MigrationRevisionInfo,
+    MigrationStatusResponse,
+    MigrationHistoryResponse,
+    MigrationDryRunRequest,
+    MigrationDryRunResponse,
+    MigrationExecuteRequest,
+    MigrationExecuteResponse,
+    MigrationAuditLogItem,
+    MigrationAuditLogsResponse,
+    MigrationIntegrityResponse
+)
 
 __all__ = [
     "UserRole",
@@ -51,5 +63,15 @@ __all__ = [
     "CaseListItemResponse",
     "DoctorIdentityResponse",
     "CertifiedReportResponse",
-    "ReportVerificationResponse"
+    "ReportVerificationResponse",
+    "MigrationRevisionInfo",
+    "MigrationStatusResponse",
+    "MigrationHistoryResponse",
+    "MigrationDryRunRequest",
+    "MigrationDryRunResponse",
+    "MigrationExecuteRequest",
+    "MigrationExecuteResponse",
+    "MigrationAuditLogItem",
+    "MigrationAuditLogsResponse",
+    "MigrationIntegrityResponse"
 ]

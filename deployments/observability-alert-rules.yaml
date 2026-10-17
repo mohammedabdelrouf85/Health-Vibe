@@ -1,0 +1,80 @@
+# Prometheus Alerting Rules for Health Vibe Observability, Sentry & Cloud Logging
+# Compliance: Egyptian Data Protection Law 151/2020 & HIPAA Security Rule § 164.314
+# Version: 1.0 (Production SRE)
+
+groups:
+  - name: healthvibe_observability_alerts
+    rules:
+      # P1_CRITICAL: Pipeline Degraded
+      - alert: ObservabilityPipelineDegraded
+        expr: healthvibe_observability_status == 0
+        for: 1m
+        labels:
+          severity: P1_CRITICAL
+          tier: platform
+          compliance: egyptian_law_151
+        annotations:
+          summary: "Health Vibe Observability Pipeline is degraded"
+          description: "One or more observability adapters (Sentry/Cloud Logging/Encrypted Vault) failed to process events."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/observability-pipeline-degraded"
+
+      # P1_CRITICAL: PHI/PII Leakage Quarantined
+      - alert: PhiLeakageQuarantineTriggered
+        expr: increase(healthvibe_observability_phi_quarantine_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: security_compliance
+          compliance: egyptian_law_151
+        annotations:
+          summary: "CRITICAL: PHI / PII Leak Attempt Trapped in Quarantine"
+          description: "Residual personal medical data attempted to leak into external logs and was halted by Quarantine Guard under Egyptian Law 151."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/phi-leak-quarantine-incident"
+
+      # P1_CRITICAL: Major Clinical Crash Spike
+      - alert: HighCrashRateBreach
+        expr: healthvibe_observability_crash_free_rate_pct < 95.0
+        for: 2m
+        labels:
+          severity: P1_CRITICAL
+          tier: clinical_safety
+        annotations:
+          summary: "CRITICAL: Session Crash-Free Rate below 95%"
+          description: "Clinical session stability has severely degraded to {{ $value }}%, threatening clinical workflow availability."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/crash-free-rate-breach"
+
+      # P2_HIGH: SLO Crash-Free Rate Degradation
+      - alert: SloCrashFreeDegradation
+        expr: healthvibe_observability_crash_free_rate_pct < 99.5
+        for: 5m
+        labels:
+          severity: P2_HIGH
+          tier: performance_slo
+        annotations:
+          summary: "HIGH: Session Crash-Free Rate below SLO target 99.5%"
+          description: "Current crash-free rate is {{ $value }}%, consuming service error budget."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/slo-degradation"
+
+      # P2_HIGH: P95 Latency Breach
+      - alert: P95LatencyBreach
+        expr: healthvibe_observability_latency_ms{quantile="0.95"} > 500
+        for: 3m
+        labels:
+          severity: P2_HIGH
+          tier: performance_slo
+        annotations:
+          summary: "HIGH: Server P95 Latency Exceeded 500ms"
+          description: "Server tail latency is {{ $value }}ms (SLO threshold: 500ms)."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/p95-latency-breach"
+
+      # P3_WARNING: P50 Median Latency Elevated
+      - alert: P50LatencyElevated
+        expr: healthvibe_observability_latency_ms{quantile="0.50"} > 100
+        for: 5m
+        labels:
+          severity: P3_WARNING
+          tier: performance
+        annotations:
+          summary: "WARNING: Median P50 latency elevated above 100ms"
+          description: "Median response latency is {{ $value }}ms. Check downstream database connections."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/p50-latency-warning"

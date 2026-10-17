@@ -278,6 +278,8 @@ async function runTests() {
   console.log('==================================================================');
   console.log('🎉 ALL SEO, METADATA & CONTENT GOVERNANCE TESTS PASSED (100%)');
   console.log('==================================================================\n');
+
+  process.exit(0);
 }
 
 runTests().catch(err => {

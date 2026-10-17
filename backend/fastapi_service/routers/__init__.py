@@ -9,6 +9,7 @@ from .reports import router as reports_router
 from .telemetry import router as telemetry_router
 from .appointments import appointments_router
 from .audit import audit_router
+from .migrations import migrations_router
 
 __all__ = [
     "auth_router",
@@ -17,5 +18,6 @@ __all__ = [
     "reports_router",
     "telemetry_router",
     "appointments_router",
-    "audit_router"
+    "audit_router",
+    "migrations_router"
 ]
