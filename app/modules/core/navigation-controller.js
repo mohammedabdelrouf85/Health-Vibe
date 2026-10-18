@@ -48,7 +48,9 @@
     "audit",
     "verify-report",
     "verify",
-    "case-progress"
+    "case-progress",
+    "clinical-sandbox",
+    "dev-workbench"
   ];
 
   // Prohibited Patient Health Information (PHI) keys that MUST NEVER exist in URLs or history state

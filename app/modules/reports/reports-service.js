@@ -165,13 +165,32 @@
   /**
    * Queries report authenticity without exposing medical content publicly.
    * @param {string} reportRefOrId
+   * @param {object|string} [options] Options object or hash string
    * @returns {Promise<object>}
    */
-  async function verifyReportAuthenticity(reportRefOrId) {
+  async function verifyReportAuthenticity(reportRefOrId, options = {}) {
     if (!reportRefOrId) throw new Error("reportRef is required");
-    const res = await fetch(`/api/reports/verify/${encodeURIComponent(reportRefOrId)}`);
-    const data = await res.json();
-    return { ok: res.ok, status: res.status, ...data };
+    const hash = typeof options === 'string' ? options : (options?.hash || options?.providedHash || "");
+    const lang = options?.lang || (typeof global !== 'undefined' && global.currentLanguage === "en" ? "en" : "ar");
+    const params = new URLSearchParams();
+    if (hash) params.set("hash", hash);
+    if (lang) params.set("lang", lang);
+    const queryString = params.toString();
+    const endpoint = `/api/reports/verify/${encodeURIComponent(reportRefOrId)}${queryString ? `?${queryString}` : ""}`;
+
+    try {
+      const res = await fetch(endpoint);
+      const data = await res.json();
+      return { ok: res.ok, status: data.status || (res.ok ? "valid" : "not_found"), ...data };
+    } catch (err) {
+      return {
+        ok: false,
+        status: "network_error",
+        error: "NETWORK_ERROR",
+        message: err.message || "Failed to connect to verification server.",
+        messageAr: "تعذر الاتصال بخادم التحقق من التقارير. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة."
+      };
+    }
   }
 
   /**

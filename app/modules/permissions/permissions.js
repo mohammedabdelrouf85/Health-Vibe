@@ -97,10 +97,10 @@
       "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify", "case-progress"
     ],
     [ROLES.DOCTOR]: [
-      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress"
+      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "clinical-sandbox"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery"
+      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "clinical-sandbox", "dev-workbench"
     ],
     [ROLES.SUPPORT]: [
       "profile", "kpi", "verify-report", "verify"
@@ -108,7 +108,7 @@
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
       "history", "appointments", "feedback", "assistant", "verification",
-      "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery"
+      "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "clinical-sandbox", "dev-workbench"
     ]
   };
 

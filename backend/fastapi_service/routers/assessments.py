@@ -20,7 +20,7 @@ from ..core.security import get_current_user, verify_patient_sandbox, verify_cli
 from ..core.crypto_vault import encrypt_phi, decrypt_phi
 from ..core.triage_engine import TriageEngine
 from ..core.triage_telemetry import triage_telemetry
-from ..core.ml_model import ClinicalMlPredictor
+from ..core.ml_model import ClinicalMlPredictor, get_model_manager
 
 router = APIRouter(prefix="/assessments", tags=["2. التقييمات والفرز السريري (Assessments & Triage)"])
 
@@ -70,8 +70,9 @@ async def submit_assessment(
     triage_result = TriageEngine.calculate_triage_score(vitals, symptoms)
     dur_ms = round((time.time() - t0) * 1000.0, 3)
 
-    # Machine Learning Clinical Inference
-    ml_inference = ClinicalMlPredictor.predict(
+    # Machine Learning Clinical Inference via Preloaded Shared-Memory Singleton
+    model_manager = get_model_manager()
+    ml_inference = model_manager.predict(
         spo2=vitals.spo2,
         temperature=vitals.temperature,
         respiratory_rate=vitals.respiratory_rate,

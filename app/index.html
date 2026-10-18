@@ -1829,6 +1829,220 @@
             </div>
           </article>
 
+          <!-- API Rate Limiting & Throttling Console (Docus AI Benchmark) -->
+          <article class="panel" id="rateLimitingConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(139, 92, 246, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #7c3aed; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>🛡️</span> محدد معدل الطلبات وحماية نقاط النهاية (API Rate Limiting & Throttling)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  حماية خوادم المنظومة ومساعد الذكاء الاصطناعي (Docus AI) من الاستخدام المفرط مع عزل ممرات العيادات وضمان تجاوز فوري لطوارئ 123.
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="rateLimitQuotaBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">الحصة: 120 / دقيقة</span>
+                <span id="rateLimitTierBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">الفئة: DOCUS_AI_ASSISTANT</span>
+                <span id="rateLimitCountdownBadge" class="pill success" style="font-size: 12px; padding: 4px 10px; display: none;">الانتظار: 0s</span>
+                <button type="button" class="soft-button" id="btnRefreshRateLimits" onclick="refreshRateLimitStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> تحديث الحصة
+                </button>
+                <button type="button" class="solid-button" id="btnSimulateDocusAiQuery" onclick="simulateDocusAiRateLimitTest()" style="font-size: 13px; padding: 8px 14px; background: #7c3aed; color: #ffffff; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🤖</span> فحص استدلال Docus AI
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Progress Banner -->
+            <div id="rateLimitProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(139, 92, 246, 0.08); border: 1px solid rgba(139, 92, 246, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #7c3aed; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="rateLimitProgressStage" style="color: #7c3aed; font-size: 13px;">جاري إرسال الطلب ومراقبة التدفق...</strong>
+              </div>
+              <div id="rateLimitProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">فحص ترويسات X-RateLimit ومطابقة سقف المساعد الذكي...</div>
+            </div>
+
+            <!-- Error & 429 Banner -->
+            <div id="rateLimitErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="rateLimitErrorMessage">تم تجاوز الحد المسموح للطلبات</span>
+                  <strong id="rateLimitRetryCountdown" style="color: #b91c1c; margin-right: 6px;">(يرجى الانتظار: 60s)</strong>
+                </div>
+                <div id="rateLimitEmergencyNotice" style="font-size: 12px; background: rgba(239,68,68,0.15); padding: 4px 8px; border-radius: 6px; color: #991b1b;">
+                  🚨 للطوارئ الحرجة: اتصل فورياً بـ <a href="tel:123" style="color: #991b1b; font-weight: bold; text-decoration: underline;">123 إسعاف مصر</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Rate Limit Inspection Results Card -->
+            <div id="rateLimitResultsCard" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 نتائج فحص استهلاك المعدل والترويسات (RFC 6585 Telemetry)</strong>
+                <span class="pill success" style="font-size: 11px;">ميدلوير نشط</span>
+              </div>
+              <ul id="rateLimitBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Dual-Stream Medical Logging & Zero-PHI Governance Console (Docus AI & Law 151 Benchmark) -->
+          <article class="panel" id="dualStreamLoggingConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(16, 185, 129, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #059669; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>🔒</span> فصل السجلات الطبية عن التشغيلية (Dual-Stream Medical Logging & Zero-PHI)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  عزل تام لسجلات السيرفر النصية (Zero-PHI) مع خزانة تدقيق سريرية مشفرة بـ AES-256-GCM وسلسلة كتل SHA-256 Merkle غير قابلة للتلاعب (قانون 151 لسنة 2020 و HIPAA § 164.312).
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="dualStreamStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">سجلات التشغيل: ACTIVE_ZERO_PHI</span>
+                <span id="clinicalVaultChainBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">الخزانة: CHAIN_INTACT (256-bit)</span>
+                <span id="scrubbedFieldsCountBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">المحجوبة: 0 حقل</span>
+                <button type="button" class="soft-button" id="btnCheckComplianceLogging" onclick="refreshClinicalLoggingStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> فحص سلامة السلسلة
+                </button>
+                <button type="button" class="solid-button" id="btnSimulateSanitizedError" onclick="simulateClinicalErrorSanitizationTest()" style="font-size: 13px; padding: 8px 14px; background: #059669; color: #ffffff; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🧪</span> تجربة تعقيم خطأ سريري
+                </button>
+                <button type="button" class="outline-button" id="btnInspectAuditVault" onclick="inspectClinicalAuditVault()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔍</span> استعراض خزانة التدقيق (DPO)
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Progress State Banner -->
+            <div id="loggingProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #059669; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="loggingProgressStage" style="color: #059669; font-size: 13px;">جاري فحص اتصال الخزانة المشفرة وتدقيق السلسلة...</strong>
+              </div>
+              <div id="loggingProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">التحقق من بصمات SHA-256 Merkle ومطابقة عقود القانون 151...</div>
+            </div>
+
+            <!-- Sanitized Error Display Banner -->
+            <div id="loggingErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #b91c1c; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>🛡️</span>
+                  <span id="loggingErrorMessage">خطأ سريري معقم تم عزله</span>
+                  <strong id="loggingErrorIncidentRef" style="color: #7f1d1d; background: rgba(239, 68, 68, 0.15); padding: 2px 8px; border-radius: 4px; font-family: monospace;">[Ref: err_sec_...]</strong>
+                </div>
+                <div id="loggingEmergencyNotice" style="font-size: 12px; background: rgba(239,68,68,0.15); padding: 4px 8px; border-radius: 6px; color: #991b1b;">
+                  🚨 للطوارئ السريرية الحادة: اتصل فورياً بـ <a href="tel:123" style="color: #991b1b; font-weight: bold; text-decoration: underline;">123 إسعاف مصر</a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Audit Inspection Results Card -->
+            <div id="loggingResultsCard" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 مؤشرات الامتثال السحابي وسجل التدقيق الطبي (Zero-PHI Telemetry)</strong>
+                <span id="vaultIntegrityPill" class="pill success" style="font-size: 11px;">السلسلة سليمة وموثقة</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                <div style="background: rgba(16, 185, 129, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">حالة سجلات التشغيل</span>
+                  <strong id="opsStreamStatusVal" style="color: #059669; font-size: 13px;">ACTIVE_ZERO_PHI</strong>
+                </div>
+                <div style="background: rgba(14, 165, 233, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(14, 165, 233, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">سجلات الخزانة المشفرة</span>
+                  <strong id="vaultRecordCountVal" style="color: #0284c7; font-size: 13px;">-- حدث موثق</strong>
+                </div>
+                <div style="background: rgba(139, 92, 246, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(139, 92, 246, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">الحقول السريرية المحجوبة</span>
+                  <strong id="scrubbedFieldsVal" style="color: #7c3aed; font-size: 13px;">-- حقل مطهر</strong>
+                </div>
+                <div style="background: rgba(245, 158, 11, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">خوارزمية التشفير الحقلية</span>
+                  <strong id="vaultAlgorithmVal" style="color: #d97706; font-size: 13px;">AES-256-GCM (NIST)</strong>
+                </div>
+              </div>
+              <ul id="loggingBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
+          <!-- Machine Learning Model Singleton & Memory Observability Console (Preloaded Shared-Memory Container) -->
+          <article class="panel" id="mlModelObservabilityCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(99, 102, 241, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
+              <div>
+                <strong style="color: #4f46e5; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                  <span>🧠</span> تحسين استهلاك الذاكرة ونموذج تعلم الآلة المشترك (Preloaded ML Model Singleton)
+                </strong>
+                <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
+                  تحميل النموذج التنفسي مرة واحدة في الذاكرة المشتركة (Double-Checked Locking) والقضاء التام على إعادة تحميل الأوزان مع كل طلب وسرعة استجابة فائقة مع عزل تشفيري كامل (Zero-PHI).
+                </p>
+              </div>
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <span id="mlModelStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">الحالة: PRELOADED_READY</span>
+                <span id="mlModelMemoryBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">الذاكرة: 14.25 KB (O(1))</span>
+                <span id="mlModelIntegrityBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">التشفير: SHA-256_VERIFIED</span>
+                <span id="mlModelVersionBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">الإصدار: v2.3-GradientEnsemble</span>
+                <button type="button" class="soft-button" id="btnRefreshModelHealth" onclick="refreshMlModelHealth()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>🔄</span> فحص صحة الحاوية
+                </button>
+                <button type="button" class="solid-button" id="btnRunSyntheticWarmup" onclick="runSyntheticWarmupTest()" style="font-size: 13px; padding: 8px 14px; background: #4f46e5; color: #ffffff; display: inline-flex; align-items: center; gap: 6px;">
+                  <span>⚡</span> تجربة الإحماء الصناعي
+                </button>
+              </div>
+            </div>
+
+            <!-- Loading & Progress State Banner -->
+            <div id="mlModelProgressBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="spinner" style="display: inline-block; width: 16px; height: 16px; border: 2px solid #4f46e5; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;"></span>
+                <strong id="mlModelProgressStage" style="color: #4f46e5; font-size: 13px;">جاري فحص حالة حاوية النموذج التنبؤي في الذاكرة المشتركة...</strong>
+              </div>
+              <div id="mlModelProgressDetail" style="margin-top: 4px; font-size: 12px; color: var(--muted);">التحقق من بصمة SHA-256 وقياسات الذاكرة المشتركة...</div>
+            </div>
+
+            <!-- Error Display Banner -->
+            <div id="mlModelErrorBanner" style="display: none; padding: 12px 16px; margin-bottom: 14px; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); color: #b91c1c; font-size: 13px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span>⚠️</span>
+                  <span id="mlModelErrorMessage">تعذر الاتصال بخادم النماذج التنبؤية</span>
+                  <strong id="mlModelErrorRef" style="color: #7f1d1d; background: rgba(239, 68, 68, 0.15); padding: 2px 8px; border-radius: 4px; font-family: monospace;">[Ref: err_ml_...]</strong>
+                </div>
+                <div id="mlModelEmergencyFallback" style="font-size: 12px; background: rgba(239,68,68,0.15); padding: 4px 8px; border-radius: 6px; color: #991b1b;">
+                  🚨 وضع الطوارئ والفرز الاحتياطي السريري نشط تلقائياً
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Model Metrics Card -->
+            <div id="mlModelMetricsCard" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <strong style="font-size: 13px;">📊 قياسات الذاكرة المشتركة وزمن الاستجابة (Shared Memory & Telemetry)</strong>
+                <span id="mlModelWarmupPill" class="pill success" style="font-size: 11px;">مكتمل الإحماء (Zero Cold-Start)</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 10px;">
+                <div style="background: rgba(99, 102, 241, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(99, 102, 241, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">حجم الذاكرة المشتركة</span>
+                  <strong id="mlModelMemoryKbVal" style="color: #4f46e5; font-size: 13px;">14.25 KB</strong>
+                </div>
+                <div style="background: rgba(16, 185, 129, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">متوسط زمن الاستنتاج</span>
+                  <strong id="mlModelLatencyVal" style="color: #059669; font-size: 13px;">< 0.1 ms</strong>
+                </div>
+                <div style="background: rgba(14, 165, 233, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(14, 165, 233, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">إجمالي الاستنتاجات المنفذة</span>
+                  <strong id="mlModelInferenceCountVal" style="color: #0284c7; font-size: 13px;">-- استنتاج</strong>
+                </div>
+                <div style="background: rgba(245, 158, 11, 0.05); padding: 8px 12px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.15);">
+                  <span style="font-size: 11px; color: var(--muted); display: block;">زمن التحميل الأولي (Boot)</span>
+                  <strong id="mlModelLoadTimeVal" style="color: #d97706; font-size: 13px;">< 1.0 ms (مرة واحدة)</strong>
+                </div>
+              </div>
+              <ul id="mlModelBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
+              </ul>
+            </div>
+          </article>
+
           <!-- Asynchronous Task Queue Console -->
           <article class="panel" id="asyncTaskConsoleCard" style="grid-column: 1 / -1; margin-top: 14px; border: 1px solid var(--border-color, rgba(14, 165, 233, 0.25)); background: var(--panel-bg, #ffffff); border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,0.03);">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.06)); padding-bottom: 12px;">
@@ -2824,6 +3038,9 @@
           </div>
           <button type="button" class="soft-button" onclick="showScreen('kpi')" style="padding: 7px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px;">
             <span>📊</span> عرض لوحة المؤشرات الكاملة (KPIs)
+          </button>
+          <button type="button" class="soft-button" id="btnOpenClinicalSandbox" onclick="openClinicalSandboxFromDoctor()" style="padding: 7px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; border-color: var(--teal); color: var(--teal-2); font-weight: 700;">
+            <span>🧪</span> بيئة الاختبار السريري المعزولة (Sandbox)
           </button>
         </div>
 
@@ -5614,6 +5831,18 @@
           <!-- Authenticity verification badge & integrity details rendered dynamically -->
         </div>
       </section>
+
+      <section id="screen-clinical-sandbox" class="screen">
+        <div id="clinicalSandboxContainer">
+          <!-- Clinical Staging Sandbox for Physician Reviewer rendered dynamically -->
+        </div>
+      </section>
+
+      <section id="screen-dev-workbench" class="screen">
+        <div id="devWorkbenchContainer">
+          <!-- Developer Workbench and Technical Documentation Scaffolding -->
+        </div>
+      </section>
     </section>
 
     <!-- Mobile Bottom Ergonomic Navigation Bar -->
@@ -6403,7 +6632,10 @@
   <script defer src="./modules/core/container-ops-client.js?v=1.0"></script>
   <script defer src="./modules/core/scaling-ops-client.js?v=1.0"></script>
   <script defer src="./modules/core/redis-cache-client.js?v=1.0"></script>
+  <script defer src="./modules/core/rate-limit-client.js?v=1.0"></script>
+  <script defer src="./modules/core/clinical-logging-client.js?v=1.0"></script>
   <script defer src="./modules/core/async-task-queue-client.js?v=1.0"></script>
+  <script defer src="./modules/core/ml-model-client.js?v=1.0"></script>
   <script defer src="./modules/core/validation.js?v=1.0"></script>
   <script defer src="./modules/core/error-handler.js?v=1.0"></script>
   <script defer src="./modules/core/navigation-controller.js?v=1.0"></script>
@@ -6421,6 +6653,8 @@
   <script defer src="./modules/assessment/assessment-comparison-ui.js?v=1.0"></script>
   <script defer src="./modules/doctor/doctor-service.js?v=1.0"></script>
   <script defer src="./modules/doctor/doctor-ui.js?v=1.0"></script>
+  <script defer src="./modules/core/clinical-sandbox-client.js?v=1.0"></script>
+  <script defer src="./modules/doctor/clinical-sandbox-ui.js?v=1.0"></script>
   <script defer src="./modules/reports/reports-service.js?v=1.0"></script>
   <script defer src="./modules/reports/reports-ui.js?v=1.0"></script>
   <script defer src="./modules/appointments/appointments-service.js?v=1.0"></script>
@@ -6431,6 +6665,8 @@
   <script defer src="./modules/notifications/notifications-ui.js?v=1.0"></script>
   <script defer src="./modules/prescriptions/prescription-service.js?v=1.0"></script>
   <script defer src="./modules/prescriptions/prescription-ui.js?v=1.0"></script>
+  <script defer src="./modules/core/dev-workbench-client.js?v=1.0"></script>
+  <script defer src="./modules/admin/dev-workbench-ui.js?v=1.0"></script>
   <script defer src="./config.js?v=5.0"></script>
   <script defer src="./app.js?v=5.0"></script>
 </body>

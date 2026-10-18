@@ -43,6 +43,17 @@ class Settings(BaseModel):
     SLA_P95_LATENCY_THRESHOLD_MS: float = float(os.getenv("SLA_P95_LATENCY_THRESHOLD_MS", "400.0"))
     MONTHLY_BUDGET_CAP_EGP: float = float(os.getenv("MONTHLY_BUDGET_CAP_EGP", "5000.0"))
     ENFORCE_STRICT_TENANT_ISOLATION: bool = True
+
+    # ML Model Singleton & Shared Memory Telemetry Settings
+    ML_MODEL_PRELOAD_ON_BOOT: bool = Field(default_factory=lambda: os.getenv("ML_MODEL_PRELOAD_ON_BOOT", "true").lower() in ("true", "1", "yes"))
+    ML_MODEL_SYNTHETIC_WARMUP_PASSES: int = Field(default_factory=lambda: int(os.getenv("ML_MODEL_SYNTHETIC_WARMUP_PASSES", "3")))
+    ML_MODEL_CALIBRATION_TEMPERATURE: float = Field(default_factory=lambda: float(os.getenv("ML_MODEL_CALIBRATION_TEMPERATURE", "1.25")))
+    ML_MODEL_INTEGRITY_CHECK_ENABLED: bool = Field(default_factory=lambda: os.getenv("ML_MODEL_INTEGRITY_CHECK_ENABLED", "true").lower() in ("true", "1", "yes"))
+    ML_MODEL_MAX_LATENCY_THRESHOLD_MS: float = Field(default_factory=lambda: float(os.getenv("ML_MODEL_MAX_LATENCY_THRESHOLD_MS", "15.0")))
+    ML_MODEL_MEMORY_ALERT_THRESHOLD_MB: float = Field(default_factory=lambda: float(os.getenv("ML_MODEL_MEMORY_ALERT_THRESHOLD_MB", "50.0")))
+    ML_MODEL_DIAGNOSTIC_AUTH_REQUIRED: bool = Field(default_factory=lambda: os.getenv("ML_MODEL_DIAGNOSTIC_AUTH_REQUIRED", "true").lower() in ("true", "1", "yes"))
+    ML_MODEL_PROMETHEUS_METRICS_ENABLED: bool = Field(default_factory=lambda: os.getenv("ML_MODEL_PROMETHEUS_METRICS_ENABLED", "true").lower() in ("true", "1", "yes"))
+    ML_MODEL_TAMPER_ALERT_WEBHOOK_URL: Optional[str] = Field(default_factory=lambda: os.getenv("ML_MODEL_TAMPER_ALERT_WEBHOOK_URL", None))
     
     # External Services & Databases
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./healthvibe.db")

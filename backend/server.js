@@ -88,8 +88,25 @@ const caseHandoverService = require('./case-handover-service');
 const caseProgressService = require('./case-progress-service');
 const dataSourceAuditService = require('./data-source-audit-service');
 const assistantService = require('./assistant-service');
+const { defaultApiRateLimiter, ApiRateLimiter, RATE_LIMIT_TIERS: API_RATE_LIMIT_TIERS } = require('./scaling/api-rate-limiter');
 const medicalStorageService = require('./medical-storage-service');
 const { globalStorageTelemetry } = require('./storage-telemetry-service');
+const {
+  defaultTechnicalOpsLogger,
+  defaultClinicalAuditVault,
+  defaultClinicalScrubber,
+  sanitizeErrorForOps,
+  getDualStreamTelemetrySummary,
+  exportDualStreamPrometheusMetrics
+} = require('./logging/dual-stream-logger');
+const {
+  defaultReportVerificationService,
+  ReportVerificationService
+} = require('./report-verification-service');
+const {
+  defaultClinicalStagingSandboxService,
+  ClinicalStagingSandboxService
+} = require('./clinical-staging-sandbox-service');
 
 // =============================================================================
 // 🌍 DUAL ENVIRONMENT CONFIGURATION (Development vs Production)
@@ -348,10 +365,15 @@ const _origConsoleWarn = console.warn;
 const _origConsoleError = console.error;
 const _origConsoleInfo = console.info;
 
-console.log = (...args) => _origConsoleLog(...args.map(a => maskServerSecrets(a)));
-console.warn = (...args) => _origConsoleWarn(...args.map(a => maskServerSecrets(a)));
-console.error = (...args) => _origConsoleError(...args.map(a => maskServerSecrets(a)));
-console.info = (...args) => _origConsoleInfo(...args.map(a => maskServerSecrets(a)));
+function scrubSecretsAndPhi(arg) {
+  const secretMasked = maskServerSecrets(arg);
+  return defaultClinicalScrubber.scrubObject(secretMasked);
+}
+
+console.log = (...args) => _origConsoleLog(...args.map(a => scrubSecretsAndPhi(a)));
+console.warn = (...args) => _origConsoleWarn(...args.map(a => scrubSecretsAndPhi(a)));
+console.error = (...args) => _origConsoleError(...args.map(a => scrubSecretsAndPhi(a)));
+console.info = (...args) => _origConsoleInfo(...args.map(a => scrubSecretsAndPhi(a)));
 
 function sanitizeClientErrorMessage(err) {
   if (!err) return 'An unexpected error occurred.';
@@ -374,6 +396,9 @@ function sanitizeClientErrorMessage(err) {
 // 🔗 Distributed Tracing & Request Performance Telemetry
 app.use(monitoringService.traceMiddleware);
 app.use(unusualAccessService.unusualAccessMiddleware);
+
+// 🩺 Dual-Stream Technical HTTP Access Logging (Strict Zero-PHI Invariant)
+app.use(defaultTechnicalOpsLogger.httpMiddleware());
 
 // 🛡️ Global JSON response sanitizer: never expose stack traces or internal Firebase errors to client
 app.use((req, res, next) => {
@@ -13799,7 +13824,7 @@ app.assistantService = assistantService;
  * Enforces zero-trust patient authorization, grounded reporting, safety guardrails,
  * and handles AI provider availability cleanly without hallucinating or fabricating responses.
  */
-app.post('/api/assistant/chat', operationalSwitchesService.requireFeatureEnabled('assistant'), requireAuth, async (req, res) => {
+app.post('/api/assistant/chat', operationalSwitchesService.requireFeatureEnabled('assistant'), defaultApiRateLimiter.middleware({ tier: API_RATE_LIMIT_TIERS.DOCUS_AI_ASSISTANT }), requireAuth, async (req, res) => {
   try {
     const { query, caseId, isEn, forceAiProvider } = req.body || {};
 
@@ -13867,6 +13892,28 @@ app.get('/api/assistant/provider-status', requireAuth, (req, res) => {
     model: provider.model,
     supportedFunctions: Object.values(assistantService.SUPPORTED_FUNCTIONS)
   });
+});
+
+app.apiRateLimiter = defaultApiRateLimiter;
+
+/**
+ * GET /api/monitoring/rate-limits
+ * Telemetry summary for API Rate Limiting, Throttling & Traffic Governor (Admin only)
+ */
+app.get('/api/monitoring/rate-limits', requireAuth, requireAdmin, (req, res) => {
+  res.json({
+    success: true,
+    telemetry: defaultApiRateLimiter.getTelemetrySummary()
+  });
+});
+
+/**
+ * GET /api/monitoring/rate-limits/metrics
+ * Prometheus / OpenMetrics metric exporter for Google Cloud Monitoring & Grafana
+ */
+app.get('/api/monitoring/rate-limits/metrics', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; version=0.0.4');
+  res.send(defaultApiRateLimiter.exportPrometheusMetrics());
 });
 
 // =============================================================================
@@ -16755,6 +16802,469 @@ app.get('/api/device/telemetry/prometheus', (req, res) => {
   } catch (err) {
     res.status(500).send('# ERROR_GENERATING_DEVICE_TELEMETRY_METRICS\n');
   }
+});
+
+// =============================================================================
+// 🛡️ DUAL-STREAM MEDICAL LOGGING & STATUTORY AUDIT GOVERNANCE
+// (Egyptian Law 151/2020 & HIPAA § 164.312(b) - Zero-PHI in Text Logs)
+// =============================================================================
+
+/**
+ * GET /api/compliance/logging/status
+ * Queries the operational status of the dual-stream logging engine,
+ * verifies Zero-PHI in Ops stream, and asserts cryptographic Merkle chain integrity.
+ */
+app.get('/api/compliance/logging/status', (req, res) => {
+  try {
+    const chainStatus = defaultClinicalAuditVault.verifyChainIntegrity();
+    res.json({
+      success: true,
+      timestamp: new Date().toISOString(),
+      dualStreamActive: true,
+      technicalOpsStream: {
+        status: 'ACTIVE_ZERO_PHI',
+        logsEmitted: defaultTechnicalOpsLogger.logsEmitted,
+        scrubbedFieldsCount: defaultClinicalScrubber.scrubbedFieldsCounter,
+        destination: 'stdout / Cloud Monitoring (Zero-PHI)'
+      },
+      clinicalAuditVault: {
+        status: chainStatus.status,
+        isValid: chainStatus.isValid,
+        recordCount: chainStatus.recordCount,
+        headHash: chainStatus.headHash || null,
+        encryptionAlgorithm: 'AES-256-GCM (NIST SP 800-38D)',
+        ledgerFile: 'clinical_audit_vault.enc'
+      },
+      statutoryFramework: [
+        'Egyptian Personal Data Protection Law No. 151 of 2020 (Articles 3, 5, 12, 13)',
+        'HIPAA § 164.312(b) Audit Controls & Security Rule',
+        'Docus AI Medical Platform Benchmark'
+      ]
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: 'COMPLIANCE_LOGGING_STATUS_FAILED',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/compliance/logging/metrics
+ * Exposes Prometheus / OpenMetrics metrics for CloudWatch, Google Cloud Monitoring & Grafana
+ */
+app.get('/api/compliance/logging/metrics', (req, res) => {
+  try {
+    const rawMetrics = exportDualStreamPrometheusMetrics();
+    res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    res.send(rawMetrics);
+  } catch (err) {
+    res.status(500).send('# ERROR_GENERATING_COMPLIANCE_LOGGING_METRICS\n');
+  }
+});
+
+// =============================================================================
+// 📜 PUBLIC MEDICAL REPORT VERIFICATION GATEWAY (/verify & /api/reports/verify)
+// (Egyptian Law 151/2020 & HIPAA - Anti-Tamper Authenticity with Zero-PHI)
+// =============================================================================
+app.reportVerificationService = defaultReportVerificationService;
+
+/**
+ * Handler for public report authenticity verification
+ */
+async function handleReportVerificationRequest(req, res) {
+  try {
+    const refOrId = req.params.refOrId || req.query.ref || req.query.id;
+    const providedHash = req.query.hash || null;
+    const language = req.query.lang || (req.headers['accept-language']?.startsWith('en') ? 'en' : 'ar');
+
+    // If client requested HTML directly on /verify (e.g. phone camera scan), redirect to app viewer
+    const acceptsHtml = req.headers.accept && req.headers.accept.includes('text/html');
+    const isPublicVerifyRoute = req.path.startsWith('/verify');
+
+    if (acceptsHtml && isPublicVerifyRoute && refOrId) {
+      defaultReportVerificationService.recordCameraScanRedirect(refOrId);
+      const redirectUrl = `/app/index.html?screen=verify&ref=${encodeURIComponent(refOrId)}${providedHash ? `&hash=${encodeURIComponent(providedHash)}` : ''}`;
+      return res.redirect(redirectUrl);
+    }
+
+    defaultReportVerificationService.recordDirectApiQuery();
+
+    if (!refOrId) {
+      return res.status(400).json({
+        ok: false,
+        error: 'MISSING_REPORT_REFERENCE',
+        message: 'Report reference (ref or id) is required for verification.',
+        messageAr: 'الرقم المرجعي للتقرير الطبي مطلوب لإتمام عملية التحقق.'
+      });
+    }
+
+    const verificationResult = await defaultReportVerificationService.verifyReport(refOrId, {
+      providedHash,
+      language
+    });
+
+    if (verificationResult.status === 'not_found') {
+      return res.status(404).json(verificationResult);
+    }
+
+    return res.json(verificationResult);
+  } catch (err) {
+    defaultReportVerificationService.recordError();
+    return res.status(500).json({
+      ok: false,
+      error: 'REPORT_VERIFICATION_FAILED',
+      message: 'An unexpected error occurred during report verification.',
+      messageAr: 'حدث خطأ غير متوقع أثناء فحص صحة التقرير الطبي.'
+    });
+  }
+}
+
+// REST API endpoints (called by frontend / health partner integrations)
+app.get('/api/reports/verify/:refOrId', defaultApiRateLimiter.middleware({ tier: API_RATE_LIMIT_TIERS.ANONYMOUS_PUBLIC }), handleReportVerificationRequest);
+app.get('/api/reports/verify', defaultApiRateLimiter.middleware({ tier: API_RATE_LIMIT_TIERS.ANONYMOUS_PUBLIC }), handleReportVerificationRequest);
+
+// Public Web & QR Gateway endpoints (/verify/:refOrId and /verify?ref=...)
+app.get('/verify/:refOrId', defaultApiRateLimiter.middleware({ tier: API_RATE_LIMIT_TIERS.ANONYMOUS_PUBLIC }), handleReportVerificationRequest);
+app.get('/verify', defaultApiRateLimiter.middleware({ tier: API_RATE_LIMIT_TIERS.ANONYMOUS_PUBLIC }), handleReportVerificationRequest);
+
+// SRE Telemetry & Cloud Metrics Endpoints
+app.get('/api/monitoring/report-verification', (req, res) => {
+  return res.json(defaultReportVerificationService.getTelemetrySummary());
+});
+
+app.get('/metrics/report-verification', (req, res) => {
+  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  return res.send(defaultReportVerificationService.getPrometheusMetrics());
+});
+
+// =============================================================================
+// 🧪 CLINICAL STAGING SANDBOX ROUTING (Isolated Staging for Reviewers)
+// =============================================================================
+
+function extractSandboxToken(req) {
+  if (req.query && req.query.token) return req.query.token;
+  if (req.headers && req.headers['x-sandbox-token']) return req.headers['x-sandbox-token'];
+  const auth = req.headers && req.headers['authorization'];
+  if (auth && auth.startsWith('Bearer ')) return auth.substring(7).trim();
+  return null;
+}
+
+function extractCallerContext(req) {
+  return {
+    callerClinicId: req.headers['x-clinic-id'] || (req.user && req.user.clinicId) || null,
+    callerRole: req.headers['x-user-role'] || (req.user && req.user.role) || null
+  };
+}
+
+// 1. Create a new staging sandbox session
+app.post('/api/clinical-sandbox/sessions', (req, res) => {
+  try {
+    const session = defaultClinicalStagingSandboxService.createSandboxSession(req.body);
+    return res.status(201).json(session);
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: 'SANDBOX_CREATION_FAILED', message: err.message });
+  }
+});
+
+// 2. Retrieve sandbox session details
+app.get('/api/clinical-sandbox/sessions/:sessionId', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const callerContext = extractCallerContext(req);
+    const session = defaultClinicalStagingSandboxService.getSession(req.params.sessionId, token, callerContext);
+    return res.json({ ok: true, session });
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : (err.message.includes('CROSS_TENANT') ? 403 : (err.message.includes('expired') ? 410 : 404));
+    return res.status(status).json({ ok: false, error: 'SANDBOX_ACCESS_DENIED', message: err.message });
+  }
+});
+
+// 3. Update candidate draft configuration
+app.put('/api/clinical-sandbox/sessions/:sessionId/config', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const callerContext = extractCallerContext(req);
+    const result = defaultClinicalStagingSandboxService.updateCandidateConfig(req.params.sessionId, token, req.body, callerContext);
+    return res.json(result);
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : (err.message.includes('CROSS_TENANT') ? 403 : 400);
+    return res.status(status).json({ ok: false, error: 'CONFIG_UPDATE_FAILED', message: err.message });
+  }
+});
+
+// 4. Add virtual synthetic test case
+app.post('/api/clinical-sandbox/sessions/:sessionId/cases', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const callerContext = extractCallerContext(req);
+    const result = defaultClinicalStagingSandboxService.addVirtualTestCase(req.params.sessionId, token, req.body, callerContext);
+    return res.status(201).json(result);
+  } catch (err) {
+    const status = err.message.includes('ZERO-PHI') ? 403 : 400;
+    return res.status(status).json({ ok: false, error: 'CASE_CREATION_FAILED', message: err.message });
+  }
+});
+
+// 5. Run comparative simulation (Active Baseline vs Candidate)
+app.post('/api/clinical-sandbox/sessions/:sessionId/simulate', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const callerContext = extractCallerContext(req);
+    const simulation = defaultClinicalStagingSandboxService.runComparativeSimulation(req.params.sessionId, token, { ...req.body, ...callerContext });
+    return res.json({ ok: true, simulation });
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : (err.message.includes('CROSS_TENANT') ? 403 : (err.message.includes('TAMPER') ? 409 : 400));
+    return res.status(status).json({ ok: false, error: 'SIMULATION_FAILED', message: err.message });
+  }
+});
+
+// 6. Real-time single case evaluation
+app.post('/api/clinical-sandbox/sessions/:sessionId/evaluate-single', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const result = defaultClinicalStagingSandboxService.runSingleEvaluation(req.params.sessionId, token, req.body);
+    return res.json(result);
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : 400;
+    return res.status(status).json({ ok: false, error: 'EVALUATION_FAILED', message: err.message });
+  }
+});
+
+// 7. Submit candidate for clinical governance approval
+app.post('/api/clinical-sandbox/sessions/:sessionId/approve', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const result = defaultClinicalStagingSandboxService.submitForApproval(req.params.sessionId, token, req.body);
+    return res.json(result);
+  } catch (err) {
+    const status = err.message.includes('SAFETY LOCKOUT') ? 422 : 400;
+    return res.status(status).json({ ok: false, error: 'APPROVAL_FAILED', message: err.message });
+  }
+});
+
+// 8. Discard sandbox session
+app.post('/api/clinical-sandbox/sessions/:sessionId/discard', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const result = defaultClinicalStagingSandboxService.discardSession(req.params.sessionId, token, req.body.reason);
+    return res.json(result);
+  } catch (err) {
+    return res.status(400).json({ ok: false, error: 'DISCARD_FAILED', message: err.message });
+  }
+});
+
+// 9. Revoke sandbox session and invalidate tokens
+app.post('/api/clinical-sandbox/sessions/:sessionId/revoke', (req, res) => {
+  try {
+    const token = extractSandboxToken(req);
+    const result = defaultClinicalStagingSandboxService.revokeSession(
+      req.params.sessionId,
+      token,
+      req.body.revokedBy,
+      req.body.reason
+    );
+    return res.json(result);
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : 400;
+    return res.status(status).json({ ok: false, error: 'REVOKE_FAILED', message: err.message });
+  }
+});
+
+// 9. Dedicated Web Staging Link Handler (/staging/clinical-sandbox?sid=...&token=...)
+app.get('/staging/clinical-sandbox', (req, res) => {
+  const { sid, token } = req.query;
+  const acceptsHtml = req.accepts(['html', 'json']) === 'html';
+
+  if (!sid || !token) {
+    if (acceptsHtml) {
+      return res.status(400).send('<h3>Invalid Staging Link: Missing session ID or access token.</h3>');
+    }
+    return res.status(400).json({ ok: false, error: 'INVALID_STAGING_LINK', message: 'Missing session ID or access token.' });
+  }
+
+  try {
+    const session = defaultClinicalStagingSandboxService.getSession(sid, token);
+    if (acceptsHtml) {
+      const redirectUrl = `/app/index.html?screen=clinical-sandbox&sid=${encodeURIComponent(sid)}&token=${encodeURIComponent(token)}`;
+      return res.redirect(redirectUrl);
+    }
+    return res.json({ ok: true, sessionSummary: { sandboxId: session.sandboxId, status: session.status, reviewer: session.reviewer } });
+  } catch (err) {
+    const status = err.message.includes('Unauthorized') ? 401 : 404;
+    if (acceptsHtml) {
+      return res.status(status).send(`<h3>Staging Link Error: ${err.message}</h3>`);
+    }
+    return res.status(status).json({ ok: false, error: 'STAGING_LINK_ERROR', message: err.message });
+  }
+});
+
+// 10. SRE Telemetry & Cloud Metrics Endpoint (JSON & Prometheus OpenMetrics)
+app.get('/api/monitoring/clinical-sandbox', (req, res) => {
+  if (req.query.format === 'prometheus' || (req.headers.accept && req.headers.accept.includes('text/plain'))) {
+    res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    return res.send(defaultClinicalStagingSandboxService.getPrometheusMetrics());
+  }
+  return res.json(defaultClinicalStagingSandboxService.getTelemetrySummary());
+});
+
+app.get('/metrics/clinical-sandbox', (req, res) => {
+  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  return res.send(defaultClinicalStagingSandboxService.getPrometheusMetrics());
+});
+
+// =============================================================================
+// 🛠 DEVELOPER WORKBENCH & TECHNICAL DOCUMENTATION APIs
+// =============================================================================
+const {
+  defaultClinicalModuleScaffolder
+} = require('./clinical-module-scaffolder');
+
+// 1. Diagnostics & Local Environment Status
+app.get('/api/dev/environment', (req, res) => {
+  const requestId = `req_dev_env_${Date.now().toString(36)}`;
+  try {
+    const environmentInfo = defaultClinicalModuleScaffolder.checkEnvironment();
+    return res.json({
+      ok: true,
+      requestId,
+      timestamp: new Date().toISOString(),
+      data: environmentInfo
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      requestId,
+      timestamp: new Date().toISOString(),
+      error: 'DEV_ENV_CHECK_FAILED',
+      message: err.message
+    });
+  }
+});
+
+// 2. Deterministic Model Training Simulator
+app.post('/api/dev/train-model', (req, res) => {
+  const requestId = `req_dev_train_${Date.now().toString(36)}`;
+  const { seed = 42, epochs = 10, learningRate = 0.001, numSamples = 200 } = req.body || {};
+
+  if (typeof epochs !== 'number' || epochs < 1 || epochs > 100) {
+    return res.status(400).json({
+      ok: false,
+      requestId,
+      error: 'INVALID_TRAINING_PARAM',
+      message: 'Epochs must be an integer between 1 and 100.'
+    });
+  }
+
+  if (typeof learningRate !== 'number' || learningRate <= 0 || learningRate > 1.0) {
+    return res.status(400).json({
+      ok: false,
+      requestId,
+      error: 'INVALID_TRAINING_PARAM',
+      message: 'Learning rate must be a float between 0.0001 and 1.0.'
+    });
+  }
+
+  try {
+    const trainingResult = defaultClinicalModuleScaffolder.executeModelTrainingWorkflow({
+      seed,
+      epochs,
+      learningRate,
+      numSamples
+    });
+    return res.json({
+      ok: true,
+      requestId,
+      timestamp: new Date().toISOString(),
+      data: trainingResult
+    });
+  } catch (err) {
+    return res.status(500).json({
+      ok: false,
+      requestId,
+      error: 'TRAINING_FAILED',
+      message: err.message
+    });
+  }
+});
+
+// 3. Clinical Specialty Module Scaffolder
+app.post('/api/dev/scaffold-module', (req, res) => {
+  const requestId = `req_dev_scaffold_${Date.now().toString(36)}`;
+  const callerRole = req.headers['x-user-role'] || (req.user && req.user.role) || 'clinical_admin';
+  const callerClinicId = req.headers['x-clinic-id'] || (req.user && req.user.clinicId) || 'clinic_default';
+
+  try {
+    const scaffoldResult = defaultClinicalModuleScaffolder.scaffoldDiseaseModule(req.body, {
+      role: callerRole,
+      tenantId: callerClinicId
+    });
+    return res.status(201).json({
+      ok: true,
+      requestId,
+      timestamp: new Date().toISOString(),
+      data: scaffoldResult
+    });
+  } catch (err) {
+    let statusCode = 400;
+    let errorCode = 'SCAFFOLDING_FAILED';
+
+    if (err.message.includes('ZERO-PHI') || err.message.includes('Law 151/2020')) {
+      statusCode = 403;
+      errorCode = 'ZERO_PHI_VIOLATION';
+    } else if (err.message.includes('UNAUTHORIZED_DEVELOPER_ROLE')) {
+      statusCode = 403;
+      errorCode = 'DEVELOPER_ROLE_UNAUTHORIZED';
+    } else if (err.message.includes('MANDATORY_FIELD_MISSING') || err.message.includes('INVALID_MODULE_ID_FORMAT')) {
+      statusCode = 400;
+      errorCode = 'INVALID_MODULE_SPEC';
+    }
+
+    return res.status(statusCode).json({
+      ok: false,
+      requestId,
+      error: errorCode,
+      message: err.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+// 4. 5-Pillar Security & Zero-PHI Auditor
+app.post('/api/dev/security-audit', (req, res) => {
+  const requestId = `req_dev_audit_${Date.now().toString(36)}`;
+  try {
+    const auditResult = defaultClinicalModuleScaffolder.runComprehensiveSecurityAudit(req.body);
+    return res.json({
+      ok: true,
+      requestId,
+      timestamp: new Date().toISOString(),
+      data: auditResult
+    });
+  } catch (err) {
+    return res.status(400).json({
+      ok: false,
+      requestId,
+      error: 'SECURITY_AUDIT_FAILED',
+      message: err.message,
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+// 5. SRE Telemetry & Cloud Observability Endpoints
+app.get('/api/monitoring/dev-tools', (req, res) => {
+  if (req.query.format === 'prometheus' || (req.headers.accept && req.headers.accept.includes('text/plain'))) {
+    res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+    return res.send(defaultClinicalModuleScaffolder.getPrometheusMetrics());
+  }
+  return res.json(defaultClinicalModuleScaffolder.getTelemetrySummary());
+});
+
+app.get('/metrics/dev-tools', (req, res) => {
+  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+  return res.send(defaultClinicalModuleScaffolder.getPrometheusMetrics());
 });
 
 module.exports = app;

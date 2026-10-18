@@ -255,7 +255,8 @@ class TriageTelemetryCollector:
                     "sla_pdf_compliant": p95_pdf <= 800.0,
                     "ml_predictions_total": self._ml_predictions_total,
                     "ml_predictions_breakdown": dict(self._ml_predictions_by_condition)
-                }
+                },
+                "ml_model": self._get_ml_model_summary()
             }
 
     def export_prometheus_metrics(self) -> str:
@@ -335,7 +336,51 @@ class TriageTelemetryCollector:
         for cond, count in e2e["ml_predictions_breakdown"].items():
             lines.append(f'healthvibe_ml_predictions_breakdown{{condition="{cond}"}} {count}')
 
+        # ML Model Singleton Shared Memory Telemetry
+        try:
+            from .ml_model import RespiratoryModelManager
+            ml_mgr = RespiratoryModelManager.get_instance()
+            ml_mem = ml_mgr.get_memory_metrics()
+
+            lines.append("# HELP healthvibe_ml_model_memory_bytes Total memory allocated for preloaded ML model weights in shared memory.")
+            lines.append("# TYPE healthvibe_ml_model_memory_bytes gauge")
+            lines.append(f"healthvibe_ml_model_memory_bytes {ml_mem['memory_footprint_bytes']}")
+
+            lines.append("# HELP healthvibe_ml_model_is_preloaded Boolean indicator if model is preloaded into shared memory (1=preloaded, 0=not preloaded).")
+            lines.append("# TYPE healthvibe_ml_model_is_preloaded gauge")
+            lines.append(f"healthvibe_ml_model_is_preloaded {1 if ml_mem['is_preloaded'] else 0}")
+
+            lines.append("# HELP healthvibe_ml_model_is_warmed_up Boolean indicator if model has completed synthetic warm-up passes (1=warmed, 0=cold).")
+            lines.append("# TYPE healthvibe_ml_model_is_warmed_up gauge")
+            lines.append(f"healthvibe_ml_model_is_warmed_up {1 if ml_mem['is_warmed_up'] else 0}")
+
+            lines.append("# HELP healthvibe_ml_model_integrity_verified Boolean indicator if cryptographic SHA-256 weight integrity passed (1=verified, 0=compromised).")
+            lines.append("# TYPE healthvibe_ml_model_integrity_verified gauge")
+            lines.append(f"healthvibe_ml_model_integrity_verified {1 if ml_mem.get('cryptographic_integrity') == 'verified' else 0}")
+
+            lines.append("# HELP healthvibe_ml_model_inferences_total Total count of inferences executed by the shared singleton model.")
+            lines.append("# TYPE healthvibe_ml_model_inferences_total counter")
+            lines.append(f"healthvibe_ml_model_inferences_total {ml_mem['inference_count']}")
+
+            lines.append("# HELP healthvibe_ml_model_avg_latency_ms Moving average inference latency in milliseconds.")
+            lines.append("# TYPE healthvibe_ml_model_avg_latency_ms gauge")
+            lines.append(f"healthvibe_ml_model_avg_latency_ms {ml_mem['avg_inference_latency_ms']}")
+        except Exception:
+            pass
+
         return "\n".join(lines) + "\n"
+
+    def _get_ml_model_summary(self) -> Dict[str, Any]:
+        """Safely extracts telemetry metrics from ML Model Singleton Container."""
+        try:
+            from .ml_model import RespiratoryModelManager
+            return RespiratoryModelManager.get_instance().get_telemetry_metrics()
+        except Exception:
+            return {
+                "status": "unavailable",
+                "preloaded": False,
+                "warmed_up": False
+            }
 
 
 # Global singleton instance

@@ -1,0 +1,45 @@
+name: Developer Tooling, Scaffolding & Technical Documentation CI
+
+on:
+  push:
+    branches: [ main, staging, dev ]
+  pull_request:
+    branches: [ main, staging, dev ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-developer-tooling:
+    name: Verify Scaffolding, Deterministic ML & Governance Invariants
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x, 22.x]
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Inspect Local Environment Diagnostics
+        run: node scripts/dev-cli.js check-env
+
+      - name: Execute 5-Pillar Security Audit & Statutory Zero-PHI Verification (Law 151/2020)
+        run: node scripts/dev-cli.js security-audit
+
+      - name: Execute Deterministic ML Training Workflow & Checksum Verification
+        run: node scripts/dev-cli.js train-model --seed 42 --epochs 5
+
+      - name: Execute Developer Documentation Test Suites
+        run: |
+          node --test tests/developer_documentation_and_scaffolding.test.js
+          node --test tests/developer_documentation_security_and_isolation.test.js
+          node --test tests/developer_documentation_regression_and_contracts.test.js
+          node --test tests/developer_documentation_ui_and_error_handling.test.js
+          node --test tests/developer_documentation_cloud_and_telemetry.test.js

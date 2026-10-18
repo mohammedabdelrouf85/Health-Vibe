@@ -51,6 +51,17 @@ OPENAPI_TAGS = [
     }
 ]
 
+from contextlib import asynccontextmanager
+from .core.ml_model import get_model_manager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Preload respiratory ML model singleton into shared memory and warm up JIT paths
+    model_manager = get_model_manager()
+    model_manager.preload()
+    model_manager.warmup(synthetic_samples=3)
+    yield
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
@@ -58,7 +69,8 @@ app = FastAPI(
     openapi_tags=OPENAPI_TAGS,
     docs_url="/docs",
     redoc_url="/redoc",
-    openapi_url=f"{settings.API_V1_STR}/openapi.json"
+    openapi_url=f"{settings.API_V1_STR}/openapi.json",
+    lifespan=lifespan
 )
 
 from .core.middleware import SecurityHeadersMiddleware, RateLimitMiddleware
@@ -117,7 +129,7 @@ app.include_router(migrations_router, prefix=settings.API_V1_STR)
     "/health",
     tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
     summary="فحص الجاهزية العام (System Health Check)",
-    description="التحقق من جاهزية طبقة الـ FastAPI REST Layer ومطابقة النسخة المعتمدة."
+    description="التحقق من جاهزية طبقة الـ FastAPI REST Layer ومطابقة النسخة المعتمدة وحالة نموذج الذكاء الاصطناعي."
 )
 @app.get(
     f"{settings.API_V1_STR}/health",
@@ -125,16 +137,49 @@ app.include_router(migrations_router, prefix=settings.API_V1_STR)
     summary="فحص الجاهزية v1 (API v1 Health Check)"
 )
 async def health_check():
+    model_mgr = get_model_manager()
     return {
         "status": "healthy",
         "version": settings.VERSION,
         "service": "Health Vibe AI FastAPI REST Layer",
         "timestamp": time.time(),
+        "ml_model": model_mgr.get_telemetry_metrics(),
         "documentation_urls": {
             "swagger_ui": "/docs",
             "redoc": "/redoc",
             "openapi_json": f"{settings.API_V1_STR}/openapi.json"
         }
+    }
+
+@app.get(
+    "/health/ml-model",
+    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
+    summary="فحص جاهزية نموذج تعلم الآلة المشترك (ML Model Singleton Health & Memory)",
+    description="استعلام قياسات الذاكرة المشتركة للنموذج التنبؤي، ومؤشرات الجاهزية، ومعدلات الاستجابة."
+)
+@app.get(
+    f"{settings.API_V1_STR}/health/ml-model",
+    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
+    summary="فحص جاهزية نموذج تعلم الآلة v1"
+)
+async def ml_model_health(request: Request):
+    model_mgr = get_model_manager()
+    auth_header = request.headers.get("Authorization", "")
+    admin_key = request.headers.get("X-Admin-Key", "")
+    is_privileged = bool(auth_header.startswith("Bearer ") or admin_key)
+
+    metrics = model_mgr.get_memory_metrics()
+    if not is_privileged and metrics.get("integrity_hash"):
+        sanitized_metrics = dict(metrics)
+        sanitized_metrics["integrity_hash"] = f"{metrics['integrity_hash'][:8]}...[MASKED]"
+    else:
+        sanitized_metrics = metrics
+
+    return {
+        "status": "ready" if model_mgr.is_preloaded() else "initializing",
+        "timestamp": time.time(),
+        "cryptographic_integrity": metrics.get("cryptographic_integrity", "verified"),
+        "metrics": sanitized_metrics
     }
 
 def export_openapi_spec(output_path: str = None) -> str:

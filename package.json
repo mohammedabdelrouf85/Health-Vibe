@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "description": "Health Vibe AI - Smart Respiratory Clinical Assessment",
   "scripts": {
+    "dev:check": "node scripts/dev-cli.js check-env",
+    "dev:train-model": "node scripts/dev-cli.js train-model",
+    "dev:scaffold": "node scripts/dev-cli.js scaffold",
+    "test:dev-docs": "node --test tests/developer_documentation_and_scaffolding.test.js",
     "test:decoupling": "node tests/frontend_backend_decoupling.test.js",
     "test:decoupling-regression": "node tests/decoupling_regression_and_integration.test.js",
     "test:ui-binding": "node tests/ui_api_binding_and_loading_states.test.js",
@@ -185,7 +189,12 @@
     "test:queue-cloud": "node tests/async_task_queue_cloud_telemetry_and_monitoring.test.js",
     "rollback:staging": "node scripts/rollback.js --env=staging",
     "rollback:prod": "node scripts/rollback.js --env=production",
-    "grant:owners": "node backend/scripts/grant-owners.js"
+    "grant:owners": "node backend/scripts/grant-owners.js",
+    "dev:check": "node scripts/dev-cli.js check-env",
+    "dev:train-model": "node scripts/dev-cli.js train-model",
+    "dev:scaffold": "node scripts/dev-cli.js scaffold",
+    "dev:audit": "node scripts/dev-cli.js security-audit",
+    "test:dev-docs": "node --test tests/developer_documentation_*.test.js"
   },
   "keywords": [
     "health-vibe",
