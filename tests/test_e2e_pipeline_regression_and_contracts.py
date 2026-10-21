@@ -538,3 +538,180 @@ class TestContract8PublicQrVerificationResponseInvariance:
         assert "clinical_notes" not in data
         assert "prescriptions" not in data
         assert "patient_id" not in data
+
+
+# ==============================================================================
+# CONTRACT 9: Mobile PDF Generation Speed, Compression & Quota Invariance (<300KB)
+# ==============================================================================
+class TestContract9MobilePdfSpeedCompressionAndZeroRegressionInvariance:
+    """Guarantees PDF file size strictly <300KB, p95 generation <50ms, and zero regression for legacy callers."""
+
+    def test_size_budget_sla_across_diverse_clinical_cohorts(self):
+        """Validates that 10 diverse clinical cohorts strictly comply with the <300KB mobile budget."""
+        from backend.fastapi_service.core.mobile_pdf_benchmark import MAX_MOBILE_PDF_BUDGET_BYTES
+
+        cohorts = [
+            # 1. Pediatric Asthma
+            {
+                "case_id": "case-pediatric-01",
+                "patient_id": "pat-pediatric-01",
+                "primary_diagnosis": "حساسية ربوية طفولية مبكرة",
+                "vitals": {"spo2": 95.0, "respiratory_rate": 28, "heart_rate": 110},
+                "prescriptions": [{"drug_name": "Salbutamol 100mcg", "dosage": "1 puff as needed"}]
+            },
+            # 2. Geriatric Polypharmacy (15 medications)
+            {
+                "case_id": "case-geriatric-02",
+                "patient_id": "pat-geriatric-02",
+                "primary_diagnosis": "سدة رئوية مزمنة متقدمة مصحوبة بقصور تنفسي",
+                "vitals": {"spo2": 91.0, "temperature": 37.3, "blood_pressure_systolic": 140, "blood_pressure_diastolic": 90},
+                "prescriptions": [
+                    {"drug_name": f"Geriatric Cardiopulmonary Drug {i}", "dosage": "Daily"} for i in range(15)
+                ]
+            },
+            # 3. ICU Severe Pneumonia with Complex Vitals
+            {
+                "case_id": "case-icu-03",
+                "patient_id": "pat-icu-03",
+                "primary_diagnosis": "التهاب رئوي حاد ثنائي الجانب تحت المراقبة المكثفة",
+                "vitals": {"spo2": 88.0, "temperature": 39.1, "respiratory_rate": 32, "heart_rate": 125, "blood_pressure_systolic": 95, "blood_pressure_diastolic": 60},
+                "prescriptions": [{"drug_name": "Meropenem 1g IV", "dosage": "q8h"}]
+            },
+            # 4. Tuberculosis Screening with Long Clinical Notes
+            {
+                "case_id": "case-tb-04",
+                "patient_id": "pat-tb-04",
+                "primary_diagnosis": "اشتباه درن رئوي نشط يتطلب عزل تنفسي ومتابعة مسحة البصاق " * 5,
+                "vitals": {"spo2": 94.0, "temperature": 38.0},
+                "prescriptions": [{"drug_name": "Rifampicin 600mg", "dosage": "Daily"}]
+            },
+            # 5. Post-operative Chest Consultation
+            {
+                "case_id": "case-postop-05",
+                "patient_id": "pat-postop-05",
+                "primary_diagnosis": "متابعة ما بعد جراحة استئصال فص رئوي مع أنبوب صدري",
+                "vitals": {"spo2": 96.0, "temperature": 36.9},
+                "prescriptions": []
+            },
+            # 6. Pulmonary Embolism with ML Pathology Inferences
+            {
+                "case_id": "case-pe-06",
+                "patient_id": "pat-pe-06",
+                "primary_diagnosis": "اشتباه انصمام رئوي حاد",
+                "vitals": {"spo2": 89.0, "heart_rate": 118},
+                "ml_prediction": {
+                    "predicted_pathology_en": "Pulmonary Vascular Assessment",
+                    "risk_probability": 0.85,
+                    "confidence_score": 0.92
+                }
+            },
+            # 7. Minimal Vitals Checkup
+            {
+                "case_id": "case-minimal-07",
+                "patient_id": "pat-min-07",
+                "primary_diagnosis": "فحص سريري روتيني طبيعي",
+                "vitals": {"spo2": 99.0}
+            },
+            # 8. Bilingual Arabic-English Terminology
+            {
+                "case_id": "case-bilingual-08",
+                "patient_id": "pat-bi-08",
+                "primary_diagnosis": "Bronchial Hyperreactivity التهاب الشعب الهوائية التحسسي",
+                "vitals": {"spo2": 97.0}
+            },
+            # 9. Special Medical Characters and Notations
+            {
+                "case_id": "case-symbols-09",
+                "patient_id": "pat-sym-09",
+                "primary_diagnosis": "SpO2: 95% ± 2% & Temp: 37.2°C [Grade II Dyspnea]",
+                "vitals": {"spo2": 95.0}
+            },
+            # 10. Empty Optional Fields
+            {
+                "case_id": "case-empty-10",
+                "patient_id": "pat-emp-10",
+                "primary_diagnosis": "استشارة طبية عامة",
+                "vitals": {}
+            }
+        ]
+
+        for cohort in cohorts:
+            pdf_bytes, meta = ClinicalPdfEngine.generate_certified_report_pdf(
+                case_id=cohort["case_id"],
+                patient_id=cohort["patient_id"],
+                doctor_id="doc_tarek_101",
+                doctor_name="د. طارق محمود",
+                license_number="EGY-PULM-7712",
+                clinic_name="مركز النيل للرعاية التنفسية",
+                primary_diagnosis=cohort["primary_diagnosis"],
+                vitals=cohort["vitals"],
+                ml_prediction=cohort.get("ml_prediction"),
+                prescriptions=cohort.get("prescriptions"),
+                mobile_optimized=True
+            )
+
+            # Assert strict 300KB SLA
+            assert len(pdf_bytes) < MAX_MOBILE_PDF_BUDGET_BYTES, f"Cohort {cohort['case_id']} exceeded 300KB SLA"
+            assert meta["sla_mobile_budget_passed"] is True
+            assert meta["compression_applied"] == "FlateDecode"
+            assert ClinicalPdfEngine.verify_pdf_checksum(pdf_bytes, meta["sha256_checksum"]) is True
+
+    def test_concurrent_high_throughput_mobile_pdf_compilation(self):
+        """20 concurrent threads compile mobile PDFs simultaneously with zero corruption and p95 < 50ms."""
+        def compile_report(idx: int):
+            t0 = time.perf_counter()
+            pdf_bytes, meta = ClinicalPdfEngine.generate_certified_report_pdf(
+                case_id=f"case-concurrent-{idx}",
+                patient_id=f"pat-{idx}",
+                doctor_id="doc_tarek_101",
+                doctor_name="د. طارق محمود",
+                license_number="EGY-PULM-7712",
+                clinic_name="مركز النيل",
+                primary_diagnosis=f"فحص سريري متزامن رقم {idx}",
+                vitals={"spo2": 95.0 + (idx % 4)},
+                mobile_optimized=True
+            )
+            dur_ms = (time.perf_counter() - t0) * 1000.0
+            checksum_valid = ClinicalPdfEngine.verify_pdf_checksum(pdf_bytes, meta["sha256_checksum"])
+            return len(pdf_bytes), dur_ms, checksum_valid
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+            futures = [executor.submit(compile_report, i) for i in range(20)]
+            results = [f.result() for f in concurrent.futures.as_completed(futures)]
+
+        sizes = [r[0] for r in results]
+        latencies = sorted([r[1] for r in results])
+        checksums_valid = [r[2] for r in results]
+
+        # Verify all 20 threads produced valid checksums
+        assert all(checksums_valid), "All concurrent compilation checksums must be valid"
+        # Verify all 20 threads stayed under 300KB
+        assert all(s < 300 * 1024 for s in sizes)
+        # Verify p95 latency under high concurrency is < 50ms (well under 800ms SLA)
+        p95 = latencies[int(len(latencies) * 0.95)]
+        assert p95 < 50.0
+
+    def test_legacy_caller_backward_compatibility_and_determinism(self):
+        """Calling without new mobile parameters produces legacy uncompressed stream deterministically."""
+        legacy_params = {
+            "case_id": "case-legacy-001",
+            "patient_id": "pat-legacy-001",
+            "doctor_id": "doc_legacy",
+            "doctor_name": "د. طارق محمود",
+            "license_number": "EGY-DOC-1111",
+            "clinic_name": "عيادة الصدر",
+            "primary_diagnosis": "فحص تنفسي تقليدي",
+            "vitals": {"spo2": 97.0}
+        }
+
+        # 1. Uncompressed call
+        bytes_raw, meta_raw = ClinicalPdfEngine.generate_certified_report_pdf(**legacy_params)
+        assert bytes_raw.startswith(b"%PDF-1.4")
+        assert b"%%EOF" in bytes_raw
+        assert meta_raw["mobile_optimized"] is False
+        assert meta_raw["compression_applied"] == "None"
+
+        # 2. Re-invoking produces bit-for-bit identical bytes
+        bytes_raw_2, meta_raw_2 = ClinicalPdfEngine.generate_certified_report_pdf(**legacy_params)
+        assert bytes_raw == bytes_raw_2
+        assert meta_raw["sha256_checksum"] == meta_raw_2["sha256_checksum"]

@@ -185,6 +185,38 @@ async def get_current_user(authorization: Optional[str] = Header(None)) -> UserP
         email_verified=raw["email_verified"]
     )
 
+def get_optional_current_user(authorization: Optional[str] = None) -> Optional[UserProfileResponse]:
+    """Extracts user profile if a valid Bearer token is present, otherwise returns None without throwing 401."""
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    try:
+        token = authorization.split(" ")[1].strip()
+        payload = decode_access_token(token)
+        user_email = payload.get("sub") or payload.get("email")
+        if user_email in _USERS_DB:
+            raw = _USERS_DB[user_email]
+            return UserProfileResponse(
+                uid=raw["uid"],
+                email=raw["email"],
+                full_name=raw["full_name"],
+                role=raw["role"],
+                clinic_id=raw["clinic_id"],
+                is_verified_doctor=raw.get("is_verified_doctor", False),
+                email_verified=raw.get("email_verified", True)
+            )
+        return UserProfileResponse(
+            uid=payload.get("uid") or payload.get("sub") or "temp_uid",
+            email=user_email or "unknown@healthvibe.ai",
+            full_name=payload.get("full_name") or payload.get("name") or "User",
+            role=payload.get("role", UserRole.PATIENT),
+            clinic_id=payload.get("clinic_id"),
+            is_verified_doctor=payload.get("is_verified_doctor", False),
+            email_verified=payload.get("email_verified", True)
+        )
+    except Exception:
+        return None
+
+
 def require_roles(*allowed_roles: UserRole):
     """Factory dependency: Enforces Server-Authoritative RBAC permissions"""
     async def role_checker(current_user: UserProfileResponse = Depends(get_current_user)) -> UserProfileResponse:

@@ -42,8 +42,52 @@ from .migrations import (
     MigrationAuditLogsResponse,
     MigrationIntegrityResponse
 )
+from .health import (
+    HealthStatusEnum,
+    SubsystemStatusEnum,
+    DatabaseHealthCheck,
+    MlModelHealthCheck,
+    StorageHealthCheck,
+    SystemHealthResponse
+)
+from .diabetes import (
+    GlycemicTierEnum,
+    DiabetesTypeEnum,
+    SpecialistRoleEnum,
+    GlycemicMarkersInput,
+    OsmoticSymptomsInput,
+    ComplicationsInput,
+    DiabetesAssessmentRequest,
+    DiabetesAssessmentResponse,
+    SpecialistReviewSubmissionRequest,
+    CertifiedDiabetesReportResponse,
+    ClinicalVariablesResponse
+)
+from .hypertension import (
+    BloodPressureStageEnum,
+    CrisisSubtypeEnum,
+    HeadacheInput,
+    VitalSignsBpInput,
+    HypertensionAssessmentRequest,
+    TrajectoryPredictionRequest,
+    TrajectoryPredictionResponse,
+    AbpmProfileResponse,
+    AccuracyBenchmarkResponse,
+    BatchReadingsRequest
+)
 
 __all__ = [
+    "GlycemicTierEnum",
+    "DiabetesTypeEnum",
+    "SpecialistRoleEnum",
+    "GlycemicMarkersInput",
+    "OsmoticSymptomsInput",
+    "ComplicationsInput",
+    "DiabetesAssessmentRequest",
+    "DiabetesAssessmentResponse",
+    "SpecialistReviewSubmissionRequest",
+    "CertifiedDiabetesReportResponse",
+    "ClinicalVariablesResponse",
     "UserRole",
     "UserRegisterRequest",
     "UserLoginRequest",
@@ -73,5 +117,11 @@ __all__ = [
     "MigrationExecuteResponse",
     "MigrationAuditLogItem",
     "MigrationAuditLogsResponse",
-    "MigrationIntegrityResponse"
+    "MigrationIntegrityResponse",
+    "HealthStatusEnum",
+    "SubsystemStatusEnum",
+    "DatabaseHealthCheck",
+    "MlModelHealthCheck",
+    "StorageHealthCheck",
+    "SystemHealthResponse"
 ]

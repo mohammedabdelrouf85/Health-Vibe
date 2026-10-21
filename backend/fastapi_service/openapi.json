@@ -611,6 +611,138 @@
         }
       }
     },
+    "/api/v1/reports/{ref_or_id}/download-pdf": {
+      "get": {
+        "tags": [
+          "4. التقارير المعتمدة والتحقق الرقمي (Certified Reports & Verification)"
+        ],
+        "summary": "تحميل التقرير الطبي المعتمد بصيغة PDF (Download Certified Medical Report PDF)",
+        "description": "توليد وتنزيل ملف التقرير الطبي الرقمي الموثق بخاتم نقابة الأطباء مع ضغط فائق لشبكات الموبايل الضعيفة (<300KB).",
+        "operationId": "download_certified_pdf_api_v1_reports__ref_or_id__download_pdf_get",
+        "parameters": [
+          {
+            "name": "ref_or_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref Or Id"
+            }
+          },
+          {
+            "name": "mobile_optimized",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "تفعيل الضغط الفائق لشبكات الموبايل الضعيفة (<300KB)",
+              "title": "Mobile Optimized"
+            },
+            "description": "تفعيل الضغط الفائق لشبكات الموبايل الضعيفة (<300KB)"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reports/{ref_or_id}/mobile-benchmark": {
+      "get": {
+        "tags": [
+          "4. التقارير المعتمدة والتحقق الرقمي (Certified Reports & Verification)"
+        ],
+        "summary": "محاكاة واختبار سرعة التقرير على شبكات الموبايل الضعيفة (Mobile Speed & Quota Benchmark)",
+        "description": "قياس سرعة توليد وتحميل الـ PDF واستهلاك الباقة عبر شبكات 2G و 3G مع تطبيق ضوابط العزل والتشفير.",
+        "operationId": "benchmark_report_mobile_speed_api_v1_reports__ref_or_id__mobile_benchmark_get",
+        "parameters": [
+          {
+            "name": "ref_or_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Ref Or Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/telemetry/metrics": {
       "get": {
         "tags": [
@@ -715,13 +847,15 @@
         }
       }
     },
-    "/api/v1/health": {
+    "/api/v1/telemetry/triage-metrics": {
       "get": {
         "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)",
           "5. فحص الجاهزية والنظام (System Health & Observability)"
         ],
-        "summary": "فحص الجاهزية v1 (API v1 Health Check)",
-        "operationId": "health_check_api_v1_health_get",
+        "summary": "مؤشرات أداء محرك الفرز السريري والإنذارات الحمراء (Critical Triage Telemetry)",
+        "description": "استرجاع تفصيلي لمؤشرات الفرز: نسب الحالات الحرجة، الإنذارات الحمراء، أخطاء الإدخال 422، وانتهاكات الصلاحيات 403.",
+        "operationId": "get_critical_triage_metrics_api_v1_telemetry_triage_metrics_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -734,14 +868,656 @@
         }
       }
     },
-    "/health": {
+    "/api/v1/telemetry/prometheus": {
       "get": {
         "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)",
           "5. فحص الجاهزية والنظام (System Health & Observability)"
         ],
-        "summary": "فحص الجاهزية العام (System Health Check)",
-        "description": "التحقق من جاهزية طبقة الـ FastAPI REST Layer ومطابقة النسخة المعتمدة.",
-        "operationId": "health_check_health_get",
+        "summary": "تصدير مقاييس Prometheus لمحرك الفرز الحرج (Prometheus OpenMetrics Exposition)",
+        "description": "تصدير كافة المقاييس السريرية بصيغة نصية قياسية متوافقة مع Prometheus و Grafana و OpenTelemetry.",
+        "operationId": "get_prometheus_metrics_api_v1_telemetry_prometheus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/book": {
+      "post": {
+        "tags": [
+          "6. المواعيد والطب الاتصالي (Appointments & Telehealth)"
+        ],
+        "summary": "حجز موعد سريري أو استشارة مرئية",
+        "description": "فحص النزاهة وتفادي التعارض الزمني 409 مع توليد غرفة اتصال مشفرة للاستشارات المرئية.",
+        "operationId": "book_appointment_api_v1_appointments_book_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppointmentBookingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppointmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/appointments/list": {
+      "get": {
+        "tags": [
+          "6. المواعيد والطب الاتصالي (Appointments & Telehealth)"
+        ],
+        "summary": "استعراض قائمة المواعيد",
+        "description": "استرجاع المواعيد مع عزل المستأجرين وترتيب المواعيد القادمة أولاً.",
+        "operationId": "list_appointments_api_v1_appointments_list_get",
+        "parameters": [
+          {
+            "name": "clinic_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Clinic Id"
+            }
+          },
+          {
+            "name": "patient_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "doctor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Doctor Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/audit/logs": {
+      "get": {
+        "tags": [
+          "7. سجل التدقيق الجنائي الموثق (Audit Ledger - Law 151)"
+        ],
+        "summary": "استرجاع سجلات التدقيق المشفرة مع فحص النزاهة الجنائية",
+        "description": "استعراض سجلات التدقيق الخاصة بالمستأجر والتحقق من عدم انقطاع سلسلة التجزئة المشفرة SHA-256.",
+        "operationId": "get_clinic_audit_logs_api_v1_audit_logs_get",
+        "parameters": [
+          {
+            "name": "clinic_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "معرف العيادة المطلوب فحص سجلها",
+              "title": "Clinic Id"
+            },
+            "description": "معرف العيادة المطلوب فحص سجلها"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/status": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "فحص حالة ترحيل قاعدة البيانات (Migration Status)",
+        "description": "استرجاع المراجعة النشطة، أحدث مراجعة متاحة (Head)، وحالة التطابق دون فقدان بيانات.",
+        "operationId": "get_migration_status_api_v1_migrations_status_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/history": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "استعراض شجرة مراجعات الترحيل (Migration DAG History)",
+        "description": "استرجاع تسلسل مراجعات Alembic بالترتيب الزمني مع التوصيف التفصيلي ومؤشرات التطبيق.",
+        "operationId": "get_migration_history_api_v1_migrations_history_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationHistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/dry-run": {
+      "post": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "معاينة أوامر SQL الآمنة قبل الترحيل (Safe SQL Dry-Run)",
+        "description": "توليد ومعاينة أوامر SQL دون المساس بقاعدة البيانات مع فحص استباقي للعمليات التخريبية وتنقية الـ PHI.",
+        "operationId": "generate_migration_dry_run_api_v1_migrations_dry_run_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MigrationDryRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationDryRunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/execute": {
+      "post": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "تنفيذ ترحيل آمن مع ضمان عدم فقدان البيانات (Execute Migration)",
+        "description": "تطبيق الترحيل مع مراقبة عدد السجلات قبل وبعد التحديث وتوثيق العملية في سجل التدقيق الجنائي.",
+        "operationId": "execute_migration_api_v1_migrations_execute_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MigrationExecuteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationExecuteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/audit-logs": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "استعراض سجل تدقيق عمليات الترحيل المشفر (Migration Audit Ledger)",
+        "description": "استرجاع السجل الجنائي لعمليات الترحيل والتحقق من عدم انقطاع سلسلة الهاش المشفرة (Law 151/2020).",
+        "operationId": "get_migration_audit_logs_api_v1_migrations_audit_logs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationAuditLogsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/verify-integrity": {
+      "post": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "فحص النزاهة الجنائية وانحراف الهيكل (Verify Integrity & Drift)",
+        "description": "التحقق من سلامة سلسلة التدقيق ومطابقة الهيكل الفعلي لقاعدة البيانات مع نماذج SQLAlchemy 2.0.",
+        "operationId": "verify_migration_integrity_api_v1_migrations_verify_integrity_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigrationIntegrityResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/metrics": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "مؤشرات أداء الترحيل السحابية (Cloud Migration Metrics - Prometheus / JSON)",
+        "description": "تصدير مقاييس ومؤشرات أداء Alembic بتنسيق Prometheus (Text v0.0.4) أو JSON لمراقبة السحابة.",
+        "operationId": "get_migration_metrics_api_v1_migrations_metrics_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Output format: prometheus or json",
+              "default": "prometheus",
+              "title": "Format"
+            },
+            "description": "Output format: prometheus or json"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/migrations/cloud-health": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "فحص الجاهزية السحابية لترحيل البيانات (Cloud Health & Liveness Probe)",
+        "description": "مسبار جاهزية (Readiness Probe) للأنظمة السحابية (Kubernetes, AWS ECS, GCP Cloud Run).",
+        "operationId": "get_migration_cloud_health_api_v1_migrations_cloud_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -753,10 +1529,2020 @@
           }
         }
       }
+    },
+    "/api/v1/migrations/config": {
+      "get": {
+        "tags": [
+          "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)"
+        ],
+        "summary": "استعراض إعدادات الترحيل السحابية المقنعة (Cloud Migration Config)",
+        "description": "استرجاع إعدادات الترحيل وقواعد الأمان مع حجب كلمات المرور والبيانات الحساسة بالكامل.",
+        "operationId": "get_migration_cloud_config_api_v1_migrations_config_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/clinical-variables": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استرجاع المتغيرات السريرية والأسئلة المعتمدة بالتعاون مع أطباء الباطنة والغدد",
+        "description": "قائمة المؤشرات السكرية، الحدود المرجعية (ADA 2024)، وأسئلة الفرز الإكلينيكي للأعراض الأسموزية والمضاعفات.",
+        "operationId": "get_clinical_variables_api_v1_diabetes_clinical_variables_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalVariablesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/assess": {
+      "post": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "تسجيل وتقييم حالة السكري (Record & Stratify Diabetes Assessment)",
+        "description": "تحليل المؤشرات الحيوية للسكر، تقييم أعراض العطش وتنميل الأطراف، وتصنيف الخطورة ومضاعفات السكري.",
+        "operationId": "create_diabetes_assessment_api_v1_diabetes_assess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiabetesAssessmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiabetesAssessmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/ml-inference": {
+      "post": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استدلال نموذج الذكاء الاصطناعي لمخاطر السكري والمضاعفات (ML Risk Inference)",
+        "description": "تطبيق نموذج التعلم الآلي المعاير للتنبؤ بالنمط الجلوسيمي وتوقعات المضاعفات المستقبلية وتحليل الأهمية النسبية (XAI).",
+        "operationId": "infer_diabetes_risk_api_v1_diabetes_ml_inference_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiabetesAssessmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiabetesMlPredictionResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/ml-benchmark": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "التحقق من دقة وموثوقية نموذج السكري سريرياً (Model Accuracy Benchmark)",
+        "description": "فحص دقة النموذج الإحصائية، الحساسية، النوعية، ومنحنى AUC-ROC وخطأ المعايرة المتوقع (ECE) مقابل الحالات المرجعية المعتمدة.",
+        "operationId": "get_model_benchmark_api_v1_diabetes_ml_benchmark_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccuracyBenchmarkResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/assessment/{assessment_id}": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استعلام عن تقييم سكري محدد",
+        "operationId": "get_assessment_api_v1_diabetes_assessment__assessment_id__get",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiabetesAssessmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/patient/{patient_id}": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استرجاع السجل التاريخي لتقييمات السكري للمريض",
+        "operationId": "get_patient_assessments_api_v1_diabetes_patient__patient_id__get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DiabetesAssessmentResponse"
+                  },
+                  "title": "Response Get Patient Assessments Api V1 Diabetes Patient  Patient Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/review": {
+      "post": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "مصادقة واعتماد استشاري الباطنة والغدد (Specialist Verification)",
+        "description": "مراجعة التقييم السريري، كتابة الملاحظات الطبية، واعتماد الخطة الدوائية من طبيب الغدد المرخص.",
+        "operationId": "submit_specialist_review_api_v1_diabetes_review_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpecialistReviewSubmissionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiabetesAssessmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/report/{assessment_id}": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استخراج التقرير الطبي المعتمد للسكري بنظام التوقيع الرقمي",
+        "operationId": "get_certified_report_api_v1_diabetes_report__assessment_id__get",
+        "parameters": [
+          {
+            "name": "assessment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Assessment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CertifiedDiabetesReportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/definitions": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "المتغيرات السريرية والأسئلة الاسترشادية ومؤشرات منحنى السكر المعتمدة من أطباء الغدد والباطنة",
+        "operationId": "get_clinical_definitions_api_v1_diabetes_definitions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClinicalVariablesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/daily-log": {
+      "post": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "تسجيل قراءة سكر منزلية وتصنيفها فورياً مع التنبؤ بالمسار التذبذبي",
+        "operationId": "record_daily_log_api_v1_diabetes_daily_log_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DailyGlucoseReadingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/daily-log/{patient_id}": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "استرجاع سجل القراءات اليومية للمريض",
+        "operationId": "get_patient_daily_logs_api_v1_diabetes_daily_log__patient_id__get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/daily-log/{patient_id}/curve": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "حساب منحنى الانضباط السكري ومؤشرات TIR و TBR و TAR و %CV للمريض",
+        "operationId": "get_patient_glucose_curve_api_v1_diabetes_daily_log__patient_id__curve_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Patient Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diabetes/daily-log-benchmark/accuracy": {
+      "get": {
+        "tags": [
+          "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)"
+        ],
+        "summary": "التحقق من دقة نموذج التنبؤ اليومي عبر Clarke Error Grid و MARD",
+        "operationId": "evaluate_daily_tracking_benchmark_api_v1_diabetes_daily_log_benchmark_accuracy_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/clinical-variables": {
+      "get": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "الدليل السريري ومتغيرات فحص ضغط الدم والصداع",
+        "description": "Returns clinical guidelines, BP stage definitions, and headache triage variables.",
+        "operationId": "get_clinical_variables_api_v1_hypertension_clinical_variables_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/assess": {
+      "post": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "تقييم استمارة ضغط الدم والصداع الشاملة",
+        "description": "Submits and evaluates blood pressure, pulse pressure, MAP, headache profile,\nand obstetric pre-eclampsia safeguards.",
+        "operationId": "assess_hypertension_api_v1_hypertension_assess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HypertensionAssessmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/predict-risk": {
+      "post": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "التنبؤ بالمسار القريب ومخاطر القلب وتلف الأعضاء",
+        "description": "ML-driven short-term trajectory forecasting, 2-hr and 4-hr projected SBP/DBP,\nacute surge risk probability, target organ damage risk, 10-year ASCVD score, and XAI feature attributions.",
+        "operationId": "predict_risk_api_v1_hypertension_predict_risk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrajectoryPredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/model-benchmark": {
+      "get": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "فحص دقة نموذج ضغط الدم مقابل 25 حالة سريرية مرجعية",
+        "description": "Benchmarks the Hypertension & Trajectory model against 25 standardized clinical cases.\nVerifies concordance rate (>=95%), crisis sensitivity (>=95%), pre-eclampsia sensitivity (>=95%), and MAPE (<=8%).",
+        "operationId": "get_model_benchmark_api_v1_hypertension_model_benchmark_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/readings/batch": {
+      "post": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "استيراد دفعات قراءات أجهزة القياس المتنقلة ABPM",
+        "description": "Batch ingests multiple blood pressure readings for longitudinal or ABPM analysis.",
+        "operationId": "record_readings_batch_api_v1_hypertension_readings_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchReadingsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/patient/{patient_id}/abpm-profile": {
+      "get": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "ملف المراقبة المتنقلة لضغط الدم على مدار 24 ساعة ABPM",
+        "description": "Computes daytime/nighttime means, nocturnal dipping ratio, dipper status, and morning surge (MBPS).",
+        "operationId": "get_patient_abpm_profile_api_v1_hypertension_patient__patient_id__abpm_profile_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "معرف المريض",
+              "title": "Patient Id"
+            },
+            "description": "معرف المريض"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/hypertension/patient/{patient_id}/dashboard": {
+      "get": {
+        "tags": [
+          "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)"
+        ],
+        "summary": "لوحة المؤشرات الطولية ومعدل الانضباط السريري",
+        "description": "Calculates control rate, stage distribution, and longitudinal averages for patient.",
+        "operationId": "get_patient_dashboard_api_v1_hypertension_patient__patient_id__dashboard_get",
+        "parameters": [
+          {
+            "name": "patient_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "معرف المريض",
+              "title": "Patient Id"
+            },
+            "description": "معرف المريض"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "لوحة فحص صحة النظام الشاملة (System Healthcheck Dashboard)",
+        "description": "فحص اتصال قاعدة البيانات، جاهزية نموذج الـ ML بالذاكرة المشتركة، وخدمة التخزين السحابي المشفرة (AES-256-GCM) على مدار الساعة.",
+        "operationId": "get_system_health_health_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "System is healthy or running in degraded operational state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemHealthResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach or unauthorized tenant probe access."
+          },
+          "503": {
+            "description": "System is unhealthy due to critical database or subsystem failure."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص حيوية النظام (Liveness Probe)",
+        "description": "فحص سريع وخفيف (Sub-millisecond) لمتحكمات الحاويات السحابية (Kubernetes / Cloud Run).",
+        "operationId": "get_liveness_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص جاهزية النظام واستقبال الزيارات (Readiness Probe)",
+        "description": "التحقق من جاهزية قاعدة البيانات ونموذج الـ ML والتخزين لقبول طلبات المرضى والأطباء.",
+        "operationId": "get_readiness_health_ready_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is ready to handle traffic.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach detected."
+          },
+          "503": {
+            "description": "Service is not ready to accept traffic."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/database": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص اتصال قاعدة البيانات ومجمّع الاتصالات (Database Connection Probe)",
+        "description": "اختبار استعلام اختبار الاتصال وقراءة إحصائيات مجمّع الاتصالات بالمللي ثانية.",
+        "operationId": "get_database_health_health_database_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Database connection is up and healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealthCheck"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database connection failed or timed out."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ml-model": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص جاهزية نموذج الذكاء الاصطناعي (ML Model Readiness Probe)",
+        "description": "التحقق من الأوزان المحملة مسبقاً، التجزئة المشفرة SHA-256، ودورات الإحماء التوليفية.",
+        "operationId": "get_ml_model_health_health_ml_model_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ML Model is preloaded, warmed up, and ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MlModelHealthCheck"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ML Model is unloaded or failed integrity check."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/storage": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص خدمة التخزين السحابي والخزانة المشفرة (Cloud Storage & Vault Probe)",
+        "description": "التحقق من خزانة التشفير الحقلية AES-256-GCM ومسارات حفظ التقارير السريرية.",
+        "operationId": "get_storage_health_health_storage_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cloud storage and cryptographic vault are accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageHealthCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach on storage probe access."
+          },
+          "503": {
+            "description": "Cloud storage or cryptographic vault access failed."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/prometheus": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "تصدير مؤشرات صحة النظام لـ Prometheus (OpenMetrics Format)",
+        "description": "تصدير حالات المكونات الفرعية (قاعدة البيانات، نموذج الذكاء الاصطناعي، والتخزين السحابي) بصيغة نصية قياسية.",
+        "operationId": "get_health_prometheus_health_prometheus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "لوحة فحص صحة النظام الشاملة (System Healthcheck Dashboard)",
+        "description": "فحص اتصال قاعدة البيانات، جاهزية نموذج الـ ML بالذاكرة المشتركة، وخدمة التخزين السحابي المشفرة (AES-256-GCM) على مدار الساعة.",
+        "operationId": "get_system_health_api_v1_health_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "System is healthy or running in degraded operational state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemHealthResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach or unauthorized tenant probe access."
+          },
+          "503": {
+            "description": "System is unhealthy due to critical database or subsystem failure."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص حيوية النظام (Liveness Probe)",
+        "description": "فحص سريع وخفيف (Sub-millisecond) لمتحكمات الحاويات السحابية (Kubernetes / Cloud Run).",
+        "operationId": "get_liveness_api_v1_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص جاهزية النظام واستقبال الزيارات (Readiness Probe)",
+        "description": "التحقق من جاهزية قاعدة البيانات ونموذج الـ ML والتخزين لقبول طلبات المرضى والأطباء.",
+        "operationId": "get_readiness_api_v1_health_ready_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is ready to handle traffic.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach detected."
+          },
+          "503": {
+            "description": "Service is not ready to accept traffic."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/database": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص اتصال قاعدة البيانات ومجمّع الاتصالات (Database Connection Probe)",
+        "description": "اختبار استعلام اختبار الاتصال وقراءة إحصائيات مجمّع الاتصالات بالمللي ثانية.",
+        "operationId": "get_database_health_api_v1_health_database_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Database connection is up and healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatabaseHealthCheck"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database connection failed or timed out."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/ml-model": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص جاهزية نموذج الذكاء الاصطناعي (ML Model Readiness Probe)",
+        "description": "التحقق من الأوزان المحملة مسبقاً، التجزئة المشفرة SHA-256، ودورات الإحماء التوليفية.",
+        "operationId": "get_ml_model_health_api_v1_health_ml_model_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ML Model is preloaded, warmed up, and ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MlModelHealthCheck"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "ML Model is unloaded or failed integrity check."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/storage": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "فحص خدمة التخزين السحابي والخزانة المشفرة (Cloud Storage & Vault Probe)",
+        "description": "التحقق من خزانة التشفير الحقلية AES-256-GCM ومسارات حفظ التقارير السريرية.",
+        "operationId": "get_storage_health_api_v1_health_storage_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "X-Clinic-Tenant-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Clinic-Tenant-Id"
+            }
+          },
+          {
+            "name": "X-Internal-Health-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Internal-Health-Key"
+            }
+          },
+          {
+            "name": "X-Admin-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cloud storage and cryptographic vault are accessible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorageHealthCheck"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-tenant breach on storage probe access."
+          },
+          "503": {
+            "description": "Cloud storage or cryptographic vault access failed."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/prometheus": {
+      "get": {
+        "tags": [
+          "5. فحص الجاهزية والنظام (System Health & Observability)"
+        ],
+        "summary": "تصدير مؤشرات صحة النظام لـ Prometheus (OpenMetrics Format)",
+        "description": "تصدير حالات المكونات الفرعية (قاعدة البيانات، نموذج الذكاء الاصطناعي، والتخزين السحابي) بصيغة نصية قياسية.",
+        "operationId": "get_health_prometheus_api_v1_health_prometheus_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccuracyBenchmarkResult": {
+        "properties": {
+          "total_test_samples": {
+            "type": "integer",
+            "title": "Total Test Samples"
+          },
+          "correct_predictions": {
+            "type": "integer",
+            "title": "Correct Predictions"
+          },
+          "accuracy_percentage": {
+            "type": "number",
+            "title": "Accuracy Percentage"
+          },
+          "sensitivity_percentage": {
+            "type": "number",
+            "title": "Sensitivity Percentage"
+          },
+          "specificity_percentage": {
+            "type": "number",
+            "title": "Specificity Percentage"
+          },
+          "expected_calibration_error": {
+            "type": "number",
+            "title": "Expected Calibration Error"
+          },
+          "auc_roc_score": {
+            "type": "number",
+            "title": "Auc Roc Score"
+          },
+          "is_clinical_grade": {
+            "type": "boolean",
+            "title": "Is Clinical Grade"
+          },
+          "evaluation_timestamp": {
+            "type": "string",
+            "title": "Evaluation Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_test_samples",
+          "correct_predictions",
+          "accuracy_percentage",
+          "sensitivity_percentage",
+          "specificity_percentage",
+          "expected_calibration_error",
+          "auc_roc_score",
+          "is_clinical_grade",
+          "evaluation_timestamp"
+        ],
+        "title": "AccuracyBenchmarkResult"
+      },
+      "AppointmentBookingRequest": {
+        "properties": {
+          "clinic_id": {
+            "type": "string",
+            "title": "Clinic Id",
+            "description": "معرف العيادة"
+          },
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id",
+            "description": "معرف الطبيب"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id",
+            "description": "معرف المريض"
+          },
+          "scheduled_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Start",
+            "description": "بداية الموعد"
+          },
+          "scheduled_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled End",
+            "description": "نهاية الموعد"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "description": "نوع الموعد: in_person, telehealth_video, home_visit",
+            "default": "in_person"
+          },
+          "patient_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Notes",
+            "description": "ملاحظات المريض السريرية"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clinic_id",
+          "doctor_id",
+          "patient_id",
+          "scheduled_start",
+          "scheduled_end"
+        ],
+        "title": "AppointmentBookingRequest"
+      },
+      "AppointmentResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "clinic_id": {
+            "type": "string",
+            "title": "Clinic Id"
+          },
+          "doctor_id": {
+            "type": "string",
+            "title": "Doctor Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "scheduled_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled Start"
+          },
+          "scheduled_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduled End"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode"
+          },
+          "telehealth_room_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telehealth Room Url"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "payment_status": {
+            "type": "string",
+            "title": "Payment Status"
+          },
+          "consultation_fee_egp": {
+            "type": "number",
+            "title": "Consultation Fee Egp"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "clinic_id",
+          "doctor_id",
+          "patient_id",
+          "scheduled_start",
+          "scheduled_end",
+          "mode",
+          "status",
+          "payment_status",
+          "consultation_fee_egp",
+          "created_at"
+        ],
+        "title": "AppointmentResponse"
+      },
+      "ArmMeasurementEnum": {
+        "type": "string",
+        "enum": [
+          "right",
+          "left"
+        ],
+        "title": "ArmMeasurementEnum"
+      },
       "AssessmentComparisonResponse": {
         "properties": {
           "patient_id": {
@@ -851,6 +3637,136 @@
         ],
         "title": "AssessmentSubmissionRequest"
       },
+      "BatchReadingItem": {
+        "properties": {
+          "systolic": {
+            "type": "integer",
+            "maximum": 260.0,
+            "minimum": 60.0,
+            "title": "Systolic"
+          },
+          "diastolic": {
+            "type": "integer",
+            "maximum": 160.0,
+            "minimum": 40.0,
+            "title": "Diastolic"
+          },
+          "pulse": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 220.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse"
+          },
+          "timestamp": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp"
+          },
+          "measurementSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurementsource",
+            "default": "abpm"
+          },
+          "arm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arm",
+            "default": "right"
+          },
+          "posture": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Posture",
+            "default": "seated"
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptoms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "systolic",
+          "diastolic"
+        ],
+        "title": "BatchReadingItem"
+      },
+      "BatchReadingsRequest": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id",
+            "description": "معرف المريض لاستيراد القراءات دفعة واحدة"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/BatchReadingItem"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Readings",
+            "description": "مصفوفة القراءات المتتابعة"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "readings"
+        ],
+        "title": "BatchReadingsRequest"
+      },
       "BeaconTelemetryRequest": {
         "properties": {
           "page_url": {
@@ -907,6 +3823,61 @@
           "metric_value"
         ],
         "title": "BeaconTelemetryRequest"
+      },
+      "BiomarkerDefinitionItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "normal_range": {
+            "type": "string",
+            "title": "Normal Range"
+          },
+          "prediabetes_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prediabetes Range"
+          },
+          "diabetes_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diabetes Range"
+          },
+          "clinical_significance": {
+            "type": "string",
+            "title": "Clinical Significance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name_ar",
+          "unit",
+          "normal_range",
+          "clinical_significance"
+        ],
+        "title": "BiomarkerDefinitionItem"
       },
       "CaseListItemResponse": {
         "properties": {
@@ -977,6 +3948,200 @@
         ],
         "title": "CaseStatus"
       },
+      "CertifiedDiabetesReportResponse": {
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "title": "Report Id"
+          },
+          "assessment_id": {
+            "type": "string",
+            "title": "Assessment Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "clinic_id": {
+            "type": "string",
+            "title": "Clinic Id"
+          },
+          "certified_at": {
+            "type": "string",
+            "title": "Certified At"
+          },
+          "classification": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Classification"
+          },
+          "glycemic_markers": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Glycemic Markers"
+          },
+          "complications_summary": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Complications Summary"
+          },
+          "specialist_signoff": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Specialist Signoff"
+          },
+          "digital_signature": {
+            "type": "string",
+            "title": "Digital Signature"
+          },
+          "compliance_statement": {
+            "type": "string",
+            "title": "Compliance Statement"
+          },
+          "statutory_disclaimer_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statutory Disclaimer Ar"
+          },
+          "daily_glucose_log_summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Glucose Log Summary"
+          },
+          "glycemic_control_curve": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glycemic Control Curve"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_id",
+          "assessment_id",
+          "patient_id",
+          "clinic_id",
+          "certified_at",
+          "classification",
+          "glycemic_markers",
+          "complications_summary",
+          "specialist_signoff",
+          "digital_signature",
+          "compliance_statement"
+        ],
+        "title": "CertifiedDiabetesReportResponse"
+      },
+      "ClinicalVariablesResponse": {
+        "properties": {
+          "specialty": {
+            "type": "string",
+            "title": "Specialty"
+          },
+          "specialty_ar": {
+            "type": "string",
+            "title": "Specialty Ar"
+          },
+          "guidelines_reference": {
+            "type": "string",
+            "title": "Guidelines Reference"
+          },
+          "biomarkers": {
+            "items": {
+              "$ref": "#/components/schemas/BiomarkerDefinitionItem"
+            },
+            "type": "array",
+            "title": "Biomarkers"
+          },
+          "osmotic_symptoms_questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionnaireQuestionItem"
+            },
+            "type": "array",
+            "title": "Osmotic Symptoms Questions"
+          },
+          "complication_screening_questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionnaireQuestionItem"
+            },
+            "type": "array",
+            "title": "Complication Screening Questions"
+          },
+          "daily_glucose_log_variables": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Glucose Log Variables"
+          },
+          "daily_monitoring_pillars": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Monitoring Pillars"
+          },
+          "glycemic_control_curve_indicators": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Glycemic Control Curve Indicators"
+          }
+        },
+        "type": "object",
+        "required": [
+          "specialty",
+          "specialty_ar",
+          "guidelines_reference",
+          "biomarkers",
+          "osmotic_symptoms_questions",
+          "complication_screening_questions"
+        ],
+        "title": "ClinicalVariablesResponse"
+      },
       "CloudBudgetStatus": {
         "properties": {
           "budget_cap_egp": {
@@ -1008,6 +4173,711 @@
           "status"
         ],
         "title": "CloudBudgetStatus"
+      },
+      "ComplicationProjections": {
+        "properties": {
+          "neuropathy_5yr_risk": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Neuropathy 5Yr Risk",
+            "description": "احتمالية تطور اعتلال الأعصاب الطرفية خلال 5 سنوات"
+          },
+          "nephropathy_5yr_risk": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Nephropathy 5Yr Risk",
+            "description": "احتمالية اعتلال الكلى السكري وزلال البول خلال 5 سنوات"
+          },
+          "diabetic_foot_ulcer_hazard": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Diabetic Foot Ulcer Hazard",
+            "description": "احتمالية الإصابة بقرحة القدم السكرية"
+          },
+          "cardiovascular_10yr_hazard": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Cardiovascular 10Yr Hazard",
+            "description": "احتمالية المخاطر الوعائية والقلبية المركبة (ASCVD)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "neuropathy_5yr_risk",
+          "nephropathy_5yr_risk",
+          "diabetic_foot_ulcer_hazard",
+          "cardiovascular_10yr_hazard"
+        ],
+        "title": "ComplicationProjections"
+      },
+      "ComplicationsEvaluationResult": {
+        "properties": {
+          "neuropathy": {
+            "$ref": "#/components/schemas/NeuropathyEvaluation"
+          },
+          "nephropathy": {
+            "$ref": "#/components/schemas/NephropathyEvaluation"
+          },
+          "retinopathy": {
+            "$ref": "#/components/schemas/RetinopathyEvaluation"
+          },
+          "diabetic_foot_risk": {
+            "$ref": "#/components/schemas/DiabeticFootRiskEvaluation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "neuropathy",
+          "nephropathy",
+          "retinopathy",
+          "diabetic_foot_risk"
+        ],
+        "title": "ComplicationsEvaluationResult"
+      },
+      "ComplicationsInput": {
+        "properties": {
+          "peripheral_numbness": {
+            "type": "boolean",
+            "title": "Peripheral Numbness",
+            "description": "خدر أو تنميل في أطراف اليدين والقدمين",
+            "default": false
+          },
+          "tingling_sensation": {
+            "type": "boolean",
+            "title": "Tingling Sensation",
+            "description": "وخز أو شكشكة بالأطراف",
+            "default": false
+          },
+          "burning_feet": {
+            "type": "boolean",
+            "title": "Burning Feet",
+            "description": "حرقة وسخونة باطن القدمين ليلاً",
+            "default": false
+          },
+          "loss_of_sensation": {
+            "type": "boolean",
+            "title": "Loss Of Sensation",
+            "description": "فقدان الإحساس الوقائي بالقدمين",
+            "default": false
+          },
+          "foamy_urine": {
+            "type": "boolean",
+            "title": "Foamy Urine",
+            "description": "رغوة غير معتادة بالبول",
+            "default": false
+          },
+          "ankle_swelling": {
+            "type": "boolean",
+            "title": "Ankle Swelling",
+            "description": "تورم الكاحلين أو القدمين",
+            "default": false
+          },
+          "known_microalbuminuria": {
+            "type": "boolean",
+            "title": "Known Microalbuminuria",
+            "description": "وجود تشخيص سابق بزلال البول",
+            "default": false
+          },
+          "blurred_vision": {
+            "type": "boolean",
+            "title": "Blurred Vision",
+            "description": "تشوش مفاجئ أو زغللة في الرؤية",
+            "default": false
+          },
+          "prior_foot_ulcer": {
+            "type": "boolean",
+            "title": "Prior Foot Ulcer",
+            "description": "قرحة قدم سابقة أو جرح بطيء الالتئام",
+            "default": false
+          },
+          "deformity_or_callus": {
+            "type": "boolean",
+            "title": "Deformity Or Callus",
+            "description": "تشوهات أو كالو بارز بالقدم",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ComplicationsInput"
+      },
+      "CuffSizeEnum": {
+        "type": "string",
+        "enum": [
+          "standard_adult",
+          "large_adult",
+          "small_adult",
+          "thigh"
+        ],
+        "title": "CuffSizeEnum"
+      },
+      "DailyGlucoseReadingInput": {
+        "properties": {
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id",
+            "description": "معرف المريض"
+          },
+          "glucose_value": {
+            "type": "number",
+            "maximum": 600.0,
+            "minimum": 20.0,
+            "title": "Glucose Value",
+            "description": "قراءة سكر الدم المنزلية (mg/dL)"
+          },
+          "timing_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timing Context",
+            "description": "توقيت القياس",
+            "default": "random_symptomatic"
+          },
+          "device_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Type",
+            "description": "نوع جهاز القياس",
+            "default": "bgm_fingerstick"
+          },
+          "meal_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Context",
+            "description": "سياق الوجبة",
+            "default": "normal"
+          },
+          "medication_taken": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Taken",
+            "description": "العلاج المصاحب"
+          },
+          "insulin_units": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 150.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Insulin Units",
+            "description": "عدد وحدات الإنسولين",
+            "default": 0.0
+          },
+          "carbs_grams": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbs Grams",
+            "description": "جرام الكربوهيدرات",
+            "default": 0.0
+          },
+          "physical_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Activity",
+            "description": "مستوى النشاط البدني",
+            "default": "sedentary_rest"
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptoms",
+            "description": "الأعراض المصاحبة"
+          },
+          "specialist_questions_answers": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialist Questions Answers",
+            "description": "إجابات أسئلة الاستشاري"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes",
+            "description": "ملاحظات المريض"
+          }
+        },
+        "type": "object",
+        "required": [
+          "patient_id",
+          "glucose_value"
+        ],
+        "title": "DailyGlucoseReadingInput"
+      },
+      "DatabaseHealthCheck": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SubsystemStatusEnum",
+            "description": "حالة اتصال قاعدة البيانات (up / degraded / down)"
+          },
+          "dialect": {
+            "type": "string",
+            "title": "Dialect",
+            "description": "نوع محرك قاعدة البيانات (postgresql / sqlite)"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "description": "زمن استجابة فحص الاتصال بالمللي ثانية"
+          },
+          "pool_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Size",
+            "description": "الحجم الكلي لمجمّع الاتصالات"
+          },
+          "pool_checked_in": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Checked In",
+            "description": "الاتصالات المتاحة في المجمّع"
+          },
+          "pool_checked_out": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pool Checked Out",
+            "description": "الاتصالات النشطة قيد الاستخدام"
+          },
+          "message_ar": {
+            "type": "string",
+            "title": "Message Ar",
+            "description": "رسالة توضيحية لحالة قاعدة البيانات باللغة العربية"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "تفاصيل الخطأ إن وجد (بدون تسريب أسرار)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "dialect",
+          "latency_ms",
+          "message_ar"
+        ],
+        "title": "DatabaseHealthCheck"
+      },
+      "DiabetesAssessmentRequest": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id",
+            "description": "معرف المريض (اختياري، يسند للمستخدم الحالي إن ترك فارغاً)"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id",
+            "description": "معرف العيادة",
+            "default": "clinic-nile-chest"
+          },
+          "diabetes_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiabetesTypeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "النوع السريري للسكري",
+            "default": "undiagnosed"
+          },
+          "glycemic_markers": {
+            "$ref": "#/components/schemas/GlycemicMarkersInput",
+            "description": "المؤشرات السكرية الحيوية"
+          },
+          "symptoms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OsmoticSymptomsInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "الأعراض الأسموزية الكلاسيكية"
+          },
+          "complications": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplicationsInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "أعراض ومؤشرات مضاعفات السكري"
+          },
+          "duration_years": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 80.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Years",
+            "description": "مدة الإصابة بالسكري بالسنوات",
+            "default": 0.0
+          },
+          "bmi": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 80.0,
+                "minimum": 10.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bmi",
+            "description": "مؤشر كتلة الجسم BMI"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 125.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age",
+            "description": "عمر المريض بالسنوات"
+          },
+          "patient_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Notes",
+            "description": "ملاحظات المريض أو الشكوى الحالية"
+          }
+        },
+        "type": "object",
+        "required": [
+          "glycemic_markers"
+        ],
+        "title": "DiabetesAssessmentRequest"
+      },
+      "DiabetesAssessmentResponse": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "title": "Assessment Id"
+          },
+          "patient_id": {
+            "type": "string",
+            "title": "Patient Id"
+          },
+          "clinic_id": {
+            "type": "string",
+            "title": "Clinic Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "diabetes_type": {
+            "type": "string",
+            "title": "Diabetes Type"
+          },
+          "glycemic_markers": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Glycemic Markers"
+          },
+          "osmotic_symptoms": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Osmotic Symptoms"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/GlycemicClassificationResult"
+          },
+          "complications": {
+            "$ref": "#/components/schemas/ComplicationsEvaluationResult"
+          },
+          "specialist_review": {
+            "$ref": "#/components/schemas/SpecialistReviewInfo"
+          },
+          "ml_risk_evaluation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ml Risk Evaluation"
+          },
+          "security_hash": {
+            "type": "string",
+            "title": "Security Hash"
+          },
+          "statutory_disclaimer_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statutory Disclaimer Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessment_id",
+          "patient_id",
+          "clinic_id",
+          "created_at",
+          "diabetes_type",
+          "glycemic_markers",
+          "osmotic_symptoms",
+          "classification",
+          "complications",
+          "specialist_review",
+          "security_hash"
+        ],
+        "title": "DiabetesAssessmentResponse"
+      },
+      "DiabetesMlPredictionResult": {
+        "properties": {
+          "predicted_glycemic_phenotype_ar": {
+            "type": "string",
+            "title": "Predicted Glycemic Phenotype Ar",
+            "description": "التشخيص التنبؤي لنموذج الذكاء الاصطناعي"
+          },
+          "predicted_glycemic_phenotype_en": {
+            "type": "string",
+            "title": "Predicted Glycemic Phenotype En",
+            "description": "Predicted glycemic condition"
+          },
+          "risk_probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Risk Probability",
+            "description": "احتمالية الخطورة السريرية المعايرة"
+          },
+          "confidence_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence Score",
+            "description": "درجة ثقة النموذج التنبؤي"
+          },
+          "glycemic_variability_index": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Glycemic Variability Index",
+            "description": "مؤشر التذبذب السكري (Glycemic Gap PPG-FBG)"
+          },
+          "estimated_average_glucose_mgdl": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Estimated Average Glucose Mgdl",
+            "description": "متوسط الجلوكوز التقديري (eAG = 28.7 * A1C - 46.7)"
+          },
+          "complications_projections": {
+            "$ref": "#/components/schemas/ComplicationProjections",
+            "description": "توقعات المضاعفات المستقبلية"
+          },
+          "feature_attributions": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Feature Attributions",
+            "description": "أوزان العوامل الحيوية والأعراض المؤثرة في التنبؤ"
+          },
+          "recommended_clinical_path": {
+            "type": "string",
+            "title": "Recommended Clinical Path",
+            "description": "المسار السريري الموصى به"
+          },
+          "is_critical_alert": {
+            "type": "boolean",
+            "title": "Is Critical Alert",
+            "description": "مؤشر يستدعي التدخل الطارئ الفوري",
+            "default": false
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version",
+            "default": "HealthVibe-Diabetes-ML-v1.0.0-CalibratedEnsemble"
+          }
+        },
+        "type": "object",
+        "required": [
+          "predicted_glycemic_phenotype_ar",
+          "predicted_glycemic_phenotype_en",
+          "risk_probability",
+          "confidence_score",
+          "glycemic_variability_index",
+          "estimated_average_glucose_mgdl",
+          "complications_projections",
+          "recommended_clinical_path"
+        ],
+        "title": "DiabetesMlPredictionResult",
+        "description": "Structured ML inference result with calibration, complication hazard, and XAI feature attributions."
+      },
+      "DiabetesTypeEnum": {
+        "type": "string",
+        "enum": [
+          "type_1",
+          "type_2",
+          "gestational",
+          "prediabetes",
+          "undiagnosed",
+          "none"
+        ],
+        "title": "DiabetesTypeEnum"
+      },
+      "DiabeticFootRiskEvaluation": {
+        "properties": {
+          "iwgdf_category": {
+            "type": "integer",
+            "title": "Iwgdf Category"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "action_ar": {
+            "type": "string",
+            "title": "Action Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "iwgdf_category",
+          "label_ar",
+          "action_ar"
+        ],
+        "title": "DiabeticFootRiskEvaluation"
       },
       "DoctorIdentityResponse": {
         "properties": {
@@ -1177,6 +5047,123 @@
         ],
         "title": "DoctorReviewResponse"
       },
+      "GlycemicClassificationResult": {
+        "properties": {
+          "tier": {
+            "$ref": "#/components/schemas/GlycemicTierEnum"
+          },
+          "risk_level": {
+            "type": "string",
+            "title": "Risk Level"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "label_en": {
+            "type": "string",
+            "title": "Label En"
+          },
+          "action_ar": {
+            "type": "string",
+            "title": "Action Ar"
+          },
+          "is_emergency": {
+            "type": "boolean",
+            "title": "Is Emergency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tier",
+          "risk_level",
+          "label_ar",
+          "label_en",
+          "action_ar",
+          "is_emergency"
+        ],
+        "title": "GlycemicClassificationResult"
+      },
+      "GlycemicMarkersInput": {
+        "properties": {
+          "fbg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fbg",
+            "description": "سكر صائم (mg/dL) - Fasting Blood Glucose"
+          },
+          "ppg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ppg",
+            "description": "سكر فاطر بعد الأكل بساعتين (mg/dL) - 2-hr Postprandial Glucose"
+          },
+          "hba1c": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 22.0,
+                "minimum": 3.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hba1C",
+            "description": "السكر التراكمي (%) - Glycated Hemoglobin"
+          },
+          "random_bg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 20.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Random Bg",
+            "description": "سكر عشوائي (mg/dL) - Random Blood Glucose"
+          }
+        },
+        "type": "object",
+        "title": "GlycemicMarkersInput",
+        "example": {
+          "fbg": 118.0,
+          "hba1c": 6.8,
+          "ppg": 165.0
+        }
+      },
+      "GlycemicTierEnum": {
+        "type": "string",
+        "enum": [
+          "NORMAL",
+          "PREDIABETES",
+          "CONTROLLED_DIABETES",
+          "UNCONTROLLED_DIABETES",
+          "CRITICAL_HYPERGLYCEMIA",
+          "HYPOGLYCEMIA_MILD",
+          "HYPOGLYCEMIA_SEVERE"
+        ],
+        "title": "GlycemicTierEnum"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1189,6 +5176,126 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "HeadacheCharacterEnum": {
+        "type": "string",
+        "enum": [
+          "pulsatile_throbbing",
+          "dull_aching",
+          "pressure_band_like",
+          "stabbing_sharp",
+          "none"
+        ],
+        "title": "HeadacheCharacterEnum"
+      },
+      "HeadacheInput": {
+        "properties": {
+          "has_headache": {
+            "type": "boolean",
+            "title": "Has Headache",
+            "description": "وجود صداع في الوقت الحالي أو خلال الـ 24 ساعة الماضية",
+            "default": false
+          },
+          "severity": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 0.0,
+            "title": "Severity",
+            "description": "شدة الصداع على مقياس الألم (0 - 10)",
+            "default": 0
+          },
+          "character": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadacheCharacterEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "طبيعة ونمط الصداع",
+            "default": "none"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadacheLocationEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "موضع الصداع (القفوي occipital يرتبط بارتفاع الضغط)",
+            "default": "none"
+          },
+          "timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadacheTimingEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "توقيت الصداع (الصباحي عند الاستيقاظ يرتبط بقفزة الصباح)",
+            "default": "none"
+          },
+          "thunderclap": {
+            "type": "boolean",
+            "title": "Thunderclap",
+            "description": "صداع حاد مفاجئ وشديد جداً كضربة البرق (أقصى شدة خلال ثوانٍ - طوارئ)",
+            "default": false
+          },
+          "visual_blurring": {
+            "type": "boolean",
+            "title": "Visual Blurring",
+            "description": "زغللة أو تشوش حاد في الرؤية",
+            "default": false
+          },
+          "nausea_or_vomiting": {
+            "type": "boolean",
+            "title": "Nausea Or Vomiting",
+            "description": "غثيان أو قيء مصاحب للصداع",
+            "default": false
+          },
+          "neck_stiffness": {
+            "type": "boolean",
+            "title": "Neck Stiffness",
+            "description": "تيبس أو ألم حاد في الرقبة",
+            "default": false
+          },
+          "neurological_deficit": {
+            "type": "boolean",
+            "title": "Neurological Deficit",
+            "description": "ثقل بالكلام أو تنميل وضعف بأحد جانبي الجسم",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "HeadacheInput"
+      },
+      "HeadacheLocationEnum": {
+        "type": "string",
+        "enum": [
+          "occipital",
+          "temporal",
+          "frontal",
+          "vertex",
+          "diffuse",
+          "none"
+        ],
+        "title": "HeadacheLocationEnum"
+      },
+      "HeadacheTimingEnum": {
+        "type": "string",
+        "enum": [
+          "morning_awakening",
+          "evening",
+          "continuous_all_day",
+          "exertional",
+          "none"
+        ],
+        "title": "HeadacheTimingEnum"
       },
       "HealthProbeResponse": {
         "properties": {
@@ -1227,6 +5334,834 @@
           "timestamp"
         ],
         "title": "HealthProbeResponse"
+      },
+      "HealthStatusEnum": {
+        "type": "string",
+        "enum": [
+          "healthy",
+          "degraded",
+          "unhealthy"
+        ],
+        "title": "HealthStatusEnum"
+      },
+      "HypertensionAssessmentRequest": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id",
+            "description": "معرف المريض (يسند للمستخدم الحالي إن ترك فارغاً)"
+          },
+          "clinic_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinic Id",
+            "description": "معرف العيادة",
+            "default": "clinic_default"
+          },
+          "vital_signs": {
+            "$ref": "#/components/schemas/VitalSignsBpInput",
+            "description": "قراءات ضغط الدم والنبض والبروتوكول"
+          },
+          "headache": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeadacheInput"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "استمارة تقييم الصداع وتفاصيله السريرية"
+          },
+          "target_organ_damage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TargetOrganDamageFlags"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "علامات تلف الأعضاء الحيوية المستهدفة"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 125.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age",
+            "description": "عمر المريض بالسنوات",
+            "default": 50
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender",
+            "description": "النوع (male / female)",
+            "default": "male"
+          },
+          "is_pregnant": {
+            "type": "boolean",
+            "title": "Is Pregnant",
+            "description": "هل المريضة حامل؟ (لتفعيل بروتوكول تسمم الحمل Pre-eclampsia)",
+            "default": false
+          },
+          "gestational_weeks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 45.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gestational Weeks",
+            "description": "عمر الحمل بالأسابيع"
+          },
+          "has_diabetes": {
+            "type": "boolean",
+            "title": "Has Diabetes",
+            "description": "وجود تشخيص سابق بمرض السكري",
+            "default": false
+          },
+          "smoking": {
+            "type": "boolean",
+            "title": "Smoking",
+            "description": "حالة التدخين",
+            "default": false
+          },
+          "medication_adherence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Adherence",
+            "description": "الالتزام بالأدوية (adherent, missed_dose, untreated)",
+            "default": "adherent"
+          },
+          "sodium_caffeine_load": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sodium Caffeine Load",
+            "description": "استهلاك الملح والكافيين (normal, high, extreme)",
+            "default": "normal"
+          },
+          "patient_notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Notes",
+            "description": "ملاحظات المريض أو الشكوى الإضافية"
+          }
+        },
+        "type": "object",
+        "required": [
+          "vital_signs"
+        ],
+        "title": "HypertensionAssessmentRequest"
+      },
+      "MigrationAuditLogItem": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "Audit record monotonic ID"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action",
+            "description": "Migration action name"
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id",
+            "description": "Alembic revision hash"
+          },
+          "operator": {
+            "type": "string",
+            "title": "Operator",
+            "description": "System or user actor"
+          },
+          "previous_hash": {
+            "type": "string",
+            "title": "Previous Hash",
+            "description": "SHA-256 previous hash link"
+          },
+          "current_hash": {
+            "type": "string",
+            "title": "Current Hash",
+            "description": "SHA-256 current hash link"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp",
+            "description": "ISO 8601 UTC timestamp"
+          },
+          "is_genesis": {
+            "type": "boolean",
+            "title": "Is Genesis",
+            "description": "True if first root entry",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "revision_id",
+          "operator",
+          "previous_hash",
+          "current_hash",
+          "timestamp"
+        ],
+        "title": "MigrationAuditLogItem"
+      },
+      "MigrationAuditLogsResponse": {
+        "properties": {
+          "logs": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationAuditLogItem"
+            },
+            "type": "array",
+            "title": "Logs",
+            "description": "Ordered cryptographic audit logs"
+          },
+          "total_entries": {
+            "type": "integer",
+            "title": "Total Entries",
+            "description": "Total audit records"
+          },
+          "chain_valid": {
+            "type": "boolean",
+            "title": "Chain Valid",
+            "description": "True if SHA-256 audit chain is unbroken"
+          },
+          "forensic_status": {
+            "type": "string",
+            "title": "Forensic Status",
+            "description": "Statutory forensic compliance description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "logs",
+          "total_entries",
+          "chain_valid",
+          "forensic_status"
+        ],
+        "title": "MigrationAuditLogsResponse"
+      },
+      "MigrationDryRunRequest": {
+        "properties": {
+          "target_revision": {
+            "type": "string",
+            "title": "Target Revision",
+            "description": "Target revision or 'head'",
+            "default": "head"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction",
+            "description": "Migration direction: 'upgrade' or 'downgrade'",
+            "default": "upgrade"
+          }
+        },
+        "type": "object",
+        "title": "MigrationDryRunRequest"
+      },
+      "MigrationDryRunResponse": {
+        "properties": {
+          "target_revision": {
+            "type": "string",
+            "title": "Target Revision",
+            "description": "Target revision"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction",
+            "description": "Migration direction"
+          },
+          "sql_script": {
+            "type": "string",
+            "title": "Sql Script",
+            "description": "Sanitized Zero-PHI static SQL statements"
+          },
+          "is_destructive_detected": {
+            "type": "boolean",
+            "title": "Is Destructive Detected",
+            "description": "Whether DROP/TRUNCATE was detected",
+            "default": false
+          },
+          "destructive_warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Destructive Warnings",
+            "description": "List of security warnings"
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At",
+            "description": "ISO 8601 UTC generation timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_revision",
+          "direction",
+          "sql_script",
+          "generated_at"
+        ],
+        "title": "MigrationDryRunResponse"
+      },
+      "MigrationExecuteRequest": {
+        "properties": {
+          "target_revision": {
+            "type": "string",
+            "title": "Target Revision",
+            "description": "Target revision or 'head'",
+            "default": "head"
+          },
+          "direction": {
+            "type": "string",
+            "title": "Direction",
+            "description": "Migration direction: 'upgrade' or 'downgrade'",
+            "default": "upgrade"
+          },
+          "verify_data_loss": {
+            "type": "boolean",
+            "title": "Verify Data Loss",
+            "description": "Strict enforcement of Zero-Patient-Data-Loss snapshotting",
+            "default": true
+          },
+          "operator_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator Notes",
+            "description": "Optional clinical/ops changelog note"
+          },
+          "emergency_override_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emergency Override Token",
+            "description": "Cryptographic override token for destructive DDL"
+          }
+        },
+        "type": "object",
+        "title": "MigrationExecuteRequest"
+      },
+      "MigrationExecuteResponse": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Execution outcome"
+          },
+          "previous_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Revision",
+            "description": "Starting revision"
+          },
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision",
+            "description": "Resulting revision after migration"
+          },
+          "applied_steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applied Steps",
+            "description": "Revisions traversed"
+          },
+          "audit_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audit Hash",
+            "description": "SHA-256 cryptographic audit record hash"
+          },
+          "pre_record_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Pre Record Counts",
+            "description": "Table rows before migration"
+          },
+          "post_record_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Post Record Counts",
+            "description": "Table rows after migration"
+          },
+          "message_ar": {
+            "type": "string",
+            "title": "Message Ar",
+            "description": "User-friendly Arabic status message"
+          },
+          "executed_at": {
+            "type": "string",
+            "title": "Executed At",
+            "description": "ISO 8601 UTC execution timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success",
+          "message_ar",
+          "executed_at"
+        ],
+        "title": "MigrationExecuteResponse"
+      },
+      "MigrationHistoryResponse": {
+        "properties": {
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/MigrationRevisionInfo"
+            },
+            "type": "array",
+            "title": "History",
+            "description": "Chronological DAG migration list"
+          },
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision",
+            "description": "Active database revision"
+          },
+          "head_revision": {
+            "type": "string",
+            "title": "Head Revision",
+            "description": "Target head revision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "history",
+          "head_revision"
+        ],
+        "title": "MigrationHistoryResponse"
+      },
+      "MigrationIntegrityResponse": {
+        "properties": {
+          "chain_valid": {
+            "type": "boolean",
+            "title": "Chain Valid",
+            "description": "Cryptographic chain validity"
+          },
+          "schema_drift_detected": {
+            "type": "boolean",
+            "title": "Schema Drift Detected",
+            "description": "True if physical DB drifts from SQLAlchemy ORM",
+            "default": false
+          },
+          "discrepancies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Discrepancies",
+            "description": "List of schema discrepancies if any"
+          },
+          "verified_at": {
+            "type": "string",
+            "title": "Verified At",
+            "description": "Verification timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chain_valid",
+          "verified_at"
+        ],
+        "title": "MigrationIntegrityResponse"
+      },
+      "MigrationRevisionInfo": {
+        "properties": {
+          "revision": {
+            "type": "string",
+            "title": "Revision",
+            "description": "Alembic revision hash/identifier"
+          },
+          "down_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Down Revision",
+            "description": "Preceding revision identifier in linear DAG"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Short Arabic/English title of migration"
+          },
+          "doc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc",
+            "description": "Detailed docstring of changes"
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current",
+            "description": "Whether database is currently at this revision",
+            "default": false
+          },
+          "is_applied": {
+            "type": "boolean",
+            "title": "Is Applied",
+            "description": "Whether this revision has been executed",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision",
+          "title"
+        ],
+        "title": "MigrationRevisionInfo"
+      },
+      "MigrationStatusResponse": {
+        "properties": {
+          "current_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Revision",
+            "description": "Active database revision"
+          },
+          "head_revision": {
+            "type": "string",
+            "title": "Head Revision",
+            "description": "Latest available revision in migrations tree"
+          },
+          "is_synced": {
+            "type": "boolean",
+            "title": "Is Synced",
+            "description": "True if current_revision == head_revision"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Status badge: synced | pending_upgrades | divergent"
+          },
+          "total_revisions": {
+            "type": "integer",
+            "title": "Total Revisions",
+            "description": "Total revisions declared in DAG"
+          },
+          "applied_revisions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applied Revisions",
+            "description": "List of applied revision IDs"
+          },
+          "pending_revisions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Revisions",
+            "description": "List of unapplied revision IDs"
+          },
+          "database_engine": {
+            "type": "string",
+            "title": "Database Engine",
+            "description": "Underlying database dialect (postgresql, sqlite)"
+          },
+          "zero_data_loss_active": {
+            "type": "boolean",
+            "title": "Zero Data Loss Active",
+            "description": "Zero-Patient-Data-Loss tripwire status",
+            "default": true
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp",
+            "description": "ISO 8601 UTC timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "head_revision",
+          "is_synced",
+          "status",
+          "total_revisions",
+          "database_engine",
+          "timestamp"
+        ],
+        "title": "MigrationStatusResponse"
+      },
+      "MlModelHealthCheck": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SubsystemStatusEnum",
+            "description": "حالة جاهزية نموذج تعلم الآلة"
+          },
+          "is_preloaded": {
+            "type": "boolean",
+            "title": "Is Preloaded",
+            "description": "هل تم تحميل الأوزان مسبقاً في الذاكرة المشتركة"
+          },
+          "is_warmed_up": {
+            "type": "boolean",
+            "title": "Is Warmed Up",
+            "description": "هل اكتملت دورات الإحماء التوليفية (JIT Warmup)"
+          },
+          "cryptographic_integrity": {
+            "type": "string",
+            "title": "Cryptographic Integrity",
+            "description": "نتيجة فحص تجزئة SHA-256 للأوزان (verified / compromised)"
+          },
+          "memory_footprint_mb": {
+            "type": "number",
+            "title": "Memory Footprint Mb",
+            "description": "حجم الذاكرة المشتركة المشغولة بالـ MB"
+          },
+          "avg_inference_latency_ms": {
+            "type": "number",
+            "title": "Avg Inference Latency Ms",
+            "description": "متوسط زمن الاستدلال التنبؤي بالمللي ثانية"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "description": "زمن استجابة فحص جاهزية النموذج بالمللي ثانية"
+          },
+          "message_ar": {
+            "type": "string",
+            "title": "Message Ar",
+            "description": "رسالة توضيحية لحالة النموذج باللغة العربية"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "تفاصيل الخطأ إن وجد"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "is_preloaded",
+          "is_warmed_up",
+          "cryptographic_integrity",
+          "memory_footprint_mb",
+          "avg_inference_latency_ms",
+          "latency_ms",
+          "message_ar"
+        ],
+        "title": "MlModelHealthCheck"
+      },
+      "NephropathyEvaluation": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "risk": {
+            "type": "string",
+            "title": "Risk"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "recommendation_ar": {
+            "type": "string",
+            "title": "Recommendation Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "risk",
+          "label_ar",
+          "recommendation_ar"
+        ],
+        "title": "NephropathyEvaluation"
+      },
+      "NeuropathyEvaluation": {
+        "properties": {
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "risk": {
+            "type": "string",
+            "title": "Risk"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "recommendation_ar": {
+            "type": "string",
+            "title": "Recommendation Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "score",
+          "risk",
+          "label_ar",
+          "recommendation_ar"
+        ],
+        "title": "NeuropathyEvaluation"
+      },
+      "OsmoticSymptomsInput": {
+        "properties": {
+          "polydipsia": {
+            "type": "boolean",
+            "title": "Polydipsia",
+            "description": "العطش الشديد المستمر وجفاف الحلق",
+            "default": false
+          },
+          "polyuria": {
+            "type": "boolean",
+            "title": "Polyuria",
+            "description": "كثرة التبول والتبول الليلي المتكرر",
+            "default": false
+          },
+          "polyphagia": {
+            "type": "boolean",
+            "title": "Polyphagia",
+            "description": "زيادة الشهية والجوع الشديد المتكرر",
+            "default": false
+          },
+          "unexplained_weight_loss": {
+            "type": "boolean",
+            "title": "Unexplained Weight Loss",
+            "description": "نقص غير مبرر في الوزن",
+            "default": false
+          },
+          "fatigue": {
+            "type": "boolean",
+            "title": "Fatigue",
+            "description": "إجهاد وخمول عام مستمر",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "OsmoticSymptomsInput"
+      },
+      "PatientPostureEnum": {
+        "type": "string",
+        "enum": [
+          "seated",
+          "supine",
+          "standing"
+        ],
+        "title": "PatientPostureEnum"
       },
       "PrescriptionItem": {
         "properties": {
@@ -1283,6 +6218,24 @@
           "low"
         ],
         "title": "PriorityLevel"
+      },
+      "QuestionnaireQuestionItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question_ar": {
+            "type": "string",
+            "title": "Question Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question_ar"
+        ],
+        "title": "QuestionnaireQuestionItem"
       },
       "ReportVerificationResponse": {
         "properties": {
@@ -1364,6 +6317,277 @@
         ],
         "title": "ReportVerificationResponse"
       },
+      "RetinopathyEvaluation": {
+        "properties": {
+          "risk": {
+            "type": "string",
+            "title": "Risk"
+          },
+          "label_ar": {
+            "type": "string",
+            "title": "Label Ar"
+          },
+          "recommendation_ar": {
+            "type": "string",
+            "title": "Recommendation Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk",
+          "label_ar",
+          "recommendation_ar"
+        ],
+        "title": "RetinopathyEvaluation"
+      },
+      "SpecialistReviewInfo": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "reviewer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Id"
+          },
+          "reviewer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Name"
+          },
+          "specialist_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specialist Role"
+          },
+          "license_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License Number"
+          },
+          "clinical_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Notes"
+          },
+          "medication_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Plan"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "SpecialistReviewInfo"
+      },
+      "SpecialistReviewSubmissionRequest": {
+        "properties": {
+          "assessment_id": {
+            "type": "string",
+            "title": "Assessment Id",
+            "description": "معرف تقييم السكري المراد اعتماده"
+          },
+          "reviewer_name": {
+            "type": "string",
+            "title": "Reviewer Name",
+            "description": "اسم الطبيب الاستشاري المراجع"
+          },
+          "specialist_role": {
+            "$ref": "#/components/schemas/SpecialistRoleEnum",
+            "description": "التخصص الطبي",
+            "default": "endocrinologist"
+          },
+          "license_number": {
+            "type": "string",
+            "title": "License Number",
+            "description": "رقم القيد بنقابة الأطباء المصرية"
+          },
+          "clinical_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Notes",
+            "description": "الرأي الطبي والتقييم السريري",
+            "default": "تمت مراجعة الفحوصات والمصادقة الإكلينيكية."
+          },
+          "medication_plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Plan",
+            "description": "الخطة العلاجية المقترحة",
+            "default": "الاستمرار على الجرعات الحالية مع الحمية الغذائية."
+          },
+          "lifestyle_targets": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lifestyle Targets",
+            "description": "الأهداف المستهدفة (سكر صائم، فاطر، تراكمي)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assessment_id",
+          "reviewer_name",
+          "license_number"
+        ],
+        "title": "SpecialistReviewSubmissionRequest"
+      },
+      "SpecialistRoleEnum": {
+        "type": "string",
+        "enum": [
+          "endocrinologist",
+          "diabetologist",
+          "internal_medicine_physician",
+          "cardiologist"
+        ],
+        "title": "SpecialistRoleEnum"
+      },
+      "StorageHealthCheck": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SubsystemStatusEnum",
+            "description": "حالة خدمة التخزين السحابي والخزانة المشفرة"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "description": "مزود خدمة التخزين السحابي (cloud_vault_aes256 / aws_s3 / gcs / local_fs)"
+          },
+          "vault_accessible": {
+            "type": "boolean",
+            "title": "Vault Accessible",
+            "description": "إمكانية الوصول إلى خزانة التخزين المشفرة"
+          },
+          "read_write_verified": {
+            "type": "boolean",
+            "title": "Read Write Verified",
+            "description": "التحقق من صحة دورة القراءة والكتابة والفك والتشفير"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "description": "زمن استجابة فحص التخزين بالمللي ثانية"
+          },
+          "encryption_standard": {
+            "type": "string",
+            "title": "Encryption Standard",
+            "description": "معيار التشفير المطبق (NIST SP 800-38D AES-256-GCM)"
+          },
+          "compliance": {
+            "type": "string",
+            "title": "Compliance",
+            "description": "مطابقة القوانين المنظمة (Egyptian Law 151/2020 Article 12)"
+          },
+          "message_ar": {
+            "type": "string",
+            "title": "Message Ar",
+            "description": "رسالة توضيحية لحالة التخزين السحابي باللغة العربية"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error",
+            "description": "تفاصيل الخطأ إن وجد"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "provider",
+          "vault_accessible",
+          "read_write_verified",
+          "latency_ms",
+          "encryption_standard",
+          "compliance",
+          "message_ar"
+        ],
+        "title": "StorageHealthCheck"
+      },
+      "SubsystemStatusEnum": {
+        "type": "string",
+        "enum": [
+          "up",
+          "degraded",
+          "down"
+        ],
+        "title": "SubsystemStatusEnum"
+      },
       "SymptomsInput": {
         "properties": {
           "cough_severity": {
@@ -1401,6 +6625,138 @@
         },
         "type": "object",
         "title": "SymptomsInput"
+      },
+      "SystemHealthResponse": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/HealthStatusEnum",
+            "description": "الحالة العامة للنظام (healthy / degraded / unhealthy)"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "description": "اسم الخدمة السحابية"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "description": "إصدار النظام الحالي"
+          },
+          "environment": {
+            "type": "string",
+            "title": "Environment",
+            "description": "بيئة التشغيل (development / staging / production)"
+          },
+          "timestamp_iso": {
+            "type": "string",
+            "title": "Timestamp Iso",
+            "description": "التوقيت الحالي بصيغة ISO-8601"
+          },
+          "timestamp_epoch": {
+            "type": "number",
+            "title": "Timestamp Epoch",
+            "description": "التوقيت الحالي بالثواني منذ 1970"
+          },
+          "uptime_seconds": {
+            "type": "number",
+            "title": "Uptime Seconds",
+            "description": "مدة عمل النظام بالثواني منذ بدء التشغيل"
+          },
+          "total_latency_ms": {
+            "type": "number",
+            "title": "Total Latency Ms",
+            "description": "إجمالي زمن فحص كافة المكونات بالمللي ثانية"
+          },
+          "checks": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Checks",
+            "description": "نتائج الفحوصات التفصيلية للمكونات الفرعية"
+          },
+          "documentation_urls": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentation Urls",
+            "description": "روابط وثائق النظام التفاعلية"
+          },
+          "ml_model": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ml Model",
+            "description": "بيانات نموذج الذكاء الاصطناعي للتوافق التراجعي"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "environment",
+          "timestamp_iso",
+          "timestamp_epoch",
+          "uptime_seconds",
+          "total_latency_ms",
+          "checks"
+        ],
+        "title": "SystemHealthResponse"
+      },
+      "TargetOrganDamageFlags": {
+        "properties": {
+          "chest_pain": {
+            "type": "boolean",
+            "title": "Chest Pain",
+            "description": "ألم حاد أو ضاغط في الصدر",
+            "default": false
+          },
+          "dyspnea_shortness_of_breath": {
+            "type": "boolean",
+            "title": "Dyspnea Shortness Of Breath",
+            "description": "ضيق حاد في التنفس (خطر وذمة الرئة)",
+            "default": false
+          },
+          "neurological_focal_deficit": {
+            "type": "boolean",
+            "title": "Neurological Focal Deficit",
+            "description": "أعراض عصبية موضعية (ضعف طرفي، تلعثم بالكلام - خطر جلطة)",
+            "default": false
+          },
+          "altered_mental_status": {
+            "type": "boolean",
+            "title": "Altered Mental Status",
+            "description": "تشوش ذهني أو اضطراب في درجة الوعي",
+            "default": false
+          },
+          "acute_vision_loss": {
+            "type": "boolean",
+            "title": "Acute Vision Loss",
+            "description": "فقدان مفاجئ أو تدهور حاد في الرؤية",
+            "default": false
+          },
+          "hematuria_anuria": {
+            "type": "boolean",
+            "title": "Hematuria Anuria",
+            "description": "نزول دم في البول أو انقطاع مفاجئ للبول",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "TargetOrganDamageFlags"
       },
       "TelemetryMetricsResponse": {
         "properties": {
@@ -1505,6 +6861,190 @@
           "user"
         ],
         "title": "TokenResponse"
+      },
+      "TrajectoryPredictionRequest": {
+        "properties": {
+          "patient_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patient Id",
+            "description": "معرف المريض لجلب القراءات التاريخية إن وجدت"
+          },
+          "readings": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Readings",
+            "description": "قراءات الضغط التاريخية المتتالية"
+          },
+          "systolic": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 260.0,
+                "minimum": 60.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Systolic",
+            "description": "الضغط الانقباضي الحالي"
+          },
+          "diastolic": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 160.0,
+                "minimum": 40.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diastolic",
+            "description": "الضغط الانبساطي الحالي"
+          },
+          "pulse": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 220.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse",
+            "description": "النبض الحالي"
+          },
+          "rate_of_change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Of Change",
+            "description": "معدل تغير الضغط المباشر (mmHg/hr)"
+          },
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 125.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age",
+            "default": 50
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender",
+            "default": "male"
+          },
+          "smoking": {
+            "type": "boolean",
+            "title": "Smoking",
+            "default": false
+          },
+          "has_diabetes": {
+            "type": "boolean",
+            "title": "Has Diabetes",
+            "default": false
+          },
+          "medication_adherence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medication Adherence",
+            "default": "adherent"
+          },
+          "sodium_caffeine_load": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sodium Caffeine Load",
+            "default": "normal"
+          },
+          "physical_activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Physical Activity",
+            "default": "resting"
+          },
+          "time_of_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Of Day",
+            "default": "daytime"
+          },
+          "headache": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headache"
+          }
+        },
+        "type": "object",
+        "title": "TrajectoryPredictionRequest"
       },
       "TriageEvaluationResponse": {
         "properties": {
@@ -1805,6 +7345,93 @@
         ],
         "title": "ValidationError"
       },
+      "VitalSignsBpInput": {
+        "properties": {
+          "systolic": {
+            "type": "integer",
+            "maximum": 260.0,
+            "minimum": 60.0,
+            "title": "Systolic",
+            "description": "ضغط الدم الانقباضي (mmHg)"
+          },
+          "diastolic": {
+            "type": "integer",
+            "maximum": 160.0,
+            "minimum": 40.0,
+            "title": "Diastolic",
+            "description": "ضغط الدم الانبساطي (mmHg)"
+          },
+          "pulse": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 220.0,
+                "minimum": 30.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pulse",
+            "description": "معدل النبض (bpm)"
+          },
+          "arm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ArmMeasurementEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "الذراع المستخدم للقياس",
+            "default": "right"
+          },
+          "posture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatientPostureEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "وضعية المريض أثناء القياس",
+            "default": "seated"
+          },
+          "cuff_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CuffSizeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "حجم سوار جهاز الضغط",
+            "default": "standard_adult"
+          },
+          "measurement_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement Source",
+            "description": "مصدر القراءة (manual_cuff, bluetooth_device, abpm, clinic)",
+            "default": "manual_cuff"
+          }
+        },
+        "type": "object",
+        "required": [
+          "systolic",
+          "diastolic"
+        ],
+        "title": "VitalSignsBpInput"
+      },
       "VitalSignsInput": {
         "properties": {
           "spo2": {
@@ -1919,6 +7546,18 @@
     {
       "name": "5. فحص الجاهزية والنظام (System Health & Observability)",
       "description": "مؤشرات فحص جاهزية الخادم ومعدلات الاستجابة السحابية."
+    },
+    {
+      "name": "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)",
+      "description": "تقييم مخاطر السكري (سكر صائم، فاطر، تراكمي HbA1c، أعراض العطش وتنميل الأطراف) ومصادقة طبيب الباطنة/الغدد."
+    },
+    {
+      "name": "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)",
+      "description": "نموذج تقييم ضغط الدم الانقباضي والانبساطي، الصداع القفوي، تصنيف AHA/ESH 2024، تتبع المسار التنبؤي ومراقبة ABPM على مدار 24 ساعة."
+    },
+    {
+      "name": "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)",
+      "description": "إدارة وترحيل جداول قاعدة البيانات بأمان تام مع ضمان عدم فقدان بيانات المرضى، وفحص محاكاة SQL، وسجلات التدقيق الجنائي المشفرة."
     }
   ]
 }

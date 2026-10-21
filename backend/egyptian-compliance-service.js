@@ -489,13 +489,68 @@ function sanitizeMedicalTextForNonClinicalScope(text) {
   // Mask Temperature / Fever
   sanitized = sanitized.replace(/(?:temp(?:erature)?|حرارة|درجة\s*الحرارة)\s*[:=]?\s*([0-9]{2}(?:\.[0-9])?\s*(?:c|درجة|مئوية)?)/gi, '[محمي: تم حجب درجة الحرارة وتشفيرها AES-256]');
 
+  // Mask Blood Glucose / FBG / PPG
+  sanitized = sanitized.replace(/(?:fbg|ppg|blood\s*glucose|سكر\s*(?:صائم|فاطر|عشوائي|دم)?)\s*[:=]?\s*([0-9]{2,4}\s*(?:mg\/dl|ملغ\/دسل)?)/gi, '[محمي: تم حجب قراءة سكر الدم وتشفيرها AES-256]');
+  // Mask Glycated Hemoglobin HbA1c
+  sanitized = sanitized.replace(/(?:hba1c|a1c|السكر\s*التراكمي|تراكمي)\s*[:=]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?\s*%?)/gi, '[محمي: تم حجب السكر التراكمي HbA1c وتشفيره AES-256]');
+
   return sanitized;
+}
+
+/**
+ * Statutory RoPA Entry for Chronic Diabetes Management under Law 151/2020 (Articles 5 & 12)
+ */
+const DIABETES_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-11-CHRONIC-DIABETES-CARE',
+  activityNameAr: 'التقييم الذكي والمتابعة السريرية لمرضى السكري ومضاعفاته',
+  activityNameEn: 'Smart Diabetes Assessment & Chronic Complications Management',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'مرضى السكري والتمثيل الغذائي',
+  personalDataCategories: [
+    'الاسم', 'تاريخ الميلاد / العمر', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'سكر صائم FBG',
+    'سكر فاطر بعد الأكل بساعتين PPG',
+    'السكر التراكمي HbA1c',
+    'الأعراض الكلاسيكية (العطش الشديد، كثرة التبول، الجوع، فقدان الوزن)',
+    'مسح اعتلال الأعصاب الطرفية DPN وتنميل الأطراف',
+    'مسح اعتلال الكلى وزلال البول Microalbuminuria',
+    'تصنيف خطورة القدم السكرية IWGDF',
+    'قراءات جهاز قياس السكر المنزلي اليومية (SMBG/CGM)',
+    'سياق الوجبات وجرعات الإنسولين والنشاط البدني المصاحب للقياس اليومي',
+    'مؤشرات منحنى الانضباط السكري AGP (TIR, TBR, TAR, %CV, GMI)'
+  ],
+  processingPurposes: 'إجراء تقييم استباقي لمخاطر السكري وفرز المضاعفات واقتراح التوجيه السريري الداعم للاستشاري وفق معايير ADA 2024، وتتبع قراءات السكر اليومية ورسم منحنى الانضباط السكري المعتمد واكتشاف مخاطر الهبوط والتذبذب.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM للمؤشرات الحيوية وخزائن القراءات اليومية SMBG، توقيع رقمي HMAC-SHA256 للتقارير ومنحنى AGP المعتمد، عزل السجلات وحق المحو (المادة 13)، رقابة صلاحيات RBAC لاستشاري الباطنة والغدد المرخصين بنقابة الأطباء، وتدقيق أحداث أمنية غير قابل للتعديل.',
+  recipients: ['استشاري الباطنة والغدد الصماء المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+const CHRONIC_SPECIALTY_ROPA = Object.freeze({
+  diabetes: DIABETES_ROPA_ENTRY
+});
+
+function getSpecialtyRoPA(specialty = 'diabetes') {
+  return CHRONIC_SPECIALTY_ROPA[specialty.toLowerCase()] || null;
+}
+
+function getAllRoPACatalog() {
+  return [...ROPA_CATALOG, ...Object.values(CHRONIC_SPECIALTY_ROPA)];
 }
 
 module.exports = {
   LAW_151_VERSION,
   DPO_STATUTORY_REGISTRY,
   ROPA_CATALOG,
+  DIABETES_ROPA_ENTRY,
+  CHRONIC_SPECIALTY_ROPA,
+  getSpecialtyRoPA,
+  getAllRoPACatalog,
   queryRoPACatalog,
   exportRoPACsv,
   exportConsentsCsv,

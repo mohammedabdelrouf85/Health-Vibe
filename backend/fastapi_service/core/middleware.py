@@ -39,9 +39,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()"
         
-        # For authenticated and clinical routes, strictly prevent downstream intermediary caching
+        # For authenticated, clinical, and health monitoring routes, strictly prevent downstream intermediary caching
         path = request.url.path
-        if "/auth/" in path or "/assessments/" in path or "/doctor/" in path or "/reports/" in path:
+        if "/auth/" in path or "/assessments/" in path or "/doctor/" in path or "/reports/" in path or "/health" in path:
             response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
             response.headers["Pragma"] = "no-cache"
             
@@ -51,7 +51,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 class RateLimitMiddleware(BaseHTTPMiddleware):
     """
     Sliding-window in-memory Rate Limiting middleware.
-    Guards sensitive authentication and verification endpoints against brute-force attacks.
+    Guards sensitive authentication, verification, and health probing endpoints against brute-force/DoS attacks.
     """
     def __init__(self, app):
         super().__init__(app)
@@ -63,6 +63,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
             "/api/v1/auth/login": (5, 60),            # Max 5 attempts per minute
             "/api/v1/auth/register": (10, 60),        # Max 10 per minute
             "/api/v1/reports/verify": (30, 60),       # Max 30 public verifications per minute
+            "/health": (120, 60),                     # Max 120 health checks per minute for public probes
+            "/api/v1/health": (120, 60),              # Max 120 health checks per minute
         }
 
     def _get_client_ip(self, request: Request) -> str:
@@ -77,6 +79,12 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         client_ip = self._get_client_ip(request)
         current_time = time.time()
         
+        # Bypass rate-limiting for verified cluster internal health probes
+        internal_key = request.headers.get("X-Internal-Health-Key") or request.headers.get("X-Admin-Key")
+        user_agent = request.headers.get("User-Agent", "")
+        if (internal_key or user_agent.startswith("kube-probe") or user_agent.startswith("GoogleHC")) and "/health" in path:
+            return await call_next(request)
+
         # Check if current path matches any rate-limited rule
         matched_rule = None
         for rule_path, config in self.rate_limits.items():

@@ -60,6 +60,22 @@ class Settings(BaseModel):
     REDIS_URL: Optional[str] = os.getenv("REDIS_URL", "redis://localhost:6379/0")
     SENTRY_DSN: Optional[str] = os.getenv("SENTRY_DSN", None)
 
+    # Mobile PDF Speed, Compression & Cloud Budget Settings (< 300KB SLA)
+    MAX_MOBILE_PDF_BUDGET_BYTES: int = Field(default_factory=lambda: int(os.getenv("MAX_MOBILE_PDF_BUDGET_BYTES", "307200")))
+    PDF_COMPRESSION_LEVEL: int = Field(default_factory=lambda: int(os.getenv("PDF_COMPRESSION_LEVEL", "9")))
+    PDF_ENABLE_FLATEDECODE: bool = Field(default_factory=lambda: os.getenv("PDF_ENABLE_FLATEDECODE", "true").lower() in ("true", "1", "yes"))
+    PDF_MOBILE_CACHE_MAX_AGE_SECONDS: int = Field(default_factory=lambda: int(os.getenv("PDF_MOBILE_CACHE_MAX_AGE_SECONDS", "86400")))
+    ENABLE_CLIENT_INTEGRITY_VERIFICATION: bool = Field(default_factory=lambda: os.getenv("ENABLE_CLIENT_INTEGRITY_VERIFICATION", "true").lower() in ("true", "1", "yes"))
+    SLA_MOBILE_PDF_P95_LATENCY_MS: float = Field(default_factory=lambda: float(os.getenv("SLA_MOBILE_PDF_P95_LATENCY_MS", "800.0")))
+
+    # 24/7 System Healthcheck & Subsystem Probing Configuration
+    HEALTHCHECK_PROBE_TIMEOUT_SECONDS: float = Field(default_factory=lambda: float(os.getenv("HEALTHCHECK_PROBE_TIMEOUT_SECONDS", "2.0")))
+    HEALTHCHECK_RATE_LIMIT_PER_MINUTE: int = Field(default_factory=lambda: int(os.getenv("HEALTHCHECK_RATE_LIMIT_PER_MINUTE", "120")))
+    HEALTHCHECK_INTERNAL_KEY: str = Field(default_factory=lambda: os.getenv("HEALTHCHECK_INTERNAL_KEY", "internal-health-secret"))
+    HEALTHCHECK_PROMETHEUS_ENABLED: bool = Field(default_factory=lambda: os.getenv("HEALTHCHECK_PROMETHEUS_ENABLED", "true").lower() in ("true", "1", "yes"))
+    HEALTHCHECK_SLA_MAX_LATENCY_MS: float = Field(default_factory=lambda: float(os.getenv("HEALTHCHECK_SLA_MAX_LATENCY_MS", "150.0")))
+
+
     @model_validator(mode="after")
     def validate_production_hardening(self):
         """Enforces zero weak defaults in production environments"""

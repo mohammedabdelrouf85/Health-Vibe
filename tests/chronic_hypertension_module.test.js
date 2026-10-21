@@ -413,20 +413,24 @@ console.log('==================================================================\
   {
     const readiness = chronicHypertensionService.SPECIALTY_READINESS;
 
-    // Hypertension must be VERIFIED_ACTIVE
+    // Hypertension & Diabetes must be VERIFIED_ACTIVE
     assert.equal(readiness.HYPERTENSION.status, 'VERIFIED_ACTIVE');
     assert.equal(readiness.HYPERTENSION.launchReadiness, true);
     assert.equal(readiness.HYPERTENSION.testCoveragePercent, 100);
 
-    // Other 4 specialties must remain UNDER_SPECIALIST_REVIEW without premature claims of readiness
-    const unverifiedSpecialties = ['DIABETES', 'CARDIAC_RISK', 'WEIGHT_METABOLIC', 'CLINICAL_NUTRITION'];
+    assert.equal(readiness.DIABETES.status, 'VERIFIED_ACTIVE');
+    assert.equal(readiness.DIABETES.launchReadiness, true);
+    assert.equal(readiness.DIABETES.testCoveragePercent, 100);
+
+    // Other 3 specialties must remain UNDER_SPECIALIST_REVIEW without premature claims of readiness
+    const unverifiedSpecialties = ['CARDIAC_RISK', 'WEIGHT_METABOLIC', 'CLINICAL_NUTRITION'];
     for (const specKey of unverifiedSpecialties) {
       assert.equal(readiness[specKey].status, 'UNDER_SPECIALIST_REVIEW', `${specKey} must be UNDER_SPECIALIST_REVIEW`);
       assert.equal(readiness[specKey].launchReadiness, false, `${specKey} launchReadiness must be false`);
       assert.ok(readiness[specKey].reviewNotes.length > 0, `${specKey} must specify review notes`);
     }
 
-    console.log('  ✓ Specialty readiness boundaries strictly verified: Hypertension active, 4 specialties under review.');
+    console.log('  ✓ Specialty readiness boundaries strictly verified: Hypertension & Diabetes active, 3 specialties under review.');
   }
 
   // ---------------------------------------------------------------------------

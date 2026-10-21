@@ -1,0 +1,71 @@
+# Prometheus Alerting Rules for Health Vibe Mobile PDF Speed & Compression
+# Target SLA: Report PDF Output < 300KB (307,200 bytes) on Weak Cellular Networks (2G/3G)
+# Compliance: Egyptian Data Protection Law 151/2020 & Zero-PHI Cloud Telemetry
+# Version: 2.0 (Production SRE)
+
+groups:
+  - name: healthvibe_mobile_pdf_alerts
+    rules:
+      # P1_CRITICAL: Output PDF Size Exceeds 300KB Budget SLA
+      - alert: MobilePdfSlaBudgetBreach
+        expr: healthvibe_mobile_pdf_p95_size_bytes > 307200
+        for: 1m
+        labels:
+          severity: P1_CRITICAL
+          tier: mobile_performance
+          sla: sub_300kb_budget
+        annotations:
+          summary: "CRITICAL: Mobile PDF P95 Size Exceeded 300KB SLA Budget"
+          description: "Generated mobile clinical report P95 size is {{ $value }} bytes, exceeding the 300KB mobile quota budget and threatening low-bandwidth cellular users."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/mobile-pdf-budget-breach"
+
+      # P1_CRITICAL: Non-Compliant Mobile PDF Reports Generated
+      - alert: MobilePdfSlaExceededSpike
+        expr: increase(healthvibe_mobile_pdf_sla_exceeded_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: mobile_performance
+          sla: sub_300kb_budget
+        annotations:
+          summary: "CRITICAL: Non-Compliant Mobile PDF Reports Generated"
+          description: "One or more medical reports exceeded the strict 300KB mobile SLA budget in the last 5 minutes. Verify FlateDecode compression level."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/mobile-pdf-size-spike"
+
+      # P2_HIGH: Mobile PDF Generation P95 Latency Elevated (> 200ms)
+      - alert: MobilePdfGenerationLatencyBreach
+        expr: healthvibe_mobile_pdf_p95_gen_latency_ms > 200
+        for: 3m
+        labels:
+          severity: P2_HIGH
+          tier: performance_slo
+          sla: sub_50ms_p95_generation
+        annotations:
+          summary: "HIGH: Mobile PDF Generation P95 Latency Elevated"
+          description: "Mobile PDF generation tail latency is {{ $value }}ms (SLO threshold: 200ms). Check CPU throttling and vector drawing routines."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/mobile-pdf-latency-breach"
+
+      # P1_CRITICAL: SHA-256 Tamper / Transmission Corruption Rejections Spike (Law 151/2020)
+      - alert: MobilePdfTamperDetectionSpike
+        expr: increase(healthvibe_security_violations_breakdown{code="INTEGRITY_TAMPER_DETECTED"}[5m]) > 0
+        for: 0m
+        labels:
+          severity: P1_CRITICAL
+          tier: security_compliance
+          compliance: egyptian_law_151
+        annotations:
+          summary: "CRITICAL: SHA-256 Tamper Rejection on Wireless Stream (Law 151/2020)"
+          description: "Clinical PDF streams failed client-side cryptographic SHA-256 seal verification, indicating wireless packet corruption or hostile tampering."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/pdf-integrity-tamper-incident"
+
+      # P3_WARNING: Mobile PDF Cache Efficiency Degraded (< 20%)
+      - alert: MobilePdfCacheEfficiencyDegraded
+        expr: (rate(healthvibe_mobile_pdf_cache_hits_total[15m]) / (rate(healthvibe_mobile_pdf_downloads_total[15m]) + 0.001)) < 0.20 and rate(healthvibe_mobile_pdf_downloads_total[15m]) > 0.05
+        for: 10m
+        labels:
+          severity: P3_WARNING
+          tier: quota_preservation
+        annotations:
+          summary: "WARNING: Mobile PDF Cache Hit Rate Below 20%"
+          description: "Offline quota cache hit ratio degraded, causing unnecessary mobile quota consumption on repeated patient downloads."
+          runbook_url: "https://docs.healthvibe.ai/runbooks/mobile-cache-efficiency-warning"

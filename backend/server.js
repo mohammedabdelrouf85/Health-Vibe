@@ -78,6 +78,7 @@ const medicalOcrService = require('./medical-ocr-service');
 const unusualAccessService = require('./unusual-access-service');
 const prescriptionService = require('./prescription-service');
 const chronicHypertensionService = require('./chronic-hypertension-service');
+const { diabetesService } = require('./diabetes-service');
 const wearableIntegrationService = require('./wearable-integration-service');
 const caseFollowupService = require('./case-followup-service');
 const clinicalScribeService = require('./clinical-scribe-service');
@@ -13019,9 +13020,91 @@ app.get('/api/chronic/specialties/readiness', requireAuth, (req, res) => {
   res.json({
     success: true,
     specialties: chronicHypertensionService.SPECIALTY_READINESS,
-    verifiedActiveSpecialty: 'hypertension',
-    governanceNotes: 'Hypertension is VERIFIED_ACTIVE. Diabetes, Cardiac Risk, Weight & Metabolic, and Clinical Nutrition remain UNDER_SPECIALIST_REVIEW pending formal specialist sign-off.'
+    verifiedActiveSpecialties: ['hypertension', 'diabetes'],
+    governanceNotes: 'Hypertension and Diabetes are VERIFIED_ACTIVE (Co-designed with Endocrinologists per ADA 2024 / EDA standards). Cardiac Risk, Weight & Metabolic, and Clinical Nutrition remain UNDER_SPECIALIST_REVIEW pending formal specialist sign-off.'
   });
+});
+
+/**
+ * GET /api/chronic/hypertension/clinical-variables
+ * Returns co-designed clinical variables, diagnostic thresholds, headache pillars, and survey questions.
+ */
+app.get('/api/chronic/hypertension/clinical-variables', (req, res) => {
+  try {
+    const clinicalDefinitions = chronicHypertensionService.getHypertensionClinicalVariablesDefinition();
+    res.json({
+      success: true,
+      data: clinicalDefinitions
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'FAILED_TO_LOAD_VARIABLES', message: err.message });
+  }
+});
+
+/**
+ * POST /api/chronic/hypertension/assess
+ * Submits and evaluates a comprehensive hypertension & headache clinical assessment form.
+ */
+app.post('/api/chronic/hypertension/assess', async (req, res) => {
+  try {
+    const formData = req.body || {};
+    if (!formData.patient_id && req.user && req.user.uid) {
+      formData.patient_id = req.user.uid;
+    }
+    const assessment = chronicHypertensionService.evaluateHypertensionFormAssessment(formData);
+    res.status(201).json({
+      success: true,
+      assessment
+    });
+  } catch (err) {
+    const statusCode = err.statusCode || (err.message.includes('Invalid') || err.message.includes('Physiological error') ? 400 : 500);
+    res.status(statusCode).json({
+      error: err.code || 'HYPERTENSION_ASSESSMENT_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * POST /api/chronic/hypertension/predict-risk
+ * ML-driven trajectory prediction, ROC (rate of change), 2-hr and 4-hr projected SBP/DBP,
+ * acute surge risk probability, target organ damage (TOD) score, 10-year ASCVD score, and XAI feature attributions.
+ */
+app.post('/api/chronic/hypertension/predict-risk', (req, res) => {
+  try {
+    const { patientId, readings, ...context } = req.body || {};
+    const inputReadings = readings || patientId || [];
+    const prediction = chronicHypertensionService.predictHypertensionTrajectory(inputReadings, context);
+    res.json({
+      success: true,
+      prediction
+    });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({
+      error: err.code || 'TRAJECTORY_PREDICTION_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/chronic/hypertension/model-benchmark
+ * Evaluates the Hypertension Assessment & Trajectory Model against 25 standardized clinical reference cohorts.
+ * Verifies concordance rate, hypertensive emergency sensitivity, obstetric pre-eclampsia sensitivity, and MAPE.
+ */
+app.get('/api/chronic/hypertension/model-benchmark', (req, res) => {
+  try {
+    const benchmark = chronicHypertensionService.evaluateHypertensionModelAccuracy();
+    res.json({
+      success: true,
+      benchmark
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: 'BENCHMARK_EVALUATION_ERROR',
+      message: err.message
+    });
+  }
 });
 
 /**
@@ -13074,6 +13157,30 @@ app.post('/api/chronic/hypertension/readings', requireAuth, async (req, res) => 
 });
 
 /**
+ * POST /api/chronic/hypertension/readings/batch
+ * Batch ingests multiple blood pressure readings (e.g. from 24-hr ABPM monitors, Bluetooth memory cuffs).
+ */
+app.post('/api/chronic/hypertension/readings/batch', async (req, res) => {
+  try {
+    const { patientId, readings, metadata } = req.body || {};
+    const targetPatientId = patientId || (req.user && req.user.uid);
+    if (!targetPatientId) {
+      return res.status(400).json({ error: 'PATIENT_ID_REQUIRED', message: 'patientId is required for batch ingestion.' });
+    }
+    const result = await chronicHypertensionService.recordBloodPressureReadingsBatch(targetPatientId, readings || [], metadata || {});
+    res.status(201).json({
+      success: true,
+      result
+    });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({
+      error: err.code || 'BATCH_READINGS_FAILED',
+      message: err.message
+    });
+  }
+});
+
+/**
  * GET /api/chronic/hypertension/patient/:patientId/dashboard
  * Computes longitudinal chronic metrics: control rate, average MAP, diurnal morning surge, stage distribution.
  */
@@ -13088,6 +13195,28 @@ app.get('/api/chronic/hypertension/patient/:patientId/dashboard', requireAuth, (
     res.json({ success: true, dashboard });
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/chronic/hypertension/patient/:patientId/abpm-profile
+ * Computes 24-hour ambulatory blood pressure monitoring (ABPM) diurnal dipping profile,
+ * nocturnal dipping ratio, dipper status classification, and morning blood pressure surge (MBPS).
+ */
+app.get('/api/chronic/hypertension/patient/:patientId/abpm-profile', (req, res) => {
+  try {
+    const { patientId } = req.params;
+    const profile = chronicHypertensionService.calculateAbpmProfile(patientId);
+    res.json({
+      success: true,
+      patient_id: patientId,
+      abpm_profile: profile
+    });
+  } catch (err) {
+    res.status(500).json({
+      error: 'ABPM_PROFILE_ERROR',
+      message: err.message
+    });
   }
 });
 
@@ -13273,6 +13402,267 @@ app.get('/api/chronic/hypertension/patient/:patientId/report', requireAuth, (req
     res.json({ success: true, report });
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🩸 DIABETES & ENDOCRINOLOGY CLINICAL ROUTES (ADA 2024 / EDA STANDARDS)
+// =============================================================================
+
+/**
+ * GET /api/diabetes/clinical-variables
+ * Returns clinical reference ranges, variables definition, and screening questionnaire.
+ */
+app.get('/api/diabetes/clinical-variables', (req, res) => {
+  try {
+    const vars = diabetesService.getClinicalVariablesDefinition();
+    res.json({ success: true, data: vars });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * POST /api/diabetes/assess
+ * Evaluates glycemic status, osmotic symptoms, and complication risks (neuropathy, nephropathy, foot risk).
+ */
+app.post('/api/diabetes/assess', async (req, res) => {
+  try {
+    const payload = req.body || {};
+    if (req.user && !payload.patient_id) {
+      payload.patient_id = req.user.uid;
+    }
+    const assessment = await diabetesService.recordDiabetesAssessment(payload);
+    res.status(201).json({ success: true, assessment });
+  } catch (err) {
+    res.status(400).json({ error: 'ASSESSMENT_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/assessment/:id
+ * Fetches assessment by ID.
+ */
+app.get('/api/diabetes/assessment/:id', (req, res) => {
+  try {
+    const assessment = diabetesService.getAssessment(req.params.id);
+    res.json({ success: true, assessment });
+  } catch (err) {
+    res.status(404).json({ error: 'NOT_FOUND', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/patient/:id
+ * Fetches all assessments for a patient.
+ */
+app.get('/api/diabetes/patient/:id', (req, res) => {
+  try {
+    const assessments = diabetesService.getPatientAssessments(req.params.id);
+    res.json({ success: true, assessments });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * POST /api/diabetes/review
+ * Specialist doctor (Endocrinologist / Internist) review and sign-off.
+ */
+app.post('/api/diabetes/review', requireAuth, async (req, res) => {
+  try {
+    const {
+      assessment_id,
+      reviewer_name,
+      specialist_role,
+      license_number,
+      clinical_notes,
+      medication_plan,
+      lifestyle_targets
+    } = req.body || {};
+
+    if (!assessment_id) {
+      return res.status(400).json({ error: 'MISSING_ASSESSMENT_ID', message: 'معرف التقييم مطلوب.' });
+    }
+
+    const reviewData = {
+      reviewer_id: req.user.uid || 'DOC-SPECIALIST',
+      reviewer_name: reviewer_name || req.user.name || 'استشاري باطنة وغدد صماء',
+      specialist_role: specialist_role || 'endocrinologist',
+      license_number: license_number || req.user.licenseNumber || 'DOC-SYNDICATE-001',
+      clinical_notes,
+      medication_plan,
+      lifestyle_targets
+    };
+
+    const updated = await diabetesService.submitSpecialistReview(assessment_id, reviewData);
+    res.status(200).json({ success: true, assessment: updated });
+  } catch (err) {
+    res.status(400).json({ error: 'REVIEW_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/report/:id
+ * Retrieves certified clinical diabetes report with digital signature.
+ */
+app.get('/api/diabetes/report/:id', (req, res) => {
+  try {
+    const report = diabetesService.generateCertifiedReport(req.params.id);
+    res.json({ success: true, report });
+  } catch (err) {
+    res.status(400).json({ error: 'REPORT_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/diabetes/ml-inference
+ * Executes real-time machine learning risk scoring with Platt calibration.
+ */
+app.post('/api/diabetes/ml-inference', (req, res) => {
+  try {
+    const payload = req.body || {};
+    const prediction = diabetesService.predictMlRisk(payload);
+    res.json({ success: true, prediction });
+  } catch (err) {
+    res.status(400).json({ error: 'ML_INFERENCE_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/ml-benchmark
+ * Returns clinical accuracy benchmarks, sensitivity, specificity, and calibration metrics.
+ */
+app.get('/api/diabetes/ml-benchmark', (req, res) => {
+  try {
+    const benchmark = diabetesService.evaluateModelAccuracy();
+    res.json({ success: true, benchmark });
+  } catch (err) {
+    res.status(500).json({ error: 'BENCHMARK_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/diabetes/daily-log
+ * Records a home blood glucose reading (SMBG / AGP), verifies Law 151 consent,
+ * stratifies reading instantly, and forecasts glycemic trajectory.
+ */
+app.post('/api/diabetes/daily-log', async (req, res) => {
+  try {
+    const payload = req.body || {};
+    if (req.user && !payload.patient_id) {
+      payload.patient_id = req.user.uid;
+    }
+
+    const reading = await diabetesService.recordDailyGlucoseReading(payload);
+    const forecast = diabetesService.predictDailyGlucoseTrajectory(reading.patient_id, {
+      current_glucose: reading.glucose_value,
+      timing_context: reading.timing_context,
+      carbs_grams: reading.carbs_grams,
+      insulin_units: reading.insulin_units,
+      physical_activity: reading.physical_activity
+    });
+
+    res.status(201).json({
+      success: true,
+      reading,
+      trajectory_forecast: forecast
+    });
+  } catch (err) {
+    const statusCode = err.statusCode || (err.code === 'ERR_CONSENT_REVOKED' ? 403 : 400);
+    res.status(statusCode).json({ error: err.code || 'DAILY_LOG_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/diabetes/daily-log/batch
+ * Ingests a batch of daily glucose readings from meters or continuous monitors.
+ */
+app.post('/api/diabetes/daily-log/batch', async (req, res) => {
+  try {
+    const { patient_id, readings, clinic_id } = req.body || {};
+    const targetPatientId = patient_id || (req.user ? req.user.uid : null);
+
+    if (!targetPatientId) {
+      return res.status(400).json({ error: 'PATIENT_ID_REQUIRED', message: 'معرف المريض مطلوب للاستيراد المجمع.' });
+    }
+
+    const batchResult = await diabetesService.recordDailyGlucoseReadingsBatch(targetPatientId, readings, { clinic_id });
+    res.status(201).json({ success: true, ...batchResult });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({ error: err.code || 'BATCH_INGEST_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/daily-log/:patient_id
+ * Retrieves historical daily readings for a patient with optional query filters.
+ */
+app.get('/api/diabetes/daily-log/:patient_id', (req, res) => {
+  try {
+    const { patient_id } = req.params;
+    const logs = diabetesService.getPatientDailyGlucoseLogs(patient_id, {
+      startDate: req.query.startDate,
+      endDate: req.query.endDate,
+      timingContext: req.query.timingContext,
+      limit: req.query.limit ? parseInt(req.query.limit, 10) : undefined
+    });
+
+    res.json({ success: true, count: logs.length, logs });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/daily-log/:patient_id/curve
+ * Calculates comprehensive Glycemic Control Curve and Ambulatory Glucose Profile (AGP) metrics.
+ */
+app.get('/api/diabetes/daily-log/:patient_id/curve', (req, res) => {
+  try {
+    const { patient_id } = req.params;
+    const curve = diabetesService.calculateGlycemicControlCurve(patient_id, {
+      startDate: req.query.startDate,
+      endDate: req.query.endDate
+    });
+
+    res.json({ success: true, curve });
+  } catch (err) {
+    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/daily-log/:patient_id/forecast
+ * Predicts short-term glucose trajectory, rate of change, and excursion hazards.
+ */
+app.get('/api/diabetes/daily-log/:patient_id/forecast', (req, res) => {
+  try {
+    const { patient_id } = req.params;
+    const forecast = diabetesService.predictDailyGlucoseTrajectory(patient_id, {
+      current_glucose: req.query.current_glucose ? Number(req.query.current_glucose) : undefined,
+      timing_context: req.query.timing_context,
+      carbs_grams: req.query.carbs_grams ? Number(req.query.carbs_grams) : undefined,
+      insulin_units: req.query.insulin_units ? Number(req.query.insulin_units) : undefined,
+      physical_activity: req.query.physical_activity
+    });
+
+    res.json({ success: true, forecast });
+  } catch (err) {
+    res.status(400).json({ error: 'FORECAST_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/diabetes/daily-log-benchmark/accuracy
+ * Evaluates Clarke Error Grid Analysis, MARD %, and sensitivity across clinical reference dataset.
+ */
+app.get('/api/diabetes/daily-log-benchmark/accuracy', (req, res) => {
+  try {
+    const benchmark = diabetesService.evaluateDailyTrackingModelAccuracy();
+    res.json({ success: true, benchmark });
+  } catch (err) {
+    res.status(500).json({ error: 'BENCHMARK_FAILED', message: err.message });
   }
 });
 

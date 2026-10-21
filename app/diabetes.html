@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وحدة السكري والغدد الصماء | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة تقييم ومتابعة السكري ومضاعفاته بمصر: فحص السكر الصائم والفاطر والتراكمي HbA1c، أعراض العطش وتنميل الأطراف ومصادقة استشاري الباطنة والغدد وفق معايير ADA 2024.">
+  <link rel="canonical" href="https://healthvibe.ai/app/diabetes.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/diabetes/diabetes.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "وحدة السكري والتحكم في الجلوكوز | Health Vibe AI",
+    "description": "استمارة تقييم مخاطر السكري ومضاعفاته المعتمدة من أطباء الباطنة والغدد الصماء بمصر.",
+    "specialty": "Endocrinology",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #07191b; color: #e2f0ee; margin: 0; padding: 0;">
+
+  <!-- Main Container -->
+  <div class="hv-dbt-container">
+
+    <!-- Top Navigation Header Banner -->
+    <header class="hv-dbt-header-card">
+      <div>
+        <div class="hv-dbt-badge-row">
+          <span class="hv-dbt-chip hv-dbt-chip-blue">وحدة الغدد الصماء والباطنة</span>
+          <span class="hv-dbt-chip hv-dbt-chip-green">ADA 2024 Standards</span>
+          <span class="hv-dbt-chip hv-dbt-chip-gold">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-dbt-header-title">
+          <span>🩸</span> وحدة تقييم ومتابعة السكري ومضاعفاته
+        </h1>
+        <p class="hv-dbt-header-sub">
+          التقييم الذكي للسكر الصائم، الفاطر، التراكمي (HbA1c)، ومسح أعراض العطش وتنميل الأطراف بمصادقة أطباء الباطنة والغدد المعتمدين.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <a href="index.html" class="hv-dbt-btn-secondary" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 4-Screen Executive Tab Navigation -->
+    <nav class="hv-dbt-tabs" aria-label="شاشات وحدة السكري">
+      <button class="hv-dbt-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>📝</span>
+        <span>١. استمارة الإدخال والتقييم السريري</span>
+      </button>
+      <button class="hv-dbt-tab-btn" data-tab="daily" id="tab-btn-daily">
+        <span>📊</span>
+        <span>٢. سجل قراءات السكر اليومية ومنحنى الانضباط (AGP)</span>
+      </button>
+      <button class="hv-dbt-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👨‍⚕️</span>
+        <span>٣. مساحة مراجعة الاستشاري</span>
+      </button>
+      <button class="hv-dbt-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٤. التقرير الطبي المعتمد والتوثيق</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: استمارة الإدخال والتقييم السريري (Patient Clinical Input)   -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-dbt-screen active" aria-labelledby="tab-btn-input">
+      
+      <!-- Patient Meta Info Box -->
+      <div class="hv-dbt-card" style="margin-bottom: 16px; padding: 16px 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: center;">
+          <div>
+            <label class="hv-dbt-label">معرف المريض / الملف الطبي:</label>
+            <input type="text" id="input-patient-id" value="PAT-CAIRO-8492" class="hv-dbt-input" style="font-size: 14px; padding: 8px 10px;" />
+          </div>
+          <div>
+            <label class="hv-dbt-label">مدة الإصابة بالسكري (بالسنوات):</label>
+            <input type="number" id="input-duration" value="3" min="0" max="60" class="hv-dbt-input" style="font-size: 14px; padding: 8px 10px;" />
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div style="background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1; text-align: center;">
+              <span style="font-size: 11px; color: #64748b; display: block;">متوسط الجلوكوز (eAG):</span>
+              <strong id="calc-eag" style="font-size: 14px; color: #0284c7;">-- mg/dL</strong>
+            </div>
+            <div style="background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1; text-align: center;">
+              <span style="font-size: 11px; color: #64748b; display: block;">التذبذب السكري (Gap):</span>
+              <strong id="calc-gap" style="font-size: 14px; color: #8b5cf6;">-- mg/dL</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Biomarkers Input Grid -->
+      <div class="hv-dbt-card">
+        <h2 class="hv-dbt-section-heading">
+          <span style="color: #0284c7;">①</span>
+          <span>المؤشرات الحيوية والتحاليل المخبرية (Glycemic Biomarkers)</span>
+        </h2>
+        
+        <div class="hv-dbt-grid-4">
+          <!-- Fasting Blood Glucose -->
+          <div class="hv-dbt-input-box">
+            <label for="input-fbg" class="hv-dbt-label">سكر صائم (FBG)</label>
+            <div class="hv-dbt-input-wrapper">
+              <input type="number" id="input-fbg" step="0.1" min="20" max="1000" placeholder="مثال: 95" class="hv-dbt-input" />
+              <span class="hv-dbt-unit">mg/dL</span>
+            </div>
+            <div class="hv-dbt-hint">
+              <span>طبيعي: 70 - 99</span>
+              <span>سكري: ≥ 126</span>
+            </div>
+          </div>
+
+          <!-- Postprandial Glucose -->
+          <div class="hv-dbt-input-box">
+            <label for="input-ppg" class="hv-dbt-label">سكر فاطر ساعتين (PPG)</label>
+            <div class="hv-dbt-input-wrapper">
+              <input type="number" id="input-ppg" step="0.1" min="20" max="1000" placeholder="مثال: 135" class="hv-dbt-input" />
+              <span class="hv-dbt-unit">mg/dL</span>
+            </div>
+            <div class="hv-dbt-hint">
+              <span>طبيعي: &lt; 140</span>
+              <span>سكري: ≥ 200</span>
+            </div>
+          </div>
+
+          <!-- Glycated Hemoglobin HbA1c -->
+          <div class="hv-dbt-input-box">
+            <label for="input-hba1c" class="hv-dbt-label">السكر التراكمي (HbA1c)</label>
+            <div class="hv-dbt-input-wrapper">
+              <input type="number" id="input-hba1c" step="0.1" min="3" max="22" placeholder="مثال: 6.2" class="hv-dbt-input" />
+              <span class="hv-dbt-unit">%</span>
+            </div>
+            <div class="hv-dbt-hint">
+              <span>طبيعي: &lt; 5.7%</span>
+              <span>سكري: ≥ 6.5%</span>
+            </div>
+          </div>
+
+          <!-- Random Glucose -->
+          <div class="hv-dbt-input-box">
+            <label for="input-random-bg" class="hv-dbt-label">سكر عشوائي (Random BG)</label>
+            <div class="hv-dbt-input-wrapper">
+              <input type="number" id="input-random-bg" step="0.1" min="20" max="1000" placeholder="مثال: 120" class="hv-dbt-input" />
+              <span class="hv-dbt-unit">mg/dL</span>
+            </div>
+            <div class="hv-dbt-hint">
+              <span>≥ 200 مع أعراض = تشخيص</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Classic Osmotic Symptoms Checklist -->
+      <div class="hv-dbt-card">
+        <h2 class="hv-dbt-section-heading">
+          <span style="color: #0284c7;">②</span>
+          <span>استقصاء الأعراض الكلاسيكية والتقويضية (Osmotic Symptoms)</span>
+        </h2>
+
+        <div class="hv-dbt-checklist-grid">
+          <label class="hv-dbt-check-card" for="chk-polydipsia">
+            <input type="checkbox" id="chk-polydipsia" />
+            <div>
+              <span class="hv-dbt-check-title">💧 العطش الشديد المستمر (Polydipsia)</span>
+              <span class="hv-dbt-check-desc">جفاف الحلق الشديد وشرب الماء بكميات غير معتادة.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-polyuria">
+            <input type="checkbox" id="chk-polyuria" />
+            <div>
+              <span class="hv-dbt-check-title">🚽 كثرة التبول والاستيقاظ ليلاً (Polyuria)</span>
+              <span class="hv-dbt-check-desc">الحاجة المتكررة للتبول وخاصة ليلاً لأكثر من مرتين.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-polyphagia">
+            <input type="checkbox" id="chk-polyphagia" />
+            <div>
+              <span class="hv-dbt-check-title">🍽️ الجوع المفرط والشهية المتزايدة (Polyphagia)</span>
+              <span class="hv-dbt-check-desc">الشعور بالجوع المستمر ورغبة قوية في السكريات.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-weightloss">
+            <input type="checkbox" id="chk-weightloss" />
+            <div>
+              <span class="hv-dbt-check-title">⚖️ فقدان الوزن غير المبرر (Weight Loss)</span>
+              <span class="hv-dbt-check-desc">نقصان ملحوظ في الوزن دون اتباع حمية غذائية.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-fatigue">
+            <input type="checkbox" id="chk-fatigue" />
+            <div>
+              <span class="hv-dbt-check-title">⚡ الخمول والإجهاد العام (Fatigue)</span>
+              <span class="hv-dbt-check-desc">شعور مستمر بالإرهاق وضعف الطاقة اليومية.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section: Diabetic Complications Screening -->
+      <div class="hv-dbt-card">
+        <h2 class="hv-dbt-section-heading">
+          <span style="color: #0284c7;">③</span>
+          <span>مسح مضاعفات السكري وتنميل الأطراف (Complications Screening)</span>
+        </h2>
+
+        <div class="hv-dbt-checklist-grid">
+          <!-- Neuropathy -->
+          <label class="hv-dbt-check-card" for="chk-numbness">
+            <input type="checkbox" id="chk-numbness" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #7c3aed;">🧠 تنميل وخدر الأطراف (Numbness)</span>
+              <span class="hv-dbt-check-desc">إحساس بالشكشكة أو فقدان الإحساس في أصابع اليدين أو القدمين.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-burning">
+            <input type="checkbox" id="chk-burning" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #7c3aed;">🔥 حرقة وسخونة القدمين (Burning Feet)</span>
+              <span class="hv-dbt-check-desc">حرارة شديدة في باطن القدمين تزداد ليلاً وتؤرق النوم.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-lops">
+            <input type="checkbox" id="chk-lops" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #7c3aed;">🦶 فقدان الإحساس الوقائي (LOPS)</span>
+              <span class="hv-dbt-check-desc">عدم الشعور بملمس الأرض أو السخونة والبرودة في القدم.</span>
+            </div>
+          </label>
+
+          <!-- Nephropathy -->
+          <label class="hv-dbt-check-card" for="chk-foamy">
+            <input type="checkbox" id="chk-foamy" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #0284c7;">🫧 رغوة مستمرة في البول (Foamy Urine)</span>
+              <span class="hv-dbt-check-desc">وجود رغوة كثيفة مستمرة مؤشر مبكر لزلال البول (Microalbuminuria).</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-edema">
+            <input type="checkbox" id="chk-edema" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #0284c7;">🦵 تورم القدمين والكاحلين (Edema)</span>
+              <span class="hv-dbt-check-desc">احتباس السوائل وتورم في محيط الكاحلين وأسفل الساق.</span>
+            </div>
+          </label>
+
+          <!-- Retinopathy & Foot -->
+          <label class="hv-dbt-check-card" for="chk-blurred">
+            <input type="checkbox" id="chk-blurred" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #dc2626;">👁️ تشوش وزغللة الرؤية (Blurred Vision)</span>
+              <span class="hv-dbt-check-desc">صعوبة في التركيز البصري وتذبذب وضوح الرؤية.</span>
+            </div>
+          </label>
+
+          <label class="hv-dbt-check-card" for="chk-ulcer">
+            <input type="checkbox" id="chk-ulcer" />
+            <div>
+              <span class="hv-dbt-check-title" style="color: #dc2626;">🩹 قرحة قدم سابقة أو جرح بطيء الالتئام</span>
+              <span class="hv-dbt-check-desc">وجود جرح في القدم لم يلتئم بسهولة أو تاريخ بتر سابق.</span>
+            </div>
+          </label>
+        </div>
+        
+        <!-- Law 151/2020 Statutory Informed Consent Box -->
+        <div style="background: rgba(2, 132, 199, 0.05); border: 1px solid rgba(2, 132, 199, 0.25); border-radius: 8px; padding: 12px 16px; margin: 20px 0 16px 0;">
+          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer;">
+            <input type="checkbox" id="chk-consent-law151" checked style="margin-top: 3px; accent-color: #0284c7; width: 16px; height: 16px;" />
+            <span style="font-size: 12.5px; color: #1e293b; line-height: 1.6;">
+              <strong>الموافقة الصريحة الحرة والمستنيرة (قانون 151 لسنة 2020):</strong>
+              أوافق بمحض إرادتي الحرة على معالجة مؤشراتي الحيوية ومسح الأعراض والمضاعفات لفرز مخاطر السكري بالذكاء الاصطناعي مع ضمان سرية البيانات وتشفيرها التام AES-256، وحفظ السجل للتقييم الطبي مع علمي بحقي في سحب الموافقة في أي وقت (المادة 13).
+            </span>
+          </label>
+        </div>
+
+        <div class="hv-dbt-actions-bar">
+          <button id="btn-submit-assessment" class="hv-dbt-btn-primary">
+            <span>🔬 تحليل وتقييم المخاطر السريرية</span>
+          </button>
+          <button id="btn-reset-form" class="hv-dbt-btn-secondary">
+            <span>إعادة تعيين الاستمارة</span>
+          </button>
+        </div>
+
+        <!-- Statutory Non-Diagnostic AI Disclaimer -->
+        <div style="margin-top: 14px; font-size: 11.5px; color: #64748b; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+          ⚖️ <strong>إخلاء المسؤولية القانونية:</strong> هذا النظام يقدم فرزاً سريرياً استرشادياً داعماً للقرار الطبي، ولا يعد تشخيصاً نهائياً أو وصفة دوائية ملزمة دون فحص واعتماد استشاري الباطنة والغدد المقيد بنقابة الأطباء المصرية.
+        </div>
+      </div>
+
+      <!-- Triage Results Output Box (Live Results) -->
+      <div id="triage-results-box" class="hv-dbt-results-card" style="display: none;">
+        
+        <!-- Emergency Crisis Banner -->
+        <div id="dbt-emergency-banner" class="hv-dbt-emergency-alert" style="display: none;"></div>
+
+        <!-- Result Status Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 12px; color: #64748b; font-weight: 700;">التصنيف السريري المعتمد:</span>
+            <h3 id="res-tier-title" style="font-size: 20px; font-weight: 800; color: #0284c7; margin: 4px 0 0 0;">--</h3>
+          </div>
+          <button class="hv-dbt-btn-secondary" onclick="document.getElementById('tab-btn-review').click()" style="font-size: 13px; padding: 8px 16px;">
+            <span>الذهاب لاعتماد الاستشاري ❯</span>
+          </button>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <strong style="color: #0f172a; font-size: 13.5px;">التوجيه الطبي الفوري:</strong>
+          <span id="res-clinical-action" style="color: #334155; font-size: 13.5px;">--</span>
+        </div>
+
+        <!-- Complications Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px;">
+          <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #7c3aed;">اعتلال الأعصاب الطرفية (Neuropathy)</div>
+            <strong id="res-neuro-score" style="font-size: 18px; color: #6b21a8; display: block; margin: 4px 0;">-- / 10</strong>
+            <span id="res-neuro-desc" style="font-size: 11.5px; color: #475569;">--</span>
+          </div>
+
+          <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0284c7;">اعتلال الكلى (Nephropathy)</div>
+            <strong id="res-neph-risk" style="font-size: 18px; color: #0369a1; display: block; margin: 4px 0;">LOW</strong>
+            <span id="res-neph-desc" style="font-size: 11.5px; color: #475569;">--</span>
+          </div>
+
+          <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #dc2626;">خطورة القدم السكرية (IWGDF)</div>
+            <strong id="res-foot-cat" style="font-size: 18px; color: #991b1b; display: block; margin: 4px 0;">الفئة 0</strong>
+            <span id="res-foot-desc" style="font-size: 11.5px; color: #475569;">--</span>
+          </div>
+        </div>
+
+        <!-- AI Calibrated Risk Gauge -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 13px; font-weight: 700; color: #166534;">احتمالية الخطورة السريرية المعايرة (AI Platt Scaling):</span>
+            <strong id="res-ai-prob" style="font-size: 16px; color: #15803d;">0%</strong>
+          </div>
+          <div style="background: #dcfce7; border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 8px;">
+            <div id="res-ai-bar" style="width: 0%; height: 100%; background: #16a34a; transition: width 0.5s ease;"></div>
+          </div>
+          <span id="res-ai-phenotype" style="font-size: 12px; color: #14532d; font-weight: 600;">--</span>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: سجل تتبع قراءات السكر اليومية ومنحنى الانضباط (AGP Tracking) -->
+    <!-- ===================================================================== -->
+    <section id="screen-daily" class="hv-dbt-screen" aria-labelledby="tab-btn-daily">
+
+      <!-- Patient Context & Actions Ribbon -->
+      <div class="hv-dbt-card" style="margin-bottom: 20px; padding: 16px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div class="hv-dbt-badge-row" style="margin-bottom: 4px;">
+              <span class="hv-dbt-chip hv-dbt-chip-blue">منظومة SMBG / AGP للمتابعة المنزلية</span>
+              <span class="hv-dbt-chip hv-dbt-chip-green">معايير التوافق الدولي TIR &ge; 70%</span>
+            </div>
+            <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">
+              سجل متابعة قراءات السكر اليومية ومنحنى الانضباط السكري
+            </h2>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button id="btn-sync-demo-stream" class="hv-dbt-btn-secondary" style="font-size: 13px; padding: 8px 14px; background: #f0fdf4; border-color: #86efac; color: #166534;">
+              <span>⚡ مزامنة قراءات تجريبية (CGM Stream)</span>
+            </button>
+            <button id="btn-refresh-curve" class="hv-dbt-btn-secondary" style="font-size: 13px; padding: 8px 14px;">
+              <span>🔄 تحديث المنحنى</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Layout: 2 Columns for Input & Live Trajectory -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+
+        <!-- Column A: Daily Reading Entry Form -->
+        <div class="hv-dbt-card" style="margin-bottom: 0;">
+          <h3 class="hv-dbt-section-heading">
+            <span style="color: #0284c7;">➕</span>
+            <span>تسجيل قراءة جهاز السكر المنزلي (Log Reading)</span>
+          </h3>
+
+          <div style="margin-bottom: 14px;">
+            <label for="daily-glucose-val" class="hv-dbt-label">قيمة السكر المقاسة (Blood Glucose Level):</label>
+            <div class="hv-dbt-input-wrapper">
+              <input type="number" id="daily-glucose-val" min="20" max="600" step="1" placeholder="مثال: 125" class="hv-dbt-input" style="font-size: 20px; font-weight: 800; color: #0284c7;" />
+              <span class="hv-dbt-unit">mg/dL</span>
+            </div>
+            <div id="daily-zone-badge" style="display: none; margin-top: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px;"></div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+            <div>
+              <label for="daily-timing" class="hv-dbt-label">توقيت القياس السريري:</label>
+              <select id="daily-timing" class="hv-dbt-input" style="padding: 9px 10px; font-size: 13px;">
+                <option value="fasting_morning">صائم صباحي (Fasting)</option>
+                <option value="post_breakfast">بعد الإفطار بساعتين</option>
+                <option value="pre_lunch">قبل الغداء</option>
+                <option value="post_lunch">بعد الغداء بساعتين</option>
+                <option value="pre_dinner">قبل العشاء</option>
+                <option value="post_dinner">بعد العشاء بساعتين</option>
+                <option value="bedtime">قبل النوم (Bedtime)</option>
+                <option value="overnight_3am">الفجر 3 صباحاً (Overnight)</option>
+                <option value="random_symptomatic">قراءة عشوائية مع أعراض</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="daily-device" class="hv-dbt-label">نوع الجهاز المنزلي:</label>
+              <select id="daily-device" class="hv-dbt-input" style="padding: 9px 10px; font-size: 13px;">
+                <option value="fingerstick_bgm">جهاز وخز الإصبع (BGM Meter)</option>
+                <option value="cgm_sensor">مستشعر سكر مستمر (CGM Sensor)</option>
+                <option value="lab_serum">تحليل معملي دقيق (Lab Blood)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nutritional & Metabolic Parameters -->
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+            <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px;">العوامل الأيضية والدوائية المصاحبة (اختياري لرفع دقة التنبؤ):</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label for="daily-insulin" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">جرعة الإنسولين (وحدات):</label>
+                <input type="number" id="daily-insulin" min="0" max="100" step="0.5" placeholder="0" class="hv-dbt-input" style="padding: 6px 10px; font-size: 13px;" />
+              </div>
+              <div>
+                <label for="daily-carbs" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">كربوهيدرات الوجبة (جم):</label>
+                <input type="number" id="daily-carbs" min="0" max="300" step="5" placeholder="0" class="hv-dbt-input" style="padding: 6px 10px; font-size: 13px;" />
+              </div>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <label for="daily-activity" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">مستوى النشاط البدني الحالي:</label>
+              <select id="daily-activity" class="hv-dbt-input" style="padding: 6px 10px; font-size: 12px;">
+                <option value="sedentary_rest">خمول / راحة تامة</option>
+                <option value="light_walk_15_30m">مشي خفيف 15 - 30 دقيقة</option>
+                <option value="moderate_exercise">تمارين رياضية متوسطة</option>
+                <option value="heavy_work">مجهود بدني شاق / رياضة مكثفة</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Symptoms & Notes -->
+          <div style="margin-bottom: 16px;">
+            <label for="daily-notes" class="hv-dbt-label">ملاحظات سريرية أو أعراض لحظية (مثل تعرق، دوخة، رعشة):</label>
+            <input type="text" id="daily-notes" placeholder="اكتب ملاحظاتك هنا..." class="hv-dbt-input" style="font-size: 13px; padding: 8px 10px;" />
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-save-daily-reading" class="hv-dbt-btn-primary" style="flex: 2;">
+              <span>💾 حفظ القراءة وحساب المسار</span>
+            </button>
+            <button id="btn-clear-daily-form" class="hv-dbt-btn-secondary" style="flex: 1;">
+              <span>مسح</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Column B: Dynamic Trajectory Forecast & Real-Time Alert Card -->
+        <div>
+          <!-- Trajectory Card -->
+          <div class="hv-dbt-trajectory-box" id="daily-trajectory-box">
+            <div class="hv-dbt-trajectory-header">
+              <div>
+                <span style="font-size: 12px; color: #9ac1bf; font-weight: 700;">المسار التنبؤي للجلوكوز (ML Trajectory Engine)</span>
+                <h4 style="font-size: 17px; margin: 2px 0 0 0; color: #ffffff; font-weight: 800;">
+                  توقع منحنى الجلوكوز السريع
+                </h4>
+              </div>
+              <div id="daily-trend-arrow" class="hv-dbt-trend-arrow stable">
+                →
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <span style="font-size: 11.5px; color: #9ac1bf; display: block;">سرعة التغير اللحظي (ROC):</span>
+                <strong id="daily-roc-val" style="font-size: 18px; color: #38bdf8;">0.0 mg/dL/hr</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                <span style="font-size: 11.5px; color: #9ac1bf; display: block;">اتجاه المسار:</span>
+                <strong id="daily-trend-dir-ar" style="font-size: 14px; color: #34d399;">مستقر وثابت</strong>
+              </div>
+            </div>
+
+            <!-- Projected Points -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+              <div style="background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px;">
+                <span style="font-size: 11px; color: #9ac1bf; display: block;">التوقع بعد ساعتين (2-hr):</span>
+                <strong id="daily-pred-2hr" style="font-size: 22px; color: #ffffff;">-- mg/dL</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px;">
+                <span style="font-size: 11px; color: #9ac1bf; display: block;">التوقع بعد 4 ساعات (4-hr):</span>
+                <strong id="daily-pred-4hr" style="font-size: 22px; color: #ffffff;">-- mg/dL</strong>
+              </div>
+            </div>
+
+            <!-- Action Guidance -->
+            <div style="background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 12px;">
+              <strong style="font-size: 12.5px; color: #38bdf8; display: block; margin-bottom: 4px;">التوجيه السريري الفوري:</strong>
+              <p id="daily-forecast-action" style="font-size: 12.5px; color: #e2f0ee; margin: 0; line-height: 1.5;">
+                المسار التنبؤي للجلوكوز مستقر وضمن النطاق الآمن.
+              </p>
+            </div>
+          </div>
+
+          <!-- Alert Callout if critical -->
+          <div id="daily-hypo-alert-callout" style="display: none; background: #fef2f2; border: 1px solid #f87171; border-radius: 12px; padding: 14px; color: #991b1b; margin-top: 10px;">
+            <div style="display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;">
+              <span>🚨</span>
+              <span id="daily-alert-title">تنبيه سريري فوري</span>
+            </div>
+            <p id="daily-alert-msg" style="font-size: 12.5px; margin: 6px 0 0 0; line-height: 1.5;"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- Interactive Ambulatory Glucose Profile (AGP) Curve & TIR Dashboard    -->
+      <!-- ===================================================================== -->
+      <div class="hv-dbt-agp-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <h3 style="font-size: 18px; font-weight: 900; color: #0f172a; margin: 0;">
+                📈 منحنى الانضباط السكري المتنقل (Ambulatory Glucose Profile - AGP)
+              </h3>
+              <span id="daily-stability-badge" class="hv-dbt-phenomenon-tag hv-dbt-tag-stable">انضباط ممتاز</span>
+            </div>
+            <p style="font-size: 12.5px; color: #64748b; margin: 4px 0 0 0;">
+              تحليل توزيع الجلوكوز على مدار 24 ساعة وفق معايير التوافق الدولي لخبراء السكري (International Consensus on TIR).
+            </p>
+          </div>
+
+          <div id="daily-phenomenon-tags" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+        </div>
+
+        <!-- 6 Stat Cards Grid -->
+        <div class="hv-dbt-daily-grid">
+          <div class="hv-dbt-stat-card card-success">
+            <div class="hv-dbt-stat-title">
+              <span>الوقت في النطاق (TIR)</span>
+              <span>🎯 &ge; 70%</span>
+            </div>
+            <div id="stat-tir-pct" class="hv-dbt-stat-val" style="color: #059669;">-- %</div>
+            <div class="hv-dbt-stat-sub">النطاق السليم (70 - 180 mg/dL)</div>
+          </div>
+
+          <div class="hv-dbt-stat-card card-danger">
+            <div class="hv-dbt-stat-title">
+              <span>الوقت تحت النطاق (TBR)</span>
+              <span>⚠️ &lt; 4%</span>
+            </div>
+            <div id="stat-tbr-pct" class="hv-dbt-stat-val" style="color: #dc2626;">-- %</div>
+            <div class="hv-dbt-stat-sub">نسبة هبوط السكر (&lt; 70 mg/dL)</div>
+          </div>
+
+          <div class="hv-dbt-stat-card card-warning">
+            <div class="hv-dbt-stat-title">
+              <span>الوقت فوق النطاق (TAR)</span>
+              <span>📈 &lt; 25%</span>
+            </div>
+            <div id="stat-tar-pct" class="hv-dbt-stat-val" style="color: #d97706;">-- %</div>
+            <div class="hv-dbt-stat-sub">نسبة الارتفاع (&gt; 180 mg/dL)</div>
+          </div>
+
+          <div class="hv-dbt-stat-card card-purple">
+            <div class="hv-dbt-stat-title">
+              <span>معامل التباين (%CV)</span>
+              <span>📊 &le; 36%</span>
+            </div>
+            <div id="stat-cv-pct" class="hv-dbt-stat-val" style="color: #7c3aed;">-- %</div>
+            <div class="hv-dbt-stat-sub">مؤشر استقرار السكر وتفادي التذبذب</div>
+          </div>
+
+          <div class="hv-dbt-stat-card">
+            <div class="hv-dbt-stat-title">
+              <span>متوسط السكر (Mean BG)</span>
+              <span>🩸 الهدف: &lt; 150</span>
+            </div>
+            <div id="stat-mean-bg" class="hv-dbt-stat-val" style="color: #0284c7;">-- mg/dL</div>
+            <div class="hv-dbt-stat-sub">الانحراف المعياري (SD): <span id="stat-sd-val">--</span></div>
+          </div>
+
+          <div class="hv-dbt-stat-card">
+            <div class="hv-dbt-stat-title">
+              <span>مؤشر التراكمي (GMI)</span>
+              <span>🔬 التراكمي التقريبي</span>
+            </div>
+            <div id="stat-gmi-val" class="hv-dbt-stat-val" style="color: #0369a1;">-- %</div>
+            <div class="hv-dbt-stat-sub">إجمالي القراءات المسجلة: <span id="stat-total-readings">0</span></div>
+          </div>
+        </div>
+
+        <!-- Segmented Time in Range Bar -->
+        <div style="margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #475569;">
+            <span>توزيع فئات الوقت في النطاق (TIR Spectrum):</span>
+            <span id="tir-summary-label">--</span>
+          </div>
+          <div class="hv-dbt-tir-bar-wrapper">
+            <div id="tir-bar-very-low" class="hv-dbt-tir-seg-very-low" style="width: 0%;" title="هبوط حاد < 54 mg/dL"></div>
+            <div id="tir-bar-low" class="hv-dbt-tir-seg-low" style="width: 0%;" title="هبوط 54 - 69 mg/dL"></div>
+            <div id="tir-bar-target" class="hv-dbt-tir-seg-target" style="width: 100%;" title="ضمن النطاق 70 - 180 mg/dL"></div>
+            <div id="tir-bar-high" class="hv-dbt-tir-seg-high" style="width: 0%;" title="ارتفاع 181 - 250 mg/dL"></div>
+            <div id="tir-bar-very-high" class="hv-dbt-tir-seg-very-high" style="width: 0%;" title="ارتفاع حاد > 250 mg/dL"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b;">
+            <span style="color: #991b1b;">■ هبوط حاد (&lt;54)</span>
+            <span style="color: #ef4444;">■ هبوط (54-69)</span>
+            <span style="color: #10b981; font-weight: 700;">■ النطاق المستهدف (70-180)</span>
+            <span style="color: #f59e0b;">■ ارتفاع (181-250)</span>
+            <span style="color: #dc2626;">■ ارتفاع شديد (&gt;250)</span>
+          </div>
+        </div>
+
+        <!-- SVG Interactive AGP Curve Chart -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 13px; font-weight: 700; color: #334155;">المنحنى البياني الزمني لقراءات السكر (AGP 24-Hour Profile):</span>
+            <span style="font-size: 11px; color: #64748b;">الممر الأخضر = النطاق المستهدف 70 - 180 mg/dL</span>
+          </div>
+          <div id="daily-agp-chart-container" class="hv-dbt-agp-svg-container">
+            <svg id="daily-agp-svg" width="100%" height="100%" viewBox="0 0 800 280" preserveAspectRatio="none">
+              <!-- Rendered via controller -->
+            </svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- Daily SMBG Patient Log History Table                                  -->
+      <!-- ===================================================================== -->
+      <div class="hv-dbt-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <h3 style="font-size: 16px; font-weight: 800; color: #1e293b; margin: 0;">
+            📋 سجل القراءات اليومية المدخلة للمريض
+          </h3>
+          <span style="font-size: 12px; color: #64748b;">
+            يتم تشفير القراءات محلياً وحفظها بسجل تدقيق معتمد
+          </span>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="hv-dbt-logs-table">
+            <thead>
+              <tr>
+                <th>التاريخ والوقت</th>
+                <th>التوقيت السريري</th>
+                <th>قيمة السكر</th>
+                <th>النطاق</th>
+                <th>الإنسولين / الكارب</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="daily-logs-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">
+                  لا توجد قراءات مسجلة بعد. استخدم النموذج أعلاه أو زر "مزامنة قراءات تجريبية".
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: مساحة عمل مراجعة واعتماد الاستشاري (Specialist Review)      -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-dbt-screen" aria-labelledby="tab-btn-review">
+      
+      <div class="hv-dbt-card">
+        <h2 class="hv-dbt-section-heading">
+          <span>👨‍⚕️ مساحة عمل استشاري الباطنة والغدد الصماء (Specialist Workspace)</span>
+        </h2>
+        
+        <p style="font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 20px;">
+          تتطلب مراجعة التقييمات وفق قانون المسؤولية الطبية وقانون حماية البيانات رقم 151 لسنة 2020 مصادقة الطبيب الاستشاري برقم القيد بنقابة الأطباء المصرية قبل اعتماد التقرير النهائي.
+        </p>
+
+        <!-- Case Summary Card -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+          <h3 style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 0 0 10px 0;">ملخص الحالة الخاضعة للمراجعة:</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 13px;">
+            <div>معرف الحالة: <strong id="rev-case-id" style="color: #0284c7;">--</strong></div>
+            <div>معرف المريض: <strong id="rev-patient-id">--</strong></div>
+            <div>سكر صائم: <strong id="rev-fbg">--</strong></div>
+            <div>سكر فاطر: <strong id="rev-ppg">--</strong></div>
+            <div>التراكمي HbA1c: <strong id="rev-a1c">--</strong></div>
+            <div>التشخيص الأولي: <strong id="rev-prelim-diag" style="color: #8b5cf6;">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Specialist Form -->
+        <div class="hv-dbt-review-card">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label class="hv-dbt-label">اسم الطبيب الاستشاري:</label>
+              <input type="text" id="doc-name" value="أ.د. حاتم الجمل" class="hv-dbt-input" />
+            </div>
+
+            <div>
+              <label class="hv-dbt-label">التخصص الطبي:</label>
+              <select id="doc-role" class="hv-dbt-input" style="padding: 9px 12px;">
+                <option value="endocrinologist">استشاري أمراض الغدد الصماء والسكري</option>
+                <option value="internal_medicine_physician">استشاري أمراض الباطنة العامة</option>
+                <option value="diabetologist">أخصائي السكري والتمثيل الغذائي</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="hv-dbt-label">رقم القيد بنقابة الأطباء المصرية:</label>
+              <input type="text" id="doc-license" value="EG-EMS-48291" class="hv-dbt-input" style="font-family: monospace; font-weight: 700;" />
+            </div>
+          </div>
+
+          <!-- AGP Curve Verification Box in Specialist Workspace -->
+          <div id="rev-agp-box" style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h4 style="font-size: 14px; font-weight: 800; color: #166534; margin: 0;">
+                📊 تدقيق منحنى الانضباط السكري اليومي (AGP & Daily Glucose Profile):
+              </h4>
+              <span id="rev-curve-status" style="font-size: 12px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 2px 8px; border-radius: 6px;">مكتمل القراءات</span>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; font-size: 12px; margin-bottom: 10px;">
+              <div>الوقت في النطاق (TIR): <strong id="rev-tir" style="color: #059669;">-- %</strong></div>
+              <div>الوقت تحت النطاق (TBR): <strong id="rev-tbr" style="color: #dc2626;">-- %</strong></div>
+              <div>معامل التباين (%CV): <strong id="rev-cv" style="color: #7c3aed;">-- %</strong></div>
+              <div>ظاهرة الفجر/سوموجي: <strong id="rev-phenomenon" style="color: #0369a1;">لا توجد</strong></div>
+            </div>
+            <div>
+              <label class="hv-dbt-label" style="font-size: 12px; margin-bottom: 4px;">توجيهات الاستشاري بشأن منحنى الانضباط وتعديل جرعات الإنسولين/الدواء:</label>
+              <textarea id="doc-curve-notes" rows="2" class="hv-dbt-input" placeholder="ملاحظات ضبط الجرعات القاعدية والسريعة بناءً على المنحنى اليومي..." style="font-size: 12.5px;"></textarea>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label class="hv-dbt-label">التقييم السريري والرأي الطبي:</label>
+            <textarea id="doc-notes" rows="3" class="hv-dbt-input" placeholder="اكتب ملاحظاتك وتوجيهاتك السريرية..."></textarea>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label class="hv-dbt-label">الخطة العلاجية والدوائية المعتمدة:</label>
+            <textarea id="doc-regimen" rows="2" class="hv-dbt-input" placeholder="مثال: ميتفورمين 1000 ملغ مرتين يومياً + داباجليفلوزين 10 ملغ صباحاً..."></textarea>
+          </div>
+
+          <button id="btn-certify-assessment" class="hv-dbt-btn-primary" style="background: #059669;">
+            <span>✍️ مصادقة واعتماد التقرير السريري رقمياً</span>
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: التقرير الطبي المعتمد والتوثيق (Certified Report Screen)   -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-dbt-screen" aria-labelledby="tab-btn-report">
+      
+      <!-- Action Toolbar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <span class="hv-dbt-cert-badge">
+          <span>🛡️ تقرير طبي رسمي معتمد ومشفر رقمياً</span>
+        </span>
+        <button id="btn-print-report" class="hv-dbt-btn-primary" style="background: #1e293b;">
+          <span>🖨️ طباعة / حفظ كملف PDF</span>
+        </button>
+      </div>
+
+      <!-- Printable Certificate Layout -->
+      <article class="hv-dbt-certificate" id="printable-certificate">
+        
+        <!-- Header Letterhead -->
+        <div class="hv-dbt-cert-header">
+          <div>
+            <h2 style="font-size: 20px; font-weight: 900; color: #0284c7; margin: 0 0 4px 0;">منظومة هيلث فايب مصر | Health Vibe AI Egypt</h2>
+            <div style="font-size: 13px; color: #475569; font-weight: 700;">قسم أمراض الباطنة والغدد الصماء والسكري (Endocrinology Department)</div>
+            <div style="font-size: 12px; color: #64748b;">مركز النيل للأمراض الباطنية والصدرية - القاهرة</div>
+          </div>
+          <div style="text-align: left; font-size: 12px; color: #64748b;">
+            <div>رقم التقرير: <strong id="cert-report-id" style="color: #0f172a; font-family: monospace;">HV-REP-DBT-PENDING</strong></div>
+            <div>تاريخ الإصدار: <span id="cert-date">--</span></div>
+            <div>كود المريض: <strong id="cert-patient-id" style="color: #0f172a;">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Clinical Diagnosis Banner -->
+        <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
+          <span style="font-size: 12px; color: #64748b; font-weight: 700;">التشخيص السريري المعتمد:</span>
+          <h3 id="cert-diagnosis" style="font-size: 18px; font-weight: 900; color: #0369a1; margin: 4px 0 0 0;">في انتظار الاعتماد</h3>
+        </div>
+
+        <!-- Biomarkers Table -->
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 16px 0 8px 0;">نتائج التحاليل والمؤشرات الحيوية:</h4>
+        <table class="hv-dbt-cert-table">
+          <thead>
+            <tr>
+              <th>المؤشر السريري</th>
+              <th>القيمة المقاسة</th>
+              <th>المدى المرجعي السليم (ADA 2024)</th>
+              <th>التقييم</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>سكر صائم (Fasting Blood Glucose)</td>
+              <td id="cert-fbg">--</td>
+              <td>70 - 99 mg/dL</td>
+              <td>مرجعي</td>
+            </tr>
+            <tr>
+              <td>سكر فاطر بعد الأكل بساعتين (PPG)</td>
+              <td id="cert-ppg">--</td>
+              <td>&lt; 140 mg/dL</td>
+              <td>مرجعي</td>
+            </tr>
+            <tr>
+              <td>السكر التراكمي (Glycated Hemoglobin HbA1c)</td>
+              <td id="cert-a1c">--</td>
+              <td>&lt; 5.7 %</td>
+              <td>الهدف: &lt; 7.0%</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Ambulatory Glucose Profile (AGP) & Daily Control Curve in Certified Report -->
+        <div id="cert-agp-card" style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 14px; margin: 18px 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="font-size: 14px; font-weight: 800; color: #0f766e; margin: 0;">
+              📊 نتائج منحنى الانضباط السكري المتنقل (AGP Curve & Time In Range):
+            </h4>
+            <span id="cert-agp-tier" style="background: #ccfbf1; color: #115e59; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">--</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 12px;">
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: 11px; display: block;">الوقت في النطاق (TIR):</span>
+              <strong id="cert-tir" style="font-size: 15px; color: #059669;">-- %</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: 11px; display: block;">الوقت تحت النطاق (TBR):</span>
+              <strong id="cert-tbr" style="font-size: 15px; color: #dc2626;">-- %</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: 11px; display: block;">معامل التباين (%CV):</span>
+              <strong id="cert-cv" style="font-size: 15px; color: #7c3aed;">-- %</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: 11px; display: block;">مؤشر التراكمي (GMI):</span>
+              <strong id="cert-gmi" style="font-size: 15px; color: #0284c7;">-- %</strong>
+            </div>
+          </div>
+
+          <!-- Printable Mini SVG Curve -->
+          <div style="background: #ffffff; border: 1px solid #ccfbf1; border-radius: 6px; padding: 6px; height: 110px; margin-bottom: 8px;">
+            <svg id="cert-agp-svg" width="100%" height="100%" viewBox="0 0 800 110" preserveAspectRatio="none">
+              <!-- Rendered via controller -->
+            </svg>
+          </div>
+
+          <div style="font-size: 11.5px; color: #134e4a; line-height: 1.5;" id="cert-agp-summary-text">
+            يظهر المنحنى التوزيع الزمني للقراءات المنزلية اليومية ومعدل ثبات الجلوكوز داخل الممر الآمن 70 - 180 mg/dL.
+          </div>
+        </div>
+
+        <!-- Complications Summary -->
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 20px 0 8px 0;">نتائج مسح المضاعفات والأعضاء المستهدفة:</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: 11.5px; color: #64748b; display: block;">اعتلال الأعصاب الطرفية:</span>
+            <strong id="cert-neuro" style="font-size: 13px; color: #1e293b;">--</strong>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: 11.5px; color: #64748b; display: block;">اعتلال الكلى وزلال البول:</span>
+            <strong id="cert-neph" style="font-size: 13px; color: #1e293b;">--</strong>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: 11.5px; color: #64748b; display: block;">تصنيف خطورة القدم السكرية:</span>
+            <strong id="cert-foot" style="font-size: 13px; color: #1e293b;">--</strong>
+          </div>
+        </div>
+
+        <!-- Specialist Notes & Regimen -->
+        <div style="background: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+          <h4 style="font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 6px 0;">ملاحظات الطبيب الاستشاري والخطة العلاجية:</h4>
+          <p id="cert-doc-notes" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.6;">--</p>
+        </div>
+
+        <!-- Certificate Footer with Doctor Signature & Legal Compliance -->
+        <div class="hv-dbt-cert-footer">
+          <div>
+            <div style="font-size: 13px; font-weight: 800; color: #0f172a;">الطبيب المعتمِد: <span id="cert-doc-name">--</span></div>
+            <div style="font-size: 12px; color: #475569;">رقم القيد بنقابة الأطباء: <code id="cert-doc-license" style="font-weight: 700;">--</code></div>
+            <div style="font-size: 11px; color: #64748b; margin-top: 4px;">التوقيع الرقمي المشفر: <code id="cert-digital-sig" style="font-size: 10px; color: #0284c7;">--</code></div>
+          </div>
+
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <div class="hv-dbt-stamp">
+              ختم الاعتماد السريري الرقمي<br>
+              <span style="font-size: 10px; font-weight: normal;">وزارة الصحة ونقابة الأطباء</span>
+            </div>
+            <!-- QR Verification Placeholder -->
+            <div style="width: 72px; height: 72px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #ffffff;">
+              <span style="font-size: 10px; color: #64748b; text-align: center;">رمز QR للتحقق الرسمي</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر وموثق رقمياً وفقاً لأحكام قانون المسؤولية الطبية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020.
+        </div>
+
+      </article>
+
+    </section>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="modules/diabetes/diabetes-client.js"></script>
+  <script src="modules/diabetes/diabetes-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const controller = new HealthVibes.DiabetesUIController();
+      controller.init();
+    });
+  </script>
+
+</body>
+</html>

@@ -3,7 +3,8 @@ Health Vibe AI - Certified Reports & Verification Router (OpenAPI / Swagger)
 """
 
 import time
-from fastapi import APIRouter, HTTPException, status, Response, Depends
+from typing import Optional
+from fastapi import APIRouter, HTTPException, status, Response, Depends, Request, Query
 from ..schemas.reports import (
     DoctorIdentityResponse,
     ReportVerificationResponse,
@@ -97,10 +98,12 @@ async def verify_report(ref_or_id: str):
 @router.get(
     "/{ref_or_id}/download-pdf",
     summary="تحميل التقرير الطبي المعتمد بصيغة PDF (Download Certified Medical Report PDF)",
-    description="توليد وتنزيل ملف التقرير الطبي الرقمي الموثق بخاتم نقابة الأطباء والتوقيع المشفر SHA-256."
+    description="توليد وتنزيل ملف التقرير الطبي الرقمي الموثق بخاتم نقابة الأطباء مع ضغط فائق لشبكات الموبايل الضعيفة (<300KB)."
 )
 async def download_certified_pdf(
     ref_or_id: str,
+    request: Request,
+    mobile_optimized: Optional[bool] = Query(default=None, description="تفعيل الضغط الفائق لشبكات الموبايل الضعيفة (<300KB)"),
     current_user: UserProfileResponse = Depends(get_current_user)
 ):
     report = _CERTIFIED_REPORTS_DB.get(ref_or_id)
@@ -145,6 +148,11 @@ async def download_certified_pdf(
                 }
             )
 
+    # Detect mobile network optimization triggers
+    save_data_header = request.headers.get("save-data", "").lower() == "on"
+    mobile_conn_header = request.headers.get("x-mobile-connection", "").lower() in ["2g", "3g", "slow-2g"]
+    is_mobile = mobile_optimized if mobile_optimized is not None else (save_data_header or mobile_conn_header)
+
     t_pdf_0 = time.time()
     pdf_bytes, meta = ClinicalPdfEngine.generate_certified_report_pdf(
         case_id=report.get("case_id", ref_or_id),
@@ -157,10 +165,23 @@ async def download_certified_pdf(
         vitals=report.get("vitals_recorded", {"spo2": 95.0}),
         ml_prediction=report.get("ml_prediction"),
         prescriptions=report.get("prescriptions", []),
-        report_reference_id=report.get("report_reference_id")
+        report_reference_id=report.get("report_reference_id"),
+        mobile_optimized=is_mobile
     )
     pdf_dur_ms = round((time.time() - t_pdf_0) * 1000.0, 2)
     triage_telemetry.record_pdf_generation(file_size_bytes=len(pdf_bytes), duration_ms=pdf_dur_ms)
+    
+    # Track cellular mobile network delivery metrics for cloud observability
+    network_bearer = "save_data" if save_data_header else (request.headers.get("x-mobile-connection", "standard").lower() if is_mobile else "desktop")
+    triage_telemetry.record_mobile_pdf_download(
+        file_size_bytes=len(pdf_bytes),
+        duration_ms=pdf_dur_ms,
+        is_mobile_optimized=bool(is_mobile),
+        client_network=network_bearer,
+        from_cache=False,
+        sla_passed=meta.get("sla_mobile_budget_passed", True)
+    )
+
 
     ref = meta["report_reference_id"]
     return Response(
@@ -168,8 +189,92 @@ async def download_certified_pdf(
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="healthvibe_certified_report_{ref}.pdf"',
+            "Content-Length": str(len(pdf_bytes)),
             "X-SHA256-Checksum": meta["sha256_checksum"],
-            "X-Report-Reference-ID": ref
+            "X-Report-Reference-ID": ref,
+            "X-PDF-Size-Bytes": str(len(pdf_bytes)),
+            "X-PDF-Mobile-Budget-Bytes": str(meta.get("max_budget_bytes", 307200)),
+            "X-PDF-Mobile-SLA-Passed": "true" if meta.get("sla_mobile_budget_passed", True) else "false",
+            "X-PDF-Generation-Duration-Ms": str(pdf_dur_ms),
+            "X-PDF-Compression-Applied": meta.get("compression_applied", "None"),
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "private, no-transform, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+            "Strict-Transport-Security": "max-age=31536000; includeSubDomains"
         }
     )
+
+
+@router.get(
+    "/{ref_or_id}/mobile-benchmark",
+    summary="محاكاة واختبار سرعة التقرير على شبكات الموبايل الضعيفة (Mobile Speed & Quota Benchmark)",
+    description="قياس سرعة توليد وتحميل الـ PDF واستهلاك الباقة عبر شبكات 2G و 3G مع تطبيق ضوابط العزل والتشفير."
+)
+async def benchmark_report_mobile_speed(
+    ref_or_id: str,
+    current_user: UserProfileResponse = Depends(get_current_user)
+):
+    report = _CERTIFIED_REPORTS_DB.get(ref_or_id)
+    if not report:
+        report = {
+            "case_id": ref_or_id,
+            "patient_id": current_user.uid if current_user.role == UserRole.PATIENT else "pat_demo_001",
+            "doctor_id": "doc_tarek_101",
+            "doctor_name": "د. طارق محمود",
+            "license_number": "EGY-PULM-7712",
+            "clinic_name_ar": "مركز النيل للرعاية التنفسية",
+            "clinic_id": current_user.clinic_id or "clinic-nile-chest",
+            "primary_diagnosis_ar": "فحص طبي سريري معتمد",
+            "vitals_recorded": {"spo2": 96.0, "temperature": 37.0, "respiratory_rate": 16, "heart_rate": 72},
+            "prescriptions": [],
+            "report_reference_id": f"HV-REP-{ref_or_id[-6:].upper()}"
+        }
+
+    # 1. Patient Sandbox Isolation
+    if current_user.role == UserRole.PATIENT:
+        if report.get("patient_id") and report["patient_id"] != current_user.uid:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "PATIENT_SANDBOX_VIOLATION",
+                    "message": "Access denied: patient cannot access benchmark telemetry for another patient's report.",
+                    "messageAr": "عفواً، لا يمكن لمريض الوصول إلى تقرير طبي لمريض آخر حفاظاً على الخصوصية."
+                }
+            )
+
+    # 2. Multi-Tenant Clinic Isolation
+    elif current_user.role in [UserRole.DOCTOR, UserRole.CLINIC_ADMIN]:
+        report_clinic = report.get("clinic_id")
+        if report_clinic and current_user.clinic_id and report_clinic != current_user.clinic_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "CROSS_TENANT_BREACH",
+                    "message": "Access denied: report belongs to another clinic tenant.",
+                    "messageAr": "عفواً، هذا التقرير يتبع عيادة أخرى ولا يمكن الوصول إليه."
+                }
+            )
+
+    t0 = time.time()
+    pdf_bytes, meta = ClinicalPdfEngine.generate_certified_report_pdf(
+        case_id=report.get("case_id", ref_or_id),
+        patient_id=report.get("patient_id", "pat_demo"),
+        doctor_id=report.get("doctor_id", "doc_101"),
+        doctor_name=report.get("doctor_name", "د. طارق محمود"),
+        license_number=report.get("license_number", "EGY-PULM-7712"),
+        clinic_name=report.get("clinic_name_ar", "مركز النيل"),
+        primary_diagnosis=report.get("primary_diagnosis_ar", "فحص سريري"),
+        vitals=report.get("vitals_recorded", {"spo2": 96.0}),
+        mobile_optimized=True
+    )
+    gen_time_ms = round((time.time() - t0) * 1000.0, 2)
+    benchmark_data = ClinicalPdfEngine.benchmark_mobile_download(pdf_bytes, generation_time_ms=gen_time_ms)
+
+    return {
+        "report_reference_id": meta["report_reference_id"],
+        "sha256_checksum": meta["sha256_checksum"],
+        "metadata": meta,
+        "benchmark": benchmark_data
+    }
 

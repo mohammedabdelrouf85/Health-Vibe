@@ -19,7 +19,10 @@ from .routers import (
     telemetry_router,
     appointments_router,
     audit_router,
-    migrations_router
+    migrations_router,
+    health_router,
+    diabetes_router,
+    hypertension_router
 )
 from .routers.telemetry import record_telemetry
 
@@ -46,6 +49,14 @@ OPENAPI_TAGS = [
         "description": "مؤشرات فحص جاهزية الخادم ومعدلات الاستجابة السحابية."
     },
     {
+        "name": "6. وحدة السكري والغدد الصماء (Diabetes & Endocrinology Module)",
+        "description": "تقييم مخاطر السكري (سكر صائم، فاطر، تراكمي HbA1c، أعراض العطش وتنميل الأطراف) ومصادقة طبيب الباطنة/الغدد."
+    },
+    {
+        "name": "7. وحدة ضغط الدم والأوعية الدموية (Hypertension & Vascular Health)",
+        "description": "نموذج تقييم ضغط الدم الانقباضي والانبساطي، الصداع القفوي، تصنيف AHA/ESH 2024، تتبع المسار التنبؤي ومراقبة ABPM على مدار 24 ساعة."
+    },
+    {
         "name": "8. إدارة ترحيل قواعد البيانات (Alembic Database Migrations)",
         "description": "إدارة وترحيل جداول قاعدة البيانات بأمان تام مع ضمان عدم فقدان بيانات المرضى، وفحص محاكاة SQL، وسجلات التدقيق الجنائي المشفرة."
     }
@@ -53,6 +64,8 @@ OPENAPI_TAGS = [
 
 from contextlib import asynccontextmanager
 from .core.ml_model import get_model_manager
+from .core.diabetes_ml_model import get_diabetes_model_manager
+from .core.hypertension_ml_model import get_hypertension_model_manager
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -60,6 +73,16 @@ async def lifespan(app: FastAPI):
     model_manager = get_model_manager()
     model_manager.preload()
     model_manager.warmup(synthetic_samples=3)
+
+    # Preload diabetes ML model singleton into shared memory and warm up JIT paths
+    dbt_model_manager = get_diabetes_model_manager()
+    dbt_model_manager.preload()
+    dbt_model_manager.warmup(synthetic_samples=3)
+
+    # Preload hypertension ML model singleton into shared memory and warm up JIT paths
+    htn_model_manager = get_hypertension_model_manager()
+    htn_model_manager.preload()
+    htn_model_manager.warmup(synthetic_samples=3)
     yield
 
 app = FastAPI(
@@ -124,63 +147,14 @@ app.include_router(telemetry_router, prefix=settings.API_V1_STR)
 app.include_router(appointments_router, prefix=settings.API_V1_STR)
 app.include_router(audit_router, prefix=settings.API_V1_STR)
 app.include_router(migrations_router, prefix=settings.API_V1_STR)
+app.include_router(diabetes_router, prefix=settings.API_V1_STR)
+app.include_router(hypertension_router, prefix=settings.API_V1_STR)
 
-@app.get(
-    "/health",
-    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
-    summary="فحص الجاهزية العام (System Health Check)",
-    description="التحقق من جاهزية طبقة الـ FastAPI REST Layer ومطابقة النسخة المعتمدة وحالة نموذج الذكاء الاصطناعي."
-)
-@app.get(
-    f"{settings.API_V1_STR}/health",
-    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
-    summary="فحص الجاهزية v1 (API v1 Health Check)"
-)
-async def health_check():
-    model_mgr = get_model_manager()
-    return {
-        "status": "healthy",
-        "version": settings.VERSION,
-        "service": "Health Vibe AI FastAPI REST Layer",
-        "timestamp": time.time(),
-        "ml_model": model_mgr.get_telemetry_metrics(),
-        "documentation_urls": {
-            "swagger_ui": "/docs",
-            "redoc": "/redoc",
-            "openapi_json": f"{settings.API_V1_STR}/openapi.json"
-        }
-    }
+# Mount High-Assurance Healthcheck & Subsystem Probing Router
+# Serves @app.get("/health") and @app.get("/api/v1/health") for container orchestrators (K8s / Cloud Run)
+app.include_router(health_router)
+app.include_router(health_router, prefix=settings.API_V1_STR)
 
-@app.get(
-    "/health/ml-model",
-    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
-    summary="فحص جاهزية نموذج تعلم الآلة المشترك (ML Model Singleton Health & Memory)",
-    description="استعلام قياسات الذاكرة المشتركة للنموذج التنبؤي، ومؤشرات الجاهزية، ومعدلات الاستجابة."
-)
-@app.get(
-    f"{settings.API_V1_STR}/health/ml-model",
-    tags=["5. فحص الجاهزية والنظام (System Health & Observability)"],
-    summary="فحص جاهزية نموذج تعلم الآلة v1"
-)
-async def ml_model_health(request: Request):
-    model_mgr = get_model_manager()
-    auth_header = request.headers.get("Authorization", "")
-    admin_key = request.headers.get("X-Admin-Key", "")
-    is_privileged = bool(auth_header.startswith("Bearer ") or admin_key)
-
-    metrics = model_mgr.get_memory_metrics()
-    if not is_privileged and metrics.get("integrity_hash"):
-        sanitized_metrics = dict(metrics)
-        sanitized_metrics["integrity_hash"] = f"{metrics['integrity_hash'][:8]}...[MASKED]"
-    else:
-        sanitized_metrics = metrics
-
-    return {
-        "status": "ready" if model_mgr.is_preloaded() else "initializing",
-        "timestamp": time.time(),
-        "cryptographic_integrity": metrics.get("cryptographic_integrity", "verified"),
-        "metrics": sanitized_metrics
-    }
 
 def export_openapi_spec(output_path: str = None) -> str:
     """Exports the generated OpenAPI JSON specification to disk"""

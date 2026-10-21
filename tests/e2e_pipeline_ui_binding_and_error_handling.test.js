@@ -193,8 +193,136 @@ async function runTests() {
   assert.equal(downloadResult.contentType, 'application/pdf');
   console.log('  ✓ downloadReportPdf successfully fetches PDF stream and parses SHA-256 header.');
 
+  // -------------------------------------------------------------------------
+  // TEST 8: Certified PDF Viewer Card Mobile SLA Badge (< 300KB) & RFC-1.4
+  // -------------------------------------------------------------------------
+  console.log('▶ TEST 8: PDF Viewer Mobile Badge (< 300KB SLA) & RFC-1.4 Compliance');
+  const pdfCardContainer = createMockContainer();
+  connector.renderPdfViewerCard(pdfCardContainer, {
+    report_reference_id: 'HV-REP-ALEX-202',
+    doctor_name: 'د. منى حسام',
+    signed_at: '2026-10-21T18:00:00Z',
+    sha256_checksum: 'b8e123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+  });
+
+  assert.ok(pdfCardContainer.innerHTML.includes('hv-badge-mobile-sla'), 'Must render mobile SLA badge class');
+  assert.ok(pdfCardContainer.innerHTML.includes('مهيأ للموبايل &lt; 300KB') || pdfCardContainer.innerHTML.includes('مهيأ للموبايل < 300KB'), 'Must declare < 300KB mobile budget');
+  assert.ok(pdfCardContainer.innerHTML.includes('%PDF-1.4 RFC Compliant'), 'Must declare RFC-1.4 compliance');
+  assert.ok(pdfCardContainer.innerHTML.includes('hv-pdf-status-area'), 'Must contain status/feedback area for progress and errors');
+  console.log('  ✓ PDF Viewer card properly embeds mobile budget badge (<300KB SLA) and RFC-1.4 metadata.');
+
+  // -------------------------------------------------------------------------
+  // TEST 9: Accessible Mobile PDF Download Progress & Loading State (WCAG)
+  // -------------------------------------------------------------------------
+  console.log('▶ TEST 9: Mobile PDF Downloader UI Progress, Loading & ARIA Compliance');
+  const progressContainer = { innerHTML: '' };
+  connector.renderPdfDownloadLoading(progressContainer, {
+    phase: 'downloading',
+    percent: 65,
+    bytesLoaded: 38 * 1024,
+    totalBytes: 58 * 1024,
+    speedKbps: 180
+  });
+
+  assert.ok(progressContainer.innerHTML.includes('role="status"'), 'Progress must have role="status"');
+  assert.ok(progressContainer.innerHTML.includes('aria-live="polite"'), 'Progress must have aria-live="polite"');
+  assert.ok(progressContainer.innerHTML.includes('aria-busy="true"'), 'Progress must have aria-busy="true"');
+  assert.ok(progressContainer.innerHTML.includes('65%'), 'Must display accurate progress percentage');
+  assert.ok(progressContainer.innerHTML.includes('38 KB / 58 KB'), 'Must display formatted loaded vs total bytes');
+  assert.ok(progressContainer.innerHTML.includes('180 kbps'), 'Must display real-time mobile throughput speed');
+  assert.ok(progressContainer.innerHTML.includes('جاري نقل وتدفق ملف الـ PDF عبر اتصال الموبايل'), 'Must display localized streaming label');
+  console.log('  ✓ Mobile PDF progress component complies with WCAG 2.1 AA and renders live telemetry.');
+
+  // -------------------------------------------------------------------------
+  // TEST 10: Multi-Tenant Breach & Security Isolation PDF Download Error Handling
+  // -------------------------------------------------------------------------
+  console.log('▶ TEST 10: PDF Download Security Errors & Isolation Alerts (403, 422, 0)');
+  
+  // 10A: Cross-Tenant Isolation Breach (403)
+  const errContainerA = { innerHTML: '', querySelector: () => null };
+  connector.renderPdfDownloadError(errContainerA, {
+    code: 'CROSS_TENANT_BREACH',
+    status: 403
+  });
+  assert.ok(errContainerA.innerHTML.includes('hv-pdf-alert-error'), 'Must render error alert container');
+  assert.ok(errContainerA.innerHTML.includes('حظر أمني — عزل منشآت العيادات'), 'Must render cross-tenant security title');
+  assert.ok(errContainerA.innerHTML.includes('سيادة البيانات الطبية'), 'Must render clinical data sovereignty notice');
+
+  // 10B: Patient Sandbox Isolation Violation (403)
+  const errContainerB = { innerHTML: '', querySelector: () => null };
+  connector.renderPdfDownloadError(errContainerB, {
+    code: 'PATIENT_SANDBOX_VIOLATION',
+    status: 403
+  });
+  assert.ok(errContainerB.innerHTML.includes('حظر أمني — عزل بيانات المرضى'), 'Must render patient isolation title');
+  assert.ok(errContainerB.innerHTML.includes('لا يملك حسابك الصلاحية للوصول إلى تقرير مريض آخر'), 'Must render sandbox message');
+
+  // 10C: Mobile Network Weak / Disconnected with Retry Button (0 / 408)
+  let retryTriggered = false;
+  const errContainerC = {
+    innerHTML: '',
+    querySelector(sel) {
+      if (sel === '.hv-btn-pdf-retry') {
+        return {
+          addEventListener(evt, fn) {
+            if (evt === 'click') fn();
+          }
+        };
+      }
+      return null;
+    }
+  };
+  connector.renderPdfDownloadError(errContainerC, {
+    code: 'MOBILE_NETWORK_DISCONNECTED',
+    status: 0
+  }, () => {
+    retryTriggered = true;
+  });
+  assert.ok(errContainerC.innerHTML.includes('انقطاع أو ضعف شبكة المحمول'), 'Must render mobile network error title');
+  assert.ok(errContainerC.innerHTML.includes('hv-btn-pdf-retry'), 'Must provide actionable retry button');
+  assert.equal(retryTriggered, true, 'Clicking retry button must trigger retry callback');
+
+  // 10D: Integrity Seal Tamper Detection (Law 151/2020 Article 12) (422)
+  const errContainerD = { innerHTML: '', querySelector: () => null };
+  connector.renderPdfDownloadError(errContainerD, {
+    code: 'INTEGRITY_TAMPER_DETECTED',
+    status: 422
+  });
+  assert.ok(errContainerD.innerHTML.includes('Law 151/2020'), 'Must cite Egyptian Law 151/2020 in integrity alert');
+  assert.ok(errContainerD.innerHTML.includes('تلف بالبيانات أو عدم تطابق بصمة التوقيع الرقمي (SHA-256)'), 'Must explain SHA-256 tamper rejection');
+  console.log('  ✓ PDF download security error states normalized with actionable Arabic medical & legal context.');
+
+  // -------------------------------------------------------------------------
+  // TEST 11: PDF Download Success Telemetry Badge (< 300KB SLA Passed & Quota Saved)
+  // -------------------------------------------------------------------------
+  console.log('▶ TEST 11: PDF Download Success Telemetry Badge (< 300KB SLA & Zero-Quota Cache)');
+  const successContainer = { innerHTML: '' };
+  
+  // Fresh download test
+  connector.renderPdfDownloadSuccess(successContainer, {
+    sizeBytes: 42 * 1024,
+    sizeKb: 42.0,
+    fromCache: false,
+    transferDurationS: 0.38,
+    slaBudgetCompliant: true
+  });
+  assert.ok(successContainer.innerHTML.includes('hv-pdf-alert-success'), 'Must render success container');
+  assert.ok(successContainer.innerHTML.includes('42 KB'), 'Must display formatted file size');
+  assert.ok(successContainer.innerHTML.includes('0.38 ثانية'), 'Must display transfer duration');
+  assert.ok(successContainer.innerHTML.includes('SLA &lt; 300KB ✓') || successContainer.innerHTML.includes('SLA < 300KB ✓'), 'Must display SLA compliance badge');
+
+  // Cached download test (Zero mobile quota consumed)
+  connector.renderPdfDownloadSuccess(successContainer, {
+    sizeBytes: 42 * 1024,
+    sizeKb: 42.0,
+    fromCache: true,
+    slaBudgetCompliant: true
+  });
+  assert.ok(successContainer.innerHTML.includes('0 ميجابايت مستهلكة من الباقة'), 'Must highlight zero-quota consumption on cached hit');
+  console.log('  ✓ Success badge accurately reports sub-300KB SLA compliance and quota preservation.');
+
   console.log('\n==================================================================');
-  console.log('🎉 ALL 7 E2E PIPELINE UI BINDING & ERROR TESTS PASSED (100%)');
+  console.log('🎉 ALL 11 E2E PIPELINE UI BINDING, MOBILE PDF & ERROR TESTS PASSED (100%)');
   console.log('==================================================================');
 }
 
@@ -202,3 +330,4 @@ runTests().catch(err => {
   console.error('\n❌ E2E PIPELINE UI BINDING TEST FAILED:', err);
   process.exit(1);
 });
+

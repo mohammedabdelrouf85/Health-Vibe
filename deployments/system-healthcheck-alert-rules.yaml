@@ -1,0 +1,112 @@
+# Health Vibe AI - Production Cloud Health Probing & Subsystem Monitoring Alert Rules
+# File: deployments/system-healthcheck-alert-rules.yaml
+#
+# Compatible with:
+# - Prometheus Alertmanager v2
+# - Google Cloud Monitoring (MQL / Metric Thresholds)
+# - Grafana Mimir & Prometheus Rules
+# - Egyptian Data Protection Law No. 151/2020 Compliance Audits
+
+groups:
+  - name: healthvibe-system-healthcheck-alerts
+    rules:
+      # -----------------------------------------------------------------------
+      # ALERT 1: Overall System Unhealthy (Critical)
+      # -----------------------------------------------------------------------
+      - alert: SystemHealthUnhealthyCritical
+        expr: health_system_status{service="healthvibe_ai"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          tier: core-platform
+          compliance: "Law-151-2020-High-Availability"
+        annotations:
+          summary: "Health Vibe AI Platform is reported UNHEALTHY"
+          summary_ar: "منظومة هيلث فايب السحابية تعاني من توقف حرج أو تعطل أحد الخدمات الأساسية."
+          description: "System health check /health returned unhealthy status for over 1 minute. Critical database or infrastructure dependency is down."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/INCIDENT_SYSTEM_OUTAGE.md"
+          action_ar: "فحص اتصال مجمّع قاعدة البيانات ومفاتيح التشفير الحقلية وإعادة تهيئة الحاوية."
+
+      # -----------------------------------------------------------------------
+      # ALERT 2: Database Connection Pool Probe Down (Critical)
+      # -----------------------------------------------------------------------
+      - alert: DatabaseConnectionProbeFailedCritical
+        expr: health_subsystem_up{subsystem="database"} == 0
+        for: 45s
+        labels:
+          severity: critical
+          tier: database
+          component: postgresql-pool
+        annotations:
+          summary: "Database connection probe failed (ping query timed out or refused)"
+          summary_ar: "فشل استعلام فحص اتصال قاعدة البيانات السحابية (Timeout / Connection Refused)."
+          description: "Probe at /health/database failed or exceeded timeout threshold of 2.0s."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/INCIDENT_DATABASE_OUTAGE.md"
+          action_ar: "التحقق من حالة مثيل Cloud SQL / PostgreSQL وفحص عدد الاتصالات النشطة بالمجمّع."
+
+      # -----------------------------------------------------------------------
+      # ALERT 3: Clinical ML Model Shared Memory Degraded (Warning)
+      # -----------------------------------------------------------------------
+      - alert: MlModelReadinessDegraded
+        expr: health_subsystem_up{subsystem="ml_model"} == 0
+        for: 3m
+        labels:
+          severity: warning
+          tier: ml-engine
+          component: respiratory-model-singleton
+        annotations:
+          summary: "Clinical ML Model singleton is degraded or JIT warmup incomplete"
+          summary_ar: "نموذج الذكاء الاصطناعي السريري في حالة تدهور أو لم تكتمل دورات الإحماء التوليفية."
+          description: "Probe at /health/ml-model returned degraded or down state for > 3 minutes."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/INCIDENT_ML_MODEL_WARMUP.md"
+          action_ar: "إعادة تشغيل دورة الإحماء التوليفية JIT والتأكد من عدم استنزاف الذاكرة المشتركة."
+
+      # -----------------------------------------------------------------------
+      # ALERT 4: Cryptographic Vault Storage Probe Failed (Critical)
+      # -----------------------------------------------------------------------
+      - alert: CryptographicVaultStorageFailedCritical
+        expr: health_subsystem_up{subsystem="cloud_storage"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          tier: security-vault
+          compliance: "Egyptian-Law-151-2020-Article-12"
+        annotations:
+          summary: "AES-256-GCM Cryptographic Vault roundtrip probe failed"
+          summary_ar: "فشل دورة التشفير الحقلية وفك التشفير بخزانة البيانات الطبية المشفرة AES-256-GCM."
+          description: "Storage probe at /health/storage failed roundtrip verification or directory write accessibility."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/INCIDENT_VAULT_DECRYPTION.md"
+          action_ar: "التحقق الفوري من مفاتيح التشفير AES_VAULT_KEY وصلاحيات كتابة وسائط التخزين السحابية."
+
+      # -----------------------------------------------------------------------
+      # ALERT 5: Health Probe Total Latency SLA Breached (Warning)
+      # -----------------------------------------------------------------------
+      - alert: HealthProbeTotalLatencyBreached
+        expr: health_probe_latency_milliseconds{probe="total"} > 150
+        for: 5m
+        labels:
+          severity: warning
+          tier: observability
+        annotations:
+          summary: "System health probe latency exceeded SLA threshold (150ms)"
+          summary_ar: "تجاوز زمن فحص مكونات النظام السحابي سقف الأداء المستهدف (150ms)."
+          description: "Subsystem healthchecks are responding slower than expected, indicating potential connection pool saturation or CPU throttling."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/INCIDENT_LATENCY_SPIKE.md"
+          action_ar: "مراجعة معدلات استخدام المعالج والذاكرة ومراقبة حجم مجمّع اتصالات قاعدة البيانات."
+
+      # -----------------------------------------------------------------------
+      # ALERT 6: Cross-Tenant Probe Boundary Violation Spikes (Security Alert)
+      # -----------------------------------------------------------------------
+      - alert: CrossTenantProbeViolationSecurityAlert
+        expr: rate(fastapi_security_violations_total{violation_code="CROSS_TENANT_BREACH"}[5m]) * 60 > 5
+        for: 1m
+        labels:
+          severity: security-incident
+          tier: security-audit
+          compliance: "Law-151-Multi-Tenant-Isolation"
+        annotations:
+          summary: "Unusual surge in cross-tenant health probe boundary violations (403)"
+          summary_ar: "تنبيه أمني: رصد محاولات متكررة لخرق حدود عزل المستأجرين بين العيادات."
+          description: "Multiple attempts detected attempting to probe or access clinic tenants outside the caller's authorized clinic boundary."
+          runbook_url: "https://healthvibe.ai/docs/runbooks/SECURITY_CROSS_TENANT_INCIDENT.md"
+          action_ar: "عزل الـ IP المهاجم وتفعيل حظر الجلسة وإخطار مسؤول الأمن السيبراني."

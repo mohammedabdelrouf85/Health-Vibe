@@ -1,0 +1,668 @@
+/**
+ * Health Vibe AI - Diabetes Module UI Stylesheet
+ * File: app/modules/diabetes/diabetes.css
+ * 
+ * Clinical, high-contrast, modern Egyptian telehealth design system
+ * Features: RTL-first, responsive, accessible, dark/light theme aware, print optimized.
+ */
+
+:root {
+  --dbt-primary: #0284c7;
+  --dbt-primary-light: #e0f2fe;
+  --dbt-primary-dark: #0369a1;
+  --dbt-teal: #09b8b6;
+  --dbt-accent: #8b5cf6;
+  --dbt-success: #10b981;
+  --dbt-warning: #f59e0b;
+  --dbt-danger: #ef4444;
+  --dbt-dark-red: #991b1b;
+  --dbt-surface: #ffffff;
+  --dbt-surface-subtle: #f8fafc;
+  --dbt-border: #e2e8f0;
+  --dbt-text-main: #0f172a;
+  --dbt-text-muted: #64748b;
+  --dbt-radius: 12px;
+  --dbt-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+}
+
+.hv-dbt-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  direction: rtl;
+  color: var(--dbt-text-main);
+}
+
+/* Header & Banner */
+.hv-dbt-header-card {
+  background: linear-gradient(135deg, #07191b 0%, #0d2e33 50%, #093b42 100%);
+  border-radius: 16px;
+  padding: 28px 24px;
+  color: #e2f0ee;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(93, 214, 212, 0.2);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hv-dbt-header-title {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hv-dbt-header-sub {
+  font-size: 14px;
+  color: #9ac1bf;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.hv-dbt-badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.hv-dbt-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.hv-dbt-chip-blue { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+.hv-dbt-chip-green { background: rgba(52, 211, 153, 0.2); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+.hv-dbt-chip-gold { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+
+/* Navigation Tab Switcher */
+.hv-dbt-tabs {
+  display: flex;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  border: 1px solid #cbd5e1;
+}
+
+.hv-dbt-tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hv-dbt-tab-btn.active {
+  background: #ffffff;
+  color: #0284c7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.hv-dbt-tab-btn:hover:not(.active) {
+  color: #334155;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+/* Screens Layout */
+.hv-dbt-screen {
+  display: none;
+}
+
+.hv-dbt-screen.active {
+  display: block;
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card Containers with Glassmorphism */
+.hv-dbt-card {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--dbt-radius);
+  border: 1px solid var(--dbt-border);
+  box-shadow: var(--dbt-shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.hv-dbt-section-heading {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+
+/* Biomarker Input Grid */
+.hv-dbt-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.hv-dbt-input-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hv-dbt-input-box:focus-within {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+  background: #ffffff;
+}
+
+.hv-dbt-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.hv-dbt-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hv-dbt-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+  font-family: inherit;
+}
+
+.hv-dbt-unit {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.hv-dbt-hint {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 6px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Checkbox Cards */
+.hv-dbt-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.hv-dbt-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.hv-dbt-check-card:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.hv-dbt-check-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #0284c7;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.hv-dbt-check-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1e293b;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.hv-dbt-check-desc {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+/* Actions Bar */
+.hv-dbt-actions-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.hv-dbt-btn-primary {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.18s ease;
+  font-family: inherit;
+}
+
+.hv-dbt-btn-primary:hover {
+  background: #0369a1;
+}
+
+.hv-dbt-btn-secondary {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  font-family: inherit;
+}
+
+.hv-dbt-btn-secondary:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+/* Live Results Panel */
+.hv-dbt-results-card {
+  background: #ffffff;
+  border-radius: var(--dbt-radius);
+  border: 2px solid #e2e8f0;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+}
+
+.hv-dbt-emergency-alert {
+  background: #fef2f2;
+  border: 2px solid #ef4444;
+  border-radius: 10px;
+  padding: 16px;
+  color: #991b1b;
+  margin-bottom: 20px;
+  animation: pulseAlert 2s infinite;
+}
+
+@keyframes pulseAlert {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+  70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Doctor Review Drawer */
+.hv-dbt-review-card {
+  background: #f8fafc;
+  border: 2px solid #bfdbfe;
+  border-radius: var(--dbt-radius);
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.hv-dbt-cert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+/* Official Printable Certificate */
+.hv-dbt-certificate {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  padding: 36px 32px;
+  color: #0f172a;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.hv-dbt-cert-header {
+  border-bottom: 3px double #0f172a;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hv-dbt-cert-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13.5px;
+}
+
+.hv-dbt-cert-table th, .hv-dbt-cert-table td {
+  border: 1px solid #cbd5e1;
+  padding: 10px 12px;
+  text-align: right;
+}
+
+.hv-dbt-cert-table th {
+  background: #f1f5f9;
+  font-weight: 800;
+}
+
+.hv-dbt-cert-footer {
+  margin-top: 32px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hv-dbt-stamp {
+  border: 2px dashed #0284c7;
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-align: center;
+  color: #0369a1;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* Responsive Adjustments for Mobile Devices */
+@media (max-width: 768px) {
+  .hv-dbt-container {
+    padding: 14px 10px;
+  }
+  .hv-dbt-header-card {
+    padding: 18px 14px;
+  }
+  .hv-dbt-header-title {
+    font-size: 20px;
+  }
+  .hv-dbt-tabs {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hv-dbt-tab-btn {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .hv-dbt-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .hv-dbt-checklist-grid {
+    grid-template-columns: 1fr;
+  }
+  .hv-dbt-actions-bar {
+    flex-direction: column;
+  }
+  .hv-dbt-btn-primary, .hv-dbt-btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+  .hv-dbt-cert-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .hv-dbt-cert-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ==========================================================================
+   Daily SMBG Tracking, AGP Glycemic Curve & Trajectory Visualization Styles
+   ========================================================================== */
+
+.hv-dbt-daily-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.hv-dbt-stat-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hv-dbt-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.hv-dbt-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 4px;
+  background: var(--dbt-primary);
+}
+
+.hv-dbt-stat-card.card-success::before { background: #10b981; }
+.hv-dbt-stat-card.card-warning::before { background: #f59e0b; }
+.hv-dbt-stat-card.card-danger::before { background: #ef4444; }
+.hv-dbt-stat-card.card-purple::before { background: #8b5cf6; }
+
+.hv-dbt-stat-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hv-dbt-stat-val {
+  font-size: 26px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.hv-dbt-stat-sub {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+/* Time in Range (TIR) Segmented Progress Bar */
+.hv-dbt-tir-bar-wrapper {
+  background: #f1f5f9;
+  border-radius: 999px;
+  height: 16px;
+  overflow: hidden;
+  display: flex;
+  margin: 10px 0;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.hv-dbt-tir-seg-very-low { background: #991b1b; transition: width 0.6s ease; }
+.hv-dbt-tir-seg-low { background: #ef4444; transition: width 0.6s ease; }
+.hv-dbt-tir-seg-target { background: #10b981; transition: width 0.6s ease; }
+.hv-dbt-tir-seg-high { background: #f59e0b; transition: width 0.6s ease; }
+.hv-dbt-tir-seg-very-high { background: #dc2626; transition: width 0.6s ease; }
+
+/* AGP Curve Chart Container */
+.hv-dbt-agp-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.hv-dbt-agp-svg-container {
+  width: 100%;
+  height: 280px;
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Trajectory Card */
+.hv-dbt-trajectory-box {
+  background: linear-gradient(135deg, #092025 0%, #0e373d 100%);
+  border: 1px solid rgba(93, 214, 212, 0.3);
+  border-radius: 14px;
+  padding: 20px;
+  color: #e2f0ee;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.hv-dbt-trajectory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 10px;
+}
+
+.hv-dbt-trend-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.hv-dbt-trend-arrow.rising-rapid { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+.hv-dbt-trend-arrow.rising { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
+.hv-dbt-trend-arrow.stable { background: rgba(16, 185, 129, 0.25); color: #34d399; }
+.hv-dbt-trend-arrow.falling { background: rgba(56, 189, 248, 0.25); color: #38bdf8; }
+.hv-dbt-trend-arrow.falling-rapid { background: rgba(220, 38, 38, 0.35); color: #ef4444; }
+
+.hv-dbt-phenomenon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 8px;
+}
+
+.hv-dbt-tag-dawn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.hv-dbt-tag-somogyi { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+.hv-dbt-tag-stable { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+/* Daily Logs Data Table */
+.hv-dbt-logs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.hv-dbt-logs-table th {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 700;
+  padding: 10px 12px;
+  text-align: right;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.hv-dbt-logs-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+.hv-dbt-logs-table tr:hover {
+  background: #f8fafc;
+}
+
+/* Print Specific */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .hv-dbt-tabs, .hv-dbt-header-card, .hv-dbt-actions-bar, #btn-print-report, #screen-input, #screen-daily, #screen-review {
+    display: none !important;
+  }
+  #screen-report.hv-dbt-screen {
+    display: block !important;
+  }
+  .hv-dbt-certificate {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}
