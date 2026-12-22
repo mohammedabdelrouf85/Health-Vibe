@@ -89,5 +89,6 @@ docs/
 - [ARABIC_HEALTH_CONTENT_PLAN.md](file:///docs/operations/ARABIC_HEALTH_CONTENT_PLAN.md) — Medically vetted Arabic health awareness library and SEO strategy.
 - [BRAND_AND_IDENTITY_GUIDE.md](file:///docs/operations/BRAND_AND_IDENTITY_GUIDE.md) — Visual design tokens, typography, logo guidelines, and brand voice.
 - [DISEASE_MODULE_GUIDE.md](architecture/DISEASE_MODULE_GUIDE.md) — Shared disease module class and how to add a disease.
+- [SERVER_DEPLOYMENT.md](architecture/SERVER_DEPLOYMENT.md) — How to publish the server, and its known limits.
 - [QUICK_REVIEWER_GUIDE.md](clinical/QUICK_REVIEWER_GUIDE.md) — One-page guide for reviewing doctors (AR/EN).
 - [PRD_ACCEPTANCE_CHECK.md](clinical/PRD_ACCEPTANCE_CHECK.md) — PRD section 16 check and open items.

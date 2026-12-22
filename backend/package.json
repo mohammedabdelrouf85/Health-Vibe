@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Health Vibe AI - Server-authoritative Zero-Trust RBAC Backend",
   "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
     "start": "node server.js",
     "start:dev": "node server.js",

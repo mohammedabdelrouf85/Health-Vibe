@@ -3,7 +3,7 @@
  * Automated server-side triggers for role management and Zero-Trust enforcement
  */
 
-const functions = require('firebase-functions');
+const functions = require('firebase-functions/v1'); // these triggers use the v1 API
 const admin = require('firebase-admin');
 const { inspectFileContent, MAX_FILE_SIZE_BYTES } = require('../upload-file-validation-service');
 
