@@ -458,3 +458,25 @@ stateDiagram-v2
   تمنع قواعد أمان Firestore أي تعديل لحقول `patientId` أو `assignedDoctorId` أو `clinicId` عند تحديث الحالة الطبية من قبل الأطباء.
 * **أصالة وتتبع الحالة (Audit & Traceability)**:
   حفظ مصفوفة `statusHistory` التراكمية يمنع التلاعب بأصل الحالات ويوثق بدقة من قام بمراجعة أو اعتماد كل حالة وفي أي وقت مع حفظ الملاحظات السريرية المقترنة في كل خطوة.
+
+## الأسئلة التنفسية الإضافية (#117–#130، #156، #157، #167، #174)
+
+كل الحقول اختيارية. غير المُجاب يُحفظ `"unknown"` أو `null`، ولا يتحول أبداً إلى «لا» أو قيمة طبيعية.
+
+| الحقل | القيم |
+|---|---|
+| `assessment.extended.orthopnea`, `pnd`, `weightLoss`, `appetiteLoss`, `severeFatigue`, `confusion` | `yes` / `no` / `unknown` |
+| `assessment.extended.legEdema` | `none` / `one_leg` / `both_legs` / `unknown` |
+| `assessment.extended.speechAbility` | `sentences` / `phrases` / `words` / `unable` / `unknown` |
+| `assessment.extended.act` | `{status, score 5–25, band, items[5]}` |
+| `assessment.extended.cat` | `{status, score 0–40, band, items[8]}` |
+| `assessment.extended.pef` | `{measured, predicted, percent, zone}` أو `null`؛ النسبة `null` إذا نقص السن أو الجنس أو الطول |
+| `assessment.extended.spirometry` | `{fev1Percent, fvcPercent, ratioPercent, pattern, goldGrade}` أو `null` |
+| `assessment.extended.heightCm`, `weightKg`, `bmi`, `heartRate` | سم، كجم، `{value, category}`، نبضة/دقيقة |
+| `assessment.redFlags` | معرّفات علامات الخطر؛ ترفع الأولوية فقط ولا تخفضها |
+| `criticalSymptoms` | `cyanosis`, `acuteChestPain`, `hemoptysis`, `severeDyspnea` |
+| `oxygenStatus` | `recorded` أو `not-measured`؛ عند عدم القياس لا يُكتب `oxygenLevel` ولا `o2` |
+| `formCompletionSeconds` | الوقت من أول تفاعل مع النموذج حتى الإرسال |
+
+الحرارة تُحفظ بالمئوية دائماً؛ القراءة بين 93.2 و109.4 تُعامل كفهرنهايت وتُحوّل.
+صياغة ACT وCAT هنا مبسطة وليست النص الرسمي. استخدام النص الرسمي يحتاج ترخيصاً من أصحاب الحقوق.

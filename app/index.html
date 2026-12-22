@@ -1916,7 +1916,8 @@
             </div>
             <label data-i18n="assessment.o2Label">تشبع الأكسجين بالدم (SpO₂)</label>
             <small class="field-hint" style="color: var(--muted); font-size: 12px; display: block; margin: -2px 0 6px;">أدخل قراءة جهاز قياس الأكسجين (Pulse Oximeter) من 50% إلى 100%.</small>
-            <input id="oxygenInput" type="number" inputmode="numeric" min="50" max="100" step="1" value="95" aria-label="تشبع الأكسجين بالدم SpO2، من 50 إلى 100 بالمئة" placeholder="95">
+            <input id="oxygenInput" type="number" inputmode="numeric" min="50" max="100" step="1" aria-label="تشبع الأكسجين بالدم SpO2، من 50 إلى 100 بالمئة" placeholder="95">
+            <label class="resp-inline-check"><input type="checkbox" id="oxygenNotMeasured"> <span data-i18n="assessment.oxygenNotMeasured">لا أعرف / لم أقِس الأكسجين</span></label>
             <div id="oxygenClassification" class="field-hint" role="status" aria-live="polite" style="margin: 6px 0 10px; font-weight: 700;"></div>
             <div id="oxygenWarning" class="field-warning" hidden></div>
             <label data-i18n="assessment.tempLabel">درجة حرارة الجسم (°م)</label>
@@ -2100,6 +2101,11 @@
                 <input id="rescueInhalerUsageUnknown" type="checkbox" aria-describedby="inhalerUsageHelp">
                 <span data-i18n="assessment.inhalerUsageUnknown">لا أتذكر / غير معروف</span>
               </label>
+            </section>
+            <section aria-labelledby="respiratoryExtendedHeading">
+              <h4 id="respiratoryExtendedHeading" data-i18n="assessment.extendedHeading">أسئلة تنفسية إضافية</h4>
+              <small class="field-hint" data-i18n="assessment.extendedHelp">الإجابات تساعد الطبيب. اترك أي قياس لا تعرفه فارغاً.</small>
+              <div id="respiratoryExtendedFields"></div>
             </section>
             <label>ملاحظات إضافية (اختياري)</label>
             <textarea id="assessmentNotesInput" rows="2" maxlength="1000" aria-label="ملاحظات إضافية" placeholder="أي تفاصيل يريد المريض إضافتها"></textarea>
@@ -4241,6 +4247,7 @@
         <div><span data-i18n="assessment.environmentalExposureHeading">التعرض المهني والبيئي</span><strong id="confirmEnvironmentalExposure">--</strong></div>
         <div><span data-i18n="assessment.atopyHistoryHeading">تاريخ الحساسية والربو العائلي</span><strong id="confirmAtopyHistory">--</strong></div>
         <div><span data-i18n="assessment.inhalerUsageHeading">استخدام بخاخ الطوارئ</span><strong id="confirmRescueInhalerUsage">--</strong></div>
+        <div><span data-i18n="assessment.extendedHeading">أسئلة تنفسية إضافية</span><strong id="confirmExtended">--</strong></div>
         <div><span>عوامل الخطورة</span><strong id="confirmRisks">--</strong></div>
         <div><span>الأدوية الحالية</span><strong id="confirmMedications">--</strong></div>
         <div><span>ملاحظات</span><strong id="confirmNotes">--</strong></div>
@@ -5267,6 +5274,8 @@
   <script defer src="./modules/assessment/assessment-service.js?v=5.3"></script>
   <script defer src="./modules/assessment/assessment-ui.js?v=5.3"></script>
   <script defer src="./modules/assessment/assessment-comparison-ui.js?v=5.3"></script>
+  <script defer src="./modules/assessment/respiratory-core.js?v=1"></script>
+  <script defer src="./modules/assessment/respiratory-extended-form.js?v=1"></script>
   <script defer src="./modules/doctor/doctor-service.js?v=5.3"></script>
   <script defer src="./modules/doctor/doctor-ui.js?v=5.4"></script>
   <script defer src="./modules/doctor/doctor-review-cockpit.js?v=5.4"></script>

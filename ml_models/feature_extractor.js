@@ -5,6 +5,8 @@
 
 'use strict';
 
+const { EXTENDED_PREPROCESSOR, EXTENDED_FEATURE_COUNT, transformExtendedRespiratory } = require('./respiratory_extended_features');
+
 const PHYSIOLOGICAL_BOUNDS = {
   age: { min: 0, max: 130, default: 35 },
   oxygen_saturation: { min: 50, max: 100, default: 98 },
@@ -826,11 +828,15 @@ function extractFeatures(rawData = {}, {
     environmentalExposureFeatures.none,
     environmentalExposureFeatures.unknown,
     environmentalExposureFeatures.missing,
-    ...atopyHistoryPreprocessor.fields.flatMap(key => [...atopyHistoryFeatures[key].oneHot, atopyHistoryFeatures[key].missing])
+    ...atopyHistoryPreprocessor.fields.flatMap(key => [...atopyHistoryFeatures[key].oneHot, atopyHistoryFeatures[key].missing]),
+    ...transformExtendedRespiratory(rawData).vector
   ];
 }
 
 module.exports = {
+  EXTENDED_PREPROCESSOR,
+  EXTENDED_FEATURE_COUNT,
+  transformExtendedRespiratory,
   PHYSIOLOGICAL_BOUNDS,
   MMRC_PREPROCESSOR,
   COUGH_CHARACTER_PREPROCESSOR,

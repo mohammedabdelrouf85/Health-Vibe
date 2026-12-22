@@ -5087,7 +5087,7 @@ function renderDoctorQueueItems(allCases) {
     if (c.status === CASE_STATUS.DRAFT || c.status === "draft") return false;
     if (selectedRole === ROLES.DOCTOR && !isCaseAssignedToCurrentDoctor(c)) return false;
     const hasPatient = Boolean(c.patientId || c.patientUid || c.patientEmail);
-    const hasVitals = typeof c.o2 === "number" || typeof c.oxygenLevel === "number";
+    const hasVitals = typeof c.o2 === "number" || typeof c.oxygenLevel === "number" || c.oxygenStatus === "not-measured";
     return hasPatient && hasVitals;
   });
 
@@ -10599,6 +10599,7 @@ function showScreen(name) {
     document.body.classList.remove("sidebar-open");
   }
 
+  if (name === "assessment") window.HealthVibes?.RespiratoryForm?.prefillFromProfile();
   if (name === "doctor") {
     renderDoctorQueue();
   } else if (window._doctorQueueUnsub) {
@@ -18299,6 +18300,11 @@ function parseOptionalTemperatureInput(value) {
   if (/^(unknown|غير معروف|غير معلوم|لا اعرف)$/i.test(normalized)) {
     return { ok: true, value: null, unit: "°C", reason: "unknown" };
   }
+  // A Fahrenheit reading (93.2-109.4) is converted before it is stored.
+  const converted = typeof window !== "undefined" ? window.HealthVibes?.RespiratoryCore?.normalizeTemperature(normalized) : null;
+  if (converted?.convertedFrom === "F") {
+    return { ok: true, value: converted.valueC, unit: "°C", reason: null, convertedFrom: "°F" };
+  }
   const match = normalized.match(/^(\d{2})(?:[.,](\d))?$/);
   if (!match) return { ok: false, value: null, unit: "°C", reason: "format" };
   const parsed = Number(`${match[1]}.${match[2] || "0"}`);
@@ -18984,6 +18990,7 @@ window.openConfirmAssessmentModal = function(data, onConfirm) {
   safeSet("confirmEnvironmentalExposure", data.environmentalExposure || (isEn ? "Not recorded" : "غير مسجل"));
   safeSet("confirmAtopyHistory", data.atopyHistory || (isEn ? "Not recorded" : "غير مسجل"));
   safeSet("confirmRescueInhalerUsage", data.rescueInhalerUsage || (isEn ? "Not provided" : "غير مسجل"));
+  safeSet("confirmExtended", data.extendedSummary || (isEn ? "Not provided" : "غير مسجل"));
   safeSet("confirmRisks", data.riskFactors && data.riskFactors.length ? data.riskFactors.join("، ") : (isEn ? "None" : "لا يوجد"));
   safeSet("confirmMedications", data.currentMedications || (isEn ? "Not provided" : "غير مسجل"));
   safeSet("confirmNotes", data.notes || (isEn ? "Not provided" : "غير مسجل"));
@@ -19979,6 +19986,10 @@ function buildAssessmentModel({
   atopyHistoryRaw = {},
   rescueInhalerUsageRaw = null,
   rescueInhalerUsageUnknownRaw = false,
+  oxygenNotMeasured = false,
+  extendedRaw = null,
+  criticalSymptomsRaw = [],
+  formCompletionSeconds = null,
   currentMedicationsRaw = "",
   notesRaw = "",
   riskFactorsRaw = [],
@@ -19995,15 +20006,15 @@ function buildAssessmentModel({
   const modelRunDateIso = (typeof modelRunAt === "string" && modelRunAt.trim()) ? modelRunAt.trim() : new Date().toISOString();
   const modelRunTimestampMs = Date.parse(modelRunDateIso) || Date.now();
   // 1. Oxygen Vitals (Strict Physiological Validation)
-  const parsedOxygen = parseStrictOxygenInput(oxygenLevel);
+  const parsedOxygen = oxygenNotMeasured ? { ok: true, value: null } : parseStrictOxygenInput(oxygenLevel);
   if (!parsedOxygen.ok) {
     throw new Error(currentLanguage === "en"
       ? "Invalid oxygen level: SpO2 must be between 50% and 100%."
       : "نسبة الأكسجين غير صحيحة: يجب أن تكون بين 50% و 100%.");
   }
   const o2 = parsedOxygen.value;
-  const isCritical = o2 > 0 && o2 < 90;
-  const isHighRisk = o2 > 0 && o2 < 93;
+  const isCritical = o2 !== null && o2 < 90;
+  const isHighRisk = o2 !== null && o2 < 93;
 
   // 3. mMRC scale and legacy binary breathing flag
   const parsedMmrcScore = mmrcScore === null || mmrcScore === undefined || mmrcScore === "" ? null : Number(mmrcScore);
@@ -20139,7 +20150,35 @@ function buildAssessmentModel({
     durationDays,
     riskFactorKeys: rfKeys
   });
-  const priority = riskEvaluation.priority;
+  // Red flags may only raise the rule-based priority, never lower it.
+  const respiratoryCore = typeof window !== "undefined" ? window.HealthVibes?.RespiratoryCore : null;
+  const criticalSymptoms = (Array.isArray(criticalSymptomsRaw) ? criticalSymptomsRaw : [])
+    .filter(key => ["cyanosis", "acuteChestPain", "hemoptysis", "severeDyspnea"].includes(key));
+  const profileSexValue = String(document.getElementById("profileSex")?.value || window._cachedUserDoc?.biologicalSex || "").toLowerCase();
+  const patientSex = ["male", "female"].includes(profileSexValue) ? profileSexValue : null;
+  const dobForTriage = document.getElementById("profileDob")?.value || window._cachedUserDoc?.dateOfBirth || window._cachedUserDoc?.dob || "";
+  const ageForTriage = dobForTriage ? calculateAge(dobForTriage) : null;
+  let respiratoryExtended = null;
+  let redFlags = [];
+  let priority = riskEvaluation.priority;
+  if (respiratoryCore) {
+    const extendedResult = respiratoryCore.normalizeExtendedInputs(extendedRaw || {}, { age: ageForTriage, sex: patientSex });
+    if (!extendedResult.isValid) {
+      throw new Error(currentLanguage === "en" ? "Please check the additional respiratory measurements." : "يرجى مراجعة القياسات التنفسية الإضافية.");
+    }
+    respiratoryExtended = extendedResult.value;
+    redFlags = respiratoryCore.detectRedFlags(respiratoryCore.readCase({
+      calculatedAge: ageForTriage,
+      oxygenLevel: o2,
+      respiratoryRate: parsedRespiratoryRate.value,
+      chestPainKey: chestPain,
+      coughDurationDays,
+      sputumColor,
+      criticalSymptoms,
+      assessment: { symptoms: { breathingDifficulty: breathingKey }, extended: respiratoryExtended }
+    }));
+    priority = respiratoryCore.combineTiers({ rulesTier: riskEvaluation.priority, redFlags }).tier;
+  }
   const prioMeta = AssessmentDictionaries.priority[priority];
 
   // 7. Symptoms summary string
@@ -20232,6 +20271,7 @@ function buildAssessmentModel({
         isLowOxygen: isHighRisk,
         isCriticalOxygen: isCritical,
         unit: "%",
+        oxygenStatus: o2 === null ? "not-measured" : "recorded",
         temperature: parsedTemperature.value,
         temperatureUnit: parsedTemperature.unit,
         temperatureStatus: parsedTemperature.reason || "recorded",
@@ -20240,6 +20280,8 @@ function buildAssessmentModel({
         respiratoryRateStatus: parsedRespiratoryRate.reason || "recorded"
       },
       exposures: { smokingHistory, environmental: environmentalExposure.sources, atopyHistory },
+      extended: respiratoryExtended,
+      redFlags: redFlags.map(flag => flag.id),
       symptoms: {
         breathingDifficulty: breathingKey,
         breathingDifficultyLabelAr: mmrcLabelAr,
@@ -20391,6 +20433,10 @@ function buildAssessmentModel({
     atopyHistory,
     rescueInhalerUsageLast7Days: parsedRescueInhalerUses.value,
     rescueInhalerUsageStatus: parsedRescueInhalerUses.status,
+    criticalSymptoms,
+    oxygenStatus: o2 === null ? "not-measured" : "recorded",
+    patientGender: patientSex,
+    formCompletionSeconds: Number.isFinite(formCompletionSeconds) ? formCompletionSeconds : null,
     currentMedications: currentMedications || null,
     patientNotes: patientNotes || null,
     calculatedAge: calculatedAge,
@@ -20586,6 +20632,8 @@ function gatherAssessmentDraftFields() {
     atopyHistory: readAtopyHistoryFromForm(),
     rescueInhalerUses7Days: document.getElementById("rescueInhalerUses7Days")?.value.trim() || "",
     rescueInhalerUsageUnknown: Boolean(document.getElementById("rescueInhalerUsageUnknown")?.checked),
+    oxygenNotMeasured: Boolean(document.getElementById("oxygenNotMeasured")?.checked),
+    respiratoryExtended: window.HealthVibes?.RespiratoryForm?.read() || null,
     criticalSymptoms,
     currentMedications: document.getElementById("currentMedicationsInput")?.value.trim() || "",
     notes: document.getElementById("assessmentNotesInput")?.value.trim() || "",
@@ -20610,6 +20658,12 @@ function applyAssessmentDraftFields(fields = {}) {
   const inhalerUnknown = document.getElementById("rescueInhalerUsageUnknown");
   if (inhalerUnknown) inhalerUnknown.checked = fields.rescueInhalerUsageUnknown === true;
   setValue("assessmentNotesInput", fields.notes);
+  const oxygenNotMeasuredBox = document.getElementById("oxygenNotMeasured");
+  if (oxygenNotMeasuredBox) {
+    oxygenNotMeasuredBox.checked = fields.oxygenNotMeasured === true;
+    if (oxygenNotMeasuredBox.checked) window.HealthVibes?.RespiratoryForm?.syncOxygen();
+  }
+  if (fields.respiratoryExtended) window.HealthVibes?.RespiratoryForm?.apply(fields.respiratoryExtended);
   const wheezingGroup = document.getElementById("wheezingChoices");
   if (wheezingGroup) {
     wheezingGroup.querySelectorAll(".choice").forEach(button => {
@@ -20719,7 +20773,7 @@ function updateAssessmentProgress() {
   const checks = [
     fields.breathingDifficulty,
     fields.coughLevel,
-    fields.oxygenRaw,
+    fields.oxygenRaw || fields.oxygenNotMeasured,
     fields.symptomDuration,
     fields.chestPain,
     fields.symptomProgression,
@@ -21009,12 +21063,13 @@ function validateAssessmentFields({
   environmentalExposures = ["unknown"],
   atopyHistory = {},
   rescueInhalerUsage = { value: null, status: "not-provided" },
+  oxygenNotMeasured = false,
   isEn = false
 }) {
   const errors = [];
 
-  // 1. Oxygen Level (SpO2: 50% - 100%)
-  const parsedOxygen = parseStrictOxygenInput(oxygenLevel);
+  // 1. Oxygen Level (SpO2: 50% - 100%), unless the patient has no oximeter
+  const parsedOxygen = oxygenNotMeasured ? { ok: true, value: null } : parseStrictOxygenInput(oxygenLevel);
   if (!parsedOxygen.ok) {
     errors.push({
       field: "oxygenInput",
@@ -21317,8 +21372,13 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       .map(button => button.dataset.environmentalExposure).filter(Boolean);
     const atopyHistory = readAtopyHistoryFromForm();
 
+    const respiratoryForm = window.HealthVibes?.RespiratoryForm || null;
+    const oxygenNotMeasured = Boolean(respiratoryForm?.isOxygenUnmeasured());
+    const extendedRaw = respiratoryForm ? respiratoryForm.read() : null;
+
     // ── التحقق الشامل الصارم من كافة حقول التقييم (Full Assessment Validation) ──
     const validation = validateAssessmentFields({
+      oxygenNotMeasured,
       oxygenLevel: oxygenRaw,
       breathingDifficulty,
       mmrcScore,
@@ -21352,6 +21412,10 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       isEn
     });
 
+    if (respiratoryForm) {
+      validation.errors.push(...respiratoryForm.validate(isEn));
+      validation.isValid = validation.errors.length === 0;
+    }
     if (!validation.isValid) {
       // تنظيف الحدود السابقة
       ["oxygenInput", "symptomDuration", "coughDurationInput", "temperatureInput", "respiratoryRateInput", "cigarettePacksPerDay", "cigaretteSmokingYears", "rescueInhalerUses7Days", "currentMedicationsInput", "assessmentNotesInput"].forEach(id => {
@@ -21383,12 +21447,23 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       submitBtn.textContent = isEn ? "Send to Doctor" : "إرسال للطبيب";
       return;
     }
-    const oxygenLevel = parseStrictOxygenInput(oxygenRaw).value;
+    const oxygenLevel = oxygenNotMeasured ? null : parseStrictOxygenInput(oxygenRaw).value;
 
     // ── اعتراض الحالات الحرجة جداً للتأكد من التوجه للطوارئ ─────────
-    const criticalSigns = (typeof window.updateCriticalSymptomsCheck === "function")
+    const chipSigns = (typeof window.updateCriticalSymptomsCheck === "function")
       ? window.updateCriticalSymptomsCheck()
-      : (window._activeCriticalSymptoms || []);
+      : window._activeCriticalSymptoms;
+    const criticalSymptomKeys = (window._activeCriticalSymptoms || []).map(item => item.key).filter(Boolean);
+    const criticalSigns = Array.isArray(chipSigns) ? [...chipSigns] : [...(window._activeCriticalSymptoms || [])];
+    if (respiratoryForm && window.HealthVibes?.RespiratoryCore) {
+      const clinicalCore = window.HealthVibes.RespiratoryCore;
+      const formFlags = clinicalCore.detectRedFlags(clinicalCore.readCase({
+        chestPainKey: chestPain,
+        respiratoryRate: parseOptionalRespiratoryRateInput(respiratoryRateRaw).value,
+        assessment: { symptoms: { breathingDifficulty }, extended: respiratoryForm.normalize().value }
+      }));
+      formFlags.filter(flag => flag.tier === "urgent").forEach(flag => criticalSigns.push({ key: flag.id, label: isEn ? flag.en : flag.ar }));
+    }
     const isCritical = (oxygenLevel > 0 && oxygenLevel < 92) || (criticalSigns && criticalSigns.length > 0);
 
     if (isCritical && !window._emergencySubmissionConfirmed) {
@@ -21459,6 +21534,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       environmentalExposure: environmentalExposureSummary,
       atopyHistory: atopyHistorySummary,
       rescueInhalerUsage: rescueInhalerUsageSummary,
+      extendedSummary: respiratoryForm ? respiratoryForm.summary(isEn) : "",
       currentMedications: currentMedications || (isEn ? "Not provided" : "غير مسجل"),
       notes: notes || (isEn ? "Not provided" : "غير مسجل"),
       riskFactors,
@@ -21519,6 +21595,10 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
           atopyHistoryRaw: atopyHistory,
           rescueInhalerUsageRaw: rescueInhalerRaw || null,
           rescueInhalerUsageUnknownRaw: rescueInhalerUnknown,
+          oxygenNotMeasured,
+          extendedRaw,
+          criticalSymptomsRaw: criticalSymptomKeys,
+          formCompletionSeconds: respiratoryForm ? respiratoryForm.completionSeconds() : null,
           currentMedicationsRaw: currentMedications,
           notesRaw: notes,
           riskFactorsRaw: riskFactors,
@@ -21536,7 +21616,11 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
         }
 
         // ── حفظ في Firestore ──────────────────────────────────────────
-        const docRef = await db.collection("cases").add(caseData);
+        const caseDocument = window.HealthVibes?.RespiratoryCore
+          ? window.HealthVibes.RespiratoryCore.prepareCaseForPatientCreate(caseData)
+          : caseData;
+        const docRef = await db.collection("cases").add(caseDocument);
+        respiratoryForm?.resetTimer();
         console.log("✅ Standardized Case saved to Firestore:", docRef.id);
         if (window.HealthVibes?.AssessmentComparisonUI?.clearIndependentAssessmentContext) {
           window.HealthVibes.AssessmentComparisonUI.clearIndependentAssessmentContext();
@@ -21634,8 +21718,13 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
               </div>
             `;
           } else {
-            pendingAlertEl.hidden = true;
-            pendingAlertEl.innerHTML = "";
+            // Red flags other than oxygen must also reach the patient clearly.
+            const levelMessage = window.HealthVibes?.RespiratoryCore?.PATIENT_MESSAGES[caseData.priority];
+            pendingAlertEl.hidden = !levelMessage;
+            pendingAlertEl.className = `emergency-pending-banner ${{ urgent: "critical", high: "warning" }[caseData.priority] || "calm"}`;
+            pendingAlertEl.innerHTML = levelMessage
+              ? `<p class="emergency-banner-desc">${isEn ? levelMessage.en : levelMessage.ar}</p>${caseData.priority === "urgent" ? `<a href="tel:123" class="emergency-big-call-btn">📞 ${isEn ? "Call Ambulance (123)" : "اتصال بالإسعاف (123)"}</a>` : ""}`
+              : "";
           }
         }
 
