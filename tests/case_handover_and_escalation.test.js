@@ -26,7 +26,7 @@
  * 10. Handover rejection and cancellation lifecycles with mandatory reasons.
  */
 
-const assert = require('node:assert/strict');
+const assert = (function() { try { return require('node:assert/strict'); } catch (e) { return require('assert'); } })();
 const handoverService = require('../backend/case-handover-service');
 const { HANDOVER_STATUS, ESCALATION_STATUS, TARGET_QUEUES } = handoverService;
 

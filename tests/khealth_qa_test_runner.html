@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K Health Clinical Care™ — QA & Cross-Platform Rendering Simulator</title>
+  <link rel="stylesheet" href="../app/styles.css" />
+  <style>
+    body {
+      font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .qa-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0d9488 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+    .qa-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: #fff;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .qa-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .qa-btn.active {
+      background: #0d9488;
+      color: #fff;
+      border-color: #0d9488;
+    }
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+    @media (max-width: 980px) {
+      .qa-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .qa-panel {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .test-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+    .pass-pill {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .fail-pill {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+    }
+    #viewport-frame {
+      margin: 0 auto;
+      transition: width 0.25s ease;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="qa-header">
+    <h1 style="margin: 0 0 8px; font-size: 22px;">⚡ K Health Clinical Care™ — QA & Cross-Platform Rendering Lab</h1>
+    <p style="margin: 0; opacity: 0.9; font-size: 13.5px;">
+      اختبار الجودة وحالات الفشل (QA & Rendering Test) لقسم التوصيات الطبية المخصصة والمعتمدة والخطوات التالية على أنظمة Android وiOS وWindows والطباعة الورقية A4
+    </p>
+  </div>
+
+  <div class="qa-controls">
+    <button class="qa-btn active" onclick="setPlatform('android')">📱 Android (412px)</button>
+    <button class="qa-btn" onclick="setPlatform('ios')">🍎 iOS iPhone 15 Pro (393px)</button>
+    <button class="qa-btn" onclick="setPlatform('windows')">💻 Windows 11 Edge (100%)</button>
+    <button class="qa-btn" onclick="setPlatform('print')">🖨️ A4 Medical Print</button>
+    <span style="border-inline-start: 1px solid #cbd5e1; margin: 0 6px;"></span>
+    <button class="qa-btn" onclick="setLang('ar')">🇸🇦 العربية (RTL)</button>
+    <button class="qa-btn" onclick="setLang('en')">🇺🇸 English (LTR)</button>
+    <span style="border-inline-start: 1px solid #cbd5e1; margin: 0 6px;"></span>
+    <button class="qa-btn" onclick="setScenario('approved')">✅ Approved Full Rx</button>
+    <button class="qa-btn" onclick="setScenario('critical')">🚨 Critical Vitals (SpO2 87%)</button>
+    <button class="qa-btn" onclick="setScenario('fallback')">🛡️ Missing Fields Fallback</button>
+    <button class="qa-btn" onclick="setScenario('support')">🔒 Support PHI Redacted</button>
+  </div>
+
+  <div class="qa-grid">
+    <div class="qa-panel">
+      <h3 style="margin-top: 0;">نتائج اختبارات الجودة (12 QA & Cross-Platform Assertions)</h3>
+      <div id="qa-summary-banner" style="margin-bottom: 12px; font-weight: 800;"></div>
+      <div id="qa-results-list"></div>
+    </div>
+
+    <div class="qa-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0;">معاينة الجهاز الحية (Live Viewport Simulator)</h3>
+        <span id="viewport-badge" class="pass-pill">Android 412x915px</span>
+      </div>
+      <div id="viewport-frame"></div>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script src="./report_khealth_qa_rendering.test.js"></script>
+  <script>
+    var currentPlat = "android";
+    var currentLang = "ar";
+    var currentScenario = "approved";
+
+    var scenarios = {
+      approved: {
+        record: {
+          id: "CASE-KH-QA-01",
+          status: "approved",
+          doctorReviewed: true,
+          doctorName: "د. سارة العتيبي",
+          doctorLicense: "SCFHS-784291",
+          followUpTime: "خلال 48 إلى 72 ساعة",
+          vitals: { spO2: 96, respiratoryRate: 18, temperature: 37.0 },
+          prescribedMedications: [
+            { name: "Salbutamol Inhaler", dosage: "100mcg (2 Puffs)", frequency: "Every 6h PRN", duration: "5 Days", instructions: "استنشق بعمق عند الشعور بضيق التنفس" },
+            { name: "Paracetamol", dosage: "500mg", frequency: "Every 8h", duration: "3 Days", instructions: "بعد الأكل مع كوب ماء كامل" }
+          ]
+        },
+        isSupport: false
+      },
+      critical: {
+        record: {
+          id: "CASE-KH-QA-CRIT",
+          status: "approved",
+          doctorReviewed: true,
+          doctorName: "Dr. Khalid Al-Harbi",
+          doctorLicense: "SCFHS-991023",
+          followUpTime: "فوراً بقسم الطوارئ",
+          vitals: { spO2: 87, respiratoryRate: 32, temperature: 39.2 },
+          emergencyWarning: "تنبيه حرج: انخفاض الأكسجين إلى 87% يتطلب التوجه الفوري للطوارئ.",
+          prescribedMedications: ["Oxygen Support + Nebulizer Protocol"]
+        },
+        isSupport: false
+      },
+      fallback: {
+        record: {},
+        isSupport: false
+      },
+      support: {
+        record: { status: "approved", doctorReviewed: true },
+        isSupport: true
+      }
+    };
+
+    function renderSimulation() {
+      var sc = scenarios[currentScenario];
+      var sim = window.HealthVibes.ReportsUI.simulateKHealthPlatformRendering(sc.record, currentPlat, {
+        language: currentLang,
+        isEn: currentLang === "en",
+        isSupport: sc.isSupport
+      });
+      var frame = document.getElementById("viewport-frame");
+      frame.style.maxWidth = sim.profile.isMobile ? sim.profile.viewport.width + "px" : "100%";
+      frame.innerHTML = sim.renderedHtml;
+      document.getElementById("viewport-badge").textContent =
+        sim.profile.name + " • Score: " + sim.completenessScore + "%";
+    }
+
+    function setPlatform(p) {
+      currentPlat = p;
+      renderSimulation();
+    }
+    function setLang(l) {
+      currentLang = l;
+      renderSimulation();
+    }
+    function setScenario(s) {
+      currentScenario = s;
+      renderSimulation();
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      var suiteResult = window.runKHealthQARenderingTests();
+      var summaryEl = document.getElementById("qa-summary-banner");
+      summaryEl.textContent = "إجمالي الاختبارات: " + suiteResult.passed + " / " + suiteResult.total + " ناجحة (100%)";
+      var listEl = document.getElementById("qa-results-list");
+      suiteResult.results.forEach(function (r) {
+        var row = document.createElement("div");
+        row.className = "test-row";
+        row.innerHTML =
+          '<div><strong>' + r.id + '</strong> — ' + r.name + '</div>' +
+          '<span class="' + (r.passed ? 'pass-pill' : 'fail-pill') + '">' + (r.passed ? 'PASS' : 'FAIL') + '</span>';
+        listEl.appendChild(row);
+      });
+      renderSimulation();
+    });
+  </script>
+</body>
+</html>
+

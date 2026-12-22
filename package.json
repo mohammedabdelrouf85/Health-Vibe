@@ -74,6 +74,9 @@
     "dev:backend": "cd backend && node server.js",
     "prod:backend": "cd backend && node server.js",
     "test:operations": "node tests/operational_access.test.js",
+    "test:nuvoair": "node tests/report_nuvoair_vitals_symptoms.test.js && node tests/report_nuvoair_bilingual.test.js && node tests/report_nuvoair_privacy_access_control.test.js && node tests/report_nuvoair_qa_rendering.test.js",
+    "test:khealth": "node tests/report_khealth_recommendations_layout.test.js && node tests/report_backend_khealth_recommendations.test.js && node tests/report_khealth_bilingual.test.js && node tests/report_khealth_privacy_access_control.test.js && node tests/report_khealth_qa_rendering.test.js",
+    "test:buoy": "node tests/report_buoy_disclaimer_layout.test.js && node tests/report_backend_buoy_disclaimer.test.js && node tests/report_buoy_bilingual.test.js && node tests/report_buoy_privacy_access_control.test.js && node tests/report_buoy_qa_rendering.test.js",
     "test:clinical": "node tests/clinical_report_integrity.test.js",
     "test:clinical-input": "node tests/clinical_input_parsing.test.js",
     "test:hardening": "node tests/validation_hardening.test.js",
@@ -92,7 +95,8 @@
     "deploy:prod": "node scripts/deploy.js --env=production",
     "rollback:staging": "node scripts/rollback.js --env=staging",
     "rollback:prod": "node scripts/rollback.js --env=production",
-    "grant:owners": "node backend/scripts/grant-owners.js"
+    "grant:owners": "node backend/scripts/grant-owners.js",
+    "test:rology": "node tests/report_rology_footer_layout.test.js && node tests/report_backend_rology_footer.test.js && node tests/report_rology_bilingual.test.js && node tests/report_rology_privacy_access_control.test.js && node tests/report_rology_qa_rendering.test.js"
   },
   "keywords": [
     "health-vibe",

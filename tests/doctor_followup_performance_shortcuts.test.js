@@ -24,8 +24,8 @@
 
 'use strict';
 
-const assert = require('node:assert/strict');
-const path = require('node:path');
+const assert = require('assert');
+const path = require('path');
 
 // Setup minimal browser globals mock for Node.js
 class MockClassList {
@@ -236,7 +236,7 @@ async function runTest(name, fn) {
       preventDefault: () => {}
     };
 
-    const listeners = global.document._listeners?.get('keydown') || [];
+    const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
     assert.ok(listeners.length > 0, 'Keydown listener must be registered');
 
     listeners.forEach(fn => fn(evtF));
@@ -292,7 +292,7 @@ async function runTest(name, fn) {
       preventDefault: () => {}
     };
 
-    const listeners = global.document._listeners?.get('keydown') || [];
+    const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
     listeners.forEach(fn => fn(evtB));
 
     assert.strictEqual(global._lastScreen, 'appointments', 'Must navigate to appointments screen on Alt+B');
@@ -323,7 +323,7 @@ async function runTest(name, fn) {
     global.activeCaseId = caseId;
     DoctorUI.clearDraftNotes(caseId);
 
-    const listeners = global.document._listeners?.get('keydown') || [];
+    const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
 
     // Alt+Shift+1 -> within_24h
     listeners.forEach(fn => fn({
@@ -402,7 +402,7 @@ async function runTest(name, fn) {
       certifiedCaseId = id;
     };
 
-    const listeners = global.document._listeners?.get('keydown') || [];
+    const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
 
     // Dispatch Ctrl+Enter
     listeners.forEach(fn => fn({
@@ -586,7 +586,7 @@ async function runTest(name, fn) {
   // TEST 8: Doctor Shortcuts Modal (F1 / Alt+/) Toggles & Esc Key Dismissal
   // ---------------------------------------------------------------------------
   await runTest('Doctor Shortcuts Modal displays Doctolib shortcuts and Esc dismisses modal', () => {
-    const listeners = global.document._listeners?.get('keydown') || [];
+    const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
 
     // Open via F1
     listeners.forEach(fn => fn({

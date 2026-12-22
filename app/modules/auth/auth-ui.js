@@ -106,21 +106,21 @@
     }
 
     const isEn = (global.currentLanguage || "ar") === "en";
-    const linkingEngine = global.HealthVibes?.AuthLinking;
+    const linkingEngine = (global.HealthVibes && global.HealthVibes.AuthLinking);
     if (linkingEngine && typeof linkingEngine.renderProviderManagementHtml === "function") {
       target.innerHTML = linkingEngine.renderProviderManagementHtml(currentUser, isEn);
     }
   }
 
   async function handleLinkGoogle() {
-    const user = global.auth?.currentUser;
+    const user = (global.auth && global.auth.currentUser);
     const isEn = (global.currentLanguage || "ar") === "en";
     if (!user) {
       if (typeof global.showToast === "function") global.showToast(isEn ? "Please sign in first." : "يرجى تسجيل الدخول أولاً.");
       return;
     }
 
-    const linkingEngine = global.HealthVibes?.AuthLinking;
+    const linkingEngine = (global.HealthVibes && global.HealthVibes.AuthLinking);
     if (!linkingEngine) return;
 
     if (typeof global.showToast === "function") {
@@ -146,11 +146,11 @@
   }
 
   async function handleUnlinkProvider(providerId) {
-    const user = global.auth?.currentUser;
+    const user = (global.auth && global.auth.currentUser);
     const isEn = (global.currentLanguage || "ar") === "en";
     if (!user) return;
 
-    const linkingEngine = global.HealthVibes?.AuthLinking;
+    const linkingEngine = (global.HealthVibes && global.HealthVibes.AuthLinking);
     if (!linkingEngine) return;
 
     // First check canUnlink
@@ -185,7 +185,7 @@
 
   function openSetPasswordModal(options = {}) {
     const isEn = (global.currentLanguage || "ar") === "en";
-    const user = global.auth?.currentUser;
+    const user = (global.auth && global.auth.currentUser);
     if (!user) return;
 
     closeLinkingModal();
@@ -259,7 +259,7 @@
   async function handlePasswordFormSubmit(event, isReauth = false) {
     if (event && event.preventDefault) event.preventDefault();
     const isEn = (global.currentLanguage || "ar") === "en";
-    const user = global.auth?.currentUser;
+    const user = (global.auth && global.auth.currentUser);
     if (!user) return;
 
     const passInput = document.getElementById("linkingPasswordInput");
@@ -291,7 +291,7 @@
       submitBtn.textContent = isEn ? "Processing..." : "جاري المعالجة...";
     }
 
-    const linkingEngine = global.HealthVibes?.AuthLinking;
+    const linkingEngine = (global.HealthVibes && global.HealthVibes.AuthLinking);
     if (!linkingEngine) return;
 
     try {
@@ -337,8 +337,8 @@
 
   function openReauthModal(onSuccessCallback) {
     activeReauthCallback = onSuccessCallback;
-    const user = global.auth?.currentUser;
-    const { hasPassword, hasGoogle } = global.HealthVibes?.AuthLinking?.getLinkedProviders(user) || {};
+    const user = (global.auth && global.auth.currentUser);
+    const { hasPassword, hasGoogle } = (global.HealthVibes && global.HealthVibes.AuthLinking && global.HealthVibes.AuthLinking.getLinkedProviders(user)) || {};
 
     if (hasPassword) {
       openSetPasswordModal({ isReauth: true });
@@ -454,4 +454,4 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = AuthUI;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

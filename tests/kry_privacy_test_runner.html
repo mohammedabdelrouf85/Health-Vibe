@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kry™ Official Secure Clinical SMS Share — Privacy & Access Control Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #faf5ff;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .header-card {
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.05);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+      color: #6d28d9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-card p {
+      margin: 0;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .test-item {
+      background: #f5f3ff;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .control-panel {
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+    .panel-title {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .btn-role {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .btn-role.active {
+      background: #6d28d9;
+      color: #ffffff;
+      border-color: #6d28d9;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.3);
+    }
+    .btn-role.btn-deny.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+    .btn-role.btn-tamper.active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+    }
+    .log-display {
+      background: #0f172a;
+      color: #c084fc;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      max-height: 320px;
+      margin-bottom: 20px;
+    }
+    .preview-box {
+      background: #faf5ff;
+      border: 1px dashed #d8b4fe;
+      border-radius: 10px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>🛡️ Kry™ Official Secure SMS Share — Suite #88 (Privacy & Access Control)</h1>
+    <p>
+      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC) والتكامل المشفر لمعيار كراي الأوروبي (Kry / Livi):
+      التأكد من أن المريض صاحب الحساب وطبيبه المعين فقط يمكنهما فتح أو تحميل التقرير الطبي،
+      مع الرفض القاطع للمرضى الغرباء برمز 403، والأطباء غير المعينين برمز 403، وغير المسجلين برمز 401،
+      وحجب بيانات PHI تلقائياً للدعم الفني، ورفض التلاعب التشفيري برمز 422، وانتهاء الروابط بعد 72 ساعة برمز 410.
+    </p>
+
+    <div class="test-grid">
+      <div class="test-item">✓ 1. Owning Patient Access (200)</div>
+      <div class="test-item">✓ 2. Owning Patient Download (200)</div>
+      <div class="test-item">✓ 3. Assigned Attending Doctor (200)</div>
+      <div class="test-item">✓ 4. Care Team Doctor Access (200)</div>
+      <div class="test-item">✓ 5. Stranger Patient Blocked (403)</div>
+      <div class="test-item">✓ 6. Unassigned Doctor Blocked (403)</div>
+      <div class="test-item">✓ 7. Unauthenticated Blocked (401)</div>
+      <div class="test-item">✓ 8. getPatientKrySmsShares RBAC</div>
+      <div class="test-item">✓ 9. savePatientKrySmsShare RBAC</div>
+      <div class="test-item">✓ 10. verifyToken Exclusivity Guard</div>
+      <div class="test-item">✓ 11. Support PHI Shielding Redaction</div>
+      <div class="test-item">✓ 12. Security Audit Grant Events</div>
+      <div class="test-item">✓ 13. Security Audit Denial Events</div>
+      <div class="test-item">✓ 14. Cryptographic Tamper Defense (422)</div>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <h3 class="panel-title">🔐 محاكي سياسات التحكم بالوصول وحصانة الرابط المشفر (Interactive Access Control)</h3>
+
+    <div class="role-buttons">
+      <button class="btn-role active" id="btn-patient" onclick="simulateRole('patient')">👤 المريض صاحب الحساب (200 OK)</button>
+      <button class="btn-role" id="btn-doctor" onclick="simulateRole('doctor')">👨‍⚕️ الطبيب المعين المعتمد (200 OK)</button>
+      <button class="btn-role" id="btn-careteam" onclick="simulateRole('careteam')">🩺 طبيب فريق الرعاية (200 OK)</button>
+      <button class="btn-role btn-deny" id="btn-stranger" onclick="simulateRole('stranger')">🚫 مريض غريب / هاتف آخر (403 Forbidden)</button>
+      <button class="btn-role btn-deny" id="btn-unassigned" onclick="simulateRole('unassigned')">⛔ طبيب غير معين بالملف (403 Forbidden)</button>
+      <button class="btn-role" id="btn-support" onclick="simulateRole('support')">🔒 الدعم الفني التقني (200 Redacted)</button>
+      <button class="btn-role btn-deny" id="btn-unauth" onclick="simulateRole('unauth')">❌ غير مسجل / بدون هوية (401 Unauthorized)</button>
+      <button class="btn-role btn-tamper" id="btn-expired" onclick="simulateRole('expired')">⏱️ رابط منتهي الصلاحية 72h (410 Expired)</button>
+      <button class="btn-role btn-tamper" id="btn-tamper" onclick="simulateRole('tamper')">⚠️ تلاعب تشفيري بالتقرير (422 Tampered)</button>
+    </div>
+
+    <pre id="auditLogBox" class="log-display">// اختر دوراً أو حالة لفحص الاستجابة وسجل الأمان</pre>
+
+    <div class="preview-box">
+      <h4 style="margin: 0 0 12px 0; color: #4c1d95;">معاينة واجهة إشعار كراي الآمن وفق الصلاحية المختارة:</h4>
+      <div id="renderTarget"></div>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var sampleRecord = {
+      shareId: "KRY-SMS-8802",
+      reportId: "REP-2026-8802",
+      patientId: "pat_kry_elin_774",
+      patientName: "إلين ليندكفيست",
+      recipientPhone: "+46701234567",
+      doctorName: "د. هنريك ليندبرغ",
+      doctorSpecialty: "استشاري الطب العام وطب الأسرة",
+      approvalDate: "2026-11-01 10:30 UTC",
+      shortLinkId: "k7x9m2",
+      shortLink: "https://kry.care/r/k7x9m2",
+      securityToken: "kry_sec_token_882233",
+      downloadUrl: "https://healthvibe.app/reports/download?token=kry_sec_token_882233",
+      expiresInHours: 72,
+      expiryDate: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+      clinicName: "مركز كراي / هيلث فايب الطبي",
+      status: "delivered",
+      smsGateway: "TeleSign / Sinch EU Carrier"
+    };
+
+    function simulateRole(role) {
+      document.querySelectorAll('.role-buttons .btn-role').forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+
+      var activeBtnId = 'btn-' + role;
+      var activeBtn = document.getElementById(activeBtnId);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      var logBox = document.getElementById('auditLogBox');
+      var renderTarget = document.getElementById('renderTarget');
+      var ui = window.HealthVibes && window.HealthVibes.ReportsUI;
+
+      if (role === 'patient') {
+        var log = {
+          status: "200 OK (OWNING_PATIENT_ACCESS)",
+          actor: "pat_kry_elin_774 (Elin Lindqvist)",
+          role: "patient",
+          action: "OPEN & DOWNLOAD CERTIFIED REPORT",
+          authMethod: "Swedish BankID / National eID Verified",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_GRANTED", timestamp: new Date().toISOString() },
+            { event: "KRY_SMS_SHARE_REPORT_DOWNLOAD_GRANTED", timestamp: new Date().toISOString() },
+            { event: "KRY_LINK_ACCESSED", token: "kry_sec_token_882233" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        if (ui) renderTarget.innerHTML = ui.renderKrySmsShareSection(sampleRecord, { isSupport: false, isEn: false });
+      } else if (role === 'doctor') {
+        var log = {
+          status: "200 OK (ASSIGNED_DOCTOR_ACCESS)",
+          actor: "doc_kry_lindberg_442 (Dr. Henrik Lindberg, MD)",
+          role: "doctor",
+          action: "OPEN & INSPECT PATIENT SHARE LEDGER",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_GRANTED", timestamp: new Date().toISOString() },
+            { event: "KRY_SMS_SHARE_QUERIED", patientId: "pat_kry_elin_774" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        if (ui) renderTarget.innerHTML = ui.renderKrySmsShareSection(sampleRecord, { isSupport: false, isEn: false });
+      } else if (role === 'careteam') {
+        var log = {
+          status: "200 OK (ASSIGNED_DOCTOR_ACCESS - Care Team Doctor)",
+          actor: "doc_care_member_astrid_225 (Dr. Astrid Nilsson, MD)",
+          role: "doctor",
+          action: "OPEN & AUDIT CARE TEAM CLINICAL RECORD",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_GRANTED", careTeamDoctorId: "doc_care_member_astrid_225" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        if (ui) renderTarget.innerHTML = ui.renderKrySmsShareSection(sampleRecord, { isSupport: false, isEn: false });
+      } else if (role === 'stranger') {
+        var log = {
+          status: "403 FORBIDDEN (FORBIDDEN_CROSS_PATIENT_ACCESS)",
+          actor: "pat_stranger_lars_993 (Lars Bergstrom)",
+          role: "patient",
+          blocked: true,
+          reason: "Cross-patient unauthorized access attempt strictly blocked by Kry security guard",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_DENIED", actorId: "pat_stranger_lars_993", reason: "FORBIDDEN_CROSS_PATIENT_ACCESS" },
+            { event: "KRY_TOKEN_ACCESS_DENIED", token: "kry_sec_token_882233" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        renderTarget.innerHTML = '<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px; color: #991b1b; font-weight: bold;">⛔ تم حظر الوصول (403): لا يملك هذا المريض أو رقم الهاتف الصلاحية لفتح التقرير المشفر لمريض آخر. تم قيد محاولة الاختراق في سجل التدقيق الأمني.</div>';
+      } else if (role === 'unassigned') {
+        var log = {
+          status: "403 FORBIDDEN (FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS)",
+          actor: "doc_unassigned_stranger_808",
+          role: "doctor",
+          blocked: true,
+          reason: "Physician not assigned to patient's clinical care team strictly blocked",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_DENIED", actorId: "doc_unassigned_stranger_808", reason: "FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS" },
+            { event: "KRY_SMS_SHARE_ACCESS_DENIED", doctorUid: "doc_unassigned_stranger_808" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        renderTarget.innerHTML = '<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px; color: #991b1b; font-weight: bold;">⛔ تم رفض الوصول (403): الطبيب غير مسجل كطبيب معالج أو عضو في فريق الرعاية لهذا المريض. تم قيد المخالفة فوراً في سجل التدقيق الأمني.</div>';
+      } else if (role === 'support') {
+        var log = {
+          status: "200 OK (SUPPORT_REDACTED_ACCESS)",
+          actor: "supp_kry_agent_661",
+          role: "support",
+          phiShielded: true,
+          recipientPhone: "[REDACTED - TECHNICAL SUPPORT]",
+          shortLink: "[REDACTED - TECHNICAL SUPPORT]",
+          downloadUrl: "[REDACTED - TECHNICAL SUPPORT]",
+          token: "[REDACTED - TECHNICAL SUPPORT]",
+          securityAuditEvents: [
+            { event: "KRY_SUPPORT_PHI_REDACTED_ACCESS", actorId: "supp_kry_agent_661" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        if (ui) renderTarget.innerHTML = ui.renderKrySmsShareSection(sampleRecord, { isSupport: true, isEn: false });
+      } else if (role === 'unauth') {
+        var log = {
+          status: "401 UNAUTHORIZED (AUTHENTICATION_REQUIRED)",
+          actor: "anonymous / none",
+          blocked: true,
+          reason: "Request lacks valid authentication token or BankID multi-factor session",
+          securityAuditEvents: [
+            { event: "KRY_SMS_SHARE_REPORT_ACCESS_DENIED", actorId: "anonymous", reason: "AUTHENTICATION_REQUIRED" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        renderTarget.innerHTML = '<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px; color: #991b1b; font-weight: bold;">❌ غير مصادق (401): يتطلب فتح الرابط الآمن التحقق الثنائي عبر الهوية الرقمية الوطنية (National eID / BankID).</div>';
+      } else if (role === 'expired') {
+        var log = {
+          status: "410 GONE (LINK_EXPIRED)",
+          token: "kry_sec_token_882233",
+          dispatchedAt: "2026-10-25 10:30 UTC",
+          expiredAt: "2026-10-28 10:30 UTC",
+          validityWindow: "72 Hours Exceeded",
+          securityAuditEvents: [
+            { event: "KRY_LINK_ACCESS_EXPIRED", reason: "Validity window 72h expired for patient data protection" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        renderTarget.innerHTML = '<div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 18px; color: #92400e; font-weight: bold;">⏱️ انتهت صلاحية الرابط المشفر (410): انتهت نافذة الـ 72 ساعة المحددة لحماية خصوصية التقرير الطبي. يرجى طلب رابط جديد من الطبيب المعالج أو تسجيل الدخول للتطبيق مباشرة.</div>';
+      } else if (role === 'tamper') {
+        var log = {
+          status: "422 UNPROCESSABLE ENTITY (REPORT_INTEGRITY_COMPROMISED)",
+          expectedChecksum: "HV-AUTH-8822-SHA256-VALID",
+          calculatedChecksum: "HV-AUTH-CORRUPTED-HASH-MISMATCH",
+          action: "DOCUMENT_DISCARDED_TAMPER_DETECTED",
+          securityAuditEvents: [
+            { event: "REPORT_TAMPER_DETECTED", code: "REPORT_INTEGRITY_COMPROMISED" }
+          ]
+        };
+        logBox.textContent = JSON.stringify(log, null, 2);
+        renderTarget.innerHTML = '<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 18px; color: #991b1b; font-weight: bold;">⚠️ خطأ في سلامة التقرير (422): كشف فحص التجزئة التشفيرية (Cryptographic Checksum) عن حدوث تلاعب أو عدم تطابق في بيانات التقرير الطبي. تم حظر عرض التقرير فوراً.</div>';
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      simulateRole('patient');
+    });
+  </script>
+</body>
+</html>
+

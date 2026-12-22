@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NuvoAir Medical Privacy &amp; Access Control Test Runner</title>
+  <style>
+    body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
+    h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
+    .pass { color: #4ade80; font-weight: bold; }
+    .fail { color: #f87171; font-weight: bold; }
+    .summary { margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border: 1px solid #475569; }
+    .summary.all-pass { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  </style>
+</head>
+<body>
+  <h1>NuvoAir Medical™ Privacy &amp; Access Control Verification Runner</h1>
+  <div id="results"></div>
+
+  <!-- Browser Shims for CommonJS and Node builtins -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'fail';
+      errDiv.textContent = `[SCRIPT_ERROR] line ${line}: ${msg}`;
+      document.getElementById('results').appendChild(errDiv);
+    };
+    window.__dirname = '.';
+    window.process = { env: { REPORT_INTEGRITY_SALT: 'healthvibe-ada-integrity-key-2026' } };
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+
+    const cryptoShim = {
+      createHash: function(algo) {
+        return this.createHmac(algo, '');
+      },
+      createHmac: function(algo, secret) {
+        return {
+          update: function(str) {
+            this._str = (this._str || '') + str;
+            return this;
+          },
+          digest: function(encoding) {
+            let hash = 0;
+            const combined = secret + '::' + this._str;
+            for (let i = 0; i < combined.length; i++) {
+              hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+              hash |= 0;
+            }
+            return Math.abs(hash).toString(16).padStart(16, '0') + 'beef1234';
+          }
+        };
+      }
+    };
+
+    const inMemFs = {};
+    const fsShim = {
+      existsSync: function(p) { return Boolean(inMemFs[p]); },
+      mkdirSync: function(p) { inMemFs[p] = true; return true; },
+      writeFileSync: function(p, content) { inMemFs[p] = content; return true; },
+      statSync: function(p) { return { size: (inMemFs[p] || '').length }; }
+    };
+
+    const pathShim = {
+      join: function(...parts) {
+        return parts.join('/').replace(/\/+/g, '/');
+      }
+    };
+
+    window.require = function(mod) {
+      if (mod === 'crypto') return cryptoShim;
+      if (mod === 'fs') return fsShim;
+      if (mod === 'path') return pathShim;
+      if (mod === './audit-service' || mod.indexOf('audit-service') !== -1) {
+        return {
+          logEvent: function(ev) {
+            window._lastAuditEvent = ev;
+          }
+        };
+      }
+      return {};
+    };
+  </script>
+
+  <!-- Load Dependencies -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script src="../backend/report-generation-service.js"></script>
+
+  <!-- Test Execution Script -->
+  <script>
+    const reportService = window.module.exports;
+    const reportsUI = (window.HealthVibes && window.HealthVibes.ReportsUI) || window.module.exports;
+    const resultsEl = document.getElementById('results');
+
+    let totalTests = 0;
+    let passedTests = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+    assert.equal = assert.strictEqual;
+    assert.ok = function(val, msg) {
+      if (!val) throw new Error(msg || "Expected truthy value, got " + val);
+    };
+
+    function runTest(testNum, testTitle, testFn) {
+      totalTests++;
+      const p = document.createElement('div');
+      try {
+        testFn();
+        passedTests++;
+        p.className = 'pass';
+        p.textContent = `[PASS] Test ${testNum}: ${testTitle}`;
+      } catch (err) {
+        p.className = 'fail';
+        p.textContent = `[FAIL] Test ${testNum}: ${testTitle} - ${err.message}`;
+      }
+      resultsEl.appendChild(p);
+    }
+
+    reportService.resetStores();
+
+    const doctorAttending = {
+      uid: 'doc_sarah_pulmonology',
+      role: 'doctor',
+      name: 'د. سارة المنصور',
+      licenseNumber: 'MOH-SA-98214',
+      specialty: 'Pulmonology / أمراض صدرية'
+    };
+
+    const patientOwner = {
+      uid: 'pat_tariq_respiratory',
+      role: 'patient',
+      displayName: 'طارق عبد العزيز',
+      name: 'طارق عبد العزيز',
+      mrn: 'MRN-782910',
+      nationalId: '1087654321'
+    };
+
+    const caseData = {
+      id: 'case_nuvoair_asthma_01',
+      patientId: 'pat_tariq_respiratory',
+      patientName: 'طارق عبد العزيز',
+      patientMrn: 'MRN-782910',
+      nationalId: '1087654321',
+      patientAge: 42,
+      patientGender: 'ذكر',
+      diagnosis: 'الربو القصبي الحاد (Acute Bronchial Asthma Exacerbation)',
+      vitals: {
+        spO2: 91,
+        respiratoryRate: 26,
+        temperature: 38.4,
+        pulse: 104
+      },
+      symptoms: {
+        breathingDifficulty: 'severe',
+        coughLevel: 'moderate',
+        chestPain: 'mild',
+        duration: '3 days',
+        progression: 'Worsening on moderate exertion'
+      },
+      patientNotes: 'Patient reports severe nocturnal shortness of breath.',
+      careTeamDoctorIds: ['doc_care_team_consultant_02']
+    };
+
+    const generated = reportService.generateReport(caseData, doctorAttending);
+    const report = generated.report;
+
+    // Test 1
+    runTest(1, 'Owning patient can open certified report containing NuvoAir summary (200 OWNING_PATIENT_ACCESS)', () => {
+      const res = reportService.openReport(report.reportRef, patientOwner);
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.access.allowed, true);
+      assert.strictEqual(res.access.code, 'OWNING_PATIENT_ACCESS');
+      assert.strictEqual(res.report.patientId, patientOwner.uid);
+      assert.ok(res.report.nuvoairAssessment, 'NuvoAir assessment must be attached');
+      assert.strictEqual(res.report.nuvoairAssessment.vitals.spO2.value, 91);
+    });
+
+    // Test 2
+    runTest(2, 'Owning patient can download certified NuvoAir report with digital watermark (200 OWNING_PATIENT_ACCESS)', () => {
+      const resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
+      assert.strictEqual(resHtml.success, true);
+      assert.strictEqual(resHtml.contentType, 'text/html; charset=utf-8');
+      assert.ok(resHtml.payload.indexOf('NuvoAir') !== -1, 'Must include NuvoAir section');
+      assert.ok(resHtml.watermark.indexOf(patientOwner.uid) !== -1, 'Watermark must include patient UID');
+
+      const resJson = reportService.downloadReport(report.reportRef, patientOwner, { format: 'json' });
+      assert.strictEqual(resJson.success, true);
+      const parsed = JSON.parse(resJson.payload);
+      assert.strictEqual(parsed.patientId, patientOwner.uid);
+    });
+
+    // Test 3
+    runTest(3, 'Assigned attending physician can open and download report (200 ASSIGNED_DOCTOR_ACCESS)', () => {
+      const resOpen = reportService.openReport(report.reportRef, doctorAttending);
+      assert.strictEqual(resOpen.success, true);
+      assert.strictEqual(resOpen.access.code, 'ASSIGNED_DOCTOR_ACCESS');
+      assert.strictEqual(resOpen.report.doctor.name, doctorAttending.name);
+
+      const resDownload = reportService.downloadReport(report.reportRef, doctorAttending, { format: 'html' });
+      assert.strictEqual(resDownload.success, true);
+      assert.ok(resDownload.watermark.indexOf(doctorAttending.uid) !== -1);
+    });
+
+    // Test 4
+    runTest(4, 'Care team physician in careTeamDoctorIds can access report (200 ASSIGNED_DOCTOR_ACCESS)', () => {
+      const careTeamDoctor = { uid: 'doc_care_team_consultant_02', role: 'doctor' };
+      const res = reportService.openReport(report.reportRef, careTeamDoctor);
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.access.code, 'ASSIGNED_DOCTOR_ACCESS');
+    });
+
+    // Test 5
+    runTest(5, 'Third-party patient is strictly blocked with 403 FORBIDDEN_CROSS_PATIENT_ACCESS', () => {
+      const intruderPatient = { uid: 'pat_intruder_99', role: 'patient' };
+
+      let blockedOpen = false;
+      try {
+        reportService.openReport(report.reportRef, intruderPatient);
+      } catch (err) {
+        blockedOpen = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_CROSS_PATIENT_ACCESS');
+      }
+      assert.strictEqual(blockedOpen, true, 'Intruder patient must be blocked from open');
+
+      let blockedDownload = false;
+      try {
+        reportService.downloadReport(report.reportRef, intruderPatient, { format: 'html' });
+      } catch (err) {
+        blockedDownload = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_CROSS_PATIENT_ACCESS');
+      }
+      assert.strictEqual(blockedDownload, true, 'Intruder patient must be blocked from download');
+    });
+
+    // Test 6
+    runTest(6, 'Unassigned doctor is strictly blocked with 403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS', () => {
+      const unassignedDoctor = { uid: 'doc_stranger_888', role: 'doctor' };
+
+      let blockedOpen = false;
+      try {
+        reportService.openReport(report.reportRef, unassignedDoctor);
+      } catch (err) {
+        blockedOpen = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+      }
+      assert.strictEqual(blockedOpen, true, 'Unassigned doctor must be blocked from open');
+
+      let blockedDownload = false;
+      try {
+        reportService.downloadReport(report.reportRef, unassignedDoctor, { format: 'html' });
+      } catch (err) {
+        blockedDownload = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+      }
+      assert.strictEqual(blockedDownload, true, 'Unassigned doctor must be blocked from download');
+    });
+
+    // Test 7
+    runTest(7, 'Unauthenticated request without credentials is rejected with 401 AUTHENTICATION_REQUIRED', () => {
+      let blockedNull = false;
+      try {
+        reportService.openReport(report.reportRef, null);
+      } catch (err) {
+        blockedNull = true;
+        assert.strictEqual(err.statusCode, 401);
+        assert.strictEqual(err.code, 'AUTHENTICATION_REQUIRED');
+      }
+      assert.strictEqual(blockedNull, true, 'Null authContext must throw 401');
+
+      let blockedEmptyUid = false;
+      try {
+        reportService.openReport(report.reportRef, { uid: '' });
+      } catch (err) {
+        blockedEmptyUid = true;
+        assert.strictEqual(err.statusCode, 401);
+        assert.strictEqual(err.code, 'AUTHENTICATION_REQUIRED');
+      }
+      assert.strictEqual(blockedEmptyUid, true, 'Empty uid must throw 401');
+    });
+
+    // Test 8
+    runTest(8, 'getReportNuvoAirSummary strictly enforces access control and shields PHI for support role', () => {
+      const patSummary = reportService.getReportNuvoAirSummary(report.reportRef, patientOwner);
+      assert.strictEqual(patSummary.success, true);
+      assert.strictEqual(patSummary.isSupportRedacted, false);
+      assert.strictEqual(patSummary.nuvoairAssessment.vitals.spO2.value, 91);
+
+      let unassignedBlocked = false;
+      try {
+        reportService.getReportNuvoAirSummary(report.reportRef, { uid: 'doc_stranger_888', role: 'doctor' });
+      } catch (err) {
+        unassignedBlocked = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+      }
+      assert.strictEqual(unassignedBlocked, true, 'Unassigned doctor must be blocked');
+
+      const supportSummary = reportService.getReportNuvoAirSummary(report.reportRef, { uid: 'agent_support_1', role: 'support' });
+      assert.strictEqual(supportSummary.success, true);
+      assert.strictEqual(supportSummary.isSupportRedacted, true);
+      assert.strictEqual(supportSummary.nuvoairAssessment.clinicalContext.patientNotes, '🔒 Redacted for Support View');
+    });
+
+    // Test 9
+    runTest(9, 'Support role triggers PHI shielding in UI rendering (data-support-redacted="true")', () => {
+      const htmlAr = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(caseData, { isSupport: true, language: 'ar' });
+      assert.ok(htmlAr.indexOf('data-support-redacted="true"') !== -1, 'Must have data-support-redacted="true"');
+      assert.ok(htmlAr.indexOf('القياسات الحيوية والأعراض السريرية محجوبة') !== -1, 'Must display Arabic redaction header');
+      assert.strictEqual(htmlAr.indexOf('91'), -1, 'SpO2 91 must not be leaked');
+      assert.strictEqual(htmlAr.indexOf('38.4'), -1, 'Temp 38.4 must not be leaked');
+
+      const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(caseData, { isSupport: true, language: 'en' });
+      assert.ok(htmlEn.indexOf('PHI Redacted') !== -1, 'Must have PHI Redacted badge');
+      const validation = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(htmlEn);
+      assert.strictEqual(validation.isValid, true);
+      assert.strictEqual(validation.isRedacted, true);
+    });
+
+    // Test 10
+    runTest(10, 'Security audit trail records access and download events with actor, IP, and timestamp', () => {
+      const auditLogs = reportService.getReportSecurityAuditEvents(report.reportRef);
+      assert.ok(Array.isArray(auditLogs), 'Audit logs must be an array');
+      assert.ok(auditLogs.length >= 4, 'Should have multiple recorded security events');
+
+      const accessGranted = auditLogs.filter(e => e.eventType === 'NUVOAIR_REPORT_ACCESS_GRANTED' || e.eventType === 'REPORT_OPENED');
+      assert.ok(accessGranted.length >= 1, 'Must have recorded access granted');
+
+      const accessDenied = auditLogs.filter(e => e.eventType === 'NUVOAIR_REPORT_ACCESS_DENIED' || e.eventType === 'REPORT_ACCESS_DENIED');
+      assert.ok(accessDenied.length >= 1, 'Must have recorded access denied');
+
+      const supportRedacted = auditLogs.filter(e => e.eventType === 'NUVOAIR_SUPPORT_PHI_REDACTED_ACCESS');
+      assert.ok(supportRedacted.length >= 1, 'Must have recorded support PHI redacted access');
+    });
+
+    // Test 11
+    runTest(11, 'Cryptographic checksum validation detects tampered reports (422 REPORT_INTEGRITY_COMPROMISED)', () => {
+      const rawReport = reportService.findReport(report.reportRef);
+      const originalMrn = rawReport.patientMrn;
+
+      rawReport.patientMrn = 'MRN-HACKED-TAMPERED';
+
+      let blockedTamper = false;
+      try {
+        reportService.openReport(report.reportRef, doctorAttending);
+      } catch (err) {
+        blockedTamper = true;
+        assert.strictEqual(err.statusCode, 422);
+        assert.strictEqual(err.code, 'REPORT_INTEGRITY_COMPROMISED');
+      }
+
+      rawReport.patientMrn = originalMrn;
+      assert.strictEqual(blockedTamper, true, 'Tampered report must be rejected with 422');
+    });
+
+    // Test 12
+    runTest(12, 'getPatientVitalsTimeline strictly enforces cross-patient and physician assignment boundaries', () => {
+      const patRes = reportService.getPatientVitalsTimeline(patientOwner.uid, patientOwner);
+      assert.strictEqual(patRes.success, true);
+      assert.strictEqual(patRes.patientId, patientOwner.uid);
+
+      const docRes = reportService.getPatientVitalsTimeline(patientOwner.uid, doctorAttending);
+      assert.strictEqual(docRes.success, true);
+
+      let patBlocked = false;
+      try {
+        reportService.getPatientVitalsTimeline(patientOwner.uid, { uid: 'pat_intruder_99', role: 'patient' });
+      } catch (err) {
+        patBlocked = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_CROSS_PATIENT_ACCESS');
+      }
+      assert.strictEqual(patBlocked, true, 'Intruder patient must be blocked from timeline');
+
+      let docBlocked = false;
+      try {
+        reportService.getPatientVitalsTimeline(patientOwner.uid, { uid: 'doc_stranger_888', role: 'doctor' });
+      } catch (err) {
+        docBlocked = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+      }
+      assert.strictEqual(docBlocked, true, 'Unassigned doctor must be blocked from timeline');
+    });
+
+    // Test 13
+    runTest(13, 'saveReportToFile enforces caller authorization and rejects unauthorized callers', () => {
+      const saveRes = reportService.saveReportToFile(report.reportRef, null, doctorAttending);
+      assert.strictEqual(saveRes.success, true);
+
+      let blockedSave = false;
+      try {
+        reportService.saveReportToFile(report.reportRef, null, { uid: 'pat_intruder_99', role: 'patient' });
+      } catch (err) {
+        blockedSave = true;
+        assert.strictEqual(err.statusCode, 403);
+        assert.strictEqual(err.code, 'FORBIDDEN_CROSS_PATIENT_ACCESS');
+      }
+      assert.strictEqual(blockedSave, true, 'Intruder patient must be blocked from saving report file');
+    });
+
+    // Final summary DOM element
+    const summaryEl = document.createElement('div');
+    summaryEl.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
+    summaryEl.textContent = `NuvoAir Privacy & Access Control Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
+    document.body.appendChild(summaryEl);
+  </script>
+</body>
+</html>

@@ -13,7 +13,35 @@
 
 const assert = require('assert');
 const fs = require('fs');
-const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
+const path = require('path');
+const vm = require('vm');
+
+let doctorUiSource = fs.readFileSync(path.resolve(__dirname, '../../app/modules/doctor/doctor-ui.js'), 'utf8')
+  .replace(/\?\./g, '.')
+  .replace(/\?\?/g, '||');
+
+const mockWin = {
+  addEventListener: function() {},
+  HealthVibes: { DoctorService: {} },
+  auth: { currentUser: { uid: 'dr_sarah' } }
+};
+mockWin.window = mockWin;
+mockWin.global = mockWin;
+
+const context = {
+  console: console,
+  Date: Date,
+  window: mockWin,
+  global: mockWin,
+  document: {
+    getElementById: function() { return null; },
+    querySelectorAll: function() { return []; }
+  },
+  localStorage: { getItem: function() { return null; }, setItem: function() {} }
+};
+vm.createContext(context);
+vm.runInContext(doctorUiSource, context);
+const DoctorUI = context.window.HealthVibes.DoctorUI;
 
 console.log('🌐 Starting Doctor Private Notes Bilingual & Translation Tests...\n');
 

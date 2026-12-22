@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buoy Health™ Bilingual Arabic/English & BiDi Visual Test Suite</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #1e293b;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      color: white;
+      padding: 24px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.18);
+    }
+    .lang-switcher-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .switch-btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: 1.5px solid #0284c7;
+      background: white;
+      color: #0284c7;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .switch-btn.active {
+      background: #0284c7;
+      color: white;
+    }
+    .preview-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0c4a6e;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #e0f2fe;
+      padding-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-banner">
+    <h1 style="margin: 0; font-size: 22px;">🌐 Buoy Health™ Bilingual Arabic/English & BiDi Typography Suite</h1>
+    <p style="margin: 6px 0 0 0; font-size: 13.5px; opacity: 0.95;">
+      التحقق من التعريب وضمان سلامة الخطوط والمحاذاة وعزل اتجاه الأرقام (<bdi class="bidi-isolate" dir="ltr">997 / 123 / 911</bdi>) باللغتين العربية والإنجليزية
+    </p>
+  </div>
+
+  <div class="lang-switcher-bar">
+    <button class="switch-btn active" id="btn-both" onclick="showMode('both')">عرض اللغتين جنباً إلى جنب (Arabic & English)</button>
+    <button class="switch-btn" id="btn-ar" onclick="showMode('ar')">الوضع العربي فقط (RTL - Cairo)</button>
+    <button class="switch-btn" id="btn-en" onclick="showMode('en')">English Only Mode (LTR - Inter)</button>
+  </div>
+
+  <div id="container-ar" class="preview-card">
+    <div class="section-title">1. النسخة العربية الرسمية المعربة (RTL - Arabic Certified PRD Standard)</div>
+    <div id="render-ar"></div>
+  </div>
+
+  <div id="container-en" class="preview-card" dir="ltr" style="font-family: 'Inter', sans-serif;">
+    <div class="section-title">2. Certified English PRD Standard (LTR - English Typography)</div>
+    <div id="render-en"></div>
+  </div>
+
+  <div class="preview-card">
+    <div class="section-title">3. إشعار الدعم الفني المحمي وفق معايير الخصوصية (Support Role Bilingual PHI Redaction)</div>
+    <div id="render-support"></div>
+  </div>
+
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var sampleCase = {
+      id: "case_buoy_bilingual_demo",
+      reportRef: "HV-REP-2026-BUOY-DEMO",
+      patientName: "نورة القحطاني",
+      patientId: "patient_noura_501",
+      doctorName: "د. عبد الله الشمري",
+      doctorLicense: "SCFHS-90218",
+      timing: { iso: new Date().toISOString() }
+    };
+
+    var ui = window.ReportsUI || reportsUI;
+    if (ui && ui.renderBuoyMedicalDisclaimerBox) {
+      document.getElementById('render-ar').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'ar', isEn: false });
+      document.getElementById('render-en').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'en', isEn: true });
+      document.getElementById('render-support').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'ar', isSupport: true });
+    }
+
+    function showMode(mode) {
+      document.querySelectorAll('.switch-btn').forEach(b => b.classList.remove('active'));
+      var cardAr = document.getElementById('container-ar');
+      var cardEn = document.getElementById('container-en');
+
+      if (mode === 'ar') {
+        document.getElementById('btn-ar').classList.add('active');
+        cardAr.style.display = 'block';
+        cardEn.style.display = 'none';
+      } else if (mode === 'en') {
+        document.getElementById('btn-en').classList.add('active');
+        cardAr.style.display = 'none';
+        cardEn.style.display = 'block';
+      } else {
+        document.getElementById('btn-both').classList.add('active');
+        cardAr.style.display = 'block';
+        cardEn.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>
+

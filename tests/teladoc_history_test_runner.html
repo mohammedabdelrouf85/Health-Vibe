@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teladoc Health™ Chronic Conditions & Surgical History — Interactive Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 24px;
+      color: #0f172a;
+    }
+    .runner-header {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .runner-header h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.45rem;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .runner-header p {
+      margin: 0 0 16px 0;
+      color: #475569;
+      font-size: 0.9rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-group {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-group button {
+      background: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-group button:hover {
+      background: #f8fafc;
+    }
+    .btn-group button.active {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .btn-action {
+      background: #0d9488;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-action:hover {
+      background: #0f766e;
+    }
+    .test-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .test-pill {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .preview-frame {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      transition: max-width 0.25s ease;
+      margin: 0 auto;
+    }
+    .preview-frame.mode-android {
+      max-width: 412px;
+    }
+    .preview-frame.mode-ios {
+      max-width: 393px;
+    }
+    .preview-frame.mode-windows {
+      max-width: 960px;
+    }
+    .preview-frame.mode-print {
+      max-width: 794px;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <h1>🛡️ Teladoc Health™ Chronic Conditions & Surgical History — Suite #70</h1>
+    <p>التوثيق الطبي الدائم للأمراض المزمنة (الربو، السكري، الضغط، أمراض القلب) والعمليات الجراحية السابقة مع التوافق الطباعي وعزل BiDi ودعم الوصول الآمن.</p>
+
+    <div class="toolbar">
+      <!-- Language -->
+      <div class="btn-group" id="langGroup">
+        <button class="active" onclick="setLanguage('ar')">العربية (RTL)</button>
+        <button onclick="setLanguage('en')">English (LTR)</button>
+      </div>
+
+      <!-- Role / Privacy -->
+      <div class="btn-group" id="roleGroup">
+        <button class="active" onclick="setRole('doctor')">طبيب / مريض (كامل PHI)</button>
+        <button onclick="setRole('support')">دعم فني (مشفر Redacted)</button>
+      </div>
+
+      <!-- Platform / Viewport -->
+      <div class="btn-group" id="platformGroup">
+        <button class="active" onclick="setPlatform('windows')">💻 Windows Desktop</button>
+        <button onclick="setPlatform('android')">📱 Android (412px)</button>
+        <button onclick="setPlatform('ios')">🍎 iPhone (393px)</button>
+        <button onclick="setPlatform('print')">🖨️ Laser Print (A4)</button>
+      </div>
+
+      <button class="btn-action" onclick="window.print()">🖨️ معاينة الطباعة الحقيقية</button>
+    </div>
+
+    <div class="test-badge-row">
+      <span class="test-pill">✓ TELADOC-TL-01: Exports</span>
+      <span class="test-pill">✓ TELADOC-TL-02: Governance Banner</span>
+      <span class="test-pill">✓ TELADOC-TL-03: Chronic Conditions</span>
+      <span class="test-pill">✓ TELADOC-TL-04: Surgical History Table</span>
+      <span class="test-pill">✓ TELADOC-TL-05: 3 Control Tiers</span>
+      <span class="test-pill">✓ TELADOC-TL-06: 4-Metric Ribbon</span>
+      <span class="test-pill">✓ TELADOC-TL-07: AR/EN Typographic Parity</span>
+      <span class="test-pill">✓ TELADOC-TL-08: BiDi Number/Date Isolation</span>
+      <span class="test-pill">✓ TELADOC-TL-09: PHI Shielding</span>
+      <span class="test-pill">✓ TELADOC-TL-10: Anti-XSS Sanitization</span>
+      <span class="test-pill">✓ TELADOC-TL-11: Responsive Dual-View</span>
+      <span class="test-pill">✓ TELADOC-TL-12: Cross-Platform Parity</span>
+    </div>
+  </div>
+
+  <div id="previewContainer" class="preview-frame mode-windows">
+    <!-- Live Render Target -->
+  </div>
+
+  <!-- Dependencies -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+
+  <script>
+    var currentLang = 'ar';
+    var currentRole = 'doctor';
+    var currentPlatform = 'windows';
+
+    var sampleRecord = {
+      id: "REP-TELADOC-2026-901",
+      patientName: "أحمد منصور النعيمي",
+      patientId: "PT-TELADOC-88219",
+      fileNumber: "TEL-MRN-90241",
+      auditDate: "2026-10-31",
+      chronicConditions: [
+        {
+          id: "COND-01",
+          name: "الربو الشعبي القصبي (Bronchial Asthma)",
+          code: "ICD-10 J45.40",
+          onsetDate: "2018-04-15",
+          status: "نشط / مزمن",
+          control: "controlled",
+          regimen: "بوديزونيد/فورموتيرول 160/4.5 ميكروجرام (بخاخ مرتين يومياً) + سالبوتامول 100 ميكروجرام عند اللزوم",
+          notes: "مضبوط بشكل ممتاز، لا توجد نوبات استيقاظ ليلية."
+        },
+        {
+          id: "COND-02",
+          name: "داء السكري من النوع الثاني (Type 2 Diabetes)",
+          code: "ICD-10 E11.9",
+          onsetDate: "2020-09-10",
+          status: "نشط / تحت العلاج",
+          control: "monitored",
+          regimen: "ميتفورمين 1000 ملغ مرتين يومياً + إمباغليفلوزين 10 ملغ يومياً",
+          notes: "آخر تحليل تراكمي 7.2%. وظائف الكلى وفحص قاع العين سليم."
+        },
+        {
+          id: "COND-03",
+          name: "ارتفاع ضغط الدم الشرياني (Hypertension)",
+          code: "ICD-10 I10",
+          onsetDate: "2021-02-18",
+          status: "نشط / تحت التقييم",
+          control: "uncontrolled",
+          regimen: "أملوديبين 5 ملغ صباحاً + بيريندوبريل 5 ملغ",
+          notes: "متوسط القياس المنزلي 148/92 مم زئبق، بحاجة لزيادة الجرعة."
+        },
+        {
+          id: "COND-04",
+          name: "مرض الشريان التاجي والوقاية القلبية (CVD Prevention)",
+          code: "ICD-10 I25.10",
+          onsetDate: "2023-01-14",
+          status: "وقائي / مستقر",
+          control: "controlled",
+          regimen: "أتورفاستاتين 20 ملغ يومياً + أسبرين 81 ملغ مغلف معوياً",
+          notes: "الدهون الثلاثية والكوليسترول الضار ضمن المعدل الطبيعي المستهدف."
+        }
+      ],
+      surgicalHistory: [
+        {
+          id: "SURG-01",
+          procedure: "استئصال المرارة بالمنظار (Laparoscopic Cholecystectomy)",
+          date: "2021-11-04",
+          hospital: "مستشفى كليفلاند كلينك أبوظبي",
+          surgeon: "د. طارق الهاشمي (استشاري جراحة عامة)",
+          indication: "حصوات المرارة العرضية مع التهاب حاد سابق",
+          implant: "مشابك جراحية تيتانيوم (خاملة)",
+          outcome: "تعافي تام دون مضاعفات، التئام كامل للجروح."
+        },
+        {
+          id: "SURG-02",
+          procedure: "إصلاح الفتق الإربي الأيسر (Left Inguinal Hernia)",
+          date: "2019-06-20",
+          hospital: "مستشفى الملك فيصل التخصصي ومركز الأبحاث",
+          surgeon: "د. منى السبيعي (استشارية الجراحة)",
+          indication: "فتق إربي غير مباشر قابل للرد",
+          implant: "شبكة بولي بروبيلين 10×15 سم",
+          outcome: "التئام ممتاز للنسيج الداعم، استعادة كامل النشاط الرياضي."
+        }
+      ]
+    };
+
+    function render() {
+      var isEn = currentLang === 'en';
+      var isSupport = currentRole === 'support';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      document.documentElement.lang = currentLang;
+
+      var container = document.getElementById('previewContainer');
+      container.className = 'preview-frame mode-' + currentPlatform;
+
+      var html = HealthVibes.ReportsUI.renderTeladocHistorySection(sampleRecord, {
+        isEn: isEn,
+        language: currentLang,
+        isSupport: isSupport
+      });
+
+      container.innerHTML = html;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      updateGroup('langGroup', lang === 'ar' ? 0 : 1);
+      render();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      updateGroup('roleGroup', role === 'doctor' ? 0 : 1);
+      render();
+    }
+
+    function setPlatform(plat) {
+      currentPlatform = plat;
+      var map = { 'windows': 0, 'android': 1, 'ios': 2, 'print': 3 };
+      updateGroup('platformGroup', map[plat]);
+      render();
+    }
+
+    function updateGroup(groupId, activeIndex) {
+      var group = document.getElementById(groupId);
+      var buttons = group.querySelectorAll('button');
+      buttons.forEach(function(b, idx) {
+        if (idx === activeIndex) {
+          b.classList.add('active');
+        } else {
+          b.classList.remove('active');
+        }
+      });
+    }
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
+

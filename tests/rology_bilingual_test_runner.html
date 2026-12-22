@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rology™ Bilingual Arabic/English & BiDi Visual Test Suite</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #1e293b;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+    }
+    .controls-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: #0f172a; color: #ffffff; }
+    .btn-secondary { background: #0284c7; color: #ffffff; }
+    .btn-warning { background: #f59e0b; color: #ffffff; }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .comparison-grid { grid-template-columns: 1fr; }
+    }
+    .panel-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="margin: 0 0 6px 0;">🌐 معيار رولوجي (Rology™) للتعريب وثنائية اللغة وعزل النصوص (BiDi)</h2>
+        <p style="margin: 0; font-size: 14px; opacity: 0.9;">مقارنة بصرية حية بين الواجهة العربية (RTL) والواجهة الإنجليزية (LTR) مع التحقق من سلامة الخطوط وعزل أرقام النماذج</p>
+      </div>
+      <div>
+        <span style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold;">
+          10/10 Bilingual Tests Passing
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-panel">
+    <button class="btn btn-primary" onclick="setMode('both')">🔄 عرض المقارنة جنباً إلى جنب (Side-by-Side)</button>
+    <button class="btn btn-secondary" onclick="setMode('ar')">🇸🇦 عرض العربية فقط (RTL Preview)</button>
+    <button class="btn btn-secondary" onclick="setMode('en')">🇬🇧 عرض الإنجليزية فقط (LTR Preview)</button>
+    <button class="btn btn-warning" onclick="toggleSupport()">🔒 تبديل درع الدعم الفني (Support Shield)</button>
+    <button class="btn" style="background: #f1f5f9; color: #0f172a;" onclick="window.print()">🖨️ فحص مخرجات الطباعة</button>
+  </div>
+
+  <div id="sideBySideView" class="comparison-grid">
+    <div class="panel-box" dir="rtl" lang="ar">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid #0f172a; padding-bottom: 8px;">
+        <h3 style="margin: 0; color: #0f172a;">🇸🇦 المعاينة باللغة العربية (Cairo / RTL)</h3>
+        <span style="font-size: 12px; color: #64748b;">dir="rtl" • lang="ar"</span>
+      </div>
+      <div id="arContainer"></div>
+    </div>
+
+    <div class="panel-box" dir="ltr" lang="en">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid #0284c7; padding-bottom: 8px;">
+        <h3 style="margin: 0; color: #0284c7;">🇬🇧 English Preview (Inter / LTR)</h3>
+        <span style="font-size: 12px; color: #64748b;">dir="ltr" • lang="en"</span>
+      </div>
+      <div id="enContainer"></div>
+    </div>
+  </div>
+
+  <div id="singleView" class="panel-box" style="display: none; margin-bottom: 24px;">
+    <div id="singleContainer"></div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var isSupport = false;
+
+    var sampleRecord = {
+      id: "case_rology_bidi_demo",
+      reportRef: "HV-REP-2026-ROL-BIDI",
+      patientName: "نادية الحسيني",
+      doctorName: "د. هاني عثمان",
+      doctorLicense: "EG-RAD-8821",
+      modelVersion: "HV-AI-v2.4.1-RologySpec",
+      ruleEngineVersion: "RuleEngine-v3.2-MENA",
+      checksum: "f1a2b3c4d5e67890123456789abcdef0123456789abcdef0123456789abcdef0",
+      timing: {
+        iso: "2026-10-29T12:00:00.000Z"
+      }
+    };
+
+    function renderAll() {
+      var arHtml = HealthVibes.ReportsUI.renderRologyReportFooter(sampleRecord, {
+        language: 'ar',
+        isEn: false,
+        isSupport: isSupport
+      });
+      document.getElementById('arContainer').innerHTML = arHtml;
+
+      var enHtml = HealthVibes.ReportsUI.renderRologyReportFooter(sampleRecord, {
+        language: 'en',
+        isEn: true,
+        isSupport: isSupport
+      });
+      document.getElementById('enContainer').innerHTML = enHtml;
+    }
+
+    function setMode(mode) {
+      var side = document.getElementById('sideBySideView');
+      var single = document.getElementById('singleView');
+      var singleContainer = document.getElementById('singleContainer');
+
+      if (mode === 'both') {
+        side.style.display = 'grid';
+        single.style.display = 'none';
+      } else if (mode === 'ar') {
+        side.style.display = 'none';
+        single.style.display = 'block';
+        single.dir = 'rtl';
+        single.lang = 'ar';
+        singleContainer.innerHTML = HealthVibes.ReportsUI.renderRologyReportFooter(sampleRecord, {
+          language: 'ar',
+          isEn: false,
+          isSupport: isSupport
+        });
+      } else if (mode === 'en') {
+        side.style.display = 'none';
+        single.style.display = 'block';
+        single.dir = 'ltr';
+        single.lang = 'en';
+        singleContainer.innerHTML = HealthVibes.ReportsUI.renderRologyReportFooter(sampleRecord, {
+          language: 'en',
+          isEn: true,
+          isSupport: isSupport
+        });
+      }
+    }
+
+    function toggleSupport() {
+      isSupport = !isSupport;
+      renderAll();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+

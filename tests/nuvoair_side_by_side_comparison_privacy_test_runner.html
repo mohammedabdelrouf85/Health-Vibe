@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NuvoAir™ Side-by-Side Comparison — Privacy & Access Control Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07101f;
+      --card-bg: #0f1d33;
+      --border-color: #1e3a5f;
+      --accent-teal: #0d9488;
+      --accent-cyan: #14b8a6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      margin: 0;
+      padding: 24px;
+      color: var(--text-main);
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.45rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn.active {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      border-color: #14b8a6;
+      box-shadow: 0 0 12px rgba(13, 148, 136, 0.5);
+    }
+    .btn.danger.active {
+      background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+      border-color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+    }
+    .btn.support.active {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+    .sim-container {
+      background: #020617;
+      border: 2px dashed #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 440px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .preview-card {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      padding: 20px;
+      width: 100%;
+      max-width: 900px;
+      transition: all 0.3s ease;
+    }
+    .blocked-screen {
+      background: #1e1b2e;
+      border: 2px solid #ef4444;
+      border-radius: 16px;
+      padding: 40px;
+      text-align: center;
+      color: #f8fafc;
+      width: 100%;
+      max-width: 700px;
+    }
+    .blocked-screen .icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+    .blocked-screen h2 {
+      color: #ef4444;
+      margin: 0 0 12px 0;
+      font-size: 1.5rem;
+    }
+    .blocked-screen p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin: 0 0 20px 0;
+      line-height: 1.6;
+    }
+    .status-code-pill {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .spec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .spec-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .spec-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .audit-log-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .audit-entry {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1><span>🛡️</span> NuvoAir™ Side-by-Side Dual Report Comparison — Privacy & Access Control</h1>
+    <p>
+      محاكاة حية لقواعد الأمان والتحكم في الوصول المشددة (HIPAA § 164.312): قصر الاطلاع والتحميل على المريض صاحب الحساب وطبيبه المعالج فقط،
+      وحجب البيانات الصحية الحساسة تلقائياً للدعم الفني (Zero-PHI)، مع حظر ومحاصرة أي وصول غير مصرح به فوراً.
+    </p>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">اختر هوية المستخدم (Security Context):</span>
+      <button class="btn active" id="btn-patient" onclick="setActor('patient')">👤 المريض صاحب الحساب (200 OK)</button>
+      <button class="btn" id="btn-doctor" onclick="setActor('doctor')">🩺 الطبيب المعالج المعين (200 OK)</button>
+      <button class="btn" id="btn-careteam" onclick="setActor('careteam')">👥 فريق الرعاية المشرف (200 OK)</button>
+      <button class="btn support" id="btn-support" onclick="setActor('support')">🛡️ الدعم الفني (Zero-PHI Redacted)</button>
+      <button class="btn danger" id="btn-stranger" onclick="setActor('stranger')">🚫 مريض غريب (403 Forbidden)</button>
+      <button class="btn danger" id="btn-unassigned" onclick="setActor('unassigned')">🚫 طبيب غير معين (403 Forbidden)</button>
+      <button class="btn danger" id="btn-guest" onclick="setActor('guest')">⚠️ زائر غير مسجل (401 Unauthorized)</button>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">اللغة:</span>
+      <button class="btn active" id="btn-ar" onclick="setLanguage('ar')">🇸🇦 العربية (RTL)</button>
+      <button class="btn" id="btn-en" onclick="setLanguage('en')">🇬🇧 English (LTR)</button>
+      <button class="btn" style="margin-right: auto; background: #0d9488; color: #fff;" onclick="testDownload()">📥 تجربة تحميل الشهادة الرقمية</button>
+    </div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card">
+      <div class="spec-title">حالة التفويض (Auth Status)</div>
+      <div class="spec-val" id="spec-status" style="color: #10b981;">200 AUTHORIZED</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">مستوى كشف البيانات (PHI Exposure)</div>
+      <div class="spec-val" id="spec-phi" style="color: #38bdf8;">Full Clinical PHI</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">صلاحية التحميل (Export Eligibility)</div>
+      <div class="spec-val" id="spec-export" style="color: #10b981;">Allowed (Certified)</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">رقم المقارنة المعتمد</div>
+      <div class="spec-val" style="color: var(--accent-cyan); font-family: monospace;">CMP-NUVO-2026-7231</div>
+    </div>
+  </div>
+
+  <div class="sim-container">
+    <div id="render-target" style="width: 100%; display: flex; justify-content: center;"></div>
+  </div>
+
+  <div class="audit-log-panel">
+    <h3 style="margin-top: 0; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
+      <span>📜</span> سجل التدقيق الأمني الحي (Non-Repudiation Audit Trail)
+    </h3>
+    <div id="audit-log-entries"></div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentActor = 'patient';
+    var currentLang = 'ar';
+
+    var actors = {
+      patient: { uid: 'pat_nuvo_101', role: 'patient', name: 'د. هدى عبد الرحيم المنشاوي', allowed: true },
+      doctor: { uid: 'doc_assigned_881', role: 'doctor', name: 'د. طارق الغامدي (طبيب معالج)', allowed: true },
+      careteam: { uid: 'doc_care_team_992', role: 'doctor', name: 'د. ليلى المنصور (فريق الرعاية)', allowed: true },
+      support: { uid: 'supp_agent_042', role: 'support', name: 'مهندس الدعم الفني', allowed: true, isRedacted: true },
+      stranger: { uid: 'pat_stranger_999', role: 'patient', name: 'مريض غريب', allowed: false, code: '403 FORBIDDEN_CROSS_PATIENT_ACCESS', msgAr: 'عذراً، لا تملك تصريحاً لعرض سجل المقارنة السريرية لمريض آخر حفاظاً على سرية البيانات الطبية.', msgEn: 'Access Denied: You cannot view another patient\'s clinical comparison record.' },
+      unassigned: { uid: 'doc_intruder_666', role: 'doctor', name: 'طبيب غير معين', allowed: false, code: '403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS', msgAr: 'عذراً، يقتصر الاطلاع على الطبيب المعالج المعين وأعضاء فريق الرعاية السريرية المعتمدين فقط.', msgEn: 'Access Denied: Only the assigned attending physician and care team can view this clinical comparison.' },
+      guest: { uid: null, role: 'guest', name: 'مستخدم غير مسجل', allowed: false, code: '401 AUTHENTICATION_REQUIRED', msgAr: 'يلزم تسجيل الدخول بمصادقة ثنائية صالحة للوصول إلى هذا التقرير.', msgEn: 'Authentication Required: Please sign in with valid clinical credentials.' }
+    };
+
+    var baseData = {
+      comparisonId: "CMP-NUVO-2026-7231",
+      patientName: "د. هدى عبد الرحيم المنشاوي",
+      patientNameEn: "Dr. Hoda El-Menshawy",
+      patientMrn: "HV-NUVO-101-ALPHA",
+      patientId: "pat_nuvo_101",
+      assignedDoctorId: "doc_assigned_881",
+      careTeamDoctorIds: ["doc_care_team_992"],
+      baseline: {
+        date: "2026-10-03",
+        reportRef: "HV-REP-202610-1001",
+        doctor: "د. طارق الغامدي",
+        spO2: 92,
+        fev1: 68,
+        dyspneaGrade: 3,
+        symptoms: "سعال جاف متكرر، أزيز خفيف، وضيق تنفس عند بذل مجهود بسيط"
+      },
+      current: {
+        date: "2026-11-03",
+        reportRef: "HV-REP-202611-2002",
+        doctor: "د. طارق الغامدي",
+        spO2: 98,
+        fev1: 84,
+        dyspneaGrade: 1,
+        symptoms: "تحسن سريري ملحوظ، هدوء تام للسعال، والقدرة على ممارسة الأنشطة اليومية بدون إجهاد"
+      }
+    };
+
+    var auditLogs = [
+      { id: 'aud_init_1', type: 'NUVOAIR_COMPARISON_RECORDED', actor: 'doc_assigned_881', time: '2026-11-03 00:50:12', status: 'PERSISTED' }
+    ];
+
+    function setActor(actorKey) {
+      currentActor = actorKey;
+      document.querySelectorAll('.toolbar button').forEach(function(btn) {
+        if (btn.id === 'btn-' + actorKey) btn.classList.add('active');
+        else if (btn.id && btn.id.indexOf('btn-') === 0 && ['ar', 'en'].indexOf(btn.id.replace('btn-', '')) === -1) {
+          btn.classList.remove('active');
+        }
+      });
+
+      var act = actors[actorKey];
+      if (act.allowed) {
+        if (act.isRedacted) {
+          auditLogs.unshift({ id: 'aud_' + Date.now(), type: 'NUVOAIR_COMPARISON_SUPPORT_REDACTED', actor: act.uid, time: new Date().toLocaleTimeString(), status: 'MASKED_ZERO_PHI' });
+        } else {
+          auditLogs.unshift({ id: 'aud_' + Date.now(), type: 'NUVOAIR_COMPARISON_ACCESSED', actor: act.uid, time: new Date().toLocaleTimeString(), status: 'GRANTED' });
+        }
+      } else {
+        auditLogs.unshift({ id: 'aud_' + Date.now(), type: 'NUVOAIR_COMPARISON_ACCESS_DENIED', actor: act.uid || 'ANONYMOUS', time: new Date().toLocaleTimeString(), status: act.code });
+      }
+
+      render();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ar' ? 'rtl' : 'ltr');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      render();
+    }
+
+    function testDownload() {
+      var act = actors[currentActor];
+      if (!act.allowed) {
+        alert(currentLang === 'ar' ? 'مرفوض: غير مصرح لك بتحميل شهادة هذا المريض!' : 'Denied: You are not authorized to download this report certificate!');
+        return;
+      }
+      if (act.isRedacted) {
+        auditLogs.unshift({ id: 'aud_' + Date.now(), type: 'NUVOAIR_COMPARISON_DOWNLOAD_DENIED', actor: act.uid, time: new Date().toLocaleTimeString(), status: '403 FORBIDDEN_SUPPORT_DOWNLOAD_PHI' });
+        alert(currentLang === 'ar' ? 'حظر أمني: يُحظر على موظفي الدعم الفني تحميل الشهادات الرسمية لمنع تسريب بيانات PHI.' : 'Security Block: Support staff are prohibited from downloading official PHI certificates.');
+        renderAuditLogs();
+        return;
+      }
+      auditLogs.unshift({ id: 'aud_' + Date.now(), type: 'NUVOAIR_COMPARISON_DOCUMENT_GENERATED', actor: act.uid, time: new Date().toLocaleTimeString(), status: 'CERTIFIED_SIGNATURE_GENERATED' });
+      alert(currentLang === 'ar' ? 'تم اعتماد وتوليد وثيقة المقارنة الموقعة رقمياً (NUVOAIR-CMP-SIG-...) بنجاح!' : 'Digitally certified comparison document (NUVOAIR-CMP-SIG-...) generated successfully!');
+      renderAuditLogs();
+    }
+
+    function render() {
+      var act = actors[currentActor];
+      var isEn = (currentLang === 'en');
+      var container = document.getElementById('render-target');
+
+      if (!act.allowed) {
+        document.getElementById('spec-status').textContent = act.code;
+        document.getElementById('spec-status').style.color = '#ef4444';
+        document.getElementById('spec-phi').textContent = 'Zero PHI (Blocked)';
+        document.getElementById('spec-phi').style.color = '#ef4444';
+        document.getElementById('spec-export').textContent = 'Blocked (403/401)';
+        document.getElementById('spec-export').style.color = '#ef4444';
+
+        container.innerHTML = '<div class="blocked-screen">' +
+          '<div class="icon">🛑</div>' +
+          '<h2>' + (isEn ? 'Access Forbidden' : 'تم رفض الوصول — غير مصرح') + '</h2>' +
+          '<p>' + (isEn ? act.msgEn : act.msgAr) + '</p>' +
+          '<div class="status-code-pill">' + act.code + '</div>' +
+          '</div>';
+      } else {
+        var isSupport = Boolean(act.isRedacted);
+        document.getElementById('spec-status').textContent = '200 AUTHORIZED';
+        document.getElementById('spec-status').style.color = '#10b981';
+        document.getElementById('spec-phi').textContent = isSupport ? 'Zero-PHI Shielded' : 'Full Clinical PHI';
+        document.getElementById('spec-phi').style.color = isSupport ? '#f59e0b' : '#38bdf8';
+        document.getElementById('spec-export').textContent = isSupport ? 'Blocked (Support Role)' : 'Allowed (Certified)';
+        document.getElementById('spec-export').style.color = isSupport ? '#ef4444' : '#10b981';
+
+        var html = reportsUI.renderNuvoAirComparisonSection(baseData, {
+          isEn: isEn,
+          isSupport: isSupport
+        });
+        container.innerHTML = '<div class="preview-card">' + html + '</div>';
+      }
+
+      renderAuditLogs();
+    }
+
+    function renderAuditLogs() {
+      var logHtml = '';
+      auditLogs.slice(0, 7).forEach(function(log) {
+        logHtml += '<div class="audit-entry">' +
+          '<span style="color: #38bdf8;">' + log.type + '</span>' +
+          '<span style="color: #94a3b8;">Actor: ' + log.actor + '</span>' +
+          '<span style="color: ' + (log.status.indexOf('DENIED') !== -1 || log.status.indexOf('403') !== -1 || log.status.indexOf('401') !== -1 ? '#ef4444' : (log.status.indexOf('MASKED') !== -1 ? '#f59e0b' : '#10b981')) + ';">' + log.status + '</span>' +
+          '<span style="color: #64748b;">' + log.time + '</span>' +
+          '</div>';
+      });
+      document.getElementById('audit-log-entries').innerHTML = logHtml;
+    }
+
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>

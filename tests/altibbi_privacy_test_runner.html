@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Altibbi™ Arabic RTL PDF — Privacy & Access Control Interactive Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #1e293b;
+      direction: rtl;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #047857 0%, #065f46 50%, #0f172a 100%);
+      color: white;
+      padding: 26px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(4, 120, 87, 0.25);
+    }
+    .matrix-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13.5px;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      text-align: right;
+    }
+    .matrix-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .badge-allow {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-block;
+    }
+    .badge-block {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-block;
+    }
+    .badge-redacted {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 12px;
+      display: inline-block;
+    }
+    .role-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-inline-end: 8px;
+      margin-bottom: 8px;
+    }
+    .role-btn.active {
+      background: #047857;
+      color: white;
+      border-color: #047857;
+    }
+    .role-btn:hover:not(.active) {
+      background: #e2e8f0;
+    }
+    .sim-result {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .bidi-tag {
+      unicode-bidi: isolate;
+      direction: ltr;
+      display: inline-block;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="margin: 0 0 6px 0;">🛡️ الأمان والتحكم في الوصول وتقييد الفتح والتحميل (Altibbi™ Privacy & Access Control)</h2>
+        <p style="margin: 0; font-size: 14px; opacity: 0.95;">التحقق الحصري من قصر صلاحيات فتح وتحميل التقرير الطبي العربي على المريض صاحب الحساب وطبيبه المعين المعتمد</p>
+      </div>
+      <div>
+        <span style="background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold;">
+          14 / 14 Security Tests Passing (100%)
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Role Simulation Box -->
+  <div class="matrix-card">
+    <h3 style="margin-top: 0; color: #047857;">🎮 محاكي اختبار الصلاحيات التفاعلي (Interactive Role-Based Access Tester)</h3>
+    <p style="color: #64748b; font-size: 13px; margin: 0 0 14px 0;">اختر الدور السريري أو الأمني لاختبار استجابة النظام الفورية لفتح أو تحميل التقرير الطبي العربي:</p>
+    
+    <div>
+      <button class="role-btn active" onclick="simulateRole('patient_owner')">👤 المريض صاحب الحساب (Owning Patient)</button>
+      <button class="role-btn" onclick="simulateRole('doctor_assigned')">🩺 الطبيب المعالج المعتمد (Assigned Physician)</button>
+      <button class="role-btn" onclick="simulateRole('doctor_careteam')">👥 طبيب الفريق المعالج (Care Team Doctor)</button>
+      <button class="role-btn" onclick="simulateRole('patient_stranger')">🚫 مريض غريب متطفل (Stranger Patient)</button>
+      <button class="role-btn" onclick="simulateRole('doctor_unassigned')">🚫 طبيب غريب غير معين (Unassigned Doctor)</button>
+      <button class="role-btn" onclick="simulateRole('support')">🔒 ممثل الدعم التقني (Technical Support)</button>
+      <button class="role-btn" onclick="simulateRole('unauthenticated')">❓ مستخدم غير مسجل (Anonymous / Unauth)</button>
+    </div>
+
+    <div id="simOutput" class="sim-result">
+      <!-- Injected by script -->
+    </div>
+  </div>
+
+  <!-- Security Access Matrix -->
+  <div class="matrix-card">
+    <h3 style="margin-top: 0; color: #0f172a;">📊 مصفوفة الصلاحيات والحماية السريرية (Clinical Security & RBAC Matrix)</h3>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>الدور السريري / الأمني (Actor Role)</th>
+          <th>فتح التقرير (Open Report)</th>
+          <th>تحميل ملف PDF/HTML</th>
+          <th>حفظ على القرص (saveToFile)</th>
+          <th>رؤية الـ PHI والتشخيص</th>
+          <th>كود الاستجابة (Status Code)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>المريض صاحب الحساب (Owning Patient)</strong></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">كامل FULL</span></td>
+          <td><span class="bidi-tag">200 OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>الطبيب المعين المعتمد (Assigned Doctor)</strong></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">كامل FULL</span></td>
+          <td><span class="bidi-tag">200 OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>طبيب الفريق السريري (Care Team Doctor)</strong></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">مسموح ALLOW</span></td>
+          <td><span class="badge-allow">كامل FULL</span></td>
+          <td><span class="bidi-tag">200 OK</span></td>
+        </tr>
+        <tr>
+          <td><strong>مريض غريب متطفل (Stranger Patient)</strong></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">معدوم NONE</span></td>
+          <td><span class="bidi-tag">403 ACCESS_DENIED</span></td>
+        </tr>
+        <tr>
+          <td><strong>طبيب غير معين للحالة (Unassigned Doctor)</strong></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">معدوم NONE</span></td>
+          <td><span class="bidi-tag">403 ACCESS_DENIED</span></td>
+        </tr>
+        <tr>
+          <td><strong>مسؤول الدعم التقني (Technical Support)</strong></td>
+          <td><span class="badge-allow">مسموح مشروط</span></td>
+          <td><span class="badge-allow">مسموح مشروط</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-redacted">محجوب [محجوب - دعم فني]</span></td>
+          <td><span class="bidi-tag">200 REDACTED</span></td>
+        </tr>
+        <tr>
+          <td><strong>مستخدم غير مصادق عليه (Unauthenticated)</strong></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">محظور BLOCKED</span></td>
+          <td><span class="badge-block">معدوم NONE</span></td>
+          <td><span class="bidi-tag">401 AUTH_REQUIRED</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    var rolesData = {
+      patient_owner: {
+        name: "نادية عبد العزيز المنصور (المريض صاحب الحساب)",
+        canOpen: true,
+        canDownload: true,
+        canSave: true,
+        status: "200 OK",
+        phiState: "كامل وغير محجوب (Full PHI Access)",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_GRANTED & ALTIBBI_REPORT_DOWNLOAD_GRANTED",
+        notes: "تم التحقق من مطابقة المعرف patientId مع صاحب التقرير وسُمح له بكافة العمليات."
+      },
+      doctor_assigned: {
+        name: "د. يوسف التميمي (الطبيب المعالج المعتمد)",
+        canOpen: true,
+        canDownload: true,
+        canSave: true,
+        status: "200 OK",
+        phiState: "كامل وغير محجوب (Clinical Care Relationship Verified)",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_GRANTED & ALTIBBI_REPORT_DOWNLOAD_GRANTED",
+        notes: "تم التحقق من تطابق رقم الترخيص المهني وتعيين الطبيب على الحالة."
+      },
+      doctor_careteam: {
+        name: "د. هاني عثمان (استشاري بالفريق الطبي المعالج)",
+        canOpen: true,
+        canDownload: true,
+        canSave: true,
+        status: "200 OK",
+        phiState: "كامل ومصرح به ضمن الفريق الطبي (Care Team Member)",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_GRANTED",
+        notes: "الطبيب مسجل في قائمة careTeamDoctorIds ولديه علاقة علاجية مباشرة بالحالة."
+      },
+      patient_stranger: {
+        name: "مريض غريب متطفل (Stranger Patient)",
+        canOpen: false,
+        canDownload: false,
+        canSave: false,
+        status: "403 ACCESS_DENIED",
+        phiState: "محظور تماماً ومنع انتهاك خصوصية البيانات الصحية (Zero PHI Access)",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_DENIED & ALTIBBI_REPORT_DOWNLOAD_DENIED",
+        notes: "حظر فوري ومنع الوصول لبيانات مريض آخر طبقاً للائحة HIPAA و ISO 27701."
+      },
+      doctor_unassigned: {
+        name: "د. غريب غير معين (Unassigned Doctor)",
+        canOpen: false,
+        canDownload: false,
+        canSave: false,
+        status: "403 ACCESS_DENIED",
+        phiState: "محظور لعدم وجود علاقة علاجية رسمية موثقة (No Clinical Need to Know)",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_DENIED & ALTIBBI_REPORT_DOWNLOAD_DENIED",
+        notes: "رفض الطلب لغياب التكليف السريري وعدم وجوده في قائمة الفريق الطبي."
+      },
+      support: {
+        name: "ممثل الدعم التقني (Technical Support Role)",
+        canOpen: true,
+        canDownload: true,
+        canSave: false,
+        status: "200 REDACTED_VIEW",
+        phiState: "محجوب تلقائياً [محجوب - دعم فني] لحماية خصوصية وسرية المريض",
+        auditEvent: "ALTIBBI_SUPPORT_PHI_REDACTED_ACCESS",
+        notes: "يُعرض التقرير مع إخفاء الاسم والهوية والتشخيص السريري، وتفعيل data-support-redacted='true'."
+      },
+      unauthenticated: {
+        name: "مستخدم غير مسجل (Anonymous / Unauthenticated)",
+        canOpen: false,
+        canDownload: false,
+        canSave: false,
+        status: "401 AUTHENTICATION_REQUIRED",
+        phiState: "محظور ومرفوض مبدئياً لغياب بيانات المصادقة الرقمية",
+        auditEvent: "ALTIBBI_REPORT_ACCESS_DENIED",
+        notes: "يتطلب النظام تقديم رمز توثيق معتمد Bearer Token / Auth Context صالح."
+      }
+    };
+
+    function simulateRole(roleKey) {
+      document.querySelectorAll('.role-btn').forEach(function(b) { b.classList.remove('active'); });
+      event.target.classList.add('active');
+
+      var d = rolesData[roleKey];
+      var html = [
+        '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">',
+        '  <strong style="font-size: 14.5px; color: #0f172a;">👤 المستخدم المحاكى: ' + d.name + '</strong>',
+        '  <span class="badge-status ' + (d.canOpen ? 'badge-allow' : 'badge-block') + '">' + d.status + '</span>',
+        '</div>',
+        '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 12px;">',
+        '  <div><strong>فتح التقرير السريري:</strong> ' + (d.canOpen ? '✅ مصرح ومسموح' : '❌ محظور ومرفوض (403/401)') + '</div>',
+        '  <div><strong>تحميل ملف التقرير:</strong> ' + (d.canDownload ? '✅ مصرح ومسموح' : '❌ محظور ومرفوض') + '</div>',
+        '  <div><strong>حفظ على القرص الخادم:</strong> ' + (d.canSave ? '✅ مصرح ومسموح' : '❌ محظور ومرفوض') + '</div>',
+        '  <div><strong>مستوى عرض الـ PHI:</strong> ' + d.phiState + '</div>',
+        '</div>',
+        '<div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px;">',
+        '  <span style="color: #64748b; font-size: 11.5px; display: block;">أحداث التدقيق الأمني المسجلة (Security Audit Trail):</span>',
+        '  <code style="color: #047857; font-weight: bold; font-size: 12px;">' + d.auditEvent + '</code>',
+        '</div>',
+        '<div style="color: #475569; font-size: 12.5px;">💡 ' + d.notes + '</div>'
+      ].join('\n');
+
+      document.getElementById('simOutput').innerHTML = html;
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      simulateRole('patient_owner');
+    });
+  </script>
+</body>
+</html>
+

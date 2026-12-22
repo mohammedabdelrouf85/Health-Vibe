@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>K Health Clinical Care™ Privacy &amp; Access Control Test Runner</title>
+  <style>
+    body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
+    h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
+    .pass { color: #4ade80; font-weight: bold; }
+    .fail { color: #f87171; font-weight: bold; }
+    .summary { margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border: 1px solid #475569; }
+    .summary.all-pass { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  </style>
+</head>
+<body>
+  <h1>⚡ K Health Clinical Care™ Privacy &amp; Access Control Verification Runner</h1>
+  <div id="results"></div>
+
+  <!-- Browser Shims for CommonJS and Node builtins -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'fail';
+      errDiv.textContent = `[SCRIPT_ERROR] line ${line}: ${msg}`;
+      document.getElementById('results').appendChild(errDiv);
+    };
+    window.__dirname = '.';
+    window.process = { env: { REPORT_INTEGRITY_SALT: 'healthvibe-ada-integrity-key-2026' } };
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+
+    const cryptoShim = {
+      createHash: function(algo) {
+        return this.createHmac(algo, '');
+      },
+      createHmac: function(algo, secret) {
+        return {
+          update: function(str) {
+            this._str = (this._str || '') + str;
+            return this;
+          },
+          digest: function(encoding) {
+            let hash = 0;
+            const combined = secret + '::' + this._str;
+            for (let i = 0; i < combined.length; i++) {
+              hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+              hash |= 0;
+            }
+            return Math.abs(hash).toString(16).padStart(16, '0') + 'beef1234';
+          }
+        };
+      }
+    };
+
+    const inMemFs = {};
+    const fsShim = {
+      existsSync: function(p) { return Boolean(inMemFs[p]); },
+      mkdirSync: function(p) { inMemFs[p] = true; return true; },
+      writeFileSync: function(p, content) { inMemFs[p] = content; return true; },
+      statSync: function(p) { return { size: (inMemFs[p] || '').length }; }
+    };
+
+    const pathShim = {
+      join: function(...parts) {
+        return parts.join('/').replace(/\/+/g, '/');
+      }
+    };
+
+    window.require = function(mod) {
+      if (mod === 'crypto') return cryptoShim;
+      if (mod === 'fs') return fsShim;
+      if (mod === 'path') return pathShim;
+      if (mod === './audit-service' || mod.indexOf('audit-service') !== -1) {
+        return {
+          logEvent: function(ev) {
+            window._lastAuditEvent = ev;
+          }
+        };
+      }
+      return {};
+    };
+  </script>
+
+  <!-- Load Dependencies -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script src="../backend/report-generation-service.js"></script>
+
+  <!-- Test Execution Script -->
+  <script>
+    const reportService = window.module.exports;
+    const reportsUI = (window.HealthVibes && window.HealthVibes.ReportsUI) || window.module.exports;
+    const resultsEl = document.getElementById('results');
+
+    let totalTests = 0;
+    let passedTests = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+    assert.ok = function(a, msg) {
+      if (!a) throw new Error(msg || "Expected truthy value");
+    };
+
+    function runTest(name, fn) {
+      totalTests++;
+      const div = document.createElement('div');
+      try {
+        fn();
+        passedTests++;
+        div.className = 'pass';
+        div.textContent = `[PASS] Test ${totalTests}: ${name}`;
+      } catch (err) {
+        div.className = 'fail';
+        div.textContent = `[FAIL] Test ${totalTests}: ${name} -> ${err.message}`;
+        console.error(err);
+      }
+      resultsEl.appendChild(div);
+    }
+
+    reportService.resetStores();
+
+    const doctorAttending = {
+      uid: 'doc_sarah_pulmonology',
+      role: 'doctor',
+      name: 'د. سارة العتيبي',
+      licenseNumber: 'SCFHS-784291',
+      specialty: 'Pulmonology / أمراض صدرية'
+    };
+
+    const patientOwner = {
+      uid: 'pat_tariq_respiratory',
+      role: 'patient',
+      displayName: 'طارق عبد العزيز',
+      name: 'طارق عبد العزيز',
+      mrn: 'MRN-782910',
+      nationalId: '1087654321'
+    };
+
+    const caseData = {
+      id: 'case_khealth_browser_privacy_01',
+      patientId: 'pat_tariq_respiratory',
+      patientName: 'طارق عبد العزيز',
+      patientMrn: 'MRN-782910',
+      nationalId: '1087654321',
+      patientAge: 42,
+      patientGender: 'ذكر',
+      diagnosis: 'التهاب الشعب الهوائية الحاد',
+      followUpTime: 'خلال 48 إلى 72 ساعة',
+      vitals: { spO2: 95, respiratoryRate: 20, temperature: 37.4, pulse: 82 },
+      prescribedMedications: [
+        { name: 'Augmentin 1000mg', dosage: '1000mg', frequency: 'q12h', duration: '7d', instructions: 'With food' }
+      ],
+      careTeamDoctorIds: ['doc_care_team_consultant_02']
+    };
+
+    const generated = reportService.generateReport(caseData, doctorAttending);
+    const report = generated.report;
+
+    runTest('Owning patient can open report containing K Health care plan (200 OWNING_PATIENT_ACCESS)', function() {
+      const res = reportService.openReport(report.reportRef, patientOwner);
+      assert.strictEqual(res.success, true);
+      assert.strictEqual(res.access.allowed, true);
+      assert.strictEqual(res.access.code, 'OWNING_PATIENT_ACCESS');
+      assert.ok(res.report.khealthCarePlan);
+    });
+
+    runTest('Owning patient can download report with digital watermark containing K Health standard', function() {
+      const resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
+      assert.strictEqual(resHtml.success, true);
+      assert.ok(resHtml.watermark.indexOf('K Health Clinical Care™') !== -1);
+    });
+
+    runTest('Assigned physician can open and download report (200 ASSIGNED_DOCTOR_ACCESS)', function() {
+      const res = reportService.openReport(report.reportRef, doctorAttending);
+      assert.strictEqual(res.access.code, 'ASSIGNED_DOCTOR_ACCESS');
+    });
+
+    runTest('Third-party patient is blocked with 403 FORBIDDEN_CROSS_PATIENT_ACCESS', function() {
+      let blocked = false;
+      try {
+        reportService.openReport(report.reportRef, { uid: 'pat_intruder_99', role: 'patient' });
+      } catch (e) {
+        blocked = true;
+        assert.strictEqual(e.statusCode, 403);
+      }
+      assert.strictEqual(blocked, true);
+    });
+
+    runTest('Unassigned doctor is blocked with 403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS', function() {
+      let blocked = false;
+      try {
+        reportService.openReport(report.reportRef, { uid: 'doc_stranger_888', role: 'doctor' });
+      } catch (e) {
+        blocked = true;
+        assert.strictEqual(e.statusCode, 403);
+      }
+      assert.strictEqual(blocked, true);
+    });
+
+    runTest('Unauthenticated request is rejected with 401 AUTHENTICATION_REQUIRED', function() {
+      let blocked = false;
+      try {
+        reportService.openReport(report.reportRef, null);
+      } catch (e) {
+        blocked = true;
+        assert.strictEqual(e.statusCode, 401);
+      }
+      assert.strictEqual(blocked, true);
+    });
+
+    runTest('getReportKHealthCarePlan shields PHI for support role', function() {
+      const res = reportService.getReportKHealthCarePlan(report.reportRef, { uid: 'sup_01', role: 'support' });
+      assert.strictEqual(res.isSupportRedacted, true);
+      assert.strictEqual(res.clinicianApproval.doctorLicense, '[REDACTED_SUPPORT_VIEW]');
+    });
+
+    runTest('Audit logs record K Health access and denial events', function() {
+      const logs = reportService.getReportSecurityAuditEvents(report.reportRef);
+      assert.ok(logs.length >= 2);
+    });
+
+    runTest('getPatientCarePlanTimeline enforces cross-patient boundaries', function() {
+      let blocked = false;
+      try {
+        reportService.getPatientCarePlanTimeline(patientOwner.uid, { uid: 'pat_intruder_99', role: 'patient' });
+      } catch (e) {
+        blocked = true;
+        assert.strictEqual(e.statusCode, 403);
+      }
+      assert.strictEqual(blocked, true);
+    });
+
+    const summaryDiv = document.createElement('div');
+    summaryDiv.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
+    summaryDiv.innerHTML = `<strong>Verification Results: ${passedTests} / ${totalTests} passed (${Math.round((passedTests/totalTests)*100)}%)</strong>`;
+    resultsEl.appendChild(summaryDiv);
+    document.title = passedTests === totalTests ? "ALL_PRIVACY_TESTS_PASSED" : "PRIVACY_TESTS_FAILED";
+  </script>
+</body>
+</html>
+

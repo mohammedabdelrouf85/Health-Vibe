@@ -405,6 +405,57 @@
     });
   }
 
+  async function getDoctorAvailability() {
+    try {
+      return await apiCall("/api/doctor/availability");
+    } catch (e) {
+      if (typeof localStorage !== "undefined") {
+        try {
+          const cached = localStorage.getItem("hv_doctor_availability_status");
+          if (cached) return { success: true, availability: JSON.parse(cached) };
+        } catch (_) {}
+      }
+      return { success: true, availability: { isAvailable: true, dutyStatus: "on_duty" } };
+    }
+  }
+
+  async function setDoctorAvailability(payload = {}) {
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem("hv_doctor_availability_status", JSON.stringify(payload));
+      } catch (_) {}
+    }
+    try {
+      return await apiCall("/api/doctor/availability", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {
+      return { success: true, availability: payload, offlineFallback: true };
+    }
+  }
+
+  async function getClinicPeers(clinicId = null) {
+    const q = clinicId ? `?clinicId=${encodeURIComponent(clinicId)}` : "";
+    try {
+      return await apiCall(`/api/doctor/clinic-peers${q}`);
+    } catch (e) {
+      return { success: true, count: 0, peers: [] };
+    }
+  }
+
+  async function handoverUrgentCaseToOnDutyDoctor({ caseId, toDoctorId, targetQueue, handoverReason, clinicalNotes }) {
+    if (!caseId) throw new Error("caseId is mandatory.");
+    return await requestHandover({
+      caseId,
+      toDoctorId,
+      targetQueue: targetQueue || "clinic_on_call_pool",
+      handoverReason: handoverReason || "DOCTOR_UNAVAILABLE",
+      clinicalNotes: clinicalNotes || "Urgent case redirected due to treating physician availability status.",
+      routeToQueueIfUnavailable: true
+    });
+  }
+
   async function overrideTriagePriority({ caseId, overriddenPriority, overrideReason, overrideCategory }) {
     if (!caseId || !VALID_OVERRIDE_PRIORITIES.includes(overriddenPriority)) {
       throw new Error(`caseId and valid overriddenPriority (${VALID_OVERRIDE_PRIORITIES.join(", ")}) required.`);
@@ -1081,6 +1132,10 @@
     getOverdueHandovers,
     getUnassignedCases,
     claimCase,
+    getDoctorAvailability,
+    setDoctorAvailability,
+    getClinicPeers,
+    handoverUrgentCaseToOnDutyDoctor,
     overrideTriagePriority,
     REJECTION_REENTRY_CATEGORIES,
     REJECTION_REENTRY_META,

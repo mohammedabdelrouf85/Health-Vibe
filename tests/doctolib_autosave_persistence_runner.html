@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctolib™ Draft Autosave — Backend State & Dual-Layer Persistence</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      background: #041214;
+      color: #e2f0ee;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .runner-header {
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #07191b;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #143e44;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .runner-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #1a4f56;
+      background: #0d282d;
+      color: #5dd6d4;
+      transition: all 0.2s;
+    }
+    .runner-btn:hover {
+      background: #11383c;
+      border-color: #09b8b6;
+    }
+    .persistence-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+    }
+    @media (max-width: 768px) {
+      .persistence-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .layer-card {
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .layer-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      color: #38bdf8;
+    }
+    .layer-content {
+      font-family: monospace;
+      font-size: 11.5px;
+      color: #94a3b8;
+      max-height: 160px;
+      overflow-y: auto;
+      background: #020a0b;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #0f2c30;
+      white-space: pre-wrap;
+    }
+    .test-log-card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; color: #fff;">
+        🛡️ Doctolib™ SafeSync Dual-Layer State & Persistence Runner
+      </h1>
+      <p style="margin: 4px 0 0; font-size: 12px; color: #9ac1bf;">
+        محاكاة مزامنة المسودات بين قاعدة البيانات والمتصفح مع التشفير وسجل الأمان الكامل
+      </p>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="runner-btn" onclick="simulateSave()">💾 حفظ مسودة تجريبية (Save)</button>
+      <button type="button" class="runner-btn" onclick="simulateWipeBrowser()">🧹 مسح كاش المتصفح (Wipe Cache)</button>
+      <button type="button" class="runner-btn" onclick="simulateRestore()">🔄 استعادة تلقائية (Restore)</button>
+      <button type="button" class="runner-btn" style="color: #f87171;" onclick="simulateSupportView()">👁️ معاينة الدعم الفني (Zero-PHI)</button>
+    </div>
+  </div>
+
+  <div class="persistence-grid">
+    <div class="layer-card">
+      <div class="layer-title">
+        <span>🗄️ الطبقة 1: قاعدة بيانات الخادم (Backend Database)</span>
+        <span id="dbBadge" style="font-size: 11px; color: #10b981;">نشط ومحمي</span>
+      </div>
+      <div class="layer-content" id="dbContent">لا توجد مسودات مخزنة حالياً في قاعدة البيانات.</div>
+    </div>
+    <div class="layer-card">
+      <div class="layer-title">
+        <span>💻 الطبقة 2: تخزين المتصفح المحلي (LocalStorage Cache)</span>
+        <span id="cacheBadge" style="font-size: 11px; color: #38bdf8;">مشفر محلياً</span>
+      </div>
+      <div class="layer-content" id="cacheContent">لا توجد مسودات مخزنة حالياً في ذاكرة المتصفح.</div>
+    </div>
+  </div>
+
+  <div class="test-log-card" id="testLogCard">
+    <div>[System Ready] Doctolib SafeSync State Service initialized with HIPAA § 164.312 Access Control.</div>
+  </div>
+
+  <!-- Load Modules -->
+  <script src="../app/modules/patient/doctolib-autosave-state-service.js"></script>
+
+  <script>
+    var currentPatientId = "PAT-DEMO-001";
+    var currentCaller = { id: "PAT-DEMO-001", role: "patient" };
+
+    function log(msg) {
+      var logCard = document.getElementById("testLogCard");
+      var item = document.createElement("div");
+      item.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      logCard.appendChild(item);
+      logCard.scrollTop = logCard.scrollHeight;
+    }
+
+    function refreshDisplays() {
+      try {
+        var draft = HealthVibes.DoctolibAutosaveStateService.getDraftState(currentPatientId, currentCaller);
+        var dbEl = document.getElementById("dbContent");
+        var cacheEl = document.getElementById("cacheContent");
+
+        if (draft) {
+          dbEl.textContent = JSON.stringify(draft, null, 2);
+          cacheEl.textContent = JSON.stringify({
+            storageKey: "HV_DOCTOLIB_DRAFT_" + currentPatientId,
+            version: draft.version,
+            checksum: draft.checksum,
+            updatedAt: draft.updatedAt
+          }, null, 2);
+        } else {
+          dbEl.textContent = "لا توجد مسودة نشطة.";
+          cacheEl.textContent = "لا توجد مسودة في الكاش.";
+        }
+      } catch (err) {
+        log("Error: " + err.message);
+      }
+    }
+
+    function simulateSave() {
+      var mockData = {
+        chiefComplaint: "سعال جاف مستمر منذ يومين مع ضيق تنفس خفيف أثناء صعود السلم",
+        duration: "1_to_3_days",
+        severity: 6,
+        symptoms: ["dry_cough", "dyspnea"],
+        additionalNotes: "تم استخدام بخاخ فنتولين مرتين"
+      };
+      var res = HealthVibes.DoctolibAutosaveStateService.saveDraftState(currentPatientId, mockData, currentCaller);
+      log("Saved draft v" + res.version + " with Checksum: " + res.checksum);
+      refreshDisplays();
+    }
+
+    function simulateWipeBrowser() {
+      var storageKey = "HV_DOCTOLIB_DRAFT_" + currentPatientId;
+      try {
+        if (window.localStorage) window.localStorage.removeItem(storageKey);
+      } catch (e) {}
+      document.getElementById("cacheContent").textContent = "[تم مسح كاش المتصفح - المحاكاة توضح قدرة الخادم على الاسترجاع]";
+      log("Simulated Browser Cache Clear. Database record remains intact.");
+    }
+
+    function simulateRestore() {
+      var restored = HealthVibes.DoctolibAutosaveStateService.getDraftState(currentPatientId, currentCaller);
+      log("Restored draft: " + (restored ? restored.draftId : "None"));
+      refreshDisplays();
+    }
+
+    function simulateSupportView() {
+      var supportCaller = { id: "SUP-999", role: "support" };
+      var supportView = HealthVibes.DoctolibAutosaveStateService.getDraftState(currentPatientId, supportCaller);
+      document.getElementById("dbContent").textContent = JSON.stringify(supportView, null, 2);
+      log("Rendered Zero-PHI shielded view for technical support role.");
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      simulateSave();
+    });
+  </script>
+</body>
+</html>
+

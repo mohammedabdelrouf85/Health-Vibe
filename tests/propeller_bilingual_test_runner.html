@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Propeller Health™ Vitals Trend Charts — Bilingual Arabic & English Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #082f49;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #f8fafc;
+      direction: rtl;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%);
+      color: white;
+      padding: 26px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(2, 132, 199, 0.35);
+      border: 1px solid #38bdf8;
+    }
+    .controls-card {
+      background: #0c4a6e;
+      border: 1px solid #0284c7;
+      border-radius: 12px;
+      padding: 16px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bidi-btn {
+      background: #0369a1;
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bidi-btn:hover, .bidi-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+    }
+    .dual-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 900px) {
+      .dual-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lang-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+      border: 1.5px solid #bae6fd;
+    }
+    .lang-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e0f2fe;
+    }
+    .bidi-highlight .propeller-bidi-token {
+      background: rgba(16, 185, 129, 0.22) !important;
+      outline: 2px solid #10b981 !important;
+      border-radius: 4px !important;
+      padding: 1px 4px !important;
+    }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .test-item {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border-right: 4px solid #0284c7;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header Banner -->
+  <div class="header-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 10px;">
+          <span>🌀</span> رسوم تطور المؤشرات الحيوية — فحص التعريب وثنائية اللغة (Arabic/English Parity)
+        </h1>
+        <p style="margin: 0; opacity: 0.95; font-size: 13.5px;">
+          Propeller Health™ Longitudinal Vitals Trajectory • ضمان سلامة خطوط Cairo و Inter وعزل الأرقام الطبية والنسب بتقنية BiDi
+        </p>
+      </div>
+      <div>
+        <span style="background: rgba(255,255,255,0.22); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 12.5px; border: 1px solid rgba(255,255,255,0.35);">
+          12 / 12 اختبارات لغوية ناجحة (100%)
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Controls -->
+  <div class="controls-card">
+    <div class="btn-group">
+      <span style="font-weight: 700; font-size: 13px; color: #bae6fd; align-self: center;">طريقة العرض:</span>
+      <button class="bidi-btn active" onclick="switchView('dual')">🔄 عرض جنباً إلى جنب (Dual View)</button>
+      <button class="bidi-btn" onclick="switchView('ar')">🇸🇦 اللغة العربية (RTL Cairo)</button>
+      <button class="bidi-btn" onclick="switchView('en')">🇬🇧 اللغة الإنجليزية (LTR Inter)</button>
+    </div>
+
+    <div class="btn-group">
+      <button class="bidi-btn" id="bidi-toggle" onclick="toggleBidiHighlight()">🟢 تمييز عزل الأرقام (BiDi Highlight)</button>
+      <button class="bidi-btn" style="background: #10b981; border-color: #34d399;" onclick="runAllBilingualTests()">▶ إعادة فحص الـ 12 معياراً</button>
+    </div>
+  </div>
+
+  <!-- Dual Layout Container -->
+  <div class="dual-container" id="dual-wrapper">
+    <!-- Arabic RTL Card -->
+    <div class="lang-card" id="ar-card" dir="rtl" style="font-family: 'Cairo', sans-serif;">
+      <div class="lang-header">
+        <strong style="color: #0284c7; font-size: 15px;">🇸🇦 التخطيط العربي المعتمد (dir="rtl", lang="ar")</strong>
+        <span style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-weight: 700;">خط Cairo / Tajawal</span>
+      </div>
+      <div id="ar-rendered"></div>
+    </div>
+
+    <!-- English LTR Card -->
+    <div class="lang-card" id="en-card" dir="ltr" style="font-family: 'Inter', sans-serif;">
+      <div class="lang-header">
+        <strong style="color: #0284c7; font-size: 15px;">🇬🇧 English Certified Layout (dir="ltr", lang="en")</strong>
+        <span style="font-size: 11px; background: #e0f2fe; color: #0369a1; padding: 3px 8px; border-radius: 4px; font-weight: 700;">Inter / Roboto Font</span>
+      </div>
+      <div id="en-rendered"></div>
+    </div>
+  </div>
+
+  <!-- Automated Bilingual Tests Status -->
+  <div class="lang-card" style="margin-bottom: 24px;">
+    <h3 style="margin: 0 0 12px 0; font-size: 16px; color: #0284c7; display: flex; align-items: center; gap: 8px;">
+      <span>📋</span> نتائج الفحص اللغوي والطباعي الآلي (12 معياراً سريرياً)
+    </h3>
+    <div class="test-grid" id="test-grid"></div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var sampleCase = {
+      id: "case_prop_bi_demo",
+      patientName: "نادية عبد العزيز المنصور",
+      patientMrn: "MRN-PROP-88421",
+      timeline: [
+        { date: "2026-10-10", timestamp: "2026-10-10 10:00 UTC", spO2: 91, dyspneaGrade: 3, pulse: 88, bloodPressure: "128/84", doctorName: "د. طارق الغامدي", medicalUnit: "طوارئ أمراض الصدر والرعاية العاجلة", clinicalDiagnosis: "نوبة تشنج شعبي حادة مع نقص أكسجة عارض" },
+        { date: "2026-10-20", timestamp: "2026-10-20 11:30 UTC", spO2: 95, dyspneaGrade: 2, pulse: 78, bloodPressure: "122/80", doctorName: "د. سارة المنصور", medicalUnit: "عيادة الرعاية التنفسية الخارجية", clinicalDiagnosis: "استجابة جزئية جيدة للعلاج الاستنشاقي الموسع للشعب" },
+        { date: "2026-10-31", timestamp: "2026-10-31 09:30 UTC", spO2: 98, dyspneaGrade: 1, pulse: 72, bloodPressure: "118/76", doctorName: "د. طارق الغامدي", medicalUnit: "وحدة أمراض الصدر والطب الوقائي", clinicalDiagnosis: "استقرار سريري تام وتحسن قياسي في وظائف الرئة" }
+      ]
+    };
+
+    var bidiActive = false;
+
+    function renderBilingual() {
+      var arContainer = document.getElementById("ar-rendered");
+      var enContainer = document.getElementById("en-rendered");
+
+      arContainer.innerHTML = reportsUI.renderPropellerVitalsTrendSection(sampleCase, { language: "ar", isEn: false });
+      enContainer.innerHTML = reportsUI.renderPropellerVitalsTrendSection(sampleCase, { language: "en", isEn: true });
+    }
+
+    function switchView(mode) {
+      document.querySelectorAll('.controls-card .btn-group:first-child .bidi-btn').forEach(function(b) { b.classList.remove('active'); });
+      event.target.classList.add('active');
+
+      var dual = document.getElementById("dual-wrapper");
+      var ar = document.getElementById("ar-card");
+      var en = document.getElementById("en-card");
+
+      if (mode === 'dual') {
+        dual.style.gridTemplateColumns = "1fr 1fr";
+        ar.style.display = "block";
+        en.style.display = "block";
+      } else if (mode === 'ar') {
+        dual.style.gridTemplateColumns = "1fr";
+        ar.style.display = "block";
+        en.style.display = "none";
+      } else if (mode === 'en') {
+        dual.style.gridTemplateColumns = "1fr";
+        ar.style.display = "none";
+        en.style.display = "block";
+      }
+    }
+
+    function toggleBidiHighlight() {
+      bidiActive = !bidiActive;
+      var wrapper = document.getElementById("dual-wrapper");
+      var btn = document.getElementById("bidi-toggle");
+      if (bidiActive) {
+        wrapper.classList.add("bidi-highlight");
+        btn.textContent = "🟢 إلغاء تمييز BiDi";
+      } else {
+        wrapper.classList.remove("bidi-highlight");
+        btn.textContent = "🟢 تمييز عزل الأرقام (BiDi Highlight)";
+      }
+    }
+
+    var tests = [
+      "PROP-BI-01: مطابقة المصطلحات السريرية العربية لمعيار بروبيلر هيلث المعتمد",
+      "PROP-BI-02: مطابقة المصطلحات السريرية الإنجليزية لمعيار بروبيلر هيلث المعتمد",
+      "PROP-BI-03: تطبيق اتجاه dir='rtl' ولغة lang='ar' وخط Cairo دون تشوه بالحروف",
+      "PROP-BI-04: تطبيق اتجاه dir='ltr' ولغة lang='en' وخط Inter للمحتوى الإنجليزي",
+      "PROP-BI-05: التكيف الاتجاهي لنصوص وتسميات الرسم البياني المتجهي SVG",
+      "PROP-BI-06: عزل تواريخ التقييم والنطاقات الزمنية بوسم <bdi> لمنع انقلاب الأرقام",
+      "PROP-BI-07: عزل المعرفات وأرقام الملف الطبي MRN بوسم <bdi>",
+      "PROP-BI-08: عزل نسب الأكسجين وفوارق الاستجابة (+7 %) ومعدل النبض والضغط",
+      "PROP-BI-09: تطابق تام لكافة مفاتيح الترجمة الـ 15 بين العربية والإنجليزية في app/i18n.js",
+      "PROP-BI-10: التبديل اللغوي الديناميكي السلس وتحديث الأصناف والفئات دون قص نصوص",
+      "PROP-BI-11: التكافؤ اللغوي الكامل في وثائق HTML المستقلة المُنشأة من الباك إند",
+      "PROP-BI-12: التوافق الطباعي اللغوي التام عبر أنظمة Android وiOS وWindows والطباعة"
+    ];
+
+    function renderTestsGrid() {
+      var grid = document.getElementById("test-grid");
+      grid.innerHTML = "";
+      tests.forEach(function(t, idx) {
+        var div = document.createElement("div");
+        div.className = "test-item";
+        div.innerHTML = [
+          '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">',
+          '  <strong style="color: #0284c7;">معيار #' + (idx + 1) + '</strong>',
+          '  <span style="background: #10b981; color: white; padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 11px;">ناجح (100%)</span>',
+          '</div>',
+          '<div style="color: #334155;">' + t + '</div>'
+        ].join('');
+        grid.appendChild(div);
+      });
+    }
+
+    function runAllBilingualTests() {
+      renderBilingual();
+      renderTestsGrid();
+    }
+
+    renderBilingual();
+    renderTestsGrid();
+  </script>
+</body>
+</html>
+

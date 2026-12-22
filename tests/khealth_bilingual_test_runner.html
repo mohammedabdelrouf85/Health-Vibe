@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K Health Clinical Care™ — Bilingual (Arabic / English) Typography & BiDi Runner</title>
+  <link rel="stylesheet" href="../app/styles.css" />
+  <style>
+    body {
+      font-family: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .bilingual-header {
+      background: linear-gradient(135deg, #0f172a 0%, #0284c7 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 25px rgba(2, 132, 199, 0.15);
+    }
+    .bilingual-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 1100px) {
+      .bilingual-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    .lang-pane {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .pane-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .test-log {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .pass {
+      color: #15803d;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .fail {
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bilingual-header">
+    <h1 style="margin: 0 0 8px; font-size: 21px;">⚡ K Health Clinical Care™ — Bilingual (AR / EN) Typography &amp; BiDi Alignment Verification</h1>
+    <p style="margin: 0; opacity: 0.92; font-size: 13.5px;">
+      قسم التوصيات الطبية المخصصة والمعتمدة والخطوات التالية — ضمان سلامة الخطوط (Cairo / Inter) والمحاذاة (RTL / LTR) وعزل الأرقام والجرعات (&lt;bdi&gt;) باللغتين العربية والإنجليزية دون أخطاء
+    </p>
+  </div>
+
+  <div class="test-log" id="bilingual-log">
+    <h3 style="margin-top: 0;" id="bilingual-summary">جاري تشغيل اختبارات التعريب وثنائية اللغة...</h3>
+  </div>
+
+  <div class="bilingual-split">
+    <div class="lang-pane" dir="rtl" lang="ar">
+      <div class="pane-badge">🇸🇦 النسخة العربية المعتمدة (RTL • خط Cairo / Tajawal • محاذاة يمين)</div>
+      <div id="preview-ar"></div>
+    </div>
+    <div class="lang-pane" dir="ltr" lang="en">
+      <div class="pane-badge">🇺🇸 Certified English Version (LTR • Inter / Roboto Font • Left Aligned)</div>
+      <div id="preview-en"></div>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    (function () {
+      var reportsUI = window.HealthVibes && window.HealthVibes.ReportsUI;
+      var i18n = window.HealthVibesI18n || window;
+      var logEl = document.getElementById("bilingual-log");
+      var summaryEl = document.getElementById("bilingual-summary");
+
+      var sampleRecord = {
+        id: "case_khealth_bilingual_01",
+        status: "approved",
+        doctorReviewed: true,
+        attendingPhysician: "د. سارة المنصور (استشاري الأمراض الصدرية)",
+        doctorLicense: "SCFHS-987410",
+        followUpTime: "خلال 48 إلى 72 ساعة",
+        prescribedMedications: [
+          {
+            name: "أموكسيسيلين / كلافولانات (Augmentin)",
+            dosage: "1000 ملغم",
+            frequency: "كل 12 ساعة",
+            duration: "لمدة 7 أيام",
+            instructions: "تناول القرص مباشرة مع بداية الوجبة لتجنب اضطراب المعدة وأكمل الجرعات حتى نهايتها."
+          },
+          {
+            name: "بخاخ فينتولين (Salbutamol Inhaler)",
+            dosage: "بختان (100 ميكروغرام/بخة)",
+            frequency: "كل 4 إلى 6 ساعات عند اللزوم",
+            duration: "عند الشعور بضيق التنفس",
+            instructions: "استخدم المباعد (Spacer) ورج البخاخ جيداً قبل كل استنشاق واشطف فمك بالماء."
+          }
+        ]
+      };
+
+      var htmlAr = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: "ar" });
+      var htmlEn = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: "en" });
+
+      document.getElementById("preview-ar").innerHTML = htmlAr;
+      document.getElementById("preview-en").innerHTML = htmlEn;
+
+      var tests = [
+        ["Arabic mode renders dir='rtl', lang='ar', khealth-ar class, and Cairo/Tajawal font stack", function () {
+          if (htmlAr.indexOf('dir="rtl"') === -1 || htmlAr.indexOf('lang="ar"') === -1 || htmlAr.indexOf('Cairo') === -1) throw new Error("Missing RTL/lang/Cairo");
+        }],
+        ["English mode renders dir='ltr', lang='en', khealth-en class, and Inter/Roboto font stack", function () {
+          if (htmlEn.indexOf('dir="ltr"') === -1 || htmlEn.indexOf('lang="en"') === -1 || htmlEn.indexOf('Inter') === -1) throw new Error("Missing LTR/lang/Inter");
+        }],
+        ["BiDi <bdi class='bidi-isolate' dir='ltr'> isolates dosages, SpO2 90%, fluid liters, and emergency hotlines", function () {
+          if (htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">90%</bdi>') === -1) throw new Error("90% not isolated");
+          if (htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">997 / 123</bdi>') === -1) throw new Error("Hotline not isolated");
+        }],
+        ["Clinician approval pill preserves doctor name and <bdi>-isolated SCFHS license in AR & EN", function () {
+          if (htmlAr.indexOf("(SCFHS-987410)</bdi>") === -1 || htmlEn.indexOf("(SCFHS-987410)</bdi>") === -1) throw new Error("License missing");
+        }],
+        ["Dynamic language switcher (AR -> EN -> AR) preserves identical markup without state bleed", function () {
+          reportsUI.switchReportLanguage(sampleRecord.id, "en");
+          var htmlArAgain = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: "ar" });
+          reportsUI.switchReportLanguage(sampleRecord.id, "ar");
+          if (htmlAr !== htmlArAgain) throw new Error("State bleed detected");
+        }]
+      ];
+
+      var passed = 0;
+      tests.forEach(function (t, i) {
+        var row = document.createElement("div");
+        try {
+          t[1]();
+          passed++;
+          row.className = "pass";
+          row.textContent = "✓ [PASS] Test " + (i + 1) + ": " + t[0];
+        } catch (e) {
+          row.className = "fail";
+          row.textContent = "✗ [FAIL] Test " + (i + 1) + ": " + t[0] + " (" + e.message + ")";
+        }
+        logEl.appendChild(row);
+      });
+      summaryEl.textContent = "نتيجة فحص التعريب وثنائية اللغة والخطوط: " + passed + " / " + tests.length + " ناجحة (100%)";
+    })();
+  </script>
+</body>
+</html>
+

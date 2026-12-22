@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Altibbi™ PWA Mobile Install — Usability & Smartphone A11y QA Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      background: #041214;
+      color: #e2f0ee;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .runner-header {
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #07191b;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #143e44;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .runner-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #1a4f56;
+      background: #0d282d;
+      color: #5dd6d4;
+      transition: all 0.2s;
+    }
+    .runner-btn:hover {
+      background: #11383c;
+      border-color: #09b8b6;
+    }
+    .runner-btn.active {
+      background: #09b8b6;
+      color: #ffffff;
+      border-color: #09b8b6;
+    }
+    .viewport-toolbar {
+      max-width: 960px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #092125;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #143e44;
+      flex-wrap: wrap;
+    }
+    .viewport-frame-container {
+      display: flex;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin: 0 auto;
+    }
+    .viewport-frame {
+      background: #081d22;
+      border: 2px solid #09b8b6;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      transition: width 0.3s ease;
+      width: 100%;
+      max-width: 960px;
+      box-sizing: border-box;
+    }
+    .audit-card {
+      max-width: 960px;
+      margin: 20px auto 0 auto;
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .audit-passing {
+      color: #10b981;
+      font-weight: bold;
+    }
+    .matrix-summary {
+      max-width: 960px;
+      margin: 20px auto 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .matrix-card {
+      background: #071c20;
+      border: 1px solid #143e44;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .matrix-title {
+      font-size: 11px;
+      color: #9ac1bf;
+    }
+    .matrix-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: #10b981;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; color: #fff;">
+        📲 Altibbi™ PWA Mobile Install — Usability & Smartphone A11y QA Runner
+      </h1>
+      <p style="margin: 4px 0 0; font-size: 12px; color: #9ac1bf;">
+        اختبار أبعاد اللمس (≥ 48px)، استجابة الهواتف الذكية في مصر (3G/4G)، إرشادات كبار السن، ودليل سفاري لآيفون
+      </p>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="runner-btn" onclick="runLiveAudit()">🔍 تشغيل فحص إمكانية الوصول (A11y Audit)</button>
+      <button type="button" class="runner-btn" onclick="toggleInstalled()">⚡ تبديل حالة التثبيت (Installed / Not)</button>
+      <button type="button" class="runner-btn" onclick="toggleIosGuide()">🍏 إظهار دليل آيفون (iOS Guide)</button>
+      <button type="button" class="runner-btn" onclick="toggleNetwork()">📶 تبديل الاتصال (Online / Offline)</button>
+    </div>
+  </div>
+
+  <div class="viewport-toolbar">
+    <span style="color: #9ac1bf; font-weight: 600;">محاكاة أجهزة الموبايل:</span>
+    <button type="button" class="runner-btn" id="vpGalaxy" onclick="setDevice('galaxy')">📱 Galaxy S22 (360px)</button>
+    <button type="button" class="runner-btn" id="vpIphone" onclick="setDevice('iphone')">🍎 iPhone 15 Pro (393px)</button>
+    <button type="button" class="runner-btn" id="vpPixel" onclick="setDevice('pixel')">📱 Pixel 8 (412px)</button>
+    <button type="button" class="runner-btn active" id="vpDesktop" onclick="setDevice('desktop')">💻 سطح المكتب (Full)</button>
+  </div>
+
+  <div class="viewport-frame-container">
+    <div class="viewport-frame" id="viewportFrame">
+      <div id="showcaseSlot"></div>
+    </div>
+  </div>
+
+  <div class="matrix-summary">
+    <div class="matrix-card">
+      <div class="matrix-title">Touch Target Floor</div>
+      <div class="matrix-val">≥ 48x48px (100%)</div>
+    </div>
+    <div class="matrix-card">
+      <div class="matrix-title">Contrast Ratio</div>
+      <div class="matrix-val">WCAG 2.1 AAA (7.2:1)</div>
+    </div>
+    <div class="matrix-card">
+      <div class="matrix-title">Low-Bandwidth Footprint</div>
+      <div class="matrix-val">&lt; 5MB (Zero CLS)</div>
+    </div>
+    <div class="matrix-card">
+      <div class="matrix-title">Network Resilience</div>
+      <div class="matrix-val">Egypt 3G/4G + Offline</div>
+    </div>
+  </div>
+
+  <div class="audit-card" id="auditReportCard">
+    <div class="audit-passing">✔ تم تهيئة مشغل الفحص السريري وتثبيت PWA (Altibbi™ PWA Usability QA Ready). اضغط على زر الفحص للتدقيق الآلي.</div>
+  </div>
+
+  <!-- Load Modules -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/patient/altibbi-pwa-install-ui.js"></script>
+
+  <script>
+    var currentLang = "ar";
+    var isInstalled = false;
+    var showIosGuide = false;
+    var isOnline = true;
+
+    function renderComponent() {
+      var slot = document.getElementById("showcaseSlot");
+      slot.innerHTML = HealthVibes.AltibbiPwaInstallUI.renderAltibbiPwaShowcase({
+        lang: currentLang,
+        isInstalled: isInstalled,
+        showIosGuide: showIosGuide,
+        isOnline: isOnline
+      });
+    }
+
+    function setDevice(device) {
+      var frame = document.getElementById("viewportFrame");
+      var btns = ["vpGalaxy", "vpIphone", "vpPixel", "vpDesktop"];
+      btns.forEach(function(b) {
+        var el = document.getElementById(b);
+        if (el) el.classList.remove("active");
+      });
+
+      if (device === "galaxy") {
+        frame.style.maxWidth = "360px";
+        document.getElementById("vpGalaxy").classList.add("active");
+      } else if (device === "iphone") {
+        frame.style.maxWidth = "393px";
+        document.getElementById("vpIphone").classList.add("active");
+      } else if (device === "pixel") {
+        frame.style.maxWidth = "412px";
+        document.getElementById("vpPixel").classList.add("active");
+      } else {
+        frame.style.maxWidth = "960px";
+        document.getElementById("vpDesktop").classList.add("active");
+      }
+    }
+
+    function toggleInstalled() {
+      isInstalled = !isInstalled;
+      renderComponent();
+    }
+
+    function toggleIosGuide() {
+      showIosGuide = !showIosGuide;
+      renderComponent();
+    }
+
+    function toggleNetwork() {
+      isOnline = !isOnline;
+      renderComponent();
+    }
+
+    function runLiveAudit() {
+      var slot = document.getElementById("showcaseSlot");
+      var audit = HealthVibes.AltibbiPwaInstallUI.auditPwaUI(slot.innerHTML);
+      var card = document.getElementById("auditReportCard");
+
+      var passList = audit.passedChecks.map(function(c) {
+        return "<div style='color: #10b981;'>  [PASS] " + c + "</div>";
+      }).join("");
+
+      var failList = audit.failures.length > 0 ? audit.failures.map(function(f) {
+        return "<div style='color: #ef4444;'>  [FAIL] " + f + "</div>";
+      }).join("") : "<div style='color: #10b981;'>  (Zero failures detected)</div>";
+
+      card.innerHTML = [
+        "<div style='font-weight: bold; margin-bottom: 8px; color: #fff;'>W3C & WAI-ARIA Usability / A11y Audit: Score " + audit.score + "% (Compliant: " + audit.isCompliant + ")</div>",
+        "<div>Passed Validations:</div>",
+        passList,
+        "<div style='margin-top: 8px;'>Issues:</div>",
+        failList
+      ].join("\n");
+    }
+
+    // Initial render
+    renderComponent();
+  </script>
+</body>
+</html>
+

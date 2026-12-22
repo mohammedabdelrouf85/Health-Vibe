@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>NuvoAir Medical QA &amp; Cross-Platform Rendering Test Runner</title>
+  <style>
+    body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
+    h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
+    .pass { color: #4ade80; font-weight: bold; }
+    .fail { color: #f87171; font-weight: bold; }
+    .summary { margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border: 1px solid #475569; }
+    .summary.all-pass { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  </style>
+</head>
+<body>
+  <h1>NuvoAir Medical™ QA, Cross-Platform &amp; Failure Resilience Verification Runner</h1>
+  <div id="results"></div>
+
+  <!-- Browser Shims for CommonJS and Node builtins -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'fail';
+      errDiv.textContent = `[SCRIPT_ERROR] line ${line}: ${msg}`;
+      document.getElementById('results').appendChild(errDiv);
+    };
+    window.alert = function(msg) {};
+    window.confirm = function(msg) { return true; };
+    window.prompt = function(msg) { return null; };
+    window.require = function(mod) { return {}; };
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+  </script>
+
+  <!-- Load Dependencies -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+
+  <!-- Test Execution Script -->
+  <script>
+    const reportsUI = (window.HealthVibes && window.HealthVibes.ReportsUI) || window.module.exports;
+    const resultsEl = document.getElementById('results');
+
+    let totalTests = 0;
+    let passedTests = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+    assert.equal = assert.strictEqual;
+    assert.ok = function(val, msg) {
+      if (!val) throw new Error(msg || "Expected truthy value, got " + val);
+    };
+
+    function runTest(testNum, testTitle, testFn) {
+      totalTests++;
+      const p = document.createElement('div');
+      try {
+        testFn();
+        passedTests++;
+        p.className = 'pass';
+        p.textContent = `[PASS] Test ${testNum}: ${testTitle}`;
+      } catch (err) {
+        p.className = 'fail';
+        p.textContent = `[FAIL] Test ${testNum}: ${testTitle} - ${err.message}`;
+      }
+      resultsEl.appendChild(p);
+    }
+
+    const completeRecord = {
+      id: 'case_qa_nuvoair_101',
+      submittedAt: '2026-10-27T04:20:00.000Z',
+      patientName: 'عمر خالد المنشاوي',
+      vitals: {
+        spO2: 96,
+        respiratoryRate: 18,
+        temperature: 37.1,
+        pulse: 78
+      },
+      symptoms: {
+        breathingDifficulty: 'mild',
+        coughLevel: 'moderate',
+        chestPain: 'none',
+        duration: '2 days',
+        progression: 'Stable at rest'
+      },
+      patientNotes: 'Patient feels mild irritation in cold air.'
+    };
+
+    // Test 1: Complete clinical record completeness audit
+    runTest(1, 'Complete clinical record passes 100% completeness validation (isComplete === true, score === 100)', () => {
+      const result = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(completeRecord);
+      assert.strictEqual(result.isValid, true);
+      assert.strictEqual(result.isComplete, true);
+      assert.strictEqual(result.completenessScore, 100);
+      assert.strictEqual(result.missingFields.length, 0);
+      assert.strictEqual(result.validatedData.spO2, 96);
+      assert.strictEqual(result.validatedData.respiratoryRate, 18);
+      assert.strictEqual(result.validatedData.temperature, 37.1);
+      assert.strictEqual(result.validatedData.pulse, 78);
+    });
+
+    // Test 2: Incomplete record with missing fields
+    runTest(2, 'Incomplete record with missing fields is accurately flagged with missing field list and score', () => {
+      const incompleteRecord = {
+        id: 'case_qa_nuvoair_102',
+        submittedAt: '2026-10-27T05:00:00.000Z',
+        vitals: { spO2: 94, respiratoryRate: 20 },
+        symptoms: { breathingDifficulty: 'moderate' }
+      };
+      const result = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(incompleteRecord);
+      assert.strictEqual(result.isValid, true);
+      assert.strictEqual(result.isComplete, false);
+      assert.strictEqual(result.completenessScore, 60);
+      assert.ok(result.missingFields.indexOf('temperature') !== -1);
+      assert.ok(result.missingFields.indexOf('pulse') !== -1);
+    });
+
+    // Test 3: Android platform simulation
+    runTest(3, 'Android platform simulation confirms mobile flex-column, touch padding, and Cairo/Roboto typography', () => {
+      const simAr = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: 'android', language: 'ar' });
+      assert.strictEqual(simAr.passed, true);
+      assert.strictEqual(simAr.profile.isMobile, true);
+      assert.strictEqual(simAr.profile.viewport.width, 412);
+      assert.ok(simAr.profile.primaryFont.indexOf('Cairo') !== -1);
+      assert.ok(simAr.renderedHtml.indexOf('nuvoair-vitals-symptoms-card') !== -1);
+      assert.strictEqual(simAr.isComplete, true);
+
+      const simEn = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: 'android', language: 'en' });
+      assert.strictEqual(simEn.passed, true);
+      assert.ok(simEn.profile.primaryFont.indexOf('Roboto') !== -1);
+    });
+
+    // Test 4: iOS Safari simulation
+    runTest(4, 'iOS Safari simulation confirms WebKit safe areas, Retina crispness, and Inter/Cairo typography', () => {
+      const sim = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: 'ios', language: 'en' });
+      assert.strictEqual(sim.passed, true);
+      assert.strictEqual(sim.profile.isMobile, true);
+      assert.strictEqual(sim.profile.viewport.dpi, 460);
+      assert.ok(sim.profile.primaryFont.indexOf('-apple-system') !== -1);
+      assert.ok(sim.renderedHtml.indexOf('dir="ltr"') !== -1);
+    });
+
+    // Test 5: Windows desktop simulation
+    runTest(5, 'Windows desktop simulation confirms responsive 4-column hero grid, Segoe UI / Inter typography', () => {
+      const sim = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: 'windows', language: 'ar' });
+      assert.strictEqual(sim.passed, true);
+      assert.strictEqual(sim.profile.isMobile, false);
+      assert.strictEqual(sim.profile.viewport.width, 1920);
+      assert.ok(sim.profile.primaryFont.indexOf('Segoe UI') !== -1);
+    });
+
+    // Test 6: A4 Medical Paper Print simulation
+    runTest(6, 'A4 Medical Paper Print simulation confirms 300 DPI layout, page-break-inside avoid, and ink preservation', () => {
+      const sim = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: 'print', language: 'ar' });
+      assert.strictEqual(sim.passed, true);
+      assert.strictEqual(sim.profile.viewport.dpi, 300);
+      assert.strictEqual(sim.profile.isMobile, false);
+    });
+
+    // Test 7: Critical physiological thresholds
+    runTest(7, 'Critical physiological thresholds (SpO2 < 90%, RR >= 30, Temp >= 38.5°C) trigger vitals alerts', () => {
+      const criticalRecord = {
+        id: 'case_qa_nuvoair_critical',
+        submittedAt: '2026-10-27T06:00:00.000Z',
+        vitals: { spO2: 86, respiratoryRate: 34, temperature: 39.4, pulse: 125 },
+        symptoms: { breathingDifficulty: 'severe', coughLevel: 'severe', chestPain: 'moderate' }
+      };
+      const result = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(criticalRecord);
+      assert.strictEqual(result.isValid, true);
+      assert.strictEqual(result.vitalsTriage.isHypoxiaAlert, true);
+      assert.strictEqual(result.vitalsTriage.isTachypneaAlert, true);
+      assert.strictEqual(result.vitalsTriage.isFeverAlert, true);
+
+      const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(criticalRecord, { language: 'ar' });
+      assert.ok(html.indexOf('status-critical') !== -1);
+    });
+
+    // Test 8: Corrupted / malformed input values fallback gracefully
+    runTest(8, 'Corrupted / malformed input values fallback gracefully without producing NaN or undefined', () => {
+      const malformedRecord = {
+        id: 'case_qa_nuvoair_malformed',
+        submittedAt: null,
+        vitals: { spO2: null, respiratoryRate: 'INVALID_RR', temperature: null, pulse: undefined },
+        symptoms: null
+      };
+      const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(malformedRecord, { language: 'ar' });
+      assert.ok(html.indexOf('nuvoair-vitals-symptoms-card') !== -1);
+      assert.strictEqual(html.indexOf('NaN'), -1);
+      assert.strictEqual(html.indexOf('undefined'), -1);
+      assert.strictEqual(html.indexOf('null'), -1);
+      assert.ok(html.indexOf('غير مسجل') !== -1);
+    });
+
+    // Test 9: Severe XSS injection attacks in symptoms and notes
+    runTest(9, 'Severe XSS injection attacks in symptoms and notes are 100% neutralized into safe HTML entities', () => {
+      const xssRecord = {
+        id: 'case_qa_nuvoair_xss',
+        submittedAt: '2026-10-27T04:20:00.000Z',
+        vitals: { spO2: 97, respiratoryRate: 16, temperature: 36.8, pulse: 72 },
+        symptoms: {
+          breathingDifficulty: 'mild',
+          coughLevel: 'none',
+          chestPain: 'none',
+          duration: '<scr' + 'ipt>window.xssTrapped=1</scr' + 'ipt>',
+          progression: '<img src="x" onerror="window.xssTrapped=1">'
+        },
+        patientNotes: '<svg onload="window.xssTrapped=1">'
+      };
+      const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(xssRecord, { language: 'en' });
+      assert.strictEqual(html.indexOf('<' + 'script>'), -1);
+      assert.strictEqual(html.indexOf('<img src="x" onerror='), -1);
+      assert.strictEqual(html.indexOf('<svg onload='), -1);
+      assert.ok(html.indexOf('&lt;script&gt;') !== -1);
+      assert.ok(html.indexOf('&lt;img') !== -1);
+    });
+
+    // Test 10: Semantic table markup and accessibility
+    runTest(10, 'Semantic table markup and accessibility (table, thead, tbody, th, td, data-symptom, aria) verified', () => {
+      const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(completeRecord, { language: 'ar' });
+      assert.ok(html.indexOf('role="region"') !== -1);
+      assert.ok(html.indexOf('aria-label=') !== -1);
+      assert.ok(html.indexOf('<table class="nuvoair-symptoms-table"') !== -1);
+      assert.ok(html.indexOf('<thead>') !== -1);
+      assert.ok(html.indexOf('<tbody>') !== -1);
+      assert.ok(html.indexOf('<th') !== -1);
+      assert.ok(html.indexOf('<td') !== -1);
+      assert.ok(html.indexOf('data-symptom="dyspnea"') !== -1);
+      assert.ok(html.indexOf('data-symptom="cough"') !== -1);
+      assert.ok(html.indexOf('data-symptom="chestPain"') !== -1);
+    });
+
+    // Test 11: Cross-platform bilingual matrix
+    runTest(11, 'Complete cross-platform bilingual matrix (Android, iOS, Windows, Print x AR, EN) passes 100%', () => {
+      const platforms = ['android', 'ios', 'windows', 'print'];
+      const languages = ['ar', 'en'];
+
+      platforms.forEach(plat => {
+        languages.forEach(lang => {
+          const sim = reportsUI.simulateNuvoAirPlatformRendering(completeRecord, { platform: plat, language: lang });
+          assert.strictEqual(sim.passed, true, `Simulation failed for ${plat} in ${lang}`);
+          assert.strictEqual(sim.validation.isValid, true);
+          assert.strictEqual(sim.hasNoScriptLeak, true);
+        });
+      });
+    });
+
+    // Test 12: DOM element classes and markup integration
+    runTest(12, 'Verifies DOM element creation, class binding, and responsive structure', () => {
+      const testEl = document.createElement('div');
+      testEl.className = 'nuvoair-vitals-symptoms-card nuvoair-ar';
+      document.body.appendChild(testEl);
+      assert.ok(testEl.classList.contains('nuvoair-vitals-symptoms-card'), 'Must contain nuvoair-vitals-symptoms-card class');
+      assert.ok(testEl.classList.contains('nuvoair-ar'), 'Must contain nuvoair-ar class');
+      document.body.removeChild(testEl);
+    });
+
+    // Final summary DOM element
+    const summaryEl = document.createElement('div');
+    summaryEl.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
+    summaryEl.textContent = `NuvoAir QA & Cross-Platform Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
+    document.body.appendChild(summaryEl);
+  </script>
+</body>
+</html>

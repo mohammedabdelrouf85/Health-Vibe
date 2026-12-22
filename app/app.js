@@ -1549,7 +1549,15 @@ function applyLanguage(language) {
   } else if (activeScreenName === "pending" && typeof renderPendingScreen === "function") {
     renderPendingScreen();
   } else if (activeScreenName === "doctor") {
-    if (currentDoctorWorkspaceMode === "analytics" && typeof renderDoctorAnalyticsDashboard === "function") {
+    if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner(language === "en");
+    }
+    if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher(language === "en");
+    }
+    if (currentDoctorWorkspaceMode === "branches" && window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchesManagement === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorBranchesManagement(language === "en");
+    } else if (currentDoctorWorkspaceMode === "analytics" && typeof renderDoctorAnalyticsDashboard === "function") {
       renderDoctorAnalyticsDashboard();
     } else if (currentDoctorWorkspaceMode === "history" && typeof renderDoctorReviewedHistory === "function") {
       renderDoctorReviewedHistory();
@@ -3923,13 +3931,15 @@ let currentDoctorAnalyticsTimeframe = 'today';
 let currentDoctorUpcomingApptFilter = 'all';
 
 window.setDoctorWorkspaceMode = function(mode) {
-  currentDoctorWorkspaceMode = (mode === 'history' || mode === 'analytics') ? mode : 'worklist';
+  currentDoctorWorkspaceMode = (mode === 'history' || mode === 'analytics' || mode === 'branches') ? mode : 'worklist';
   const worklistTab = document.getElementById("tabDoctorWorklist");
   const historyTab = document.getElementById("tabDoctorReviewedHistory");
   const analyticsTab = document.getElementById("tabDoctorAnalytics");
+  const branchesTab = document.getElementById("tabDoctorBranches");
   const worklistLayout = document.getElementById("doctorWorkspaceLayout");
   const historySection = document.getElementById("doctorReviewedHistorySection");
   const analyticsSection = document.getElementById("doctorAnalyticsSection");
+  const branchesSection = document.getElementById("doctorBranchesSection");
 
   if (worklistTab) {
     worklistTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'worklist');
@@ -3943,10 +3953,15 @@ window.setDoctorWorkspaceMode = function(mode) {
     analyticsTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'analytics');
     analyticsTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'analytics' ? "true" : "false");
   }
+  if (branchesTab) {
+    branchesTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'branches');
+    branchesTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'branches' ? "true" : "false");
+  }
 
   if (currentDoctorWorkspaceMode === 'history') {
     if (worklistLayout) worklistLayout.style.display = "none";
     if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
     if (historySection) {
       historySection.style.display = "block";
       renderDoctorReviewedHistory();
@@ -3954,13 +3969,25 @@ window.setDoctorWorkspaceMode = function(mode) {
   } else if (currentDoctorWorkspaceMode === 'analytics') {
     if (worklistLayout) worklistLayout.style.display = "none";
     if (historySection) historySection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
     if (analyticsSection) {
       analyticsSection.style.display = "block";
       renderDoctorAnalyticsDashboard();
     }
+  } else if (currentDoctorWorkspaceMode === 'branches') {
+    if (worklistLayout) worklistLayout.style.display = "none";
+    if (historySection) historySection.style.display = "none";
+    if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) {
+      branchesSection.style.display = "block";
+      if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchesManagement === "function") {
+        window.HealthVibes.DoctorUI.renderDoctorBranchesManagement(currentLanguage === "en");
+      }
+    }
   } else {
     if (historySection) historySection.style.display = "none";
     if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
     if (worklistLayout) worklistLayout.style.display = "grid";
     renderDoctorQueue();
   }
@@ -4652,9 +4679,30 @@ function renderDoctorQueueItems(allCases) {
     }
   }
 
+  const activeBranchBadge = document.getElementById("doctorActiveBranchBadge");
+  if (activeBranchBadge && window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.getDoctorBranches === "function") {
+    const branches = window.HealthVibes.DoctorUI.getDoctorBranches();
+    activeBranchBadge.textContent = isEn ? `${branches.length} Branches` : `${branches.length} فروع`;
+  }
+
   // ⚡ تحديث شريط مؤشرات أداء الطبيب المصغر
   if (typeof updateDoctorMiniKpiBar === "function") {
     updateDoctorMiniKpiBar(realCases.length > 0 ? realCases : allCases);
+  }
+
+  // 🚨 NuvoAir Medical High-Risk Red Alert Banner & Nav Badge
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner(isEn);
+  }
+
+  // 🏥 Vezeeta Multi-Branch Clinic Switcher Widget
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher(isEn);
+  }
+
+  // 🩺 Altibbi Availability & On-Duty Urgent Handover Header Widget
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorAvailabilityHeaderWidget === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorAvailabilityHeaderWidget(isEn);
   }
 
   // 🏷️ تحديث شرائح الفرز السريع (Practo Quick Triage Chips) بأحدث الإحصاءات
@@ -4667,6 +4715,18 @@ function renderDoctorQueueItems(allCases) {
   }
 
   queueList.innerHTML = '';
+
+  // ⛔ Altibbi Unavailable Banner in Queue
+  if (!isSandbox && window.HealthVibes?.DoctorUI?.renderDoctorQueueUnavailableBanner) {
+    const unavailBannerHtml = window.HealthVibes.DoctorUI.renderDoctorQueueUnavailableBanner(isEn);
+    if (unavailBannerHtml) {
+      const bannerWrap = document.createElement("div");
+      bannerWrap.innerHTML = unavailBannerHtml;
+      if (bannerWrap.firstElementChild) {
+        queueList.appendChild(bannerWrap.firstElementChild);
+      }
+    }
+  }
 
   // 🧪 في بيئة الاختبار: عرض تنبيه بيئة المحاكاة المعزولة
   if (isSandbox) {
@@ -4901,9 +4961,16 @@ function renderDoctorQueueItems(allCases) {
         ${statusPillHtml}
       </div>
       <span>${o2Text}</span>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-        <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:10.5px;">${priorityMeta.label}</em>
-        <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}</em>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:10.5px;">${priorityMeta.label}</em>
+          <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}</em>
+        </div>
+        ${(isCritO2 || c.risk === "عاجل" || priorityMeta.weight >= 2 || c.priority === "urgent") ? `
+          <button type="button" class="btn-card-quick-handover" onclick="event.stopPropagation(); HealthVibes.DoctorUI.openQuickCaseHandoverModal('${c.id}')" title="${isEn ? 'Handover urgent case to on-duty doctor' : 'تحويل الحالة العاجلة لطبيب مناوب'}">
+            <span>🔄</span> <span>${isEn ? 'Handover' : 'مناوبة'}</span>
+          </button>
+        ` : ''}
       </div>
       ${riskBadge || ''}
     `;
@@ -9188,158 +9255,138 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
         ` : ''}
 
-        <!-- OFFICIAL REPORT HEADER -->
-        <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 20px;">
-          <div class="brand" style="display: flex; align-items: center; gap: 14px;">
-            <img src="${document.body.classList.contains("dark") ? LOGO_MARK_ASSETS.dark : LOGO_MARK_ASSETS.light}" alt="Health Vibe AI" class="report-logo" data-logo-mark />
-            <div>
-              <strong style="font-size: 20px; display: block; color: var(--ink);">${isEn ? "Health Vibe Medical Center" : "مركز هيلث فايب الطبي التخصصي"}</strong>
-              <span style="font-size: 12.5px; color: var(--teal); font-weight: 700;">${isEn ? "Certified Clinical Assessment Report" : "التقرير الطبي السريري المعتمد"}</span>
+        <!-- OFFICIAL ADA HEALTH REPORT HEADER & BRANDING -->
+        ${(function () {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderReportHeader === "function") {
+            return reportsUI.renderReportHeader(caseData, {
+              isEn: isEn,
+              isPreview: isPreview,
+              isSupport: isSupport,
+              reportRef: reportRef,
+              dateFormatted: dateFormatted,
+              submittedDateFormatted: submittedDateFormatted,
+              doctorName: doctorName,
+              doctorSpecialty: doctorSpecialty,
+              doctorLicense: doctorLicense,
+              clinicName: clinicName,
+              patientName: patientName
+            });
+          }
+          return `
+            <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 20px;">
+              <div class="brand" style="display: flex; align-items: center; gap: 14px;">
+                <img src="${document.body.classList.contains("dark") ? LOGO_MARK_ASSETS.dark : LOGO_MARK_ASSETS.light}" alt="Health Vibe AI" class="report-logo" data-logo-mark />
+                <div>
+                  <strong style="font-size: 20px; display: block; color: var(--ink);">${isEn ? "Health Vibe Medical Center" : "مركز هيلث فايب الطبي التخصصي"}</strong>
+                  <span style="font-size: 12.5px; color: var(--teal); font-weight: 700;">${isEn ? "Certified Clinical Assessment Report" : "التقرير الطبي السريري المعتمد"}</span>
+                </div>
+              </div>
+              <div style="text-align: ${isEn ? 'right' : 'left'};">
+                <span class="pill ${isSupport ? 'info' : 'ok'}" style="font-size: 12.5px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                  ${isSupport
+                    ? `🛡️ ${isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)"}`
+                    : (isPreview ? (isEn ? "Draft Preview" : "معاينة مسودة") : (isEn ? "Approved by Physician" : "معتمد سريرياً ورسمياً"))}
+                </span>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
+                  ${reportRef}
+                </div>
+              </div>
             </div>
-          </div>
-          <div style="text-align: ${isEn ? 'right' : 'left'};">
-            <span class="pill ${isSupport ? 'info' : 'ok'}" style="font-size: 12.5px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
-              ${isSupport
-                ? `🛡️ ${isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)"}`
-                : (isPreview ? (isEn ? "Draft Preview" : "معاينة مسودة") : (isEn ? "Approved by Physician" : "معتمد سريرياً ورسمياً"))}
-            </span>
-            <div style="font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
-              ${reportRef}
-            </div>
-          </div>
-        </div>
+          `;
+        })()}
 
-        <!-- CLINICAL DOSSIER GRID (ACTUAL CASE DATA) -->
-        <div class="report-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 20px;">
+        <!-- HEALTHTAG CLINICAL PATIENT DOSSIER CARD -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderHealthTagPatientDossier === "function") {
+            return reportsUI.renderHealthTagPatientDossier(caseData, {
+              isEn: isEn,
+              isSupport: isSupport,
+              patientName: patientName,
+              patientMrn: caseData.patientMrn || caseData.mrn,
+              nationalId: caseData.nationalId || caseData.civilId,
+              avatarUrl: caseData.avatarUrl || caseData.photoUrl || caseData.avatar,
+              bloodGroup: caseData.bloodGroup || caseData.bloodType,
+              insurance: caseData.insurance || caseData.coverage,
+              allergies: caseData.allergies || caseData.allergyAlerts,
+              phone: caseData.patientPhone || caseData.phone
+            });
+          }
+          return '';
+        })()}
+
+        <!-- ATTENDING PHYSICIAN & ENCOUNTER METADATA -->
+        <div class="report-physician-meta-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Name" : "اسم المريض"}</span>
-            <strong style="font-size: 13.5px; color: var(--ink);">${patientName}</strong>
-            ${(() => {
-              const dob = caseData.dateOfBirth || caseData.dob;
-              const computedAge = dob ? calculateAge(dob) : (caseData.patientAge ?? caseData.age ?? "");
-              const hasAge = computedAge !== "" && computedAge !== null && computedAge !== undefined;
-              return hasAge ? `<small style="display: block; color: var(--muted); font-size: 11px;">${isEn ? "Age:" : "العمر:"} ${escapeHtml(recordedClinicalText(String(computedAge), isEn))} ${isEn ? "yrs" : "سنة"}</small>` : '';
-            })()}
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Phone / Contact" : "هاتف المريض"}</span>
-            <strong style="font-size: 13px; color: var(--ink);">${isSupport ? '🔒' : escapeHtml(recordedClinicalText(caseData.patientPhone || caseData.phone, isEn))}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${isSupport ? '' : escapeHtml(recordedClinicalText(caseData.patientEmail || caseData.userEmail, isEn))}</small>
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
             <strong style="font-size: 13.5px; color: var(--teal);">${doctorName}</strong>
+            <small style="display: block; color: var(--muted); font-size: 10.5px; font-family: monospace;">${doctorLicense}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Specialty & Clinic" : "التخصص والعيادة"}</span>
-            <strong style="font-size: 13px; color: var(--ink);">${doctorSpecialty}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${clinicName}</small>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Specialty & Medical Center" : "التخصص والمركز الطبي"}</span>
+            <strong style="font-size: 12.5px; color: var(--ink);">${doctorSpecialty}</strong>
+            <small style="display: block; color: var(--muted); font-size: 10.5px;">${clinicName}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Medical License #" : "رقم ترخيص النقابة"}</span>
-            <strong style="font-size: 13px; color: var(--ink); font-family: monospace;">${doctorLicense}</strong>
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Approval Time" : "تاريخ ووقت الاعتماد"}</span>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Approval & Verification Time" : "تاريخ وتوقيت الاعتماد"}</span>
             <strong style="font-size: 12.5px; color: var(--ink);">${dateFormatted}</strong>
             <small style="display: block; color: var(--muted); font-size: 10.5px;">${isEn ? "Submitted:" : "تاريخ الفحص:"} ${submittedDateFormatted}</small>
           </div>
         </div>
 
-        <!-- VITALS & CLINICAL DATA SUMMARY WITH GAUGES -->
-        <div class="report-vitals-box" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-            <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
-              <span>🫁</span> ${isEn ? "Recorded Vital Signs & Physiological Metrics" : "العلامات الحيوية والمؤشرات الفسيولوجية"}
-            </h4>
-            <span class="pill info" style="font-size: 11px;">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
+        <!-- NUVOAIR MEDICAL™ CLINICAL VITALS & SYMPTOMS SUMMARY BLOCK -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderNuvoAirVitalsAndSymptomsSummary === "function") {
+            return reportsUI.renderNuvoAirVitalsAndSymptomsSummary(caseData, {
+              isEn: isEn,
+              language: isEn ? "en" : "ar",
+              isSupport: isSupport
+            });
+          }
+          return `
+            <div class="report-vitals-box" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
+                  <span>🫁</span> ${isEn ? "Recorded Vital Signs & Physiological Metrics" : "العلامات الحيوية والمؤشرات الفسيولوجية"}
+                </h4>
+                <span class="pill info" style="font-size: 11px;">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                <div style="background: var(--surface-2); border: 1.5px solid ${o2Color}; border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
+                  <strong style="font-size: 26px; color: ${o2Color}; line-height: 1;">${o2Display}</strong>
+                  <small style="display: block; margin-top: 4px; font-weight: 700; font-size: 11px; color: ${o2Color};">${o2StatusText}</small>
+                </div>
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
+                  <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${breathingDifficultyDisplay}</strong>
+                </div>
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
+                  <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${coughLevelDisplay}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        })()}
+
+        <!-- CLINICAL RULES TRIAGE BADGE & AI SCORE -->
+        <div class="report-rules-badge-strip" style="display: flex; justify-content: space-between; align-items: center; background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 10px; padding: 10px 14px; font-size: 12px; margin-bottom: 20px; flex-wrap: wrap; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span>📐</span>
+            <span style="color: var(--muted);">${isEn ? "Clinical Triage Rule Engine:" : "محرك قواعد الفرز السريري:"}</span>
+            <strong style="color: var(--teal); font-family: monospace;">${ruleEngineVersion}</strong>
+            <span class="pill pending" style="font-size: 10px; padding: 1px 6px;">${isEn ? "Pending Review" : "المراجعة معلقة"}</span>
           </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
-            <!-- OXYGEN SATURATION HERO GAUGE -->
-            <div style="background: var(--surface-2); border: 1.5px solid ${o2Color}; border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
-              <strong style="font-size: 26px; color: ${o2Color}; line-height: 1;">${o2Display}</strong>
-              <small style="display: block; margin-top: 4px; font-weight: 700; font-size: 11px; color: ${o2Color};">${o2StatusText}</small>
-            </div>
-
-            <!-- BREATHING DIFFICULTY -->
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${breathingDifficultyDisplay}</strong>
-            </div>
-
-            <!-- COUGH SEVERITY -->
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${coughLevelDisplay}</strong>
-            </div>
-
-            <!-- SYMPTOM DURATION -->
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Duration" : "مدة الأعراض"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${durationDisplay}</strong>
-            </div>
-
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Temperature" : "درجة الحرارة"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${temperatureDisplay}</strong>
-            </div>
-
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Respiratory Rate" : "معدل التنفس"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${respiratoryRateDisplay}</strong>
-            </div>
-
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Chest Pain" : "ألم الصدر"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${chestPainDisplay}</strong>
-            </div>
-
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Progression" : "تطور الأعراض"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${progressionDisplay}</strong>
-            </div>
-          </div>
-
-          <!-- RISK FACTORS & AI EVALUATION COMPARISON -->
-          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <span style="color: var(--muted);">${isEn ? "Reported Risk Factors:" : "عوامل الخطورة المسجلة:"}</span>
-              <strong style="margin-inline-start: 6px; color: var(--ink);">${riskFactorsDisplay}</strong>
-            </div>
+          <div style="display: flex; align-items: center; gap: 14px;">
             <div>
               <span style="color: var(--muted);">${isEn ? "AI Risk Classification:" : "تصنيف الذكاء الاصطناعي:"}</span>
-              <strong style="margin-inline-start: 6px; color: var(--teal);">${aiScoreDisplay}</strong>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; font-size: 12.5px;">
-            <div style="background: var(--surface-2); border-radius: 10px; padding: 10px 12px;">
-              <span style="color: var(--muted);">${isEn ? "Recent infection" : "عدوى حديثة"}</span>
-              <strong style="display: block; color: var(--ink); margin-top: 4px;">${infectionDisplay}</strong>
-            </div>
-            <div style="background: var(--surface-2); border-radius: 10px; padding: 10px 12px;">
-              <span style="color: var(--muted);">${isEn ? "Asthma/COPD" : "ربو أو COPD"}</span>
-              <strong style="display: block; color: var(--ink); margin-top: 4px;">${asthmaCopdDisplay}</strong>
-            </div>
-            <div style="background: var(--surface-2); border-radius: 10px; padding: 10px 12px;">
-              <span style="color: var(--muted);">${isEn ? "Current medications" : "الأدوية الحالية"}</span>
-              <strong style="display: block; color: var(--ink); margin-top: 4px;">${currentMedicationsDisplay}</strong>
-            </div>
-            <div style="background: var(--surface-2); border-radius: 10px; padding: 10px 12px;">
-              <span style="color: var(--muted);">${isEn ? "Patient notes" : "ملاحظات المريض"}</span>
-              <strong style="display: block; color: var(--ink); margin-top: 4px;">${patientNotesDisplay}</strong>
-            </div>
-          </div>
-
-          <!-- CLINICAL RULES TRIAGE BADGE IN REPORT -->
-          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 10px; padding: 8px 14px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span>📐</span>
-              <span style="color: var(--muted);">${isEn ? "Clinical Triage Rule Engine:" : "محرك قواعد الفرز السريري:"}</span>
-              <strong style="color: var(--teal); font-family: monospace;">${ruleEngineVersion}</strong>
-              <span class="pill pending" style="font-size: 10px; padding: 1px 6px;">${isEn ? "Pending Review" : "المراجعة معلقة"}</span>
+              <strong style="margin-inline-start: 4px; color: var(--teal);">${aiScoreDisplay}</strong>
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Rule Score Points:" : "نقاط المؤشر:"}</span>
@@ -9422,6 +9469,20 @@ async function renderReportScreen(targetCaseId = null) {
               : `<li style="font-size: 13.5px; color: var(--ink); line-height: 1.5;">${doctorRecommendations}</li>`)}
           </ul>
         </div>
+
+        <!-- K HEALTH CLINICAL CARE™ PERSONALIZED CARE PLAN & ACTIONABLE NEXT STEPS -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderKHealthRecommendationsAndNextSteps === "function") {
+            return reportsUI.renderKHealthRecommendationsAndNextSteps(caseData, {
+              isEn: isEn,
+              language: isEn ? "en" : "ar",
+              isSupport: isSupport
+            });
+          }
+          return '';
+        })()}
 
         <!-- INCLUDED DOCTOR CLINICAL OBSERVATIONS (IF EXPLICITLY INCLUDED BY PHYSICIAN) -->
         ${(caseData.includePrivateNotesInReport && (caseData.privateDoctorNotes || caseData.privateNotes)) ? `
@@ -9713,20 +9774,54 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
         ` : ''}
 
-        <!-- MANDATORY MEDICAL NOTICE -->
-        <div class="safety-note" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 12px 16px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : 'var(--teal)'}; border-radius: 8px;">
+        <!-- MANDATORY MEDICAL NOTICE & BUOY HEALTH CLINICAL GOVERNANCE DISCLAIMER -->
+        ${reportsUI && typeof reportsUI.renderBuoyMedicalDisclaimerBox === 'function'
+          ? reportsUI.renderBuoyMedicalDisclaimerBox(caseData, {
+              isEn: isEn,
+              language: isEn ? 'en' : 'ar',
+              isSupport: isSupport,
+              t: t
+            })
+          : `
+        <div class="safety-note buoy-disclaimer-box ${isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar'}" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 16px 20px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : '#0284c7'}; border-radius: 8px;">
           ${isSupport ? (isEn
             ? "Support Security Notice: This record is accessed under technical support privileges. Full physiological measurements, clinical diagnoses, and Rx prescriptions remain redacted in compliance with medical confidentiality standards."
             : "تنبيه أمان الدعم الفني: يتم استعراض هذا السجل بصلاحية الدعم الفني واللوجستي، وتظل كافة العلامات الفسيولوجية والتشخيصات والوصفات محجوبة ومحمية وفقاً للتشريعات الطبية.")
             : (isEn
-            ? "Medical Notice: This clinical report was compiled and verified by a licensed medical practitioner based on recorded vital signs, symptoms, and physiological assessment. For life-threatening emergencies, call emergency dispatch (123) immediately."
-            : "تنبيه طبي: هذا التقرير صادر ومعتمد سريرياً من قبل طبيب مرخص بناءً على فحص العلامات الحيوية والأعراض والتقييم السريري. في حالات الطوارئ الحادة يرجى الاتصال فوراً بالإسعاف (123).")}
-        </div>
+            ? "Mandatory Medical & Legal Disclaimer (Buoy Health™ Clinical Governance): This clinical assessment report is compiled and certified for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. If you experience severe shortness of breath, acute crushing chest pain, cyanosis, or any life-threatening symptoms, immediately seek emergency medical attention or contact emergency medical services (911 / 997 / 123)."
+            : "إخلاء مسؤولية طبي وقانوني إلزامي (Buoy Health™ Clinical Governance): هذا التقرير الطبي وسجل التقييم السريري مُعد ومُعتمد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).")}
+        </div>`}
+
+        <!-- ROLOGY™ CLINICAL AI MODEL VERSION & QR CODE VERIFICATION FOOTER -->
+        ${reportsUI && typeof reportsUI.renderRologyReportFooter === 'function'
+          ? reportsUI.renderRologyReportFooter(caseData, {
+              isEn: isEn,
+              language: isEn ? 'en' : 'ar',
+              isSupport: isSupport,
+              t: t
+            })
+          : `
+        <footer class="rology-report-footer ${isEn ? 'rology-footer-en' : 'rology-footer-ar'}" data-testid="rology-report-footer" data-model-version="${caseData.modelVersion || 'HV-AI-v2.4.1-RologySpec'}">
+          <div class="rology-footer-header">
+            <strong>⚡ ${isEn ? 'Rology™ Telemedicine & AI Teleradiology Standard' : 'معيار رولوجي (Rology™) لحوكمة الذكاء الاصطناعي'}</strong>
+          </div>
+          <div class="rology-footer-grid">
+            <div class="rology-footer-col rology-col-model">
+              <div class="rology-model-badge">
+                <span class="rology-lbl">${isEn ? 'AI Model:' : 'إصدار النموذج:'}</span>
+                <bdi class="rology-version-tag">${caseData.modelVersion || 'HV-AI-v2.4.1-RologySpec'}</bdi>
+              </div>
+            </div>
+          </div>
+        </footer>`}
 
         <!-- REPORT ACTION TOOLBAR (Hidden on Print) -->
         <div class="report-actions-toolbar no-print" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
           <button type="button" class="solid-button large print-report-btn" onclick="exportReportToPdf('${caseData.id}', 'ar')">
             <span>📄</span> ${isEn ? "Export PDF (Arabic)" : "تصدير PDF (عربي)"}
+          </button>
+          <button type="button" class="solid-button large print-report-btn" style="background: #10b981;" onclick="exportAltibbiArabicPdf('${caseData.id}')">
+            <span>⚡</span> ${isEn ? "Altibbi™ Arabic RTL PDF" : "تقرير الطبي (Altibbi™ RTL PDF)"}
           </button>
           <button type="button" class="solid-button large print-report-btn" style="background: #0284c7;" onclick="exportReportToPdf('${caseData.id}', 'en')">
             <span>📄</span> ${isEn ? "Export PDF (English)" : "تصدير PDF (إنجليزي)"}
@@ -9768,6 +9863,38 @@ async function renderReportScreen(targetCaseId = null) {
     `;
   }
 }
+
+window.exportAltibbiArabicPdf = function(caseId) {
+  const caseObj = (window._currentViewingCase && window._currentViewingCase.id === caseId) ? window._currentViewingCase : { id: caseId };
+  if (window.HealthVibes && window.HealthVibes.ReportsUI && typeof window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout === "function") {
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      const html = window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout(caseObj, { isEn: false });
+      printWindow.document.write("<!DOCTYPE html><html dir=\"rtl\" lang=\"ar\"><head><title>تقرير الطبي المعتمد - " + (caseObj.id || "") + "</title><link rel=\"stylesheet\" href=\"styles.css\"><style>body{padding:20px;background:#fff;font-family:'Cairo','Tajawal',sans-serif;}</style></head><body>" + html + "<script>window.onload=function(){window.print();};<\\/script></body></html>");
+      printWindow.document.close();
+      return;
+    }
+  }
+  if (typeof window.exportReportToPdf === "function") {
+    window.exportReportToPdf(caseId, "ar");
+  }
+};
+
+window.exportDocusEnglishPdf = function(caseId) {
+  const caseObj = (window._currentViewingCase && window._currentViewingCase.id === caseId) ? window._currentViewingCase : { id: caseId };
+  if (window.HealthVibes && window.HealthVibes.ReportsUI && typeof window.HealthVibes.ReportsUI.renderDocusEnglishPdfLayout === "function") {
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      const html = window.HealthVibes.ReportsUI.renderDocusEnglishPdfLayout(caseObj, { language: "en" });
+      printWindow.document.write("<!DOCTYPE html><html dir=\"ltr\" lang=\"en\"><head><title>Docus AI International Clinical Report - " + (caseObj.id || "") + "</title><link rel=\"stylesheet\" href=\"styles.css\"><style>body{padding:20px;background:#fff;font-family:'Inter','Roboto',sans-serif;}</style></head><body>" + html + "<script>window.onload=function(){window.print();};<\\/script></body></html>");
+      printWindow.document.close();
+      return;
+    }
+  }
+  if (typeof window.exportReportToPdf === "function") {
+    window.exportReportToPdf(caseId, "en");
+  }
+};
 
 window.exportReportToPdf = function(caseId, language) {
   const caseObj = (window._currentViewingCase && window._currentViewingCase.id === caseId) ? window._currentViewingCase : { id: caseId };

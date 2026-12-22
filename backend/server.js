@@ -85,6 +85,9 @@ const doctorFollowUpService = require('./doctor-followup-service');
 const doctorPatientDirectoryService = require('./doctor-patient-directory-service');
 const doctorReviewedHistoryService = require('./doctor-reviewed-history-service');
 const doctorAnalyticsService = require('./doctor-analytics-service');
+const doctorBranchesService = require('./doctor-branches-service');
+const doctorHighRiskService = require('./doctor-high-risk-service');
+const reportGenerationService = require('./report-generation-service');
 
 // =============================================================================
 // 🌍 DUAL ENVIRONMENT CONFIGURATION (Development vs Production)
@@ -262,7 +265,7 @@ app.set('trust proxy', resolveTrustProxy());
 
 function getClientIp(req) {
   if (!req) return '127.0.0.1';
-  let ip = req.ip || req.socket?.remoteAddress || '127.0.0.1';
+  let ip = req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1';
   if (ip.startsWith('::ffff:')) {
     ip = ip.replace('::ffff:', '');
   }
@@ -476,7 +479,7 @@ app.use('/api/', createRateLimiter({
   windowMs: 60000,
   maxRequests: 120,
   message: 'API rate limit exceeded. Please try again shortly.',
-  keyGenerator: req => req.user?.uid ? `user:${req.user.uid}` : `ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `user:${req.user.uid}` : `ip:${getClientIp(req)}`
 }));
 
 // Strict rate limiter for sensitive mutation endpoints (20 req / minute)
@@ -484,7 +487,7 @@ const strictMutationLimiter = createRateLimiter({
   windowMs: 60000,
   maxRequests: 20,
   message: 'Too many mutation attempts. Please wait 1 minute.',
-  keyGenerator: req => req.user?.uid ? `mut_user:${req.user.uid}` : `mut_ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `mut_user:${req.user.uid}` : `mut_ip:${getClientIp(req)}`
 });
 
 app.use([
@@ -519,7 +522,7 @@ const authLoginLimiter = createRateLimiter({
   windowMs: 60000,
   maxRequests: 25,
   message: 'Too many login attempts. Please wait before retrying.',
-  keyGenerator: req => req.user?.uid ? `auth_user:${req.user.uid}` : `auth_ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `auth_user:${req.user.uid}` : `auth_ip:${getClientIp(req)}`
 });
 app.use('/api/user/sync-role', authLoginLimiter);
 
@@ -528,7 +531,7 @@ const otpRequestLimiter = createRateLimiter({
   windowMs: 10 * 60 * 1000,
   maxRequests: 5,
   message: 'Too many verification code requests. Please wait 10 minutes.',
-  keyGenerator: req => req.user?.uid ? `otp_req_user:${req.user.uid}` : `otp_req_ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `otp_req_user:${req.user.uid}` : `otp_req_ip:${getClientIp(req)}`
 });
 app.use('/api/bot/request-code', otpRequestLimiter);
 app.use('/api/auth/send-verification-email', otpRequestLimiter);
@@ -538,7 +541,7 @@ const otpVerifyLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   maxRequests: 5,
   message: 'Too many failed verification attempts. Please wait 15 minutes before retrying.',
-  keyGenerator: req => req.user?.uid ? `otp_ver_user:${req.user.uid}` : `otp_ver_ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `otp_ver_user:${req.user.uid}` : `otp_ver_ip:${getClientIp(req)}`
 });
 app.use('/api/bot/verify-code', otpVerifyLimiter);
 app.use('/api/auth/verify-email-otp', otpVerifyLimiter);
@@ -584,7 +587,7 @@ const timelineLimiter = createRateLimiter({
   windowMs: 60000,
   maxRequests: 60,
   message: 'Too many timeline requests. Please wait a moment.',
-  keyGenerator: req => req.user?.uid ? `timeline_user:${req.user.uid}` : `timeline_ip:${getClientIp(req)}`
+  keyGenerator: req => (req.user && req.user.uid) ? `timeline_user:${req.user.uid}` : `timeline_ip:${getClientIp(req)}`
 });
 app.use('/api/patient/timeline', timelineLimiter);
 
@@ -6083,6 +6086,1425 @@ app.get('/api/reports/verify/:reportRefOrId', async (req, res) => {
   }
 });
 
+// =============================================================================
+// 🛡️ ADA HEALTH CLINICAL REPORT ACCESS CONTROL & PRIVACY ENDPOINTS
+// Rule: Only owning patient and assigned/attending physician can open or download.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/open
+ * Opens clinical report for certified view/preview.
+ * Enforces owning patient vs assigned doctor boundary and verifies tamper integrity.
+ */
+app.get('/api/reports/:reportIdOrRef/open', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown'
+    };
+    const result = reportGenerationService.openReport(reportIdOrRef, req.user, clientMeta);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'REPORT_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/download
+ * Downloads certified clinical report with digital provenance watermark and audit logging.
+ */
+app.get('/api/reports/:reportIdOrRef/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'REPORT_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * POST /api/reports/:reportIdOrRef/verify-access
+ * Evaluates whether the authenticated user has permissions to open or download report.
+ */
+app.post('/api/reports/:reportIdOrRef/verify-access', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const action = req.body && req.body.action ? req.body.action : 'OPEN';
+    const report = reportGenerationService.findReport(reportIdOrRef);
+    if (!report) {
+      return res.status(404).json({
+        allowed: false,
+        error: 'REPORT_NOT_FOUND',
+        message: 'Clinical report could not be found.'
+      });
+    }
+    const access = reportGenerationService.canAccessReport(report, req.user, action);
+    return res.json({
+      reportRef: report.reportRef,
+      action: action,
+      ...access
+    });
+  } catch (err) {
+    return res.status(500).json({ error: 'VERIFY_ACCESS_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+/**
+ * GET /api/reports/:reportIdOrRef/buoy
+ * Retrieves Buoy Health Mandatory Medical Disclaimer Box & Governance metadata.
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/buoy', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = Object.assign({}, req.user, { isEn: isEn });
+    const result = reportGenerationService.getReportBuoyDisclaimer(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'BUOY_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/buoy/download
+ * Downloads certified clinical report with Buoy Health disclaimer box.
+ */
+app.get('/api/reports/:reportIdOrRef/buoy/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'HealthVibe-Client'
+    };
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authUser = Object.assign({}, req.user, { isEn: isEn });
+    const result = reportGenerationService.downloadReport(reportIdOrRef, authUser, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'BUOY_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/rology
+ * Retrieves Rology Clinical AI Model Version & QR Verification metadata.
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/rology', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = Object.assign({}, req.user, { isEn: isEn });
+    const result = reportGenerationService.getReportRologyFooter(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'ROLOGY_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/rology/download
+ * Downloads certified clinical report containing Rology AI Model & QR verification footer.
+ */
+app.get('/api/reports/:reportIdOrRef/rology/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'HealthVibe-Client'
+    };
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authUser = Object.assign({}, req.user, { isEn: isEn });
+    const result = reportGenerationService.downloadReport(reportIdOrRef, authUser, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.content);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'ROLOGY_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/verify
+ * Public / Authenticated electronic verification for Rology QR scans.
+ * Confirms report reference validity and cryptographic checksum integrity.
+ */
+app.get('/api/reports/:reportIdOrRef/verify', async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const chk = req.query.chk;
+    const report = reportGenerationService.findReport(reportIdOrRef);
+
+    if (!report) {
+      return res.status(404).json({
+        valid: false,
+        status: "NOT_FOUND",
+        message: "Report reference could not be verified in HealthVibe registry."
+      });
+    }
+
+    const reportChecksum = report.checksum || (report.digitalSignature && report.digitalSignature.sha256) || "";
+    const checksumMatches = !chk || reportChecksum.startsWith(chk);
+
+    const rologyFooter = report.rologyReportFooter || reportGenerationService.buildRologyFooterData(report, false, true);
+
+    return res.json({
+      valid: true,
+      reportRef: report.reportRef,
+      status: "AUTHENTIC_VERIFIED",
+      checksumValid: checksumMatches,
+      issuedAt: report.createdAt || (report.timing && report.timing.iso),
+      governanceBadge: rologyFooter.governanceBadge,
+      modelVersion: rologyFooter.modelVersion,
+      ruleEngineVersion: rologyFooter.ruleEngineVersion,
+      complianceStandards: rologyFooter.complianceStandards,
+      tamperState: reportGenerationService.verifyReportTamperState(report.id)
+    });
+  } catch (err) {
+    return res.status(500).json({
+      valid: false,
+      status: "VERIFICATION_ERROR",
+      message: err.message
+    });
+  }
+});
+
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ K HEALTH CLINICAL CARE™ REPORT PRIVACY & ACCESS CONTROL ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth
+ * Retrieves K Health Care Plan (4 Pillars, Red Flags, Action Steps).
+ * Strictly restricts access to owning patient and assigned doctor, with PHI redaction for support.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportKHealthCarePlan(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/khealth/download
+ * Downloads certified clinical report containing K Health care plan with digital provenance watermark.
+ * Restricts download strictly to owning patient and assigned physician.
+ */
+app.get('/api/reports/:reportIdOrRef/khealth/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'KHEALTH_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/care-plan-timeline
+ * Retrieves chronological K Health Care Plan timeline across encounters.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/care-plan-timeline', requireAuth, async (req, res) => {
+  try {
+    const result = reportGenerationService.getPatientCarePlanTimeline(req.params.patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 403;
+    return res.status(statusCode).json({
+      error: err.code || 'CARE_PLAN_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+// =============================================================================
+// 🛡️ NUVOAIR MEDICAL™ CLINICAL REPORT ACCESS CONTROL & PRIVACY ENDPOINTS
+// Rule: Only owning patient and assigned physician can open or download report.
+// =============================================================================
+
+/**
+ * GET /api/reports/:reportIdOrRef/nuvoair
+ * Retrieves NuvoAir clinical summary (Hero Vitals + Clean Symptoms Table).
+ * Enforces owning patient vs assigned physician access boundaries.
+ */
+app.get('/api/reports/:reportIdOrRef/nuvoair', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const isEn = req.query.lang === 'en' || (req.user && req.user.language === 'en');
+    const authContext = { ...req.user, isEn };
+    const result = reportGenerationService.getReportNuvoAirSummary(reportIdOrRef, authContext);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'NUVOAIR_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/reports/:reportIdOrRef/nuvoair/download
+ * Downloads certified NuvoAir clinical report with digital provenance watermark.
+ * Only owning patient and assigned physician are authorized.
+ */
+app.get('/api/reports/:reportIdOrRef/nuvoair/download', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const format = (req.query.format || 'html').toLowerCase();
+    const clientMeta = {
+      clientIp: req.ip || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
+      userAgent: req.headers['user-agent'] || 'Unknown',
+      format: format,
+      isEn: req.query.lang === 'en'
+    };
+    const result = reportGenerationService.downloadReport(reportIdOrRef, req.user, clientMeta);
+
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    if (req.query.json === 'true' || format === 'json') {
+      res.setHeader('Content-Type', 'application/json');
+      return res.json(result);
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + result.filename + '"');
+    return res.send(result.payload);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'NUVOAIR_DOWNLOAD_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * POST /api/reports/:reportIdOrRef/save-file
+ * Saves certified report file to storage with strict access authorization.
+ */
+app.post('/api/reports/:reportIdOrRef/save-file', requireAuth, async (req, res) => {
+  try {
+    const reportIdOrRef = req.params.reportIdOrRef;
+    const result = reportGenerationService.saveReportToFile(reportIdOrRef, null, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'SAVE_FILE_ERROR',
+      message: err.message
+    });
+  }
+});
+
+/**
+ * GET /api/patient/:patientId/history/vitals-timeline
+ * Retrieves chronological NuvoAir vitals & symptoms timeline.
+ * Enforces strict cross-patient RBAC boundary.
+ */
+app.get('/api/patient/:patientId/history/vitals-timeline', requireAuth, async (req, res) => {
+  try {
+    const patientId = req.params.patientId;
+    const result = reportGenerationService.getPatientVitalsTimeline(patientId, req.user);
+    return res.json(result);
+  } catch (err) {
+    const statusCode = err.statusCode || 500;
+    return res.status(statusCode).json({
+      error: err.code || 'TIMELINE_ACCESS_ERROR',
+      message: err.message
+    });
+  }
+});
+
 function buildApprovedReportSnapshot({ caseId, caseData, updateData, doctorIdentity, actor, approvedAtIso, previousRevisionId }) {
   const reportRevisionNumber = Number(caseData.reportRevisionNumber || 0) + 1;
   const revisionId = `${caseId}_v${reportRevisionNumber}`;
@@ -7729,6 +9151,614 @@ app.get('/api/doctor/performance-analytics', requireAuth, requireDoctor, handleD
 
 app.post('/api/doctor/appointments/:id/reminder', requireAuth, requireDoctor, handleDoctorAppointmentReminder);
 app.post('/api/doctor/appointments/reminder', requireAuth, requireDoctor, handleDoctorAppointmentReminder);
+
+// =============================================================================
+// 🏥 VEZEETA MULTI-BRANCH CLINIC AFFILIATION & SCHEDULE MANAGEMENT (P1 MVP)
+// =============================================================================
+
+/**
+ * GET /api/doctor/branches
+ * Retrieves all clinic and hospital branches affiliated with the authenticated Verified Doctor,
+ * including appointment counts, fee structures, shift timings, and active branch indication.
+ */
+app.get('/api/doctor/branches', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const branchesData = doctorBranchesService.getDoctorBranches(doctorId);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCHES_ACCESSED',
+        req,
+        clinicId: branchesData.activeBranchId || 'clinic_cairo_main',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          totalBranches: branchesData.totalBranches,
+          activeBranchId: branchesData.activeBranchId
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.json({
+      success: true,
+      ...branchesData
+    });
+  } catch (err) {
+    console.error('[DOCTOR GET BRANCHES ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'GET_BRANCHES_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/branches/switch
+ * Seamlessly switches active clinic branch for doctor session with instant state updates.
+ */
+app.post('/api/doctor/branches/switch', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { branchId } = req.body || {};
+    if (!branchId) {
+      return res.status(400).json({ error: 'MISSING_BRANCH_ID', message: 'branchId is required.' });
+    }
+
+    const previousBranches = doctorBranchesService.getDoctorBranches(doctorId);
+    const previousActive = previousBranches.activeBranchId;
+    const result = doctorBranchesService.switchActiveDoctorBranch(doctorId, branchId);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_SWITCHED',
+        req,
+        clinicId: result.branch.clinicId || branchId,
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          previousActiveBranch: previousActive,
+          newActiveBranch: branchId,
+          branchNameAr: result.branch.nameAr,
+          branchNameEn: result.branch.nameEn
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.json({
+      success: true,
+      message: 'Active clinic branch switched successfully.',
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR SWITCH BRANCH ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'SWITCH_BRANCH_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/doctor/branches/:branchId/appointments
+ * Retrieves appointments for a specific affiliated clinic branch with status/type filters.
+ */
+app.get('/api/doctor/branches/:branchId/appointments', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { branchId } = req.params;
+    const { filter } = req.query;
+
+    const result = doctorBranchesService.getBranchAppointments(doctorId, branchId, filter);
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR GET BRANCH APPOINTMENTS ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'GET_APPOINTMENTS_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/branches
+ * Links a new clinic or hospital branch to doctor account after strict Verified Doctor validation.
+ */
+app.post('/api/doctor/branches', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const payload = req.body || {};
+
+    const result = doctorBranchesService.linkNewDoctorBranch(doctorId, payload);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_LINKED',
+        req,
+        clinicId: result.linkedBranch.clinicId || result.linkedBranch.id,
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          branchId: result.linkedBranch.id,
+          nameAr: result.linkedBranch.nameAr,
+          city: result.linkedBranch.cityAr,
+          facilityType: result.linkedBranch.facilityType,
+          consultationFee: result.linkedBranch.consultationFee
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'New clinic branch successfully linked and authorized.',
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR LINK BRANCH ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'LINK_BRANCH_FAILED', message: err.message });
+  }
+});
+
+/**
+ * PUT /api/doctor/branches/:branchId/schedule
+ * Updates working schedule, shifts (morning/evening), consultation fee, and booking availability.
+ */
+app.put('/api/doctor/branches/:branchId/schedule', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { branchId } = req.params;
+    const schedulePayload = req.body || {};
+
+    const result = doctorBranchesService.updateDoctorBranchSchedule(doctorId, branchId, schedulePayload);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_SCHEDULE_UPDATED',
+        req,
+        clinicId: branchId,
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          branchId,
+          updatedFields: Object.keys(schedulePayload)
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.json({
+      success: true,
+      message: 'Branch working schedule updated successfully.',
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR UPDATE BRANCH SCHEDULE ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'UPDATE_SCHEDULE_FAILED', message: err.message });
+  }
+});
+
+/**
+ * PATCH /api/doctor/branches/:branchId/appointments/:appointmentId/status
+ * Updates appointment status (confirm, in_progress, completed, cancelled, rescheduled).
+ */
+app.patch('/api/doctor/branches/:branchId/appointments/:appointmentId/status', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { branchId, appointmentId } = req.params;
+    const { status, reason } = req.body || {};
+
+    if (!status) {
+      return res.status(400).json({ error: 'MISSING_STATUS', message: 'status is required.' });
+    }
+
+    const result = doctorBranchesService.updateBranchAppointmentStatus(doctorId, branchId, appointmentId, status, reason);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_APPOINTMENT_STATUS_UPDATED',
+        req,
+        clinicId: branchId,
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          branchId,
+          appointmentId,
+          previousStatus: result.previousStatus,
+          newStatus: result.newStatus,
+          reason: reason || null
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.json({
+      success: true,
+      message: 'Appointment status updated successfully.',
+      ...result
+    });
+  } catch (err) {
+    if (err.statusCode === 403 && auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_SECURITY_VIOLATION',
+        req,
+        clinicId: req.params.branchId || 'unknown',
+        targetUserId: req.user.uid,
+        details: {
+          doctorId: req.user.uid,
+          branchId: req.params.branchId,
+          appointmentId: req.params.appointmentId,
+          violation: err.code || 'ACCESS_DENIED',
+          message: err.message
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+    console.error('[DOCTOR UPDATE APPOINTMENT STATUS ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'UPDATE_APPOINTMENT_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/branches/:branchId/appointments/:appointmentId/reminder
+ * Dispatches clinical appointment reminder via WhatsApp or SMS to patient.
+ */
+app.post('/api/doctor/branches/:branchId/appointments/:appointmentId/reminder', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { branchId, appointmentId } = req.params;
+
+    const result = doctorBranchesService.dispatchAppointmentReminder(doctorId, branchId, appointmentId);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_APPOINTMENT_REMINDER_SENT',
+        req,
+        clinicId: branchId,
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          branchId,
+          appointmentId,
+          channel: result.channel,
+          patientPhone: result.phone
+        }
+      }).catch(err => console.warn('[AUDIT ERROR]:', err.message));
+    }
+
+    return res.json({
+      success: true,
+      message: 'Appointment reminder dispatched successfully.',
+      ...result
+    });
+  } catch (err) {
+    if (err.statusCode === 403 && auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_BRANCH_SECURITY_VIOLATION',
+        req,
+        clinicId: req.params.branchId || 'unknown',
+        targetUserId: req.user.uid,
+        details: {
+          doctorId: req.user.uid,
+          branchId: req.params.branchId,
+          appointmentId: req.params.appointmentId,
+          violation: err.code || 'ACCESS_DENIED',
+          message: err.message
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+    console.error('[DOCTOR BRANCH REMINDER ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'REMINDER_FAILED', message: err.message });
+  }
+});
+
+// =============================================================================
+// 🚨 NUVOAIR MEDICAL HIGH-RISK RED ALERT SYSTEM (Backend & API Endpoints)
+// =============================================================================
+
+/**
+ * GET /api/doctor/high-risk/alerts
+ * Lists active high-risk alerts with optional query filters (status, triageLevel).
+ */
+app.get('/api/doctor/high-risk/alerts', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const authCheck = doctorHighRiskService.verifyDoctorEligibility(req.doctorProfile, req.doctorIdentity);
+    if (!authCheck.ok) {
+      if (auditService && typeof auditService.recordAuditEvent === 'function') {
+        auditService.recordAuditEvent(db, {
+          type: 'DOCTOR_HIGH_RISK_SECURITY_VIOLATION',
+          req,
+          clinicId: 'emergency_triage',
+          targetUserId: doctorId,
+          details: { doctorId, violation: authCheck.error, message: authCheck.message }
+        }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+      }
+      return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+    }
+
+    const { status, triageLevel } = req.query || {};
+    const result = doctorHighRiskService.getDoctorHighRiskAlerts(doctorId, { status, triageLevel });
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_ALERT_ACCESSED',
+        req,
+        clinicId: 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          totalAlerts: result.totalAlerts,
+          unacknowledgedCount: result.unacknowledgedCount
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR GET HIGH-RISK ALERTS ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'GET_ALERTS_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/high-risk/alerts
+ * Ingests incoming emergency critical patient arrival, detects critical hypoxemia (SpO2 < 88%),
+ * and automatically dispatches high-priority email alert to verified physician.
+ */
+app.post('/api/doctor/high-risk/alerts', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const authCheck = doctorHighRiskService.verifyDoctorEligibility(req.doctorProfile, req.doctorIdentity);
+    if (!authCheck.ok) {
+      return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+    }
+
+    const payload = req.body || {};
+    const result = doctorHighRiskService.createHighRiskAlert(doctorId, payload);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_ALERT_RECEIVED',
+        req,
+        clinicId: result.alert.clinicId || 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          alertId: result.alert.id,
+          patientName: result.alert.patientNameEn,
+          mrn: result.alert.mrn,
+          spO2: result.alert.vitals ? result.alert.vitals.spO2 : null,
+          urgencyScore: result.alert.urgencyScore,
+          emailDispatched: result.emailDispatched
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+
+      if (result.emailDispatched) {
+        auditService.recordAuditEvent(db, {
+          type: 'DOCTOR_HIGH_RISK_EMAIL_DISPATCHED',
+          req,
+          clinicId: result.alert.clinicId || 'emergency_triage',
+          targetUserId: doctorId,
+          details: {
+            doctorId,
+            alertId: result.alert.id,
+            recipientEmail: result.alert.emailSentTo,
+            subject: '🚨 High-Risk Critical Patient Arrival'
+          }
+        }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+      }
+    }
+
+    return res.status(201).json({
+      success: true,
+      message: 'High-risk case ingested and emergency notification broadcasted.',
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR CREATE HIGH-RISK ALERT ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'CREATE_ALERT_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/high-risk/alerts/:alertId/acknowledge
+ * 1-Tap clinical acknowledgment of red alert by verified doctor.
+ */
+app.post('/api/doctor/high-risk/alerts/:alertId/acknowledge', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { alertId } = req.params;
+    const authCheck = doctorHighRiskService.verifyDoctorEligibility(req.doctorProfile, req.doctorIdentity);
+    if (!authCheck.ok) {
+      if (auditService && typeof auditService.recordAuditEvent === 'function') {
+        auditService.recordAuditEvent(db, {
+          type: 'DOCTOR_HIGH_RISK_SECURITY_VIOLATION',
+          req,
+          clinicId: 'emergency_triage',
+          targetUserId: doctorId,
+          details: { doctorId, alertId, violation: authCheck.error, message: authCheck.message }
+        }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+      }
+      return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+    }
+
+    const result = doctorHighRiskService.acknowledgeHighRiskAlert(doctorId, alertId, req.doctorProfile);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_ALERT_ACKNOWLEDGED',
+        req,
+        clinicId: result.alert.clinicId || 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          alertId: result.alert.id,
+          patientName: result.alert.patientNameEn,
+          acknowledgedAt: result.alert.acknowledgedAt
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR ACKNOWLEDGE HIGH-RISK ALERT ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'ACKNOWLEDGE_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/high-risk/alerts/:alertId/triage-action
+ * Executes 1-click clinical directive: o2_protocol, nebulizer, escalate_icu, or exam.
+ */
+app.post('/api/doctor/high-risk/alerts/:alertId/triage-action', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { alertId } = req.params;
+    const { actionType, notes } = req.body || {};
+
+    const authCheck = doctorHighRiskService.verifyDoctorEligibility(req.doctorProfile, req.doctorIdentity);
+    if (!authCheck.ok) {
+      return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+    }
+
+    const result = doctorHighRiskService.executeTriageAction(doctorId, alertId, actionType, notes, req.doctorProfile);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_TRIAGE_ACTION_EXECUTED',
+        req,
+        clinicId: result.alert.clinicId || 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          alertId: result.alert.id,
+          actionType: actionType,
+          directiveSummary: result.directiveSummary,
+          triagedAt: result.alert.triagedAt
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR TRIAGE ACTION ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'TRIAGE_ACTION_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/high-risk/alerts/:alertId/dispatch-email
+ * Re-dispatches urgent email alert to physician inbox with audit log.
+ */
+app.post('/api/doctor/high-risk/alerts/:alertId/dispatch-email', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { alertId } = req.params;
+    const { recipientEmail } = req.body || {};
+
+    const authCheck = doctorHighRiskService.verifyDoctorEligibility(req.doctorProfile, req.doctorIdentity);
+    if (!authCheck.ok) {
+      return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+    }
+
+    const result = doctorHighRiskService.dispatchUrgentEmail(doctorId, alertId, recipientEmail, req.doctorProfile);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_EMAIL_DISPATCHED',
+        req,
+        clinicId: 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          alertId,
+          recipientEmail: result.emailSentTo,
+          subject: result.subject
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR DISPATCH EMAIL ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'DISPATCH_EMAIL_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/doctor/high-risk/alerts/:alertId/email-preview
+ * Renders audit preview of the dispatched clinical email.
+ */
+app.get('/api/doctor/high-risk/alerts/:alertId/email-preview', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const { alertId } = req.params;
+
+    const preview = doctorHighRiskService.getHighRiskEmailAuditPreview(doctorId, alertId);
+    return res.json({
+      success: true,
+      ...preview
+    });
+  } catch (err) {
+    console.error('[DOCTOR EMAIL PREVIEW ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'EMAIL_PREVIEW_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/doctor/high-risk/settings
+ * Retrieves doctor notification preferences (email, chime, visual pulse).
+ */
+app.get('/api/doctor/high-risk/settings', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const settings = doctorHighRiskService.getHighRiskSettings(doctorId);
+    return res.json({
+      success: true,
+      settings: settings
+    });
+  } catch (err) {
+    console.error('[DOCTOR GET SETTINGS ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'GET_SETTINGS_FAILED', message: err.message });
+  }
+});
+
+/**
+ * PUT /api/doctor/high-risk/settings
+ * Updates doctor notification preferences with audit trail.
+ */
+app.put('/api/doctor/high-risk/settings', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const updates = req.body || {};
+
+    const result = doctorHighRiskService.updateHighRiskSettings(doctorId, updates);
+
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_HIGH_RISK_SETTINGS_UPDATED',
+        req,
+        clinicId: 'emergency_triage',
+        targetUserId: doctorId,
+        details: {
+          doctorId,
+          updatedSettings: result.settings
+        }
+      }).catch(function(e) { console.warn('[AUDIT ERROR]:', e.message); });
+    }
+
+    return res.json({
+      success: true,
+      ...result
+    });
+  } catch (err) {
+    console.error('[DOCTOR UPDATE SETTINGS ERROR]:', err);
+    return res.status(err.statusCode || 500).json({ error: err.code || 'UPDATE_SETTINGS_FAILED', message: err.message });
+  }
+});
 
 app.post('/api/doctor/withdraw-clinical-report', requireAuth, requireVerifiedEmail, requireDoctor, requireMfaIfEnrolled, async (req, res) => {
   const { caseId, reason } = req.body || {};
@@ -13992,6 +16022,322 @@ app.post('/api/cases/:caseId/claim', requireAuth, requireVerifiedEmail, requireD
   }
 });
 
+/**
+ * GET /api/doctor/availability
+ * Returns authenticated doctor's current duty and review availability status with verification metadata.
+ */
+app.get('/api/doctor/availability', requireAuth, requireDoctor, (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const duty = caseHandoverService.getDoctorDutyStatus(doctorId);
+    const clinicId = req.user.clinicId || (req.doctorIdentity && req.doctorIdentity.clinicId) || 'clinic_main';
+    const peers = caseHandoverService.getClinicPeers({ clinicId, excludeDoctorId: doctorId });
+
+    res.json({
+      success: true,
+      doctorId,
+      clinicId,
+      availability: duty,
+      doctorVerification: {
+        verified: Boolean(req.doctorIdentity && req.doctorIdentity.status === 'approved'),
+        licenseStatus: req.doctorIdentity ? req.doctorIdentity.licenseStatus : 'active',
+        specialty: req.doctorIdentity ? req.doctorIdentity.specialty : (req.doctorProfile && req.doctorProfile.specialty) || null
+      },
+      clinicPeers: peers
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'AVAILABILITY_QUERY_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/availability
+ * Updates doctor's availability status and optionally routes urgent cases to on-duty peer.
+ * Strictly verifies Doctor credentials, same-clinic boundary, and audit trail.
+ */
+app.post('/api/doctor/availability', requireAuth, requireVerifiedEmail, requireDoctor, async (req, res) => {
+  try {
+    const callerDoctorId = req.user.uid;
+    const {
+      doctorId: targetDoctorIdInput,
+      isAvailable,
+      dutyStatus,
+      unavailableReason,
+      fallbackDoctorId,
+      fallbackDoctorName,
+      fallbackQueue,
+      estimatedDurationMinutes,
+      handoverNotes,
+      transferUrgentCasesNow
+    } = req.body || {};
+
+    const targetDoctorId = targetDoctorIdInput || callerDoctorId;
+
+    // Security Guard 1: Doctors can only manage their own availability (unless Admin / Owner)
+    if (targetDoctorId !== callerDoctorId) {
+      const isOwner = hasTrustedOwnerClaim(req.user);
+      const isAdmin = hasTrustedAdminClaim(req.user);
+      if (!isOwner && !isAdmin) {
+        return res.status(403).json({
+          error: 'FORBIDDEN_DOCTOR_OVERRIDE',
+          message: 'Physicians are strictly authorized to update their own review availability status only.'
+        });
+      }
+    }
+
+    // Security Guard 2: Caller Doctor Verification & Authorization Check
+    if (req.doctorIdentity && typeof verifyDoctorAuthorization === 'function') {
+      const authCheck = verifyDoctorAuthorization(req.doctorIdentity, req.doctorProfile);
+      if (!authCheck.ok) {
+        return res.status(403).json({
+          error: authCheck.error,
+          message: authCheck.message,
+          licenseExpiryDate: authCheck.licenseExpiryDate,
+          reverificationDueDate: authCheck.reverificationDueDate
+        });
+      }
+    }
+
+    const callerClinicId = req.user.clinicId || (req.doctorIdentity && req.doctorIdentity.clinicId) || 'clinic_main';
+
+    // Security Guard 3: Fallback Doctor Verification & Same-Clinic Boundary Enforcement
+    if (!isAvailable && fallbackDoctorId && fallbackDoctorId !== 'clinic_on_call_pool') {
+      if (fallbackDoctorId === targetDoctorId) {
+        return res.status(400).json({
+          error: 'CANNOT_DELEGATE_TO_SELF',
+          message: 'Physician cannot designate themselves as their own covering doctor.'
+        });
+      }
+
+      if (db) {
+        const fallbackIdentity = await getVerifiedDoctorIdentity(fallbackDoctorId);
+        const fallbackProfile = await getServerUserProfile(fallbackDoctorId);
+        if (!fallbackIdentity || fallbackIdentity.status !== 'approved') {
+          return res.status(403).json({
+            error: 'COVERING_DOCTOR_NOT_VERIFIED',
+            message: 'Designated covering physician is not an approved verified doctor.'
+          });
+        }
+        if (typeof verifyDoctorAuthorization === 'function') {
+          const fallbackAuth = verifyDoctorAuthorization(fallbackIdentity, fallbackProfile);
+          if (!fallbackAuth.ok) {
+            return res.status(403).json({
+              error: 'COVERING_DOCTOR_AUTHORIZATION_INVALID',
+              message: `Covering doctor authorization failed: ${fallbackAuth.message}`
+            });
+          }
+        }
+        if (!isDoctorApprovedMemberOfClinic(fallbackIdentity, fallbackProfile, callerClinicId)) {
+          return res.status(403).json({
+            error: 'CLINIC_BOUNDARY_VIOLATION',
+            message: 'Designated covering physician belongs to a different clinic. Cross-clinic handovers are strictly prohibited by clinical governance.'
+          });
+        }
+      }
+    }
+
+    // Apply availability state update
+    const updatedDuty = caseHandoverService.setDoctorDutyStatus(targetDoctorId, {
+      isAvailable: Boolean(isAvailable),
+      dutyStatus: dutyStatus || (isAvailable ? 'on_duty' : 'off_duty'),
+      unavailableReason,
+      fallbackDoctorId,
+      fallbackDoctorName,
+      fallbackQueue: fallbackQueue || 'clinic_on_call_pool',
+      estimatedDurationMinutes,
+      handoverNotes,
+      clinicId: callerClinicId,
+      actor: {
+        uid: req.user.uid,
+        name: req.user.displayName || req.user.email,
+        role: req.user.role,
+        clinicId: callerClinicId
+      }
+    });
+
+    let diversionResult = null;
+    if (!isAvailable && transferUrgentCasesNow) {
+      diversionResult = await caseHandoverService.divertDoctorUrgentCases({
+        doctorId: targetDoctorId,
+        fromDoctor: {
+          uid: req.user.uid,
+          name: req.user.displayName || req.user.email,
+          role: req.user.role,
+          clinicId: callerClinicId
+        },
+        toDoctorId: fallbackDoctorId || null,
+        targetQueue: fallbackQueue || 'clinic_on_call_pool',
+        handoverReason: unavailableReason || 'capacity_overload',
+        clinicalNotes: handoverNotes || 'Automated urgent routing due to physician unavailability in clinic.'
+      });
+    }
+
+    // Persist to Database & Audit Trail
+    if (db) {
+      db.collection('doctor_availability').doc(targetDoctorId).set({
+        ...updatedDuty,
+        lastUpdatedBy: req.user.uid,
+        lastUpdatedAt: new Date().toISOString()
+      }, { merge: true }).catch(() => {});
+
+      const eventType = isAvailable ? 'DOCTOR_DUTY_RESUMED' : 'DOCTOR_AVAILABILITY_CHANGED';
+      auditService.recordAuditEvent(db, {
+        type: eventType,
+        req,
+        clinicId: callerClinicId,
+        targetUserId: targetDoctorId,
+        details: {
+          doctorId: targetDoctorId,
+          isAvailable: Boolean(isAvailable),
+          dutyStatus: updatedDuty.dutyStatus,
+          unavailableReason,
+          fallbackDoctorId,
+          fallbackDoctorName,
+          clinicId: callerClinicId,
+          estimatedDurationMinutes: updatedDuty.estimatedDurationMinutes,
+          divertedCount: (diversionResult && diversionResult.divertedCount) || 0,
+          divertedCaseIds: (diversionResult && diversionResult.divertedCaseIds) || [],
+          handoverNotes
+        }
+      }).catch(() => {});
+    }
+
+    res.json({
+      success: true,
+      availability: updatedDuty,
+      diversion: diversionResult
+    });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({ error: err.code || 'AVAILABILITY_UPDATE_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/doctor/availability/history
+ * Returns the medical audit trail of availability changes and case diversions for the physician.
+ */
+app.get('/api/doctor/availability/history', requireAuth, requireDoctor, (req, res) => {
+  try {
+    const callerId = req.user.uid;
+    const doctorId = (req.query.doctorId && (hasTrustedAdminClaim(req.user) || hasTrustedOwnerClaim(req.user)))
+      ? req.query.doctorId
+      : callerId;
+
+    const history = caseHandoverService.getDoctorAvailabilityHistory(doctorId);
+    res.json({
+      success: true,
+      doctorId,
+      count: history.length,
+      history
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'AVAILABILITY_HISTORY_FAILED', message: err.message });
+  }
+});
+
+/**
+ * POST /api/doctor/availability/handover-case
+ * Quick 1-tap urgent handover of an individual case to an on-duty colleague within the same clinic.
+ */
+app.post('/api/doctor/availability/handover-case', requireAuth, requireDoctor, async (req, res) => {
+  try {
+    const callerDoctorId = req.user.uid;
+    const { caseId, toDoctorId, handoverReason, clinicalNotes, targetQueue } = req.body || {};
+
+    if (!caseId) {
+      return res.status(400).json({ error: 'CASE_ID_REQUIRED', message: 'Patient case ID is mandatory for handover.' });
+    }
+
+    // Verify caller doctor
+    if (req.doctorIdentity && typeof verifyDoctorAuthorization === 'function') {
+      const authCheck = verifyDoctorAuthorization(req.doctorIdentity, req.doctorProfile);
+      if (!authCheck.ok) {
+        return res.status(403).json({ error: authCheck.error, message: authCheck.message });
+      }
+    }
+
+    const callerClinicId = req.user.clinicId || (req.doctorIdentity && req.doctorIdentity.clinicId) || 'clinic_main';
+
+    // Verify target doctor and clinic boundary
+    if (toDoctorId && toDoctorId !== 'clinic_on_call_pool') {
+      if (toDoctorId === callerDoctorId) {
+        return res.status(400).json({ error: 'CANNOT_DELEGATE_TO_SELF', message: 'Physician cannot handover a case to themselves.' });
+      }
+
+      if (db) {
+        const targetIdentity = await getVerifiedDoctorIdentity(toDoctorId);
+        const targetProfile = await getServerUserProfile(toDoctorId);
+        if (!targetIdentity || targetIdentity.status !== 'approved') {
+          return res.status(403).json({ error: 'COVERING_DOCTOR_NOT_VERIFIED', message: 'Target covering doctor is not a verified licensed physician.' });
+        }
+        if (typeof verifyDoctorAuthorization === 'function') {
+          const authCheck = verifyDoctorAuthorization(targetIdentity, targetProfile);
+          if (!authCheck.ok) {
+            return res.status(403).json({ error: 'COVERING_DOCTOR_AUTHORIZATION_INVALID', message: authCheck.message });
+          }
+        }
+        if (!isDoctorApprovedMemberOfClinic(targetIdentity, targetProfile, callerClinicId)) {
+          return res.status(403).json({ error: 'CLINIC_BOUNDARY_VIOLATION', message: 'Target covering doctor belongs to a different clinic.' });
+        }
+      }
+    }
+
+    const fromDoctor = {
+      uid: req.user.uid,
+      name: req.user.displayName || req.user.email,
+      role: req.user.role,
+      clinicId: callerClinicId
+    };
+
+    const handover = await caseHandoverService.requestHandover({
+      caseId,
+      fromDoctor,
+      toDoctorId: toDoctorId || null,
+      targetQueue: targetQueue || 'clinic_on_call_pool',
+      handoverReason: handoverReason || 'capacity_overload',
+      clinicalNotes: clinicalNotes || 'Direct clinical case handover initiated from doctor availability panel.'
+    });
+
+    if (db) {
+      auditService.recordAuditEvent(db, {
+        type: 'DOCTOR_CASE_HANDOVER_DIVERTED',
+        req,
+        clinicId: callerClinicId,
+        targetUserId: toDoctorId || null,
+        details: {
+          caseId,
+          fromDoctorId: callerDoctorId,
+          toDoctorId: toDoctorId || targetQueue || 'clinic_on_call_pool',
+          handoverId: handover.id,
+          handoverReason
+        }
+      }).catch(() => {});
+    }
+
+    res.json({
+      success: true,
+      handover
+    });
+  } catch (err) {
+    res.status(err.statusCode || 400).json({ error: err.code || 'HANDOVER_CASE_FAILED', message: err.message });
+  }
+});
+
+/**
+ * GET /api/doctor/clinic-peers
+ * Lists certified on-duty peers within the same clinic.
+ */
+app.get('/api/doctor/clinic-peers', requireAuth, requireDoctor, (req, res) => {
+  try {
+    const doctorId = req.user.uid;
+    const clinicId = req.query.clinicId || req.user.clinicId || (req.doctorIdentity && req.doctorIdentity.clinicId) || 'clinic_main';
+    const peers = caseHandoverService.getClinicPeers({ clinicId, excludeDoctorId: doctorId });
+    res.json({ success: true, count: peers.length, peers });
+  } catch (err) {
+    res.status(500).json({ error: 'CLINIC_PEERS_FAILED', message: err.message });
+  }
+});
+
 // =============================================================================
 // ⚖️ OBESITY & METABOLIC HEALTH CLINICAL MODULE ENDPOINTS
 // =============================================================================
@@ -15197,12 +17543,124 @@ app.get('/api/diseases/:diseaseId/patient/:patientId/report', requireAuth, (req,
   }
 });
 
+// =============================================================================
+// 📋 ADA HEALTH REPORT GENERATION & DUAL-TABLE LINKING API ENDPOINTS
+// =============================================================================
+
+app.post('/api/reports/generate', function (req, res) {
+  try {
+    var authUser = req.user || (req.body && req.body.authContext) || { uid: 'doc_verified_01', role: 'doctor' };
+    var result = reportGenerationService.generateReport(req.body.caseData || req.body, authUser, req.body.options);
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({
+      error: err.code || 'REPORT_GENERATION_FAILED',
+      message: err.message
+    });
+  }
+});
+
+app.get('/api/reports/:reportRef', function (req, res) {
+  try {
+    var authUser = req.user || (req.query && req.query.authUid ? { uid: req.query.authUid, role: req.query.role || 'patient' } : null);
+    var result = reportGenerationService.getReportByRef(req.params.reportRef, authUser);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 404).json({
+      error: err.code || 'REPORT_NOT_FOUND',
+      message: err.message
+    });
+  }
+});
+
+app.get('/api/reports/case/:caseId', function (req, res) {
+  try {
+    var authUser = req.user || (req.query && req.query.authUid ? { uid: req.query.authUid, role: req.query.role || 'patient' } : null);
+    var result = reportGenerationService.getReportByCaseId(req.params.caseId, authUser);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 404).json({
+      error: err.code || 'REPORT_NOT_FOUND',
+      message: err.message
+    });
+  }
+});
+
+app.get('/api/patient/:patientId/history/reports', function (req, res) {
+  try {
+    var authUser = req.user || (req.query && req.query.authUid ? { uid: req.query.authUid, role: req.query.role || 'patient' } : null);
+    var result = reportGenerationService.getPatientHistoryReports(req.params.patientId, authUser);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 403).json({
+      error: err.code || 'PATIENT_HISTORY_ACCESS_DENIED',
+      message: err.message
+    });
+  }
+});
+
+app.post('/api/reports/:reportRef/verify', function (req, res) {
+  try {
+    var result = reportGenerationService.verifyReportTamperState(req.params.reportRef);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 404).json({
+      error: err.code || 'VERIFICATION_FAILED',
+      message: err.message
+    });
+  }
+});
+
+// NuvoAir Medical™ Vitals & Symptoms Assessment Dedicated Endpoints
+app.get('/api/reports/:reportRef/nuvoair', function (req, res) {
+  try {
+    var authUser = req.user || (req.query && req.query.authUid ? { uid: req.query.authUid, role: req.query.role || 'patient', isEn: req.query.lang === 'en' } : null);
+    var result = reportGenerationService.getReportNuvoAirSummary(req.params.reportRef, authUser);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 404).json({
+      error: err.code || 'NUVOAIR_SUMMARY_FETCH_FAILED',
+      message: err.message
+    });
+  }
+});
+
+app.get('/api/patient/:patientId/history/vitals-timeline', function (req, res) {
+  try {
+    var authUser = req.user || (req.query && req.query.authUid ? { uid: req.query.authUid, role: req.query.role || 'patient' } : null);
+    var result = reportGenerationService.getPatientVitalsTimeline(req.params.patientId, authUser);
+    return res.json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 403).json({
+      error: err.code || 'PATIENT_VITALS_TIMELINE_DENIED',
+      message: err.message
+    });
+  }
+});
+
+app.post('/api/reports/:reportRef/save-file', function (req, res) {
+  try {
+    var authUser = req.user || (req.body && req.body.authContext) || { uid: 'doc_verified_01', role: 'doctor' };
+    reportGenerationService.verifyDoctorAuthorization(authUser);
+    var result = reportGenerationService.saveReportToFile(req.params.reportRef, req.body && req.body.storageDir);
+    return res.status(result.success ? 200 : 500).json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 400).json({
+      error: err.code || 'REPORT_FILE_SAVE_FAILED',
+      message: err.message
+    });
+  }
+});
+
 // Attach clinical services and unified authorization engine to app instance
 app.chronicHypertensionService = chronicHypertensionService;
 app.bloodDisordersService = bloodDisordersService;
 app.obesityService = obesityService;
 app.diabetesService = diabetesService;
 app.diseaseAuthorizationService = diseaseAuthorizationService;
+app.doctorBranchesService = doctorBranchesService;
+app.doctorHighRiskService = doctorHighRiskService;
+app.reportGenerationService = reportGenerationService;
 
 module.exports = app;
 

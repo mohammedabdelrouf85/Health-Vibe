@@ -26,7 +26,7 @@
    */
   function getRecordedClinicalContent(record, isEn = false) {
     const c = (record && record.reportSnapshot && record.reportSnapshot.clinicalContent) || record || {};
-    const parseRecs = (global.HealthVibes?.DoctorService?.parseDoctorRecommendations) || (raw => String(raw || "").split(/\r?\n/).filter(Boolean));
+    const parseRecs = (global.HealthVibes && global.HealthVibes.DoctorService && global.HealthVibes.DoctorService.parseDoctorRecommendations) || (raw => String(raw || "").split(/\r?\n/).filter(Boolean));
     const saved = Array.isArray(c.recommendations)
       ? c.recommendations.filter(value => typeof value === "string" && value.trim()).map(value => value.trim())
       : parseRecs(c.recommendation);
@@ -34,10 +34,10 @@
       ? c.investigations
       : (Array.isArray(c.orderedInvestigations)
         ? c.orderedInvestigations
-        : (Array.isArray(record?.investigations)
+        : (Array.isArray(record && record.investigations)
           ? record.investigations
-          : (Array.isArray(record?.orderedInvestigations) ? record.orderedInvestigations : [])));
-    const followUp = c.followUpPlan || record?.followUpPlan || null;
+          : (Array.isArray(record && record.orderedInvestigations) ? record.orderedInvestigations : [])));
+    const followUp = c.followUpPlan || (record && record.followUpPlan) || null;
     return {
       diag: recordedClinicalText(c.clinicalDiagnosis, isEn),
       meds: recordedClinicalText(c.medications, isEn),
@@ -55,10 +55,10 @@
    */
   function getRecordedDoctorIdentity(record, isEn = false) {
     const snapshotIdentity = record && record.reportSnapshot && record.reportSnapshot.doctorIdentity;
-    const approvedBy = record && (record.approvedBy || record.reportSnapshot?.approval?.approvedBy);
+    const approvedBy = record && (record.approvedBy || (record.reportSnapshot && record.reportSnapshot.approval && record.reportSnapshot.approval.approvedBy));
     const liveIdentity = (record && record.doctorIdentity) || approvedBy;
     const identity = snapshotIdentity || liveIdentity;
-    const approvedDoctorId = record && (record.approvingDoctorId || record.reportSnapshot?.approval?.approvedBy?.uid || (approvedBy && approvedBy.uid));
+    const approvedDoctorId = record && (record.approvingDoctorId || (record.reportSnapshot && record.reportSnapshot.approval && record.reportSnapshot.approval.approvedBy && record.reportSnapshot.approval.approvedBy.uid) || (approvedBy && approvedBy.uid));
 
     // Guard against doctor identity mismatch (anti-spoofing)
     const hasDoctorMismatch = Boolean(
@@ -70,7 +70,7 @@
         (identity.uid && approvedDoctorId && identity.uid === approvedDoctorId && identity.applicationId) ||
         identity.verified === true ||
         identity.isVerified === true ||
-        record?.status === "approved"
+        (record && record.status === "approved")
       )
     );
 
@@ -80,7 +80,7 @@
 
     const caseId = (record && (record.id || record.caseId)) || "HV-REPORT";
     const doctorUid = activeSource.uid || approvedDoctorId || "DOC-001";
-    const sigHash = activeSource.signatureHash || activeSource.digitalSignature?.hash || (record && record.signatureHash) || `SIG-SHA256-${String(doctorUid).slice(-6).toUpperCase()}-${String(caseId).slice(-6).toUpperCase()}`;
+    const sigHash = activeSource.signatureHash || (activeSource.digitalSignature && activeSource.digitalSignature.hash) || (record && record.signatureHash) || `SIG-SHA256-${String(doctorUid).slice(-6).toUpperCase()}-${String(caseId).slice(-6).toUpperCase()}`;
     const badgeText = isStrictlyVerified ? (isEn ? "Certified & Verified Physician" : "طبيب معتمد وموثق رسمي") : "";
 
     return {
@@ -93,16 +93,16 @@
       verificationBadge: badgeText,
       digitalSignature: {
         hash: sigHash,
-        algorithm: activeSource.digitalSignature?.algorithm || "HMAC-SHA256",
-        signedAt: activeSource.digitalSignature?.signedAt || (record && (record.approvedAt || record.signedAt || record.reportGeneratedAt)) || new Date().toISOString(),
-        style: activeSource.digitalSignature?.style || (record && record.signatureStyle) || "calligraphy",
+        algorithm: (activeSource.digitalSignature && activeSource.digitalSignature.algorithm) || "HMAC-SHA256",
+        signedAt: (activeSource.digitalSignature && activeSource.digitalSignature.signedAt) || (record && (record.approvedAt || record.signedAt || record.reportGeneratedAt)) || new Date().toISOString(),
+        style: (activeSource.digitalSignature && activeSource.digitalSignature.style) || (record && record.signatureStyle) || "calligraphy",
         status: isStrictlyVerified ? "VERIFIED_CREDENTIAL" : "PROVISIONAL"
       },
       professionalStamp: {
-        sealNumber: activeSource.professionalStamp?.sealNumber || `HV-SEAL-${String(caseId).slice(-6).toUpperCase()}`,
-        governance: activeSource.professionalStamp?.governance || (isEn ? "HEALTH VIBE AI • CLINICAL GOVERNANCE" : "هيلث فايب • حوكمة سريرية معتمدة"),
-        jurisdiction: activeSource.professionalStamp?.jurisdiction || (isEn ? "OFFICIAL MEDICAL SEAL" : "الختم المهني الرسمي المعتمد"),
-        year: activeSource.professionalStamp?.year || new Date((record && (record.approvedAt || record.reportGeneratedAt)) || Date.now()).getFullYear()
+        sealNumber: (activeSource.professionalStamp && activeSource.professionalStamp.sealNumber) || `HV-SEAL-${String(caseId).slice(-6).toUpperCase()}`,
+        governance: (activeSource.professionalStamp && activeSource.professionalStamp.governance) || (isEn ? "HEALTH VIBE AI • CLINICAL GOVERNANCE" : "هيلث فايب • حوكمة سريرية معتمدة"),
+        jurisdiction: (activeSource.professionalStamp && activeSource.professionalStamp.jurisdiction) || (isEn ? "OFFICIAL MEDICAL SEAL" : "الختم المهني الرسمي المعتمد"),
+        year: (activeSource.professionalStamp && activeSource.professionalStamp.year) || new Date((record && (record.approvedAt || record.reportGeneratedAt)) || Date.now()).getFullYear()
       }
     };
   }
@@ -115,14 +115,14 @@
   function applyApprovedReportSnapshot(record) {
     const snapshot = record && record.reportSnapshot;
     if (!snapshot) return record;
-    const inv = snapshot.clinicalContent?.investigations
-      || snapshot.clinicalContent?.orderedInvestigations
+    const inv = (snapshot.clinicalContent && snapshot.clinicalContent.investigations)
+      || (snapshot.clinicalContent && snapshot.clinicalContent.orderedInvestigations)
       || snapshot.investigations
       || snapshot.orderedInvestigations
       || record.investigations
       || record.orderedInvestigations
       || [];
-    const followUp = snapshot.clinicalContent?.followUpPlan
+    const followUp = (snapshot.clinicalContent && snapshot.clinicalContent.followUpPlan)
       || snapshot.followUpPlan
       || record.followUpPlan
       || null;
@@ -135,13 +135,13 @@
       orderedInvestigations: inv,
       followUpPlan: followUp,
       doctorIdentity: snapshot.doctorIdentity || record.doctorIdentity,
-      reportVersion: snapshot.versions?.reportVersion || record.reportVersion,
-      modelVersion: snapshot.versions?.modelVersion || record.modelVersion,
-      ruleEngineVersion: snapshot.versions?.ruleEngineVersion || record.ruleEngineVersion,
-      approvedAt: snapshot.dates?.approvedAt || record.approvedAt,
-      generatedAt: snapshot.dates?.generatedAt || record.generatedAt,
-      reportGeneratedAt: snapshot.dates?.generatedAt || record.reportGeneratedAt,
-      submittedAt: snapshot.dates?.submittedAt || record.submittedAt,
+      reportVersion: (snapshot.versions && snapshot.versions.reportVersion) || record.reportVersion,
+      modelVersion: (snapshot.versions && snapshot.versions.modelVersion) || record.modelVersion,
+      ruleEngineVersion: (snapshot.versions && snapshot.versions.ruleEngineVersion) || record.ruleEngineVersion,
+      approvedAt: (snapshot.dates && snapshot.dates.approvedAt) || record.approvedAt,
+      generatedAt: (snapshot.dates && snapshot.dates.generatedAt) || record.generatedAt,
+      reportGeneratedAt: (snapshot.dates && snapshot.dates.generatedAt) || record.reportGeneratedAt,
+      submittedAt: (snapshot.dates && snapshot.dates.submittedAt) || record.submittedAt,
       reportRevisionNumber: snapshot.revisionNumber || record.reportRevisionNumber,
       currentReportRevisionId: snapshot.revisionId || record.currentReportRevisionId,
       previousReportRevisionId: snapshot.previousRevisionId || record.previousReportRevisionId,
@@ -188,7 +188,7 @@
     if (typeof global.callBackend === "function") {
       return await global.callBackend("/api/reports/share", payload);
     }
-    const token = (typeof global.auth !== "undefined" && global.auth?.currentUser) ? await global.auth.currentUser.getIdToken() : "";
+    const token = (typeof global.auth !== "undefined" && global.auth && global.auth.currentUser) ? await global.auth.currentUser.getIdToken() : "";
     const res = await fetch("/api/reports/share", {
       method: "POST",
       headers: {
@@ -213,7 +213,7 @@
     if (typeof global.callBackend === "function") {
       return await global.callBackend("/api/reports/share/revoke", payload);
     }
-    const token = (typeof global.auth !== "undefined" && global.auth?.currentUser) ? await global.auth.currentUser.getIdToken() : "";
+    const token = (typeof global.auth !== "undefined" && global.auth && global.auth.currentUser) ? await global.auth.currentUser.getIdToken() : "";
     const res = await fetch("/api/reports/share/revoke", {
       method: "POST",
       headers: {
@@ -312,10 +312,10 @@
         clinic: doctor.clinic,
         isVerified: doctor.isVerified,
         verificationBadge: doctor.verificationBadge,
-        signatureHash: doctor.digitalSignature?.hash,
+        signatureHash: (doctor.digitalSignature && doctor.digitalSignature.hash),
         signedAt: dates.approvedAt || dates.generatedAt,
-        sealNumber: doctor.professionalStamp?.sealNumber,
-        governance: doctor.professionalStamp?.governance
+        sealNumber: (doctor.professionalStamp && doctor.professionalStamp.sealNumber),
+        governance: (doctor.professionalStamp && doctor.professionalStamp.governance)
       },
       isWithdrawn: Boolean(approved.reportWithdrawal && approved.reportWithdrawal.status === "withdrawn"),
       withdrawal: approved.reportWithdrawal || null
@@ -342,4 +342,4 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = ReportsService;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

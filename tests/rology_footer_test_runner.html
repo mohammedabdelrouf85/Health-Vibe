@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rology™ Report Footer & AI Model QR Verification Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 24px;
+      color: #0f172a;
+    }
+    .runner-header {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .runner-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .btn-primary { background: #0f172a; color: #ffffff; }
+    .btn-accent { background: #0284c7; color: #ffffff; }
+    .btn-warn { background: #f59e0b; color: #ffffff; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h2 style="margin: 0 0 6px 0;">⚡ معيار رولوجي (Rology™) لحوكمة الذكاء الاصطناعي وتذييل التقارير بكود QR</h2>
+        <p style="margin: 0; color: #64748b; font-size: 13.5px;">التحقق من قالب التذييل برقم إصدار النموذج وكود QR عالي الدقة (300 DPI) والختم التشفيري</p>
+      </div>
+      <div>
+        <span style="background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">P1 MVP • Rology Governance</span>
+      </div>
+    </div>
+
+    <div class="runner-controls">
+      <button class="btn btn-primary" onclick="switchLanguage('ar')">🇸🇦 العرض بالعربية (RTL)</button>
+      <button class="btn btn-accent" onclick="switchLanguage('en')">🇬🇧 العرض بالإنجليزية (LTR)</button>
+      <button class="btn btn-warn" onclick="toggleSupport()">🔒 تبديل وضع الدعم الفني (PHI Shield)</button>
+      <button class="btn" style="background: #e2e8f0; color: #0f172a;" onclick="window.print()">🖨️ تجربة الطباعة (Print Multi-Page)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0;">معاينة تذييل التقرير المباشر (Live Report Footer)</h3>
+    <div id="footerContainer"></div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentLang = 'ar';
+    var isSupport = false;
+
+    var sampleRecord = {
+      id: "case_rology_demo_901",
+      reportRef: "HV-REP-2026-ROL901",
+      patientName: "يوسف المنصوري",
+      patientId: "patient_youssef_901",
+      doctorName: "د. طارق الجندي",
+      doctorLicense: "EG-RAD-7712",
+      modelVersion: "HV-AI-v2.4.1-RologySpec",
+      ruleEngineVersion: "RuleEngine-v3.2-MENA",
+      checksum: "a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0",
+      timing: {
+        iso: "2026-10-29T10:30:00.000Z"
+      }
+    };
+
+    function render() {
+      var isEn = (currentLang === 'en');
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+
+      var container = document.getElementById('footerContainer');
+      container.innerHTML = HealthVibes.ReportsUI.renderRologyReportFooter(sampleRecord, {
+        language: currentLang,
+        isEn: isEn,
+        isSupport: isSupport
+      });
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      render();
+    }
+
+    function toggleSupport() {
+      isSupport = !isSupport;
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
+

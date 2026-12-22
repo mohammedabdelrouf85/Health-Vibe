@@ -1,0 +1,47 @@
+{
+  "name": "HealthVibe AI — الرعاية الصحية والفرز السريري الذكي",
+  "short_name": "HealthVibe",
+  "description": "منصة الرعاية الصحية ومتابعة الأعراض التنفسية والفرز السريري الذكي في مصر والشرق الأوسط (معيار الطبي Altibbi™ PWA)",
+  "start_url": "/app/index.html",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#081d22",
+  "theme_color": "#09b8b6",
+  "orientation": "portrait-primary",
+  "lang": "ar-EG",
+  "dir": "rtl",
+  "categories": [
+    "medical",
+    "health",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/app/logo-light-mark.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app/logo-dark.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ابدأ التقييم السريري",
+      "short_name": "تقييم جديد",
+      "url": "/app/index.html#assessment"
+    },
+    {
+      "name": "تقاريري الطبية",
+      "short_name": "التقارير",
+      "url": "/app/index.html#reports"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
+

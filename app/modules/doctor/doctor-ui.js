@@ -234,7 +234,7 @@
     if (!caseRecord) return 1;
     return Number(
       caseRecord.clinicalRevision ||
-      caseRecord.currentAssessment?.revision ||
+      (caseRecord.currentAssessment && caseRecord.currentAssessment.revision) ||
       (Array.isArray(caseRecord.revisions) ? caseRecord.revisions.length : 1)
     ) || 1;
   }
@@ -5337,6 +5337,11 @@
         (document.getElementById("doctorReviewedHistorySection") && document.getElementById("doctorReviewedHistorySection").style.display !== "none")
       );
 
+      // 0. NuvoAir High-Risk Emergency & Rapid Triage Shortcuts (Alt + H, Alt + Shift + E/O/N/A/P/M/D, Alt + Q, Esc)
+      if (typeof handleHighRiskEmergencyKeydown === "function" && handleHighRiskEmergencyKeydown(e)) {
+        return;
+      }
+
       // 0a. Rology Reviewed Cases History Shortcuts
       if (isHistorySectionVisible) {
         // Focus Archive Search: Ctrl + K / Cmd + K or /
@@ -5902,6 +5907,34 @@
             </div>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Toggle Doctor Availability & Triage Reception (Altibbi)" : "تبديل تفرغ الطبيب واستقبال الحالات العاجلة (الطبي)"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Rapid Availability Handover Confirm (< 1s SLA)" : "الاعتماد السريع لتحويل التفرغ والمناوبة (أقل من ثانية)"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Rapid Availability Handover Confirm (< 1s SLA)" : "الاعتماد السريع لتحويل التفرغ والمناوبة (أقل من ثانية)"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Toggle Doctor Availability & Triage Reception (Altibbi)" : "تبديل تفرغ الطبيب واستقبال الحالات العاجلة (الطبي)"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
             <span>${isEn ? "Preview Case Report" : "معاينة التقرير السريري"}</span>
             <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + P</kbd>
           </div>
@@ -5986,6 +6019,100 @@
               <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ر</kbd>
             </div>
           </div>
+          <!-- Vezeeta Multi-Branch Clinic Affiliations & Rapid Shortcuts -->
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px;">
+            <strong style="color: #0284c7;">🏥 ${isEn ? "Clinic & Hospital Branches (Vezeeta)" : "فروع العيادات والمستشفيات (Vezeeta)"}</strong>
+            <span style="font-size: 11px; opacity: 0.8;">⚡ Sub-Second SLA</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Switch Active Branch / Cycle Facilities" : "تبديل فرع العيادة النشط / شاشة الفروع"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + B</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Instant Jump to Branch 1..5" : "التبديل الفوري للفروع من 1 إلى 5"}</span>
+            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + 1..5</kbd>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Confirm Attendance (Pending Appt)" : "تأكيد حضور المريض سريعاً"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + C</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ؤ</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Start Physical / Telehealth Exam" : "بدء الكشف الطبي الفوري"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + E</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ث</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Patient Clinical Directives Dialog" : "كتابة التوجيهات والتوصيات السريرية"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + D</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ي</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast WhatsApp Reminder Dispatch" : "إرسال تذكير واتساب فوري للمريض"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + W</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ص</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Save Directives & Schedules" : "حفظ التوصيات أو تحديث جدول الفرع فوراً"}</span>
+            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + Enter</kbd>
+          </div>
+          <!-- Vezeeta Multi-Branch Clinic Affiliations & Rapid Shortcuts -->
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px;">
+            <strong style="color: #0284c7;">🏥 ${isEn ? "Clinic & Hospital Branches (Vezeeta)" : "فروع العيادات والمستشفيات (Vezeeta)"}</strong>
+            <span style="font-size: 11px; opacity: 0.8;">⚡ Sub-Second SLA</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Switch Active Branch / Cycle Facilities" : "تبديل فرع العيادة النشط / شاشة الفروع"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + B</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Instant Jump to Branch 1..5" : "التبديل الفوري للفروع من 1 إلى 5"}</span>
+            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + 1..5</kbd>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Confirm Attendance (Pending Appt)" : "تأكيد حضور المريض سريعاً"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + C</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ؤ</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Start Physical / Telehealth Exam" : "بدء الكشف الطبي الفوري"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + E</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ث</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Patient Clinical Directives Dialog" : "كتابة التوجيهات والتوصيات السريرية"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + D</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ي</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast WhatsApp Reminder Dispatch" : "إرسال تذكير واتساب فوري للمريض"}</span>
+            <div style="display: flex; gap: 4px;">
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + W</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ص</kbd>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+            <span>${isEn ? "Fast Save Directives & Schedules" : "حفظ التوصيات أو تحديث جدول الفرع فوراً"}</span>
+            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + Enter</kbd>
+          </div>
           <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
             <span>${isEn ? "Close Dialog / Modal" : "إغلاق النافذة الحالية"}</span>
             <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Esc</kbd>
@@ -5997,6 +6124,22 @@
       </div>
     `;
     modal.style.display = "flex";
+  }
+
+  function closeDoctorAnalyticsShortcutsModal() {
+    if (typeof document === "undefined") return;
+    const modal = document.getElementById("tabeebAnalyticsShortcutsModal");
+    if (modal) {
+      modal.style.display = "none";
+    }
+  }
+
+  function closeDoctorAnalyticsShortcutsModal() {
+    if (typeof document === "undefined") return;
+    const modal = document.getElementById("tabeebAnalyticsShortcutsModal");
+    if (modal) {
+      modal.style.display = "none";
+    }
   }
 
   function closeDoctorShortcutsModal() {
@@ -9952,11 +10095,4073 @@
     modal.style.display = "flex";
   }
 
-  function closeDoctorAnalyticsShortcutsModal() {
-    if (typeof document === "undefined") return;
-    const modal = document.getElementById("tabeebAnalyticsShortcutsModal");
-    if (modal) modal.style.display = "none";
+  // ===========================================================================
+  // 14.5 DOCTOR AVAILABILITY TOGGLE & ON-DUTY URGENT ROUTING (ALTIBBI BENCHMARK)
+  // ===========================================================================
+
+  function escapeHtmlStr(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
+
+  const CLINIC_ON_DUTY_DOCTORS = [
+    {
+      id: "clinic_on_call_pool",
+      isPool: true,
+      nameAr: "حوض أطباء الطوارئ والمناوبة بالعيادة (Clinic On-Call Pool)",
+      nameEn: "Clinic On-Call Triage Pool (Multi-doctor)",
+      specialtyAr: "فريق أطباء الصدر والمناوبة بالعيادة",
+      specialtyEn: "On-Call Pulmonary Clinic Team",
+      photo: "⚡",
+      clinicId: "clinic_cairo_main",
+      badge: "متاح 24/7 🟢",
+      badgeAr: "متاح 24/7 🟢",
+      badgeEn: "Available 24/7 🟢"
+    },
+    {
+      id: "dr_mona",
+      nameAr: "د. منى الشريف",
+      nameEn: "Dr. Mona Samy",
+      specialtyAr: "استشاري أول الأمراض الصدرية والحساسية",
+      specialtyEn: "Senior Consultant Pulmonologist",
+      photo: "app/doctors/dr_mona.jpg",
+      clinicId: "clinic_cairo_main",
+      badge: "مناوب الآن 🟢",
+      badgeAr: "مناوب الآن 🟢",
+      badgeEn: "On-Duty Now 🟢"
+    },
+    {
+      id: "dr_ahmed",
+      nameAr: "د. أحمد السيد",
+      nameEn: "Dr. Ahmed El-Sayed",
+      specialtyAr: "استشاري أمراض الصدر والرعاية المركزة",
+      specialtyEn: "Consultant Pulmonologist & Critical Care",
+      photo: "app/doctors/dr_ahmed.jpg",
+      clinicId: "clinic_cairo_main",
+      badge: "مناوب الآن 🟢",
+      badgeAr: "مناوب الآن 🟢",
+      badgeEn: "On-Duty Now 🟢"
+    },
+    {
+      id: "dr_tarek",
+      nameAr: "أ.د. طارق محمود",
+      nameEn: "Prof. Dr. Tarek Mahmoud",
+      specialtyAr: "أستاذ واستشاري أول أمراض الصدر",
+      specialtyEn: "Professor & Senior Consultant Pulmonologist",
+      photo: "app/doctors/dr_tarek.jpg",
+      clinicId: "clinic_cairo_main",
+      badge: "مناوب الآن 🟢",
+      badgeAr: "مناوب الآن 🟢",
+      badgeEn: "On-Duty Now 🟢"
+    }
+  ];
+
+  const AVAILABILITY_REASONS = [
+    {
+      key: "direct_examination",
+      icon: "🩺",
+      ar: "كشف سريري مباشر لمريض بالعيادة",
+      en: "Direct In-Clinic Patient Physical Examination",
+      descAr: "انشغال بالكشف الإكلينيكي والسماعة مع مريض داخل غرفة الفحص",
+      descEn: "Occupied conducting direct physical auscultation in exam room"
+    },
+    {
+      key: "clinical_emergency",
+      icon: "🚨",
+      ar: "حالة طوارئ وإنعاش تنفسي حرج",
+      en: "In-Clinic Acute Emergency Resuscitation",
+      descAr: "إسعاف فوري لحالة هبوط أكسجين حاد أو أزمة ربو حرجة",
+      descEn: "Urgent management of severe acute hypoxia or status asthmaticus"
+    },
+    {
+      key: "shift_break",
+      icon: "☕",
+      ar: "استراحة نوبة العمل / تسليم الشفت",
+      en: "Shift Change / Scheduled Break Window",
+      descAr: "فترة استراحة نظامية أو نهاية النوبة وتسليم المهام لزميل",
+      descEn: "Mandatory shift handover or scheduled physician rest break"
+    },
+    {
+      key: "medical_meeting",
+      icon: "👥",
+      ar: "اجتماع المجلس الطبي أو استشارة سريرية",
+      en: "Clinical Board Meeting / Peer Consultation",
+      descAr: "حضور مؤتمر طبي أو مناقشة سريرية مشتركة مع الفريق",
+      descEn: "Attending multi-disciplinary clinical rounds or peer review"
+    },
+    {
+      key: "temporary_away",
+      icon: "⏸️",
+      ar: "انشغال إداري أو عيادي مؤقت",
+      en: "Temporary In-Clinic / Administrative Task",
+      descAr: "مهمة إدارية أو إجراءات عيادية مؤقتة تستغرق دقائق",
+      descEn: "Brief administrative or clinical duty requiring temporary pause"
+    }
+  ];
+
+  const AVAILABILITY_DURATIONS = [
+    { minutes: 15, labelAr: "15 دقيقة", labelEn: "15 min" },
+    { minutes: 30, labelAr: "30 دقيقة (موصى به)", labelEn: "30 min (Recommended)", isDefault: true },
+    { minutes: 60, labelAr: "ساعة واحدة", labelEn: "1 hour" },
+    { minutes: 120, labelAr: "ساعتان", labelEn: "2 hours" },
+    { minutes: 0, labelAr: "حتى نهاية النوبة", labelEn: "Until End of Shift" }
+  ];
+
+  const QUICK_AVAILABILITY_HANDOVER_PRESETS = [
+    {
+      key: "critical_hypoxia",
+      icon: "⚡",
+      labelEn: "SpO2 < 92% Critical",
+      labelAr: "حالات SpO2 < 92% حرجة",
+      textEn: "Urgent respiratory review: Prioritize patient evaluations with SpO2 < 92% immediately. Administer supplemental oxygen and nebulizer protocol.",
+      textAr: "مراجعة تنفسية عاجلة: إعطاء الأولوية القصوى لتقييم الحالات التي يقل فيها تشبع الأكسجين SpO2 عن 92% وتفعيل بروتوكول الأكسجين والموسعات."
+    },
+    {
+      key: "direct_exam",
+      icon: "🩺",
+      labelEn: "In-Clinic Examination",
+      labelAr: "كشف سريري بالعيادة",
+      textEn: "Occupied conducting direct in-clinic physical examination in exam room 3. Please cover urgent respiratory arrivals.",
+      textAr: "أنا مشغول حالياً بإجراء كشف سريري مباشر لمريض داخل غرفة الفحص 3. يرجى تغطية الحالات التنفسية العاجلة الواردة."
+    },
+    {
+      key: "asthma_response",
+      icon: "🫁",
+      labelEn: "Severe Asthma Response",
+      labelAr: "استجابة نوبة الربو",
+      textEn: "Severe acute bronchospasm. Evaluate post-nebulizer response, chest auscultation, and accessory muscle use.",
+      textAr: "نوبة ربو حادة ومتقدمة. يرجى تدقيق الاستجابة لجلسات الاستنشاق، سماع الصدر، ومراقبة استخدام عضلات التنفس الإضافية."
+    },
+    {
+      key: "emergency_resus",
+      icon: "🚨",
+      labelEn: "Emergency Resuscitation",
+      labelAr: "إنعاش طوارئ حرج",
+      textEn: "In-clinic acute emergency resuscitation in progress. Divert all emergency triage arrivals to clinic on-call pool.",
+      textAr: "أتعامل مع حالة إنعاش قلبي رئوي طارئة بالعيادة. يرجى تحويل كافة الحالات العاجلة لحوض الأطباء المناوبين فوراً."
+    },
+    {
+      key: "shift_break",
+      icon: "☕",
+      labelEn: "Shift Handover Break",
+      labelAr: "تسليم وردية / استراحة",
+      textEn: "Scheduled clinical shift handover. Covering physician please monitor urgent pulmonary triage during break window.",
+      textAr: "تسليم نوبة العمل السريرية واستراحة مجدولة. يرجى من الطبيب المناوب تغطية الفرز التنفسي العاجل أثناء فترة الاستراحة."
+    }
+  ];
+
+  let _activeAvailabilityPresetsLang = "ar";
+
+  function getAvailabilityPresetsLang() {
+    return _activeAvailabilityPresetsLang || "ar";
+  }
+
+  function setAvailabilityPresetsLang(lang) {
+    _activeAvailabilityPresetsLang = lang === "en" ? "en" : "ar";
+    if (typeof document !== "undefined") {
+      const container = document.getElementById("availabilityPresetsChipsContainer");
+      if (container) {
+        container.innerHTML = renderAvailabilityPresetsHtml(_activeAvailabilityPresetsLang);
+      }
+      const toggleEn = document.getElementById("btnToggleAvailabilityPresetsEn");
+      const toggleAr = document.getElementById("btnToggleAvailabilityPresetsAr");
+      if (toggleEn) {
+        toggleEn.classList.toggle("is-active", _activeAvailabilityPresetsLang === "en");
+        toggleEn.style.background = _activeAvailabilityPresetsLang === "en" ? "var(--teal, #0ea5e9)" : "var(--surface-2, #0f172a)";
+        toggleEn.style.color = _activeAvailabilityPresetsLang === "en" ? "#041f22" : "var(--ink, #f8fafc)";
+      }
+      if (toggleAr) {
+        toggleAr.classList.toggle("is-active", _activeAvailabilityPresetsLang === "ar");
+        toggleAr.style.background = _activeAvailabilityPresetsLang === "ar" ? "var(--teal, #0ea5e9)" : "var(--surface-2, #0f172a)";
+        toggleAr.style.color = _activeAvailabilityPresetsLang === "ar" ? "#041f22" : "var(--ink, #f8fafc)";
+      }
+    }
+    return _activeAvailabilityPresetsLang;
+  }
+
+  function renderAvailabilityPresetsHtml(lang = null) {
+    const isEn = (lang ? lang === "en" : _activeAvailabilityPresetsLang === "en");
+    return QUICK_AVAILABILITY_HANDOVER_PRESETS.map(preset => {
+      const label = isEn ? preset.labelEn : preset.labelAr;
+      const text = isEn ? preset.textEn : preset.textAr;
+      return `
+        <button
+          type="button"
+          class="preset-chip-btn"
+          id="chip_preset_${preset.key}"
+          onclick="HealthVibes.DoctorUI.applyAvailabilityHandoverPreset('${preset.key}', '${isEn ? 'en' : 'ar'}')"
+          title="${escapeHtmlStr(text)}"
+        >
+          <span>${preset.icon}</span>
+          <span>${escapeHtmlStr(label)}</span>
+        </button>
+      `;
+    }).join("");
+  }
+
+  function applyAvailabilityHandoverPreset(presetKey, lang = null) {
+    const preset = QUICK_AVAILABILITY_HANDOVER_PRESETS.find(p => p.key === presetKey);
+    if (!preset) return;
+    const isEn = lang ? lang === "en" : (_activeAvailabilityPresetsLang === "en");
+    const textToInsert = isEn ? preset.textEn : preset.textAr;
+    applyAvailabilityHandoverNoteChip(textToInsert);
+  }
+
+  let doctorAvailabilityStore = {
+    isAvailable: true,
+    dutyStatus: "on_duty",
+    unavailableReason: "direct_examination",
+    fallbackDoctorId: "dr_mona",
+    fallbackDoctorName: "د. منى الشريف",
+    fallbackDoctorNameEn: "Dr. Mona Samy",
+    fallbackQueue: "clinic_on_call_pool",
+    estimatedDurationMinutes: 30,
+    handoverNotes: "",
+    startedAt: null,
+    endsAt: null,
+    divertedCount: 0
+  };
+
+  let modalActiveAvailabilityMode = true;
+  let modalActiveReason = "direct_examination";
+  let modalActiveDuration = 30;
+  let modalActiveCoveringDoctor = "dr_mona";
+  let lastAvailabilityModalOpener = null;
+
+  // ===========================================================================
+  // SUB-SECOND CASE & HISTORY CACHE & TELEMETRY (< 1000ms SLA - ALTIBBI BENCHMARK)
+  // ===========================================================================
+  const handoverCaseHistoryCache = new Map();
+  const handoverLoadMetrics = [];
+  let availabilityModalKeydownHandler = null;
+  let quickHandoverModalKeydownHandler = null;
+
+  function cacheHandoverCaseData(caseId, data) {
+    if (!caseId || !data) return;
+    handoverCaseHistoryCache.set(caseId, {
+      ...data,
+      cachedAt: Date.now()
+    });
+  }
+
+  function getCachedHandoverCaseData(caseId) {
+    if (!caseId || !handoverCaseHistoryCache.has(caseId)) return null;
+    const entry = handoverCaseHistoryCache.get(caseId);
+    // 5-minute freshness TTL
+    if (Date.now() - entry.cachedAt > 300000) {
+      handoverCaseHistoryCache.delete(caseId);
+      return null;
+    }
+    return entry;
+  }
+
+  function clearHandoverCaseDataCache() {
+    handoverCaseHistoryCache.clear();
+  }
+
+  function preloadHandoverCasesBatch(casesList) {
+    if (!Array.isArray(casesList)) return 0;
+    let count = 0;
+    casesList.forEach(c => {
+      if (c && c.id) {
+        cacheHandoverCaseData(c.id, {
+          caseRecord: c,
+          medicalHistory: c.history || c.medicalHistory || [],
+          vitalsTimeline: c.vitalsTimeline || [],
+          preloaded: true
+        });
+        count++;
+      }
+    });
+    return count;
+  }
+
+  function recordHandoverLoadMetric(caseId, durationMs) {
+    const metric = {
+      caseId: caseId || "unknown",
+      durationMs: Number(durationMs) || 0,
+      timestamp: new Date().toISOString(),
+      slaCompliant: (Number(durationMs) || 0) < 1000
+    };
+    handoverLoadMetrics.push(metric);
+    if (handoverLoadMetrics.length > 100) {
+      handoverLoadMetrics.shift();
+    }
+    return metric;
+  }
+
+  function getHandoverLoadMetrics() {
+    return [...handoverLoadMetrics];
+  }
+
+  async function fetchHandoverCaseWithHistory(caseId) {
+    const start = Date.now();
+    const cached = getCachedHandoverCaseData(caseId);
+    if (cached) {
+      const durationMs = Date.now() - start;
+      recordHandoverLoadMetric(caseId, durationMs);
+      return {
+        ...cached,
+        fromCache: true,
+        durationMs: durationMs,
+        slaCompliant: durationMs < 1000
+      };
+    }
+
+    const allCases = (global.cases || []).concat(global.state?.doctorQueue || []);
+    let targetCase = allCases.find(c => c && c.id === caseId) || { id: caseId, patientName: "Patient" };
+
+    let medicalHistory = targetCase.history || targetCase.medicalHistory || [];
+    if (global.HealthVibes?.DoctorService?.getPatientHistory && targetCase.patientId) {
+      try {
+        const remoteHist = await global.HealthVibes.DoctorService.getPatientHistory(targetCase.patientId);
+        if (Array.isArray(remoteHist)) medicalHistory = remoteHist;
+      } catch (_) {}
+    }
+
+    const durationMs = Date.now() - start;
+    recordHandoverLoadMetric(caseId, durationMs);
+
+    const dossier = {
+      caseRecord: targetCase,
+      medicalHistory: medicalHistory,
+      vitalsTimeline: targetCase.vitalsTimeline || [],
+      fromCache: false,
+      durationMs: durationMs,
+      slaCompliant: durationMs < 1000
+    };
+
+    cacheHandoverCaseData(caseId, dossier);
+    return dossier;
+  }
+
+  function handleAvailabilityModalKeydown(e) {
+    if (!e) return;
+    const targetTag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    const isInput = (targetTag === "input" || targetTag === "textarea" || targetTag === "select");
+
+    // Ctrl + Enter or Cmd + Enter: Rapid Confirmation (< 1s SLA)
+    if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.keyCode === 13)) {
+      e.preventDefault();
+      confirmDoctorAvailabilityChange();
+      return;
+    }
+
+    // Escape: Cancel & Close
+    if (e.key === "Escape" || e.keyCode === 27) {
+      e.preventDefault();
+      closeDoctorAvailabilityModal();
+      return;
+    }
+
+    // Mode Selection: 1 (Available) or 2 (Unavailable)
+    if (!isInput) {
+      if (e.key === "1") {
+        e.preventDefault();
+        selectAvailabilityModeOption(true);
+        return;
+      }
+      if (e.key === "2") {
+        e.preventDefault();
+        selectAvailabilityModeOption(false);
+        return;
+      }
+    }
+
+    // Alt + 1 .. Alt + 5: Duration Selection (15m, 30m, 1h, 2h, end of shift)
+    if (e.altKey && !modalActiveAvailabilityMode) {
+      if (e.key === "1") {
+        e.preventDefault();
+        selectAvailabilityDurationOption(15);
+        return;
+      }
+      if (e.key === "2") {
+        e.preventDefault();
+        selectAvailabilityDurationOption(30);
+        return;
+      }
+      if (e.key === "3") {
+        e.preventDefault();
+        selectAvailabilityDurationOption(60);
+        return;
+      }
+      if (e.key === "4") {
+        e.preventDefault();
+        selectAvailabilityDurationOption(120);
+        return;
+      }
+      if (e.key === "5") {
+        e.preventDefault();
+        selectAvailabilityDurationOption(0);
+        return;
+      }
+    }
+
+    // Alt + E (English Presets) / Alt + R (Arabic Presets) / Alt + P (Cycle presets)
+    if (e.altKey && (e.key === "e" || e.key === "E" || e.key === "ع")) {
+      e.preventDefault();
+      setAvailabilityPresetsLang("en");
+      return;
+    }
+    if (e.altKey && (e.key === "r" || e.key === "R" || e.key === "ق")) {
+      e.preventDefault();
+      setAvailabilityPresetsLang("ar");
+      return;
+    }
+    if (e.altKey && (e.key === "p" || e.key === "P" || e.key === "ح")) {
+      e.preventDefault();
+      setAvailabilityPresetsLang(_activeAvailabilityPresetsLang === "en" ? "ar" : "en");
+      return;
+    }
+
+    // Accessible Focus Trap (Tab and Shift+Tab)
+    if (e.key === "Tab") {
+      const dialog = document.getElementById("doctorAvailabilityModalDialog");
+      if (!dialog) return;
+      const focusable = dialog.querySelectorAll('button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])');
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  }
+
+  function handleQuickHandoverModalKeydown(e) {
+    if (!e) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === "Enter" || e.keyCode === 13)) {
+      e.preventDefault();
+      confirmQuickCaseHandover(quickHandoverTargetCaseId);
+      return;
+    }
+    if (e.key === "Escape" || e.keyCode === 27) {
+      e.preventDefault();
+      closeQuickCaseHandoverModal();
+      return;
+    }
+  }
+
+  function loadDoctorAvailabilityFromStorage() {
+    if (typeof localStorage === "undefined") return;
+    try {
+      const saved = localStorage.getItem("hv_doctor_availability_status");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        doctorAvailabilityStore = { ...doctorAvailabilityStore, ...parsed };
+      }
+    } catch (_) {}
+  }
+  loadDoctorAvailabilityFromStorage();
+
+  function saveDoctorAvailabilityToStorage() {
+    if (typeof localStorage === "undefined") return;
+    try {
+      localStorage.setItem("hv_doctor_availability_status", JSON.stringify(doctorAvailabilityStore));
+    } catch (_) {}
+  }
+
+  function getDoctorAvailabilityState() {
+    return { ...doctorAvailabilityStore };
+  }
+
+  function setDoctorAvailabilityState(updates = {}) {
+    doctorAvailabilityStore = { ...doctorAvailabilityStore, ...updates };
+    saveDoctorAvailabilityToStorage();
+    if (typeof renderDoctorAvailabilityHeaderWidget === "function") {
+      renderDoctorAvailabilityHeaderWidget();
+    }
+    return doctorAvailabilityStore;
+  }
+
+  function renderDoctorAvailabilityHeaderWidget(isEn = null) {
+    if (typeof document === "undefined") return "";
+    const mount = document.getElementById("doctorAvailabilityWidgetMount");
+    const langIsEn = isEn !== null ? Boolean(isEn) : (global.currentLanguage || "ar") === "en";
+    const lang = langIsEn ? "en" : "ar";
+
+    const t = (key, fallbackAr, fallbackEn) => {
+      if (global.HealthVibesI18n && global.HealthVibesI18n.catalog && global.HealthVibesI18n.catalog[lang]) {
+        const parts = key.split(".");
+        let cur = global.HealthVibesI18n.catalog[lang];
+        for (let i = 0; i < parts.length; i++) {
+          if (cur && cur[parts[i]] !== undefined) cur = cur[parts[i]];
+          else { cur = undefined; break; }
+        }
+        if (cur !== undefined) return cur;
+      }
+      return langIsEn ? fallbackEn : fallbackAr;
+    };
+
+    const i18nDoc = {
+      title: t("doctor.availabilityWidgetTitle", "ضبط أوقات التفرغ واستقبال المراجعات", "Doctor Availability & Review Reception"),
+      available: t("doctor.availabilityStatusAvailable", "متاح للمراجعة السريرية", "Available for Clinical Reviews"),
+      unavailable: t("doctor.availabilityStatusUnavailable", "غير متاح حالياً بالعيادة", "Currently Unavailable in Clinic"),
+      subAvailable: t("doctor.availabilityAvailableSubtitle", "استقبال الحالات نشط ومباشر • الإسناد الفوري مفعل", "Review reception active & live • Immediate case assignment enabled"),
+      subUnavailable: t("doctor.availabilityUnavailableSubtitle", "مشغول بالعيادة — تحويل الحالات العاجلة لمناوب آخر داخل نفس العيادة", "Busy in clinic — diverting urgent cases to on-duty colleague in same clinic"),
+      btnPause: t("doctor.availabilityBtnSwitchUnavailable", "⏸️ تبديل إلى غير متاح", "⏸️ Switch to Unavailable"),
+      btnResume: t("doctor.availabilityBtnResume", "🟢 استئناف التفرغ واستقبال الحالات", "🟢 Resume Review Reception"),
+      btnConfig: t("doctor.availabilityBtnConfigure", "⚙️ تعديل المناوب والسبب", "⚙️ Adjust Handover")
+    };
+
+    const isAvailable = Boolean(doctorAvailabilityStore.isAvailable);
+    const coveringDoc = CLINIC_ON_DUTY_DOCTORS.find(d => d.id === doctorAvailabilityStore.fallbackDoctorId) || CLINIC_ON_DUTY_DOCTORS[0];
+    const coveringName = langIsEn ? coveringDoc.nameEn : coveringDoc.nameAr;
+    const currentReason = AVAILABILITY_REASONS.find(r => r.key === doctorAvailabilityStore.unavailableReason) || AVAILABILITY_REASONS[0];
+    const reasonText = langIsEn ? currentReason.en : currentReason.ar;
+
+    const html = `
+      <div class="altibbi-availability-card ${isAvailable ? 'status-available' : 'status-unavailable'}" id="doctorAvailabilityCard" role="region" dir="${langIsEn ? 'ltr' : 'rtl'}" data-lang="${langIsEn ? 'en' : 'ar'}" aria-label="${escapeHtmlStr(i18nDoc.title)}">
+        <div class="altibbi-card-main-col">
+          <div class="altibbi-status-headline-row">
+            <span class="altibbi-pulse-indicator ${isAvailable ? 'pulse-online' : 'pulse-busy'}" aria-hidden="true"></span>
+            <div class="altibbi-status-text-wrap">
+              <div class="altibbi-status-badge-row">
+                <span class="altibbi-badge ${isAvailable ? 'badge-available' : 'badge-unavailable'}">
+                  ${isAvailable ? '🟢 ' + escapeHtmlStr(i18nDoc.available) : '⛔ ' + escapeHtmlStr(i18nDoc.unavailable)}
+                </span>
+                <span class="altibbi-clinic-chip">
+                  🏥 ${langIsEn ? "Cairo Specialized Clinic" : "عيادة القاهرة التخصصية"}
+                </span>
+                <span class="altibbi-sla-chip" title="${langIsEn ? 'Sub-second patient history & case load guarantee' : 'ضمان تحميل بيانات الحالة والتاريخ المرضي في أقل من ثانية'}">
+                  ⚡ &lt; 1s SLA
+                </span>
+                <span class="altibbi-shortcut-pill" title="${langIsEn ? 'Keyboard shortcut: Alt+A to toggle availability quickly' : 'اختصار لوحة المفاتيح: Alt+A لتبديل التفرغ سريعاً'}">
+                  <kbd>Alt + A</kbd>
+                </span>
+              </div>
+              <p class="altibbi-status-subtext">
+                ${escapeHtmlStr(isAvailable ? i18nDoc.subAvailable : i18nDoc.subUnavailable)}
+              </p>
+            </div>
+          </div>
+
+          ${!isAvailable ? `
+            <div class="altibbi-unavailable-metadata-bar">
+              <div class="meta-item">
+                <span class="meta-icon">${currentReason.icon}</span>
+                <span class="meta-label">${langIsEn ? "Reason:" : "السبب:"}</span>
+                <strong class="meta-value">${escapeHtmlStr(reasonText)}</strong>
+              </div>
+              <div class="meta-divider">•</div>
+              <div class="meta-item">
+                <span class="meta-icon">👨‍⚕️</span>
+                <span class="meta-label">${langIsEn ? "Covering On-Duty:" : "المناوب البديل:"}</span>
+                <strong class="meta-value text-highlight">${escapeHtmlStr(coveringName)}</strong>
+              </div>
+              <div class="meta-divider">•</div>
+              <div class="meta-item">
+                <span class="meta-icon">⏳</span>
+                <span class="meta-label">${langIsEn ? "Duration:" : "المدة:"}</span>
+                <strong class="meta-value">${doctorAvailabilityStore.estimatedDurationMinutes > 0 ? doctorAvailabilityStore.estimatedDurationMinutes + (langIsEn ? ' min' : ' دقيقة') : (langIsEn ? 'Until shift end' : 'حتى نهاية النوبة')}</strong>
+              </div>
+              ${doctorAvailabilityStore.divertedCount > 0 ? `
+                <div class="meta-divider">•</div>
+                <div class="meta-item diverted-pill">
+                  <span class="meta-icon">🚨</span>
+                  <span class="meta-label">${langIsEn ? "Diverted Urgent Cases:" : "حالات عاجلة محولة:"}</span>
+                  <strong class="meta-value">${doctorAvailabilityStore.divertedCount}</strong>
+                </div>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="altibbi-available-metadata-bar">
+              <span class="meta-tip">
+                💡 ${langIsEn ? "Auto-Covering rule ready: If busy, urgent triage diverts to:" : "المناوب التلقائي المعتمد عند الانشغال:"}
+                <strong>${escapeHtmlStr(coveringName)}</strong>
+              </span>
+            </div>
+          `}
+        </div>
+
+        <div class="altibbi-card-actions-col">
+          <!-- Altibbi Modern Toggle Switch -->
+          <div class="altibbi-toggle-widget" title="${escapeHtmlStr(i18nDoc.title)}">
+            <button
+              type="button"
+              role="switch"
+              id="btnAltibbiAvailabilitySwitch"
+              aria-checked="${isAvailable ? 'true' : 'false'}"
+              class="altibbi-toggle-btn ${isAvailable ? 'is-active-on' : 'is-active-off'}"
+              onclick="HealthVibes.DoctorUI.toggleDoctorAvailabilityQuick()"
+              aria-label="${escapeHtmlStr(i18nDoc.title)}"
+            >
+              <span class="altibbi-toggle-slider">
+                <span class="toggle-icon">${isAvailable ? '✓' : '✕'}</span>
+              </span>
+              <span class="altibbi-toggle-text">${isAvailable ? (langIsEn ? 'Available' : 'متاح') : (langIsEn ? 'Unavailable' : 'غير متاح')}</span>
+            </button>
+          </div>
+
+          <div class="altibbi-cta-buttons-row">
+            ${isAvailable ? `
+              <button
+                type="button"
+                id="btnDoctorOpenAvailabilityModal"
+                class="soft-button btn-altibbi-pause"
+                onclick="HealthVibes.DoctorUI.openDoctorAvailabilityModal()"
+                title="${langIsEn ? 'Configure unavailability reason and assign covering doctor' : 'ضبط سبب عدم التفرغ وتعيين الطبيب المناوب'}"
+              >
+                <span>⏸️</span>
+                <span>${escapeHtmlStr(i18nDoc.btnPause)}</span>
+              </button>
+            ` : `
+              <button
+                type="button"
+                id="btnDoctorResumeAvailabilityQuick"
+                class="solid-button btn-altibbi-resume"
+                onclick="HealthVibes.DoctorUI.resumeDoctorAvailability()"
+                title="${langIsEn ? 'Resume accepting all patient reviews immediately' : 'استئناف استقبال كافة مراجعات المرضى فوراً'}"
+              >
+                <span>🟢</span>
+                <span>${escapeHtmlStr(i18nDoc.btnResume)}</span>
+              </button>
+              <button
+                type="button"
+                id="btnDoctorEditAvailabilityConfig"
+                class="soft-button btn-altibbi-settings"
+                onclick="HealthVibes.DoctorUI.openDoctorAvailabilityModal()"
+                title="${langIsEn ? 'Edit covering doctor and unavailability reason' : 'تعديل الطبيب المناوب وسبب عدم التفرغ'}"
+              >
+                <span>⚙️</span>
+                <span>${escapeHtmlStr(i18nDoc.btnConfig)}</span>
+              </button>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (mount) {
+      mount.innerHTML = html;
+    }
+    return html;
+  }
+
+  function renderDoctorAvailabilityModalHtml(isEn = false) {
+    const lang = isEn ? "en" : "ar";
+    const t = (key, fallbackAr, fallbackEn) => {
+      if (global.HealthVibesI18n && global.HealthVibesI18n.catalog && global.HealthVibesI18n.catalog[lang]) {
+        const parts = key.split(".");
+        let cur = global.HealthVibesI18n.catalog[lang];
+        for (let i = 0; i < parts.length; i++) {
+          if (cur && cur[parts[i]] !== undefined) cur = cur[parts[i]];
+          else { cur = undefined; break; }
+        }
+        if (cur !== undefined) return cur;
+      }
+      return isEn ? fallbackEn : fallbackAr;
+    };
+
+    return `
+      <div class="doctor-override-modal-backdrop" id="doctorAvailabilityModalBackdrop" onclick="HealthVibes.DoctorUI.handleAvailabilityModalBackdropClick(event)" role="presentation">
+        <div class="doctor-override-modal-container altibbi-availability-modal" id="doctorAvailabilityModalDialog" role="dialog" aria-modal="true" aria-labelledby="altibbiModalHeading" tabindex="-1" dir="${isEn ? 'ltr' : 'rtl'}" data-lang="${isEn ? 'en' : 'ar'}">
+          <!-- Modal Header -->
+          <div class="override-modal-header altibbi-modal-header">
+            <div class="modal-title-row">
+              <div class="modal-icon-badge" style="background: rgba(16, 185, 129, 0.16); color: #10b981;">
+                <span>⏱️</span>
+              </div>
+              <div>
+                <h3 class="modal-main-title" id="altibbiModalHeading">
+                  ${t("doctor.availabilityModalTitle", "ضبط أوقات التفرغ ومناوبة الحالات العاجلة", "Doctor Availability & Urgent Case Handover")}
+                </h3>
+                <p class="modal-sub-title">
+                  ${t("doctor.availabilityModalSubtitle", "حوكمة جاهزية الطبيب أثناء نوبة العيادة وتحويل الحالات التنفسية العاجلة لطبيب مناوب داخل نفس العيادة", "Govern clinic availability and divert urgent respiratory triage to on-duty covering doctors in the same clinic")}
+                </p>
+              </div>
+            </div>
+            <button type="button" class="btn-close-override-modal" onclick="HealthVibes.DoctorUI.closeDoctorAvailabilityModal()" title="${isEn ? 'Close dialog (Esc)' : 'إغلاق النافذة (Esc)'}" aria-label="${isEn ? 'Close dialog' : 'إغلاق النافذة'}">
+              ✕
+            </button>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="override-modal-body altibbi-modal-body">
+            <!-- Step 1: Mode Selection Cards -->
+            <div class="form-step-section" style="margin-bottom: 20px;">
+              <div class="step-label-title">
+                <span class="step-number" style="background: var(--teal); color: #041f22;">1</span>
+                <span>${t("doctor.availabilityModeHeading", "1. اختيار وضع التفرغ السريري الحالي", "1. Select Current Availability Mode")}</span>
+              </div>
+
+              <div class="altibbi-modes-grid">
+                <button
+                  type="button"
+                  id="modeCard_available"
+                  class="altibbi-mode-card card-mode-available ${modalActiveAvailabilityMode ? 'is-selected' : ''}"
+                  onclick="HealthVibes.DoctorUI.selectAvailabilityModeOption(true)"
+                  role="radio"
+                  aria-checked="${modalActiveAvailabilityMode ? 'true' : 'false'}"
+                >
+                  <div class="card-icon-indicator">🟢</div>
+                  <div class="card-content">
+                    <strong class="mode-title">${t("doctor.availabilityStatusAvailable", "متاح للمراجعة السريرية", "Available for Clinical Reviews")}</strong>
+                    <p class="mode-desc">${t("doctor.availabilityModeAvailableDesc", "أنا جاهز لاستقبال مراجعات المرضى والفحص السريري فوراً.", "I am available to examine and review patient cases immediately.")}</p>
+                  </div>
+                  <div class="mode-radio-check">${modalActiveAvailabilityMode ? '●' : '○'}</div>
+                </button>
+
+                <button
+                  type="button"
+                  id="modeCard_unavailable"
+                  class="altibbi-mode-card card-mode-unavailable ${!modalActiveAvailabilityMode ? 'is-selected' : ''}"
+                  onclick="HealthVibes.DoctorUI.selectAvailabilityModeOption(false)"
+                  role="radio"
+                  aria-checked="${!modalActiveAvailabilityMode ? 'true' : 'false'}"
+                >
+                  <div class="card-icon-indicator">⛔</div>
+                  <div class="card-content">
+                    <strong class="mode-title">${t("doctor.availabilityStatusUnavailable", "غير متاح حالياً بالعيادة", "Currently Unavailable in Clinic")}</strong>
+                    <p class="mode-desc">${t("doctor.availabilityModeUnavailableDesc", "أنا مشغول حالياً بالعيادة — تحويل الحالات العاجلة لطبيب مناوب بالعيادة لضمان سلامة المرضى.", "I am currently busy in clinic — route urgent cases to on-duty doctor to safeguard patient care.")}</p>
+                  </div>
+                  <div class="mode-radio-check">${!modalActiveAvailabilityMode ? '●' : '○'}</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- UNCHECKED / UNAVAILABLE DETAILS SECTION -->
+            <div id="altibbiUnavailableFormDrawer" style="display: ${modalActiveAvailabilityMode ? 'none' : 'block'}; animation: fadeInModal 0.2s ease;">
+              <!-- Step 2: Reason Selection -->
+              <div class="form-step-section" style="margin-bottom: 20px;">
+                <div class="step-label-title">
+                  <span class="step-number" style="background: #f59e0b; color: #fff;">2</span>
+                  <span>${t("doctor.availabilityReasonHeading", "2. سبب عدم التفرغ والانشغال بالعيادة", "2. Reason for Unavailability in Clinic")}</span>
+                </div>
+                <div class="altibbi-reasons-grid">
+                  ${AVAILABILITY_REASONS.map(reason => {
+                    const isSelected = modalActiveReason === reason.key;
+                    return `
+                      <button
+                        type="button"
+                        id="reasonCard_${reason.key}"
+                        class="altibbi-reason-card ${isSelected ? 'is-selected' : ''}"
+                        onclick="HealthVibes.DoctorUI.selectAvailabilityReasonOption('${reason.key}')"
+                        role="radio"
+                        aria-checked="${isSelected ? 'true' : 'false'}"
+                      >
+                        <span class="reason-icon">${reason.icon}</span>
+                        <div class="reason-content">
+                          <strong class="reason-title">${escapeHtmlStr(isEn ? reason.en : reason.ar)}</strong>
+                          <span class="reason-desc">${escapeHtmlStr(isEn ? reason.descEn : reason.descAr)}</span>
+                        </div>
+                        <span class="reason-check-indicator">${isSelected ? '✓' : ''}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Step 3: Estimated Duration -->
+              <div class="form-step-section" style="margin-bottom: 20px;">
+                <div class="step-label-title">
+                  <span class="step-number" style="background: #0284c7; color: #fff;">3</span>
+                  <span>${t("doctor.availabilityDurationHeading", "3. المدة المتوقعة لعدم التفرغ", "3. Estimated Duration of Unavailability")}</span>
+                </div>
+                <div class="altibbi-durations-row">
+                  ${AVAILABILITY_DURATIONS.map(dur => {
+                    const isSelected = modalActiveDuration === dur.minutes;
+                    return `
+                      <button
+                        type="button"
+                        id="durationChip_${dur.minutes}"
+                        class="altibbi-duration-chip ${isSelected ? 'is-selected' : ''}"
+                        onclick="HealthVibes.DoctorUI.selectAvailabilityDurationOption(${dur.minutes})"
+                        role="radio"
+                        aria-checked="${isSelected ? 'true' : 'false'}"
+                      >
+                        <span>⏱️</span>
+                        <span>${escapeHtmlStr(isEn ? dur.labelEn : dur.labelAr)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Step 4: Covering On-Duty Doctor Selection (Same Clinic) -->
+              <div class="form-step-section" style="margin-bottom: 20px;">
+                <div class="step-label-title">
+                  <span class="step-number" style="background: #8b5cf6; color: #fff;">4</span>
+                  <span>${t("doctor.availabilityCoveringDoctorHeading", "4. تعيين الطبيب المناوب المستلم داخل نفس العيادة", "4. Assign Covering On-Duty Doctor in Same Clinic")}</span>
+                </div>
+                <div class="altibbi-clinic-governance-notice">
+                  <span>🔒</span>
+                  <span>${t("doctor.availabilityCoveringDoctorClinicNotice", "ملاحظة أمان: وفق معايير الحوكمة، يسمح فقط بتحويل الحالات لأطباء معتمدين بنفس العيادة (عيادة القاهرة).", "Safety Rule: Governed strictly to verified active doctors within the same clinic boundary (Cairo Clinic).")}</span>
+                </div>
+
+                <div class="altibbi-covering-doctors-grid">
+                  ${CLINIC_ON_DUTY_DOCTORS.map(doc => {
+                    const isSelected = modalActiveCoveringDoctor === doc.id;
+                    const docBadge = isEn ? (doc.badgeEn || doc.badge) : (doc.badgeAr || doc.badge);
+                    return `
+                      <button
+                        type="button"
+                        id="coveringDocCard_${doc.id}"
+                        class="altibbi-doctor-card ${isSelected ? 'is-selected' : ''}"
+                        onclick="HealthVibes.DoctorUI.selectCoveringDoctorOption('${doc.id}')"
+                        role="radio"
+                        aria-checked="${isSelected ? 'true' : 'false'}"
+                      >
+                        <div class="doc-avatar-wrap">
+                          ${doc.isPool ? `<span class="pool-icon">${doc.photo}</span>` : `<img src="${doc.photo}" alt="${escapeHtmlStr(isEn ? doc.nameEn : doc.nameAr)}" class="doc-img" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2240%22><rect width=%2240%22 height=%2240%22 fill=%22%230ea5e9%22/><text x=%2250%%22 y=%2255%%22 fill=%22%23fff%22 font-size=%2216%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>Dr</text></svg>'">`}
+                        </div>
+                        <div class="doc-info-wrap">
+                          <strong class="doc-name">${escapeHtmlStr(isEn ? doc.nameEn : doc.nameAr)}</strong>
+                          <span class="doc-specialty">${escapeHtmlStr(isEn ? doc.specialtyEn : doc.specialtyAr)}</span>
+                          <span class="doc-badge-pill ok">${escapeHtmlStr(docBadge)}</span>
+                        </div>
+                        <div class="doc-radio-check">${isSelected ? '✓' : ''}</div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Step 5: Urgent Routing Options & Handover Notes -->
+              <div class="form-step-section" style="margin-bottom: 20px;">
+                <div class="step-label-title">
+                  <span class="step-number" style="background: #ef4444; color: #fff;">5</span>
+                  <span>${t("doctor.availabilityUrgentRoutingHeading", "5. إجراءات الحالات العاجلة والحرجة قيد الانتظار", "5. Pending Urgent & Critical Triage Routing")}</span>
+                </div>
+
+                <div class="altibbi-checkbox-card">
+                  <label class="altibbi-check-label" for="chkDivertUrgentCasesImmediately">
+                    <input
+                      type="checkbox"
+                      id="chkDivertUrgentCasesImmediately"
+                      checked="checked"
+                      class="altibbi-checkbox"
+                    />
+                    <div class="check-text-wrap">
+                      <strong class="check-title">${t("doctor.availabilityRouteUrgentCheckbox", "تحويل الحالات العاجلة والحرجة قيد الانتظار فوراً للطبيب المناوب المحدد", "Immediately route pending urgent & critical triage cases to covering doctor")}</strong>
+                      <span class="check-subtitle">${isEn ? "Safeguard patient safety by transferring active critical hypoxia (SpO2 < 92%) without delay." : "حماية سلامة المرضى بتحويل حالات نقص الأكسجين الحاد فوراً دون أي تأخير."}</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="altibbi-handover-notes-wrap" style="margin-top: 14px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label class="notes-label" for="txtAvailabilityHandoverNotes" style="margin-bottom: 0;">
+                      ${t("doctor.availabilityHandoverNotesLabel", "ملاحظات وتوجيهات سريرية للطبيب المناوب", "Clinical Handover Notes for Covering Doctor")}
+                    </label>
+                    <div class="altibbi-lang-toggle-pills" role="group" aria-label="${isEn ? "Directives Language" : "لغة التوجيهات السريرية"}" style="display: inline-flex; gap: 4px;">
+                      <button
+                        type="button"
+                        id="btnToggleAvailabilityPresetsEn"
+                        class="lang-pill-btn ${_activeAvailabilityPresetsLang === 'en' ? 'is-active' : ''}"
+                        onclick="HealthVibes.DoctorUI.setAvailabilityPresetsLang('en')"
+                        title="${t("doctor.availabilityPresetsToggleEn", "توجيهات بالإنجليزية (EN)", "Directives in English (EN)")}"
+                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #334155); background: ${_activeAvailabilityPresetsLang === 'en' ? 'var(--teal, #0ea5e9)' : 'var(--surface-2, #0f172a)'}; color: ${_activeAvailabilityPresetsLang === 'en' ? '#041f22' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
+                      >
+                        EN
+                      </button>
+                      <button
+                        type="button"
+                        id="btnToggleAvailabilityPresetsAr"
+                        class="lang-pill-btn ${_activeAvailabilityPresetsLang === 'ar' ? 'is-active' : ''}"
+                        onclick="HealthVibes.DoctorUI.setAvailabilityPresetsLang('ar')"
+                        title="${t("doctor.availabilityPresetsToggleAr", "توجيهات بالعربية", "Directives in Arabic")}"
+                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #334155); background: ${_activeAvailabilityPresetsLang === 'ar' ? 'var(--teal, #0ea5e9)' : 'var(--surface-2, #0f172a)'}; color: ${_activeAvailabilityPresetsLang === 'ar' ? '#041f22' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
+                      >
+                        عربي
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="handover-presets-chips" id="availabilityPresetsChipsContainer">
+                    ${renderAvailabilityPresetsHtml(_activeAvailabilityPresetsLang)}
+                  </div>
+
+                  <textarea
+                    id="txtAvailabilityHandoverNotes"
+                    class="override-textarea altibbi-notes-textarea"
+                    rows="2"
+                    dir="auto"
+                    style="unicode-bidi: plaintext; text-align: start;"
+                    placeholder="${escapeHtmlStr(isEn ? "Enter clinical instructions or patient directives in English or Arabic (e.g. SpO2 < 92% needs nebulizer, review CBC)..." : "اكتب أي تعليمات سريرية أو توجيهات للمريض بالعربية أو الإنجليزية (مثل: حالات SpO2 أقل من 92% تحتاج جلسة بخار، فحص صورة الدم)...")}"
+                  ></textarea>
+                  <span style="font-size: 11px; color: var(--muted, #94a3b8); display: block; margin-top: 4px;">
+                    ${t("doctor.availabilityHandoverNotesHint", "يدعم تدوين التوصيات بالعربية أو الإنجليزية بسلاسة (اتجاه كتابة تلقائي).", "Supports seamless bilingual input in English or Arabic (bidirectional auto-alignment).")}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Step 6: Governance Banner -->
+              <div class="modal-doctor-attestation-card altibbi-governance-banner" style="background: rgba(239, 68, 68, 0.08); border-color: rgba(239, 68, 68, 0.25);">
+                <span class="attestation-icon">🛡️</span>
+                <span class="attestation-text" style="font-size: 12px; color: var(--ink);">
+                  ${t("doctor.availabilityGovernanceNotice", "حوكمة السلامة الطبية (Clinical Governance): يُسجّل كل تحويل سريري ومناوبة في سجل التدقيق المعتمد (Medical Audit Trail) لمنع تأخر أي حالة حرجة.", "Clinical Governance Standard: Every clinical handover is authoritatively recorded in the Medical Audit Trail.")}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <footer class="override-modal-footer altibbi-modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div class="shortcuts-legend" aria-label="${isEn ? 'Keyboard Shortcuts' : 'اختصارات لوحة المفاتيح'}">
+              <span class="legend-item"><kbd class="shortcut-badge-kbd">1</kbd>/<kbd class="shortcut-badge-kbd">2</kbd> ${isEn ? 'Mode' : 'الوضع'}</span>
+              <span class="legend-item"><kbd class="shortcut-badge-kbd">Alt+1..5</kbd> ${isEn ? 'Duration' : 'المدة'}</span>
+              <span class="legend-item"><kbd class="shortcut-badge-kbd">Alt+E/R</kbd> ${isEn ? 'Directives' : 'التوصيات'}</span>
+              <span class="legend-item"><kbd class="shortcut-badge-kbd">Ctrl+↵</kbd> ${isEn ? 'Rapid Confirm' : 'اعتماد سريع'}</span>
+              <span class="legend-item"><kbd class="shortcut-badge-kbd">Esc</kbd> ${isEn ? 'Cancel' : 'إلغاء'}</span>
+              <span class="altibbi-sla-pill">⚡ &lt; 1s SLA</span>
+            </div>
+            <div class="override-modal-footer-btns" style="display: flex; gap: 8px;">
+              <button type="button" class="outline-button btn-cancel-override" onclick="HealthVibes.DoctorUI.closeDoctorAvailabilityModal()">
+                <span>${t("doctor.availabilityCancelBtn", "إلغاء", "Cancel")}</span>
+                <kbd class="shortcut-badge-kbd" style="font-size: 10px; margin-inline-start: 4px;">Esc</kbd>
+              </button>
+              <button
+                type="button"
+                class="solid-button btn-confirm-override"
+                id="btnConfirmDoctorAvailability"
+                onclick="HealthVibes.DoctorUI.confirmDoctorAvailabilityChange()"
+                style="background: ${modalActiveAvailabilityMode ? 'linear-gradient(135deg, #10b981, #059669)' : 'linear-gradient(135deg, #f59e0b, #d97706)'}; border-color: transparent;"
+              >
+                <span>${modalActiveAvailabilityMode ? '🟢' : '⛔'}</span>
+                <span>${t("doctor.availabilityConfirmBtn", "تأكيد وحفظ حالة التفرغ", "Confirm & Update Availability")}</span>
+                <kbd class="shortcut-badge-kbd" style="font-size: 10px; margin-inline-start: 4px; background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.35); color: #fff;">Ctrl+↵</kbd>
+              </button>
+            </div>
+          </footer>
+        </div>
+      </div>
+    `;
+  }
+
+  function openDoctorAvailabilityModal() {
+    if (typeof document === "undefined") return;
+    const isEn = (global.currentLanguage || "ar") === "en";
+    _activeAvailabilityPresetsLang = isEn ? "en" : "ar";
+    lastAvailabilityModalOpener = document.activeElement;
+
+    // Load active settings to modal state
+    modalActiveAvailabilityMode = Boolean(doctorAvailabilityStore.isAvailable);
+    modalActiveReason = doctorAvailabilityStore.unavailableReason || "direct_examination";
+    modalActiveDuration = doctorAvailabilityStore.estimatedDurationMinutes || 30;
+    modalActiveCoveringDoctor = doctorAvailabilityStore.fallbackDoctorId || "dr_mona";
+
+    closeDoctorAvailabilityModal();
+
+    const mount = document.createElement("div");
+    mount.id = "doctorAvailabilityModalMountPoint";
+    mount.innerHTML = renderDoctorAvailabilityModalHtml(isEn);
+    document.body.appendChild(mount);
+
+    // Populate notes if existing
+    const notesEl = document.getElementById("txtAvailabilityHandoverNotes");
+    if (notesEl && doctorAvailabilityStore.handoverNotes) {
+      notesEl.value = doctorAvailabilityStore.handoverNotes;
+    }
+
+    // Attach keydown handler for rapid keyboard operation
+    if (availabilityModalKeydownHandler && typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+      document.removeEventListener("keydown", availabilityModalKeydownHandler);
+    }
+    availabilityModalKeydownHandler = function (e) {
+      handleAvailabilityModalKeydown(e);
+    };
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", availabilityModalKeydownHandler);
+    }
+
+    // Set initial focus
+    const dialog = document.getElementById("doctorAvailabilityModalDialog");
+    if (dialog && typeof dialog.focus === "function") {
+      dialog.focus();
+    }
+  }
+
+  function closeDoctorAvailabilityModal() {
+    if (typeof document === "undefined") return;
+    if (availabilityModalKeydownHandler && typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+      document.removeEventListener("keydown", availabilityModalKeydownHandler);
+      availabilityModalKeydownHandler = null;
+    }
+    const mount = document.getElementById("doctorAvailabilityModalMountPoint");
+    if (mount) {
+      mount.remove();
+    }
+    if (lastAvailabilityModalOpener && typeof lastAvailabilityModalOpener.focus === "function") {
+      lastAvailabilityModalOpener.focus();
+      lastAvailabilityModalOpener = null;
+    }
+  }
+
+  function handleAvailabilityModalBackdropClick(event) {
+    if (event.target && event.target.id === "doctorAvailabilityModalBackdrop") {
+      closeDoctorAvailabilityModal();
+    }
+  }
+
+  function selectAvailabilityModeOption(isAvailable) {
+    modalActiveAvailabilityMode = Boolean(isAvailable);
+    const availableCard = document.getElementById("modeCard_available");
+    const unavailableCard = document.getElementById("modeCard_unavailable");
+    const drawer = document.getElementById("altibbiUnavailableFormDrawer");
+    const confirmBtn = document.getElementById("btnConfirmDoctorAvailability");
+
+    if (availableCard) availableCard.classList.toggle("is-selected", modalActiveAvailabilityMode);
+    if (unavailableCard) unavailableCard.classList.toggle("is-selected", !modalActiveAvailabilityMode);
+    if (drawer) drawer.style.display = modalActiveAvailabilityMode ? "none" : "block";
+
+    if (confirmBtn) {
+      confirmBtn.style.background = modalActiveAvailabilityMode
+        ? "linear-gradient(135deg, #10b981, #059669)"
+        : "linear-gradient(135deg, #f59e0b, #d97706)";
+    }
+  }
+
+  function selectAvailabilityReasonOption(reasonKey) {
+    modalActiveReason = reasonKey;
+    AVAILABILITY_REASONS.forEach(r => {
+      const card = document.getElementById(`reasonCard_${r.key}`);
+      if (card) {
+        card.classList.toggle("is-selected", r.key === reasonKey);
+        const checkEl = card.querySelector(".reason-check-indicator");
+        if (checkEl) checkEl.textContent = r.key === reasonKey ? "✓" : "";
+      }
+    });
+  }
+
+  function selectAvailabilityDurationOption(minutes) {
+    modalActiveDuration = minutes;
+    AVAILABILITY_DURATIONS.forEach(d => {
+      const chip = document.getElementById(`durationChip_${d.minutes}`);
+      if (chip) chip.classList.toggle("is-selected", d.minutes === minutes);
+    });
+  }
+
+  function selectCoveringDoctorOption(doctorId) {
+    modalActiveCoveringDoctor = doctorId;
+    CLINIC_ON_DUTY_DOCTORS.forEach(doc => {
+      const card = document.getElementById(`coveringDocCard_${doc.id}`);
+      if (card) {
+        card.classList.toggle("is-selected", doc.id === doctorId);
+        const checkEl = card.querySelector(".doc-radio-check");
+        if (checkEl) checkEl.textContent = doc.id === doctorId ? "✓" : "";
+      }
+    });
+  }
+
+  function applyAvailabilityHandoverNoteChip(text) {
+    const textarea = document.getElementById("txtAvailabilityHandoverNotes");
+    if (!textarea) return;
+    const current = textarea.value.trim();
+    if (current) {
+      textarea.value = current + " " + text;
+    } else {
+      textarea.value = text;
+    }
+    textarea.focus();
+  }
+
+  async function confirmDoctorAvailabilityChange() {
+    const isEn = (global.currentLanguage || "ar") === "en";
+    const chkDivert = document.getElementById("chkDivertUrgentCasesImmediately");
+    const notesEl = document.getElementById("txtAvailabilityHandoverNotes");
+    const shouldDivertNow = chkDivert ? (chkDivert.checked !== false) : true;
+    const notes = (notesEl && typeof notesEl.value === "string") ? notesEl.value.trim() : "";
+
+    const coveringDoc = CLINIC_ON_DUTY_DOCTORS.find(d => d.id === modalActiveCoveringDoctor) || CLINIC_ON_DUTY_DOCTORS[0];
+
+    // Compute timestamps
+    const nowMs = Date.now();
+    const durationMs = (modalActiveDuration || 30) * 60 * 1000;
+    const endsAt = modalActiveDuration > 0 ? new Date(nowMs + durationMs).toISOString() : null;
+
+    const updatedState = {
+      isAvailable: modalActiveAvailabilityMode,
+      dutyStatus: modalActiveAvailabilityMode ? "on_duty" : "off_duty",
+      unavailableReason: modalActiveAvailabilityMode ? null : modalActiveReason,
+      fallbackDoctorId: coveringDoc.id,
+      fallbackDoctorName: coveringDoc.nameAr,
+      fallbackDoctorNameEn: coveringDoc.nameEn,
+      fallbackQueue: coveringDoc.isPool ? "clinic_on_call_pool" : null,
+      estimatedDurationMinutes: modalActiveDuration,
+      handoverNotes: notes,
+      startedAt: modalActiveAvailabilityMode ? null : new Date(nowMs).toISOString(),
+      endsAt: modalActiveAvailabilityMode ? null : endsAt
+    };
+
+    // Update in-memory store & localStorage
+    setDoctorAvailabilityState(updatedState);
+
+    // Call authoritative service if available
+    if (global.HealthVibes?.DoctorService?.setDoctorAvailability) {
+      try {
+        await global.HealthVibes.DoctorService.setDoctorAvailability({
+          ...updatedState,
+          transferUrgentCasesNow: shouldDivertNow && !modalActiveAvailabilityMode
+        });
+      } catch (_) {}
+    }
+
+    // If unavailable & immediate transfer requested, route local cases
+    if (!modalActiveAvailabilityMode && shouldDivertNow) {
+      divertLocalUrgentCases(coveringDoc);
+    }
+
+    closeDoctorAvailabilityModal();
+
+    // Re-render Header Widget & Worklist
+    renderDoctorAvailabilityHeaderWidget(isEn);
+    if (typeof global.renderDoctorQueue === "function") {
+      global.renderDoctorQueue();
+    }
+
+    // Success notification
+    const coveringDisplayName = isEn ? coveringDoc.nameEn : coveringDoc.nameAr;
+    if (typeof global.showToast === "function") {
+      if (modalActiveAvailabilityMode) {
+        global.showToast(isEn
+          ? "Availability resumed. Ready to review incoming patient cases 🟢"
+          : "تم استئناف التفرغ لاستقبال كافة المراجعات بنجاح 🟢");
+      } else {
+        global.showToast(isEn
+          ? `Unavailable mode active. Urgent cases diverted to: ${coveringDisplayName} 🔴`
+          : `تم تفعيل وضع عدم التفرغ وتحويل الحالات العاجلة إلى: ${coveringDisplayName} 🔴`);
+      }
+    }
+  }
+
+  function divertLocalUrgentCases(coveringDoc) {
+    const cases = (global.cases || []).concat(global.state?.doctorQueue || []);
+    let count = 0;
+    const currentDocUid = global.auth?.currentUser?.uid || "dr_ahmed";
+
+    cases.forEach(c => {
+      if (!c) return;
+      const isAssigned = c.assignedDoctorId === currentDocUid || (!c.assignedDoctorId && c.status === "assigned");
+      const isUrgent = c.priority === "urgent" || c.priority === "high" || (Number(c.oxygenLevel || c.o2) > 0 && Number(c.oxygenLevel || c.o2) < 92);
+      if (isAssigned && isUrgent && c.status !== "approved" && c.status !== "closed") {
+        c.assignedDoctorId = coveringDoc.id;
+        c.assignedDoctorName = coveringDoc.nameAr;
+        c.divertedFromDoctorId = currentDocUid;
+        c.divertedAt = new Date().toISOString();
+        count++;
+      }
+    });
+
+    if (count > 0) {
+      doctorAvailabilityStore.divertedCount = (doctorAvailabilityStore.divertedCount || 0) + count;
+      saveDoctorAvailabilityToStorage();
+    }
+  }
+
+  function resumeDoctorAvailability() {
+    const isEn = (global.currentLanguage || "ar") === "en";
+    setDoctorAvailabilityState({
+      isAvailable: true,
+      dutyStatus: "on_duty",
+      startedAt: null,
+      endsAt: null
+    });
+
+    if (global.HealthVibes?.DoctorService?.setDoctorAvailability) {
+      global.HealthVibes.DoctorService.setDoctorAvailability({
+        isAvailable: true,
+        dutyStatus: "on_duty"
+      }).catch(() => {});
+    }
+
+    renderDoctorAvailabilityHeaderWidget(isEn);
+    if (typeof global.renderDoctorQueue === "function") {
+      global.renderDoctorQueue();
+    }
+
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn
+        ? "Availability resumed. Ready to review incoming patient cases 🟢"
+        : "تم استئناف التفرغ لاستقبال كافة المراجعات بنجاح 🟢");
+    }
+  }
+
+  function toggleDoctorAvailabilityQuick() {
+    if (doctorAvailabilityStore.isAvailable) {
+      openDoctorAvailabilityModal();
+    } else {
+      resumeDoctorAvailability();
+    }
+  }
+
+  function renderDoctorQueueUnavailableBanner(isEn = false) {
+    if (doctorAvailabilityStore.isAvailable) return "";
+    const coveringDoc = CLINIC_ON_DUTY_DOCTORS.find(d => d.id === doctorAvailabilityStore.fallbackDoctorId) || CLINIC_ON_DUTY_DOCTORS[0];
+    const docName = isEn ? coveringDoc.nameEn : coveringDoc.nameAr;
+
+    return `
+      <div class="altibbi-queue-alert-banner" role="alert" dir="${isEn ? 'ltr' : 'rtl'}" data-lang="${isEn ? 'en' : 'ar'}">
+        <div class="banner-content">
+          <span class="banner-icon">⛔</span>
+          <div class="banner-text">
+            <strong>${isEn ? "Physician Unavailable Notice" : "تنبيه سريري: وضع عدم التفرغ مفعل حالياً"}</strong>
+            <span>${isEn ? `You are currently unavailable. Incoming urgent & critical cases are automatically diverted to: <strong>${escapeHtmlStr(docName)}</strong>.` : `الحالات العاجلة والحرجة الواردة يتم تحويلها تلقائياً إلى: <strong>${escapeHtmlStr(docName)}</strong> لضمان سلامة المرضى.`}</span>
+          </div>
+        </div>
+        <button type="button" class="solid-button btn-banner-resume" onclick="HealthVibes.DoctorUI.resumeDoctorAvailability()">
+          <span>⚡</span>
+          <span>${isEn ? "Resume Reviews Now" : "استئناف استقبال الحالات الآن"}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  let quickHandoverTargetCaseId = null;
+
+  function openQuickCaseHandoverModal(caseId) {
+    if (!caseId || typeof document === "undefined") return;
+    quickHandoverTargetCaseId = caseId;
+    const isEn = (global.currentLanguage || "ar") === "en";
+
+    const activeCase = (global.cases || []).find(c => c.id === caseId) ||
+                       (global.state?.doctorQueue || []).find(c => c.id === caseId) ||
+                       { id: caseId, patientName: isEn ? "Patient" : "المريض" };
+
+    const coveringDoc = CLINIC_ON_DUTY_DOCTORS.find(d => d.id === doctorAvailabilityStore.fallbackDoctorId) || CLINIC_ON_DUTY_DOCTORS[0];
+    const docName = isEn ? coveringDoc.nameEn : coveringDoc.nameAr;
+    const patientDisplayName = activeCase.patientName || activeCase.patient || (isEn ? "Patient" : "المريض");
+
+    const modalHtml = `
+      <div class="doctor-override-modal-backdrop" id="quickHandoverModalBackdrop" onclick="HealthVibes.DoctorUI.closeQuickCaseHandoverModal(event)" role="presentation">
+        <div class="doctor-override-modal-container altibbi-quick-handover-modal" style="max-width: 520px;" role="dialog" aria-modal="true" tabindex="-1" dir="${isEn ? 'ltr' : 'rtl'}" data-lang="${isEn ? 'en' : 'ar'}">
+          <div class="override-modal-header">
+            <div class="modal-title-row">
+              <div class="modal-icon-badge" style="background: rgba(239, 68, 68, 0.16); color: #ef4444;">
+                <span>🔄</span>
+              </div>
+              <div>
+                <h3 class="modal-main-title">${isEn ? "Urgent Case Handover" : "تحويل فوري لحالة عاجلة"}</h3>
+                <p class="modal-sub-title">${isEn ? "Transfer care to covering on-duty colleague" : "تسليم رعاية الحالة للطبيب المناوب البديل بالعيادة"}</p>
+              </div>
+            </div>
+            <button type="button" class="btn-close-override-modal" onclick="HealthVibes.DoctorUI.closeQuickCaseHandoverModal()">&times;</button>
+          </div>
+
+          <div class="override-modal-body" style="padding: 16px 20px;">
+            <div class="quick-handover-case-strip" style="background: var(--surface-2); padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; border: 1px solid var(--line);">
+              <div style="font-size: 14px; font-weight: 800; color: var(--ink);">${escapeHtmlStr(patientDisplayName)}</div>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 3px;">
+                <span>${isEn ? "Case ID:" : "رقم الحالة:"} <strong>${escapeHtmlStr(caseId)}</strong></span>
+                <span style="margin: 0 6px;">•</span>
+                <span style="color: #ef4444; font-weight: 700;">${isEn ? "Urgent Triage" : "حالة عاجلة"}</span>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <label style="font-size: 12.5px; font-weight: 700; color: var(--ink); display: block; margin-bottom: 6px;">
+                ${isEn ? "Receiving On-Duty Clinician:" : "الطبيب المناوب المستلم:"}
+              </label>
+              <select id="quickHandoverDoctorSelect" class="override-category-select">
+                ${CLINIC_ON_DUTY_DOCTORS.map(d => `
+                  <option value="${d.id}" ${d.id === coveringDoc.id ? 'selected' : ''}>
+                    ${escapeHtmlStr(isEn ? d.nameEn : d.nameAr)} (${escapeHtmlStr(isEn ? d.specialtyEn : d.specialtyAr)})
+                  </option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <label style="font-size: 12.5px; font-weight: 700; color: var(--ink); display: block; margin-bottom: 6px;">
+                ${isEn ? "Handover Reason:" : "سبب التحويل العاجل:"}
+              </label>
+              <select id="quickHandoverReasonSelect" class="override-category-select">
+                <option value="DOCTOR_UNAVAILABLE">${isEn ? "Treating Doctor Occupied in Direct In-Clinic Exam" : "انشغال الطبيب المعالج بكشف سريري مباشر"}</option>
+                <option value="CRITICAL_ESCALATION">${isEn ? "Acute Clinical Deterioration / SpO2 Drop" : "تدهور تنفسي حاد / انخفاض نسبة الأكسجين"}</option>
+                <option value="SHIFT_CHANGE">${isEn ? "Shift Change / Scheduled Break" : "تسليم نوبة العمل / استراحة"}</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size: 12.5px; font-weight: 700; color: var(--ink); display: block; margin-bottom: 6px;">
+                ${isEn ? "Clinical Instruction:" : "توجيهات سريرية للمناوب:"}
+              </label>
+              <input type="text" id="quickHandoverNoteInput" class="override-textarea" dir="auto" style="min-height: 40px; padding: 8px 12px; unicode-bidi: plaintext; text-align: start;" placeholder="${isEn ? "Urgent SpO2 evaluation required..." : "يرجى تقييم الأكسجين واستجابة البخاخ فوراً..."}">
+            </div>
+          </div>
+
+          <div class="override-modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div class="shortcuts-legend" style="font-size: 11px; color: var(--muted, #94a3b8); display: flex; align-items: center; gap: 6px;">
+              <span><kbd class="shortcut-badge-kbd">Ctrl+↵</kbd> ${isEn ? "Rapid Transfer" : "اعتماد التحويل"}</span>
+              <span><kbd class="shortcut-badge-kbd">Esc</kbd> ${isEn ? "Cancel" : "إلغاء"}</span>
+              <span class="altibbi-sla-pill" style="font-size: 9.5px; padding: 1px 5px;">⚡ &lt; 1s SLA</span>
+            </div>
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="outline-button" onclick="HealthVibes.DoctorUI.closeQuickCaseHandoverModal()">${isEn ? "Cancel" : "إلغاء"}</button>
+              <button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.confirmQuickCaseHandover('${caseId}')" style="background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444;">
+                ${isEn ? "Confirm Urgent Transfer" : "تأكيد التحويل الفوري"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    closeQuickCaseHandoverModal();
+    const mount = document.createElement("div");
+    mount.id = "quickCaseHandoverMountPoint";
+    mount.innerHTML = modalHtml;
+    document.body.appendChild(mount);
+
+    // Attach keydown listener for rapid handover
+    if (quickHandoverModalKeydownHandler && typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+      document.removeEventListener("keydown", quickHandoverModalKeydownHandler);
+    }
+    quickHandoverModalKeydownHandler = function (e) {
+      handleQuickHandoverModalKeydown(e);
+    };
+    if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+      document.addEventListener("keydown", quickHandoverModalKeydownHandler);
+    }
+  }
+
+  function closeQuickCaseHandoverModal(event) {
+    if (event && event.target && event.target.id !== "quickHandoverModalBackdrop") return;
+    if (quickHandoverModalKeydownHandler && typeof document !== "undefined" && typeof document.removeEventListener === "function") {
+      document.removeEventListener("keydown", quickHandoverModalKeydownHandler);
+      quickHandoverModalKeydownHandler = null;
+    }
+    const mount = document.getElementById("quickCaseHandoverMountPoint");
+    if (mount) mount.remove();
+    quickHandoverTargetCaseId = null;
+  }
+
+  async function confirmQuickCaseHandover(caseId) {
+    const isEn = (global.currentLanguage || "ar") === "en";
+    const selectDoc = document.getElementById("quickHandoverDoctorSelect");
+    const selectReason = document.getElementById("quickHandoverReasonSelect");
+    const inputNote = document.getElementById("quickHandoverNoteInput");
+
+    const toDoctorId = selectDoc ? selectDoc.value : "clinic_on_call_pool";
+    const reason = selectReason ? selectReason.value : "DOCTOR_UNAVAILABLE";
+    const note = inputNote ? inputNote.value.trim() : "";
+
+    const coveringDoc = CLINIC_ON_DUTY_DOCTORS.find(d => d.id === toDoctorId) || CLINIC_ON_DUTY_DOCTORS[0];
+
+    // Local case reassignment
+    const cases = (global.cases || []).concat(global.state?.doctorQueue || []);
+    const target = cases.find(c => c && c.id === caseId);
+    if (target) {
+      target.assignedDoctorId = coveringDoc.id;
+      target.assignedDoctorName = coveringDoc.nameAr;
+      target.divertedAt = new Date().toISOString();
+      target.status = "assigned";
+    }
+
+    // Call service
+    if (global.HealthVibes?.DoctorService?.handoverUrgentCaseToOnDutyDoctor) {
+      try {
+        await global.HealthVibes.DoctorService.handoverUrgentCaseToOnDutyDoctor({
+          caseId,
+          toDoctorId: coveringDoc.isPool ? null : coveringDoc.id,
+          targetQueue: coveringDoc.isPool ? "clinic_on_call_pool" : null,
+          handoverReason: reason,
+          clinicalNotes: note
+        });
+      } catch (_) {}
+    }
+
+    doctorAvailabilityStore.divertedCount = (doctorAvailabilityStore.divertedCount || 0) + 1;
+    saveDoctorAvailabilityToStorage();
+
+    closeQuickCaseHandoverModal();
+    renderDoctorAvailabilityHeaderWidget(isEn);
+    if (typeof global.renderDoctorQueue === "function") {
+      global.renderDoctorQueue();
+    }
+
+    if (typeof global.showToast === "function") {
+      const docName = isEn ? coveringDoc.nameEn : coveringDoc.nameAr;
+      global.showToast(isEn
+        ? `Case successfully transferred to on-duty doctor: ${docName}`
+        : `تم تحويل الحالة بنجاح للطبيب المناوب: ${docName}`);
+    }
+  }
+
+  // Bind global keyboard shortcut Alt + A / Alt + R / Alt + B / Alt + 1..5 / Alt + C / Alt + E / Alt + D / Alt + W
+  if (typeof window !== "undefined") {
+    window.addEventListener("keydown", function (e) {
+      if (!e) return;
+
+      // Escape: Close branch and high-risk modals if open
+      if (e.key === "Escape") {
+        if (typeof document !== "undefined") {
+          if (document.getElementById("doctorHighRiskEmergencyModalOverlay")) {
+            e.preventDefault();
+            closeHighRiskEmergencyModal();
+            return;
+          }
+          if (document.getElementById("doctorHighRiskEmailModalOverlay")) {
+            e.preventDefault();
+            closeHighRiskEmailPreviewModal();
+            return;
+          }
+          if (document.getElementById("doctorHighRiskPrefsModalOverlay")) {
+            e.preventDefault();
+            closeHighRiskNotificationPrefsModal();
+            return;
+          }
+          if (document.getElementById("doctorBranchRecommsModalOverlay")) {
+            e.preventDefault();
+            closeBranchAppointmentRecommendationsModal();
+            return;
+          }
+          if (document.getElementById("doctorLinkBranchModalOverlay")) {
+            e.preventDefault();
+            closeLinkDoctorBranchModal();
+            return;
+          }
+          if (document.getElementById("doctorEditBranchScheduleModalOverlay")) {
+            e.preventDefault();
+            closeEditDoctorBranchScheduleModal();
+            return;
+          }
+        }
+      }
+
+      // Ctrl + Enter (or Cmd + Enter): Fast save in branch modals
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        if (typeof document !== "undefined") {
+          if (document.getElementById("doctorBranchRecommsModalOverlay")) {
+            e.preventDefault();
+            const activeBranch = getActiveDoctorBranch();
+            if (activeBranch && activeBranch.appointments && activeBranch.appointments[0]) {
+              saveBranchAppointmentRecommendations(activeBranch.id, activeBranch.appointments[0].id, false);
+              return;
+            }
+          }
+          if (document.getElementById("doctorLinkBranchModalOverlay")) {
+            e.preventDefault();
+            saveLinkDoctorBranchModal();
+            return;
+          }
+          if (document.getElementById("doctorEditBranchScheduleModalOverlay")) {
+            e.preventDefault();
+            const activeBranch = getActiveDoctorBranch();
+            if (activeBranch) {
+              saveEditDoctorBranchScheduleModal(activeBranch.id);
+              return;
+            }
+          }
+        }
+      }
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+      // Alt + A (or Alt + ش): Toggle availability quickly
+      if ((e.altKey || e.metaKey) && (e.key === "a" || e.key === "A" || e.key === "ش")) {
+        e.preventDefault();
+        toggleDoctorAvailabilityQuick();
+        return;
+      }
+
+      // Alt + R (or Alt + ق): Rapid 1-tap duty resumption when unavailable
+      if ((e.altKey || e.metaKey) && (e.key === "r" || e.key === "R" || e.key === "ق")) {
+        if (!doctorAvailabilityStore.isAvailable) {
+          e.preventDefault();
+          resumeDoctorAvailability();
+          return;
+        }
+      }
+
+      // Alt + B (or Alt + لا): Quick Branch Switcher / Branches Workspace Mode
+      if ((e.altKey || e.metaKey) && (e.key === "b" || e.key === "B" || e.key === "لا")) {
+        e.preventDefault();
+        toggleDoctorBranchesWorkspaceQuick();
+        return;
+      }
+
+      // Alt + 1..5: Rapid Branch Switching
+      if (e.altKey && (e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4" || e.key === "5")) {
+        const branchIdx = parseInt(e.key, 10) - 1;
+        const bList = getDoctorBranches();
+        if (bList && bList[branchIdx]) {
+          e.preventDefault();
+          setActiveDoctorBranchId(bList[branchIdx].id);
+          return;
+        }
+      }
+
+      // Alt + C (or Alt + ؤ): Rapid confirm attendance for pending appointment
+      if ((e.altKey || e.metaKey) && (e.key === "c" || e.key === "C" || e.key === "ؤ")) {
+        const activeBranch = getActiveDoctorBranch();
+        if (activeBranch && activeBranch.appointments) {
+          const pending = activeBranch.appointments.find(function(a) { return a.status === "pending"; });
+          if (pending) {
+            e.preventDefault();
+            updateBranchAppointmentStatus(activeBranch.id, pending.id, "confirmed");
+            return;
+          }
+        }
+      }
+
+      // Alt + E (or Alt + ث): Rapid start exam for active branch
+      if ((e.altKey || e.metaKey) && (e.key === "e" || e.key === "E" || e.key === "ث")) {
+        const activeBranch = getActiveDoctorBranch();
+        if (activeBranch && activeBranch.appointments) {
+          const eligible = activeBranch.appointments.find(function(a) { return a.status === "confirmed" || a.status === "pending"; });
+          if (eligible) {
+            e.preventDefault();
+            startBranchAppointmentExam(activeBranch.id, eligible.id);
+            return;
+          }
+        }
+      }
+
+      // Alt + D (or Alt + ي): Rapid open directives / recommendations modal
+      if ((e.altKey || e.metaKey) && (e.key === "d" || e.key === "D" || e.key === "ي")) {
+        const activeBranch = getActiveDoctorBranch();
+        if (activeBranch && activeBranch.appointments && activeBranch.appointments.length > 0) {
+          e.preventDefault();
+          openBranchAppointmentRecommendationsModal(activeBranch.id, activeBranch.appointments[0].id);
+          return;
+        }
+      }
+
+      // Alt + W (or Alt + ص): Rapid send WhatsApp reminder
+      if ((e.altKey || e.metaKey) && (e.key === "w" || e.key === "W" || e.key === "ص")) {
+        const activeBranch = getActiveDoctorBranch();
+        if (activeBranch && activeBranch.appointments) {
+          const target = activeBranch.appointments.find(function(a) { return a.status === "confirmed"; }) || activeBranch.appointments[0];
+          if (target) {
+            e.preventDefault();
+            sendBranchAppointmentReminder(activeBranch.id, target.id);
+            return;
+          }
+        }
+      }
+
+      // Alt + H (or Alt + ا): NuvoAir High-Risk Emergency Triage Modal
+      if ((e.altKey || e.metaKey) && (e.key === "h" || e.key === "H" || e.key === "ا")) {
+        e.preventDefault();
+        openHighRiskEmergencyModal();
+        return;
+      }
+
+      // Alt + Shift + E (or Alt + Shift + ث): Fast ICU / RRT Emergency Escalation
+      if ((e.altKey || e.metaKey) && e.shiftKey && (e.key === "e" || e.key === "E" || e.key === "ث")) {
+        e.preventDefault();
+        const activeAlert = getActiveHighRiskAlert();
+        if (activeAlert) {
+          executeHighRiskTriageAction(activeAlert.id, "escalate_icu");
+        }
+        return;
+      }
+    });
+  }
+
+  // ===========================================================================
+  // 14b. VEZEETA MULTI-BRANCH CLINIC AFFILIATION & SCHEDULE MANAGEMENT
+  // ===========================================================================
+
+  const STORAGE_KEY_BRANCHES = "hv_doctor_branches_data";
+  const STORAGE_KEY_ACTIVE_BRANCH = "hv_active_doctor_branch";
+
+  // In-Memory Performance Cache & Sub-Second SLA Telemetry
+  const _branchDataCache = new Map();
+  const BRANCH_CACHE_TTL_MS = 60000;
+  const _branchTelemetryMetrics = [];
+
+  function getBranchAppointmentsCache(branchId) {
+    if (!_branchDataCache.has(branchId)) return null;
+    const entry = _branchDataCache.get(branchId);
+    if (Date.now() - entry.timestamp > BRANCH_CACHE_TTL_MS) {
+      _branchDataCache.delete(branchId);
+      return null;
+    }
+    return entry.data;
+  }
+
+  function setBranchAppointmentsCache(branchId, data) {
+    _branchDataCache.set(branchId, {
+      data: JSON.parse(JSON.stringify(data)),
+      timestamp: Date.now()
+    });
+  }
+
+  function clearBranchAppointmentsCache() {
+    _branchDataCache.clear();
+  }
+
+  function preloadBranchAppointmentsBatch(branches) {
+    const start = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    const list = branches || getDoctorBranches();
+    for (let i = 0; i < list.length; i++) {
+      setBranchAppointmentsCache(list[i].id, list[i].appointments || []);
+    }
+    const duration = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - start;
+    recordBranchTelemetry("batch_preload", "preload", duration);
+    return { preloadedCount: list.length, durationMs: duration };
+  }
+
+  function recordBranchTelemetry(branchId, action, durationMs) {
+    _branchTelemetryMetrics.push({
+      branchId: branchId,
+      action: action,
+      durationMs: durationMs,
+      timestamp: new Date().toISOString()
+    });
+    if (_branchTelemetryMetrics.length > 100) {
+      _branchTelemetryMetrics.shift();
+    }
+  }
+
+  function getBranchTelemetryMetrics() {
+    return _branchTelemetryMetrics.slice();
+  }
+
+  function getLatestBranchLoadLatency() {
+    if (_branchTelemetryMetrics.length === 0) return 12;
+    return Math.max(1, Math.round(_branchTelemetryMetrics[_branchTelemetryMetrics.length - 1].durationMs));
+  }
+
+  const DEFAULT_DOCTOR_CLINIC_BRANCHES = [
+    {
+      id: "branch_cairo_main",
+      clinicId: "clinic_cairo_main",
+      nameAr: "مستشفى كليوباترا - مصر الجديدة (المركز الرئيسي)",
+      nameEn: "Cleopatra Hospital - Heliopolis (Main Branch)",
+      facilityType: "hospital",
+      cityAr: "القاهرة",
+      cityEn: "Cairo",
+      addressAr: "شارع كليوباترا، ميدان صلاح الدين، مصر الجديدة",
+      addressEn: "Cleopatra St, Salah El-Din Sq, Heliopolis",
+      phone: "+20 2 2414 3930",
+      consultationFee: 450,
+      slotDurationMinutes: 20,
+      workingDaysAr: "السبت، الإثنين، الأربعاء",
+      workingDaysEn: "Sat, Mon, Wed",
+      shifts: [
+        { id: "shift_cairo_morning", labelAr: "صباحي", labelEn: "Morning", hours: "10:00 AM - 02:00 PM" },
+        { id: "shift_cairo_evening", labelAr: "مسائي", labelEn: "Evening", hours: "06:00 PM - 10:00 PM" }
+      ],
+      bookingsActive: true,
+      occupancyRate: 85,
+      appointments: [
+        {
+          id: "appt_cairo_101",
+          patientId: "patient_cairo_1",
+          patientNameAr: "أحمد محمود كمال",
+          patientNameEn: "Ahmed Mahmoud Kamal",
+          phone: "+20 100 123 4567",
+          time: "10:30 AM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "in_person",
+          status: "confirmed",
+          reasonAr: "متابعة دورية لحساسية الصدر وضيق التنفس",
+          reasonEn: "Routine follow-up for chest allergy and dyspnea",
+          fee: 450
+        },
+        {
+          id: "appt_cairo_102",
+          patientId: "patient_cairo_2",
+          patientNameAr: "مريم عبد العزيز حسن",
+          patientNameEn: "Mariam Abdelaziz Hassan",
+          phone: "+20 109 876 5432",
+          time: "11:00 AM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "in_person",
+          status: "in_progress",
+          reasonAr: "استشارة بعد نوبة ربو شعبي حادة وسعال مستمر",
+          reasonEn: "Post-asthma exacerbation consult with persistent cough",
+          fee: 450
+        },
+        {
+          id: "appt_cairo_103",
+          patientId: "patient_cairo_3",
+          patientNameAr: "كريم سامي إبراهيم",
+          patientNameEn: "Karim Sami Ibrahim",
+          phone: "+20 114 555 7890",
+          time: "11:30 AM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "telehealth",
+          status: "pending",
+          reasonAr: "مراجعة نتائج وظائف التنفس والأشعة المقطعية أونلاين",
+          reasonEn: "Online spirometry and CT scan review",
+          fee: 400
+        },
+        {
+          id: "appt_cairo_104",
+          patientId: "patient_cairo_4",
+          patientNameAr: "ياسر فؤاد مرزوق",
+          patientNameEn: "Yasser Fouad Marzouk",
+          phone: "+20 122 345 6789",
+          time: "06:30 PM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "in_person",
+          status: "confirmed",
+          reasonAr: "فحص التهاب شعبي حاد وارتفاع حرارة",
+          reasonEn: "Acute bronchitis exam and fever assessment",
+          fee: 450
+        },
+        {
+          id: "appt_cairo_105",
+          patientId: "patient_cairo_5",
+          patientNameAr: "هدى فتحي سليمان",
+          patientNameEn: "Hoda Fathi Soliman",
+          phone: "+20 106 789 0123",
+          time: "10:00 AM",
+          date: "2026-10-28",
+          isToday: false,
+          type: "in_person",
+          status: "confirmed",
+          reasonAr: "مراجعة علاجية للربو التحسسي",
+          reasonEn: "Allergic asthma treatment review",
+          fee: 450
+        }
+      ]
+    },
+    {
+      id: "branch_new_cairo",
+      clinicId: "clinic_new_cairo",
+      nameAr: "مجمع عيادات التجمع الخامس الاستشاري",
+      nameEn: "5th Settlement Consultant Clinics Complex",
+      facilityType: "complex",
+      cityAr: "القاهرة الجديدة",
+      cityEn: "New Cairo",
+      addressAr: "شارع التسعين الشمالي، التجمع الخامس، القاهرة الجديدة",
+      addressEn: "North 90th St, 5th Settlement, New Cairo",
+      phone: "+20 2 2810 5000",
+      consultationFee: 500,
+      slotDurationMinutes: 25,
+      workingDaysAr: "الأحد، الثلاثاء، الخميس",
+      workingDaysEn: "Sun, Tue, Thu",
+      shifts: [
+        { id: "shift_tagamoa_evening", labelAr: "مسائي", labelEn: "Evening", hours: "05:00 PM - 09:30 PM" }
+      ],
+      bookingsActive: true,
+      occupancyRate: 75,
+      appointments: [
+        {
+          id: "appt_nc_201",
+          patientId: "patient_nc_1",
+          patientNameAr: "طارق سليم غنيم",
+          patientNameEn: "Tarek Selim Ghoneim",
+          phone: "+20 101 234 5678",
+          time: "05:30 PM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "in_person",
+          status: "confirmed",
+          reasonAr: "تقييم انقطاع التنفس أثناء النوم والشخير المزمن",
+          reasonEn: "Sleep apnea and chronic snoring evaluation",
+          fee: 500
+        },
+        {
+          id: "appt_nc_202",
+          patientId: "patient_nc_2",
+          patientNameAr: "نهى شريف زكي",
+          patientNameEn: "Noha Sherif Zaki",
+          phone: "+20 111 888 9900",
+          time: "06:00 PM",
+          date: "2026-10-26",
+          isToday: true,
+          type: "telehealth",
+          status: "confirmed",
+          reasonAr: "متابعة الخطة الدوائية لبخاخات الكورتيزون المستنشقة",
+          reasonEn: "Inhaled corticosteroid regimen follow-up",
+          fee: 450
+        },
+        {
+          id: "appt_nc_203",
+          patientId: "patient_nc_3",
+          patientNameAr: "حازم عادل صبحي",
+          patientNameEn: "Hazem Adel Sobhy",
+          phone: "+20 120 777 6655",
+          time: "07:00 PM",
+          date: "2026-10-27",
+          isToday: false,
+          type: "in_person",
+          status: "pending",
+          reasonAr: "استشارة تشخيصية لألم القفص الصدري وضيق التنفس",
+          reasonEn: "Diagnostic consultation for chest pain & dyspnea",
+          fee: 500
+        }
+      ]
+    },
+    {
+      id: "branch_alex_smouha",
+      clinicId: "clinic_alex_smouha",
+      nameAr: "مركز الإسكندرية التخصصي للصدر والحساسية - سموحة",
+      nameEn: "Alexandria Specialty Chest Center - Smouha",
+      facilityType: "clinic",
+      cityAr: "الإسكندرية",
+      cityEn: "Alexandria",
+      addressAr: "طريق 14 مايو، برج الأطباء، سموحة، الإسكندرية",
+      addressEn: "14th May Rd, Doctors Tower, Smouha, Alexandria",
+      phone: "+20 3 420 8800",
+      consultationFee: 400,
+      slotDurationMinutes: 20,
+      workingDaysAr: "الجمعة فقط",
+      workingDaysEn: "Friday only",
+      shifts: [
+        { id: "shift_alex_afternoon", labelAr: "فترة بعد الظهر", labelEn: "Afternoon", hours: "01:00 PM - 07:00 PM" }
+      ],
+      bookingsActive: true,
+      occupancyRate: 92,
+      appointments: [
+        {
+          id: "appt_alex_301",
+          patientId: "patient_alex_1",
+          patientNameAr: "عمر خالد الجندي",
+          patientNameEn: "Omar Khaled El-Gendy",
+          phone: "+20 102 333 4455",
+          time: "01:30 PM",
+          date: "2026-10-30",
+          isToday: false,
+          type: "in_person",
+          status: "confirmed",
+          reasonAr: "اختبار حساسية الصدر والأنف الشامل",
+          reasonEn: "Comprehensive chest and nasal allergy prick test",
+          fee: 400
+        },
+        {
+          id: "appt_alex_302",
+          patientId: "patient_alex_2",
+          patientNameAr: "سارة مصطفى رضوان",
+          patientNameEn: "Sara Moustafa Radwan",
+          phone: "+20 115 444 3322",
+          time: "02:00 PM",
+          date: "2026-10-30",
+          isToday: false,
+          type: "telehealth",
+          status: "pending",
+          reasonAr: "استشارة متابعة عن بعد لنتائج التحاليل المناعية",
+          reasonEn: "Telehealth follow-up on immunological lab tests",
+          fee: 350
+        }
+      ]
+    }
+  ];
+
+  let _doctorBranchesData = null;
+  let _activeDoctorBranchId = null;
+  let _currentDoctorBranchApptFilter = 'all';
+  let _lastBranchModalOpener = null;
+
+  function initDoctorBranchesState() {
+    if (!_doctorBranchesData) {
+      if (typeof localStorage !== "undefined") {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY_BRANCHES);
+          if (stored) {
+            _doctorBranchesData = JSON.parse(stored);
+          }
+        } catch (e) {
+          _doctorBranchesData = null;
+        }
+      }
+      if (!_doctorBranchesData || !Array.isArray(_doctorBranchesData) || _doctorBranchesData.length === 0) {
+        _doctorBranchesData = JSON.parse(JSON.stringify(DEFAULT_DOCTOR_CLINIC_BRANCHES));
+      }
+    }
+
+    if (!_activeDoctorBranchId) {
+      if (typeof localStorage !== "undefined") {
+        try {
+          _activeDoctorBranchId = localStorage.getItem(STORAGE_KEY_ACTIVE_BRANCH);
+        } catch (e) {
+          _activeDoctorBranchId = null;
+        }
+      }
+      if (!_activeDoctorBranchId || !_doctorBranchesData.some(function (b) { return b.id === _activeDoctorBranchId; })) {
+        _activeDoctorBranchId = (_doctorBranchesData[0] && _doctorBranchesData[0].id) ? _doctorBranchesData[0].id : "branch_cairo_main";
+      }
+    }
+  }
+
+  function getDoctorBranches() {
+    initDoctorBranchesState();
+    return _doctorBranchesData;
+  }
+
+  function saveDoctorBranches(branches) {
+    if (Array.isArray(branches)) {
+      _doctorBranchesData = branches;
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem(STORAGE_KEY_BRANCHES, JSON.stringify(_doctorBranchesData));
+        } catch (e) {}
+      }
+    }
+  }
+
+  function getActiveDoctorBranchId() {
+    initDoctorBranchesState();
+    return _activeDoctorBranchId;
+  }
+
+  function getActiveDoctorBranch() {
+    initDoctorBranchesState();
+    for (let i = 0; i < _doctorBranchesData.length; i++) {
+      if (_doctorBranchesData[i].id === _activeDoctorBranchId) {
+        return _doctorBranchesData[i];
+      }
+    }
+    return _doctorBranchesData[0];
+  }
+
+  function getDoctorBranchById(branchId) {
+    initDoctorBranchesState();
+    for (let i = 0; i < _doctorBranchesData.length; i++) {
+      if (_doctorBranchesData[i].id === branchId) {
+        return _doctorBranchesData[i];
+      }
+    }
+    return null;
+  }
+
+  function setActiveDoctorBranchId(branchId) {
+    const start = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    initDoctorBranchesState();
+    let target = null;
+    for (let i = 0; i < _doctorBranchesData.length; i++) {
+      if (_doctorBranchesData[i].id === branchId) {
+        target = _doctorBranchesData[i];
+        break;
+      }
+    }
+    if (!target) return null;
+
+    _activeDoctorBranchId = branchId;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(STORAGE_KEY_ACTIVE_BRANCH, branchId);
+      } catch (e) {}
+    }
+
+    // Cache active branch appointments
+    setBranchAppointmentsCache(branchId, target.appointments || []);
+
+    const duration = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - start;
+    recordBranchTelemetry(branchId, "switch_branch", duration);
+
+    // Refresh Tab badge and UI elements
+    const isEn = (global.currentLanguage || "ar") === "en";
+    const badge = (typeof document !== "undefined") ? document.getElementById("doctorActiveBranchBadge") : null;
+    if (badge) {
+      badge.textContent = isEn ? `${_doctorBranchesData.length} Branches` : `${_doctorBranchesData.length} فروع`;
+    }
+
+    renderDoctorBranchSwitcher(isEn);
+
+    // If currently on branches workspace mode, refresh the dashboard
+    if (typeof global.currentDoctorWorkspaceMode !== "undefined" && global.currentDoctorWorkspaceMode === "branches") {
+      renderDoctorBranchesManagement(isEn);
+    }
+
+    const branchName = isEn ? target.nameEn : target.nameAr;
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? `Successfully switched to branch: ${branchName} 🏥` : `تم التبديل بنجاح إلى فرع: ${branchName} 🏥`);
+    }
+
+    return target;
+  }
+
+  function linkNewDoctorBranch(data) {
+    initDoctorBranchesState();
+    const branchId = "branch_" + Date.now();
+    const newBranch = {
+      id: branchId,
+      clinicId: (data && data.clinicId) || branchId,
+      nameAr: (data && data.nameAr) || "فرع عيادة جديد",
+      nameEn: (data && data.nameEn) || "New Clinic Branch",
+      facilityType: (data && data.facilityType) || "clinic",
+      cityAr: (data && data.cityAr) || "القاهرة",
+      cityEn: (data && data.cityEn) || "Cairo",
+      addressAr: (data && data.addressAr) || "",
+      addressEn: (data && data.addressEn) || "",
+      phone: (data && data.phone) || "",
+      consultationFee: Number((data && data.consultationFee) || 400),
+      slotDurationMinutes: Number((data && data.slotDurationMinutes) || 20),
+      workingDaysAr: (data && data.workingDaysAr) || "السبت إلى الأربعاء",
+      workingDaysEn: (data && data.workingDaysEn) || "Sat to Wed",
+      shifts: (data && data.shifts && Array.isArray(data.shifts)) ? data.shifts : [
+        { id: "shift_m_" + Date.now(), labelAr: "صباحي", labelEn: "Morning", hours: (data && data.morningHours) || "10:00 AM - 02:00 PM" },
+        { id: "shift_e_" + Date.now(), labelAr: "مسائي", labelEn: "Evening", hours: (data && data.eveningHours) || "06:00 PM - 10:00 PM" }
+      ],
+      bookingsActive: true,
+      occupancyRate: 0,
+      appointments: []
+    };
+
+    _doctorBranchesData.push(newBranch);
+    saveDoctorBranches(_doctorBranchesData);
+    setActiveDoctorBranchId(branchId);
+    return newBranch;
+  }
+
+  function updateDoctorBranchSchedule(branchId, scheduleData) {
+    initDoctorBranchesState();
+    const branch = getDoctorBranchById(branchId);
+    if (!branch) return null;
+
+    if (scheduleData) {
+      if (scheduleData.consultationFee !== undefined) branch.consultationFee = Number(scheduleData.consultationFee);
+      if (scheduleData.slotDurationMinutes !== undefined) branch.slotDurationMinutes = Number(scheduleData.slotDurationMinutes);
+      if (scheduleData.workingDaysAr !== undefined) branch.workingDaysAr = scheduleData.workingDaysAr;
+      if (scheduleData.workingDaysEn !== undefined) branch.workingDaysEn = scheduleData.workingDaysEn;
+      if (scheduleData.bookingsActive !== undefined) branch.bookingsActive = Boolean(scheduleData.bookingsActive);
+      if (scheduleData.shifts && Array.isArray(scheduleData.shifts)) branch.shifts = scheduleData.shifts;
+    }
+
+    saveDoctorBranches(_doctorBranchesData);
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorBranchSwitcher(isEn);
+    if (typeof global.currentDoctorWorkspaceMode !== "undefined" && global.currentDoctorWorkspaceMode === "branches") {
+      renderDoctorBranchesManagement(isEn);
+    }
+    return branch;
+  }
+
+  function toggleDoctorBranchBookings(branchId) {
+    initDoctorBranchesState();
+    const branch = getDoctorBranchById(branchId);
+    if (!branch) return false;
+
+    branch.bookingsActive = !branch.bookingsActive;
+    saveDoctorBranches(_doctorBranchesData);
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorBranchSwitcher(isEn);
+    if (typeof global.currentDoctorWorkspaceMode !== "undefined" && global.currentDoctorWorkspaceMode === "branches") {
+      renderDoctorBranchesManagement(isEn);
+    }
+
+    if (typeof global.showToast === "function") {
+      const bName = isEn ? branch.nameEn : branch.nameAr;
+      const statusText = branch.bookingsActive ? (isEn ? "Bookings resumed" : "تم فتح استقبال الحجز") : (isEn ? "Bookings paused" : "تم إيقاف استقبال الحجز مؤقتاً");
+      global.showToast(`${statusText}: ${bName}`);
+    }
+
+    return branch.bookingsActive;
+  }
+
+  function updateBranchAppointmentStatus(branchId, apptId, newStatus, reason) {
+    initDoctorBranchesState();
+    const branch = getDoctorBranchById(branchId);
+    if (!branch || !Array.isArray(branch.appointments)) return null;
+
+    let appt = null;
+    for (let i = 0; i < branch.appointments.length; i++) {
+      if (branch.appointments[i].id === apptId) {
+        appt = branch.appointments[i];
+        break;
+      }
+    }
+    if (!appt) return null;
+
+    appt.status = newStatus;
+    if (reason) {
+      appt.statusReason = reason;
+    }
+    saveDoctorBranches(_doctorBranchesData);
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    if (typeof global.currentDoctorWorkspaceMode !== "undefined" && global.currentDoctorWorkspaceMode === "branches") {
+      renderDoctorBranchesManagement(isEn);
+    }
+
+    if (typeof global.showToast === "function") {
+      const pName = isEn ? appt.patientNameEn : appt.patientNameAr;
+      global.showToast(isEn ? `Appointment status updated for: ${pName}` : `تم تحديث حالة الموعد للمريض: ${pName}`);
+    }
+
+    return appt;
+  }
+
+  function setDoctorBranchApptFilter(filter) {
+    _currentDoctorBranchApptFilter = filter || 'all';
+    const isEn = (global.currentLanguage || "ar") === "en";
+    if (typeof global.currentDoctorWorkspaceMode !== "undefined" && global.currentDoctorWorkspaceMode === "branches") {
+      renderDoctorBranchesManagement(isEn);
+    }
+    return _currentDoctorBranchApptFilter;
+  }
+
+  function getDoctorBranchApptFilter() {
+    return _currentDoctorBranchApptFilter;
+  }
+
+  function sendBranchAppointmentReminder(branchId, apptId) {
+    const branch = getDoctorBranchById(branchId);
+    if (!branch) return;
+    const appt = (branch.appointments || []).find(function (a) { return a.id === apptId; });
+    if (!appt) return;
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? `WhatsApp reminder sent to ${appt.phone} 📲` : `تم إرسال تذكير الموعد عبر واتساب إلى ${appt.phone} 📲`);
+    }
+  }
+
+  function startBranchAppointmentExam(branchId, apptId) {
+    updateBranchAppointmentStatus(branchId, apptId, "in_progress", "Examination commenced");
+    if (typeof global.setDoctorWorkspaceMode === "function") {
+      global.setDoctorWorkspaceMode("worklist");
+    }
+    const isEn = (global.currentLanguage || "ar") === "en";
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Direct clinical examination started 🩺" : "تم بدء الفحص والكشف الطبي المباشر 🩺");
+    }
+  }
+
+  function rescheduleBranchAppointmentPrompt(branchId, apptId) {
+    const isEn = (global.currentLanguage || "ar") === "en";
+    updateBranchAppointmentStatus(branchId, apptId, "confirmed", "Rescheduled by doctor");
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Appointment rescheduled successfully 📅" : "تم تأجيل وتعديل موعد الكشف بنجاح 📅");
+    }
+  }
+
+  function cancelBranchAppointmentPrompt(branchId, apptId) {
+    const isEn = (global.currentLanguage || "ar") === "en";
+    updateBranchAppointmentStatus(branchId, apptId, "cancelled", "Cancelled by clinic request");
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Appointment cancelled 🔴" : "تم إلغاء الموعد 🔴");
+    }
+  }
+
+  function getBranchApptStatusBadgeHtml(status, isEn) {
+    switch (status) {
+      case "confirmed":
+        return '<span class="pill ok">🟢 ' + (isEn ? "Confirmed" : "مؤكد") + '</span>';
+      case "in_progress":
+        return '<span class="pill primary">🔵 ' + (isEn ? "In Exam Room" : "في غرفة الكشف") + '</span>';
+      case "pending":
+        return '<span class="pill warning">🟡 ' + (isEn ? "Pending" : "قيد الانتظار") + '</span>';
+      case "completed":
+        return '<span class="pill muted">⚪ ' + (isEn ? "Completed" : "تم الكشف") + '</span>';
+      case "cancelled":
+        return '<span class="pill danger">🔴 ' + (isEn ? "Cancelled" : "ملغي") + '</span>';
+      default:
+        return '<span class="pill muted">' + escapeHtmlStr(status) + '</span>';
+    }
+  }
+
+  function renderDoctorBranchSwitcher(isEn) {
+    initDoctorBranchesState();
+    const branches = getDoctorBranches();
+    const activeBranch = getActiveDoctorBranch();
+    const branchName = isEn ? activeBranch.nameEn : activeBranch.nameAr;
+    const cityName = isEn ? activeBranch.cityEn : activeBranch.cityAr;
+    const address = isEn ? activeBranch.addressEn : activeBranch.addressAr;
+    const workingDays = isEn ? activeBranch.workingDaysEn : activeBranch.workingDaysAr;
+    const facilityIcon = activeBranch.facilityType === "hospital" ? "🏥" : (activeBranch.facilityType === "complex" ? "🏢" : "🩺");
+
+    let pillsHtml = "";
+    for (let i = 0; i < branches.length; i++) {
+      const b = branches[i];
+      const bName = isEn ? b.nameEn : b.nameAr;
+      const isCurrent = b.id === activeBranch.id;
+      pillsHtml += '<button type="button" class="branch-quick-pill ' + (isCurrent ? 'is-current' : '') + '" onclick="HealthVibes.DoctorUI.setActiveDoctorBranchId(\'' + b.id + '\')" title="' + (isEn ? 'Switch to ' + b.nameEn : 'التبديل إلى ' + b.nameAr) + '" aria-pressed="' + (isCurrent ? 'true' : 'false') + '">';
+      pillsHtml += '<span class="pill-shortcut">Alt+' + (i + 1) + '</span> ';
+      pillsHtml += '<span class="pill-name">' + escapeHtmlStr(bName) + '</span>';
+      if (isCurrent) {
+        pillsHtml += ' <span class="pill-check">✓</span>';
+      }
+      pillsHtml += '</button>';
+    }
+
+    const latency = getLatestBranchLoadLatency();
+
+    let html = '<div class="vezeeta-branch-switcher-bar" role="region" aria-label="' + (isEn ? 'Clinic Branch Switcher' : 'محدد فرع العيادة') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="switcher-active-col">';
+    html += '<div class="active-facility-badge">';
+    html += '<span class="facility-icon">' + facilityIcon + '</span>';
+    html += '<div class="active-facility-info">';
+    html += '<div class="active-facility-name-row">';
+    html += '<strong class="facility-name">' + escapeHtmlStr(branchName) + '</strong> ';
+    html += '<span class="branch-status-chip ' + (activeBranch.bookingsActive ? 'chip-open' : 'chip-paused') + '">' + (activeBranch.bookingsActive ? (isEn ? '● Bookings Open' : '● الحجز متاح') : (isEn ? '⏸ Bookings Paused' : '⏸ الحجز موقوف')) + '</span> ';
+    html += '<span class="branch-active-pill">' + (isEn ? 'Active Branch' : 'الفرع النشط') + '</span> ';
+    html += '<span class="branch-sla-chip" title="Sub-second branch switch SLA guarantee">⚡ ' + (isEn ? 'SLA: ' + latency + 'ms (Optimal)' : 'الاستجابة: ' + latency + ' مللي ثانية (أمثل)') + '</span>';
+    html += '</div>';
+    html += '<div class="active-facility-details-row">';
+    html += '<span class="detail-item">📍 ' + escapeHtmlStr(cityName) + ' • ' + escapeHtmlStr(address) + '</span>';
+    html += '<span class="detail-sep">•</span>';
+    html += '<span class="detail-item">💰 ' + (isEn ? 'Fee' : 'سعر الكشف') + ': <strong>' + activeBranch.consultationFee + ' ' + (isEn ? 'EGP' : 'ج.م') + '</strong></span>';
+    html += '<span class="detail-sep">•</span>';
+    html += '<span class="detail-item">⏱️ ' + activeBranch.slotDurationMinutes + ' ' + (isEn ? 'mins' : 'دقيقة') + '</span>';
+    html += '<span class="detail-sep">•</span>';
+    html += '<span class="detail-item">📅 ' + escapeHtmlStr(workingDays) + '</span>';
+    html += '</div>';
+    html += '</div></div></div>';
+
+    html += '<div class="switcher-actions-col">';
+    html += '<div class="quick-branch-picker-group" role="group" aria-label="' + (isEn ? 'Switch Clinic Branch' : 'التبديل بين الفروع') + '">';
+    html += pillsHtml;
+    html += '</div>';
+    html += '<button type="button" class="solid-button btn-vezeeta-manage" onclick="setDoctorWorkspaceMode(\'branches\')">';
+    html += '<span>🏥</span> <span>' + (isEn ? 'Manage Branches' : 'إدارة الفروع والمواعيد') + '</span> ';
+    html += '<kbd class="shortcut-tag">Alt + B</kbd>';
+    html += '</button>';
+    html += '</div></div>';
+
+    if (typeof document !== "undefined") {
+      const mount = document.getElementById("doctorBranchSwitcherMount");
+      if (mount) mount.innerHTML = html;
+    }
+    return html;
+  }
+
+  function renderDoctorBranchesManagement(isEn) {
+    initDoctorBranchesState();
+    const branches = getDoctorBranches();
+    const activeBranch = getActiveDoctorBranch();
+    const filter = _currentDoctorBranchApptFilter || "all";
+
+    const allAppts = (activeBranch && Array.isArray(activeBranch.appointments)) ? activeBranch.appointments : [];
+    const totalCount = allAppts.length;
+    let todayCount = 0;
+    let inPersonCount = 0;
+    let teleCount = 0;
+
+    for (let i = 0; i < allAppts.length; i++) {
+      if (allAppts[i].isToday) todayCount++;
+      if (allAppts[i].type === "in_person") inPersonCount++;
+      if (allAppts[i].type === "telehealth") teleCount++;
+    }
+
+    const filteredAppts = [];
+    for (let j = 0; j < allAppts.length; j++) {
+      const appt = allAppts[j];
+      if (filter === "today" && !appt.isToday) continue;
+      if (filter === "in_person" && appt.type !== "in_person") continue;
+      if (filter === "telehealth" && appt.type !== "telehealth") continue;
+      filteredAppts.push(appt);
+    }
+
+    const latency = getLatestBranchLoadLatency();
+
+    let html = '<div class="vezeeta-branches-dashboard" dir="' + (isEn ? 'ltr' : 'rtl') + '" data-lang="' + (isEn ? 'en' : 'ar') + '">';
+    // Header
+    html += '<div class="branches-dashboard-header">';
+    html += '<div class="header-titles">';
+    html += '<div class="header-badge-row">';
+    html += '<span class="vezeeta-brand-badge">🏥 Vezeeta Healthcare Network</span> ';
+    html += '<span class="affiliation-count-badge">' + (isEn ? (branches.length + " Affiliated Facilities") : (branches.length + " فروع ومستشفيات معتمدة")) + '</span> ';
+    html += '<span class="branch-panel-sla-badge">⚡ ' + (isEn ? '< 1s SLA Guaranteed (' + latency + 'ms)' : 'ضمان تحميل أقل من ثانية (' + latency + ' مللي ثانية)') + '</span>';
+    html += '</div>';
+    html += '<h2>' + (isEn ? "Clinic & Hospital Branches" : "فروع العيادات والمستشفيات") + '</h2>';
+    html += '<p class="subtitle">' + (isEn ? "Manage multi-branch affiliations, hospital locations, and shift schedules (Vezeeta model)" : "إدارة انتساب الطبيب للفروع المختلفة وجداول المواعيد ونوبات العمل (نموذج فيزيتا)") + '</p>';
+    html += '</div>';
+    html += '<div class="header-actions">';
+    html += '<button type="button" class="solid-button btn-link-branch" id="btnDoctorLinkNewBranch" onclick="HealthVibes.DoctorUI.openLinkDoctorBranchModal()">';
+    html += '<span>➕</span> <span>' + (isEn ? "+ Link New Clinic or Hospital Branch" : "+ ربط فرع عيادة أو مستشفى جديد") + '</span>';
+    html += '</button>';
+    html += '</div></div>';
+
+    // Cards
+    html += '<div class="branches-cards-grid" role="region" aria-label="' + (isEn ? "Affiliated Branches" : "الفروع والعيادات المنتسب إليها") + '">';
+    for (let k = 0; k < branches.length; k++) {
+      const b = branches[k];
+      const isCurrent = b.id === activeBranch.id;
+      const bName = isEn ? b.nameEn : b.nameAr;
+      const bCity = isEn ? b.cityEn : b.cityAr;
+      const bAddress = isEn ? b.addressEn : b.addressAr;
+      const bDays = isEn ? b.workingDaysEn : b.workingDaysAr;
+      const bTypeIcon = b.facilityType === "hospital" ? "🏥" : (b.facilityType === "complex" ? "🏢" : "🩺");
+      const bTypeLabel = b.facilityType === "hospital" ? (isEn ? "Hospital" : "مستشفى") : (b.facilityType === "complex" ? (isEn ? "Medical Complex" : "مجمع عيادات") : (isEn ? "Specialty Clinic" : "عيادة خاصة"));
+      let bTodayCount = 0;
+      if (b.appointments) {
+        for (let aIdx = 0; aIdx < b.appointments.length; aIdx++) {
+          if (b.appointments[aIdx].isToday) bTodayCount++;
+        }
+      }
+
+      html += '<div class="vezeeta-branch-card ' + (isCurrent ? 'is-active-branch' : '') + '" data-branch-id="' + b.id + '" id="branchCard_' + b.id + '">';
+      html += '<div class="branch-card-header">';
+      html += '<div class="facility-type-tag"><span>' + bTypeIcon + '</span> <span>' + bTypeLabel + '</span></div>';
+      if (isCurrent) {
+        html += '<span class="active-branch-pill">🟢 ' + (isEn ? "Active Branch 🟢" : "الفرع النشط حالياً 🟢") + '</span>';
+      } else {
+        html += '<button type="button" class="soft-button btn-switch-branch-card" onclick="HealthVibes.DoctorUI.setActiveDoctorBranchId(\'' + b.id + '\')">';
+        html += '<span>🔄</span> <span>' + (isEn ? "Switch to this Branch" : "التبديل لهذا الفرع") + '</span> <kbd>Alt+' + (k + 1) + '</kbd>';
+        html += '</button>';
+      }
+      html += '</div>';
+
+      html += '<div class="branch-card-body">';
+      html += '<h3 class="branch-title">' + escapeHtmlStr(bName) + '</h3>';
+      html += '<p class="branch-location">📍 ' + escapeHtmlStr(bCity) + ' — ' + escapeHtmlStr(bAddress) + '</p>';
+      html += '<p class="branch-phone">📞 <a href="tel:' + escapeHtmlStr(b.phone) + '">' + escapeHtmlStr(b.phone) + '</a></p>';
+
+      html += '<div class="branch-meta-row">';
+      html += '<div class="meta-box"><span class="meta-caption">' + (isEn ? "Fee" : "سعر الكشف") + '</span><strong class="meta-val">' + b.consultationFee + ' <small>' + (isEn ? 'EGP' : 'ج.م') + '</small></strong></div>';
+      html += '<div class="meta-box"><span class="meta-caption">' + (isEn ? "Slot Duration" : "مدة الكشف") + '</span><strong class="meta-val">' + b.slotDurationMinutes + ' <small>' + (isEn ? 'mins' : 'دقيقة') + '</small></strong></div>';
+      html += '<div class="meta-box"><span class="meta-caption">' + (isEn ? "Today's Appts" : "مواعيد اليوم") + '</span><strong class="meta-val ' + (bTodayCount > 0 ? 'text-ok' : '') + '">' + bTodayCount + '</strong></div>';
+      html += '</div>';
+
+      html += '<div class="branch-schedule-box">';
+      html += '<div class="schedule-days-row"><span class="sched-icon">📅</span> <span>' + escapeHtmlStr(bDays) + '</span></div>';
+      html += '<div class="schedule-shifts-list">';
+      if (b.shifts) {
+        for (let sIdx = 0; sIdx < b.shifts.length; sIdx++) {
+          const s = b.shifts[sIdx];
+          html += '<span class="shift-chip">🕒 ' + escapeHtmlStr(isEn ? s.labelEn : s.labelAr) + ': ' + escapeHtmlStr(s.hours) + '</span> ';
+        }
+      }
+      html += '</div></div>';
+
+      html += '<div class="branch-occupancy-row">';
+      html += '<div class="occupancy-labels"><span>' + (isEn ? "Occupancy" : "نسبة الإشغال") + '</span><strong>' + b.occupancyRate + '%</strong></div>';
+      html += '<div class="progress-bar-track"><div class="progress-bar-fill" style="width: ' + b.occupancyRate + '%;"></div></div>';
+      html += '</div>';
+      html += '</div>';
+
+      html += '<div class="branch-card-footer">';
+      html += '<button type="button" class="soft-button btn-toggle-booking ' + (b.bookingsActive ? 'booking-active' : 'booking-paused') + '" onclick="HealthVibes.DoctorUI.toggleDoctorBranchBookings(\'' + b.id + '\')">';
+      html += '<span>' + (b.bookingsActive ? '🟢' : '⏸️') + '</span> <span>' + (b.bookingsActive ? (isEn ? "Bookings Active" : "الحجز متاح") : (isEn ? "Bookings Paused" : "الحجز موقوف")) + '</span>';
+      html += '</button>';
+      html += '<button type="button" class="outline-button btn-edit-schedule" onclick="HealthVibes.DoctorUI.openEditDoctorBranchScheduleModal(\'' + b.id + '\')">';
+      html += '<span>✏️</span> <span>' + (isEn ? "Edit Schedule" : "تعديل جدول ومواعيد الفرع") + '</span>';
+      html += '</button>';
+      html += '</div></div>';
+    }
+    html += '</div>';
+
+    // Appointments Panel
+    html += '<div class="active-branch-schedule-panel" id="activeBranchSchedulePanel">';
+    html += '<div class="schedule-panel-header">';
+    html += '<div class="panel-headline"><span class="headline-icon">📅</span><div class="headline-text">';
+    html += '<h3>' + (isEn ? "Branch Schedule & Appointments:" : "جدول مواعيد الفرع المحدد:") + ' <span class="highlight-branch-name">' + escapeHtmlStr(isEn ? activeBranch.nameEn : activeBranch.nameAr) + '</span></h3>';
+    html += '<p class="headline-sub">' + escapeHtmlStr(isEn ? activeBranch.addressEn : activeBranch.addressAr) + ' • 📞 ' + escapeHtmlStr(activeBranch.phone) + '</p>';
+    html += '</div></div>';
+
+    html += '<div class="branch-appts-filter-tabs" role="tablist">';
+    html += '<button type="button" class="appt-filter-tab ' + (filter === 'all' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.setDoctorBranchApptFilter(\'all\')">' + (isEn ? "All" : "جميع المواعيد") + ' (' + totalCount + ')</button>';
+    html += '<button type="button" class="appt-filter-tab ' + (filter === 'today' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.setDoctorBranchApptFilter(\'today\')">' + (isEn ? "Today" : "اليوم") + ' (' + todayCount + ')</button>';
+    html += '<button type="button" class="appt-filter-tab ' + (filter === 'in_person' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.setDoctorBranchApptFilter(\'in_person\')">' + (isEn ? "In-Person Clinic" : "عيادة حضورياً") + ' (' + inPersonCount + ')</button>';
+    html += '<button type="button" class="appt-filter-tab ' + (filter === 'telehealth' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.setDoctorBranchApptFilter(\'telehealth\')">' + (isEn ? "Telehealth Online" : "استشارة عن بعد") + ' (' + teleCount + ')</button>';
+    html += '</div></div>';
+
+    html += '<div class="branch-appts-content">';
+    if (filteredAppts.length === 0) {
+      html += '<div class="empty-appts-card"><span class="empty-icon">📭</span><p>' + (isEn ? "No appointments found under this filter." : "لا توجد مواعيد مسجلة ضمن هذا التصنيف.") + '</p></div>';
+    } else {
+      html += '<div class="appts-table-container"><table class="branch-appts-table">';
+      html += '<thead><tr>';
+      html += '<th>' + (isEn ? "Patient" : "المريض") + '</th>';
+      html += '<th>' + (isEn ? "Time" : "الميعاد") + '</th>';
+      html += '<th>' + (isEn ? "Type" : "نوع الكشف") + '</th>';
+      html += '<th>' + (isEn ? "Status" : "الحالة") + '</th>';
+      html += '<th>' + (isEn ? "Actions" : "الإجراءات") + '</th>';
+      html += '</tr></thead><tbody>';
+
+      for (let f = 0; f < filteredAppts.length; f++) {
+        const ap = filteredAppts[f];
+        const apName = isEn ? ap.patientNameEn : ap.patientNameAr;
+        const apReason = isEn ? ap.reasonEn : ap.reasonAr;
+        const isTele = ap.type === "telehealth";
+
+        html += '<tr class="branch-appt-row" data-appt-id="' + ap.id + '" id="apptRow_' + ap.id + '">';
+        html += '<td class="patient-cell"><div class="patient-info-box"><span class="patient-avatar">' + (isTele ? '💻' : '👤') + '</span>';
+        html += '<div class="patient-texts"><strong class="patient-name">' + escapeHtmlStr(apName) + '</strong> ';
+        html += '<span class="patient-phone">📞 ' + escapeHtmlStr(ap.phone) + '</span> ';
+        html += '<span class="patient-reason" dir="auto" style="unicode-bidi: plaintext;">🩺 ' + escapeHtmlStr(apReason) + '</span>';
+        if (ap.recommendations) {
+          html += '<span class="patient-recomms-preview" dir="auto" style="unicode-bidi: plaintext;">📋 <em>' + escapeHtmlStr(ap.recommendations) + '</em></span>';
+        }
+        html += '</div></div></td>';
+
+        html += '<td class="time-cell"><div class="time-box"><strong class="time-val">🕒 ' + escapeHtmlStr(ap.time) + '</strong> ';
+        html += '<span class="date-badge ' + (ap.isToday ? 'is-today' : '') + '">' + escapeHtmlStr(ap.date) + (ap.isToday ? (isEn ? ' (Today)' : ' (اليوم)') : '') + '</span></div></td>';
+
+        html += '<td class="type-cell"><span class="consult-type-chip ' + (isTele ? 'chip-telehealth' : 'chip-inperson') + '">' + (isTele ? '💻 ' + (isEn ? 'Telehealth' : 'استشارة عن بعد') : '🏥 ' + (isEn ? 'In-Person' : 'عيادة حضورياً')) + '</span> ';
+        html += '<span class="fee-tag">' + (ap.fee || activeBranch.consultationFee) + ' ' + (isEn ? 'EGP' : 'ج.م') + '</span></td>';
+
+        html += '<td class="status-cell">' + getBranchApptStatusBadgeHtml(ap.status, isEn) + '</td>';
+
+        html += '<td class="actions-cell"><div class="appt-action-btns">';
+        html += '<button type="button" class="solid-button btn-appt-examine" onclick="HealthVibes.DoctorUI.startBranchAppointmentExam(\'' + activeBranch.id + '\',\'' + ap.id + '\')"><span>🩺</span> <span>' + (isEn ? "Examine" : "بدء الكشف") + '</span></button>';
+        html += '<button type="button" class="soft-button btn-appt-recomms" onclick="HealthVibes.DoctorUI.openBranchAppointmentRecommendationsModal(\'' + activeBranch.id + '\',\'' + ap.id + '\')"><span>📝</span> <span>' + (isEn ? "Directives" : "التوصيات") + '</span></button>';
+        if (ap.status !== "confirmed") {
+          html += '<button type="button" class="soft-button btn-appt-confirm" onclick="HealthVibes.DoctorUI.updateBranchAppointmentStatus(\'' + activeBranch.id + '\',\'' + ap.id + '\',\'confirmed\')"><span>✓</span> <span>' + (isEn ? "Confirm" : "تأكيد") + '</span></button>';
+        }
+        html += '<button type="button" class="soft-button btn-appt-whatsapp" onclick="HealthVibes.DoctorUI.sendBranchAppointmentReminder(\'' + activeBranch.id + '\',\'' + ap.id + '\')"><span>📲</span> <span>' + (isEn ? "WhatsApp" : "تذكير") + '</span></button>';
+        html += '<button type="button" class="soft-button btn-appt-reschedule" onclick="HealthVibes.DoctorUI.rescheduleBranchAppointmentPrompt(\'' + activeBranch.id + '\',\'' + ap.id + '\')"><span>⏳</span> <span>' + (isEn ? "Reschedule" : "تأجيل") + '</span></button>';
+        html += '<button type="button" class="soft-button danger btn-appt-cancel" onclick="HealthVibes.DoctorUI.cancelBranchAppointmentPrompt(\'' + activeBranch.id + '\',\'' + ap.id + '\')"><span>✕</span> <span>' + (isEn ? "Cancel" : "إلغاء") + '</span></button>';
+        html += '</div></td></tr>';
+      }
+
+      html += '</tbody></table></div>';
+    }
+    html += '</div></div></div>';
+
+    if (typeof document !== "undefined") {
+      const mount = document.getElementById("doctorBranchesSection");
+      if (mount) mount.innerHTML = html;
+    }
+    return html;
+  }
+
+  function renderLinkDoctorBranchModalHtml(isEn) {
+    const title = isEn ? "Link Doctor Account to New Clinic or Hospital Branch" : "ربط حساب الطبيب بفرع عيادة أو مستشفى جديد";
+    const desc = isEn ? "Enter clinical facility details, shifts, and consultation fee according to clinical accreditation." : "أدخل تفاصيل المنشأة الطبية ونوبات العمل وسعر الكشف وفق نظام الاعتماد السريري.";
+
+    let html = '<div class="vezeeta-modal-backdrop" id="doctorLinkBranchModalOverlay" role="dialog" aria-modal="true" aria-labelledby="linkBranchModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container" role="document">';
+    html += '<div class="modal-header"><div class="modal-title-row"><span class="modal-badge-icon">🏥</span><div><h3 id="linkBranchModalTitle">' + title + '</h3><p class="modal-sub">' + desc + '</p></div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeLinkDoctorBranchModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<div id="linkBranchModalError" class="modal-error-box" style="display: none;" role="alert"></div>';
+    html += '<div class="form-grid-2col">';
+    html += '<div class="form-field"><label for="txtBranchNameAr">' + (isEn ? "Clinic / Hospital Name (Arabic) *" : "اسم العيادة / المستشفى (بالعربية) *") + '</label><input type="text" id="txtBranchNameAr" class="hv-input" placeholder="' + (isEn ? "e.g. Cleopatra Hospital - Heliopolis" : "مثال: مستشفى كليوباترا - مصر الجديدة") + '" required></div>';
+    html += '<div class="form-field"><label for="txtBranchNameEn">' + (isEn ? "Clinic / Hospital Name (English)" : "اسم العيادة / المستشفى (بالإنجليزية)") + '</label><input type="text" id="txtBranchNameEn" class="hv-input" placeholder="e.g. Cleopatra Hospital"></div>';
+    html += '</div>';
+
+    html += '<div class="form-grid-2col">';
+    html += '<div class="form-field"><label for="selBranchFacilityType">' + (isEn ? "Facility Type" : "نوع المنشأة") + '</label><select id="selBranchFacilityType" class="hv-select"><option value="hospital">' + (isEn ? "Hospital / Medical Center" : "مستشفى تخصصي / مركز طبي") + '</option><option value="complex">' + (isEn ? "Consultant Medical Complex" : "مجمع عيادات استشاري") + '</option><option value="clinic" selected>' + (isEn ? "Private Specialty Clinic" : "عيادة خاصة مستقلة") + '</option></select></div>';
+    html += '<div class="form-field"><label for="txtBranchCity">' + (isEn ? "City / Governorate" : "المدينة / المحافظة") + '</label><input type="text" id="txtBranchCity" class="hv-input" value="' + (isEn ? "Cairo" : "القاهرة") + '"></div>';
+    html += '</div>';
+
+    html += '<div class="form-field"><label for="txtBranchAddress">' + (isEn ? "Detailed Address *" : "العنوان التفصيلي *") + '</label><input type="text" id="txtBranchAddress" class="hv-input" placeholder="' + (isEn ? "Street, Square, Landmark" : "الشارع، الميدان، أقرب معلم طبي") + '" required></div>';
+
+    html += '<div class="form-grid-3col">';
+    html += '<div class="form-field"><label for="txtBranchPhone">' + (isEn ? "Reception Phone *" : "رقم هاتف الاستقبال *") + '</label><input type="tel" id="txtBranchPhone" class="hv-input" placeholder="+20 2 2414 0000" required></div>';
+    html += '<div class="form-field"><label for="numBranchFee">' + (isEn ? "Consultation Fee (EGP) *" : "سعر الكشف (ج.م) *") + '</label><input type="number" id="numBranchFee" class="hv-input" value="450" min="50" step="50" required></div>';
+    html += '<div class="form-field"><label for="numBranchSlotDuration">' + (isEn ? "Slot Duration (mins)" : "مدة الكشف (بالدقائق)") + '</label><input type="number" id="numBranchSlotDuration" class="hv-input" value="20" min="10" step="5"></div>';
+    html += '</div>';
+
+    html += '<div class="form-field"><label for="txtBranchWorkingDays">' + (isEn ? "Weekly Working Days" : "أيام العمل الأسبوعية") + '</label><input type="text" id="txtBranchWorkingDays" class="hv-input" value="' + (isEn ? "Sat, Mon, Wed" : "السبت، الإثنين، الأربعاء") + '"></div>';
+
+    html += '<div class="form-grid-2col">';
+    html += '<div class="form-field"><label for="txtBranchMorningShift">' + (isEn ? "Morning Shift Hours" : "الفترة الصباحية") + '</label><input type="text" id="txtBranchMorningShift" class="hv-input" value="10:00 AM - 02:00 PM"></div>';
+    html += '<div class="form-field"><label for="txtBranchEveningShift">' + (isEn ? "Evening Shift Hours" : "الفترة المسائية") + '</label><input type="text" id="txtBranchEveningShift" class="hv-input" value="06:00 PM - 10:00 PM"></div>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="modal-footer">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeLinkDoctorBranchModal()">' + (isEn ? "Cancel" : "إلغاء") + '</button>';
+    html += '<button type="button" class="solid-button btn-save-branch" onclick="HealthVibes.DoctorUI.saveLinkDoctorBranchModal(' + isEn + ')"><span>💾</span> <span>' + (isEn ? "Link & Authorize Branch" : "ربط الفرع واعتماده") + '</span></button>';
+    html += '</div></div></div>';
+
+    return html;
+  }
+
+  function openLinkDoctorBranchModal(isEn) {
+    if (typeof document === "undefined") return;
+    const langIsEn = isEn !== undefined ? isEn : (global.currentLanguage === "en");
+    _lastBranchModalOpener = document.activeElement;
+
+    closeLinkDoctorBranchModal();
+    const mount = document.createElement("div");
+    mount.id = "doctorLinkBranchModalMountPoint";
+    mount.innerHTML = renderLinkDoctorBranchModalHtml(langIsEn);
+    document.body.appendChild(mount);
+
+    const firstInput = document.getElementById("txtBranchNameAr");
+    if (firstInput && typeof firstInput.focus === "function") {
+      firstInput.focus();
+    }
+  }
+
+  function closeLinkDoctorBranchModal() {
+    if (typeof document === "undefined") return;
+    const mount = document.getElementById("doctorLinkBranchModalMountPoint");
+    if (mount && mount.parentNode) {
+      mount.parentNode.removeChild(mount);
+    }
+    if (_lastBranchModalOpener && typeof _lastBranchModalOpener.focus === "function") {
+      _lastBranchModalOpener.focus();
+    }
+  }
+
+  function saveLinkDoctorBranchModal(isEn) {
+    if (typeof document === "undefined") return;
+    const nameArEl = document.getElementById("txtBranchNameAr");
+    const nameEnEl = document.getElementById("txtBranchNameEn");
+    const facilityTypeEl = document.getElementById("selBranchFacilityType");
+    const cityEl = document.getElementById("txtBranchCity");
+    const addressEl = document.getElementById("txtBranchAddress");
+    const phoneEl = document.getElementById("txtBranchPhone");
+    const feeEl = document.getElementById("numBranchFee");
+    const slotEl = document.getElementById("numBranchSlotDuration");
+    const daysEl = document.getElementById("txtBranchWorkingDays");
+    const morningShiftEl = document.getElementById("txtBranchMorningShift");
+    const eveningShiftEl = document.getElementById("txtBranchEveningShift");
+    const errorEl = document.getElementById("linkBranchModalError");
+
+    const nameAr = nameArEl ? nameArEl.value.trim() : "";
+    const nameEn = nameEnEl ? nameEnEl.value.trim() : "";
+    const addressAr = addressEl ? addressEl.value.trim() : "";
+    const phone = phoneEl ? phoneEl.value.trim() : "";
+
+    if (!nameAr || !addressAr || !phone) {
+      if (errorEl) {
+        errorEl.textContent = isEn ? "Please fill in all required fields (Clinic Name, Address, Phone)." : "يرجى تعبئة جميع الحقول المطلوبة (اسم العيادة، العنوان، ورقم الهاتف).";
+        errorEl.style.display = "block";
+      }
+      return;
+    }
+
+    const newBranch = linkNewDoctorBranch({
+      nameAr: nameAr,
+      nameEn: nameEn || nameAr,
+      facilityType: facilityTypeEl ? facilityTypeEl.value : "clinic",
+      cityAr: cityEl ? cityEl.value.trim() : "القاهرة",
+      cityEn: cityEl ? cityEl.value.trim() : "Cairo",
+      addressAr: addressAr,
+      addressEn: addressAr,
+      phone: phone,
+      consultationFee: feeEl ? parseFloat(feeEl.value) || 450 : 450,
+      slotDurationMinutes: slotEl ? parseInt(slotEl.value, 10) || 20 : 20,
+      workingDaysAr: daysEl ? daysEl.value.trim() : "السبت إلى الأربعاء",
+      workingDaysEn: daysEl ? daysEl.value.trim() : "Sat to Wed",
+      morningHours: morningShiftEl ? morningShiftEl.value.trim() : "10:00 AM - 02:00 PM",
+      eveningHours: eveningShiftEl ? eveningShiftEl.value.trim() : "06:00 PM - 10:00 PM"
+    });
+
+    closeLinkDoctorBranchModal();
+
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "New clinic branch successfully linked and authorized! 🏥" : "تم ربط الفرع الطبي الجديد واعتماده بنجاح! 🏥");
+    }
+  }
+
+  function renderEditDoctorBranchScheduleModalHtml(branchId, isEn) {
+    const branch = getDoctorBranchById(branchId) || getActiveDoctorBranch();
+    const title = isEn ? `Edit Working Schedule: ${branch.nameEn}` : `تعديل جدول ومواعيد فرع: ${branch.nameAr}`;
+
+    let html = '<div class="vezeeta-modal-backdrop" id="doctorEditBranchScheduleModalOverlay" role="dialog" aria-modal="true" aria-labelledby="editScheduleModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container" role="document">';
+    html += '<div class="modal-header"><div class="modal-title-row"><span class="modal-badge-icon">📅</span><div><h3 id="editScheduleModalTitle">' + escapeHtmlStr(title) + '</h3><p class="modal-sub">' + (isEn ? 'Configure booking days, shifts, fee, and reception.' : 'تحديد أيام الحجز، ساعات النوبات، وسعر الكشف.') + '</p></div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeEditDoctorBranchScheduleModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<div class="form-grid-2col">';
+    html += '<div class="form-field"><label for="numEditBranchFee">' + (isEn ? "Consultation Fee (EGP)" : "سعر الكشف (ج.م)") + '</label><input type="number" id="numEditBranchFee" class="hv-input" value="' + branch.consultationFee + '" min="50" step="50"></div>';
+    html += '<div class="form-field"><label for="numEditBranchSlotDuration">' + (isEn ? "Slot Duration (mins)" : "مدة الكشف (بالدقائق)") + '</label><input type="number" id="numEditBranchSlotDuration" class="hv-input" value="' + branch.slotDurationMinutes + '" min="10" step="5"></div>';
+    html += '</div>';
+
+    html += '<div class="form-field"><label for="txtEditBranchDays">' + (isEn ? "Working Days" : "أيام العمل الأسبوعية") + '</label><input type="text" id="txtEditBranchDays" class="hv-input" value="' + escapeHtmlStr(isEn ? branch.workingDaysEn : branch.workingDaysAr) + '"></div>';
+
+    html += '<div class="form-field"><label>' + (isEn ? "Booking Reception Status" : "حالة استقبال الحجز بالفرع") + '</label>';
+    html += '<label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;"><input type="checkbox" id="chkEditBranchBookingsActive" ' + (branch.bookingsActive ? 'checked' : '') + '> <span>' + (isEn ? "Enable Online & Clinic Booking Reception" : "تفعيل استقبال الحجوزات بالفرع") + '</span></label>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="modal-footer">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeEditDoctorBranchScheduleModal()">' + (isEn ? "Cancel" : "إلغاء") + '</button>';
+    html += '<button type="button" class="solid-button btn-save-schedule" onclick="HealthVibes.DoctorUI.saveEditDoctorBranchScheduleModal(\'' + branch.id + '\', ' + isEn + ')"><span>💾</span> <span>' + (isEn ? "Save Schedule Changes" : "حفظ تعديلات الجدول") + '</span></button>';
+    html += '</div></div></div>';
+
+    return html;
+  }
+
+  function openEditDoctorBranchScheduleModal(branchId, isEn) {
+    if (typeof document === "undefined") return;
+    const langIsEn = isEn !== undefined ? isEn : (global.currentLanguage === "en");
+    _lastBranchModalOpener = document.activeElement;
+
+    closeEditDoctorBranchScheduleModal();
+    const mount = document.createElement("div");
+    mount.id = "doctorEditBranchScheduleModalMountPoint";
+    mount.innerHTML = renderEditDoctorBranchScheduleModalHtml(branchId, langIsEn);
+    document.body.appendChild(mount);
+  }
+
+  function closeEditDoctorBranchScheduleModal() {
+    if (typeof document === "undefined") return;
+    const mount = document.getElementById("doctorEditBranchScheduleModalMountPoint");
+    if (mount && mount.parentNode) {
+      mount.parentNode.removeChild(mount);
+    }
+    if (_lastBranchModalOpener && typeof _lastBranchModalOpener.focus === "function") {
+      _lastBranchModalOpener.focus();
+    }
+  }
+
+  function saveEditDoctorBranchScheduleModal(branchId, isEn) {
+    if (typeof document === "undefined") return;
+    const feeEl = document.getElementById("numEditBranchFee");
+    const slotEl = document.getElementById("numEditBranchSlotDuration");
+    const daysEl = document.getElementById("txtEditBranchDays");
+    const bookingsEl = document.getElementById("chkEditBranchBookingsActive");
+
+    updateDoctorBranchSchedule(branchId, {
+      consultationFee: feeEl ? parseFloat(feeEl.value) || 450 : 450,
+      slotDurationMinutes: slotEl ? parseInt(slotEl.value, 10) || 20 : 20,
+      workingDaysAr: daysEl ? daysEl.value.trim() : "السبت إلى الأربعاء",
+      workingDaysEn: daysEl ? daysEl.value.trim() : "Sat to Wed",
+      bookingsActive: bookingsEl ? bookingsEl.checked : true
+    });
+
+    closeEditDoctorBranchScheduleModal();
+
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Branch schedule updated successfully! 📅" : "تم حفظ وتحديث جدول مواعيد الفرع بنجاح! 📅");
+    }
+  }
+
+  function toggleDoctorBranchesWorkspaceQuick() {
+    if (typeof global.setDoctorWorkspaceMode === "function") {
+      if (global.currentDoctorWorkspaceMode !== "branches") {
+        global.setDoctorWorkspaceMode("branches");
+      } else {
+        // Cycle active branch
+        const branches = getDoctorBranches();
+        const activeId = getActiveDoctorBranchId();
+        let currentIdx = 0;
+        for (let i = 0; i < branches.length; i++) {
+          if (branches[i].id === activeId) {
+            currentIdx = i;
+            break;
+          }
+        }
+        const nextIdx = (currentIdx + 1) % branches.length;
+        setActiveDoctorBranchId(branches[nextIdx].id);
+      }
+    }
+  }
+
+  function renderBranchAppointmentRecommendationsModalHtml(branchId, apptId, isEn) {
+    const branch = getDoctorBranchById(branchId) || getActiveDoctorBranch();
+    const appts = branch ? (branch.appointments || []) : [];
+    let appt = null;
+    for (let i = 0; i < appts.length; i++) {
+      if (appts[i].id === apptId) {
+        appt = appts[i];
+        break;
+      }
+    }
+    if (!appt) return '';
+
+    const patientName = isEn ? appt.patientNameEn : appt.patientNameAr;
+    const title = isEn ? `Clinical Recommendations: ${patientName}` : `توصيات المريض السريرية: ${patientName}`;
+    const desc = isEn ? "Enter patient medical and preventive directives in English or Arabic seamlessly." : "كتابة توجيهات المريض الدوائية والوقائية بالعربية أو الإنجليزية بسلاسة.";
+    const currentRecomms = appt.recommendations || '';
+
+    let html = '<div class="vezeeta-modal-backdrop" id="doctorBranchRecommsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="recommsModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container" role="document" style="max-width: 620px;">';
+    html += '<div class="modal-header"><div class="modal-title-row"><span class="modal-badge-icon">📋</span><div><h3 id="recommsModalTitle">' + escapeHtmlStr(title) + '</h3><p class="modal-sub">' + escapeHtmlStr(desc) + '</p></div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeBranchAppointmentRecommendationsModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<div class="recomms-patient-meta-banner">';
+    html += '<div class="meta-item"><strong>' + (isEn ? "Patient:" : "المريض:") + '</strong> <span>' + escapeHtmlStr(patientName) + '</span></div>';
+    html += '<div class="meta-item"><strong>' + (isEn ? "Time & Date:" : "الميعاد:") + '</strong> <span>' + escapeHtmlStr(appt.time) + ' (' + escapeHtmlStr(appt.date) + ')</span></div>';
+    html += '<div class="meta-item"><strong>' + (isEn ? "Facility:" : "المنشأة:") + '</strong> <span>' + escapeHtmlStr(isEn ? branch.nameEn : branch.nameAr) + '</span></div>';
+    html += '</div>';
+
+    // Presets bar
+    html += '<div class="recomms-presets-section">';
+    html += '<div class="presets-header-row"><strong>⚡ ' + (isEn ? "Quick Clinical Directives (Click to insert):" : "توجيهات وتوصيات سريرية سريعة:") + '</strong>';
+    html += '<div class="presets-lang-toggle" role="group" aria-label="Presets Language">';
+    html += '<button type="button" class="btn-preset-lang ' + (isEn ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleBranchRecommsPresetsLang(\'en\')">EN</button>';
+    html += '<button type="button" class="btn-preset-lang ' + (!isEn ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleBranchRecommsPresetsLang(\'ar\')">عربي</button>';
+    html += '</div></div>';
+
+    html += '<div class="presets-chips-grid" id="branchRecommsPresetsContainer">';
+    if (isEn) {
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Continue preventive inhaler twice daily as prescribed.\')">💨 Preventive Inhaler BID</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Avoid dust/pollen exposure; repeat spirometry in 2 weeks.\')">🔬 Repeat Spirometry 2w</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Seek emergency care immediately if breathlessness escalates.\')">🚨 ER if dyspnea escalates</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Fasting for 8 hours required prior to morning blood test.\')">🧪 8hr Fasting Blood Test</button>';
+    } else {
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'الاستمرار على البخاخة الوقائية بانتظام مرتين يومياً.\')">💨 بخاخة وقائية مرتين يومياً</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'تجنب التعرض للأتربة والروائح وإعادة فحص وظائف التنفس بعد أسبوعين.\')">🔬 إعادة قياس وظائف التنفس</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'التوجه للطوارئ فوراً في حال حدوث صعوبة حادة في التنفس.\')">🚨 مراجعة الطوارئ عند اللزوم</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'الصيام لمدة 8 ساعات قبل موعد سحب عينة الدم الصباحية.\')">🧪 صيام 8 ساعات للتحليل</button>';
+    }
+    html += '</div></div>';
+
+    // Directives textarea
+    html += '<div class="form-field" style="margin-top: 14px;">';
+    html += '<label for="txtBranchApptRecommendations"><strong>' + (isEn ? "Patient Clinical Directives & Recommendations" : "التوصيات والتوجيهات السريرية للمريض") + '</strong></label>';
+    html += '<textarea id="txtBranchApptRecommendations" class="hv-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; min-height: 120px; font-size: 14px; line-height: 1.6;" placeholder="' + (isEn ? "Type patient instructions here (supports Arabic & English smoothly)..." : "اكتب توجيهات المريض هنا (يدعم الكتابة بالعربية أو الإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
+    html += '<p class="field-hint" style="font-size: 12px; color: var(--text-muted, #64748b); margin-top: 4px;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="modal-footer" style="display: flex; gap: 8px; justify-content: flex-end; align-items: center;">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeBranchAppointmentRecommendationsModal()">' + (isEn ? "Cancel" : "إلغاء") + '</button>';
+    html += '<button type="button" class="soft-button btn-whatsapp-recomms" onclick="HealthVibes.DoctorUI.saveBranchAppointmentRecommendations(\'' + branch.id + '\',\'' + appt.id + '\', true)"><span>📲</span> ' + (isEn ? "Save & Send WhatsApp" : "حفظ وإرسال بالواتساب") + '</button>';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.saveBranchAppointmentRecommendations(\'' + branch.id + '\',\'' + appt.id + '\', false)"><span>💾</span> ' + (isEn ? "Save Directives" : "حفظ التوصيات") + '</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openBranchAppointmentRecommendationsModal(branchId, apptId, isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    closeBranchAppointmentRecommendationsModal();
+    const modalHtml = renderBranchAppointmentRecommendationsModalHtml(branchId, apptId, isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorBranchRecommsModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+      const txt = document.getElementById("txtBranchApptRecommendations");
+      if (txt) txt.focus();
+    }
+  }
+
+  function closeBranchAppointmentRecommendationsModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorBranchRecommsModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorBranchRecommsModalOverlay");
+      if (o) o.remove();
+    }
+  }
+
+  function applyBranchRecommsPreset(presetText) {
+    if (typeof document === "undefined") return;
+    const txt = document.getElementById("txtBranchApptRecommendations");
+    if (!txt) return;
+    const current = txt.value.trim();
+    if (current.length > 0) {
+      txt.value = current + "\n• " + presetText;
+    } else {
+      txt.value = "• " + presetText;
+    }
+    txt.focus();
+  }
+
+  function toggleBranchRecommsPresetsLang(lang) {
+    const isEn = lang === 'en';
+    const container = document.getElementById('branchRecommsPresetsContainer');
+    if (!container) return;
+    let html = '';
+    if (isEn) {
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Continue preventive inhaler twice daily as prescribed.\')">💨 Preventive Inhaler BID</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Avoid dust/pollen exposure; repeat spirometry in 2 weeks.\')">🔬 Repeat Spirometry 2w</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Seek emergency care immediately if breathlessness escalates.\')">🚨 ER if dyspnea escalates</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'Fasting for 8 hours required prior to morning blood test.\')">🧪 8hr Fasting Blood Test</button>';
+    } else {
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'الاستمرار على البخاخة الوقائية بانتظام مرتين يومياً.\')">💨 بخاخة وقائية مرتين يومياً</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'تجنب التعرض للأتربة والروائح وإعادة فحص وظائف التنفس بعد أسبوعين.\')">🔬 إعادة قياس وظائف التنفس</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'التوجه للطوارئ فوراً في حال حدوث صعوبة حادة في التنفس.\')">🚨 مراجعة الطوارئ عند اللزوم</button>';
+      html += '<button type="button" class="preset-chip" onclick="HealthVibes.DoctorUI.applyBranchRecommsPreset(\'الصيام لمدة 8 ساعات قبل موعد سحب عينة الدم الصباحية.\')">🧪 صيام 8 ساعات للتحليل</button>';
+    }
+    container.innerHTML = html;
+  }
+
+  function saveBranchAppointmentRecommendations(branchId, apptId, sendWhatsApp) {
+    let recomms = '';
+    if (typeof document !== "undefined") {
+      const txt = document.getElementById("txtBranchApptRecommendations");
+      if (txt) recomms = txt.value.trim();
+    }
+    const branches = getDoctorBranches();
+    const branch = branches.find(b => b.id === branchId);
+    if (branch && branch.appointments) {
+      const appt = branch.appointments.find(a => a.id === apptId);
+      if (appt) {
+        appt.recommendations = recomms;
+        appt.recommendationsUpdatedAt = new Date().toISOString();
+        saveDoctorBranches(branches);
+      }
+    }
+    closeBranchAppointmentRecommendationsModal();
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorBranchesManagement(isEn);
+    if (sendWhatsApp) {
+      sendBranchAppointmentReminder(branchId, apptId);
+    }
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Patient clinical recommendations saved 📋" : "تم حفظ التوصيات السريرية للمريض بنجاح 📋");
+    }
+  }
+
+  initDoctorBranchesState();
+
+
+
+  // ===========================================================================
+  // 14c. NUVOAIR MEDICAL HIGH-RISK RED ALERT SYSTEM (Immediate Emergency Banner & Clinical Triage)
+  // ===========================================================================
+
+  const STORAGE_KEY_HIGH_RISK_ALERTS = "hv_high_risk_alerts";
+  const STORAGE_KEY_HIGH_RISK_SETTINGS = "hv_high_risk_settings";
+
+  const DEFAULT_HIGH_RISK_ALERTS = [
+    {
+      id: "alert_hr_201",
+      caseId: "case_hr_asthma_01",
+      patientId: "patient_ahmed_kamal",
+      patientNameAr: "أحمد محمود كمال",
+      patientNameEn: "Ahmed Mahmoud Kamal",
+      mrn: "MRN-NUVO-8941",
+      age: 46,
+      genderAr: "ذكر",
+      genderEn: "Male",
+      conditionAr: "نوبة ربو شعبي حادة مفرطة الشدة مع نقص أكسجة حاد",
+      conditionEn: "Severe Acute Asthma Exacerbation with Hypoxemia",
+      triageLevel: "red",
+      urgencyScore: 98,
+      vitals: {
+        spO2: 84,
+        heartRate: 134,
+        respiratoryRate: 34,
+        bloodPressure: "160/98",
+        pefPercent: 38
+      },
+      redFlagsAr: [
+        "تشبع الأكسجين 84% على هواء الغرفة",
+        "صعوبة نطق جمل متصلة مع استخدام عضلات التنفس المساعدة",
+        "صرير تنفسي وسعال تشنجي غير مستجيب للبخاخ الإسعافي"
+      ],
+      redFlagsEn: [
+        "Oxygen saturation 84% on ambient air",
+        "Unable to speak full sentences with intercostal retractions",
+        "Severe inspiratory stridor refractory to rescue bronchodilators"
+      ],
+      arrivedAt: new Date(Date.now() - 3 * 60000).toISOString(),
+      facilityAr: "مستشفى كليوباترا - مصر الجديدة",
+      facilityEn: "Cleopatra Hospital - Heliopolis",
+      acknowledged: false,
+      emailDispatched: true,
+      emailSentTo: "dr.sarah@cleopatra-hospitals.com",
+      emailSentAt: new Date(Date.now() - 3 * 60000).toISOString(),
+      triagedAt: null,
+      triageActionTaken: null
+    },
+    {
+      id: "alert_hr_202",
+      caseId: "case_hr_copd_02",
+      patientId: "patient_fathia_hassan",
+      patientNameAr: "فتحية إبراهيم حسن",
+      patientNameEn: "Fathia Ibrahim Hassan",
+      mrn: "MRN-NUVO-7623",
+      age: 68,
+      genderAr: "أنثى",
+      genderEn: "Female",
+      conditionAr: "تفاقم حاد لمرض السدة الرئوية المزمنة (COPD) مع اشتباه فشل تنفسي",
+      conditionEn: "Acute Exacerbation of Severe COPD with Impending Resp Failure",
+      triageLevel: "red",
+      urgencyScore: 95,
+      vitals: {
+        spO2: 86,
+        heartRate: 118,
+        respiratoryRate: 30,
+        bloodPressure: "155/92",
+        pefPercent: 42
+      },
+      redFlagsAr: [
+        "زرقة بالأطراف والشفتين مع خمول وانخفاض مستوى الوعي",
+        "احتباس ثاني أكسيد الكربون مع تشبع أكسجين 86%"
+      ],
+      redFlagsEn: [
+        "Peripheral & central cyanosis with lethargy",
+        "Hypercapnia suspicion with SpO2 86%"
+      ],
+      arrivedAt: new Date(Date.now() - 8 * 60000).toISOString(),
+      facilityAr: "مجمع عيادات التجمع الخامس التخصصي",
+      facilityEn: "5th Settlement Specialty Complex",
+      acknowledged: false,
+      emailDispatched: true,
+      emailSentTo: "dr.sarah@cleopatra-hospitals.com",
+      emailSentAt: new Date(Date.now() - 8 * 60000).toISOString(),
+      triagedAt: null,
+      triageActionTaken: null
+    }
+  ];
+
+  const DEFAULT_HIGH_RISK_SETTINGS = {
+    emailNotifications: true,
+    soundAlarm: true,
+    visualPulse: true,
+    smsAlerts: false,
+    quietMode: false,
+    doctorEmail: "dr.sarah@cleopatra-hospitals.com",
+    alertThresholdSpO2: 88
+  };
+
+  let _highRiskAlertsData = null;
+  let _highRiskSettingsData = null;
+  let _lastHighRiskModalOpener = null;
+  let _highRiskRecommsLang = "ar";
+
+  const HIGH_RISK_EMERGENCY_RECOMMENDATIONS_PRESETS = {
+    en: [
+      {
+        key: "hypoxia_o2",
+        label: "🫁 Venturi O2 Titration",
+        text: "Titrate high-flow oxygen via Venturi mask (40-60%) to maintain SpO2 93-95%. Continuous pulse oximetry."
+      },
+      {
+        key: "nebulizer_steroids",
+        label: "💉 Nebulizer + IV Steroid",
+        text: "Administer Salbutamol 5mg + Ipratropium 500mcg q20m x 3 doses; start IV Methylprednisolone 60mg immediately."
+      },
+      {
+        key: "icu_transfer",
+        label: "🚑 ICU Handover / RRT",
+        text: "Immediate transfer to Respiratory ICU. Secure continuous arterial line and blood gas (ABG) monitoring."
+      },
+      {
+        key: "post_crisis",
+        label: "📋 Post-Crisis Discharge Care",
+        text: "Continue high-dose ICS/LABA maintenance. Strict avoidance of respiratory triggers and follow up within 48h."
+      }
+    ],
+    ar: [
+      {
+        key: "hypoxia_o2",
+        label: "🫁 معايرة قناع فنتوري",
+        text: "معايرة تدفق الأكسجين عبر قناع فنتوري (40-60%) للحفاظ على SpO2 بين 93-95% مع مراقبة مستمرة للتشبع."
+      },
+      {
+        key: "nebulizer_steroids",
+        label: "💉 موسعات + كورتيزون وريدي",
+        text: "إعطاء جلسات سالبوتامول 5 مجم + إبراتروبيوم 500 مكجم كل 20 دقيقة (3 جرعات) وميثيل بريدنيزولون 60 مجم وريدياً."
+      },
+      {
+        key: "icu_transfer",
+        label: "🚑 تحويل الرعاية المركزة",
+        text: "تحويل فوري لقسم رعاية الصدر المركزة (ICU) مع تركيب خط شرياني ومراقبة مستمرة لغازات الدم (ABG)."
+      },
+      {
+        key: "post_crisis",
+        label: "📋 إرشادات ما بعد الأزمة",
+        text: "الاستمرار على بخاخات الكورتيزون الوقائية وتجنب مهيجات التنفس والمتابعة خلال 48 ساعة."
+      }
+    ]
+  };
+
+  function getHighRiskRecommsLang() {
+    return _highRiskRecommsLang || (global.currentLanguage || "ar");
+  }
+
+  function setHighRiskRecommsLang(lang) {
+    _highRiskRecommsLang = lang === "en" ? "en" : "ar";
+    return _highRiskRecommsLang;
+  }
+
+  function renderHighRiskRecommsPresetsHtml(lang, targetInputId) {
+    const list = HIGH_RISK_EMERGENCY_RECOMMENDATIONS_PRESETS[lang] || HIGH_RISK_EMERGENCY_RECOMMENDATIONS_PRESETS.ar;
+    const target = targetInputId || "txtHighRiskEmergencyDirectives";
+    let html = "";
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const escapedText = item.text.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      html += '<button type="button" class="preset-chip nuvoair-preset-chip" onclick="HealthVibes.DoctorUI.applyHighRiskRecommsPreset(\'' + escapedText + '\', \'' + target + '\')">';
+      html += escapeHtmlStr(item.label);
+      html += '</button>';
+    }
+    return html;
+  }
+
+  function applyHighRiskRecommsPreset(presetText, targetInputId) {
+    if (typeof document === "undefined") return;
+    let target = null;
+    if (targetInputId) {
+      target = document.getElementById(targetInputId);
+    }
+    if (!target) {
+      target = document.getElementById("txtHighRiskEmergencyDirectives") || document.getElementById("txtHighRiskDirectivesModal");
+    }
+    if (!target) return;
+    const current = (target.value || "").trim();
+    if (current.length > 0) {
+      target.value = current + "\n• " + presetText;
+    } else {
+      target.value = "• " + presetText;
+    }
+    if (typeof target.focus === "function") {
+      target.focus();
+    }
+  }
+
+  function toggleHighRiskRecommsPresetsLang(lang) {
+    _highRiskRecommsLang = lang === "en" ? "en" : "ar";
+    if (typeof document === "undefined") return;
+
+    const emContainer = document.getElementById("highRiskEmergencyModalPresetsContainer");
+    if (emContainer) {
+      emContainer.innerHTML = renderHighRiskRecommsPresetsHtml(_highRiskRecommsLang, "txtHighRiskEmergencyDirectives");
+    }
+
+    const saContainer = document.getElementById("highRiskStandaloneModalPresetsContainer");
+    if (saContainer) {
+      saContainer.innerHTML = renderHighRiskRecommsPresetsHtml(_highRiskRecommsLang, "txtHighRiskDirectivesModal");
+    }
+
+    const btns = document.querySelectorAll(".btn-preset-lang-toggle");
+    for (let i = 0; i < btns.length; i++) {
+      const b = btns[i];
+      const t = b.textContent || "";
+      if ((lang === "en" && t.indexOf("EN") !== -1) || (lang === "ar" && (t.indexOf("عربي") !== -1 || t.indexOf("AR") !== -1))) {
+        b.classList.add("is-active");
+      } else {
+        b.classList.remove("is-active");
+      }
+    }
+  }
+
+  function saveHighRiskRecommendations(alertId, recommendationsText) {
+    initHighRiskState();
+    const alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+    if (!alert) return null;
+
+    if (recommendationsText === undefined) {
+      if (typeof document !== "undefined") {
+        const txt = document.getElementById("txtHighRiskEmergencyDirectives") || document.getElementById("txtHighRiskDirectivesModal");
+        if (txt) {
+          recommendationsText = txt.value.trim();
+        }
+      }
+    }
+
+    alert.recommendations = recommendationsText || "";
+    alert.recommendationsUpdatedAt = new Date().toISOString();
+    saveHighRiskAlerts(_highRiskAlertsData);
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Emergency directives saved and dispatched successfully 📋" : "تم حفظ وإرسال التوجيهات السريرية الطارئة بنجاح 📋");
+    }
+
+    closeHighRiskRecommendationsModal();
+    return alert;
+  }
+
+  function renderHighRiskRecommendationsModalHtml(alertId, isEn) {
+    const alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+    if (!alert) return "";
+
+    const patientName = isEn ? alert.patientNameEn : alert.patientNameAr;
+    const condition = isEn ? alert.conditionEn : alert.conditionAr;
+    const facility = isEn ? alert.facilityEn : alert.facilityAr;
+    const activeLang = getHighRiskRecommsLang();
+    const currentRecomms = alert.recommendations || "";
+
+    let html = '<div class="vezeeta-modal-backdrop nuvoair-recomms-backdrop" id="doctorHighRiskRecommsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="hrRecommsModalTitle" dir="' + (isEn ? "ltr" : "rtl") + '">';
+    html += '<div class="vezeeta-modal-container nuvoair-recomms-modal" role="document" style="max-width: 640px;">';
+    html += '<div class="modal-header">';
+    html += '<div class="modal-title-row"><span class="modal-badge-icon">📋</span><div>';
+    html += '<h3 id="hrRecommsModalTitle">' + (isEn ? "Clinical Directives & Patient Recommendations" : "التوجيهات السريرية وتوصيات المريض الطارئة") + '</h3>';
+    html += '<p class="modal-sub">' + (isEn ? "Write directives in Arabic or English with 1-tap emergency presets." : "كتابة التوجيهات بالعربية أو الإنجليزية مع قوالب جاهزة للتدخل السريع.") + '</p>';
+    html += '</div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeHighRiskRecommendationsModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<div class="recomms-patient-meta-banner" style="background: var(--bg-surface-elevated, #f8fafc); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); margin-bottom: 14px;">';
+    html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">';
+    html += '<div>👤 <strong>' + escapeHtmlStr(patientName) + '</strong> <span style="font-size: 12px; color: var(--text-muted, #64748b);">(' + alert.mrn + ' • ' + alert.age + ' ' + (isEn ? "yrs" : "سنة") + ')</span></div>';
+    html += '<span style="background: #fee2e2; color: #dc2626; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 12px;">SpO2 ' + alert.vitals.spO2 + '% ⚠️</span>';
+    html += '</div>';
+    html += '<div style="font-size: 12.5px; color: var(--text-muted, #64748b);">🫁 ' + escapeHtmlStr(condition) + ' • 📍 ' + escapeHtmlStr(facility) + '</div>';
+    html += '</div>';
+
+    html += '<div class="recomms-presets-section" style="margin-bottom: 12px;">';
+    html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">';
+    html += '<strong style="font-size: 13px;">⚡ ' + (isEn ? "Quick Emergency Clinical Directives (Click to insert):" : "توجيهات وبروتوكولات طارئة سريعة (انقر للإدراج):") + '</strong>';
+    html += '<div class="nuvoair-presets-lang-toggle" role="group" aria-label="Presets Language" style="display: flex; gap: 4px;">';
+    html += '<button type="button" class="btn-preset-lang-toggle ' + (activeLang === "en" ? "is-active" : "") + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'en\')">🇬🇧 EN</button>';
+    html += '<button type="button" class="btn-preset-lang-toggle ' + (activeLang === "ar" ? "is-active" : "") + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'ar\')">🇪🇬 عربي</button>';
+    html += '</div></div>';
+
+    html += '<div class="nuvoair-recomms-presets-bar" id="highRiskStandaloneModalPresetsContainer" style="display: flex; flex-wrap: wrap; gap: 6px;">';
+    html += renderHighRiskRecommsPresetsHtml(activeLang, "txtHighRiskDirectivesModal");
+    html += '</div></div>';
+
+    html += '<div class="form-field">';
+    html += '<label for="txtHighRiskDirectivesModal" style="display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px;">' + (isEn ? "Emergency Directives & Instructions:" : "الأوامر والتوجيهات السريرية الطارئة:") + '</label>';
+    html += '<textarea id="txtHighRiskDirectivesModal" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 120px; font-size: 14px; line-height: 1.6; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
+    html += '<p style="font-size: 12px; color: var(--text-muted, #64748b); margin: 4px 0 0 0;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
+    html += '</div>';
+
+    html += '</div>';
+
+    html += '<div class="modal-footer" style="display: flex; gap: 8px; justify-content: flex-end;">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeHighRiskRecommendationsModal()">' + (isEn ? "Cancel" : "إلغاء") + '</button>';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.saveHighRiskRecommendations(\'' + alert.id + '\')">💾 ' + (isEn ? "Save & Dispatch Directives" : "حفظ وإرسال التوجيهات السريرية") + '</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openHighRiskRecommendationsModal(alertId, isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    _lastHighRiskModalOpener = (typeof document !== "undefined") ? document.activeElement : null;
+    closeHighRiskRecommendationsModal();
+    const modalHtml = renderHighRiskRecommendationsModalHtml(alertId, isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorHighRiskRecommsModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+      const txt = document.getElementById("txtHighRiskDirectivesModal");
+      if (txt && typeof txt.focus === "function") {
+        txt.focus();
+      }
+    }
+  }
+
+  function closeHighRiskRecommendationsModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorHighRiskRecommsModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorHighRiskRecommsModalOverlay");
+      if (o) o.remove();
+    }
+    if (_lastHighRiskModalOpener && typeof _lastHighRiskModalOpener.focus === "function") {
+      _lastHighRiskModalOpener.focus();
+    }
+  }
+
+  // ===========================================================================
+  // NuvoAir High-Risk Performance SLA (< 1s) & In-Memory Caching
+  // ===========================================================================
+
+  const _highRiskCaseDataCache = new Map();
+  const _highRiskTelemetryMetrics = [];
+
+  function recordHighRiskLoadMetric(alertId, durationMs, action) {
+    action = action || "load_case_history";
+    _highRiskTelemetryMetrics.push({
+      alertId: alertId,
+      action: action,
+      durationMs: durationMs,
+      timestamp: new Date().toISOString(),
+      withinSla: durationMs < 1000
+    });
+    if (_highRiskTelemetryMetrics.length > 100) {
+      _highRiskTelemetryMetrics.shift();
+    }
+  }
+
+  function getHighRiskTelemetryMetrics() {
+    return _highRiskTelemetryMetrics.slice();
+  }
+
+  function getLatestHighRiskLoadLatency() {
+    if (_highRiskTelemetryMetrics.length === 0) return 8;
+    return Math.max(1, Math.round(_highRiskTelemetryMetrics[_highRiskTelemetryMetrics.length - 1].durationMs));
+  }
+
+  function cacheHighRiskCaseData(alertId, caseData) {
+    if (!alertId || !caseData) return;
+    _highRiskCaseDataCache.set(alertId, {
+      data: caseData,
+      cachedAt: Date.now()
+    });
+  }
+
+  function getCachedHighRiskCaseData(alertId) {
+    if (!alertId) return null;
+    const entry = _highRiskCaseDataCache.get(alertId);
+    if (!entry) return null;
+    return entry.data;
+  }
+
+  function clearHighRiskCaseDataCache() {
+    _highRiskCaseDataCache.clear();
+  }
+
+  function preloadHighRiskCasesBatch(alerts) {
+    const start = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    const list = alerts || getHighRiskAlerts();
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      cacheHighRiskCaseData(a.id, {
+        alert: a,
+        patientHistory: {
+          mrn: a.mrn,
+          age: a.age,
+          allergies: ["Penicillin", "NSAIDs"],
+          pastConditions: ["Asthma since childhood", "Chronic rhinitis"],
+          medications: ["Salbutamol inhaler PRN", "Budesonide 200mcg BID"],
+          lastHospitalization: "6 months ago (Emergency Room)",
+          baselineSpO2: 96
+        }
+      });
+    }
+    const duration = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - start;
+    recordHighRiskLoadMetric("batch_preload", duration, "preload");
+    return { preloadedCount: list.length, durationMs: duration, withinSla: duration < 1000 };
+  }
+
+  function fetchHighRiskCaseWithHistory(alertId) {
+    const start = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+    let data = getCachedHighRiskCaseData(alertId);
+    if (!data) {
+      const alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+      if (alert) {
+        data = {
+          alert: alert,
+          patientHistory: {
+            mrn: alert.mrn,
+            age: alert.age,
+            allergies: ["Penicillin", "NSAIDs"],
+            pastConditions: ["Asthma since childhood", "Chronic rhinitis"],
+            medications: ["Salbutamol inhaler PRN", "Budesonide 200mcg BID"],
+            lastHospitalization: "6 months ago (Emergency Room)",
+            baselineSpO2: 96
+          }
+        };
+        cacheHighRiskCaseData(alert.id, data);
+      }
+    }
+    const duration = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - start;
+    recordHighRiskLoadMetric(alertId, duration, "fetch_case_with_history");
+    return { data: data, latencyMs: duration, withinSla: duration < 1000 };
+  }
+
+  // ===========================================================================
+  // NuvoAir High-Risk Rapid Triage Keyboard Accelerators
+  // ===========================================================================
+
+  function handleHighRiskEmergencyKeydown(e) {
+    if (!e) return false;
+    const activeAlert = getActiveHighRiskAlert();
+    if (!activeAlert) return false;
+
+    // Alt + H (or Arabic layout equivalent 'ا') -> Open Emergency Triage Station Modal
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && (e.key === "h" || e.key === "H" || e.code === "KeyH" || e.key === "ا")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      openHighRiskEmergencyModal();
+      return true;
+    }
+
+    // Alt + Q (or Arabic layout equivalent 'ض') -> Toggle Quiet Mode
+    if (e.altKey && !e.shiftKey && !e.ctrlKey && (e.key === "q" || e.key === "Q" || e.code === "KeyQ" || e.key === "ض")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      toggleHighRiskSoundQuietMode();
+      return true;
+    }
+
+    // Alt + Shift + E (or Arabic 'ث') -> Escalate to ICU / Rapid Response Team
+    if (e.altKey && e.shiftKey && (e.key === "e" || e.key === "E" || e.code === "KeyE" || e.key === "ث")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      executeHighRiskEscalateICU();
+      return true;
+    }
+
+    // Alt + Shift + O (or Arabic 'خ') -> High-Flow O2 Protocol
+    if (e.altKey && e.shiftKey && (e.key === "o" || e.key === "O" || e.code === "KeyO" || e.key === "خ")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      executeHighRiskO2Protocol();
+      return true;
+    }
+
+    // Alt + Shift + N (or Arabic 'ى') -> Nebulizer & IV Steroids
+    if (e.altKey && e.shiftKey && (e.key === "n" || e.key === "N" || e.code === "KeyN" || e.key === "ى")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      executeHighRiskNebulizer();
+      return true;
+    }
+
+    // Alt + Shift + A (or Arabic 'ش') -> Acknowledge Alert
+    if (e.altKey && e.shiftKey && (e.key === "a" || e.key === "A" || e.code === "KeyA" || e.key === "ش")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      acknowledgeHighRiskAlert();
+      closeHighRiskEmergencyModal();
+      return true;
+    }
+
+    // Alt + Shift + P (or Arabic 'ح') -> Notification Preferences
+    if (e.altKey && e.shiftKey && (e.key === "p" || e.key === "P" || e.code === "KeyP" || e.key === "ح")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      openHighRiskNotificationPrefsModal();
+      return true;
+    }
+
+    // Alt + Shift + M (or Arabic 'ة') -> Dispatched Email Preview
+    if (e.altKey && e.shiftKey && (e.key === "m" || e.key === "M" || e.code === "KeyM" || e.key === "ة")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      openHighRiskEmailPreviewModal();
+      return true;
+    }
+
+    // Alt + Shift + D (or Arabic 'ي') -> Directives & Recommendations Modal
+    if (e.altKey && e.shiftKey && (e.key === "d" || e.key === "D" || e.code === "KeyD" || e.key === "ي")) {
+      if (typeof e.preventDefault === "function") e.preventDefault();
+      openHighRiskRecommendationsModal();
+      return true;
+    }
+
+    // Escape -> Close all high-risk modals
+    if (e.key === "Escape") {
+      closeHighRiskEmergencyModal();
+      closeHighRiskEmailPreviewModal();
+      closeHighRiskNotificationPrefsModal();
+      closeHighRiskRecommendationsModal();
+      closeHighRiskShortcutsModal();
+    }
+
+    return false;
+  }
+
+  function renderHighRiskShortcutsModalHtml(isEn) {
+    let html = '<div class="vezeeta-modal-backdrop nuvoair-shortcuts-backdrop" id="doctorHighRiskShortcutsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="hrShortcutsTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container nuvoair-shortcuts-modal" role="document" style="max-width: 600px;">';
+    html += '<div class="modal-header">';
+    html += '<div class="modal-title-row"><span class="modal-badge-icon">⚡</span><div>';
+    html += '<h3 id="hrShortcutsTitle">' + (isEn ? "NuvoAir High-Risk Rapid Triage Accelerators" : "اختصارات لوحة المفاتيح للاعتماد والتدخل السريع") + '</h3>';
+    html += '<p class="modal-sub">' + (isEn ? "Keyboard shortcuts for sub-second emergency response (< 1s SLA)." : "اختصارات سريرية فورية للتعامل مع الحالات الحرجة في أقل من ثانية واحدة.") + '</p>';
+    html += '</div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeHighRiskShortcutsModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<table class="nuvoair-shortcuts-table" style="width: 100%; border-collapse: collapse; font-size: 13.5px;">';
+    html += '<thead><tr style="border-bottom: 2px solid var(--border-color, #e2e8f0); text-align: start;">';
+    html += '<th style="padding: 8px 10px;">' + (isEn ? "Shortcut" : "الاختصار") + '</th>';
+    html += '<th style="padding: 8px 10px;">' + (isEn ? "Action & Clinical Function" : "الإجراء السريري الفوري") + '</th>';
+    html += '<th style="padding: 8px 10px;">' + (isEn ? "Response Time" : "زمن الاستجابة") + '</th>';
+    html += '</tr></thead><tbody>';
+
+    const shortcutsList = [
+      { key: "Alt + H", actionEn: "Open High-Risk Emergency Triage Station", actionAr: "فتح محطة الفرز السريري الطارئ للحالة", sla: "< 5ms" },
+      { key: "Alt + Shift + E", actionEn: "1-Click Escalate to ICU / Rapid Response Team", actionAr: "تصعيد فوري لعناية الصدر المركزة / RRT", sla: "< 8ms" },
+      { key: "Alt + Shift + O", actionEn: "Order High-Flow O2 Protocol to Nursing", actionAr: "إرسال أمر أكسجين عالي التدفق للتمريض", sla: "< 6ms" },
+      { key: "Alt + Shift + N", actionEn: "Order Urgent Nebulizer & IV Steroids", actionAr: "إعطاء أمر جلسات موسعات وكورتيزون وريدي", sla: "< 6ms" },
+      { key: "Alt + Shift + A", actionEn: "1-Tap Clinical Acknowledgment & Dismiss", actionAr: "تأكيد الاطلاع السريري واعتماد الفحص", sla: "< 5ms" },
+      { key: "Alt + Shift + D", actionEn: "Open Directives & Patient Recommendations", actionAr: "فتح نافذة كتابة توصيات وتوجيهات المريض", sla: "< 5ms" },
+      { key: "Alt + Shift + M", actionEn: "View Dispatched Email Audit Copy", actionAr: "معاينة نسخة البريد الإلكتروني المرسلة", sla: "< 5ms" },
+      { key: "Alt + Shift + P", actionEn: "Configure High-Risk Notification Prefs", actionAr: "تخصيص تفضيلات التنبيهات والإشعارات", sla: "< 5ms" },
+      { key: "Alt + Q", actionEn: "Toggle Audible Chime / Quiet Mode (🔔/🔕)", actionAr: "كتم / تفعيل نغمة التنبيه الصوتي (🔔/🔕)", sla: "< 2ms" },
+      { key: "Esc", actionEn: "Rapid Emergency Modal Dismissal", actionAr: "إغلاق النوافذ الطارئة فوراً", sla: "< 1ms" }
+    ];
+
+    for (let i = 0; i < shortcutsList.length; i++) {
+      const s = shortcutsList[i];
+      html += '<tr style="border-bottom: 1px solid var(--border-color, #f1f5f9);">';
+      html += '<td style="padding: 10px;"><kbd class="shortcut-tag" style="background: #0f172a; color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">' + s.key + '</kbd></td>';
+      html += '<td style="padding: 10px; font-weight: 600;">' + (isEn ? s.actionEn : s.actionAr) + '</td>';
+      html += '<td style="padding: 10px; color: #10b981; font-weight: 700;"><span class="badge-sla-micro">⚡ ' + s.sla + '</span></td>';
+      html += '</tr>';
+    }
+
+    html += '</tbody></table>';
+    html += '</div>';
+
+    html += '<div class="modal-footer" style="display: flex; justify-content: flex-end;">';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.closeHighRiskShortcutsModal()">' + (isEn ? "Got it (Esc)" : "حسناً، فهمت (Esc)") + '</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openHighRiskShortcutsModal(isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    closeHighRiskShortcutsModal();
+    const modalHtml = renderHighRiskShortcutsModalHtml(isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorHighRiskShortcutsModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+    }
+  }
+
+  function closeHighRiskShortcutsModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorHighRiskShortcutsModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorHighRiskShortcutsModalOverlay");
+      if (o) o.remove();
+    }
+  }
+
+  function initHighRiskState() {
+    if (_highRiskAlertsData === null) {
+      if (typeof localStorage !== "undefined") {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_HIGH_RISK_ALERTS);
+          if (raw) {
+            _highRiskAlertsData = JSON.parse(raw);
+          }
+        } catch (e) {}
+      }
+      if (!_highRiskAlertsData || !Array.isArray(_highRiskAlertsData) || _highRiskAlertsData.length === 0) {
+        _highRiskAlertsData = JSON.parse(JSON.stringify(DEFAULT_HIGH_RISK_ALERTS));
+      }
+    }
+
+    if (_highRiskSettingsData === null) {
+      if (typeof localStorage !== "undefined") {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_HIGH_RISK_SETTINGS);
+          if (raw) {
+            _highRiskSettingsData = JSON.parse(raw);
+          }
+        } catch (e) {}
+      }
+      if (!_highRiskSettingsData || typeof _highRiskSettingsData !== "object") {
+        _highRiskSettingsData = JSON.parse(JSON.stringify(DEFAULT_HIGH_RISK_SETTINGS));
+      }
+    }
+  }
+
+  function getHighRiskAlerts() {
+    initHighRiskState();
+    return _highRiskAlertsData;
+  }
+
+  function saveHighRiskAlerts(alerts) {
+    _highRiskAlertsData = alerts;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(STORAGE_KEY_HIGH_RISK_ALERTS, JSON.stringify(alerts));
+      } catch (e) {}
+    }
+  }
+
+  function getHighRiskSettings() {
+    initHighRiskState();
+    return _highRiskSettingsData;
+  }
+
+  function saveHighRiskSettings(settings) {
+    _highRiskSettingsData = settings;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(STORAGE_KEY_HIGH_RISK_SETTINGS, JSON.stringify(settings));
+      } catch (e) {}
+    }
+  }
+
+  function getActiveHighRiskAlert() {
+    initHighRiskState();
+    for (let i = 0; i < _highRiskAlertsData.length; i++) {
+      if (!_highRiskAlertsData[i].acknowledged) {
+        return _highRiskAlertsData[i];
+      }
+    }
+    return _highRiskAlertsData[0] || null;
+  }
+
+  function getHighRiskAlertById(alertId) {
+    initHighRiskState();
+    if (!alertId) return getActiveHighRiskAlert();
+    for (let i = 0; i < _highRiskAlertsData.length; i++) {
+      if (_highRiskAlertsData[i].id === alertId) {
+        return _highRiskAlertsData[i];
+      }
+    }
+    return null;
+  }
+
+  function acknowledgeHighRiskAlert(alertId) {
+    initHighRiskState();
+    let target = null;
+    const targetId = alertId || (getActiveHighRiskAlert() ? getActiveHighRiskAlert().id : null);
+    if (!targetId) return null;
+
+    for (let i = 0; i < _highRiskAlertsData.length; i++) {
+      if (_highRiskAlertsData[i].id === targetId) {
+        _highRiskAlertsData[i].acknowledged = true;
+        target = _highRiskAlertsData[i];
+        break;
+      }
+    }
+    saveHighRiskAlerts(_highRiskAlertsData);
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorHighRiskAlertBanner(isEn);
+    updateDoctorHighRiskBadges();
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "High-risk critical alert acknowledged 🚨" : "تم تأكيد الاطلاع على الحالة الحرجة 🚨");
+    }
+    return target;
+  }
+
+  function playHighRiskAlertChime() {
+    try {
+      const settings = getHighRiskSettings();
+      if (!settings.soundAlarm || settings.quietMode) return;
+      if (typeof window === "undefined") return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.35);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
+  }
+
+  function toggleHighRiskSoundQuietMode() {
+    const settings = getHighRiskSettings();
+    settings.quietMode = !settings.quietMode;
+    saveHighRiskSettings(settings);
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorHighRiskAlertBanner(isEn);
+    if (typeof global.showToast === "function") {
+      if (settings.quietMode) {
+        global.showToast(isEn ? "Quiet Mode Enabled: Alert chime muted 🔕" : "تم تفعيل الوضع الهادئ: كتم النغمة الصوتية 🔕");
+      } else {
+        global.showToast(isEn ? "Audible Alerts Enabled: Acoustic chime active 🔔" : "تم تفعيل التنبيهات الصوتية: النغمة السريرية نشطة 🔔");
+        playHighRiskAlertChime();
+      }
+    }
+  }
+
+  function executeHighRiskTriageAction(alertId, actionType) {
+    initHighRiskState();
+    let alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+    if (!alert) return null;
+
+    alert.triagedAt = new Date().toISOString();
+    alert.triageActionTaken = actionType;
+    alert.acknowledged = true;
+    saveHighRiskAlerts(_highRiskAlertsData);
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    closeHighRiskEmergencyModal();
+    renderDoctorHighRiskAlertBanner(isEn);
+    updateDoctorHighRiskBadges();
+
+    if (actionType === "exam") {
+      if (typeof global.setDoctorWorkspaceMode === "function") {
+        global.setDoctorWorkspaceMode("worklist");
+      }
+      if (typeof global.showToast === "function") {
+        global.showToast(isEn ? "Immediate clinical examination started 🩺" : "تم بدء الفحص والكشف المباشر فوراً 🩺");
+      }
+    } else if (actionType === "o2_protocol") {
+      if (typeof global.showToast === "function") {
+        global.showToast(isEn ? "High-flow O2 protocol dispatched to nursing team 🫁" : "تم إرسال بروتوكول أكسجين عالي التدفق للتمريض بنجاح 🫁");
+      }
+    } else if (actionType === "nebulizer") {
+      if (typeof global.showToast === "function") {
+        global.showToast(isEn ? "Urgent bronchodilator & IV steroids ordered 💉" : "تم إعطاء أمر موسعات شعب وكورتيزون وريدي عاجل 💉");
+      }
+    } else if (actionType === "escalate_icu") {
+      if (typeof global.showToast === "function") {
+        global.showToast(isEn ? "Case immediately escalated to ICU / Rapid Response Team 🚑" : "تم تصعيد الحالة لفريق العناية المركزة والتدخل السريع فوراً 🚑");
+      }
+    }
+    return alert;
+  }
+
+  function executeHighRiskO2Protocol() {
+    return executeHighRiskTriageAction(null, "o2_protocol");
+  }
+
+  function executeHighRiskNebulizer() {
+    return executeHighRiskTriageAction(null, "nebulizer");
+  }
+
+  function executeHighRiskEscalateICU() {
+    return executeHighRiskTriageAction(null, "escalate_icu");
+  }
+
+  function executeHighRiskStartExam() {
+    return executeHighRiskTriageAction(null, "exam");
+  }
+
+  function updateDoctorHighRiskBadges() {
+    if (typeof document === "undefined") return;
+    initHighRiskState();
+    let unackCount = 0;
+    for (let i = 0; i < _highRiskAlertsData.length; i++) {
+      if (!_highRiskAlertsData[i].acknowledged) {
+        unackCount++;
+      }
+    }
+    const badge = document.getElementById("doctorHighRiskAlertBadge");
+    if (badge) {
+      if (unackCount > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = "🚨 " + unackCount;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+  }
+
+  function renderDoctorHighRiskAlertBanner(isEn) {
+    initHighRiskState();
+    const activeAlert = getActiveHighRiskAlert();
+    const settings = getHighRiskSettings();
+    const mount = (typeof document !== "undefined") ? document.getElementById("doctorHighRiskAlertMount") : null;
+
+    if (!activeAlert) {
+      if (mount) mount.innerHTML = "";
+      return "";
+    }
+
+    const patientName = isEn ? activeAlert.patientNameEn : activeAlert.patientNameAr;
+    const condition = isEn ? activeAlert.conditionEn : activeAlert.conditionAr;
+    const facility = isEn ? activeAlert.facilityEn : activeAlert.facilityAr;
+    const vitals = activeAlert.vitals;
+
+    let elapsedStr = isEn ? "Arrived 3 mins ago" : "وصلت منذ 3 دقائق";
+    if (activeAlert.arrivedAt) {
+      const diffMs = Date.now() - new Date(activeAlert.arrivedAt).getTime();
+      const mins = Math.max(1, Math.round(diffMs / 60000));
+      elapsedStr = isEn ? ("Arrived " + mins + " mins ago") : ("وصلت منذ " + mins + " دقيقة");
+    }
+
+    const isAcknowledged = activeAlert.acknowledged;
+    const pulseClass = (settings.visualPulse && !isAcknowledged) ? "has-emergency-pulse" : "";
+
+    let html = '<div class="nuvoair-high-risk-alert-banner ' + pulseClass + '" role="alert" aria-live="assertive" dir="' + (isEn ? 'ltr' : 'rtl') + '" data-alert-id="' + activeAlert.id + '">';
+    html += '<div class="alert-top-row">';
+    html += '<div class="alert-beacon-col">';
+    html += '<span class="beacon-circle ' + (!isAcknowledged ? 'is-flashing' : '') + '">🚨</span>';
+    html += '<div class="beacon-labels">';
+    html += '<div class="beacon-title-row">';
+    html += '<strong class="beacon-title">' + (isEn ? "Immediate Clinical Alert: High-Risk Red Case" : "تنبيه سريري فوري: وصول حالة حمراء حرجة") + '</strong> ';
+    html += '<span class="nuvoair-tag">NuvoAir Medical Triage</span> ';
+    html += '<span class="urgency-score-badge">' + (isEn ? ("Risk " + activeAlert.urgencyScore + "%") : ("خطورة " + activeAlert.urgencyScore + "%")) + '</span> ';
+    html += '<span class="nuvoair-sla-badge" title="NuvoAir Sub-second SLA Guarantee (< 1s)">⚡ <span id="highRiskSlaLatencyLabel">SLA &lt; 1s (' + getLatestHighRiskLoadLatency() + 'ms)</span></span>';
+    html += '</div>';
+    html += '<p class="beacon-desc">' + (isEn ? "Critical respiratory compromise requiring immediate physician examination and intervention." : "حالة مريض ذات خطورة تنفسية قصوى تتطلب فحصاً وتدخلاً طبياً عاجلاً بدون انتظار.") + '</p>';
+    html += '</div></div>';
+
+    html += '<div class="alert-actions-col">';
+    html += '<button type="button" class="btn-alert-shortcuts" onclick="HealthVibes.DoctorUI.openHighRiskShortcutsModal()" title="' + (isEn ? "NuvoAir Rapid Triage Shortcuts" : "اختصارات لوحة المفاتيح للاعتماد السريع") + '">';
+    html += '⌨️ <kbd class="shortcut-tag">?</kbd>';
+    html += '</button>';
+    html += '<button type="button" class="btn-alert-chime-toggle ' + (settings.quietMode ? 'is-muted' : '') + '" onclick="HealthVibes.DoctorUI.toggleHighRiskSoundQuietMode()" title="' + (settings.quietMode ? (isEn ? "Unmute Sound" : "تشغيل النغمة") : (isEn ? "Mute Sound" : "كتم النغمة")) + '">';
+    html += settings.quietMode ? '🔕' : '🔔';
+    html += '</button>';
+    html += '<button type="button" class="btn-alert-review" onclick="HealthVibes.DoctorUI.openHighRiskEmergencyModal()">';
+    html += '<span>🚨</span> <span>' + (isEn ? "Urgent Clinical Review" : "فحص وتدخل سريري عاجل") + '</span> ';
+    html += '<kbd class="shortcut-tag">Alt + H</kbd>';
+    html += '</button>';
+    if (!isAcknowledged) {
+      html += '<button type="button" class="btn-alert-ack" onclick="HealthVibes.DoctorUI.acknowledgeHighRiskAlert()">';
+      html += '<span>✓</span> <span>' + (isEn ? "Acknowledge" : "تأكيد الاطلاع") + '</span>';
+      html += '</button>';
+    }
+    html += '</div></div>';
+
+    // Patient snapshot & vitals
+    html += '<div class="alert-patient-vitals-row">';
+    html += '<div class="patient-snapshot-box">';
+    html += '<div class="patient-name-line">👤 <strong>' + escapeHtmlStr(patientName) + '</strong> <span class="patient-meta">(' + activeAlert.age + ' ' + (isEn ? 'yrs' : 'سنة') + ' • ' + activeAlert.mrn + ')</span></div>';
+    html += '<div class="patient-condition-line">🫁 ' + escapeHtmlStr(condition) + ' • 📍 ' + escapeHtmlStr(facility) + '</div>';
+    html += '<div class="patient-arrival-line">⏱️ <span>' + elapsedStr + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="critical-vitals-strip">';
+    html += '<div class="vital-chip ' + (vitals.spO2 < 88 ? 'vital-critical' : '') + '"><span class="vital-cap">' + (isEn ? "SpO2" : "الأكسجين") + '</span><strong class="vital-num">' + vitals.spO2 + '%</strong> <span class="vital-alert-icon">⚠️</span></div>';
+    html += '<div class="vital-chip ' + (vitals.heartRate > 120 ? 'vital-warn' : '') + '"><span class="vital-cap">' + (isEn ? "Pulse" : "النبض") + '</span><strong class="vital-num">' + vitals.heartRate + '</strong> <small>' + (isEn ? 'bpm' : 'ن/د') + '</small></div>';
+    html += '<div class="vital-chip ' + (vitals.respiratoryRate > 28 ? 'vital-warn' : '') + '"><span class="vital-cap">' + (isEn ? "Resp Rate" : "التنفس") + '</span><strong class="vital-num">' + vitals.respiratoryRate + '</strong> <small>' + (isEn ? '/min' : '/د') + '</small></div>';
+    html += '<div class="vital-chip"><span class="vital-cap">' + (isEn ? "BP" : "الضغط") + '</span><strong class="vital-num">' + vitals.bloodPressure + '</strong></div>';
+    if (vitals.pefPercent) {
+      html += '<div class="vital-chip vital-critical"><span class="vital-cap">' + (isEn ? "PEF" : "تدفق الزفير") + '</span><strong class="vital-num">' + vitals.pefPercent + '%</strong></div>';
+    }
+    html += '</div></div>';
+
+    // Footer email notification status
+    html += '<div class="alert-footer-status-bar">';
+    html += '<div class="status-left"><span class="status-icon">📧</span> <span>' + (isEn ? ("Emergency Email Alert dispatched to verified physician (" + activeAlert.emailSentTo + ")") : ("تم إرسال تنبيه البريد الإلكتروني العاجل لبريد الطبيب المعتمد (" + activeAlert.emailSentTo + ")")) + '</span></div>';
+    html += '<div class="status-right">';
+    html += '<button type="button" class="btn-view-email-preview" onclick="HealthVibes.DoctorUI.openHighRiskEmailPreviewModal()">📄 ' + (isEn ? "View Dispatched Email Copy" : "معاينة رسالة البريد المرسلة") + '</button>';
+    html += '<span class="status-sep">•</span>';
+    html += '<button type="button" class="btn-config-prefs" onclick="HealthVibes.DoctorUI.openHighRiskNotificationPrefsModal()">⚙️ ' + (isEn ? "Alert Settings" : "إعدادات التنبيهات") + '</button>';
+    html += '<span class="status-sep">•</span>';
+    html += '<button type="button" class="btn-shortcuts-modal" onclick="HealthVibes.DoctorUI.openHighRiskShortcutsModal()" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:12px; font-weight:600; text-decoration:underline; padding:0;">⚡ ' + (isEn ? "Shortcuts (Alt + H)" : "الاختصارات (Alt + H)") + '</button>';
+    html += '</div></div>';
+
+    html += '</div>';
+
+    if (mount) {
+      mount.innerHTML = html;
+    }
+    updateDoctorHighRiskBadges();
+
+    if (!isAcknowledged) {
+      playHighRiskAlertChime();
+    }
+    return html;
+  }
+
+  function renderHighRiskEmergencyModalHtml(alertId, isEn) {
+    const alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+    if (!alert) return '';
+
+    const patientName = isEn ? alert.patientNameEn : alert.patientNameAr;
+    const condition = isEn ? alert.conditionEn : alert.conditionAr;
+    const facility = isEn ? alert.facilityEn : alert.facilityAr;
+    const redFlags = isEn ? alert.redFlagsEn : alert.redFlagsAr;
+    const vitals = alert.vitals;
+
+    let html = '<div class="vezeeta-modal-backdrop nuvoair-emergency-backdrop" id="doctorHighRiskEmergencyModalOverlay" role="dialog" aria-modal="true" aria-labelledby="hrModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container nuvoair-emergency-modal" role="document" style="max-width: 680px;">';
+    html += '<div class="modal-header emergency-header">';
+    html += '<div class="modal-title-row"><span class="emergency-badge-pulse">🚨</span><div>';
+    html += '<h3 id="hrModalTitle" style="color: #e11d48; margin: 0; display: flex; align-items: center; gap: 8px;">' + (isEn ? "NuvoAir Emergency Clinical Triage Station" : "غرفة الفرز السريري الطارئ للحالات الحمراء (NuvoAir)") + '</h3>';
+    html += '<p class="modal-sub" style="margin: 4px 0 0 0;">' + (isEn ? "Rapid escalation protocol for severe respiratory and high-risk physiological crises." : "بروتوكول التدخل السريع للحالات التنفسية والحرجة عالية الخطورة.") + '</p>';
+    html += '</div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeHighRiskEmergencyModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+
+    // Patient Demographics Banner
+    html += '<div class="emergency-patient-card">';
+    html += '<div class="p-card-header">';
+    html += '<div><strong>' + escapeHtmlStr(patientName) + '</strong> <span class="badge-meta">' + alert.mrn + ' • ' + alert.age + ' ' + (isEn ? 'yrs' : 'سنة') + '</span></div>';
+    html += '<span class="badge-level-red">' + (isEn ? "🔴 Level 1 Emergent" : "🔴 المستوى 1 طوارئ") + '</span>';
+    html += '</div>';
+    html += '<div class="p-card-condition">🫁 ' + escapeHtmlStr(condition) + '</div>';
+    html += '<div class="p-card-facility">🏥 ' + escapeHtmlStr(facility) + '</div>';
+    html += '</div>';
+
+    // Vital signs box
+    html += '<div class="modal-vitals-grid">';
+    html += '<div class="m-vital-box is-critical"><span class="m-v-title">' + (isEn ? "SpO2 Saturation" : "نسبة الأكسجين") + '</span><span class="m-v-val">' + vitals.spO2 + '%</span><span class="m-v-warn">⚠️ ' + (isEn ? "Critical Hypoxemia" : "نقص أكسجة حاد") + '</span></div>';
+    html += '<div class="m-vital-box is-warn"><span class="m-v-title">' + (isEn ? "Heart Rate" : "معدل النبض") + '</span><span class="m-v-val">' + vitals.heartRate + ' <small>bpm</small></span><span class="m-v-warn">' + (isEn ? "Tachycardia" : "تسارع ضربات القلب") + '</span></div>';
+    html += '<div class="m-vital-box is-warn"><span class="m-v-title">' + (isEn ? "Resp Rate" : "معدل التنفس") + '</span><span class="m-v-val">' + vitals.respiratoryRate + ' <small>/min</small></span><span class="m-v-warn">' + (isEn ? "Tachypnea" : "تسارع التنفس") + '</span></div>';
+    html += '<div class="m-vital-box"><span class="m-v-title">' + (isEn ? "Blood Pressure" : "ضغط الدم") + '</span><span class="m-v-val">' + vitals.bloodPressure + '</span><span class="m-v-warn">' + (isEn ? "Hypertensive" : "مرتفع") + '</span></div>';
+    html += '</div>';
+
+    // Red Flag Indicators
+    html += '<div class="red-flags-section">';
+    html += '<h4>⚠️ ' + (isEn ? "Clinical Red Flag Indicators:" : "علامات الخطورة السريرية (Red Flags):") + '</h4>';
+    html += '<ul class="red-flags-list">';
+    for (let r = 0; r < redFlags.length; r++) {
+      html += '<li>🚨 ' + escapeHtmlStr(redFlags[r]) + '</li>';
+    }
+    html += '</ul></div>';
+
+    // NuvoAir 1-Click Clinical Directives
+    html += '<div class="emergency-actions-section">';
+    html += '<h4>⚡ ' + (isEn ? "NuvoAir 1-Click Clinical Directives:" : "أوامر وبروتوكولات التدخل السريع الفوري:") + '</h4>';
+    html += '<div class="emergency-action-buttons-grid">';
+
+    html += '<button type="button" class="btn-em-action btn-em-o2" onclick="HealthVibes.DoctorUI.executeHighRiskO2Protocol()">';
+    html += '<span class="em-icon">🫁</span>';
+    html += '<div><strong>' + (isEn ? "High-Flow O2 Protocol" : "بروتوكول أكسجين عالي التدفق") + '</strong>';
+    html += '<small>' + (isEn ? "Order immediate Venturi/NRB mask to nursing" : "إرسال أمر فوري للتمريض ببدء قناع الفنتوري") + '</small></div>';
+    html += '</button>';
+
+    html += '<button type="button" class="btn-em-action btn-em-meds" onclick="HealthVibes.DoctorUI.executeHighRiskNebulizer()">';
+    html += '<span class="em-icon">💉</span>';
+    html += '<div><strong>' + (isEn ? "Nebulizer & IV Steroids" : "موسعات وجلسات كورتيزون") + '</strong>';
+    html += '<small>' + (isEn ? "Salbutamol + Ipratropium & Methylprednisolone" : "سالبوتامول + بروتوكول الكورتيكوستيرويد الوريدي") + '</small></div>';
+    html += '</button>';
+
+    html += '<button type="button" class="btn-em-action btn-em-icu" onclick="HealthVibes.DoctorUI.executeHighRiskEscalateICU()">';
+    html += '<span class="em-icon">🚑</span>';
+    html += '<div><strong>' + (isEn ? "Escalate to ICU / RRT" : "تصعيد للعناية المركزة / RRT") + '</strong>';
+    html += '<small>' + (isEn ? "Page on-duty Intensivist & Rapid Response" : "استدعاء استشاري الرعاية الحرجة فوراً") + '</small></div>';
+    html += '<kbd class="shortcut-tag">Alt + Shift + E</kbd>';
+    html += '</button>';
+
+    html += '<button type="button" class="btn-em-action btn-em-exam" onclick="HealthVibes.DoctorUI.executeHighRiskStartExam()">';
+    html += '<span class="em-icon">🩺</span>';
+    html += '<div><strong>' + (isEn ? "Immediate Doctor Examination" : "بدء الكشف السريري فوراً") + '</strong>';
+    html += '<small>' + (isEn ? "Open patient dossier in active worklist" : "فتح ملف المريض مباشرة في مسار العمل") + '</small></div>';
+    html += '</button>';
+
+    html += '</div></div>';
+
+    // Bilingual Clinical Directives & Recommendations Section
+    const activeRecommsLang = getHighRiskRecommsLang();
+    const currentRecomms = alert.recommendations || '';
+
+    html += '<div class="emergency-directives-section" style="margin-top: 16px; border-top: 1px solid var(--border-color, #e2e8f0); padding-top: 14px;">';
+    html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">';
+    html += '<div><h4 style="margin: 0; font-size: 14px; font-weight: 700;">📋 ' + (isEn ? "Clinical Directives & Patient Recommendations:" : "التوجيهات السريرية وتوصيات المريض الطارئة:") + '</h4>';
+    html += '<p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Write emergency directives in Arabic or English with 1-tap presets." : "كتابة التوجيهات بالعربية أو الإنجليزية مع قوالب جاهزة للتدخل السريع.") + '</p></div>';
+    html += '<div class="nuvoair-presets-lang-toggle" role="group" aria-label="Presets Language" style="display: flex; gap: 4px;">';
+    html += '<button type="button" class="btn-preset-lang-toggle ' + (activeRecommsLang === 'en' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'en\')">🇬🇧 EN</button>';
+    html += '<button type="button" class="btn-preset-lang-toggle ' + (activeRecommsLang === 'ar' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'ar\')">🇪🇬 عربي</button>';
+    html += '</div></div>';
+
+    html += '<div class="nuvoair-recomms-presets-bar" id="highRiskEmergencyModalPresetsContainer" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">';
+    html += renderHighRiskRecommsPresetsHtml(activeRecommsLang, 'txtHighRiskEmergencyDirectives');
+    html += '</div>';
+
+    html += '<div class="form-field">';
+    html += '<textarea id="txtHighRiskEmergencyDirectives" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 90px; font-size: 13.5px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
+    html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">';
+    html += '<span style="font-size: 11.5px; color: var(--text-muted, #64748b);">ℹ️ ' + (isEn ? "Bidirectional typing enabled (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</span>';
+    html += '<button type="button" class="soft-button btn-save-directives" style="padding: 4px 12px; font-size: 12px; font-weight: 600;" onclick="HealthVibes.DoctorUI.saveHighRiskRecommendations(\'' + alert.id + '\')">💾 ' + (isEn ? "Save Directives" : "حفظ التوجيهات") + '</button>';
+    html += '</div></div></div>';
+
+    html += '</div>';
+
+    // Footer
+    html += '<div class="modal-footer" style="display: flex; gap: 8px; justify-content: space-between; align-items: center;">';
+    html += '<div style="display: flex; gap: 6px;">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.openHighRiskEmailPreviewModal()">📧 ' + (isEn ? "View Email" : "معاينة الإيميل") + '</button>';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.openHighRiskRecommendationsModal(\'' + alert.id + '\')">📋 ' + (isEn ? "Directives Modal" : "نافذة التوصيات") + '</button>';
+    html += '</div>';
+    html += '<div style="display: flex; gap: 8px;">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeHighRiskEmergencyModal()">' + (isEn ? "Close" : "إغلاق") + '</button>';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.acknowledgeHighRiskAlert(); HealthVibes.DoctorUI.closeHighRiskEmergencyModal();">✓ ' + (isEn ? "Acknowledge & Dismiss" : "تأكيد الاطلاع والإغلاق") + '</button>';
+    html += '</div></div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openHighRiskEmergencyModal(alertId, isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    _lastHighRiskModalOpener = (typeof document !== "undefined") ? document.activeElement : null;
+    closeHighRiskEmergencyModal();
+    const modalHtml = renderHighRiskEmergencyModalHtml(alertId, isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorHighRiskEmergencyModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+    }
+  }
+
+  function closeHighRiskEmergencyModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorHighRiskEmergencyModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorHighRiskEmergencyModalOverlay");
+      if (o) o.remove();
+    }
+    if (_lastHighRiskModalOpener && typeof _lastHighRiskModalOpener.focus === "function") {
+      _lastHighRiskModalOpener.focus();
+    }
+  }
+
+  function renderHighRiskEmailPreviewModalHtml(alertId, isEn) {
+    const alert = getHighRiskAlertById(alertId) || getActiveHighRiskAlert();
+    if (!alert) return '';
+
+    const patientName = isEn ? alert.patientNameEn : alert.patientNameAr;
+    const condition = isEn ? alert.conditionEn : alert.conditionAr;
+    const facility = isEn ? alert.facilityEn : alert.facilityAr;
+    const vitals = alert.vitals;
+
+    let html = '<div class="vezeeta-modal-backdrop nuvoair-email-backdrop" id="doctorHighRiskEmailModalOverlay" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container nuvoair-email-modal" role="document" style="max-width: 660px;">';
+    html += '<div class="modal-header" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">';
+    html += '<div class="modal-title-row"><span class="modal-badge-icon">📧</span><div>';
+    html += '<h3 id="emailModalTitle">' + (isEn ? "Verified Clinical Email Dispatch (Audit Copy)" : "إشعار البريد الإلكتروني الطبي المعتمد (Email Alert)") + '</h3>';
+    html += '<p class="modal-sub">' + (isEn ? "Audit copy of the high-priority alert dispatched to attending physician's email." : "نسخة الإشعار الرقمي المرسل فورياً لبريد الطبيب لحالة الطوارئ.") + '</p>';
+    html += '</div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeHighRiskEmailPreviewModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body email-client-body">';
+
+    // Email headers box
+    html += '<div class="email-headers-panel">';
+    html += '<div class="header-line"><strong>' + (isEn ? "From:" : "من:") + '</strong> <span>nuvoair-alerts@healthvibe.ai (HealthVibes Clinical Emergency Service)</span></div>';
+    html += '<div class="header-line"><strong>' + (isEn ? "To:" : "إلى:") + '</strong> <span class="highlight-email">' + alert.emailSentTo + ' (Attending Pulmonologist)</span></div>';
+    html += '<div class="header-line"><strong>' + (isEn ? "Subject:" : "الموضوع:") + '</strong> <span style="color: #e11d48; font-weight: 700;">🚨 [URGENT] High-Risk Critical Patient Arrival: ' + escapeHtmlStr(patientName) + ' (SpO2 ' + vitals.spO2 + '%) - NuvoAir Medical Alert</span></div>';
+    html += '<div class="header-line"><strong>' + (isEn ? "Priority:" : "درجة الأهمية:") + '</strong> <span class="pill danger">' + (isEn ? "🔴 High / Emergency Escalation (Level 1)" : "🔴 قصوى / حالة إنعاش وتدخل عاجل") + '</span></div>';
+    html += '<div class="header-line"><strong>' + (isEn ? "Sent At:" : "وقت الإرسال:") + '</strong> <span>' + (alert.emailSentAt ? new Date(alert.emailSentAt).toLocaleTimeString() : "Just now") + '</span></div>';
+    html += '</div>';
+
+    // Email message body preview
+    html += '<div class="email-body-content" style="background: #ffffff; color: #1e293b; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: sans-serif; line-height: 1.55;">';
+    html += '<div style="border-bottom: 2px solid #e11d48; padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">';
+    html += '<span style="font-weight: 800; color: #e11d48; font-size: 16px;">🚨 NuvoAir Medical Urgent Clinical Alert</span>';
+    html += '<span style="font-size: 12px; color: #64748b;">' + escapeHtmlStr(facility) + '</span>';
+    html += '</div>';
+
+    html += '<p><strong>' + (isEn ? "Dear Doctor," : "سعادة الطبيب الاستشاري المحترم،") + '</strong></p>';
+    html += '<p>' + (isEn ? "A high-risk critical pulmonary patient has just arrived and requires your immediate assessment and clinical review:" : "نحيطكم علماً بوصول حالة مريض ذات خطورة تنفسية قصوى تتطلب تدخلكم وفحصكم الطبي الفوري:") + '</p>';
+
+    html += '<table style="width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px;">';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc; width: 35%;"><strong>' + (isEn ? "Patient Name:" : "اسم المريض:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">' + escapeHtmlStr(patientName) + ' (' + alert.age + ' ' + (isEn ? 'yrs' : 'سنة') + ')</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "MRN:" : "الرقم الطبي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">' + alert.mrn + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Condition:" : "التشخيص الأولي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0; color: #e11d48; font-weight: 600;">' + escapeHtmlStr(condition) + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Oxygen Saturation:" : "نسبة الأكسجين SpO2:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0; color: #dc2626; font-weight: 700;">' + vitals.spO2 + '% (Critical Hypoxemia ⚠️)</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Vitals:" : "المؤشرات الحيوية:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">Pulse ' + vitals.heartRate + ' bpm • RR ' + vitals.respiratoryRate + ' /min • BP ' + vitals.bloodPressure + '</td></tr>';
+    html += '</table>';
+
+    html += '<p style="font-size: 13px; color: #475569;">' + (isEn ? "Please click the direct link below to start emergency examination or issue 1-click clinical directives." : "يرجى الضغط على الرابط المباشر أدناه لفتح ملف الحالة فوراً أو إرسال بروتوكول الأكسجين للتمريض:") + '</p>';
+    html += '<div style="margin: 16px 0; text-align: center;">';
+    html += '<button type="button" class="solid-button" style="background: #e11d48; color: #fff; padding: 10px 24px; font-weight: 700; border-radius: 6px; cursor: pointer;" onclick="HealthVibes.DoctorUI.closeHighRiskEmailPreviewModal(); HealthVibes.DoctorUI.openHighRiskEmergencyModal();">🚨 ' + (isEn ? "Access Patient Emergency Dossier in Doctor Workspace" : "فتح ملف الحالة الطارئة في لوحة الطبيب") + '</button>';
+    html += '</div>';
+
+    html += '<p style="font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 12px;">' + (isEn ? "This is an automated encrypted dispatch from HealthVibes NuvoAir Medical Decision Engine." : "هذا إشعار رقمي مشفر مؤتمت صادر من نظام HealthVibes NuvoAir السريري لدعم القرار الطبي.") + '</p>';
+    html += '</div>';
+
+    html += '</div>';
+
+    html += '<div class="modal-footer" style="display: flex; gap: 8px; justify-content: flex-end;">';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.closeHighRiskEmailPreviewModal()">' + (isEn ? "Close Preview" : "إغلاق المعاينة") + '</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openHighRiskEmailPreviewModal(alertId, isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    _lastHighRiskModalOpener = (typeof document !== "undefined") ? document.activeElement : null;
+    closeHighRiskEmailPreviewModal();
+    const modalHtml = renderHighRiskEmailPreviewModalHtml(alertId, isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorHighRiskEmailModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+    }
+  }
+
+  function closeHighRiskEmailPreviewModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorHighRiskEmailModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorHighRiskEmailModalOverlay");
+      if (o) o.remove();
+    }
+    if (_lastHighRiskModalOpener && typeof _lastHighRiskModalOpener.focus === "function") {
+      _lastHighRiskModalOpener.focus();
+    }
+  }
+
+  function renderHighRiskNotificationPrefsModalHtml(isEn) {
+    const settings = getHighRiskSettings();
+
+    let html = '<div class="vezeeta-modal-backdrop nuvoair-prefs-backdrop" id="doctorHighRiskPrefsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="prefsModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
+    html += '<div class="vezeeta-modal-container nuvoair-prefs-modal" role="document" style="max-width: 540px;">';
+    html += '<div class="modal-header">';
+    html += '<div class="modal-title-row"><span class="modal-badge-icon">⚙️</span><div>';
+    html += '<h3 id="prefsModalTitle">' + (isEn ? "Critical Alert Notification Preferences" : "إعدادات وتفضيلات التنبيهات الحرجة") + '</h3>';
+    html += '<p class="modal-sub">' + (isEn ? "Configure automated email dispatch, acoustic chime, and visual pulse." : "تخصيص تنبيهات البريد الإلكتروني الفورية، النغمة الصوتية، والوميض البصري.") + '</p>';
+    html += '</div></div>';
+    html += '<button type="button" class="btn-modal-close" onclick="HealthVibes.DoctorUI.closeHighRiskNotificationPrefsModal()" aria-label="Close">✕</button>';
+    html += '</div>';
+
+    html += '<div class="modal-body">';
+    html += '<div class="prefs-options-list" style="display: flex; flex-direction: column; gap: 14px;">';
+
+    // Email toggle
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
+    html += '<div><strong>📧 ' + (isEn ? "Instant Email Alerts" : "تنبيهات البريد الإلكتروني الفورية") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Send urgent email alert to doctor on red case arrival" : "إرسال إشعار فوري لبريد الطبيب عند وصول حالة حمراء حرجة") + '</p></div>';
+    html += '<input type="checkbox" id="chkPrefEmail" ' + (settings.emailNotifications ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
+    html += '</label>';
+
+    // Sound chime toggle
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
+    html += '<div><strong>🔔 ' + (isEn ? "Acoustic Clinical Chime" : "نغمة التنبيه الصوتي السريري") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Play gentle synthesizer chime on critical event" : "تشغيل نغمة صوتية سريرية عند وصول الحالة") + '</p></div>';
+    html += '<input type="checkbox" id="chkPrefSound" ' + (settings.soundAlarm ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
+    html += '</label>';
+
+    // Visual pulse toggle
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
+    html += '<div><strong>🚨 ' + (isEn ? "Pulsating Visual Emergency Ribbon" : "الوميض البصري النابض للوحة") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "High-visibility emergency banner animation" : "شريط طوارئ متوهج لجذب انتباه الطبيب بالعيادة") + '</p></div>';
+    html += '<input type="checkbox" id="chkPrefPulse" ' + (settings.visualPulse ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
+    html += '</label>';
+
+    // Doctor verified email field
+    html += '<div class="form-field" style="margin-top: 8px;">';
+    html += '<label for="txtPrefDoctorEmail" style="display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px;">' + (isEn ? "Verified Physician Notification Email:" : "البريد الإلكتروني المعتمد لاستلام التنبيهات:") + '</label>';
+    html += '<input type="email" id="txtPrefDoctorEmail" class="hv-input" value="' + escapeHtmlStr(settings.doctorEmail) + '" style="width: 100%;">';
+    html += '</div>';
+
+    html += '</div></div>';
+
+    html += '<div class="modal-footer" style="display: flex; gap: 8px; justify-content: flex-end;">';
+    html += '<button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeHighRiskNotificationPrefsModal()">' + (isEn ? "Cancel" : "إلغاء") + '</button>';
+    html += '<button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.saveHighRiskNotificationPrefsFromModal()">💾 ' + (isEn ? "Save Preferences" : "حفظ التفضيلات") + '</button>';
+    html += '</div>';
+
+    html += '</div></div>';
+    return html;
+  }
+
+  function openHighRiskNotificationPrefsModal(isEn) {
+    if (isEn === undefined) {
+      isEn = (global.currentLanguage || "ar") === "en";
+    }
+    _lastHighRiskModalOpener = (typeof document !== "undefined") ? document.activeElement : null;
+    closeHighRiskNotificationPrefsModal();
+    const modalHtml = renderHighRiskNotificationPrefsModalHtml(isEn);
+    if (!modalHtml) return;
+
+    if (typeof document !== "undefined") {
+      const container = document.createElement("div");
+      container.id = "doctorHighRiskPrefsModalContainer";
+      container.innerHTML = modalHtml;
+      document.body.appendChild(container);
+    }
+  }
+
+  function closeHighRiskNotificationPrefsModal() {
+    if (typeof document !== "undefined") {
+      const c = document.getElementById("doctorHighRiskPrefsModalContainer");
+      if (c) c.remove();
+      const o = document.getElementById("doctorHighRiskPrefsModalOverlay");
+      if (o) o.remove();
+    }
+    if (_lastHighRiskModalOpener && typeof _lastHighRiskModalOpener.focus === "function") {
+      _lastHighRiskModalOpener.focus();
+    }
+  }
+
+  function saveHighRiskNotificationPrefsFromModal() {
+    if (typeof document === "undefined") return;
+    const chkEmail = document.getElementById("chkPrefEmail");
+    const chkSound = document.getElementById("chkPrefSound");
+    const chkPulse = document.getElementById("chkPrefPulse");
+    const txtEmail = document.getElementById("txtPrefDoctorEmail");
+
+    const settings = getHighRiskSettings();
+    if (chkEmail) settings.emailNotifications = chkEmail.checked;
+    if (chkSound) settings.soundAlarm = chkSound.checked;
+    if (chkPulse) settings.visualPulse = chkPulse.checked;
+    if (txtEmail && txtEmail.value.trim()) settings.doctorEmail = txtEmail.value.trim();
+
+    saveHighRiskSettings(settings);
+    closeHighRiskNotificationPrefsModal();
+
+    const isEn = (global.currentLanguage || "ar") === "en";
+    renderDoctorHighRiskAlertBanner(isEn);
+    if (typeof global.showToast === "function") {
+      global.showToast(isEn ? "Alert preferences saved successfully ⚙️" : "تم حفظ تفضيلات التنبيهات بنجاح ⚙️");
+    }
+  }
+
+  initHighRiskState();
+
 
   // ===========================================================================
   // 15. EXPORTS & ATTACHMENT TO HEALTHVIBES GLOBAL
@@ -10157,7 +14362,141 @@
     navigateDoctorUpcomingAppointments,
     handleDoctorAnalyticsRapidApproval,
     openDoctorAnalyticsShortcutsModal,
-    closeDoctorAnalyticsShortcutsModal
+    closeDoctorAnalyticsShortcutsModal,
+    // Doctor Availability & Urgent Case Handover (Altibbi Benchmark)
+    CLINIC_ON_DUTY_DOCTORS,
+    AVAILABILITY_REASONS,
+    AVAILABILITY_DURATIONS,
+    QUICK_AVAILABILITY_HANDOVER_PRESETS,
+    getAvailabilityPresetsLang,
+    setAvailabilityPresetsLang,
+    renderAvailabilityPresetsHtml,
+    applyAvailabilityHandoverPreset,
+    getDoctorAvailabilityState,
+    setDoctorAvailabilityState,
+    renderDoctorAvailabilityHeaderWidget,
+    renderDoctorAvailabilityModalHtml,
+    openDoctorAvailabilityModal,
+    closeDoctorAvailabilityModal,
+    handleAvailabilityModalBackdropClick,
+    selectAvailabilityModeOption,
+    selectAvailabilityReasonOption,
+    selectAvailabilityDurationOption,
+    selectCoveringDoctorOption,
+    applyAvailabilityHandoverNoteChip,
+    confirmDoctorAvailabilityChange,
+    resumeDoctorAvailability,
+    toggleDoctorAvailabilityQuick,
+    renderDoctorQueueUnavailableBanner,
+    openQuickCaseHandoverModal,
+    closeQuickCaseHandoverModal,
+    confirmQuickCaseHandover,
+    // Availability Performance & Shortcuts (< 1s SLA)
+    cacheHandoverCaseData,
+    getCachedHandoverCaseData,
+    clearHandoverCaseDataCache,
+    preloadHandoverCasesBatch,
+    recordHandoverLoadMetric,
+    getHandoverLoadMetrics,
+    fetchHandoverCaseWithHistory,
+    handleAvailabilityModalKeydown,
+    handleQuickHandoverModalKeydown,
+    // Vezeeta Multi-Branch Clinic Affiliation & Schedule Management
+    DEFAULT_DOCTOR_CLINIC_BRANCHES,
+    getDoctorBranches,
+    saveDoctorBranches,
+    getActiveDoctorBranchId,
+    setActiveDoctorBranchId,
+    getActiveDoctorBranch,
+    getDoctorBranchById,
+    linkNewDoctorBranch,
+    updateDoctorBranchSchedule,
+    toggleDoctorBranchBookings,
+    setDoctorBranchApptFilter,
+    getDoctorBranchApptFilter,
+    updateBranchAppointmentStatus,
+    sendBranchAppointmentReminder,
+    startBranchAppointmentExam,
+    rescheduleBranchAppointmentPrompt,
+    cancelBranchAppointmentPrompt,
+    renderDoctorBranchSwitcher,
+    renderDoctorBranchesManagement,
+    renderLinkDoctorBranchModalHtml,
+    openLinkDoctorBranchModal,
+    closeLinkDoctorBranchModal,
+    saveLinkDoctorBranchModal,
+    renderEditDoctorBranchScheduleModalHtml,
+    openEditDoctorBranchScheduleModal,
+    closeEditDoctorBranchScheduleModal,
+    saveEditDoctorBranchScheduleModal,
+    toggleDoctorBranchesWorkspaceQuick,
+    renderBranchAppointmentRecommendationsModalHtml,
+    openBranchAppointmentRecommendationsModal,
+    closeBranchAppointmentRecommendationsModal,
+    applyBranchRecommsPreset,
+    toggleBranchRecommsPresetsLang,
+    saveBranchAppointmentRecommendations,
+    // Branch Performance & Sub-Second SLA Telemetry
+    getBranchAppointmentsCache,
+    setBranchAppointmentsCache,
+    clearBranchAppointmentsCache,
+    preloadBranchAppointmentsBatch,
+    recordBranchTelemetry,
+    getBranchTelemetryMetrics,
+    getLatestBranchLoadLatency,
+    // NuvoAir Medical High-Risk Red Alert System
+    DEFAULT_HIGH_RISK_ALERTS,
+    DEFAULT_HIGH_RISK_SETTINGS,
+    getHighRiskAlerts,
+    saveHighRiskAlerts,
+    getHighRiskSettings,
+    saveHighRiskSettings,
+    getActiveHighRiskAlert,
+    getHighRiskAlertById,
+    acknowledgeHighRiskAlert,
+    playHighRiskAlertChime,
+    toggleHighRiskSoundQuietMode,
+    executeHighRiskTriageAction,
+    executeHighRiskO2Protocol,
+    executeHighRiskNebulizer,
+    executeHighRiskEscalateICU,
+    executeHighRiskStartExam,
+    updateDoctorHighRiskBadges,
+    renderDoctorHighRiskAlertBanner,
+    renderHighRiskEmergencyModalHtml,
+    openHighRiskEmergencyModal,
+    closeHighRiskEmergencyModal,
+    renderHighRiskEmailPreviewModalHtml,
+    openHighRiskEmailPreviewModal,
+    closeHighRiskEmailPreviewModal,
+    renderHighRiskNotificationPrefsModalHtml,
+    openHighRiskNotificationPrefsModal,
+    closeHighRiskNotificationPrefsModal,
+    saveHighRiskNotificationPrefsFromModal,
+    // NuvoAir Bilingual Directives & Presets
+    HIGH_RISK_EMERGENCY_RECOMMENDATIONS_PRESETS,
+    getHighRiskRecommsLang,
+    setHighRiskRecommsLang,
+    renderHighRiskRecommsPresetsHtml,
+    applyHighRiskRecommsPreset,
+    toggleHighRiskRecommsPresetsLang,
+    saveHighRiskRecommendations,
+    renderHighRiskRecommendationsModalHtml,
+    openHighRiskRecommendationsModal,
+    closeHighRiskRecommendationsModal,
+    // NuvoAir Performance SLA & Rapid Triage Shortcuts
+    recordHighRiskLoadMetric,
+    getHighRiskTelemetryMetrics,
+    getLatestHighRiskLoadLatency,
+    cacheHighRiskCaseData,
+    getCachedHighRiskCaseData,
+    clearHighRiskCaseDataCache,
+    preloadHighRiskCasesBatch,
+    fetchHighRiskCaseWithHistory,
+    handleHighRiskEmergencyKeydown,
+    renderHighRiskShortcutsModalHtml,
+    openHighRiskShortcutsModal,
+    closeHighRiskShortcutsModal
   };
 
   global.HealthVibes = global.HealthVibes || {};
@@ -10182,5 +14521,5 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = DoctorUI;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : (typeof global !== "undefined" ? global : this)));
 

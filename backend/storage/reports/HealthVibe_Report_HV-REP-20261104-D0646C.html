@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>HV-REP-20261104-D0646C - التقرير الطبي السريري المعتمد</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm 15mm; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #fff; color: #0f172a; margin: 0; padding: 20px; }
+    .ada-report-header { border: 2px solid #0f172a; border-radius: 14px; padding: 20px; margin-bottom: 20px; page-break-inside: avoid; }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 14px; }
+    .meta-row { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .report-ref-code { font-family: monospace; font-size: 14px; font-weight: bold; letter-spacing: 0.8px; }
+    .report-demographics-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; font-size: 12px; }
+    .report-dossier-box { border: 1px solid #e2e8f0; border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .status-pill { background: #16a34a; color: #fff; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .governance-pill { background: #0284c7; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 10.5px; font-weight: 600; }
+    .altibbi-arabic-pdf-report { margin-top: 24px; margin-bottom: 24px; page-break-inside: avoid; }
+    .altibbi-rtl-layout { direction: rtl; text-align: right; font-family: 'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif; }
+    .altibbi-rtl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; margin: 12px 0; overflow: hidden; }
+    .altibbi-rtl-table th { background: #065f46; color: #ffffff; padding: 10px 14px; text-align: right; font-weight: 700; border: 1px solid #047857; }
+    .altibbi-rtl-table td { padding: 9px 14px; border: 1px solid #e2e8f0; font-size: 12px; }
+    .altibbi-connected-text { font-feature-settings: "liga" 1, "calt" 1; text-rendering: optimizeLegibility; }
+    .altibbi-bidi-ltr { unicode-bidi: isolate; direction: ltr; display: inline-block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }
+    .docus-english-pdf-report { margin-top: 24px; margin-bottom: 24px; page-break-inside: avoid; }
+    .docus-ltr-layout { direction: ltr; text-align: left; font-family: 'Inter', 'Roboto', -apple-system, sans-serif; }
+    .docus-ltr-table { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; margin: 12px 0; overflow: hidden; }
+    .docus-ltr-table th { background: #1e1b4b; color: #ffffff; padding: 10px 14px; text-align: left; font-weight: 700; border: 1px solid #312e81; }
+    .docus-ltr-table td { padding: 9px 14px; border: 1px solid #e2e8f0; font-size: 12px; }
+    .docus-bidi-token { unicode-bidi: isolate; direction: ltr; display: inline-block; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <header class="ada-report-header" data-testid="report-header-official" data-report-ref="HV-REP-20261104-D0646C" data-issued-date="2026-11-04" data-issued-time="22:49:04 +02:00">
+    <div class="brand-row">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <svg class="report-brand-svg-logo" width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-testid="report-header-logo" role="img" aria-label="HealthVibe AI Logo">
+  <defs>
+    <linearGradient id="hv-report-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="55%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="hv-report-pulse-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#hv-report-logo-grad)" stroke="#0369a1" stroke-width="1.5"/>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+  <!-- Neural AI Nodes -->
+  <circle cx="16" cy="18" r="2.2" fill="#bae6fd"/>
+  <circle cx="48" cy="18" r="2.2" fill="#bae6fd"/>
+  <circle cx="32" cy="14" r="2.5" fill="#ffffff"/>
+  <line x1="16" y1="18" x2="32" y2="14" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+  <line x1="48" y1="18" x2="32" y2="14" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>
+  <!-- Vital Waveform & Vibe -->
+  <path d="M12 34 L21 34 L25 24 L29 44 L34 20 L38 38 L42 32 L45 35 L52 35" fill="none" stroke="url(#hv-report-pulse-grad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Respiratory Leaf Glyphs -->
+  <path d="M24 46 C21 48 18 52 23 55 C28 58 31 51 31 47 Z" fill="rgba(255,255,255,0.75)"/>
+  <path d="M40 46 C43 48 46 52 41 55 C36 58 33 51 33 47 Z" fill="rgba(255,255,255,0.75)"/>
+</svg>
+        <div>
+          <h1 style="margin: 0; font-size: 20px;">هيلث فايب للذكاء الاصطناعي™</h1>
+          <span style="font-size: 12px; color: #0d9488; font-weight: 700;">منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي</span>
+          <div style="font-size: 11px; color: #64748b; margin-top: 2px;">🏥 HealthVibe Clinical Centers &amp; Medical Network</div>
+        </div>
+      </div>
+      <div style="text-align: left;">
+        <span class="status-pill">✓ معتمد وموثق</span>
+        <div style="margin-top: 6px;"><span class="governance-pill">🛡️ معايير أدا هيلث (Ada Health) السريرية • متوافق مع ISO 13485 / HIPAA</span></div>
+      </div>
+    </div>
+    <div class="meta-row">
+      <div>
+        <span style="font-size: 11px; color: #64748b; display: block;">الرقم المرجعي</span>
+        <strong class="report-ref-code" data-report-ref="HV-REP-20261104-D0646C">HV-REP-20261104-D0646C</strong>
+      </div>
+      <div style="text-align: center;">
+        <svg class="report-barcode-svg" viewBox="0 0 133 28" width="133" height="28" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Barcode HV-REP-20261104-D0646C"><rect width="133" height="28" fill="#ffffff" /><rect x="4" y="0" width="2" height="26" fill="#0f172a" /><rect x="7" y="0" width="1" height="26" fill="#0f172a" /><rect x="10" y="0" width="1" height="24" fill="#0f172a" /><rect x="13" y="0" width="1" height="24" fill="#0f172a" /><rect x="16" y="0" width="3" height="24" fill="#0f172a" /><rect x="21" y="0" width="2" height="24" fill="#0f172a" /><rect x="25" y="0" width="1" height="24" fill="#0f172a" /><rect x="28" y="0" width="1" height="24" fill="#0f172a" /><rect x="31" y="0" width="2" height="24" fill="#0f172a" /><rect x="35" y="0" width="2" height="24" fill="#0f172a" /><rect x="39" y="0" width="1" height="24" fill="#0f172a" /><rect x="41" y="0" width="1" height="24" fill="#0f172a" /><rect x="44" y="0" width="3" height="24" fill="#0f172a" /><rect x="49" y="0" width="1" height="24" fill="#0f172a" /><rect x="52" y="0" width="1" height="24" fill="#0f172a" /><rect x="55" y="0" width="1" height="24" fill="#0f172a" /><rect x="58" y="0" width="3" height="24" fill="#0f172a" /><rect x="62" y="0" width="2" height="24" fill="#0f172a" /><rect x="66" y="0" width="1" height="24" fill="#0f172a" /><rect x="69" y="0" width="1" height="24" fill="#0f172a" /><rect x="72" y="0" width="3" height="24" fill="#0f172a" /><rect x="77" y="0" width="2" height="24" fill="#0f172a" /><rect x="81" y="0" width="1" height="24" fill="#0f172a" /><rect x="83" y="0" width="2" height="24" fill="#0f172a" /><rect x="87" y="0" width="2" height="24" fill="#0f172a" /><rect x="91" y="0" width="1" height="24" fill="#0f172a" /><rect x="94" y="0" width="2" height="24" fill="#0f172a" /><rect x="98" y="0" width="1" height="24" fill="#0f172a" /><rect x="101" y="0" width="1" height="24" fill="#0f172a" /><rect x="104" y="0" width="1" height="24" fill="#0f172a" /><rect x="107" y="0" width="2" height="24" fill="#0f172a" /><rect x="111" y="0" width="1" height="24" fill="#0f172a" /><rect x="114" y="0" width="1" height="24" fill="#0f172a" /><rect x="116" y="0" width="1" height="24" fill="#0f172a" /><rect x="119" y="0" width="3" height="24" fill="#0f172a" /><rect x="124" y="0" width="1" height="24" fill="#0f172a" /><rect x="127" y="0" width="1" height="26" fill="#0f172a" /><rect x="129" y="0" width="2" height="26" fill="#0f172a" /></svg>
+        <span style="font-family: monospace; font-size: 9.5px; color: #64748b; display: block; margin-top: 2px;">HV-AUTH-DB1E80A505</span>
+      </div>
+      <div style="text-align: left;">
+        <span style="font-size: 11px; color: #64748b; display: block;">تاريخ ووقت الإصدار</span>
+        <strong data-issued-time="22:49:04 +02:00">04-11-2026 • 22:49:04 (+02:00 / EEST)</strong>
+      </div>
+    </div>
+    <div class="report-demographics-strip" data-testid="report-demographics-strip">
+      <div><span style="color: #64748b;">المريض:</span> <strong>طارق عبد العزيز</strong></div>
+      <div><span style="color: #64748b;">MRN:</span> <strong style="font-family: monospace;">MRN-782910</strong></div>
+      <div><span style="color: #64748b;">العمر/الجنس:</span> <strong>42 سنة • ذكر</strong></div>
+      <div><span style="color: #64748b;">الطبيب:</span> <strong>د. سارة المنصور (MOH-SA-98214)</strong></div>
+    </div>
+  </header>
+  <main>
+    <!-- HealthTag Patient Demographics Dossier Block -->
+    <section class="healthtag-patient-card" data-testid="healthtag-patient-dossier" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; page-break-inside: avoid;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span>🏷️</span>
+          <strong style="color: #0d9488; font-size: 13px;">HealthTag™ Clinical Dossier</strong>
+          <span style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; color: #15803d; border-radius: 12px; padding: 2px 8px; font-size: 10.5px; font-weight: 700;">✓ هوية موثقة</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="background: rgba(225, 29, 72, 0.12); border: 1.5px solid #e11d48; color: #be123c; border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">🩸 <bdi dir="ltr">O+</bdi></span>
+          <span style="border-radius: 14px; padding: 3px 10px; font-size: 11.5px; font-weight: 700; background: rgba(2, 132, 199, 0.12); border: 1px solid #0284c7; color: #0369a1;">ذكر</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div class="healthtag-avatar-frame"><svg class="healthtag-avatar-svg" width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar for طارق عبد العزيز">
+  <defs>
+    <linearGradient id="ht-backend-grad-c30c67e3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="68" height="68" rx="20" fill="url(#ht-backend-grad-c30c67e3)"/>
+  <circle cx="34" cy="34" r="30" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="none"/>
+  <text x="34" y="41" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="0.5">ط.ع</text>
+  <circle cx="54" cy="54" r="10" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+  <path d="M50 54 L53 57 L58 51" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg></div>
+        <div style="flex: 1;">
+          <h3 style="margin: 0 0 4px 0; font-size: 17px; font-weight: 800; color: #0f172a;" data-patient-name="طارق عبد العزيز">طارق عبد العزيز</h3>
+          <div class="healthtag-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
+            <div><span style="font-size: 10.5px; color: #64748b; display: block;">رقم الهوية الوطنية / الإقامة</span><strong style="font-family: monospace; font-size: 12.5px;"><bdi dir="ltr">1087654321</bdi></strong></div>
+            <div><span style="font-size: 10.5px; color: #64748b; display: block;">MRN</span><strong style="font-family: monospace; font-size: 12.5px; color: #0d9488;"><bdi dir="ltr">MRN-782910</bdi></strong></div>
+            <div><span style="font-size: 10.5px; color: #64748b; display: block;">العمر وتاريخ الميلاد</span><strong>42 سنة</strong></div>
+            <div><span style="font-size: 10.5px; color: #64748b; display: block;">التأمين</span><span style="font-size: 11.5px; font-weight: 600;">تغطية معتمدة • شبكة هيلث تاج (فئة أ)</span></div>
+            <div><span style="font-size: 10.5px; color: #64748b; display: block;">الحساسية</span><span style="font-size: 11.5px; font-weight: 700; color: #15803d;">لا توجد حساسيات مسجلة</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Ada Health Traffic-Light Risk Stratification Card -->
+    <section class="ada-risk-badge-card risk-urgent" data-testid="traffic-light-risk-badge" data-risk-level="high" style="border: 2px solid #e11d48; background: rgba(225, 29, 72, 0.10); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; page-break-inside: avoid;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 10px; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 24px;">🚨</span>
+          <div>
+            <h4 style="margin: 0; font-size: 16px; font-weight: 800; color: #e11d48;">خطر مرتفع (تدخل عاجل)</h4>
+            <span style="font-size: 11px; opacity: 0.85; font-weight: 600;">P1 - طوارئ عاجلة</span>
+          </div>
+        </div>
+        <span style="font-size: 11px; font-weight: 700;">🚥 Ada Health Triage Standard</span>
+      </div>
+      <p style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.5; font-weight: 600; color: #e11d48;">تنبيه سريري فوري — تتطلب مراجعة الطوارئ أو التدخل الطبي العاجل دون انتظار.</p>
+      <div style="background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.06); border-radius: 10px; padding: 10px 14px; font-size: 12px;">
+        <strong style="color: #e11d48;">التوجيه السريري الموصى به: </strong>
+        <span>التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (123) لتلقي الرعاية العاجلة دون انتظار.</span>
+      </div>
+    </section>
+    <!-- Docus AI Reviewing Medical Doctor & Authentication Dossier Block -->
+    <section class="docus-doctor-card" data-testid="docus-doctor-card" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:16px 20px; margin-bottom:20px; page-break-inside:avoid;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span>🩺</span>
+          <strong style="color:#0d9488; font-size:13px;">Docus AI™ Clinical Physician Review</strong>
+          <span class="docus-verified-badge" style="background:rgba(22, 163, 74, 0.12); border:1px solid #16a34a; color:#15803d; border-radius:12px; padding:2px 8px; font-size:10.5px; font-weight:700;" data-doctor-verified="true">✓ طبيب سريري معتمد وموثق</span>
+        </div>
+        <span style="font-size:11px; color:#64748b; font-weight:600;">🛡️ مطابق لمعايير الحوكمة السريرية GCP</span>
+      </div>
+      <div style="display:flex; gap:16px; align-items:flex-start;">
+        <div style="flex:1;">
+          <h3 style="margin:0 0 2px 0; font-size:17px; font-weight:800; color:#0f172a;" data-doctor-name>د. سارة المنصور</h3>
+          <span style="font-size:12.5px; color:#0d9488; font-weight:700; display:block;" data-doctor-specialty>Pulmonology / أمراض صدرية</span>
+          <span style="font-size:11px; color:#64748b; margin-top:2px; display:block;">🏥 HealthVibe Clinical Centers &amp; Medical Network</span>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-top:10px;">
+            <div><span style="font-size:10.5px; color:#64748b; display:block;">رقم القيد النقابي / الترخيص</span><strong style="font-family:monospace; font-size:12.5px; color:#0d9488;"><bdi dir="ltr" data-doctor-license>MOH-SA-98214</bdi></strong></div>
+            <div><span style="font-size:10.5px; color:#64748b; display:block;">وقت وتاريخ الاعتماد</span><strong style="font-size:11.5px;"><bdi dir="ltr" data-approval-time>2026-11-04T20:49:04.962Z</bdi></strong></div>
+            <div><span style="font-size:10.5px; color:#64748b; display:block;">رمز التوقيع الرقمي</span><strong style="font-family:monospace; font-size:11px; color:#16a34a;"><bdi dir="ltr">DOCUS-SIG-5FFE6C12</bdi></strong></div>
+          </div>
+        </div>
+        <div style="flex-shrink:0; text-align:center;">
+          <svg class="docus-doctor-stamp-svg" width="120" height="120" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Official Medical Certification Stamp">
+  <defs>
+    <linearGradient id="docus-stamp-backend-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="50%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <circle cx="70" cy="70" r="66" stroke="url(#docus-stamp-backend-grad)" stroke-width="2.5" stroke-dasharray="4 2"/>
+  <circle cx="70" cy="70" r="60" stroke="#0d9488" stroke-width="1.2"/>
+  <circle cx="70" cy="70" r="54" fill="rgba(13, 148, 136, 0.04)" stroke="rgba(13, 148, 136, 0.3)" stroke-width="1"/>
+  <circle cx="70" cy="42" r="14" fill="#0d9488"/>
+  <path d="M70 33 L70 51 M61 42 L79 42" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+  <text x="70" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0f766e" letter-spacing="0.5">DOCUS AI • CERTIFIED</text>
+  <text x="70" y="82" text-anchor="middle" font-family="Courier, monospace" font-size="9" font-weight="bold" fill="#0f172a" letter-spacing="0.8">LIC: MOH-SA-98214</text>
+  <text x="70" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" fill="#64748b">اعتماد طبي موثق</text>
+  <text x="70" y="108" text-anchor="middle" font-family="monospace" font-size="7" fill="#0d9488">2026-11-04</text>
+</svg>
+        </div>
+      </div>
+    </section>
+    <div class="report-dossier-box">
+      <h3>التشخيص الطبي السريري المعتمد</h3>
+      <p>الربو القصبي الحاد (Acute Bronchial Asthma Exacerbation)</p>
+    </div>
+        <!-- NuvoAir Medical™ Clinical Vitals & Symptoms Summary Block -->
+    <section class="nuvoair-vitals-symptoms-card nuvoair-ar" data-testid="nuvoair-vitals-symptoms-summary" dir="rtl" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:16px 20px; margin-bottom:20px; page-break-inside:avoid;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:10px; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:22px;">🫁</span>
+          <div>
+            <strong style="color:#0d9488; font-size:13.5px;">بروتوكول نيوفوإير الطبي لتقييم الجهاز التنفسي</strong>
+            <span style="font-size:10.5px; background:rgba(13, 148, 136, 0.1); color:#0d9488; border-radius:10px; padding:1px 6px; margin-inline-start:6px; font-weight:700;">ATS/ERS</span>
+          </div>
+        </div>
+        <div style="font-size:11px; color:#64748b;">لحظة التقييم: <bdi dir="ltr" data-evaluation-moment style="font-weight:700; color:#0f172a;">04-11-2026 • 22:49:04 (+02:00 / EEST)</bdi></div>
+      </div>
+      <div class="nuvoair-vitals-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="nuvoair-vital-card card-spo2" data-vital="spo2" style="border:1.5px solid #d97706; border-radius:10px; padding:12px; text-align:center;">
+          <span style="font-size:11px; color:#64748b; display:block;">تشبع الأكسجين (SpO2)</span>
+          <strong style="font-size:24px; color:#d97706;"><bdi dir="ltr">91</bdi><span style="font-size:14px;">%</span></strong>
+          <div style="font-size:10.5px; font-weight:700; color:#d97706; margin-top:4px;">نقص أكسجة طفيف / متابعة</div>
+        </div>
+        <div class="nuvoair-vital-card card-rr" data-vital="respiratoryRate" style="border:1.5px solid #d97706; border-radius:10px; padding:12px; text-align:center;">
+          <span style="font-size:11px; color:#64748b; display:block;">معدل التنفس (RR)</span>
+          <strong style="font-size:24px; color:#d97706;"><bdi dir="ltr">26</bdi> <span style="font-size:12px; color:#64748b;">نفس/د</span></strong>
+          <div style="font-size:10.5px; font-weight:700; color:#d97706; margin-top:4px;">تسارع تنفسي (Tachypnea)</div>
+        </div>
+        <div class="nuvoair-vital-card card-temp" data-vital="temperature" style="border:1.5px solid #d97706; border-radius:10px; padding:12px; text-align:center;">
+          <span style="font-size:11px; color:#64748b; display:block;">درجة حرارة الجسم</span>
+          <strong style="font-size:24px; color:#d97706;"><bdi dir="ltr">38.4</bdi><span style="font-size:14px;">°C</span></strong>
+          <div style="font-size:10.5px; font-weight:700; color:#d97706; margin-top:4px;">حمى طفيفة (Subfebrile)</div>
+        </div>
+        <div class="nuvoair-vital-card card-pulse" data-vital="pulse" style="border:1.5px solid #0284c7; border-radius:10px; padding:12px; text-align:center;">
+          <span style="font-size:11px; color:#64748b; display:block;">نبضات القلب (Pulse)</span>
+          <strong style="font-size:24px; color:#0284c7;"><bdi dir="ltr">104</bdi> <span style="font-size:12px; color:#64748b;">ن/د</span></strong>
+          <div style="font-size:10.5px; font-weight:700; color:#0284c7; margin-top:4px;">تسارع نبض</div>
+        </div>
+      </div>
+      <div class="nuvoair-symptoms-table-container" style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;">
+        <table class="nuvoair-symptoms-table" data-testid="nuvoair-symptoms-table" style="width:100%; border-collapse:collapse; font-size:12px; text-align:right;">
+          <thead>
+            <tr style="background:#f8fafc; color:#64748b; border-bottom:1px solid #e2e8f0;">
+              <th style="padding:10px 14px;">العرض السريري</th>
+              <th style="padding:10px 14px;">درجة الشدة</th>
+              <th style="padding:10px 14px;">المدة</th>
+              <th style="padding:10px 14px;">السياق السريري</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="symptom-row row-dyspnea" data-symptom="dyspnea" style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:10px 14px; font-weight:700;">🫁 ضيق وصعوبة التنفس</td>
+              <td style="padding:10px 14px;"><span class="severity-pill severity-severe" style="background:#dc262622; color:#dc2626; border:1px solid #dc2626; padding:2px 8px; border-radius:10px; font-weight:700; font-size:11px;">شديد / مستمر</span></td>
+              <td style="padding:10px 14px;"><bdi dir="ltr">3 days</bdi></td>
+              <td style="padding:10px 14px; color:#64748b;">Worsening on moderate exertion</td>
+            </tr>
+            <tr class="symptom-row row-cough" data-symptom="cough" style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:10px 14px; font-weight:700;">🗣️ السعال ودرجة الكحة</td>
+              <td style="padding:10px 14px;"><span class="severity-pill severity-moderate" style="background:#d9770622; color:#d97706; border:1px solid #d97706; padding:2px 8px; border-radius:10px; font-weight:700; font-size:11px;">متوسط (مع الجهد)</span></td>
+              <td style="padding:10px 14px;"><bdi dir="ltr">3 days</bdi></td>
+              <td style="padding:10px 14px; color:#64748b;">تهيج متكرر في الشعب الهوائية مع تغير الطقس</td>
+            </tr>
+            <tr class="symptom-row row-chestPain" data-symptom="chestPain" style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:10px 14px; font-weight:700;">🫀 ألم أو انقباض الصدر</td>
+              <td style="padding:10px 14px;"><span class="severity-pill severity-mild" style="background:#16a34a22; color:#16a34a; border:1px solid #16a34a; padding:2px 8px; border-radius:10px; font-weight:700; font-size:11px;">خفيف (ملاحظ)</span></td>
+              <td style="padding:10px 14px;"><bdi dir="ltr">3 days</bdi></td>
+              <td style="padding:10px 14px; color:#64748b;">يزداد حدة مع التنفس العميق والجهد</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="nuvoair-risk-strip" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; font-size:11.5px; margin-top:14px;">
+        <div><span style="font-size:10px; color:#64748b; display:block;">تاريخ الربو / الحساسية الصدرية</span><strong>لا يوجد تاريخ ربو أو سدة رئوية</strong></div>
+        <div><span style="font-size:10px; color:#64748b; display:block;">عدوى تنفسية سابقة حديثة</span><strong>لا توجد عدوى تنفسية سابقة حديثة</strong></div>
+        <div><span style="font-size:10px; color:#64748b; display:block;">الأدوية والبخاخات الحالية</span><strong>لا توجد بخاخات أو أدوية مسجلة</strong></div>
+        <div><span style="font-size:10px; color:#64748b; display:block;">ملاحظات المريض السريرية</span><span style="color:#64748b; font-style:italic;">Patient reports severe nocturnal shortness of breath.</span></div>
+      </div>
+    </section>
+        <!-- K Health Clinical Care Standard™ — Recommendations & Next Steps Section -->
+    <section class="khealth-recommendations-card khealth-ar" data-testid="khealth-recommendations-section" data-khealth-approved="true" dir="rtl" style="background:#ffffff; border:1.5px solid #cbd5e1; border-radius:14px; padding:20px; margin-bottom:24px; page-break-inside:avoid; font-family:'Cairo', 'Tajawal', sans-serif;">
+      <!-- Header Strip / Approval Banner -->
+      <div class="khealth-approval-banner khealth-header-strip" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:22px;">📋</span>
+          <div>
+            <strong style="color:#0f172a; font-size:14px;">الخطة العلاجية والتوصيات السريرية المعتمدة</strong>
+            <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+              <span class="khealth-brand-badge" style="background:rgba(14, 165, 233, 0.12); color:#0284c7; border:1px solid rgba(14, 165, 233, 0.3); border-radius:12px; padding:2px 8px; font-size:10.5px; font-weight:700;">⚡ K Health Clinical Care™</span>
+              <span style="font-size:10.5px; color:#64748b; font-weight:600;">معيار الأعمدة الأربعة للتعافي السريري</span>
+            </div>
+          </div>
+        </div>
+        <div class="khealth-approval-pill" data-testid="khealth-approval-pill" data-khealth-approved="true" style="background:rgba(22, 163, 74, 0.1); border:1px solid rgba(22, 163, 74, 0.3); color:#16a34a; border-radius:20px; padding:4px 12px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:6px;">
+          <span>✓</span>
+          <span>معتمد سريرياً بواسطة: د. سارة المنصور</span>
+        </div>
+      </div>
+
+      <!-- Emergency Red Flags Banner -->
+      <div class="khealth-emergency-banner khealth-redflag-banner" data-testid="khealth-redflag-banner" role="alert" style="background:rgba(239, 68, 68, 0.06); border:1.5px solid #ef4444; border-radius:12px; padding:14px 18px; margin-bottom:18px;">
+        <div class="khealth-redflag-header" style="display:flex; align-items:center; gap:8px; margin-bottom:8px; color:#dc2626; font-size:13.5px; font-weight:800;">
+          <span style="font-size:16px;">🚨</span>
+          <span>علامات الخطورة والتنبيهات الإسعافية الطارئة</span>
+        </div>
+        <ul class="khealth-redflag-list" style="margin:0 0 10px 0; padding-inline-start:20px; font-size:12px; line-height:1.6; color:#991b1b; font-weight:600;">
+          <li>انخفاض تشبع الأكسجين (SpO2) إلى أقل من <bdi dir='ltr'>90%</bdi> في هواء الغرفة.</li>
+          <li>ضيق تنفس حاد ومفاجئ أو عدم القدرة على إكمال جملة واحدة دون توقف للتنفس.</li>
+          <li>ألم أو ضغط شديد ومستمر في الصدر، أو شعور بالانضغاط يمتد للذراع الأيسر أو الفك.</li>
+          <li>زرقة ملحوظة (Cyanosis) في الشفتين أو اللسان أو أطراف الأصابع.</li>
+          <li>حمى مرتفعة (> <bdi dir='ltr'>38.5°م</bdi>) لا تستجيب لخافضات الحرارة لأكثر من <bdi dir='ltr'>48 ساعة</bdi>.</li>
+        </ul>
+        <div class="khealth-redflag-footer" style="background:#ffffff; border:1px dashed #ef4444; border-radius:8px; padding:6px 12px; font-size:11px; font-weight:700; color:#b91c1c;">
+          <span>⚠️ توجه فوراً إلى أقرب طوارئ أو اتصل بالإسعاف (997 / 123) عند ظهور أي من هذه العلامات فوراً.</span>
+        </div>
+      </div>
+
+      <!-- 4 Pillars Grid -->
+      <div class="khealth-pillars-grid khealth-grid" data-testid="khealth-pillars-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; margin-bottom:18px;">
+        <!-- Pillar 1: Medication Plan -->
+        <div class="khealth-pillar-card khealth-pillar-meds" data-pillar="medication" data-testid="khealth-pillar-medication" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+            <span style="font-size:16px;">💊</span>
+            <h4 style="margin:0; font-size:13px; font-weight:800; color:#0f172a;">الخطة الدوائية والالتزام بالعلاج</h4>
+          </div>
+          <ul class="khealth-list" style="margin:0; padding-inline-start:18px; font-size:12px; line-height:1.5; color:#334155;">
+            <li><strong>بروتوكول الراحة وتسكين الأعراض</strong> • <bdi dir="ltr">500 - 1000 ملغم</bdi> • <bdi dir="ltr">كل 6 إلى 8 ساعات عند اللزوم</bdi>: لا توجد وصفات دوائية جديدة مطلوبة. استخدم الباراسيتامول لتسكين الألم وخفض الحرارة عند اللزوم (بحد أقصى 4000 ملغم/يوم).</li>
+          </ul>
+        </div>
+        <!-- Pillar 2: Home Monitoring -->
+        <div class="khealth-pillar-card khealth-pillar-monitoring" data-pillar="monitoring" data-testid="khealth-pillar-monitoring" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+            <span style="font-size:16px;">🩺</span>
+            <h4 style="margin:0; font-size:13px; font-weight:800; color:#0f172a;">المراقبة المنزلية والفحوصات</h4>
+          </div>
+          <ul class="khealth-list" style="margin:0; padding-inline-start:18px; font-size:12px; line-height:1.5; color:#334155;">
+            <li><strong>مراقبة تشبع الأكسجين (SpO2)</strong> (<bdi dir="ltr">&gt;= 95%</bdi>): قس وقت الراحة. إذا انخفضت القراءة عن 92% بادر بالتواصل مع الفريق الطبي فوراً.</li>
+            <li><strong>متابعة درجة حرارة الجسم</strong> (<bdi dir="ltr">&lt; 37.5°C</bdi>): بلغ عن أي حمى تتجاوز 38.5°م وتستمر لأكثر من 48 ساعة.</li>
+            <li><strong>مراقبة المجهود التنفسي</strong> (<bdi dir="ltr">12 - 20 bpm</bdi>): لاحظ أي صفير بالصدر أو صعوبة أثناء التحدث دون توقف.</li>
+          </ul>
+        </div>
+        <!-- Pillar 3: Lifestyle & Hydration -->
+        <div class="khealth-pillar-card khealth-pillar-lifestyle" data-pillar="lifestyle" data-testid="khealth-pillar-lifestyle" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+            <span style="font-size:16px;">🌿</span>
+            <h4 style="margin:0; font-size:13px; font-weight:800; color:#0f172a;">نمط الحياة والترطيب والتعافي</h4>
+          </div>
+          <ul class="khealth-list" style="margin:0; padding-inline-start:18px; font-size:12px; line-height:1.5; color:#334155;">
+            <li><strong>الترطيب المكثف بالسوائل الدافئة</strong>: اشرب 2.0-2.5 لتر سوائل دافئة يومياً (ماء، أعشاب البابونج، الزعتر) لإذابة الإفرازات الشعبية.</li>
+            <li><strong>رفع الجزء العلوي من الجسم أثناء النوم</strong>: ارفع الرأس والظهر بزاوية 30-45 درجة بوسادتين لتسهيل حركة الحجاب الحاجز وتخفيف الكحة الليلية.</li>
+            <li><strong>تجنب المثيرات البيئية والغبار</strong>: تجنب التدخين السلبي، والبخور، والعطور القوية، وهواء التكييف البارد المباشر.</li>
+          </ul>
+        </div>
+        <!-- Pillar 4: Timeline & Next Steps -->
+        <div class="khealth-pillar-card khealth-pillar-timeline" data-pillar="timeline" data-testid="khealth-pillar-timeline" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid #e2e8f0; padding-bottom:6px;">
+            <span style="font-size:16px;">🗓️</span>
+            <h4 style="margin:0; font-size:13px; font-weight:800; color:#0f172a;">الخطوات التالية وجدول المتابعة</h4>
+          </div>
+          <ul class="khealth-list" style="margin:0; padding-inline-start:18px; font-size:12px; line-height:1.5; color:#334155;">
+            <li><strong>إعادة التقييم السريري المجدول</strong> (<bdi dir="ltr">خلال 48 إلى 72 ساعة</bdi>): قم بمراجعة الطبيب عبر التطبيق أو العيادة إذا لم يطرأ تحسن ملحوظ على الأعراض.</li>
+            <li><strong>استكمال الخطة العلاجية والدوائية</strong> (<bdi dir="ltr">كامل المدة المقررة</bdi>): أكمل الجرعات حتى نهايتها ولا توقف موسعات الشعب الهوائية فجأة دون استشارة.</li>
+            <li><strong>مسار التحويل التخصصي عند اللزوم</strong> (<bdi dir="ltr">عند ظهور دواعٍ سريرية</bdi>): في حال تكرار ضيق التنفس مع أقل مجهود سيتم طلب فحص وظائف الرئة (Spirometry).</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Patient Action Checklist -->
+      <div class="khealth-checklist khealth-action-checklist" data-testid="khealth-action-checklist" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px;">
+        <div style="font-size:13px; font-weight:800; color:#0f172a; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+          <span>✅</span>
+          <span>قائمة الخطوات التنفيذية للمريض (Patient Action Plan)</span>
+        </div>
+        <div class="khealth-step-item" data-step="1" style="display:flex; gap:10px; padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
+          <span class="khealth-step-badge" style="width:22px; height:22px; background:#0284c7; color:#fff; border-radius:50%; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">1</span>
+          <div><strong style="font-size:12px;">ابدأ الخطة العلاجية والدوائية اليوم</strong> <span style="font-size:10px; color:#0d9488; font-weight:700;">⏱️ <bdi dir="ltr">اليوم الأول (فوري)</bdi></span><div style="font-size:11px; color:#64748b;">تناول الأدوية المحددة في مواعيدها بانتظام مع كوب ماء بعد الأكل.</div></div>
+        </div>
+        <div class="khealth-step-item" data-step="2" style="display:flex; gap:10px; padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
+          <span class="khealth-step-badge" style="width:22px; height:22px; background:#0284c7; color:#fff; border-radius:50%; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">2</span>
+          <div><strong style="font-size:12px;">سجل القياسات الحيوية اليومية في التطبيق</strong> <span style="font-size:10px; color:#0d9488; font-weight:700;">⏱️ <bdi dir="ltr">يومياً (صباحاً ومساءً)</bdi></span><div style="font-size:11px; color:#64748b;">قس الأكسجين والحرارة مرتين يومياً وسجلها مباشرة في ملفك بالتطبيق.</div></div>
+        </div>
+        <div class="khealth-step-item" data-step="3" style="display:flex; gap:10px; padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px;">
+          <span class="khealth-step-badge" style="width:22px; height:22px; background:#0284c7; color:#fff; border-radius:50%; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">3</span>
+          <div><strong style="font-size:12px;">طبق بروتوكول الترطيب والراحة والنوم المرتفع</strong> <span style="font-size:10px; color:#0d9488; font-weight:700;">⏱️ <bdi dir="ltr">مستمر (الأيام 1 إلى 5)</bdi></span><div style="font-size:11px; color:#64748b;">حافظ على شرب 2-2.5 لتر سوائل دافئة، وارفع رأسك أثناء النوم 30-45 درجة، وتجنب الدخان.</div></div>
+        </div>
+        <div class="khealth-step-item" data-step="4" style="display:flex; gap:10px; padding:8px 10px; background:#fff; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:0;">
+          <span class="khealth-step-badge" style="width:22px; height:22px; background:#0284c7; color:#fff; border-radius:50%; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">4</span>
+          <div><strong style="font-size:12px;">احجز موعد إعادة التقييم السريري</strong> <span style="font-size:10px; color:#0d9488; font-weight:700;">⏱️ <bdi dir="ltr">بعد 48 إلى 72 ساعة</bdi></span><div style="font-size:11px; color:#64748b;">قم بمراجعة الطبيب عبر التطبيق أو العيادة بعد 48 إلى 72 ساعة لتقييم مدى الاستجابة.</div></div>
+        </div>
+      </div>
+    </section>
+    <div class="buoy-disclaimer-box buoy-disclaimer-ar" style="background: #ffffff; border: 2px solid #0284c7; border-right: 6px solid #0284c7; border-radius: 12px; padding: 18px 22px; margin: 20px 0; direction: rtl; text-align: right; page-break-inside: avoid; break-inside: avoid; font-family: Cairo, Tajawal, sans-serif;">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid rgba(2, 132, 199, 0.2); padding-bottom: 10px; margin-bottom: 12px;">
+    <span style="font-size: 14px; font-weight: 700; color: #0c4a6e;">🛡️ إخلاء مسؤولية طبي وقانوني إلزامي (Buoy Health™ Clinical Governance)</span>
+    <span style="background: rgba(2, 132, 199, 0.1); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.3); border-radius: 20px; padding: 3px 10px; font-size: 11.5px; font-weight: 700;">⚡ Buoy Health™ Clinical Governance Standard</span>
+  </div>
+  <p style="font-size: 13.5px; line-height: 1.75; color: #334155; margin: 0 0 14px 0;">إخلاء مسؤولية طبي وقانوني إلزامي (Buoy Health™ Clinical Governance): هذا التقرير الطبي وسجل التقييم السريري مُعد ومُعتمد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).</p>
+  <div style="background: #fff1f2; border: 1.5px solid #fecdd3; border-radius: 8px; padding: 10px 14px; margin: 12px 0; color: #9f1239; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px;">
+    <span>🚨 في حالات الطوارئ الحادة أو الأعراض المهددة للحياة اتصل بالإسعاف:</span>
+    <bdi class="bidi-isolate" dir="ltr" style="font-weight: 800; color: #be123c; background: rgba(225, 29, 72, 0.1); padding: 2px 8px; border-radius: 6px; unicode-bidi: isolate; display: inline-block;">997 / 123 / 911</bdi>
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11.5px; color: #64748b;">
+    <div><span style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">ISO 13485:2016</span> <span style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">HIPAA Health Privacy</span> <span style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">MOH / SCFHS Clinical Protocol</span></div>
+    <div>Ref: <bdi class="bidi-isolate" dir="ltr">HV-REP-20261104-D0646C</bdi> | MD: د. سارة المنصور (MOH-SA-98214)</div>
+  </div>
+</div>
+    <footer class="rology-report-footer rology-footer-ar" style="background: #ffffff; border: 1px solid #cbd5e1; border-top: 3px solid #0f172a; border-radius: 12px; padding: 18px 22px; margin: 24px 0 16px 0; direction: rtl; text-align: right; page-break-inside: avoid; break-inside: avoid; font-family: Cairo, Tajawal, sans-serif;" data-testid="rology-report-footer" data-report-ref="HV-REP-20261104-D0646C" data-model-version="HV-AI-v2.4.1-RologySpec" data-support-redacted="false">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;">
+    <div style="font-size: 13.5px; font-weight: 700; color: #0f172a;">⚡ ⚡ معيار رولوجي (Rology™) لحوكمة الذكاء الاصطناعي والأشعة السلكية</div>
+    <div style="display: flex; gap: 6px; flex-wrap: wrap;"><span style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">ISO 13485:2016 (Medical AI Quality Management)</span> <span style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">CE-MDR Class IIa SaMD Clinical Protocol</span> <span style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">HIPAA Security Rule &amp; PHI Shield Enforced</span> <span style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 2px 6px; font-size: 11px; font-weight: 600; color: #475569;">SCFHS / MOH Digital Telehealth Verified</span></div>
+  </div>
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;">
+    <div style="flex: 1.2; min-width: 220px;">
+      <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">🤖 محرك وإصدار الذكاء الاصطناعي</div>
+      <div class="rology-model-badge" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;">
+        <div style="font-size: 11.5px; margin-bottom: 4px;"><span style="color: #64748b;">إصدار النموذج: </span><bdi class="rology-version-tag" style="background: #0f172a; color: #ffffff; padding: 2px 6px; border-radius: 4px; font-family: monospace;">HV-AI-v2.4.1-RologySpec</bdi></div>
+        <div style="font-size: 11.5px;"><span style="color: #64748b;">محرك القواعد: </span><bdi class="rology-engine-tag" style="background: #334155; color: #ffffff; padding: 2px 6px; border-radius: 4px; font-family: monospace;">RuleEngine-v3.2-MENA</bdi></div>
+      </div>
+      <div style="font-size: 11px; color: #475569; line-height: 1.4;">نظام هيلث فايب ميد فيجن ريسبينت v2.4.1 (معتمد رولوجي للذكاء السريري)</div>
+
+    </div>
+    <div style="flex: 1; min-width: 160px; text-align: center;">
+      <div class="rology-qr-instruction" style="display: inline-block; font-size: 11px; font-weight: 600; color: #0369a1; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 3px 10px; margin-bottom: 6px;">📷 امسح الكود للتحقق الإلكتروني</div>
+      <div class="rology-qr-container" style="display: inline-block; padding: 6px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;"><svg class="rology-qr-svg" viewBox="0 0 45 45" width="130" height="130" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Verification QR Code">
+  <title>Report Verification QR Code</title>
+  <rect width="45" height="45" fill="#ffffff" />
+  <path d="M4,4h7v1h-7z M12,4h2v1h-2z M16,4h2v1h-2z M20,4h1v1h-1z M27,4h5v1h-5z M34,4h7v1h-7z M4,5h1v1h-1z M10,5h1v1h-1z M12,5h1v1h-1z M14,5h3v1h-3z M18,5h8v1h-8z M27,5h2v1h-2z M30,5h2v1h-2z M34,5h1v1h-1z M40,5h1v1h-1z M4,6h1v1h-1z M6,6h3v1h-3z M10,6h1v1h-1z M12,6h3v1h-3z M16,6h3v1h-3z M20,6h1v1h-1z M24,6h1v1h-1z M26,6h1v1h-1z M28,6h1v1h-1z M32,6h1v1h-1z M34,6h1v1h-1z M36,6h3v1h-3z M40,6h1v1h-1z M4,7h1v1h-1z M6,7h3v1h-3z M10,7h1v1h-1z M13,7h3v1h-3z M17,7h3v1h-3z M21,7h3v1h-3z M27,7h2v1h-2z M30,7h3v1h-3z M34,7h1v1h-1z M36,7h3v1h-3z M40,7h1v1h-1z M4,8h1v1h-1z M6,8h3v1h-3z M10,8h1v1h-1z M12,8h1v1h-1z M14,8h1v1h-1z M18,8h1v1h-1z M27,8h2v1h-2z M31,8h1v1h-1z M34,8h1v1h-1z M36,8h3v1h-3z M40,8h1v1h-1z M4,9h1v1h-1z M10,9h1v1h-1z M12,9h2v1h-2z M17,9h1v1h-1z M21,9h8v1h-8z M31,9h2v1h-2z M34,9h1v1h-1z M40,9h1v1h-1z M4,10h7v1h-7z M12,10h1v1h-1z M14,10h1v1h-1z M16,10h1v1h-1z M18,10h1v1h-1z M20,10h1v1h-1z M22,10h1v1h-1z M24,10h1v1h-1z M26,10h1v1h-1z M28,10h1v1h-1z M30,10h1v1h-1z M32,10h1v1h-1z M34,10h7v1h-7z M12,11h3v1h-3z M16,11h3v1h-3z M20,11h2v1h-2z M23,11h3v1h-3z M27,11h1v1h-1z M29,11h1v1h-1z M31,11h2v1h-2z M6,12h1v1h-1z M10,12h3v1h-3z M14,12h2v1h-2z M18,12h2v1h-2z M23,12h4v1h-4z M29,12h1v1h-1z M32,12h5v1h-5z M38,12h3v1h-3z M5,13h1v1h-1z M7,13h2v1h-2z M13,13h3v1h-3z M18,13h2v1h-2z M29,13h2v1h-2z M32,13h3v1h-3z M37,13h2v1h-2z M40,13h1v1h-1z M4,14h2v1h-2z M7,14h1v1h-1z M10,14h1v1h-1z M12,14h3v1h-3z M17,14h1v1h-1z M22,14h1v1h-1z M24,14h1v1h-1z M28,14h1v1h-1z M32,14h2v1h-2z M35,14h2v1h-2z M40,14h1v1h-1z M5,15h1v1h-1z M8,15h1v1h-1z M13,15h1v1h-1z M15,15h1v1h-1z M19,15h1v1h-1z M21,15h1v1h-1z M24,15h3v1h-3z M28,15h2v1h-2z M33,15h1v1h-1z M35,15h1v1h-1z M37,15h1v1h-1z M40,15h1v1h-1z M4,16h3v1h-3z M10,16h1v1h-1z M12,16h3v1h-3z M16,16h1v1h-1z M20,16h3v1h-3z M29,16h1v1h-1z M33,16h2v1h-2z M40,16h1v1h-1z M5,17h1v1h-1z M11,17h2v1h-2z M14,17h4v1h-4z M19,17h2v1h-2z M23,17h3v1h-3z M29,17h2v1h-2z M32,17h1v1h-1z M34,17h1v1h-1z M38,17h1v1h-1z M40,17h1v1h-1z M4,18h1v1h-1z M6,18h1v1h-1z M8,18h5v1h-5z M15,18h2v1h-2z M18,18h3v1h-3z M24,18h1v1h-1z M28,18h3v1h-3z M33,18h5v1h-5z M39,18h2v1h-2z M4,19h1v1h-1z M11,19h3v1h-3z M16,19h3v1h-3z M20,19h4v1h-4z M25,19h1v1h-1z M29,19h2v1h-2z M32,19h2v1h-2z M37,19h1v1h-1z M39,19h1v1h-1z M4,20h4v1h-4z M9,20h3v1h-3z M15,20h1v1h-1z M18,20h2v1h-2z M23,20h4v1h-4z M29,20h6v1h-6z M40,20h1v1h-1z M11,21h2v1h-2z M15,21h1v1h-1z M18,21h2v1h-2z M21,21h1v1h-1z M23,21h4v1h-4z M33,21h2v1h-2z M38,21h1v1h-1z M40,21h1v1h-1z M4,22h1v1h-1z M6,22h7v1h-7z M17,22h1v1h-1z M26,22h1v1h-1z M28,22h2v1h-2z M36,22h2v1h-2z M39,22h2v1h-2z M5,23h1v1h-1z M7,23h1v1h-1z M12,23h1v1h-1z M15,23h1v1h-1z M19,23h1v1h-1z M21,23h1v1h-1z M23,23h3v1h-3z M27,23h1v1h-1z M29,23h3v1h-3z M33,23h1v1h-1z M35,23h2v1h-2z M39,23h1v1h-1z M4,24h1v1h-1z M7,24h4v1h-4z M14,24h1v1h-1z M16,24h1v1h-1z M20,24h1v1h-1z M23,24h1v1h-1z M25,24h2v1h-2z M31,24h4v1h-4z M37,24h1v1h-1z M39,24h2v1h-2z M5,25h2v1h-2z M8,25h2v1h-2z M13,25h1v1h-1z M15,25h3v1h-3z M19,25h3v1h-3z M25,25h2v1h-2z M32,25h1v1h-1z M34,25h1v1h-1z M40,25h1v1h-1z M4,26h1v1h-1z M9,26h2v1h-2z M13,26h1v1h-1z M15,26h2v1h-2z M18,26h5v1h-5z M25,26h1v1h-1z M28,26h1v1h-1z M30,26h1v1h-1z M33,26h2v1h-2z M39,26h2v1h-2z M5,27h2v1h-2z M9,27h1v1h-1z M16,27h3v1h-3z M20,27h2v1h-2z M25,27h1v1h-1z M29,27h1v1h-1z M31,27h1v1h-1z M33,27h2v1h-2z M36,27h1v1h-1z M39,27h1v1h-1z M4,28h1v1h-1z M9,28h3v1h-3z M15,28h1v1h-1z M18,28h9v1h-9z M32,28h3v1h-3z M39,28h2v1h-2z M5,29h1v1h-1z M8,29h1v1h-1z M11,29h2v1h-2z M14,29h2v1h-2z M18,29h2v1h-2z M21,29h2v1h-2z M24,29h3v1h-3z M29,29h2v1h-2z M32,29h4v1h-4z M40,29h1v1h-1z M4,30h1v1h-1z M6,30h2v1h-2z M9,30h3v1h-3z M13,30h1v1h-1z M17,30h1v1h-1z M22,30h1v1h-1z M24,30h1v1h-1z M29,30h1v1h-1z M32,30h1v1h-1z M35,30h6v1h-6z M5,31h1v1h-1z M9,31h1v1h-1z M12,31h2v1h-2z M15,31h1v1h-1z M19,31h5v1h-5z M25,31h1v1h-1z M27,31h3v1h-3z M32,31h1v1h-1z M35,31h2v1h-2z M39,31h1v1h-1z M4,32h1v1h-1z M10,32h2v1h-2z M13,32h2v1h-2z M16,32h1v1h-1z M23,32h15v1h-15z M12,33h6v1h-6z M21,33h1v1h-1z M24,33h3v1h-3z M31,33h2v1h-2z M36,33h2v1h-2z M39,33h2v1h-2z M4,34h7v1h-7z M12,34h2v1h-2z M15,34h2v1h-2z M18,34h1v1h-1z M25,34h1v1h-1z M28,34h1v1h-1z M31,34h2v1h-2z M34,34h1v1h-1z M36,34h1v1h-1z M39,34h2v1h-2z M4,35h1v1h-1z M10,35h1v1h-1z M14,35h1v1h-1z M16,35h4v1h-4z M21,35h2v1h-2z M25,35h1v1h-1z M27,35h1v1h-1z M29,35h4v1h-4z M36,35h1v1h-1z M39,35h1v1h-1z M4,36h1v1h-1z M6,36h3v1h-3z M10,36h1v1h-1z M13,36h3v1h-3z M18,36h1v1h-1z M20,36h3v1h-3z M24,36h1v1h-1z M32,36h5v1h-5z M40,36h1v1h-1z M4,37h1v1h-1z M6,37h3v1h-3z M10,37h1v1h-1z M13,37h3v1h-3z M18,37h3v1h-3z M22,37h1v1h-1z M24,37h2v1h-2z M27,37h4v1h-4z M36,37h3v1h-3z M4,38h1v1h-1z M6,38h3v1h-3z M10,38h1v1h-1z M12,38h2v1h-2z M17,38h1v1h-1z M20,38h1v1h-1z M22,38h1v1h-1z M25,38h2v1h-2z M29,38h4v1h-4z M35,38h6v1h-6z M4,39h1v1h-1z M10,39h1v1h-1z M14,39h2v1h-2z M19,39h1v1h-1z M21,39h1v1h-1z M24,39h6v1h-6z M31,39h3v1h-3z M35,39h2v1h-2z M39,39h1v1h-1z M4,40h7v1h-7z M13,40h2v1h-2z M16,40h1v1h-1z M21,40h3v1h-3z M25,40h2v1h-2z M28,40h1v1h-1z M31,40h2v1h-2z M35,40h2v1h-2z M39,40h2v1h-2z" fill="#0f172a" shape-rendering="crispEdges" />
+</svg></div>
+      <div style="margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis;"><a class="rology-verification-url" href="https://verify.healthvibe.ai/reports/HV-REP-20261104-D0646C?chk=HV-AUTH-DB1E80A5" target="_blank" style="font-size: 10.5px; font-family: monospace; color: #0284c7; text-decoration: none;">🔗 <bdi>https://verify.healthvibe.ai/reports/HV-REP-20261104-D0646C?chk=HV-AUTH-DB1E80A5</bdi></a></div>
+    </div>
+    <div style="flex: 1.1; min-width: 200px;">
+      <div style="font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">🛡️ التوثيق الرقمي والختم التشفيري</div>
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; font-size: 11px;">
+        <div style="margin-bottom: 4px;"><span style="color: #64748b;">مرجع التقرير:</span> <strong style="font-family: monospace;">HV-REP-20261104-D0646C</strong></div>
+        <div style="margin-bottom: 4px;"><span style="color: #64748b;">بصمة التشفير:</span> <div class="rology-checksum-pill" style="font-family: monospace; font-size: 10px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 4px; overflow: hidden; text-overflow: ellipsis;"><bdi>HV-AUTH-DB1E80A505</bdi></div></div>
+        <div><span style="color: #64748b;">الوقت:</span> <span style="font-family: monospace;">2026-11-04T20:49:04.962Z</span></div>
+      </div>
+      <div class="rology-tamper-evident" style="margin-top: 6px; font-size: 11px; font-weight: 600; color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 4px 8px;">✅ سجل موثق تشفيرياً ضد التلاعب</div>
+    </div>
+  </div>
+</footer>
+    <section class="altibbi-arabic-pdf-report altibbi-rtl-layout altibbi-ar" data-testid="altibbi-arabic-pdf-layout" dir="rtl" lang="ar" style="font-family: 'Cairo', 'Tajawal', 'Almarai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif; direction: rtl; text-align: right; page-break-inside: avoid; break-inside: avoid;">
+  <!-- Altibbi Governance & Top Quality Banner -->
+  <div class="altibbi-rtl-governance-banner" style="background: linear-gradient(135deg, #047857 0%, #065f46 100%); color: #ffffff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 22px;">⚡</span>
+      <div>
+        <strong style="font-size: 14px; display: block; letter-spacing: 0.3px;">⚡ اعتماد الطبي (Altibbi™) للتقارير والطباعة باللغة العربية (RTL)</strong>
+        <span style="font-size: 11px; opacity: 0.9;">ضمان اتصال الحروف العربية وعدم تكسر الكلمات • معتمد للمستشفيات والطباعة</span>
+      </div>
+    </div>
+    <div style="font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.18); border-radius: 6px; padding: 4px 10px;">
+      <span>المرجع: </span><strong class="altibbi-bidi-ltr"><bdi class="altibbi-bidi-ltr">HV-REP-20261104-D0646C</bdi></strong>
+    </div>
+  </div>
+
+  <!-- Demographics Summary Strip (RTL Aligned) -->
+  <div class="altibbi-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px;">
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block;">اسم المريض:</span>
+        <strong class="altibbi-connected-text" style="color: #0f172a; font-size: 14px;">طارق عبد العزيز</strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block;">رقم الملف الطبي:</span>
+        <strong class="altibbi-bidi-ltr" style="color: #0d9488;"><bdi class="altibbi-bidi-ltr">MRN-782910</bdi></strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block;">رقم الهوية الوطنية:</span>
+        <strong class="altibbi-bidi-ltr" style="color: #0f172a;"><bdi class="altibbi-bidi-ltr">1087654321</bdi></strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block;">الطبيب المعتمد:</span>
+        <strong class="altibbi-connected-text" style="color: #0f172a;">د. سارة المنصور</strong>
+        <span style="color: #64748b; font-size: 11px; display: block;">Pulmonology / أمراض صدرية • <bdi class="altibbi-bidi-ltr">MOH-SA-98214</bdi></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinical Diagnosis & Treatment Plan Card -->
+  <div class="altibbi-clinical-card" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">
+    <h4 style="margin: 0 0 8px 0; color: #047857; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+      <span>🩺</span> التشخيص الطبي والتقييم السريري
+    </h4>
+    <p class="altibbi-connected-text" style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.6; color: #1e293b; font-weight: 600;">
+      الربو القصبي الحاد (Acute Bronchial Asthma Exacerbation)
+    </p>
+    <div style="background: #f0fdf4; border-right: 4px solid #10b981; border-left: 4px solid #10b981; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #065f46;">
+      <strong>التعليمات العلاجية: </strong>
+      <span class="altibbi-connected-text">الاستمرار على المشروبات الدافئة، واستخدام الباراسيتامول عند الحاجة فقط.</span>
+    </div>
+  </div>
+
+  <!-- Physiological Vitals & Measurements RTL Table -->
+  <div class="altibbi-table-container" style="margin-bottom: 20px; overflow-x: auto;">
+    <table class="altibbi-rtl-table" data-testid="altibbi-rtl-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden;">
+      <thead>
+        <tr style="background: #065f46; color: #ffffff; text-align: right;">
+          <th style="padding: 10px 14px; border: 1px solid #047857;">المؤشر الحيوي / العَرَض</th>
+          <th style="padding: 10px 14px; border: 1px solid #047857;">القيمة المقاسة</th>
+          <th style="padding: 10px 14px; border: 1px solid #047857;">المدى المرجعي</th>
+          <th style="padding: 10px 14px; border: 1px solid #047857;">التقييم السريري</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight: 700;">تشبع الأكسجين (SpO2)</td>
+          <td><bdi class="altibbi-bidi-ltr">91 %</bdi></td>
+          <td>المدى الطبيعي 95 - 100%</td>
+          <td style="color: #16a34a; font-weight: 600;">طبيعي ومستقر</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700;">معدل التنفس (RR)</td>
+          <td><bdi class="altibbi-bidi-ltr">26 نفس/د</bdi></td>
+          <td>12 - 20 نفس/دقيقة</td>
+          <td style="color: #16a34a; font-weight: 600;">طبيعي وهادئ</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700;">درجة حرارة الجسم</td>
+          <td><bdi class="altibbi-bidi-ltr">38.4 °C</bdi></td>
+          <td>36.5 - 37.5 مئوية</td>
+          <td style="color: #16a34a; font-weight: 600;">طبيعي وغير محموم</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700;">معدل نبضات القلب</td>
+          <td><bdi class="altibbi-bidi-ltr">[object Object] نبضة/دقيقة</bdi></td>
+          <td>60 - 100 نبضة/دقيقة</td>
+          <td style="color: #16a34a; font-weight: 600;">طبيعي أثناء الراحة</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700;">ضغط الدم الشرياني</td>
+          <td><bdi class="altibbi-bidi-ltr">120/78 mmHg</bdi></td>
+          <td>120/80 ملم زئبق</td>
+          <td style="color: #16a34a; font-weight: 600;">طبيعي ومعياري</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Typographical & Legal Notice -->
+  <div class="altibbi-typography-notice" style="font-size: 11px; color: #64748b; border-top: 1px dashed #cbd5e1; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+    <span>⚡ بروتوكول الطبي المعتمد — نظام الطباعة والمحاذاة العربية بدون تقطع الحروف</span>
+    <span class="altibbi-bidi-ltr"><bdi class="altibbi-bidi-ltr">2026-11-04T20:49:04.962Z</bdi></span>
+  </div>
+</section>
+    <section class="docus-english-pdf-report docus-ltr-layout " data-testid="docus-english-pdf-layout" dir="ltr" lang="en" style="font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; direction: ltr; text-align: left; page-break-inside: avoid; break-inside: avoid; background: #ffffff; color: #0f172a; padding: 22px; border: 1.5px solid #cbd5e1; border-radius: 12px; margin-top: 24px; margin-bottom: 24px;">
+  <!-- Docus AI Global Header / Governance Banner -->
+  <div class="docus-ltr-governance-banner" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; padding: 14px 20px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <span style="font-size: 26px;">🌐</span>
+      <div>
+        <strong style="font-size: 15px; display: block; letter-spacing: 0.3px;">🌐 Docus AI™ International Clinical Summary &amp; Hospital Referral Record</strong>
+        <span style="font-size: 11.5px; opacity: 0.9; display: block;">Standardized Medical English • JCI & HL7 FHIR Compliant • Valid for Global Hospital Presentation</span>
+      </div>
+    </div>
+    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 5px 12px;">
+      <span>Report Ref: </span><strong class="docus-bidi-token"><bdi class="docus-bidi-token">HV-REP-20261104-D0646C</bdi></strong>
+    </div>
+  </div>
+
+  <!-- Patient Demographics & Hospital Admitting Strip (LTR Grid) -->
+  <div class="docus-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px;">
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Patient Full Name:</span>
+        <strong class="docus-patient-name" style="color: #0f172a; font-size: 14px;">طارق عبد العزيز</strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">International MRN:</span>
+        <strong class="docus-bidi-token" style="color: #4338ca;"><bdi class="docus-bidi-token">MRN-782910</bdi></strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Passport / National ID:</span>
+        <strong class="docus-bidi-token" style="color: #0f172a;"><bdi class="docus-bidi-token">1087654321</bdi></strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Age / Sex / Blood Group:</span>
+        <strong style="color: #0f172a;">42 Yrs • ذكر • <bdi class="docus-bidi-token">O+</bdi></strong>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Attending / Reviewing Physician:</span>
+        <strong style="color: #0f172a;">د. سارة المنصور</strong>
+        <span style="color: #64748b; font-size: 11px; display: block;">Pulmonology / أمراض صدرية • <bdi class="docus-bidi-token">MOH-SA-98214</bdi></span>
+      </div>
+      <div>
+        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Affiliated Hospital / Referral Facility:</span>
+        <strong style="color: #0f172a;">International Medical Center &amp; Tertiary Teaching Hospital</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinical Evaluation & Diagnostic Impression (ICD-10 Standards) -->
+  <div class="docus-clinical-card" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+      <h4 style="margin: 0; color: #312e81; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+        <span>🩺</span> Clinical Impression & Diagnostic Evaluation
+      </h4>
+      <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;">ICD-10-CM / SNOMED CT Standard</span>
+    </div>
+    <p class="docus-diagnosis-text" style="margin: 0 0 10px 0; font-size: 13.5px; line-height: 1.6; color: #1e1b4b; font-weight: 700;">
+      الربو القصبي الحاد (Acute Bronchial Asthma Exacerbation)
+    </p>
+    <div class="docus-narrative-box" style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #334155; line-height: 1.6;">
+      <strong>Clinical History & Course: </strong>Patient evaluated for persistent productive cough and moderate exertional dyspnea. Empirical antimicrobial response is highly favorable; pulmonary biomarkers and oxygen saturation stable on ambient room air.
+    </div>
+  </div>
+
+  <!-- Physiological Biomarkers & Vitals International Table -->
+  <div class="docus-table-container" style="margin-bottom: 20px; overflow-x: auto;">
+    <table class="docus-ltr-table" data-testid="docus-ltr-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden;">
+      <thead>
+        <tr style="background: #1e1b4b; color: #ffffff; text-align: left;">
+          <th style="padding: 10px 14px; border: 1px solid #312e81;">Clinical Parameter / Biomarker</th>
+          <th style="padding: 10px 14px; border: 1px solid #312e81;">Observed Value (Standard Units)</th>
+          <th style="padding: 10px 14px; border: 1px solid #312e81;">International Reference Range</th>
+          <th style="padding: 10px 14px; border: 1px solid #312e81;">Clinical Interpretation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight: 700; color: #1e1b4b;">Arterial Oxygen Saturation (SpO2)</td>
+          <td><bdi class="docus-bidi-token" style="font-weight: 600;">91 %</bdi></td>
+          <td style="color: #475569;">95 - 100%</td>
+          <td style="color: #16a34a; font-weight: 600;">Normal Room Air Saturation</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700; color: #1e1b4b;">Respiratory Rate (RR)</td>
+          <td><bdi class="docus-bidi-token" style="font-weight: 600;">26 bpm</bdi></td>
+          <td style="color: #475569;">12 - 20 bpm</td>
+          <td style="color: #16a34a; font-weight: 600;">Normal Eupneic Breathing</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700; color: #1e1b4b;">Core Body Temperature</td>
+          <td><bdi class="docus-bidi-token" style="font-weight: 600;">38.4 °C</bdi></td>
+          <td style="color: #475569;">36.5 - 37.5 °C</td>
+          <td style="color: #16a34a; font-weight: 600;">Afebrile / Normothermic</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700; color: #1e1b4b;">Resting Heart Rate (Pulse)</td>
+          <td><bdi class="docus-bidi-token" style="font-weight: 600;">[object Object] bpm</bdi></td>
+          <td style="color: #475569;">60 - 100 bpm</td>
+          <td style="color: #16a34a; font-weight: 600;">Normal Sinus Rhythm</td>
+        </tr>
+        <tr>
+          <td style="font-weight: 700; color: #1e1b4b;">Arterial Blood Pressure</td>
+          <td><bdi class="docus-bidi-token" style="font-weight: 600;">118/76 mmHg</bdi></td>
+          <td style="color: #475569;">&lt; 120/80 mmHg</td>
+          <td style="color: #16a34a; font-weight: 600;">Optimal Normotensive</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Hospital Directives & Pharmacotherapy Protocol -->
+  <div class="docus-hospital-directives" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">
+    <h4 style="margin: 0 0 10px 0; color: #1e1b4b; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+      <span>🏥</span> Hospital Referral Directives & Clinical Action Protocol
+    </h4>
+    <p style="margin: 0 0 10px 0; font-size: 13px; color: #1e293b; line-height: 1.6;">
+      Admitting Department: Pulmonology &amp; Internal Medicine. Continue IV Ceftriaxone 2g daily for 48 hours; transition to oral Cefuroxime 500mg BID. Spirometry re-evaluation scheduled at 14 days post-discharge.
+    </p>
+    <div class="docus-pharmacotherapy-box" style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #14532d; line-height: 1.5;">
+      <strong style="color: #15803d;">Prescribed Pharmacotherapy (INN Generic Protocol): </strong>
+      <span>1. Ceftriaxone (INN) 2g IV q24h • 2. Salbutamol (INN) 100mcg MDI 2 puffs q6h PRN • 3. Paracetamol (INN) 1000mg PO q8h PRN</span>
+    </div>
+  </div>
+
+  <!-- Attending Physician Certification Seal & Signature Stamp -->
+  <div class="docus-physician-stamp" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <div style="width: 48px; height: 48px; border-radius: 50%; background: #e0e7ff; border: 2px solid #4338ca; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+        ⚕️
+      </div>
+      <div>
+        <div style="font-size: 13.5px; font-weight: 700; color: #1e1b4b;">د. سارة المنصور</div>
+        <div style="font-size: 11.5px; color: #64748b;">Pulmonology / أمراض صدرية • <bdi class="docus-bidi-token">MOH-SA-98214</bdi></div>
+        <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 2px;">✅ Verified Attending Physician Review & Sign-Off (Docus AI Medical Board)</div>
+      </div>
+    </div>
+    <div style="text-align: right; font-size: 11.5px; color: #64748b;">
+      <div>Approved on: <strong class="docus-bidi-token"><bdi class="docus-bidi-token">2026-11-04</bdi></strong></div>
+      <div style="margin-top: 4px; font-family: monospace; font-size: 10.5px; color: #4338ca;">DOCUS-SIGN-VERIFIED</div>
+    </div>
+  </div>
+
+  <!-- Presentation Disclaimer & Acceptance Notice Footer -->
+  <div class="docus-pdf-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 10px;">
+    <div>
+      <span>🛡️ Docus AI™ International Clinical Record • Valid for Hospital Presentation, Medical Board Review & Cross-Border Care</span>
+    </div>
+    <div>
+      <span>Issued: </span><strong class="docus-bidi-token"><bdi class="docus-bidi-token">2026-11-04</bdi></strong>
+    </div>
+  </div>
+</section>
+    <section class="one-medical-longitudinal-timeline onemedical-ar " data-testid="onemedical-longitudinal-timeline"  dir="rtl" lang="ar" style="border: 1.5px solid #00473e; border-radius: 12px; padding: 20px; background: #ffffff; margin-top: 20px;">
+  <div class="onemedical-governance-banner" style="background: linear-gradient(135deg, #00473e 0%, #02594f 100%); color: #ffffff; padding: 14px 18px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 24px;">🌲</span>
+      <div>
+        <strong style="font-size: 14px; display: block;">🌲 الخط الزمني السريري وتاريخ المريض الطبي المعتمد — ون ميديكال</strong>
+        <span style="font-size: 11px; opacity: 0.9;">1Life Healthcare Integrated EHR • ISO 27701 & HIPAA Certified</span>
+      </div>
+    </div>
+  </div>
+  <div class="onemedical-summary-strip" style="background: #f4f8f6; border: 1px solid #d1fae5; border-radius: 8px; padding: 10px 16px; margin-bottom: 18px; display: flex; justify-content: space-between; font-size: 12px; color: #02594f; flex-wrap: wrap; gap: 10px;">
+    <div><span>المريض: </span><strong class="onemedical-patient-name">طارق عبد العزيز</strong> (<bdi class="onemedical-bidi-token">MRN-782910</bdi>)</div>
+    <div><span>إجمالي التقييمات: </span><strong class="onemedical-total-count"><bdi class="onemedical-bidi-token">3</bdi></strong></div>
+    <div><span>الفترة: </span><strong class="onemedical-date-span"><bdi class="onemedical-bidi-token">2026-03-10 → 2026-11-04</bdi></strong></div>
+  </div>
+  <div class="onemedical-timeline-container" style="position: relative; padding-right: 16px;">
+    <div class="onemedical-timeline-rail" style="position: absolute; top: 14px; bottom: 14px; right: 0; width: 3px; background: #00473e; border-radius: 2px;"></div>
+      <div class="onemedical-milestone-node" style="position: relative; margin-bottom: 20px; padding-right: 36px;">
+        <div class="onemedical-node-pulse" style="position: absolute; top: 12px; right: -8px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);"></div>
+        <div class="onemedical-milestone-card" style="background: #ffffff; border: 1px solid #d1fae5; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,71,62,0.04);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #f0fdf4; padding-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>🗓️</span>
+              <strong style="color: #00473e; font-size: 13px;"><bdi class="onemedical-bidi-token">2026-11-04 • 10:30 AM</bdi></strong>
+              <span class="onemedical-unit-badge" style="background: rgba(2,89,79,0.08); color: #02594f; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">وحدة أمراض الصدر والرعاية التنفسية</span>
+            </div>
+            <span class="onemedical-severity-badge severity-low" style="background: rgba(22, 163, 74, 0.12); color: #16a34a; border: 1px solid #16a34a; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px;">🟢 منخفض / روتيني</span>
+          </div>
+          <div class="onemedical-doctor-info" style="font-size: 11.5px; color: #475569; margin-bottom: 6px;">
+            <span>🩺 الطبيب المراجع: </span>
+            <strong style="color: #00473e;">د. سارة المنصور</strong>
+            <span>(استشاري أمراض الصدر والعناية المركزة • <bdi class="onemedical-bidi-token">MOH-SA-98214</bdi>)</span>
+          </div>
+          <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #0f172a; font-weight: 600;">نزلة شعبية حادة متماثلة للشفاء</p>
+          <div style="background: #f4f8f6; border-radius: 6px; padding: 6px 10px; display: flex; gap: 12px; font-size: 11px; color: #02594f;">
+            <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">98 %</bdi></span>
+            <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">72 bpm</bdi></span>
+            <span><strong>BP:</strong> <bdi class="onemedical-bidi-token">118/76</bdi></span>
+          </div>
+        </div>
+      </div>
+      <div class="onemedical-milestone-node" style="position: relative; margin-bottom: 20px; padding-right: 36px;">
+        <div class="onemedical-node-pulse" style="position: absolute; top: 12px; right: -8px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);"></div>
+        <div class="onemedical-milestone-card" style="background: #ffffff; border: 1px solid #d1fae5; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,71,62,0.04);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #f0fdf4; padding-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>🗓️</span>
+              <strong style="color: #00473e; font-size: 13px;"><bdi class="onemedical-bidi-token">2026-08-15 • 04:15 PM</bdi></strong>
+              <span class="onemedical-unit-badge" style="background: rgba(2,89,79,0.08); color: #02594f; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">عيادة الرعاية الأولية والطب الاتصالي</span>
+            </div>
+            <span class="onemedical-severity-badge severity-moderate" style="background: rgba(217, 119, 6, 0.12); color: #d97706; border: 1px solid #d97706; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px;">🟡 متوسط / تحذير</span>
+          </div>
+          <div class="onemedical-doctor-info" style="font-size: 11.5px; color: #475569; margin-bottom: 6px;">
+            <span>🩺 الطبيب المراجع: </span>
+            <strong style="color: #00473e;">د. يوسف التميمي</strong>
+            <span>(أخصائي طب الأسرة والمجتمع • <bdi class="onemedical-bidi-token">SCFHS-771204</bdi>)</span>
+          </div>
+          <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #0f172a; font-weight: 600;">ضيق تنفس خفيف مع تفاعل تحسسي موسمي بالقصبات</p>
+          <div style="background: #f4f8f6; border-radius: 6px; padding: 6px 10px; display: flex; gap: 12px; font-size: 11px; color: #02594f;">
+            <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">95 %</bdi></span>
+            <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">84 bpm</bdi></span>
+            <span><strong>BP:</strong> <bdi class="onemedical-bidi-token">124/80</bdi></span>
+          </div>
+        </div>
+      </div>
+      <div class="onemedical-milestone-node" style="position: relative; margin-bottom: 20px; padding-right: 36px;">
+        <div class="onemedical-node-pulse" style="position: absolute; top: 12px; right: -8px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; border: 3px solid #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);"></div>
+        <div class="onemedical-milestone-card" style="background: #ffffff; border: 1px solid #d1fae5; border-radius: 10px; padding: 14px 18px; box-shadow: 0 2px 6px rgba(0,71,62,0.04);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid #f0fdf4; padding-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>🗓️</span>
+              <strong style="color: #00473e; font-size: 13px;"><bdi class="onemedical-bidi-token">2026-03-10 • 09:00 AM</bdi></strong>
+              <span class="onemedical-unit-badge" style="background: rgba(2,89,79,0.08); color: #02594f; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px;">وحدة الفحص الدوري والطب الوقائي الشامل</span>
+            </div>
+            <span class="onemedical-severity-badge severity-low" style="background: rgba(22, 163, 74, 0.12); color: #16a34a; border: 1px solid #16a34a; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 10px;">🟢 منخفض / روتيني</span>
+          </div>
+          <div class="onemedical-doctor-info" style="font-size: 11.5px; color: #475569; margin-bottom: 6px;">
+            <span>🩺 الطبيب المراجع: </span>
+            <strong style="color: #00473e;">د. ليلى الحسيني</strong>
+            <span>(استشاري الأمراض الباطنية العامة • <bdi class="onemedical-bidi-token">SCFHS-663189</bdi>)</span>
+          </div>
+          <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #0f172a; font-weight: 600;">تقييم الصحة العامة السنوي الدوري — نتائج طبيعية وسليمة</p>
+          <div style="background: #f4f8f6; border-radius: 6px; padding: 6px 10px; display: flex; gap: 12px; font-size: 11px; color: #02594f;">
+            <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">99 %</bdi></span>
+            <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">68 bpm</bdi></span>
+            <span><strong>BP:</strong> <bdi class="onemedical-bidi-token">116/74</bdi></span>
+          </div>
+        </div>
+      </div>
+  </div>
+</section>
+    <section class="propeller-vitals-trend-section propeller-ar " data-testid="propeller-vitals-trend-section" dir="rtl" lang="ar" role="region" aria-label="Propeller Health Trend" style="background: #ffffff; border: 1.5px solid #0284c7; border-radius: 12px; padding: 22px; margin: 20px 0; font-family: Inter, Cairo, sans-serif;">
+  <div class="propeller-governance-banner" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%); color: #ffffff; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+    <div style="font-weight: 700; font-size: 14.5px;">🌀 رسوم بيانية لتطور المؤشرات الحيوية — بروبيلر هيلث</div>
+    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 4px;">FDA 510(k) Cleared • ISO 13485</span>
+  </div>
+  <div class="propeller-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; font-size: 12px;">
+    <div><strong>المريض: </strong><span class="propeller-patient-name">طارق عبد العزيز</span></div>
+    <div><strong>MRN: </strong><bdi class="propeller-bidi-token">MRN-782910</bdi></div>
+  </div>
+  <div class="propeller-summary-strip" style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; font-size: 12px; color: #0369a1;">
+    <div><span>نسبة الأكسجين: </span><strong class="propeller-current-spo2" style="font-size: 14.5px; color: #0284c7;"><bdi class="propeller-bidi-token">98 %</bdi></strong> <span style="color: #10b981; font-weight: 700;">(<bdi class="propeller-bidi-token">+7 %</bdi>)</span></div>
+    <div><span>ضيق التنفس: </span><strong>mMRC <bdi class="propeller-bidi-token">1</bdi></strong> <span style="color: #10b981; font-weight: 700;">(<bdi class="propeller-bidi-token">-2 درجات</bdi>)</span></div>
+    <div><span>الاستجابة: </span><strong style="color: #10b981;">📈 استجابة إيجابية ممتازة للعلاج وتحسن سريري ملحوظ</strong></div>
+  </div>
+  <div class="propeller-chart-wrapper" style="margin-bottom: 18px; border: 1px solid #e0f2fe; border-radius: 8px; padding: 14px; background: #ffffff;">
+    <svg class="propeller-trend-chart-svg" viewBox="0 0 760 220" width="100%" height="auto" role="img">
+      <line class="propeller-threshold-line propeller-target-line" x1="50" y1="60" x2="710" y2="60" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1.5" />
+      <line class="propeller-threshold-line propeller-warning-line" x1="50" y1="140" x2="710" y2="140" stroke="#ef4444" stroke-dasharray="3 3" stroke-width="1.5" />
+      <path class="propeller-spo2-curve" d="M 100 130 C 250 130, 350 80, 450 75 S 600 50, 680 45" fill="none" stroke="#0284c7" stroke-width="3" />
+      <path class="propeller-dyspnea-curve" d="M 100 80 L 450 120 L 680 150" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4" />
+      <circle class="propeller-data-node" cx="680" cy="45" r="5" fill="#10b981" stroke="#fff" stroke-width="2" />
+    </svg>
+  </div>
+  <table class="propeller-encounters-table" style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+    <thead><tr style="background: #e0f2fe; color: #0369a1;"><th style="padding: 8px 12px; text-align: left;">Date</th><th style="padding: 8px 12px; text-align: left;">SpO2</th><th style="padding: 8px 12px; text-align: left;">Dyspnea</th><th style="padding: 8px 12px; text-align: left;">Vitals</th><th style="padding: 8px 12px; text-align: left;">Clinician</th></tr></thead>
+    <tbody>      <tr class="propeller-encounter-row" style="border-bottom: 1px solid #e0f2fe; background: #ffffff;">
+        <td style="padding: 10px 14px; font-weight: 700; color: #0369a1;"><bdi class="propeller-bidi-token">2026-10-10</bdi></td>
+        <td style="padding: 10px 14px;"><span style="color: #b45309; font-weight: 800;"><bdi class="propeller-bidi-token">91 %</bdi></span></td>
+        <td style="padding: 10px 14px; font-weight: 600; color: #f97316;">الدرجة 3: شديد (ضيق تنفس مع المشي العادي)</td>
+        <td style="padding: 10px 14px; font-size: 11.5px; color: #334155;">Pulse: <bdi class="propeller-bidi-token">88 bpm</bdi> • BP: <bdi class="propeller-bidi-token">128/84</bdi></td>
+        <td style="padding: 10px 14px; font-size: 11.5px;"><strong style="color: #0284c7;">د. طارق الغامدي</strong> (طوارئ أمراض الصدر والرعاية العاجلة)</td>
+      </tr>
+      <tr class="propeller-encounter-row" style="border-bottom: 1px solid #e0f2fe; background: #f8fafc;">
+        <td style="padding: 10px 14px; font-weight: 700; color: #0369a1;"><bdi class="propeller-bidi-token">2026-10-20</bdi></td>
+        <td style="padding: 10px 14px;"><span style="color: #15803d; font-weight: 800;"><bdi class="propeller-bidi-token">95 %</bdi></span></td>
+        <td style="padding: 10px 14px; font-weight: 600; color: #f59e0b;">الدرجة 2: متوسط (توقف لالتقاط الأنفاس بعد 100م)</td>
+        <td style="padding: 10px 14px; font-size: 11.5px; color: #334155;">Pulse: <bdi class="propeller-bidi-token">78 bpm</bdi> • BP: <bdi class="propeller-bidi-token">122/80</bdi></td>
+        <td style="padding: 10px 14px; font-size: 11.5px;"><strong style="color: #0284c7;">د. سارة المنصور</strong> (عيادة الرعاية التنفسية الخارجية)</td>
+      </tr>
+      <tr class="propeller-encounter-row" style="border-bottom: 1px solid #e0f2fe; background: #ffffff;">
+        <td style="padding: 10px 14px; font-weight: 700; color: #0369a1;"><bdi class="propeller-bidi-token">2026-10-31</bdi></td>
+        <td style="padding: 10px 14px;"><span style="color: #15803d; font-weight: 800;"><bdi class="propeller-bidi-token">98 %</bdi></span></td>
+        <td style="padding: 10px 14px; font-weight: 600; color: #0ea5e9;">الدرجة 1: خفيف (ضيق تنفس خفيف مع المشي السريع)</td>
+        <td style="padding: 10px 14px; font-size: 11.5px; color: #334155;">Pulse: <bdi class="propeller-bidi-token">72 bpm</bdi> • BP: <bdi class="propeller-bidi-token">118/76</bdi></td>
+        <td style="padding: 10px 14px; font-size: 11.5px;"><strong style="color: #0284c7;">د. طارق الغامدي</strong> (وحدة أمراض الصدر والطب الوقائي)</td>
+      </tr></tbody>
+  </table>
+</section>
+    <section class="practo-medications-section practo-ar " data-testid="practo-medications-section" dir="rtl" lang="ar" role="region" aria-label="Practo Ray Chronic Medications" style="background: #ffffff; border: 1.5px solid #14bef0; border-radius: 14px; padding: 24px; margin: 20px 0; font-family: 'Cairo', 'Tajawal', sans-serif;">
+  <div class="practo-governance-banner" style="background: linear-gradient(135deg, #14bef0 0%, #0284c7 50%, #28328c 100%); color: #ffffff; padding: 16px 20px; border-radius: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <strong style="font-size: 15.5px; display: block;">💊 سجل الأدوية المزمنة والبخاخات التنفسية — براكتو راي</strong>
+      <span style="font-size: 11.5px; opacity: 0.9;">توفيق الوصفات الطبية وجدول البخاخات التنفسية النشطة</span>
+    </div>
+    <div style="font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 6px;">💊 معيار براكتو راي (Practo Ray™) المعتمد لمطابقة وتوفيق الأدوية المزمنة • ISO 27001</div>
+  </div>
+  <div class="practo-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between;">
+    <div>المريض: <strong class="practo-patient-name" style="color: #28328c;">طارق عبد العزيز</strong></div>
+    <div>الرقم الطبي: <strong><bdi class="practo-bidi-token">MRN-782910</bdi></strong></div>
+  </div>
+  <div class="practo-summary-ribbon" style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 20px; flex-wrap: wrap;">
+    <div>إجمالي الأدوية: <strong class="practo-total-count" style="color: #28328c;"><bdi class="practo-bidi-token">3 Meds</bdi></strong></div>
+    <div>البخاخات: <strong style="color: #0284c7;"><bdi class="practo-bidi-token">2 (1 Ctrl / 1 Rescue)</bdi></strong></div>
+    <div>معدل الالتزام: <strong style="color: #10b981;"><bdi class="practo-bidi-token">94 %</bdi></strong></div>
+  </div>
+  <div class="practo-medications-grid">
+    <div class="practo-medication-card" data-medication-id="med_1" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;">
+      <div class="practo-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid #f0f9ff; padding-bottom: 10px;">
+        <div>
+          <strong class="practo-med-title" style="font-size: 16px; color: #1e293b;">🌬️ سيمبيكورت توربوهيلر (Symbicort)</strong>
+          <span class="practo-dosage-badge" style="background: #eef9fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; margin-inline-start: 6px;"><bdi class="practo-bidi-token">160 / 4.5 mcg</bdi></span>
+          <div class="practo-generic-name" style="font-size: 12px; color: #64748b; margin-top: 3px;">Budesonide / Formoterol Fumarate (160/4.5 mcg)</div>
+        </div>
+        <div>
+          <span class="practo-category-badge category-controller" style="background: rgba(2, 132, 199, 0.1); color: #0284c7; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 12px;">بخاخ وقائي مستمر (Controller)</span>
+        </div>
+      </div>
+      <div class="practo-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 12px; background: #f8fafc; padding: 12px; border-radius: 8px;">
+        <div><strong>المواعيد:</strong> <span class="practo-schedule-badge">مرتين يومياً (صباحاً ومساءً)</span></div>
+        <div><strong>طريقة الاستخدام:</strong> <span class="practo-route-badge">استنشاق فموي</span></div>
+        <div><strong>الالتزام:</strong> <span class="practo-adherence-badge" style="color: #15803d; font-weight: 800;"><bdi class="practo-bidi-token">96 %</bdi></span></div>
+        <div><strong>الطبيب:</strong> د. طارق الغامدي (<bdi class="practo-bidi-token">SCFHS-771249</bdi>)</div>
+      </div>
+      <div class="practo-instructions-box" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #92400e; margin-top: 10px;">
+        💡 <strong>تنبيه سريري:</strong> استنشاق عميق وسريع؛ يجب مضمضة الفم جيداً بالماء الفاتر والبصق بعد كل جرعة للوقاية من الفطريات الفموية.
+      </div>
+    </div>
+    <div class="practo-medication-card" data-medication-id="med_2" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;">
+      <div class="practo-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid #f0f9ff; padding-bottom: 10px;">
+        <div>
+          <strong class="practo-med-title" style="font-size: 16px; color: #1e293b;">💨 فنتولين إيفوهيلر (Ventolin)</strong>
+          <span class="practo-dosage-badge" style="background: #eef9fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; margin-inline-start: 6px;"><bdi class="practo-bidi-token">100 mcg</bdi></span>
+          <div class="practo-generic-name" style="font-size: 12px; color: #64748b; margin-top: 3px;">Salbutamol Sulfate (100 mcg)</div>
+        </div>
+        <div>
+          <span class="practo-category-badge category-rescue" style="background: rgba(234, 88, 12, 0.1); color: #ea580c; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 12px;">بخاخ إسعافي سريع (Rescue / PRN)</span>
+        </div>
+      </div>
+      <div class="practo-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 12px; background: #f8fafc; padding: 12px; border-radius: 8px;">
+        <div><strong>المواعيد:</strong> <span class="practo-schedule-badge">عند اللزوم (PRN) لضيق التنفس الحاد</span></div>
+        <div><strong>طريقة الاستخدام:</strong> <span class="practo-route-badge">استنشاق فموي</span></div>
+        <div><strong>الالتزام:</strong> <span class="practo-adherence-badge" style="color: #15803d; font-weight: 800;"><bdi class="practo-bidi-token">92 %</bdi></span></div>
+        <div><strong>الطبيب:</strong> د. طارق الغامدي (<bdi class="practo-bidi-token">SCFHS-771249</bdi>)</div>
+      </div>
+      <div class="practo-instructions-box" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #92400e; margin-top: 10px;">
+        💡 <strong>تنبيه سريري:</strong> استخدم الأنبوب المباعد (Spacer) إن لزم؛ انتظر دقيقة بين البخات؛ توجه للطوارئ إذا احتجت أكثر من 4 بخات خلال 24 ساعة.
+      </div>
+    </div>
+    <div class="practo-medication-card" data-medication-id="med_3" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px;">
+      <div class="practo-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid #f0f9ff; padding-bottom: 10px;">
+        <div>
+          <strong class="practo-med-title" style="font-size: 16px; color: #1e293b;">💊 سينجولير (Singulair)</strong>
+          <span class="practo-dosage-badge" style="background: #eef9fe; color: #0284c7; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 12px; margin-inline-start: 6px;"><bdi class="practo-bidi-token">10 mg</bdi></span>
+          <div class="practo-generic-name" style="font-size: 12px; color: #64748b; margin-top: 3px;">Montelukast Sodium (10 mg)</div>
+        </div>
+        <div>
+          <span class="practo-category-badge category-oral" style="background: rgba(22, 163, 74, 0.1); color: #16a34a; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 12px;">أقراص أو كبسولات فموية (Oral Tablet)</span>
+        </div>
+      </div>
+      <div class="practo-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 12px; background: #f8fafc; padding: 12px; border-radius: 8px;">
+        <div><strong>المواعيد:</strong> <span class="practo-schedule-badge">مرة واحدة يومياً عند النوم</span></div>
+        <div><strong>طريقة الاستخدام:</strong> <span class="practo-route-badge">فموي</span></div>
+        <div><strong>الالتزام:</strong> <span class="practo-adherence-badge" style="color: #15803d; font-weight: 800;"><bdi class="practo-bidi-token">94 %</bdi></span></div>
+        <div><strong>الطبيب:</strong> د. سارة المنصور (<bdi class="practo-bidi-token">SCFHS-882190</bdi>)</div>
+      </div>
+      <div class="practo-instructions-box" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #92400e; margin-top: 10px;">
+        💡 <strong>تنبيه سريري:</strong> تناول القرص مساءً مع أو بدون طعام؛ لا تسحق القرص؛ أبلغ الطبيب فوراً عن أي اضطرابات في النوم أو المزاج.
+      </div>
+    </div>
+  </div>
+</section>
+    <section class="healthtag-allergies-section healthtag-ar " data-testid="healthtag-allergies-section" dir="rtl" lang="ar" role="region" aria-label="HealthTag Verified Allergies Alert" style="background: #ffffff; border: 1.5px solid #dc2626; border-radius: 14px; padding: 24px; margin: 20px 0; font-family: 'Cairo', 'Tajawal', sans-serif;">
+  <div class="healthtag-allergy-governance-banner " style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%); color: #ffffff; padding: 16px 20px; border-radius: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <strong style="font-size: 15.5px; display: block;">🛡️ سجل الحساسية الدوائية والغذائية المعتمد — هيلث تاج</strong>
+      <span style="font-size: 11.5px; opacity: 0.9;">سجل فرط الحساسية السريري • موانع الاستخدام الدوائية المهددة للحياة</span>
+    </div>
+    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 6px;">🛡️ معيار هيلث تاج (HealthTag™) الرقمي لإدارة مخاطر الحساسية ومكافحة الأخطاء الدوائية • ISO 27001</span>
+  </div>
+  <div class="healthtag-critical-blackbox-banner" style="background: #fef2f2; border: 2px solid #ef4444; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; color: #991b1b;">
+    ⚠️ <strong>تنبيه سريري فوري عالي الخطورة (تحذير الصندوق الأسود - Black Box Warning)</strong>
+    <div style="font-size: 11.5px; margin-top: 3px;">المريض لديه حساسية مفرطة مهددة للحياة (بنسلين / مشتقات البيتالاكتام). يمنع صرف أو إعطاء الأدوية المحددة نهائياً.</div>
+  </div>
+  <div class="healthtag-allergy-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 14px; margin-bottom: 14px; font-size: 12px; display: flex; justify-content: space-between;">
+    <div><span>المريض: </span><strong>طارق عبد العزيز</strong></div>
+    <div><span>الرقم الطبي: </span><strong><bdi class="healthtag-bidi-token">MRN-782910</bdi></strong></div>
+  </div>
+  <div class="healthtag-allergy-summary-ribbon" style="background: #fff5f5; border: 1.5px solid #fecaca; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; gap: 14px; font-size: 12px; flex-wrap: wrap;">
+    <div><span>إجمالي الحساسيات: </span><strong style="color: #b91c1c;"><bdi class="healthtag-bidi-token">2</bdi></strong></div>
+    <div><span>حساسيات الأدوية: </span><strong style="color: #dc2626;"><bdi class="healthtag-bidi-token">2</bdi></strong></div>
+    <div><span>الأغذية والمواد: </span><strong style="color: #ea580c;"><bdi class="healthtag-bidi-token">0</bdi></strong></div>
+  </div>
+  <div class="healthtag-allergies-grid">    <div class="healthtag-allergy-card card-severity-severe" data-allergy-id="allergy_1" style="background: #ffffff; border: 1.5px solid #f87171; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; border-inline-start: 6px solid #dc2626;">
+      <div class="healthtag-allergy-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid #fef2f2; padding-bottom: 10px;">
+        <div>
+          <strong class="healthtag-allergen-title" style="font-size: 16px; color: #1e293b;">💊 بنسلين جي ومشتقات البيتالاكتام (Penicillin)</strong>
+          <span class="healthtag-category-subtitle" style="font-size: 12px; color: #64748b; display: block; margin-top: 3px;">حساسية دوائية (Drug Allergy)</span>
+        </div>
+        <div>
+          <span class="healthtag-allergy-badge" style="background: #fee2e2; color: #991b1b; border: 1.5px solid #f87171; font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 12px;">🚨 حساسية مفرطة / خطر صدمة تأقية (Severe Risk)</span>
+        </div>
+      </div>
+      <div class="healthtag-reaction-box" style="background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #7f1d1d; margin-bottom: 10px;">
+        <strong>التفاعل التحسسي الملاحظ:</strong> صدمة تأقية فورية، ضيق تنفس حاد وانقباض شعبي، ووذمة حنجرية مهددة للحياة.
+      </div>
+      <div class="healthtag-contraindication-box" style="background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #991b1b;">
+        🚫 <strong>موانع الاستخدام المحظورة:</strong> حظر مطلق ومشدد: يمنع الأموكسيسيلين، الأمبيسيلين، الأوجمنتين، وسيفالوسبورين الجيل الأول.
+      </div>
+      <div class="healthtag-allergy-meta" style="margin-top: 10px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center;">
+        <div>الطبيب: د. طارق الغامدي (<bdi class="healthtag-bidi-token">SCFHS-771249</bdi>)</div>
+        <div>تاريخ التوثيق: <bdi class="healthtag-bidi-token">2024-05-12</bdi></div>
+      </div>
+    </div>
+    <div class="healthtag-allergy-card card-severity-moderate" data-allergy-id="allergy_2" style="background: #ffffff; border: 1.5px solid #fb923c; border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; border-inline-start: 6px solid #ea580c;">
+      <div class="healthtag-allergy-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid #fef2f2; padding-bottom: 10px;">
+        <div>
+          <strong class="healthtag-allergen-title" style="font-size: 16px; color: #1e293b;">💊 أسبرين ومضادات الالتهاب غير الستيرويدية (Aspirin / NSAIDs)</strong>
+          <span class="healthtag-category-subtitle" style="font-size: 12px; color: #64748b; display: block; margin-top: 3px;">حساسية دوائية (Drug Allergy)</span>
+        </div>
+        <div>
+          <span class="healthtag-allergy-badge" style="background: #ffedd5; color: #9a3412; border: 1.5px solid #fb923c; font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 12px;">⚡ تفاعل عكسي متوسط (Moderate Reaction)</span>
+        </div>
+      </div>
+      <div class="healthtag-reaction-box" style="background: #fff5f5; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; font-size: 12px; color: #7f1d1d; margin-bottom: 10px;">
+        <strong>التفاعل التحسسي الملاحظ:</strong> تفاقم تنفسي حاد ناجم عن الأسبرين (AERD)، نوبة ربو حادة، وتورم وجهي وعائي.
+      </div>
+      <div class="healthtag-contraindication-box" style="background: #fef2f2; border: 1.5px solid #f87171; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #991b1b;">
+        🚫 <strong>موانع الاستخدام المحظورة:</strong> حظر سريري مشدد: يمنع الإيبوبروفين، النابروكسين، الفولتارين، والبروفين بكافة أشكاله.
+      </div>
+      <div class="healthtag-allergy-meta" style="margin-top: 10px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center;">
+        <div>الطبيب: د. طارق الغامدي (<bdi class="healthtag-bidi-token">SCFHS-771249</bdi>)</div>
+        <div>تاريخ التوثيق: <bdi class="healthtag-bidi-token">2025-01-20</bdi></div>
+      </div>
+    </div></div>
+  <div class="healthtag-allergies-table-container" style="display: none; margin-bottom: 18px;">
+    <table class="healthtag-allergies-table" style="width: 100%; border-collapse: collapse; font-size: 12px;">
+      <thead><tr style="background: #fef2f2; color: #991b1b;"><th>Substance</th><th>Category</th><th>Severity</th><th>Reaction</th><th>Contraindications</th><th>Date</th></tr></thead>
+      <tbody>      <tr class="healthtag-allergy-row" style="border-bottom: 1px solid #fecaca; background: #ffffff;">
+        <td style="padding: 10px 12px; font-weight: 700; color: #991b1b;">بنسلين جي ومشتقات البيتالاكتام (Penicillin)</td>
+        <td style="padding: 10px 12px;">حساسية دوائية</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #dc2626;">خطر حرج / تأقي</td>
+        <td style="padding: 10px 12px; font-size: 11px; color: #7f1d1d;">صدمة تأقية فورية، ضيق تنفس حاد وانقباض شعبي، ووذمة حنجرية مهددة للحياة.</td>
+        <td style="padding: 10px 12px; font-size: 11px; font-weight: 700; color: #b91c1c;">حظر مطلق ومشدد: يمنع الأموكسيسيلين، الأمبيسيلين، الأوجمنتين، وسيفالوسبورين الجيل الأول.</td>
+        <td style="padding: 10px 12px; font-size: 11px;"><bdi class="healthtag-bidi-token">2024-05-12</bdi></td>
+      </tr>
+      <tr class="healthtag-allergy-row" style="border-bottom: 1px solid #fecaca; background: #fef2f2;">
+        <td style="padding: 10px 12px; font-weight: 700; color: #991b1b;">أسبرين ومضادات الالتهاب غير الستيرويدية (Aspirin / NSAIDs)</td>
+        <td style="padding: 10px 12px;">حساسية دوائية</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #ea580c;">تفاعل متوسط</td>
+        <td style="padding: 10px 12px; font-size: 11px; color: #7f1d1d;">تفاقم تنفسي حاد ناجم عن الأسبرين (AERD)، نوبة ربو حادة، وتورم وجهي وعائي.</td>
+        <td style="padding: 10px 12px; font-size: 11px; font-weight: 700; color: #b91c1c;">حظر سريري مشدد: يمنع الإيبوبروفين، النابروكسين، الفولتارين، والبروفين بكافة أشكاله.</td>
+        <td style="padding: 10px 12px; font-size: 11px;"><bdi class="healthtag-bidi-token">2025-01-20</bdi></td>
+      </tr></tbody>
+    </table>
+  </div>
+  <div class="healthtag-safety-notice" style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 10px 14px; font-size: 11.5px; color: #92400e;">
+    🩺 <strong>توجيه ملزم: </strong>يجب مراجعة الفحص التلقائي للتداخلات وموانع الاستخدام قبل اعتماد أي علاج.
+  </div>
+</section>
+    <section class="teladoc-history-section teladoc-history-ar" dir="rtl" lang="ar" data-testid="teladoc-history-root" style="font-family: 'Cairo', 'Tajawal', sans-serif; text-align: right;">
+  <div class="teladoc-governance-banner">
+    <div>
+      <h2>🛡️ سجل الأمراض المزمنة والعمليات الجراحية السابقة (Teladoc Health™)</h2>
+      <p>التوثيق الطبي الدائم للأمراض المزمنة (الربو، السكري، الضغط، أمراض القلب) والعمليات الجراحية السابقة</p>
+    </div>
+    <div class="teladoc-governance-badge">
+      <span>🌐 ISO 13485 / JCI Chronic Whole-Person Care</span>
+    </div>
+  </div>
+
+  <div class="teladoc-patient-strip">
+    <div>
+      <strong>المريض:</strong> <span class="teladoc-patient-name">طارق عبد العزيز</span>
+      &nbsp;|&nbsp;
+      <strong>رقم الهوية:</strong> <bdi class="teladoc-bidi-token">pat_tariq_respiratory</bdi>
+    </div>
+    <div>
+      <strong>رقم الملف الطبي:</strong> <bdi class="teladoc-bidi-token">MRN-782910</bdi>
+      &nbsp;|&nbsp;
+      <strong>تاريخ التدقيق:</strong> <bdi class="teladoc-bidi-token">2026-10-31</bdi>
+    </div>
+  </div>
+
+  <div class="teladoc-summary-ribbon">
+    <div class="teladoc-summary-card">
+      <div class="teladoc-summary-value"><bdi class="teladoc-bidi-token">4</bdi></div>
+      <div class="teladoc-summary-label">إجمالي الأمراض المزمنة</div>
+    </div>
+    <div class="teladoc-summary-card">
+      <div class="teladoc-summary-value"><bdi class="teladoc-bidi-token">2</bdi></div>
+      <div class="teladoc-summary-label">العمليات الجراحية المسجلة</div>
+    </div>
+    <div class="teladoc-summary-card">
+      <div class="teladoc-summary-value"><bdi class="teladoc-bidi-token" style="color: #16a34a;">50%</bdi></div>
+      <div class="teladoc-summary-label">مؤشر السيطرة والانتظام</div>
+    </div>
+    <div class="teladoc-summary-card">
+      <div class="teladoc-summary-value" style="font-size: 1.05rem;">منتظمة (متابعة كل 3 أشهر)</div>
+      <div class="teladoc-summary-label">المتابعة السريرية الدورية</div>
+    </div>
+  </div>
+
+  <h3 class="teladoc-subheading">🩺 الأمراض والحالات المزمنة الموثقة وحالة الانضباط</h3>
+  <div class="teladoc-conditions-grid">
+    <div class="teladoc-condition-card control-controlled" data-condition-id="COND-01">
+      <div>
+        <div class="teladoc-card-title-row">
+          <h4 class="teladoc-condition-name">الربو الشعبي القصبي (حالة متوسطة مستمرة)</h4>
+          <span class="teladoc-control-pill control-controlled">🟢 مضبوط ومستقر سريرياً</span>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>تاريخ البداية:</strong> <bdi class="teladoc-bidi-token">2018-04-15</bdi>
+ &nbsp;|&nbsp; <code>ICD-10 J45.40</code>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>الحالة السريرية:</strong> نشط / مزمن
+        </div>
+      </div>
+      <div class="teladoc-regimen-box">
+        <strong>البروتوكول العلاجي الحالي:</strong>
+        <div>بوديزونيد/فورموتيرول 160/4.5 ميكروجرام (بخاخ مرتين يومياً)</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;"><em>مضبوط بشكل جيد ومستقر سريرياً</em></div>
+      </div>
+    </div>
+    <div class="teladoc-condition-card control-monitored" data-condition-id="COND-02">
+      <div>
+        <div class="teladoc-card-title-row">
+          <h4 class="teladoc-condition-name">داء السكري من النوع الثاني (Type 2 Diabetes)</h4>
+          <span class="teladoc-control-pill control-monitored">🟡 تحت الملاحظة والمتابعة</span>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>تاريخ البداية:</strong> <bdi class="teladoc-bidi-token">2020-09-10</bdi>
+ &nbsp;|&nbsp; <code>ICD-10 E11.9</code>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>الحالة السريرية:</strong> نشط / متابعة دورية
+        </div>
+      </div>
+      <div class="teladoc-regimen-box">
+        <strong>البروتوكول العلاجي الحالي:</strong>
+        <div>ميتفورمين 1000 ملغ مرتين يومياً + إمباغليفلوزين 10 ملغ يومياً</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;"><em>آخر تحليل تراكمي 7.2%</em></div>
+      </div>
+    </div>
+    <div class="teladoc-condition-card control-uncontrolled" data-condition-id="COND-03">
+      <div>
+        <div class="teladoc-card-title-row">
+          <h4 class="teladoc-condition-name">ارتفاع ضغط الدم الشرياني (Hypertension)</h4>
+          <span class="teladoc-control-pill control-uncontrolled">🔴 غير منضبط / بحاجة لتعديل الخطة</span>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>تاريخ البداية:</strong> <bdi class="teladoc-bidi-token">2021-02-18</bdi>
+ &nbsp;|&nbsp; <code>ICD-10 I10</code>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>الحالة السريرية:</strong> نشط / غير منضبط
+        </div>
+      </div>
+      <div class="teladoc-regimen-box">
+        <strong>البروتوكول العلاجي الحالي:</strong>
+        <div>أملوديبين 5 ملغ صباحاً + بيريندوبريل 5 ملغ</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;"><em>قراءات متذبذبة تحتاج إعادة تقييم</em></div>
+      </div>
+    </div>
+    <div class="teladoc-condition-card control-controlled" data-condition-id="COND-04">
+      <div>
+        <div class="teladoc-card-title-row">
+          <h4 class="teladoc-condition-name">أمراض القلب والشرايين التاجية (CVD Prevention)</h4>
+          <span class="teladoc-control-pill control-controlled">🟢 مضبوط ومستقر سريرياً</span>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>تاريخ البداية:</strong> <bdi class="teladoc-bidi-token">2023-01-14</bdi>
+ &nbsp;|&nbsp; <code>ICD-10 I25.10</code>
+        </div>
+        <div class="teladoc-meta-line">
+          <strong>الحالة السريرية:</strong> وقائي / مستقر
+        </div>
+      </div>
+      <div class="teladoc-regimen-box">
+        <strong>البروتوكول العلاجي الحالي:</strong>
+        <div>أتورفاستاتين 20 ملغ يومياً + أسبرين 81 ملغ مغلف معوياً</div>
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;"><em>الدهون الثلاثية والكوليسترول ضمن المعدل الطبيعي</em></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="teladoc-subheading">🏥 سجل العمليات الجراحية السابقة والتداخلات</h3>
+  <div class="teladoc-surgeries-grid">
+    <div class="teladoc-surgery-card" data-surgery-id="SURG-01">
+      <h4 class="teladoc-surgery-name">🔪 استئصال المرارة بالمنظار (Laparoscopic Cholecystectomy)</h4>
+      <div class="teladoc-meta-line">
+        <strong>تاريخ الجراحة:</strong> <bdi class="teladoc-bidi-token">2021-11-04</bdi>
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>المنشأة الطبية:</strong> مستشفى كليفلاند كلينك أبوظبي
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>الجراح المشرف:</strong> د. طارق الهاشمي
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>دواعي التدخل:</strong> حصوات المرارة العرضية
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>الغرسات والأجهزة:</strong> مشابك جراحية تيتانيوم
+      </div>
+      <div style="background: #e0f2fe; border-radius: 4px; padding: 6px 10px; font-size: 0.78rem; color: #0369a1; margin-top: 6px;">
+        <strong>حالة التعافي والنتيجة:</strong> تعافي تام دون مضاعفات
+      </div>
+    </div>
+    <div class="teladoc-surgery-card" data-surgery-id="SURG-02">
+      <h4 class="teladoc-surgery-name">🔪 إصلاح الفتق الإربي الأيسر (Left Inguinal Hernia)</h4>
+      <div class="teladoc-meta-line">
+        <strong>تاريخ الجراحة:</strong> <bdi class="teladoc-bidi-token">2019-06-20</bdi>
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>المنشأة الطبية:</strong> مستشفى الملك فيصل التخصصي
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>الجراح المشرف:</strong> د. منى السبيعي
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>دواعي التدخل:</strong> فتق إربي غير مباشر
+      </div>
+      <div class="teladoc-meta-line">
+        <strong>الغرسات والأجهزة:</strong> شبكة بولي بروبيلين 10×15 سم
+      </div>
+      <div style="background: #e0f2fe; border-radius: 4px; padding: 6px 10px; font-size: 0.78rem; color: #0369a1; margin-top: 6px;">
+        <strong>حالة التعافي والنتيجة:</strong> التئام ممتاز واستعادة النشاط
+      </div>
+    </div>
+  </div>
+  <div class="teladoc-surgeries-table-container">
+    <table class="teladoc-surgeries-table" style="text-align: right;">
+      <thead>
+        <tr>
+          <th>اسم العملية الجراحية</th>
+          <th>تاريخ الإجراء</th>
+          <th>المنشأة الطبية</th>
+          <th>الجراح المشرف</th>
+          <th>الغرسات والأجهزة</th>
+          <th>النتيجة وحالة التعافي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>استئصال المرارة بالمنظار (Laparoscopic Cholecystectomy)</strong></td>
+          <td><bdi class="teladoc-bidi-token">2021-11-04</bdi></td>
+          <td>مستشفى كليفلاند كلينك أبوظبي</td>
+          <td>د. طارق الهاشمي</td>
+          <td>مشابك جراحية تيتانيوم</td>
+          <td>تعافي تام دون مضاعفات</td>
+        </tr>
+        <tr>
+          <td><strong>إصلاح الفتق الإربي الأيسر (Left Inguinal Hernia)</strong></td>
+          <td><bdi class="teladoc-bidi-token">2019-06-20</bdi></td>
+          <td>مستشفى الملك فيصل التخصصي</td>
+          <td>د. منى السبيعي</td>
+          <td>شبكة بولي بروبيلين 10×15 سم</td>
+          <td>التئام ممتاز واستعادة النشاط</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="teladoc-directive-box">
+    <span style="font-size: 1.3rem;">⚠️</span>
+    <div>
+      <strong>توجيه إكلينيكي ملزم (بروتوكول تيلادوك هيلث):</strong> 
+      <span>يجب مراجعة استقرار الأمراض المزمنة والتاريخ الجراحي قبل وصف أدوية جديدة أو التدخل الجراحي/التخدير لتفادي التداخلات الدوائية ومخاطر التخدير.</span>
+    </div>
+  </div>
+
+  <div class="teladoc-footer-seal">
+    <span>سجل تيلادوك المعتمد مشفر برقم الملف الطبي — <bdi class="teladoc-bidi-token">MRN-782910</bdi> — <bdi class="teladoc-bidi-token">2026-10-31</bdi></span>
+  </div>
+</section>
+    <!-- Doctolib™ Secure Clinical Email Notification & Encrypted Dispatch Container -->
+<section class="doctolib-email-section doctolib-email-ar" dir="rtl" lang="ar" data-doctolib-email="true" style="font-family: 'Cairo', 'Tajawal', sans-serif; text-align: right;">
+  <div class="doctolib-header-banner">
+    <div class="doctolib-governance-badge">
+      <span>🛡️ معيار دوكتوليب (Doctolib™) للتسليم الإكلينيكي الآمن المشفر</span>
+    </div>
+    <h3>إشعار اعتماد ومشاركة التقرير الطبي برابط آمن مشفر (Doctolib™)</h3>
+    <p>إرسال إشعار فوري للمريض عبر البريد الإلكتروني مع رابط مشفر لتحميل التقرير فور اعتماده من الطبيب</p>
+  </div>
+  <div class="doctolib-email-meta-strip">
+    <div class="doctolib-meta-item">
+      <span class="doctolib-meta-label">البريد الإلكتروني للمستلم</span>
+      <span class="doctolib-meta-val"><bdi class="doctolib-bidi-token">patient.smith@example.com</bdi></span>
+    </div>
+    <div class="doctolib-meta-item">
+      <span class="doctolib-meta-label">الرمز المرجعي للتقرير</span>
+      <span class="doctolib-meta-val"><bdi class="doctolib-bidi-token">case_nuvoair_asthma_01</bdi></span>
+    </div>
+    <div class="doctolib-meta-item">
+      <span class="doctolib-meta-label">الطبيب المصادق والمعتمد</span>
+      <span class="doctolib-meta-val">د. سارة خليل (استشاري الأمراض الصدرية والعناية المركزة)</span>
+    </div>
+    <div class="doctolib-meta-item">
+      <span class="doctolib-meta-label">تاريخ ووقت المصادقة الإكلينيكية</span>
+      <span class="doctolib-meta-val"><bdi class="doctolib-bidi-token">2026-11-04T20:49:04.974Z</bdi></span>
+    </div>
+    <div class="doctolib-meta-item">
+      <span class="doctolib-meta-label">صلاحية الرابط</span>
+      <span class="doctolib-expiry-pill">72 ساعة</span>
+    </div>
+  </div>
+  <div class="doctolib-download-card">
+    <a href="https://healthvibe.app/reports/download?token=enc_7c986ee6784b39fda064b8d2e646a308" class="doctolib-download-btn doctolib-download-cta" target="_blank" rel="noopener noreferrer"><span>📥 تحميل التقرير الطبي المعتمد (PDF مشفر)</span></a>
+    <div class="doctolib-expiry-badge">⏱️ الرابط صالح لمدة 72 ساعة فقط للحفاظ على خصوصيتك</div>
+    <div class="doctolib-token-box">
+      <code><bdi class="doctolib-bidi-token">https://healthvibe.app/reports/download?token=enc_7c986ee6784b39fda064b8d2e646a308</bdi></code>
+    </div>
+  </div>
+  <div class="doctolib-zero-phi-notice">
+    <strong>🛡️ Zero-PHI: </strong>إشعار أمان: لا يحتوي متن البريد الإلكتروني على تفاصيل تشخيصية لحماية خصوصية بياناتك الصحية (GDPR/HIPAA)
+  </div>
+  <div class="doctolib-pin-notice">
+    <strong>🔐 PIN / 2FA: </strong>يتطلب فتح الملف إدخال رمز التحقق (PIN) أو المصادقة الثنائية
+  </div>
+  <div class="doctolib-qr-container">
+    <svg class="doctolib-qr-svg" viewBox="0 0 100 100" role="img" aria-label="Verification QR">
+      <rect width="100" height="100" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+      <rect x="10" y="10" width="24" height="24" fill="#0f172a"/>
+      <rect x="14" y="14" width="16" height="16" fill="#ffffff"/>
+      <rect x="18" y="18" width="8" height="8" fill="#0284c7"/>
+      <rect x="66" y="10" width="24" height="24" fill="#0f172a"/>
+      <rect x="70" y="14" width="16" height="16" fill="#ffffff"/>
+      <rect x="74" y="18" width="8" height="8" fill="#0284c7"/>
+      <rect x="10" y="66" width="24" height="24" fill="#0f172a"/>
+      <rect x="14" y="70" width="16" height="16" fill="#ffffff"/>
+      <rect x="18" y="74" width="8" height="8" fill="#0284c7"/>
+      <circle cx="50" cy="50" r="10" fill="#16a34a"/>
+    </svg>
+    <div class="doctolib-qr-caption">
+      <strong>رمز الاستجابة السريعة (QR) للتحقق الفوري</strong><br/>
+      <span>تنبيه أمان: تأكد دائماً أن الرابط يبدأ بنطاق healthvibe.app الرسمي</span>
+    </div>
+  </div>
+  <div class="doctolib-actions-row">
+    <button type="button" class="doctolib-action-btn-secondary doctolib-copy-btn">📋 نسخ الرابط المشفر الآمن</button>
+    <button type="button" class="doctolib-action-btn-secondary doctolib-resend-btn">🔄 إعادة إرسال الإشعار برابط جديد</button>
+  </div>
+  <div style="margin-top: 14px; text-align: center; font-size: 11px; color: #94a3b8;">
+    <bdi class="doctolib-bidi-token">إشعار دوكتوليب المشفر المعتمد برقم الملف الطبي • مركز هيلث فايب الطبي • تم تسجيل كافة عمليات الوصول في سجل التدقيق الأمني لمنع الوصول غير المصرح به</bdi>
+  </div>
+</section>
+    <!-- Vezeeta™ Official WhatsApp Business Notification & Encrypted Dispatch Container -->
+<section class="vezeeta-whatsapp-section vezeeta-whatsapp-ar" dir="rtl" lang="ar" data-vezeeta-whatsapp="true" style="font-family: 'Cairo', 'Tajawal', sans-serif; text-align: right;">
+  <div class="vezeeta-header-banner">
+    <div class="vezeeta-governance-badge">
+      <span>🛡️ تكامل WhatsApp Business API الرسمي • معيار فيزيتا (Vezeeta™)</span>
+    </div>
+    <h3>إشعار التقرير الطبي عبر واتساب للأعمال (Vezeeta™)</h3>
+    <p>تكامل رسمي مع WhatsApp Business API لإرسال إشعار صدور التقرير ورابط التحميل الآمن للمريض</p>
+  </div>
+  <div class="vezeeta-meta-strip">
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">رقم هاتف المريض (WhatsApp)</span>
+      <span class="vezeeta-meta-val"><bdi class="vezeeta-bidi-token">+966 50 123 4567</bdi></span>
+    </div>
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">الرمز المرجعي للتقرير</span>
+      <span class="vezeeta-meta-val"><bdi class="vezeeta-bidi-token">case_nuvoair_asthma_01</bdi></span>
+    </div>
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">الطبيب المصادق والمعتمد</span>
+      <span class="vezeeta-meta-val">د. سارة خليل (استشاري الأمراض الصدرية والعناية المركزة)</span>
+    </div>
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">تاريخ ووقت المصادقة الإكلينيكية</span>
+      <span class="vezeeta-meta-val"><bdi class="vezeeta-bidi-token">2026-11-04T20:49:04.974Z</bdi></span>
+    </div>
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">معرّف القالب</span>
+      <span class="vezeeta-meta-val"><bdi class="vezeeta-bidi-token">hv_clinical_report_ready_v1</bdi></span>
+    </div>
+    <div class="vezeeta-meta-item">
+      <span class="vezeeta-meta-label">الحالة</span>
+      <span class="vezeeta-expiry-pill">تم التسليم ✓✓</span>
+    </div>
+  </div>
+  <div class="vezeeta-chat-preview-card">
+    <div class="vezeeta-bubble">
+      <div class="vezeeta-bubble-header">
+        <div class="vezeeta-sender-brand">
+          <span>HealthVibe Clinic</span>
+          <span class="vezeeta-verified-check">✓</span>
+          <span style="font-size: 11px; color: #128C7E; font-weight: normal; margin-inline-start: 6px;">• Official WhatsApp Business</span>
+        </div>
+        <span style="font-size: 11px; color: #667781;"><bdi class="vezeeta-bidi-token">2026-11-04T20:49:04.974Z</bdi></span>
+      </div>
+      <div class="vezeeta-bubble-body">
+        <p style="margin: 0 0 8px 0;">عزيزي طارق عبد العزيز، تقريرك الطبي المعتمد (case_nuvoair_asthma_01) جاهز الآن ومصادق عليه من قبل د. سارة خليل.</p>
+        <p style="margin: 0 0 12px 0; color: #4b5563; font-size: 12.5px;">صلاحية الرابط المشفر: 72 ساعة • نافذة الرسائل التفاعلية: 24 ساعة</p>
+        <a href="https://healthvibe.app/reports/download?token=vzt_73dccf5e14e92569ae53ac6abc2240fc" class="vezeeta-whatsapp-cta-btn" target="_blank" rel="noopener noreferrer"><span>📥 عرض وتحميل التقرير الطبي (رابط مشفر)</span></a>
+      </div>
+    </div>
+    <div class="vezeeta-token-box">
+      <code><bdi class="vezeeta-bidi-token">https://healthvibe.app/reports/download?token=vzt_73dccf5e14e92569ae53ac6abc2240fc</bdi></code>
+    </div>
+  </div>
+  <div class="vezeeta-zero-phi-notice">
+    <strong>🛡️ Zero-PHI: </strong>إشعار الخصوصية: لا يحتوي متن رسالة واتساب على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)
+  </div>
+  <div class="vezeeta-pin-notice">
+    <strong>🔐 PIN / 2FA: </strong>حماية إضافية: يتطلب فتح التقرير إدخال رمز التحقق الشخصي (PIN) لضمان خصوصية المحادثة
+  </div>
+  <div class="vezeeta-qr-container">
+    <svg class="vezeeta-qr-svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+      <rect width="64" height="64" rx="8" fill="#F0FDF4"/>
+      <rect x="8" y="8" width="16" height="16" rx="2" fill="#15803D"/>
+      <rect x="12" y="12" width="8" height="8" fill="#FFFFFF"/>
+      <rect x="40" y="8" width="16" height="16" rx="2" fill="#15803D"/>
+      <rect x="44" y="12" width="8" height="8" fill="#FFFFFF"/>
+      <rect x="8" y="40" width="16" height="16" rx="2" fill="#15803D"/>
+      <rect x="12" y="44" width="8" height="8" fill="#FFFFFF"/>
+      <circle cx="32" cy="32" r="5" fill="#25D366"/>
+    </svg>
+    <div class="vezeeta-qr-caption">
+      <strong>رمز الاستجابة السريعة (QR) للتحقق الفوري</strong><br/>
+      <span>تم توثيق إرسال وتنزيل الرابط بالكامل في سجل التدقيق الأمني غير القابل للتعديل</span>
+    </div>
+  </div>
+  <div class="vezeeta-actions-row">
+    <a href="https://wa.me/966501234567?text=HealthVibe%3A%20Report%20case_nuvoair_asthma_01" class="vezeeta-secondary-btn" target="_blank">💬 إرسال التقرير عبر WhatsApp الرسمي</a>
+    <button type="button" class="vezeeta-secondary-btn">📋 نسخ الرابط المشفر</button>
+  </div>
+  <div style="margin-top: 14px; text-align: center; font-size: 11px; color: #94a3b8;">
+    <bdi class="vezeeta-bidi-token">ختم وتكامل فيزيتا الرسمي المشفر عبر واتساب للأعمال • مركز هيلث فايب الطبي • تم توثيق إرسال وتنزيل الرابط بالكامل في سجل التدقيق الأمني غير القابل للتعديل</bdi>
+  </div>
+</section>
+    <!-- Kry™ Secure Clinical SMS Notification & Short Link Dispatch -->
+<section class="kry-sms-section kry-sms-ar" dir="rtl" lang="ar" data-kry-sms="true" style="font-family: 'Cairo', 'Tajawal', sans-serif; text-align: right;">
+  <div class="kry-header-banner">
+    <div class="kry-governance-badge">
+      <span>🛡️ إشعار الرسائل النصية الآمنة (SMS) • معيار كراي (Kry™)</span>
+    </div>
+    <h3>إشعار التقرير الطبي عبر الرسائل النصية القصيرة الآمنة (Kry™)</h3>
+    <p>إرسال رسالة SMS قصيرة لرقم هاتف المريض تخطره باعتماد الطبيب للتقرير مع رابط مختصر آمن لا يكشف أي بيانات حساسة</p>
+  </div>
+  <div class="kry-meta-strip">
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">رقم هاتف المريض (SMS)</span>
+      <span class="kry-meta-val"><bdi class="kry-bidi-token">+46 70 123 4567</bdi></span>
+    </div>
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">الرمز المرجعي للتقرير</span>
+      <span class="kry-meta-val"><bdi class="kry-bidi-token">case_nuvoair_asthma_01</bdi></span>
+    </div>
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">الطبيب المصادق والمعتمد</span>
+      <span class="kry-meta-val">د. هنريك ليندبرغ</span>
+    </div>
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">تاريخ ووقت المصادقة الإكلينيكية</span>
+      <span class="kry-meta-val"><bdi class="kry-bidi-token">2026-11-04T20:49:04.974Z</bdi></span>
+    </div>
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">معرّف الرابط المختصر الآمن</span>
+      <span class="kry-meta-val"><bdi class="kry-bidi-token">k7x9m2</bdi></span>
+    </div>
+    <div class="kry-meta-item">
+      <span class="kry-meta-label">حالة تسليم الرسالة</span>
+      <span class="kry-meta-val"><span class="kry-expiry-badge kry-expiry-pill">تم التسليم لهاتف المريض بنجاح ✓✓</span></span>
+    </div>
+  </div>
+  <div class="kry-sms-preview-card">
+    <div class="kry-sms-bubble">
+      <div class="kry-bubble-header">
+        <div class="kry-sender-brand">
+          <span class="kry-sender-id">Kry Health</span>
+          <span class="kry-verified-check">✓</span>
+          <span style="font-size: 11px; color: #7c3aed; font-weight: normal; margin-inline-start: 6px;">• Secure SMS Notification</span>
+        </div>
+        <span style="font-size: 11px; color: #64748b;"><bdi class="kry-bidi-token">2026-11-04T20:49:04.974Z</bdi></span>
+      </div>
+      <div class="kry-bubble-body">
+        <p style="margin: 0 0 8px 0;">عزيزي طارق عبد العزيز، تقريرك الطبي المعتمد (case_nuvoair_asthma_01) جاهز الآن ومصادق عليه من قبل د. هنريك ليندبرغ. افتح الرابط الآمن للمصادقة وتنزيل التقرير:</p>
+        <p style="margin: 0 0 8px 0; font-weight: 700; color: #6d28d9;"><bdi class="kry-bidi-token"><a href="https://kry.care/r/k7x9m2" style="color: #6d28d9; text-decoration: underline;">https://kry.care/r/k7x9m2</a></bdi></p>
+        <p style="margin: 0 0 12px 0; color: #475569; font-size: 12.5px;">صلاحية الرابط المشفر: 72 ساعة • يتطلب المصادقة بالهوية الرقمية</p>
+        <a href="https://healthvibe.app/reports/download?token=kry_4522b6b4a1275390dfaa14a020e61b19" class="kry-sms-cta-btn" target="_blank" rel="noopener noreferrer" id="btn-kry-sms-download"><span>📱 فتح الرابط الآمن والمصادقة وتنزيل التقرير</span></a>
+      </div>
+    </div>
+    <div class="kry-token-box">
+      <span>Token: <bdi class="kry-bidi-token">kry_4522b6b4a1275390dfaa14a020e61b19</bdi> • Short Link: <bdi class="kry-bidi-token">https://kry.care/r/k7x9m2</bdi></span>
+    </div>
+  </div>
+  <div class="kry-zero-phi-notice">
+    <strong>🔒 معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA):</strong>
+    <p style="margin: 4px 0 0 0;">إشعار الخصوصية: لا يحتوي متن رسالة SMS على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)</p>
+  </div>
+  <div class="kry-auth-notice">
+    <strong>🔐 توجيه المصادقة المعتمدة (الهوية الرقمية / BankID / 2FA / PIN):</strong>
+    <p style="margin: 4px 0 0 0;">توجيه المصادقة المعتمدة (الهوية الرقمية / BankID / 2FA / PIN): يتطلب فتح التقرير الطبي المصادقة الثنائية لضمان وصول المريض المخول فقط</p>
+  </div>
+  <div class="kry-qr-container">
+    <svg class="kry-qr-svg" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="64" height="64" rx="8" fill="#F5F3FF"/>
+      <rect x="8" y="8" width="16" height="16" rx="2" fill="#6D28D9"/>
+      <rect x="12" y="12" width="8" height="8" fill="#FFFFFF"/>
+      <rect x="40" y="8" width="16" height="16" rx="2" fill="#6D28D9"/>
+      <rect x="44" y="12" width="8" height="8" fill="#FFFFFF"/>
+      <rect x="8" y="40" width="16" height="16" rx="2" fill="#6D28D9"/>
+      <rect x="12" y="44" width="8" height="8" fill="#FFFFFF"/>
+      <circle cx="32" cy="32" r="5" fill="#7C3AED"/>
+      <rect x="30" y="10" width="4" height="8" fill="#6D28D9"/>
+      <rect x="10" y="30" width="8" height="4" fill="#6D28D9"/>
+      <rect x="46" y="30" width="8" height="4" fill="#6D28D9"/>
+      <rect x="30" y="46" width="4" height="8" fill="#6D28D9"/>
+    </svg>
+    <div>
+      <strong style="color: #4c1d95; font-size: 13px;">رمز الاستجابة السريعة (QR) للتحقق الفوري</strong>
+      <p style="margin: 3px 0 0 0; font-size: 12px; color: #5b21b6;">تم توثيق إرسال وتنزيل الرابط بالكامل في سجل التدقيق الأمني غير القابل للتعديل</p>
+    </div>
+  </div>
+  <div class="kry-actions-row">
+    <button type="button" class="kry-secondary-btn" id="btn-kry-resend-sms">📨 إعادة إرسال رسالة SMS</button>
+    <button type="button" class="kry-secondary-btn" id="btn-kry-copy-link">📋 نسخ الرابط المختصر المشفر</button>
+  </div>
+  <div class="kry-footer-seal" style="text-align: center; margin-top: 14px; font-size: 11.5px; color: #64748b;">
+    <span><bdi class="kry-bidi-token">ختم وتكامل كراي الرسمي المشفر للرسائل النصية الآمنة • مركز كراي / هيلث فايب الطبي</bdi></span>
+  </div>
+</section>
+    <section class="onemedical-full-history-export onemedical-export-ar onemedical-ar" data-patient-id="MRN-782910" dir="rtl" lang="ar" style="font-family: 'Cairo', 'Tajawal', sans-serif; text-align: right; background: #fbfbf9; border: 2px solid #00473e; border-radius: 12px; padding: 20px; margin: 20px 0; color: #1a202c;"><div class="onemedical-export-header" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px;"><div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;"><div style="display: flex; align-items: center; gap: 8px;"><div style="width: 32px; height: 32px; background: #00473e; color: #ffffff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold;">1M</div><span style="font-size: 18px; font-weight: 800; color: #00473e;">One Medical™</span></div><div class="onemedical-export-governance-badge" style="background: #e8f5e9; color: #00473e; border: 1px solid #a5d6a7; padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: bold;">🛡️ سجل ون ميديكال الطبي الموحد • ملف النقل للمستشفيات الخارجية (One Medical™ Standard)</div></div><h2 style="font-size: 20px; font-weight: 800; color: #0f3930; margin: 8px 0 4px 0;">تصدير ملخص السجل الطبي الكامل (Full Medical History Export)</h2><p style="font-size: 12px; color: #4a5568; margin: 0;">ملف سريري موحد وشامل لكافة التقييمات، الفحوصات، المؤشرات الحيوية، والأدوية السابقة لتقديمه عند زيارة مستشفى خارجي</p></div><div class="onemedical-hospital-transfer-notice" style="background: #e6f4ea; border-left: 4px solid #008566; border-right: 4px solid #008566; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #0f3930;">🏥 إشعار التحويل الخارجي: هذا المستند يمثل سجلاً سريرياً مجمعاً موثقاً يتوافق مع معايير HL7 FHIR و ISO 27701 لتقديمه لمكاتب الدخول وأقسام الطوارئ في المستشفيات الخارجية</div><div class="onemedical-export-meta-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; background: #f4f8f6; border: 1px solid #d1e7dd; border-radius: 8px; padding: 12px; margin-bottom: 16px;"><div><div style="font-size: 11px; color: #64748b;">اسم المريض</div><div style="font-weight: bold; font-size: 13px; color: #0f3930;">طارق عبد العزيز</div></div><div><div style="font-size: 11px; color: #64748b;">رقم السجل الطبي</div><div style="font-weight: bold; font-size: 13px; color: #0f3930;"><bdi class="onemedical-bidi-token">MRN-782910</bdi></div></div><div><div style="font-size: 11px; color: #64748b;">البيانات</div><div style="font-weight: bold; font-size: 13px; color: #0f3930;">42 • ذكر</div></div><div><div style="font-size: 11px; color: #64748b;">إجمالي الزيارات</div><div style="font-weight: bold; font-size: 13px; color: #0f3930;"><bdi class="onemedical-bidi-token">2</bdi></div></div><div><div style="font-size: 11px; color: #64748b;">تاريخ الإصدار</div><div style="font-weight: bold; font-size: 13px; color: #0f3930;"><bdi class="onemedical-bidi-token">2026-11-04T20:49:04.975Z</bdi></div></div></div><div class="onemedical-export-dossier-grid"><div class="onemedical-export-encounters" style="margin-bottom: 16px;"><h3 style="font-size: 14px; font-weight: bold; color: #00473e; margin-bottom: 8px;">🕒 سجل الزيارات والتقييمات السريرية</h3><div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-bottom: 8px; background: #fafafa; border-left: 4px solid #b45309; border-right: 4px solid #b45309;"><div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 13px; color: #0f3930;"><span><bdi class="onemedical-bidi-token">2026-10-28</bdi> • استشاري الأمراض الصدرية والباطنة (د. هنريك ليندبرغ)</span><span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: #f0fdf4; color: #b45309;">MODERATE</span></div><div style="font-weight: 600; color: #1e293b; margin: 4px 0;">تفاقم معتدل في حساسية الصدر والربو القصبي</div><div style="font-size: 12px; color: #64748b;">تم وصف موسع الشعب الهوائية وبوديزونيد وتحديد جدول قياس ذروة التدفق الزفيري الليلي.</div></div><div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; margin-bottom: 8px; background: #fafafa; border-left: 4px solid #008566; border-right: 4px solid #008566;"><div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 13px; color: #0f3930;"><span><bdi class="onemedical-bidi-token">2026-08-14</bdi> • استشارية أمراض القلب والأوعية الدموية (د. ماريا المنصور)</span><span style="font-size: 11px; padding: 2px 8px; border-radius: 12px; background: #f0fdf4; color: #008566;">LOW</span></div><div style="font-weight: 600; color: #1e293b; margin: 4px 0;">ارتفاع ضغط الدم الأولي من المرحلة الأولى (منضبط علاجياً)</div><div style="font-size: 12px; color: #64748b;">ضغط الدم مستقر مع جرعة أملوديبين 5 ملغ، ونتائج هولتر 24 ساعة طبيعية.</div></div></div><div class="onemedical-export-alerts-box" style="background: #fff8f5; border: 1px solid #ffccba; border-radius: 8px; padding: 12px; margin-bottom: 16px;"><h3 style="font-size: 14px; font-weight: bold; color: #bf2600; margin: 0 0 6px 0;">🚨 الأمراض المزمنة المسجلة والحساسية المفرطة</h3><div style="font-size: 12px; color: #1e293b; margin-bottom: 4px;"><strong>المزمنة:</strong> الربو القصبي المعتدل (J45.40) • ارتفاع ضغط الدم الشرياني الأولي (I10)</div><div style="font-size: 12px; color: #bf2600;"><strong>الحساسية:</strong> البنسلين ومضادات البيتا لاكتام (خطر حساسية مفرطة شديدة) • مركبات السلفا (طفح جلدي تحسسي معتدل)</div></div><div class="onemedical-export-medications" style="margin-bottom: 16px;"><h3 style="font-size: 14px; font-weight: bold; color: #00473e; margin-bottom: 8px;">💊 الأدوية الفعالة الحالية</h3><table class="onemedical-export-medications-table" style="width: 100%; border-collapse: collapse; font-size: 12px;"><thead><tr style="background: #f8fafc;"><th style="border: 1px solid #e2e8f0; padding: 6px;">الدواء</th><th style="border: 1px solid #e2e8f0; padding: 6px;">الجرعة</th><th style="border: 1px solid #e2e8f0; padding: 6px;">التكرار</th><th style="border: 1px solid #e2e8f0; padding: 6px;">الطبيب</th></tr></thead><tbody><tr><td style="border: 1px solid #e2e8f0; padding: 6px 8px;"><strong>بوديزونيد / فورموتيرول 160/4.5 ميكروغرام</strong></td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;"><bdi class="onemedical-bidi-token">بختان</bdi></td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;">مرتان يومياً</td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;">د. هنريك ليندبرغ</td></tr><tr><td style="border: 1px solid #e2e8f0; padding: 6px 8px;"><strong>أملوديبين بيسيلات 5 ملغ</strong></td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;"><bdi class="onemedical-bidi-token">قرص واحد</bdi></td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;">مرة يومياً صباحاً</td><td style="border: 1px solid #e2e8f0; padding: 6px 8px;">د. ماريا المنصور</td></tr></tbody></table></div><div class="onemedical-export-vitals" style="margin-bottom: 16px;"><h3 style="font-size: 14px; font-weight: bold; color: #00473e; margin-bottom: 8px;">📊 المؤشرات الحيوية الأساسية</h3><div class="onemedical-export-vitals-strip" style="display: flex; gap: 10px; flex-wrap: wrap;"><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; text-align: center;"><div style="font-size: 11px; color: #64748b;">BP</div><div style="font-size: 14px; font-weight: bold; color: #00473e;"><bdi class="onemedical-bidi-token">118/76 mmHg</bdi></div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; text-align: center;"><div style="font-size: 11px; color: #64748b;">HR</div><div style="font-size: 14px; font-weight: bold; color: #00473e;"><bdi class="onemedical-bidi-token">72 bpm</bdi></div></div><div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; text-align: center;"><div style="font-size: 11px; color: #64748b;">SpO2</div><div style="font-size: 14px; font-weight: bold; color: #00473e;"><bdi class="onemedical-bidi-token">99%</bdi></div></div></div></div></div><div class="onemedical-export-intake-desk" style="background: #f4f8f6; border: 2px dashed #008566; border-radius: 8px; padding: 14px; display: flex; align-items: center; gap: 16px; margin-top: 16px;"><div class="onemedical-export-qr-container" style="width: 80px; height: 80px; background: #ffffff; border: 1px solid #00473e; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: #00473e;">QR CODE</div><div style="flex: 1;"><div style="font-size: 13px; font-weight: bold; color: #00473e;">رمز التحقق والختم الرقمي لمكتب الدخول</div><div class="onemedical-export-token-box" style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 4px 8px; font-family: monospace; font-size: 11px; color: #00473e; margin-top: 4px;"><bdi class="onemedical-bidi-token">HV-ONEMED-SHA256-2fa601deaf963ace4f246ed3</bdi></div></div></div><div class="onemedical-external-hospital-transfer-seal" style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 11px; color: #64748b;"><span>🏛️ ختم الاعتماد الإكلينيكي الموحد للنقل بين المستشفيات • HealthVibe & One Medical™</span><span>🔒 <bdi class="onemedical-bidi-token">ISO 27701 & HL7 FHIR Compliant</bdi></span></div></section>
+  </main>
+</body>
+</html>

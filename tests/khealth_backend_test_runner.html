@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>K Health Backend Test Runner</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
+    h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
+    .pass { color: #4ade80; font-weight: bold; margin: 4px 0; }
+    .fail { color: #f87171; font-weight: bold; margin: 4px 0; }
+    .summary { margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border: 1px solid #475569; }
+    .summary.all-pass { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  </style>
+</head>
+<body>
+  <h1>K Health Backend Care Plan Generation &amp; Dual-Table Linking Test Runner</h1>
+  <div id="results"></div>
+
+  <!-- Browser Shims for CommonJS and Node builtins -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'fail';
+      errDiv.textContent = `[SCRIPT_ERROR] line ${line}: ${msg}`;
+      document.getElementById('results').appendChild(errDiv);
+    };
+    window.__dirname = '.';
+    window.process = { env: { REPORT_INTEGRITY_SALT: 'healthvibe-ada-integrity-key-2026' } };
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+
+    // Simple deterministic HMAC SHA256 fallback for browser testing
+    const cryptoShim = {
+      createHash: function(algo) {
+        return this.createHmac(algo, '');
+      },
+      createHmac: function(algo, secret) {
+        return {
+          update: function(str) {
+            this._str = (this._str || '') + str;
+            return this;
+          },
+          digest: function(encoding) {
+            let hash = 0;
+            const combined = secret + '::' + this._str;
+            for (let i = 0; i < combined.length; i++) {
+              hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+              hash |= 0;
+            }
+            return Math.abs(hash).toString(16).padStart(16, '0') + 'beef1234';
+          }
+        };
+      }
+    };
+
+    // In-memory fs mock
+    const inMemFs = {};
+    const fsShim = {
+      existsSync: function(p) { return Boolean(inMemFs[p]); },
+      mkdirSync: function(p) { inMemFs[p] = true; return true; },
+      writeFileSync: function(p, content) { inMemFs[p] = content; return true; },
+      statSync: function(p) { return { size: (inMemFs[p] || '').length }; }
+    };
+
+    const pathShim = {
+      join: function(...parts) {
+        return parts.join('/').replace(/\/+/g, '/');
+      }
+    };
+
+    window.require = function(mod) {
+      if (mod === 'crypto') return cryptoShim;
+      if (mod === 'fs') return fsShim;
+      if (mod === 'path') return pathShim;
+      if (mod === './audit-service' || mod.indexOf('audit-service') !== -1) {
+        return {
+          logEvent: function(ev) {
+            window._lastAuditEvent = ev;
+          }
+        };
+      }
+      return {};
+    };
+  </script>
+
+  <!-- Load ReportGenerationService -->
+  <script src="../backend/report-generation-service.js"></script>
+
+  <!-- Test Suite Script -->
+  <script>
+    const ReportGenerationService = window.module.exports;
+    const resultsEl = document.getElementById('results');
+
+    let totalTests = 0;
+    let passedTests = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.equal = function(a, b, msg) {
+      if (a != b) throw new Error((msg ? msg + ": " : "") + a + " != " + b);
+    };
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+    assert.ok = function(val, msg) {
+      if (!val) throw new Error(msg || "Expected truthy value, got " + val);
+    };
+    assert.throws = function(fn, expectedRegex, msg) {
+      let threw = false;
+      try { fn(); } catch(err) {
+        threw = true;
+        if (expectedRegex && !expectedRegex.test(err.message)) {
+          throw new Error("Expected error to match " + expectedRegex + ", but got: " + err.message);
+        }
+      }
+      if (!threw) {
+        throw new Error(msg || "Expected function to throw error, but it did not");
+      }
+    };
+
+    function runTest(testNum, testTitle, testFn) {
+      totalTests++;
+      const itemEl = document.createElement('div');
+      try {
+        testFn();
+        passedTests++;
+        itemEl.className = 'pass';
+        itemEl.textContent = `[PASS] Test ${testNum}: ${testTitle}`;
+      } catch (err) {
+        itemEl.className = 'fail';
+        itemEl.textContent = `[FAIL] Test ${testNum}: ${testTitle} - ${err.message}`;
+      }
+      resultsEl.appendChild(itemEl);
+    }
+
+    ReportGenerationService.resetStores();
+
+    // TEST 1
+    runTest(1, "ReportGenerationService exports K Health care plan builder, HTML section, and retrieval methods", () => {
+      assert.ok(ReportGenerationService);
+      assert.equal(typeof ReportGenerationService.buildKHealthCarePlan, "function");
+      assert.equal(typeof ReportGenerationService.buildBackendKHealthSection, "function");
+      assert.equal(typeof ReportGenerationService.getReportKHealthCarePlan, "function");
+      assert.equal(typeof ReportGenerationService.getPatientCarePlanTimeline, "function");
+      assert.equal(typeof ReportGenerationService.saveReportToFile, "function");
+    });
+
+    // TEST 2
+    runTest(2, "Extracts 4 recovery pillars (Medications, Monitoring, Lifestyle, Timeline) with clear patient-readable language", () => {
+      const caseData = {
+        id: "case_khealth_01",
+        patientId: "pat_01",
+        patientName: "أحمد منصور",
+        recommendations: {
+          medications: [
+            {
+              id: "med_01",
+              name: "أموكسيسيلين (Amoxicillin)",
+              dosage: "500 ملغم",
+              frequency: "3 مرات يومياً",
+              duration: "لمدة 7 أيام",
+              instructions: "تناول الجرعة بعد الطعام مع كوب ماء كامل لإتمام الكورس العلاجي",
+              badge: "مضاد حيوي"
+            }
+          ],
+          monitoring: [
+            {
+              metric: "SpO2",
+              title: "تشبع الأكسجين في الدم",
+              target: "95% فأعلى",
+              frequency: "مرتين يومياً (صباحاً ومساءً)",
+              guidance: "قس النسبة وقت الراحة؛ تواصل مع الطبيب فوراً إذا انخفضت عن 92%"
+            }
+          ],
+          lifestyle: [
+            "الراحة التامة لمدة 48 ساعة",
+            "شرب 2 إلى 3 لترات من الماء والسوائل الدافئة يومياً"
+          ],
+          timeline: {
+            expectedRecovery: "خلال 5 إلى 7 أيام من بدء العلاج",
+            followUpTimeline: "مراجعة العيادة بعد 7 أيام إذا لم تتحسن الأعراض",
+            criticalMilestone: "اليوم 3: التحسن المتوقع في انخفاض درجة الحرارة"
+          },
+          nextStepsChecklist: [
+            { id: "step_1", text: "صرف المضاد الحيوي من الصيدلية والبدء فوراً", urgent: true, completed: false },
+            { id: "step_2", text: "متابعة قياس الحرارة مرتين يومياً", urgent: false, completed: false }
+          ],
+          clinicianNotes: "الحالة تستجيب بشكل متوقع، تم التأكيد على إكمال كورس المضاد."
+        }
+      };
+
+      const doctorInfo = {
+        name: "د. خالد الراشد",
+        licenseNumber: "MED-KHL-9011",
+        specialty: "طب الأسرة والباطنية",
+        isVerified: true
+      };
+
+      const plan = ReportGenerationService.buildKHealthCarePlan(caseData, null, false, doctorInfo);
+      assert.ok(plan);
+      assert.ok(plan.approvalStatus === "APPROVED" || plan.approvalStatus === "CLINICIAN_APPROVED");
+      assert.equal(plan.pillars.medications.count, 1);
+      assert.ok(plan.pillars.monitoring.items.length >= 1);
+      assert.ok(plan.pillars.lifestyle.items.length >= 2);
+      assert.ok(plan.pillars.timeline.expectedRecovery);
+      assert.equal(plan.actionSteps.length, 2);
+    });
+
+    // TEST 3
+    runTest(3, "Generates supportive non-pharmacological care advice when no medications are prescribed", () => {
+      const caseData = {
+        id: "case_khealth_supportive_02",
+        patientId: "pat_02",
+        recommendations: {
+          medications: [],
+          monitoring: [],
+          lifestyle: []
+        }
+      };
+
+      const planEn = ReportGenerationService.buildKHealthCarePlan(caseData, null, true);
+      assert.ok(planEn.pillars.medications.items.length >= 1);
+      assert.equal(planEn.pillars.medications.items[0].badge, "Supportive");
+
+      const planAr = ReportGenerationService.buildKHealthCarePlan(caseData, null, false);
+      assert.ok(planAr.pillars.medications.items.length >= 1);
+      assert.equal(planAr.pillars.medications.items[0].badge, "داعم ومسكن");
+    });
+
+    // TEST 4
+    runTest(4, "Detects critical emergency red flags and configures emergency banner with hotline 937/911", () => {
+      const caseData = {
+        id: "case_khealth_emergency_03",
+        patientId: "pat_03",
+        recommendations: {
+          emergencyWarning: "صعوبة شديدة في التنفس أو زرقة في الشفاه أو ألم ضاغط في الصدر",
+          emergencyHotline: "937"
+        }
+      };
+
+      const plan = ReportGenerationService.buildKHealthCarePlan(caseData, null, false);
+      assert.equal(plan.hasEmergencyTriggers, true);
+      assert.equal(plan.hasEmergencyRedFlags, true);
+      assert.equal(plan.redFlags.hotline, "937");
+    });
+
+    // TEST 5
+    runTest(5, "generateReport saves K Health care plan in 'reports' table and links atomically into 'patient_history' table", () => {
+      const doctorAuth = { uid: "doc_khealth_01", role: "doctor", name: "Dr. Khaled Al-Rashed", licenseNumber: "MED-KHL-9011" };
+      const caseData = {
+        id: "case_khealth_link_01",
+        patientId: "pat_khealth_link_01",
+        patientName: "فاطمة العمري",
+        recommendations: {
+          medications: [{ name: "Amoxicillin 500mg", dosage: "500mg", frequency: "TID", duration: "7 days" }],
+          monitoring: ["Daily temperature check"],
+          lifestyle: ["Ample rest and hydration"],
+          timeline: { expectedRecovery: "4 days", followUpTimeline: "If symptoms persist beyond 5 days" },
+          nextStepsChecklist: [{ text: "Pick up antibiotics", urgent: true }]
+        }
+      };
+
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: true });
+      assert.ok(res.success);
+      assert.ok(res.report);
+      assert.ok(res.historyEntry);
+
+      const reportsTable = ReportGenerationService._getReportsTable();
+      assert.ok(reportsTable[res.report.id]);
+      assert.ok(reportsTable[res.report.reportRef]);
+      assert.ok(res.report.khealthCarePlan);
+      assert.equal(res.report.khealthCarePlan.pillars.medications.count, 1);
+      assert.ok(Array.isArray(res.report.khealthActionSteps));
+
+      const historyTable = ReportGenerationService._getPatientHistoryTable();
+      const patHistory = historyTable["pat_khealth_link_01"];
+      assert.ok(Array.isArray(patHistory));
+      assert.ok(patHistory.length >= 1);
+
+      const entry = patHistory[patHistory.length - 1];
+      assert.equal(entry.linkedReportId, res.report.id);
+      assert.equal(entry.reportRef, res.report.reportRef);
+      assert.ok(entry.khealthCarePlanSnapshot);
+      assert.equal(entry.khealthCarePlanSnapshot.medicationsCount, 1);
+      assert.equal(entry.khealthCarePlanSnapshot.actionStepsCount, 1);
+      assert.equal(entry.hasEmergencyRedFlags, false);
+    });
+
+    // TEST 6
+    runTest(6, "Builds standalone printable HTML report embedding K Health card, 4 pillars grid, and checklist", () => {
+      const doctorAuth = { uid: "doc_khealth_02", role: "doctor", name: "Dr. Mona Al-Zahrani", licenseNumber: "MED-KHL-202" };
+      const caseData = {
+        id: "case_khealth_html_02",
+        patientId: "pat_khealth_html_02",
+        vitals: { spO2: 95, respiratoryRate: 20, temperature: 37.5 },
+        recommendations: {
+          medications: [{ name: "فيتامين ج (Vitamin C)", dosage: "1000 ملجم", frequency: "يومياً", duration: "10 أيام" }],
+          monitoring: ["مراقبة الأعراض التنفسية يومياً"],
+          lifestyle: ["شرب السوائل الدافئة"],
+          timeline: { expectedRecovery: "3-5 أيام", followUpTimeline: "متابعة عند الحاجة" },
+          nextStepsChecklist: [{ text: "شرب السوائل بانتظام", urgent: false }],
+          emergencyWarning: "صعوبة شديدة في التنفس",
+          emergencyHotline: "937"
+        }
+      };
+
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: false });
+      const html = res.report.documentHtml;
+
+      assert.ok(html.indexOf("khealth-recommendations-card") !== -1);
+      assert.ok(html.indexOf("khealth-approval-banner") !== -1);
+      assert.ok(html.indexOf("khealth-pillars-grid") !== -1);
+      assert.ok(html.indexOf("khealth-pillar-meds") !== -1);
+      assert.ok(html.indexOf("khealth-pillar-monitoring") !== -1);
+      assert.ok(html.indexOf("khealth-pillar-lifestyle") !== -1);
+      assert.ok(html.indexOf("khealth-pillar-timeline") !== -1);
+      assert.ok(html.indexOf("khealth-checklist") !== -1);
+      assert.ok(html.indexOf("khealth-emergency-banner") !== -1);
+      assert.ok(html.indexOf("<bdi") !== -1);
+    });
+
+    // TEST 7
+    runTest(7, "saveReportToFile saves standalone HTML and JSON documents and logs KHEALTH_CARE_PLAN_GENERATED audit event", () => {
+      const doctorAuth = { uid: "doc_khealth_03", role: "doctor", name: "Dr. Basil Othman" };
+      const caseData = {
+        id: "case_khealth_file_03",
+        patientId: "pat_khealth_file_03",
+        recommendations: {
+          medications: [{ name: "Paracetamol 500mg", dosage: "500mg", frequency: "PRN", duration: "3 days" }]
+        }
+      };
+
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: true, saveToFile: true });
+      assert.ok(res.filePersistence);
+      assert.ok(res.filePersistence.htmlFilePath);
+      assert.ok(res.filePersistence.jsonFilePath);
+
+      const auditLogs = ReportGenerationService._getAuditLogs();
+      const khealthAudit = auditLogs.filter(entry => entry.action === "KHEALTH_CARE_PLAN_GENERATED" && entry.reportId === res.report.id);
+      assert.ok(khealthAudit.length >= 1);
+      assert.equal(khealthAudit[0].patientId, "pat_khealth_file_03");
+    });
+
+    // TEST 8
+    runTest(8, "getReportKHealthCarePlan grants full clinical care plan to patient/doctor and shields PHI for support", () => {
+      const doctorAuth = { uid: "doc_khealth_04", role: "doctor", name: "Dr. Salem Al-Dossari", licenseNumber: "MED-SA-4001" };
+      const caseData = {
+        id: "case_khealth_rbac_04",
+        patientId: "pat_khealth_rbac_04",
+        patientName: "نورة القحطاني",
+        recommendations: {
+          medications: [{ name: "Omeprazole 20mg", dosage: "20mg", frequency: "Before breakfast", duration: "14 days" }],
+          monitoring: ["Track heartburn symptoms daily"],
+          lifestyle: ["Avoid acidic and spicy meals"],
+          timeline: { expectedRecovery: "2 weeks", followUpTimeline: "Review after 14 days" }
+        }
+      };
+
+      const genRes = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: true });
+      const reportRef = genRes.report.reportRef;
+
+      // Doctor view
+      const docView = ReportGenerationService.getReportKHealthCarePlan(reportRef, doctorAuth);
+      assert.ok(docView.success);
+      assert.equal(docView.isSupportRedacted, false);
+      assert.equal(docView.pillars.medications.items[0].dosage, "20mg");
+
+      // Support view (PHI Redacted)
+      const supportAuth = { uid: "sup_tier1_agent", role: "support" };
+      const supView = ReportGenerationService.getReportKHealthCarePlan(reportRef, supportAuth);
+      assert.ok(supView.success);
+      assert.equal(supView.isSupportRedacted, true);
+      assert.equal(supView.pillars.medications.items[0].dosage, "[REDACTED_CLINICAL_DOSAGE]");
+      assert.equal(supView.clinicianApproval.doctorLicense, "[REDACTED_SUPPORT_VIEW]");
+    });
+
+    // TEST 9
+    runTest(9, "getPatientCarePlanTimeline retrieves chronological care plans across multiple encounters", () => {
+      const doctorAuth = { uid: "doc_khealth_05", role: "doctor" };
+      const patId = "pat_khealth_timeline_05";
+
+      ReportGenerationService.generateReport({
+        id: "case_enc_01",
+        patientId: patId,
+        recommendations: {
+          medications: [{ name: "Med A", dosage: "10mg", frequency: "Daily", duration: "5 days" }],
+          monitoring: ["Check pulse daily"]
+        }
+      }, doctorAuth, { isEn: true });
+
+      ReportGenerationService.generateReport({
+        id: "case_enc_02",
+        patientId: patId,
+        recommendations: {
+          medications: [
+            { name: "Med A", dosage: "20mg", frequency: "Daily", duration: "10 days" },
+            { name: "Med B", dosage: "5mg", frequency: "Bedtime", duration: "10 days" }
+          ],
+          emergencyWarning: "Persistent shortness of breath",
+          emergencyHotline: "911"
+        }
+      }, doctorAuth, { isEn: true });
+
+      const patAuth = { uid: patId, role: "patient" };
+      const timeline = ReportGenerationService.getPatientCarePlanTimeline(patId, patAuth);
+
+      assert.ok(Array.isArray(timeline));
+      assert.ok(timeline.length >= 2);
+      assert.ok(timeline[0].khealthCarePlanSnapshot);
+      assert.ok(new Date(timeline[0].timestamp) >= new Date(timeline[1].timestamp));
+      assert.equal(timeline[0].hasEmergencyRedFlags, true);
+    });
+
+    // TEST 10
+    runTest(10, "Blocks unauthorized users, cross-patient access, and unassigned doctors with security audit", () => {
+      const doctorAuth = { uid: "doc_khealth_assigned", role: "doctor" };
+      const res = ReportGenerationService.generateReport({
+        id: "case_khealth_security_06",
+        patientId: "pat_khealth_owner",
+        recommendations: { medications: [{ name: "Med X", dosage: "5mg", frequency: "Daily", duration: "7 days" }] }
+      }, doctorAuth, { isEn: true });
+
+      const reportRef = res.report.reportRef;
+
+      // Cross-patient attempt
+      const otherPatAuth = { uid: "pat_khealth_intruder", role: "patient" };
+      assert.throws(() => {
+        ReportGenerationService.getReportKHealthCarePlan(reportRef, otherPatAuth);
+      }, /FORBIDDEN_CROSS_PATIENT_ACCESS/);
+
+      // Unassigned doctor attempt
+      const unassignedDoctorAuth = { uid: "doc_unassigned_intruder", role: "doctor" };
+      assert.throws(() => {
+        ReportGenerationService.getReportKHealthCarePlan(reportRef, unassignedDoctorAuth);
+      }, /FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS/);
+
+      // Unauthorized timeline query
+      assert.throws(() => {
+        ReportGenerationService.getPatientCarePlanTimeline("pat_khealth_owner", otherPatAuth);
+      }, /FORBIDDEN_CROSS_PATIENT_ACCESS/);
+
+      // Unauthorized non-doctor trying to generate report
+      const nurseAuth = { uid: "nurse_99", role: "nurse" };
+      assert.throws(() => {
+        ReportGenerationService.generateReport({ id: "case_nurse_01", patientId: "pat_1" }, nurseAuth, { isEn: true });
+      }, /PERMISSION_DENIED/);
+    });
+
+    const sumDiv = document.createElement('div');
+    sumDiv.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
+    sumDiv.innerHTML = `<strong>Results: ${passedTests} / ${totalTests} tests passed (${Math.round((passedTests/totalTests)*100)}%)</strong>`;
+    resultsEl.appendChild(sumDiv);
+  </script>
+</body>
+</html>

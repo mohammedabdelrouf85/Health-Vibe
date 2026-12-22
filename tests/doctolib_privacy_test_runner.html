@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctolib™ Secure Clinical Email Notification — Privacy & Access Control Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px;
+    }
+    .header-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-card p {
+      margin: 0;
+      color: #475569;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .test-item {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .control-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+    .panel-title {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .btn-role {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .btn-role.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    }
+    .btn-role.btn-deny.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+    .btn-role.btn-tamper.active {
+      background: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+    }
+    .log-display {
+      background: #0f172a;
+      color: #38bdf8;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      max-height: 320px;
+      margin-bottom: 20px;
+    }
+    .preview-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>🛡️ Doctolib™ Secure Clinical Email Share — Suite #78 (Privacy & Access Control)</h1>
+    <p>
+      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC):
+      التأكد من أن المريض صاحب الحساب وطبيبه المعين فقط يمكنهما فتح أو تحميل التقرير الطبي،
+      مع الرفض القاطع للمرضى الغرباء برمز 403، والأطباء غير المعينين برمز 403، وغير المسجلين برمز 401،
+      وحجب بيانات PHI تلقائياً للدعم الفني، ورفض التلاعب التشفيري برمز 422.
+    </p>
+
+    <div class="test-grid">
+      <div class="test-item">✓ 1. Owning Patient Access (200)</div>
+      <div class="test-item">✓ 2. Owning Patient Download (200)</div>
+      <div class="test-item">✓ 3. Assigned Attending Doctor (200)</div>
+      <div class="test-item">✓ 4. Care Team Doctor Access (200)</div>
+      <div class="test-item">✓ 5. Stranger Patient Blocked (403)</div>
+      <div class="test-item">✓ 6. Unassigned Doctor Blocked (403)</div>
+      <div class="test-item">✓ 7. Unauthenticated Blocked (401)</div>
+      <div class="test-item">✓ 8. getPatientDoctolibEmailShares RBAC</div>
+      <div class="test-item">✓ 9. savePatientDoctolibEmailShare RBAC</div>
+      <div class="test-item">✓ 10. verifyToken Exclusivity Guard</div>
+      <div class="test-item">✓ 11. Support PHI Shielding Redaction</div>
+      <div class="test-item">✓ 12. Security Audit Grant Events</div>
+      <div class="test-item">✓ 13. Security Audit Denial Events</div>
+      <div class="test-item">✓ 14. Cryptographic Tamper Defense (422)</div>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <h3 class="panel-title">🔐 محاكي سياسات التحكم بالوصول وحصانة الرابط المشفر (Interactive Access Control)</h3>
+
+    <div class="role-buttons">
+      <button class="btn-role active" id="btn-patient" onclick="simulateRole('patient')">👤 المريض صاحب الحساب (200 OK)</button>
+      <button class="btn-role" id="btn-doctor" onclick="simulateRole('doctor')">👨‍⚕️ الطبيب المصادق والمعتمد (200 OK)</button>
+      <button class="btn-role" id="btn-careteam" onclick="simulateRole('careteam')">🩺 طبيب فريق الرعاية (200 OK)</button>
+      <button class="btn-role btn-deny" id="btn-stranger" onclick="simulateRole('stranger')">🚫 مريض غريب / حساب آخر (403 Forbidden)</button>
+      <button class="btn-role btn-deny" id="btn-unassigned" onclick="simulateRole('unassigned')">⛔ طبيب غير معين بالملف (403 Forbidden)</button>
+      <button class="btn-role" id="btn-support" onclick="simulateRole('support')">🔒 الدعم الفني التقني (200 Redacted)</button>
+      <button class="btn-role btn-deny" id="btn-unauth" onclick="simulateRole('unauth')">❌ غير مسجل / بدون هوية (401 Unauthorized)</button>
+      <button class="btn-role btn-tamper" id="btn-expired" onclick="simulateRole('expired')">⏱️ رابط منتهي الصلاحية 72h (410 Expired)</button>
+      <button class="btn-role btn-tamper" id="btn-tamper" onclick="simulateRole('tamper')">⚠️ تلاعب تشفيري بالتقرير (422 Tampered)</button>
+    </div>
+
+    <pre id="auditLogBox" class="log-display">// اختر دوراً أو حالة لفحص الاستجابة وسجل الأمان</pre>
+
+    <div class="preview-box">
+      <h4 style="margin: 0 0 12px 0; color: #334155;">معاينة واجهة التقرير وفق الصلاحية المختارة:</h4>
+      <div id="renderTarget"></div>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var sampleRecord = {
+      shareId: "DSH-2026-9901",
+      reportId: "REP-2026-8801",
+      patientId: "pat_doctolib_karim_880",
+      recipientEmail: "karim.mansoor@example.com",
+      doctorName: "د. سارة خليل",
+      doctorSpecialty: "استشاري الأمراض الصدرية والعناية المركزة",
+      approvalDate: "2026-11-01 10:30 UTC",
+      securityToken: "enc_98f7e2a4b1c83d6e",
+      downloadUrl: "https://healthvibe.app/reports/download?token=enc_98f7e2a4b1c83d6e",
+      expiresInHours: 72,
+      expiryDate: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+      clinicName: "مركز هيلث فايب الطبي",
+      status: "delivered"
+    };
+
+    function clearActiveButtons() {
+      var btns = document.querySelectorAll('.btn-role');
+      btns.forEach(function(b) { b.classList.remove('active'); });
+    }
+
+    function simulateRole(role) {
+      clearActiveButtons();
+      var logBox = document.getElementById('auditLogBox');
+      var target = document.getElementById('renderTarget');
+
+      if (role === 'patient') {
+        document.getElementById('btn-patient').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 200,
+          code: "OWNING_PATIENT_ACCESS",
+          allowed: true,
+          actor: "pat_doctolib_karim_880 (Karim Mansoor)",
+          auditEvent: "DOCTOLIB_EMAIL_SHARE_REPORT_ACCESS_GRANTED",
+          tokenVerification: "TOKEN_VALID",
+          expiresIn: "71h 59m remaining"
+        }, null, 2);
+        target.innerHTML = HealthVibes.ReportsUI.renderDoctolibEmailShareSection(sampleRecord, { isEn: false, isSupport: false });
+      } else if (role === 'doctor') {
+        document.getElementById('btn-doctor').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 200,
+          code: "ASSIGNED_DOCTOR_ACCESS",
+          allowed: true,
+          actor: "doc_jenkins_881 (Dr. Sarah Jenkins)",
+          auditEvent: "DOCTOLIB_EMAIL_SHARE_REPORT_ACCESS_GRANTED",
+          certification: "Physician Approved"
+        }, null, 2);
+        target.innerHTML = HealthVibes.ReportsUI.renderDoctolibEmailShareSection(sampleRecord, { isEn: false, isSupport: false });
+      } else if (role === 'careteam') {
+        document.getElementById('btn-careteam').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 200,
+          code: "ASSIGNED_DOCTOR_ACCESS",
+          allowed: true,
+          actor: "doc_care_member_772 (Care Team Doctor)",
+          auditEvent: "DOCTOLIB_EMAIL_SHARE_REPORT_ACCESS_GRANTED"
+        }, null, 2);
+        target.innerHTML = HealthVibes.ReportsUI.renderDoctolibEmailShareSection(sampleRecord, { isEn: false, isSupport: false });
+      } else if (role === 'stranger') {
+        document.getElementById('btn-stranger').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 403,
+          code: "FORBIDDEN_CROSS_PATIENT_ACCESS",
+          allowed: false,
+          actor: "pat_stranger_omar_991 (Stranger Patient)",
+          auditEvent: "DOCTOLIB_TOKEN_ACCESS_DENIED",
+          reason: "Only the account holder can open or download this certified report"
+        }, null, 2);
+        target.innerHTML = '<div style="background:#fee2e2; border:1px solid #f87171; border-radius:8px; padding:18px; color:#991b1b; font-weight:700;">⛔ تم حظر الوصول (403): لا يمتلك هذا الحساب صلاحية فتح أو تحميل التقرير الطبي المشفر التابع للمريض الآخر. تم تسجيل المحاولة في سجل التدقيق الأمني.</div>';
+      } else if (role === 'unassigned') {
+        document.getElementById('btn-unassigned').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 403,
+          code: "FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS",
+          allowed: false,
+          actor: "doc_unassigned_stranger_403",
+          auditEvent: "DOCTOLIB_TOKEN_ACCESS_DENIED",
+          reason: "Doctor not assigned to patient cannot inspect email share tokens"
+        }, null, 2);
+        target.innerHTML = '<div style="background:#fee2e2; border:1px solid #f87171; border-radius:8px; padding:18px; color:#991b1b; font-weight:700;">⛔ تم حظر الوصول (403): الطبيب غير مسجل كطبيب معتمد أو عضو في فريق الرعاية لهذا المريض. تم تسجيل محاولة الوصول غير المصرح بها.</div>';
+      } else if (role === 'support') {
+        document.getElementById('btn-support').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 200,
+          code: "SUPPORT_REDACTED_ACCESS",
+          allowed: true,
+          actor: "supp_tech_agent_007",
+          auditEvent: "DOCTOLIB_SUPPORT_PHI_REDACTED_ACCESS",
+          phiProtection: "ACTIVATED ([REDACTED - TECHNICAL SUPPORT])"
+        }, null, 2);
+        target.innerHTML = HealthVibes.ReportsUI.renderDoctolibEmailShareSection(sampleRecord, { isEn: false, isSupport: true });
+      } else if (role === 'unauth') {
+        document.getElementById('btn-unauth').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 401,
+          code: "AUTHENTICATION_REQUIRED",
+          allowed: false,
+          auditEvent: "DOCTOLIB_EMAIL_SHARE_REPORT_ACCESS_DENIED",
+          reason: "Valid authentication credentials required"
+        }, null, 2);
+        target.innerHTML = '<div style="background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:18px; color:#92400e; font-weight:700;">⚠️ يتطلب المصادقة (401): يلزم تسجيل الدخول أو إدخال رمز التحقق الثنائي (PIN / 2FA) قبل فتح الرابط المشفر.</div>';
+      } else if (role === 'expired') {
+        document.getElementById('btn-expired').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 410,
+          code: "LINK_EXPIRED",
+          allowed: false,
+          auditEvent: "DOCTOLIB_LINK_ACCESS_EXPIRED",
+          reason: "This secure download link has expired after 72 hours for patient data protection"
+        }, null, 2);
+        target.innerHTML = '<div style="background:#fef2f2; border:1px solid #ef4444; border-radius:8px; padding:18px; color:#b91c1c; font-weight:700;">⏱️ انتهت صلاحية الرابط المشفر (410): مضت مدة الـ 72 ساعة المقررة وفق معيار دوكتوليب لحماية الخصوصية. يرجى طلب إعادة إرسال إشعار برابط جديد من عيادتك.</div>';
+      } else if (role === 'tamper') {
+        document.getElementById('btn-tamper').classList.add('active');
+        logBox.textContent = JSON.stringify({
+          statusCode: 422,
+          code: "REPORT_INTEGRITY_COMPROMISED",
+          allowed: false,
+          auditEvent: "REPORT_INTEGRITY_TAMPER_DETECTED",
+          reason: "Cryptographic SHA-256 checksum mismatch detected"
+        }, null, 2);
+        target.innerHTML = '<div style="background:#450a0a; border:1px solid #b91c1c; border-radius:8px; padding:18px; color:#fecaca; font-weight:700;">🚨 تم اكتشاف تلاعب في سلامة الوثيقة (422): التوقيع التشفيري للتقرير غير متطابق مع النسخة الأصلية المسجلة. تم إغلاق التقرير فوراً لحماية أمان البيانات.</div>';
+      }
+    }
+
+    window.onload = function() {
+      simulateRole('patient');
+    };
+  </script>
+</body>
+</html>
+

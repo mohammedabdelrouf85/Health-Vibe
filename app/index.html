@@ -47,6 +47,12 @@
   </script>
   <link rel="icon" type="image/webp" href="./logo-light-mark.webp">
   <link rel="alternate icon" type="image/png" href="./logo-light.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#09b8b6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HealthVibe">
+  <link rel="apple-touch-icon" href="./logo-light-mark.webp">
   <link rel="preload" href="./styles.css?v=5.0" as="style">
   <link rel="stylesheet" href="./styles.css?v=5.0">
   <script src="./bootstrap.js?v=5.0"></script>
@@ -1649,7 +1655,22 @@
           </button>
         </div>
 
-        <!-- Workspace Mode Switcher: Worklist vs Reviewed Cases History vs Doctor Analytics (TabeebHub) -->
+        <!-- NuvoAir Medical High-Risk Red Alert System (Prominent In-Dashboard Emergency Banner) -->
+        <div id="doctorHighRiskAlertMount" class="doctor-high-risk-alert-mount" style="margin-bottom: 14px;">
+          <!-- Dynamically populated via HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner() -->
+        </div>
+
+        <!-- Vezeeta Multi-Branch Clinic Affiliation & Branch Switcher Bar -->
+        <div id="doctorBranchSwitcherMount" class="doctor-branch-switcher-mount" style="margin-bottom: 14px;">
+          <!-- Dynamically populated via HealthVibes.DoctorUI.renderDoctorBranchSwitcher() -->
+        </div>
+
+        <!-- Altibbi Doctor Availability & On-Duty Urgent Handover Widget -->
+        <div id="doctorAvailabilityWidgetMount" class="doctor-availability-widget-mount" style="margin-bottom: 16px;">
+          <!-- Dynamically populated via HealthVibes.DoctorUI.renderDoctorAvailabilityHeaderWidget() -->
+        </div>
+
+        <!-- Workspace Mode Switcher: Worklist vs Reviewed Cases History vs Doctor Analytics (TabeebHub) vs Clinic Branches (Vezeeta) -->
         <div class="rology-workspace-nav-bar" id="doctorWorkspaceNavBar" role="tablist" aria-label="أنماط عرض عيادة الطبيب">
           <button type="button" class="rology-nav-tab is-active" id="tabDoctorWorklist" onclick="setDoctorWorkspaceMode('worklist')" role="tab" aria-selected="true">
             <span class="tab-icon">🩺</span>
@@ -1665,6 +1686,16 @@
             <span class="tab-icon">📊</span>
             <span class="tab-label" id="labelDoctorAnalytics">إحصائيات الأداء ومواعيد العيادة (Doctor Analytics)</span>
             <span class="pill primary" id="doctorUpcomingApptsCount">0</span>
+          </button>
+          <button type="button" class="rology-nav-tab" id="tabDoctorBranches" onclick="setDoctorWorkspaceMode('branches')" role="tab" aria-selected="false">
+            <span class="tab-icon">🏥</span>
+            <span class="tab-label" id="labelDoctorBranches">فروع العيادات والمواعيد (Clinic Branches)</span>
+            <span class="pill primary" id="doctorActiveBranchBadge">3 فروع</span>
+          </button>
+          <button type="button" class="rology-nav-tab nav-tab-high-risk" id="tabDoctorHighRiskAlert" onclick="HealthVibes.DoctorUI.openHighRiskEmergencyModal()" role="tab" aria-selected="false" style="border-color: rgba(225, 29, 72, 0.4); background: rgba(225, 29, 72, 0.08);">
+            <span class="tab-icon">🚨</span>
+            <span class="tab-label" id="labelDoctorHighRisk">الحالات الحمراء الحرجة (High-Risk)</span>
+            <span class="pill danger nuvoair-pulse-badge" id="doctorHighRiskAlertBadge" style="display: none;">0</span>
           </button>
         </div>
 
@@ -1691,6 +1722,11 @@
         <!-- TabeebHub Doctor Analytics & Clinic Performance Dashboard Section -->
         <section class="tabeeb-analytics-section" id="doctorAnalyticsSection" style="display: none;" aria-label="إحصائيات أداء الطبيب ومواعيد العيادة">
           <!-- Dynamically populated via renderDoctorAnalyticsDashboard() -->
+        </section>
+
+        <!-- Vezeeta Multi-Branch Clinic Affiliation & Schedule Management Section -->
+        <section class="vezeeta-branches-section" id="doctorBranchesSection" style="display: none;" aria-label="فروع العيادات والمستشفيات وإدارة المواعيد">
+          <!-- Dynamically populated via HealthVibes.DoctorUI.renderDoctorBranchesManagement() -->
         </section>
       </section>
 
@@ -3232,6 +3268,34 @@
   <script defer src="./modules/auth/auth-ui.js?v=1.0"></script>
   <script defer src="./modules/patient/patient-service.js?v=1.0"></script>
   <script defer src="./modules/patient/patient-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/onboarding-wizard-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/onboarding-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/kry-touch-controls-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/kry-touch-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/buoy-step-progress-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/buoy-step-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/doctolib-autosave-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/doctolib-autosave-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/nuvoair-oximeter-guide-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/nuvoair-oximeter-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/altibbi-pwa-install-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/altibbi-pwa-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/vezeeta-network-optimizer-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/vezeeta-network-optimizer-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/ada-tts-voice-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/ada-tts-voice-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/khealth-voice-input-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/khealth-voice-input-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/practo-notification-center-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/practo-notification-center-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/onemedical-empty-state-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/onemedical-empty-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/altibbi-medical-tooltips-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/altibbi-medical-tooltips-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/healthvibe-lang-preference-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/healthvibe-lang-preference-state-service.js?v=1.0"></script>
+  <script defer src="./modules/patient/kry-font-scaling-ui.js?v=1.0"></script>
+  <script defer src="./modules/patient/kry-font-scaling-state-service.js?v=1.0"></script>
   <script defer src="./modules/patient/blood-disorders-ui.js?v=1.0"></script>
   <script defer src="./modules/patient/obesity-ui.js?v=1.0"></script>
   <script defer src="./modules/patient/diabetes-ui.js?v=1.0"></script>

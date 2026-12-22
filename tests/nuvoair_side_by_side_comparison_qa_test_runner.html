@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NuvoAir™ Side-by-Side Dual Report Comparison — QA & Cross-Platform Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07101f;
+      --card-bg: #0f1d33;
+      --border-color: #1e3a5f;
+      --accent-teal: #0d9488;
+      --accent-cyan: #14b8a6;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      margin: 0;
+      padding: 24px;
+      color: var(--text-main);
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.45rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn.active {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      border-color: #14b8a6;
+      box-shadow: 0 0 12px rgba(13, 148, 136, 0.5);
+    }
+    .sim-container {
+      background: #020617;
+      border: 2px dashed #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 480px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      transition: all 0.3s ease;
+    }
+    .device-frame {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      padding: 20px;
+      width: 100%;
+      max-width: 900px;
+      transition: all 0.3s ease;
+    }
+    .device-frame.android {
+      max-width: 412px;
+      border-radius: 32px;
+      padding: 16px 12px;
+      border: 8px solid #1e293b;
+    }
+    .device-frame.ios {
+      max-width: 393px;
+      border-radius: 40px;
+      padding: 16px 12px;
+      border: 8px solid #334155;
+    }
+    .device-frame.windows {
+      max-width: 940px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+    }
+    .device-frame.print {
+      max-width: 800px;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .spec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .spec-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .spec-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .audit-checklist {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .audit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+    }
+    .audit-item:last-child {
+      border-bottom: none;
+    }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid #10b981;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1><span>🧪</span> NuvoAir™ Side-by-Side Dual Report Comparison — QA & Cross-Platform Suite</h1>
+    <p>
+      محاكاة فتح التقرير والتحقق من اكتمال كافة الحقول الإلزامية على أنظمة Android (Chrome) وiOS (Safari) وWindows 11 (Edge) ونمط الطباعة بالليزر (300 DPI A4)
+      مع التدقيق الصارم ضد هجمات XSS والتحقق من الصمود أمام البيانات المشوهة وحجب Zero-PHI.
+    </p>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">حالة الاختبار (QA Scenario):</span>
+      <button class="btn active" id="btn-certified" onclick="setScenario('certified')">✅ تقرير معتمد مكتمل (100% Complete)</button>
+      <button class="btn" id="btn-corrupted" onclick="setScenario('corrupted')">⚠️ بيانات مشوهة وناقصة (Fallback Resilience)</button>
+      <button class="btn" id="btn-xss" onclick="setScenario('xss')">🛡️ اختبار التعقيم (Anti-XSS Sanitization)</button>
+      <button class="btn" id="btn-support" onclick="setScenario('support')">🛡️ فحص حجب الدعم الفني (Zero-PHI)</button>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">نظام التشغيل والمتصفح:</span>
+      <button class="btn active" id="btn-windows" onclick="setPlatform('windows')">🖥️ Windows 11 Desktop (1920x1080px)</button>
+      <button class="btn" id="btn-android" onclick="setPlatform('android')">📱 Google Chrome Android (412x915px)</button>
+      <button class="btn" id="btn-ios" onclick="setPlatform('ios')">🍏 Apple iOS Safari (393x852px)</button>
+      <button class="btn" id="btn-print" onclick="setPlatform('print')">🖨️ وضع الطباعة والأرشفة (300 DPI A4)</button>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">اللغة:</span>
+      <button class="btn active" id="btn-ar" onclick="setLanguage('ar')">🇸🇦 العربية (RTL)</button>
+      <button class="btn" id="btn-en" onclick="setLanguage('en')">🇬🇧 English (LTR)</button>
+    </div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card">
+      <div class="spec-title">نتيجة التدقيق (QA Status)</div>
+      <div class="spec-val" id="spec-status" style="color: #10b981;">PASS (100% Valid)</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">اكتمال العناصر الإلزامية</div>
+      <div class="spec-val" id="spec-score" style="color: #10b981;">100% Complete</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">أبعاد الشاشة وكثافة العرض</div>
+      <div class="spec-val" id="spec-viewport">1920x1080px (96 DPI)</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">حزمة الخطوط المستخدمة</div>
+      <div class="spec-val" id="spec-font" style="font-size: 0.85rem; font-family: monospace;">'Segoe UI', Inter, sans-serif</div>
+    </div>
+  </div>
+
+  <div class="sim-container">
+    <div class="device-frame windows" id="device-wrapper">
+      <div id="render-target"></div>
+    </div>
+  </div>
+
+  <div class="audit-checklist">
+    <h3 style="margin-top: 0; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
+      <span>📋</span> قائمة التدقيق والامتثال السريري (Clinical Completeness Checklist - 13 Items)
+    </h3>
+    <div id="checklist-items"></div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentScenario = 'certified';
+    var currentPlatform = 'windows';
+    var currentLang = 'ar';
+
+    var scenarios = {
+      certified: {
+        comparisonId: "CMP-NUVO-2026-7231",
+        patientName: "د. هدى عبد الرحيم المنشاوي",
+        patientNameEn: "Dr. Hoda Abdel-Rahim El-Menshawy",
+        patientMrn: "HV-NUVO-101-ALPHA",
+        baseline: {
+          date: "2026-10-03",
+          reportRef: "HV-REP-202610-1001",
+          doctor: "د. طارق الغامدي",
+          spO2: 92,
+          fev1: 68,
+          dyspneaGrade: 3,
+          symptoms: "سعال جاف متكرر، أزيز خفيف، وضيق تنفس عند بذل مجهود بسيط"
+        },
+        current: {
+          date: "2026-11-03",
+          reportRef: "HV-REP-202611-2002",
+          doctor: "د. طارق الغامدي",
+          spO2: 98,
+          fev1: 84,
+          dyspneaGrade: 1,
+          symptoms: "تحسن سريري ملحوظ، هدوء تام للسعال، والقدرة على ممارسة الأنشطة اليومية بدون إجهاد"
+        }
+      },
+      corrupted: {
+        comparisonId: null,
+        patientName: "",
+        patientMrn: undefined,
+        baseline: { fev1: "invalid", spO2: null, dyspneaGrade: NaN },
+        current: { fev1: null }
+      },
+      xss: {
+        comparisonId: 'CMP-XSS"><script>alert(1)</script>',
+        patientName: 'Malicious <img src=x onerror=alert("name")>',
+        patientMrn: 'MRN-HACK<iframe src="evil.com"></iframe>',
+        baseline: {
+          date: '2026-10-03<script>evil()</script>',
+          reportRef: 'REP-01<a href="javascript:steal()">link</a>',
+          doctor: 'Dr. Hack <b onmouseover="alert(1)">MD</b>',
+          symptoms: '<script>alert("symptoms")</script><img src=x onerror=1>Cough'
+        },
+        current: {
+          date: '2026-11-03',
+          reportRef: 'REP-02',
+          doctor: 'Dr. Sanitized',
+          symptoms: '<svg onload=alert("svg")>Healthy'
+        }
+      },
+      support: {
+        comparisonId: "CMP-NUVO-2026-7231",
+        patientName: "د. هدى عبد الرحيم المنشاوي",
+        patientMrn: "HV-NUVO-101-ALPHA",
+        isSupport: true,
+        baseline: {
+          date: "2026-10-03",
+          reportRef: "HV-REP-202610-1001",
+          doctor: "د. طارق الغامدي",
+          spO2: 92,
+          fev1: 68,
+          dyspneaGrade: 3,
+          symptoms: "سعال جاف متكرر"
+        },
+        current: {
+          date: "2026-11-03",
+          reportRef: "HV-REP-202611-2002",
+          doctor: "د. طارق الغامدي",
+          spO2: 98,
+          fev1: 84,
+          dyspneaGrade: 1,
+          symptoms: "تحسن سريري ملحوظ"
+        }
+      }
+    };
+
+    function setScenario(scenKey) {
+      currentScenario = scenKey;
+      ['certified', 'corrupted', 'xss', 'support'].forEach(function(s) {
+        var btn = document.getElementById('btn-' + s);
+        if (btn) btn.classList.toggle('active', s === scenKey);
+      });
+      render();
+    }
+
+    function setPlatform(platKey) {
+      currentPlatform = platKey;
+      var wrapper = document.getElementById('device-wrapper');
+      wrapper.className = 'device-frame ' + platKey;
+      ['windows', 'android', 'ios', 'print'].forEach(function(p) {
+        var btn = document.getElementById('btn-' + p);
+        if (btn) btn.classList.toggle('active', p === platKey);
+      });
+      render();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ar' ? 'rtl' : 'ltr');
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      render();
+    }
+
+    function render() {
+      var data = scenarios[currentScenario];
+      var isEn = (currentLang === 'en');
+      var isSupport = (currentScenario === 'support');
+
+      var sim = reportsUI.simulateNuvoAirComparisonPlatformRendering(data, {
+        platform: currentPlatform,
+        language: currentLang,
+        isEn: isEn,
+        isSupport: isSupport
+      });
+
+      document.getElementById('render-target').innerHTML = sim.renderedHtml;
+
+      document.getElementById('spec-status').textContent = sim.status + (sim.hasNoScriptLeak ? ' (Sanitized)' : ' (Warning)');
+      document.getElementById('spec-status').style.color = sim.status === 'PASS' ? '#10b981' : '#ef4444';
+
+      document.getElementById('spec-score').textContent = sim.completenessScore + '% Complete';
+      document.getElementById('spec-score').style.color = sim.completenessScore === 100 ? '#10b981' : '#f59e0b';
+
+      document.getElementById('spec-viewport').textContent = sim.profile.viewport.width + 'x' + sim.profile.viewport.height + 'px (' + sim.profile.viewport.dpi + ' DPI)';
+      document.getElementById('spec-font').textContent = sim.specs.fontStack;
+
+      var checklistHtml = '';
+      sim.validation.details.forEach(function(item) {
+        checklistHtml += '<div class="audit-item">' +
+          '<span>' + item.name + '</span>' +
+          '<span class="badge-ok">' + (item.ok ? '✓ PASS' : '✗ FAIL') + '</span>' +
+          '</div>';
+      });
+      document.getElementById('checklist-items').innerHTML = checklistHtml;
+    }
+
+    function printNuvoAirComparison(id) {
+      window.print();
+    }
+
+    function exportNuvoAirComparisonPdf(id) {
+      alert((currentLang === 'ar' ? 'جاري تصدير وثيقة المقارنة السريرية: ' : 'Exporting clinical comparison document: ') + id);
+    }
+
+    window.onload = function() {
+      render();
+    };
+  </script>
+</body>
+</html>
+

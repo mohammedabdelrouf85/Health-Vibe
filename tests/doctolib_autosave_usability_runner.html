@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctolib™ Draft Autosave — Usability & Accessibility (A11y) QA Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      background: #041214;
+      color: #e2f0ee;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .runner-header {
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #07191b;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #143e44;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .runner-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #1a4f56;
+      background: #0d282d;
+      color: #5dd6d4;
+      transition: all 0.2s;
+    }
+    .runner-btn:hover {
+      background: #11383c;
+      border-color: #09b8b6;
+    }
+    .viewport-toolbar {
+      max-width: 960px;
+      margin: 0 auto 16px auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #092125;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid #143e44;
+      font-size: 13px;
+    }
+    .viewport-frame-container {
+      display: flex;
+      justify-content: center;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin: 0 auto;
+    }
+    .viewport-frame {
+      background: #081d22;
+      border: 2px solid #0055ff;
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      transition: width 0.3s ease;
+      width: 100%;
+      max-width: 960px;
+      box-sizing: border-box;
+    }
+    .audit-card {
+      max-width: 960px;
+      margin: 20px auto 0 auto;
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .audit-passing {
+      color: #10b981;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; color: #fff;">
+        📱 Doctolib™ Draft Autosave — Usability & Mobile A11y Runner
+      </h1>
+      <p style="margin: 4px 0 0; font-size: 12px; color: #9ac1bf;">
+        اختبار أبعاد اللمس (≥ 48px)، توافق قارئات الشاشة (ARIA Live)، واستجابة الهواتف الذكية لكبار السن ومرضى ضيق التنفس
+      </p>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="runner-btn" onclick="runLiveAudit()">🔍 تشغيل فحص إمكانية الوصول (A11y Audit)</button>
+      <button type="button" class="runner-btn" onclick="toggleDraftRecovery()">📑 تبديل تنبيه المسودة (Toggle Recovery Banner)</button>
+    </div>
+  </div>
+
+  <div class="viewport-toolbar">
+    <span style="color: #9ac1bf; font-weight: 600;">محاكاة أجهزة الموبايل:</span>
+    <button type="button" class="runner-btn" onclick="setDevice('galaxy')">📱 Galaxy S22 (360px)</button>
+    <button type="button" class="runner-btn" onclick="setDevice('iphone')">🍎 iPhone 15 Pro (393px)</button>
+    <button type="button" class="runner-btn" onclick="setDevice('pixel')">📱 Pixel 8 (412px)</button>
+    <button type="button" class="runner-btn" onclick="setDevice('desktop')">💻 شاشة سطح المكتب (Full)</button>
+  </div>
+
+  <div class="viewport-frame-container">
+    <div class="viewport-frame" id="viewportFrame">
+      <div id="showcaseSlot"></div>
+    </div>
+  </div>
+
+  <div class="audit-card" id="auditReportCard">
+    <div class="audit-passing">✔ تم تهيئة مشغل الفحص السريري وسهولة الوصول (Doctolib SafeSync™ Usability QA Ready). اضغط على زر الفحص لإجراء تدقيق كامل للمعايير.</div>
+  </div>
+
+  <!-- Load Modules -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/patient/doctolib-autosave-ui.js"></script>
+
+  <script>
+    var hasMockDraft = false;
+
+    function renderComponent() {
+      var slot = document.getElementById("showcaseSlot");
+      slot.innerHTML = HealthVibes.DoctolibAutosaveUI.renderDoctolibAutosaveShowcase({
+        lang: "ar"
+      });
+      if (hasMockDraft) {
+        var bannerSlot = document.getElementById("doctolibBannerSlot");
+        if (bannerSlot) {
+          bannerSlot.innerHTML = HealthVibes.DoctolibAutosaveUI.renderDraftRestorationBanner({
+            timestamp: new Date().toISOString(),
+            data: { chiefComplaint: "سعال جاف مستمر وضيق تنفس أثناء المشي", severity: 7 }
+          }, { lang: "ar" });
+        }
+      }
+    }
+
+    function setDevice(device) {
+      var frame = document.getElementById("viewportFrame");
+      if (device === "galaxy") frame.style.maxWidth = "360px";
+      else if (device === "iphone") frame.style.maxWidth = "393px";
+      else if (device === "pixel") frame.style.maxWidth = "412px";
+      else frame.style.maxWidth = "960px";
+    }
+
+    function toggleDraftRecovery() {
+      hasMockDraft = !hasMockDraft;
+      renderComponent();
+    }
+
+    function runLiveAudit() {
+      var html = document.getElementById("showcaseSlot").innerHTML;
+      var audit = HealthVibes.DoctolibAutosaveUI.auditAutosaveUI(html);
+      var card = document.getElementById("auditReportCard");
+
+      var summary = [
+        '<div style="font-weight: bold; color: ' + (audit.isCompliant ? '#10b981' : '#ef4444') + '; margin-bottom: 8px;">',
+        '  ' + (audit.isCompliant ? '✔ اجتياز كامل لمعايير W3C / WCAG 2.1 AA و WAI-ARIA 1.2 (النتيجة: 100/100)' : '✖ توجد ملاحظات وصول'),
+        '</div>',
+        '<div>الفحوصات الناجحة (' + audit.passedChecks.length + '): ' + audit.passedChecks.join(', ') + '</div>',
+        audit.failures.length > 0 ? '<div style="color: #ef4444;">الإخفاقات: ' + audit.failures.join(', ') + '</div>' : ''
+      ].join('\n');
+
+      card.innerHTML = summary;
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      renderComponent();
+      runLiveAudit();
+    });
+  </script>
+</body>
+</html>
+

@@ -40,7 +40,7 @@
     if (!db) throw new Error("Database service unavailable");
     await db.collection("users").doc(uid).set({
       ...updates,
-      updatedAt: global.firebase?.firestore?.FieldValue?.serverTimestamp() || new Date()
+      updatedAt: (global.firebase && global.firebase.firestore && global.firebase.firestore.FieldValue && global.firebase.firestore.FieldValue.serverTimestamp()) || new Date()
     }, { merge: true });
   }
 
@@ -104,7 +104,9 @@
     fetchPatientProfile,
     updatePatientProfile,
     fetchPatientTimeline,
-    filterTimelineItems
+    filterTimelineItems,
+    getOnboardingState: function(uid, actor, opts) { if (global.HealthVibes && global.HealthVibes.OnboardingStateService) return global.HealthVibes.OnboardingStateService.getOnboardingState(uid, actor, opts); return null; },
+    resumeOnboarding: function(uid, actor, opts) { if (global.HealthVibes && global.HealthVibes.OnboardingStateService) return global.HealthVibes.OnboardingStateService.resumeOnboarding(uid, actor, opts); return null; }
   };
 
   global.HealthVibes = global.HealthVibes || {};
@@ -113,4 +115,4 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = PatientService;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

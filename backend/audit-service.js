@@ -86,7 +86,15 @@ const AUDIT_EVENT_TYPES = {
   DOCTOR_REVIEWED_CASE_VIEWED: 'DOCTOR_REVIEWED_CASE_VIEWED',
   DOCTOR_ARCHIVED_REPORT_PDF_ACCESSED: 'DOCTOR_ARCHIVED_REPORT_PDF_ACCESSED',
   DOCTOR_ANALYTICS_ACCESSED: 'DOCTOR_ANALYTICS_ACCESSED',
-  DOCTOR_APPOINTMENT_REMINDER_SENT: 'DOCTOR_APPOINTMENT_REMINDER_SENT'
+  DOCTOR_APPOINTMENT_REMINDER_SENT: 'DOCTOR_APPOINTMENT_REMINDER_SENT',
+  // NuvoAir Medical High-Risk Red Alert Event Types
+  DOCTOR_HIGH_RISK_ALERT_RECEIVED: 'DOCTOR_HIGH_RISK_ALERT_RECEIVED',
+  DOCTOR_HIGH_RISK_ALERT_ACCESSED: 'DOCTOR_HIGH_RISK_ALERT_ACCESSED',
+  DOCTOR_HIGH_RISK_ALERT_ACKNOWLEDGED: 'DOCTOR_HIGH_RISK_ALERT_ACKNOWLEDGED',
+  DOCTOR_HIGH_RISK_EMAIL_DISPATCHED: 'DOCTOR_HIGH_RISK_EMAIL_DISPATCHED',
+  DOCTOR_HIGH_RISK_TRIAGE_ACTION_EXECUTED: 'DOCTOR_HIGH_RISK_TRIAGE_ACTION_EXECUTED',
+  DOCTOR_HIGH_RISK_SETTINGS_UPDATED: 'DOCTOR_HIGH_RISK_SETTINGS_UPDATED',
+  DOCTOR_HIGH_RISK_SECURITY_VIOLATION: 'DOCTOR_HIGH_RISK_SECURITY_VIOLATION'
 };
 
 /**
@@ -261,7 +269,9 @@ async function recordAuditEvent(db, {
   });
 
   // Authoritative network & device metadata
-  const rawIp = req ? (req.headers ? (req.headers['x-forwarded-for']?.split(',')[0] || req.socket?.remoteAddress || req.ip) : req.ip) : null;
+  const fwdHeader = req && req.headers ? req.headers['x-forwarded-for'] : null;
+  const socketIp = req && req.socket ? req.socket.remoteAddress : null;
+  const rawIp = req ? ((fwdHeader ? fwdHeader.split(',')[0] : null) || socketIp || req.ip) : null;
   const ipMetadata = sanitizeIp(rawIp);
   const deviceMetadata = extractDeviceMetadata(req);
 
@@ -374,7 +384,7 @@ async function queryAuditEvents(db, { requesterUser, filters = {} }) {
 
   // Clinic scoping filter
   if (scopedClinicId) {
-    events = events.filter(e => e.clinicId === scopedClinicId || e.actor?.clinicId === scopedClinicId);
+    events = events.filter(e => e.clinicId === scopedClinicId || (e.actor && e.actor.clinicId === scopedClinicId));
   }
 
   // Event type filter
@@ -390,7 +400,7 @@ async function queryAuditEvents(db, { requesterUser, filters = {} }) {
 
   // Actor UID filter
   if (filters.actorUid) {
-    events = events.filter(e => e.actor?.uid === filters.actorUid || e.userId === filters.actorUid);
+    events = events.filter(e => (e.actor && e.actor.uid === filters.actorUid) || e.userId === filters.actorUid);
   }
 
   // Date range filter
@@ -412,10 +422,10 @@ async function queryAuditEvents(db, { requesterUser, filters = {} }) {
     const term = filters.search.trim().toLowerCase();
     if (term) {
       events = events.filter(e => {
-        const typeMatch = e.type?.toLowerCase().includes(term);
-        const actorUidMatch = e.actor?.uid?.toLowerCase().includes(term);
-        const emailMatch = e.actor?.emailMasked?.toLowerCase().includes(term);
-        const targetMatch = e.targetUserId?.toLowerCase().includes(term);
+        const typeMatch = e.type ? e.type.toLowerCase().includes(term) : false;
+        const actorUidMatch = (e.actor && e.actor.uid) ? e.actor.uid.toLowerCase().includes(term) : false;
+        const emailMatch = (e.actor && e.actor.emailMasked) ? e.actor.emailMasked.toLowerCase().includes(term) : false;
+        const targetMatch = e.targetUserId ? e.targetUserId.toLowerCase().includes(term) : false;
         const detailsMatch = e.details ? JSON.stringify(e.details).toLowerCase().includes(term) : false;
         return Boolean(typeMatch || actorUidMatch || emailMatch || targetMatch || detailsMatch);
       });
@@ -483,16 +493,16 @@ async function exportAuditEvents(db, { requesterUser, filters = {}, format = 'js
       escapeCsv(e.id),
       escapeCsv(e.timestamp),
       escapeCsv(e.type),
-      escapeCsv(e.actor?.uid || e.userId),
-      escapeCsv(e.actor?.role || e.userRole),
-      escapeCsv(e.actor?.emailMasked),
+      escapeCsv((e.actor && e.actor.uid) || e.userId),
+      escapeCsv((e.actor && e.actor.role) || e.userRole),
+      escapeCsv(e.actor && e.actor.emailMasked),
       escapeCsv(e.clinicId),
       escapeCsv(e.targetUserId),
       escapeCsv(e.outcome),
-      escapeCsv(e.ipMetadata?.subnetMask),
-      escapeCsv(e.ipMetadata?.ipHash),
-      escapeCsv(e.deviceMetadata?.platform),
-      escapeCsv(e.deviceMetadata?.browser),
+      escapeCsv(e.ipMetadata && e.ipMetadata.subnetMask),
+      escapeCsv(e.ipMetadata && e.ipMetadata.ipHash),
+      escapeCsv(e.deviceMetadata && e.deviceMetadata.platform),
+      escapeCsv(e.deviceMetadata && e.deviceMetadata.browser),
       escapeCsv(JSON.stringify(e.details || {}))
     ].join(','));
 
