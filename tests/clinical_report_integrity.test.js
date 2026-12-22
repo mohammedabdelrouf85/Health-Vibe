@@ -93,6 +93,8 @@ function include(start, end) {
   vm.runInContext(appSource.slice(begin, finish), client);
 }
 include('function recordedClinicalText', 'window.setDoctorQueueFilter');
+include('function normalizeArabicIndicDigits', 'window.openEmergencyGuideModal');
+include('function parseOptionalSmokingExposureNumber', 'function buildAssessmentModel');
 include('async function renderReportScreen', 'async function renderResultScreen');
 include('async function renderResultScreen', 'async function renderPatientHistory');
 include('async function getLatestApprovedReportForAssistant', 'async function renderAssistantScreen');

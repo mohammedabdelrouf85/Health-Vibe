@@ -54,7 +54,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=5.4">
+  <link rel="stylesheet" href="./styles.css?v=5.5">
   <link rel="stylesheet" href="./modules/doctor/doctor-review-cockpit.css?v=5.4">
   <script src="./bootstrap.js?v=5.3"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-compat.js"></script>
@@ -659,6 +659,7 @@
       <section id="screen-patient" class="screen active">
         <!-- One Medical Model: Assigned Attending Physician Widget -->
         <div id="patientAssignedDoctorCard" style="display: none; margin-bottom: 16px;"></div>
+        <div id="respiratoryCheckIn"></div>
 
         <!-- Incomplete Medical Profile Reminder Banner -->
         <div id="patientIncompleteProfileBanner" style="display: none; background: rgba(245, 158, 11, 0.08); border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 18px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -2832,6 +2833,8 @@
           </button>
         </div>
 
+        <div id="respiratoryDoctorTools"></div>
+
         <!-- WORKSPACE TAB 1: Pending Review Queue & Active Review Panel -->
         <div class="doctor-layout" id="doctorWorkspaceLayout">
           <article class="panel doctor-queue-panel" id="doctorQueuePanel">
@@ -2968,7 +2971,7 @@
           </button>
           <button type="button" class="admin-workspace-tab" id="tabAdminAiMetrics" onclick="switchAdminWorkspaceTab('ai_metrics')" role="tab" aria-selected="false">
             🧠 <span data-i18n="admin.tabAiMetrics">جودة وأداء نماذج الذكاء الاصطناعي</span>
-            <span class="pill ok" id="adminAiConcordanceBadge" style="font-size: 11px; padding: 2px 7px;">94.8%</span>
+            <span class="pill ok" id="adminAiConcordanceBadge" style="font-size: 11px; padding: 2px 7px;">--</span>
           </button>
         </nav>
 
@@ -3154,7 +3157,7 @@
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="admin.aiQualityTitle">مؤشرات جودة وأداء نماذج الذكاء الاصطناعي السريرية</h3>
                 <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="admin.aiQualitySubtitle">تقييم دقة النموذج السريري، الحساسية، النوعية، والتوافق مع قرارات الأطباء البشريين</p>
               </div>
-              <span id="adminAiMetricsBadge" class="pill ok">✓ مؤشرات مدققة سريرياً 🟢</span>
+              <span id="adminAiMetricsBadge" class="pill warning">غير معتمد سريرياً</span>
             </div>
 
             <!-- 6 Core AI Clinical Metrics Grid -->
@@ -3164,7 +3167,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiSensitivity">الحساسية السريرية (Sensitivity)</span>
                   <span class="pill ok" style="font-size: 10.5px;">Recall</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiSensitivity" style="color: #10b981;">0.95</div>
+                <div class="admin-ai-metric-value" id="adminAiSensitivity" style="color: #10b981;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">القدرة على اكتشاف الحالات الحرجة</small>
               </div>
 
@@ -3173,7 +3176,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiSpecificity">النوعية السريرية (Specificity)</span>
                   <span class="pill info" style="font-size: 10.5px;">True Neg</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiSpecificity" style="color: #3b82f6;">0.91</div>
+                <div class="admin-ai-metric-value" id="adminAiSpecificity" style="color: #3b82f6;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">تجنب الإنذارات الكاذبة</small>
               </div>
 
@@ -3182,7 +3185,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiPrecision">الدقة السريرية (Precision)</span>
                   <span class="pill" style="font-size: 10.5px; background: rgba(14, 165, 164, 0.15); color: var(--teal);">PPV</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiPrecision" style="color: var(--teal);">0.91</div>
+                <div class="admin-ai-metric-value" id="adminAiPrecision" style="color: var(--teal);">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">موثوقية التشخيص الإيجابي</small>
               </div>
 
@@ -3191,7 +3194,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiAuc">المساحة تحت المنحنى (AUC)</span>
                   <span class="pill" style="font-size: 10.5px; background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">ROC-AUC</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiAuc" style="color: #8b5cf6;">0.96</div>
+                <div class="admin-ai-metric-value" id="adminAiAuc" style="color: #8b5cf6;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">قدرة الفرز والتصنيف الشاملة</small>
               </div>
 
@@ -3200,7 +3203,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiConcordance">معدل التطابق مع الأطباء</span>
                   <span class="pill warning" style="font-size: 10.5px;">Concordance</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiConcordance" style="color: #f59e0b;">94.8%</div>
+                <div class="admin-ai-metric-value" id="adminAiConcordance" style="color: #f59e0b;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">تطابق تصنيف الـ AI مع الطبيب</small>
               </div>
 
@@ -3209,7 +3212,7 @@
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiLatency">متوسط زمن الاستنتاج</span>
                   <span class="pill" style="font-size: 10.5px; background: rgba(6, 182, 212, 0.15); color: #06b6d4;">Latency</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiLatency" style="color: #06b6d4;">340 ms</div>
+                <div class="admin-ai-metric-value" id="adminAiLatency" style="color: #06b6d4;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">زمن المعالجة السريرية</small>
               </div>
             </div>
@@ -3230,39 +3233,39 @@
                   <tbody>
                     <tr>
                       <td><strong>الحساسية السريرية (Sensitivity / Recall)</strong></td>
-                      <td style="color: #10b981; font-weight: 700;">95.4% (0.954)</td>
-                      <td style="color: #10b981; font-weight: 700;" id="adminAiStagedSensitivity">97.1% (0.971)</td>
-                      <td><span class="pill ok">+1.7% تحسن سريري</span></td>
+                      <td style="color: #10b981; font-weight: 700;">غير مقاس</td>
+                      <td style="color: #10b981; font-weight: 700;" id="adminAiStagedSensitivity">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
                       <td><strong>النوعية السريرية (Specificity)</strong></td>
-                      <td style="color: #3b82f6; font-weight: 700;">91.2% (0.912)</td>
-                      <td style="color: #3b82f6; font-weight: 700;" id="adminAiStagedSpecificity">93.8% (0.938)</td>
-                      <td><span class="pill ok">+2.6% انخفاض الإنذارات الكاذبة</span></td>
+                      <td style="color: #3b82f6; font-weight: 700;">غير مقاس</td>
+                      <td style="color: #3b82f6; font-weight: 700;" id="adminAiStagedSpecificity">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
                       <td><strong>الدقة السريرية (Precision / PPV)</strong></td>
-                      <td style="color: var(--teal); font-weight: 700;">90.8% (0.908)</td>
-                      <td style="color: var(--teal); font-weight: 700;" id="adminAiStagedPrecision">93.2% (0.932)</td>
-                      <td><span class="pill ok">+2.4% دقة تشخيصية</span></td>
+                      <td style="color: var(--teal); font-weight: 700;">غير مقاس</td>
+                      <td style="color: var(--teal); font-weight: 700;" id="adminAiStagedPrecision">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
                       <td><strong>المساحة تحت المنحنى (ROC-AUC)</strong></td>
-                      <td style="color: #8b5cf6; font-weight: 700;">0.963</td>
-                      <td style="color: #8b5cf6; font-weight: 700;" id="adminAiStagedAuc">0.979</td>
-                      <td><span class="pill ok">+0.016 تمييز متقدم</span></td>
+                      <td style="color: #8b5cf6; font-weight: 700;">غير مقاس</td>
+                      <td style="color: #8b5cf6; font-weight: 700;" id="adminAiStagedAuc">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
                       <td><strong>معدل التطابق مع الأطباء (Concordance Rate)</strong></td>
-                      <td style="color: #f59e0b; font-weight: 700;">94.8%</td>
-                      <td style="color: #f59e0b; font-weight: 700;" id="adminAiStagedConcordance">96.4%</td>
-                      <td><span class="pill ok">+1.6% توافق سريري</span></td>
+                      <td style="color: #f59e0b; font-weight: 700;">غير مقاس</td>
+                      <td style="color: #f59e0b; font-weight: 700;" id="adminAiStagedConcordance">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
                       <td><strong>متوسط زمن الاستجابة (Mean Latency)</strong></td>
-                      <td style="font-family: monospace;">340 ms</td>
-                      <td style="font-family: monospace;" id="adminAiStagedLatency">285 ms</td>
-                      <td><span class="pill info">-55 ms أسرع في التوليد</span></td>
+                      <td style="font-family: monospace;">غير مقاس</td>
+                      <td style="font-family: monospace;" id="adminAiStagedLatency">--</td>
+                      <td>لا توجد مقارنة</td>
                     </tr>
                   </tbody>
                 </table>
@@ -3277,9 +3280,9 @@
                   <span class="pill danger">نشطة 🛡️</span>
                 </div>
                 <div class="summary-list">
-                  <div><span>حالات التصعيد الإسعافي الآلي (SpO2 &lt; 90%)</span><strong id="adminAiGuardrails" style="color: #ef4444;">12 حالة</strong></div>
-                  <div><span>التوافق مع بروتوكولات الفرز السريري</span><strong style="color: #10b981;">100% امتثال</strong></div>
-                  <div><span>مجموعة بيانات التقييم</span><strong style="font-size: 12px;">Kaggle Multi-Center + Synthetic Cohort</strong></div>
+                  <div><span>حالات التصعيد الإسعافي الآلي (SpO2 &lt; 90%)</span><strong id="adminAiGuardrails" style="color: #ef4444;">--</strong></div>
+                  <div><span>التوافق مع بروتوكولات الفرز السريري</span><strong>يحتاج مراجعة طبيب</strong></div>
+                  <div><span>مجموعة بيانات التقييم</span><strong style="font-size: 12px;">بيانات صناعية فقط</strong></div>
                 </div>
               </article>
               <article class="panel" style="background: var(--surface-2);">
@@ -3293,6 +3296,8 @@
                 </div>
               </article>
             </div>
+
+            <article class="panel" id="respiratoryAdminPanel" style="margin-top: 24px;"></article>
 
             <!-- Model Governance & Instant Rollback Mechanism (Task #84) -->
             <article class="panel" id="adminModelGovernanceCard" style="margin-top: 24px; border: 1px solid rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.03);">
@@ -5252,7 +5257,7 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=5.3"></script>
+  <script src="./i18n.js?v=5.5"></script>
   <!-- Modular Architecture: Core, Auth, Permissions, Patient, Assessment, Doctor, Reports, Appointments, Admin, Notifications -->
   <script defer src="./modules/doctor/doctor-tour.js?v=5.3"></script>
   <script defer src="./modules/core/async-context-manager.js?v=5.3"></script>
@@ -5278,7 +5283,9 @@
   <script defer src="./modules/assessment/respiratory-extended-form.js?v=1"></script>
   <script defer src="./modules/doctor/doctor-service.js?v=5.3"></script>
   <script defer src="./modules/doctor/doctor-ui.js?v=5.4"></script>
-  <script defer src="./modules/doctor/doctor-review-cockpit.js?v=5.4"></script>
+  <script defer src="./modules/doctor/doctor-review-cockpit.js?v=5.5"></script>
+  <script defer src="./modules/disease/base-disease-module.js?v=1"></script>
+  <script defer src="./modules/doctor/respiratory-workspace.js?v=1"></script>
   <script defer src="./modules/reports/qr-code-service.js?v=5.3"></script>
   <script defer src="./modules/reports/reports-service.js?v=5.3"></script>
   <script defer src="./modules/reports/reports-ui.js?v=5.3"></script>
@@ -5296,6 +5303,6 @@
   <script defer src="./modules/disease/disease-dashboard-service.js?v=5.3"></script>
   <script defer src="./modules/disease/disease-dashboard-ui.js?v=5.3"></script>
   <script defer src="./config.js?v=5.3"></script>
-  <script defer src="./app.js?v=5.3"></script>
+  <script defer src="./app.js?v=5.5"></script>
 </body>
 </html>

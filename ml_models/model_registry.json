@@ -1,6 +1,6 @@
 {
   "active_production_version": "resp_rf_v1.0.2",
-  "candidate_version": "resp_rf_v1.0.3",
+  "candidate_version": "resp_rf_v2.0.0",
   "reproducibility": {
     "random_seed": 42,
     "lock_file": "requirements.txt",
@@ -21,11 +21,6 @@
       "model_type": "RandomForestClassifier",
       "specialty": "Pulmonology / Respiratory Triage",
       "release_date": "2026-09-15T00:00:00Z",
-      "clinical_certification": {
-        "certified_by": "Dr. Tarek Mansour, MD, FCCP",
-        "license_number": "EGY-MED-44912",
-        "verification_hash": "e8c3a59f104d49a37e8c3a59f104d49a37e8c3a59f104d49a37e8c3a59f104d4"
-      },
       "reproducibility": {
         "random_seed": 42,
         "is_deterministic": true,
@@ -40,11 +35,8 @@
         "random_state": 42
       },
       "validation_metrics": {
-        "sensitivity": 0.962,
-        "specificity": 0.948,
-        "auroc": 0.974,
-        "f1_score": 0.955,
-        "false_negative_rate_critical": 0.008
+        "status": "withdrawn",
+        "note": "Earlier published figures had no supporting data or training code and were withdrawn on 2026-12-22. See MODEL_CARD.md."
       },
       "features": [
         "age",
@@ -68,7 +60,8 @@
         "HIGH_RISK",
         "EMERGENCY"
       ],
-      "sha256": "4b92b67812c3498e7df5692019b8849c3029177a667b2d589e4726f98276f55e"
+      "sha256": "4b92b67812c3498e7df5692019b8849c3029177a667b2d589e4726f98276f55e",
+      "clinically_validated": false
     },
     "resp_rf_v1.0.3": {
       "model_id": "resp_rf_v1.0.3",
@@ -90,11 +83,8 @@
         "random_state": 42
       },
       "validation_metrics": {
-        "sensitivity": 0.971,
-        "specificity": 0.956,
-        "auroc": 0.982,
-        "f1_score": 0.963,
-        "false_negative_rate_critical": 0.004
+        "status": "withdrawn",
+        "note": "Earlier published figures had no supporting data or training code and were withdrawn on 2026-12-22. See MODEL_CARD.md."
       },
       "features": [
         "age",
@@ -120,7 +110,32 @@
         "HIGH_RISK",
         "EMERGENCY"
       ],
-      "sha256": "9a18274f83726194b837264810294827c8192837461928374619283746192837"
+      "sha256": "9a18274f83726194b837264810294827c8192837461928374619283746192837",
+      "clinically_validated": false
+    },
+    "resp_rf_v2.0.0": {
+      "model_id": "resp_rf_v2.0.0",
+      "model_type": "Random Forest",
+      "status": "doctor_support_only",
+      "clinically_validated": false,
+      "reproducibility": {
+        "random_seed": 42,
+        "is_deterministic": true,
+        "feature_digest_algorithm": "SHA-256"
+      },
+      "validation_metrics": {
+        "data": "synthetic",
+        "test_n": 23,
+        "sensitivity": 1.0,
+        "sensitivity_ci95": [
+          0.741,
+          1
+        ],
+        "specificity": 1.0,
+        "auroc": 1.0,
+        "macro_f1": 0.7778
+      },
+      "source": "ml_models/artifacts/manifest.json"
     }
   }
 }

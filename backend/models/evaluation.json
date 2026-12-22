@@ -1,0 +1,446 @@
+{
+  "version": "resp_rf_v2.0.0",
+  "trained_at": "2026-12-22T17:01:50+00:00",
+  "seed": 42,
+  "environment": {
+    "python": "3.11.9",
+    "scikit-learn": "1.4.2",
+    "numpy": "1.26.4",
+    "joblib": "1.4.0"
+  },
+  "data": {
+    "train": {
+      "n": 112,
+      "sha256": "d57388250af3aa1b0ede9a2f682c1e661b2b0a336f1365dd408cdf83d006004b",
+      "synthetic": true
+    },
+    "validation": {
+      "n": 25,
+      "sha256": "1eb7cda779a8f7a1f33d2922cc2591592116bbb17f88072455f0977d7d91fce0",
+      "synthetic": true
+    },
+    "test": {
+      "n": 23,
+      "sha256": "a72ea27a91e203df4c91e15101e574166e4f58947f9e21ba334c2135597bcb92",
+      "synthetic": true
+    }
+  },
+  "baselines": {
+    "Logistic Regression": {
+      "n": 112,
+      "urgent_sensitivity": 0.8868,
+      "urgent_sensitivity_ci95": [
+        0.774,
+        0.947
+      ],
+      "urgent_specificity": 0.9831,
+      "urgent_specificity_ci95": [
+        0.91,
+        0.997
+      ],
+      "urgent_precision": 0.9792,
+      "urgent_f1": 0.9307,
+      "macro_f1": 0.8486,
+      "urgent_auc": 0.985,
+      "brier": 0.1638,
+      "log_loss": 0.2667
+    },
+    "Random Forest": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9661,
+      "urgent_specificity_ci95": [
+        0.885,
+        0.991
+      ],
+      "urgent_precision": 0.963,
+      "urgent_f1": 0.972,
+      "macro_f1": 0.9184,
+      "urgent_auc": 0.999,
+      "brier": 0.1095,
+      "log_loss": 0.196
+    },
+    "XGBoost": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9831,
+      "urgent_specificity_ci95": [
+        0.91,
+        0.997
+      ],
+      "urgent_precision": 0.9811,
+      "urgent_f1": 0.9811,
+      "macro_f1": 0.9065,
+      "urgent_auc": 0.9981,
+      "brier": 0.1105,
+      "log_loss": 0.2135
+    },
+    "LightGBM": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 1.0,
+      "urgent_specificity_ci95": [
+        0.939,
+        1
+      ],
+      "urgent_precision": 1.0,
+      "urgent_f1": 0.9905,
+      "macro_f1": 0.9189,
+      "urgent_auc": 0.9994,
+      "brier": 0.1195,
+      "log_loss": 0.3721
+    },
+    "Calibrated Classifier": {
+      "n": 112,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.932,
+        1
+      ],
+      "urgent_specificity": 0.7797,
+      "urgent_specificity_ci95": [
+        0.659,
+        0.866
+      ],
+      "urgent_precision": 0.803,
+      "urgent_f1": 0.8908,
+      "macro_f1": 0.6324,
+      "urgent_auc": 0.9837,
+      "brier": 0.2533,
+      "log_loss": 0.4839
+    }
+  },
+  "selected": "Random Forest",
+  "preparation": {
+    "No balancing, median": {
+      "n": 112,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.932,
+        1
+      ],
+      "urgent_specificity": 1.0,
+      "urgent_specificity_ci95": [
+        0.939,
+        1
+      ],
+      "urgent_precision": 1.0,
+      "urgent_f1": 1.0,
+      "macro_f1": 0.9517,
+      "urgent_auc": 1.0,
+      "brier": 0.0907,
+      "log_loss": 0.1674
+    },
+    "class_weight=balanced, median": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9831,
+      "urgent_specificity_ci95": [
+        0.91,
+        0.997
+      ],
+      "urgent_precision": 0.9811,
+      "urgent_f1": 0.9811,
+      "macro_f1": 0.9302,
+      "urgent_auc": 0.9992,
+      "brier": 0.1094,
+      "log_loss": 0.196
+    },
+    "SMOTE, median": {
+      "n": 112,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.932,
+        1
+      ],
+      "urgent_specificity": 1.0,
+      "urgent_specificity_ci95": [
+        0.939,
+        1
+      ],
+      "urgent_precision": 1.0,
+      "urgent_f1": 1.0,
+      "macro_f1": 0.9517,
+      "urgent_auc": 1.0,
+      "brier": 0.0952,
+      "log_loss": 0.1729
+    },
+    "class_weight=balanced, KNN": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9831,
+      "urgent_specificity_ci95": [
+        0.91,
+        0.997
+      ],
+      "urgent_precision": 0.9811,
+      "urgent_f1": 0.9811,
+      "macro_f1": 0.9302,
+      "urgent_auc": 0.9992,
+      "brier": 0.1094,
+      "log_loss": 0.196
+    }
+  },
+  "tuning": {
+    "candidates": 9,
+    "best": {
+      "max_depth": null,
+      "min_samples_leaf": 1
+    }
+  },
+  "calibration": {
+    "Uncalibrated": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9831,
+      "urgent_specificity_ci95": [
+        0.91,
+        0.997
+      ],
+      "urgent_precision": 0.9811,
+      "urgent_f1": 0.9811,
+      "macro_f1": 0.9302,
+      "urgent_auc": 0.9992,
+      "brier": 0.1094,
+      "log_loss": 0.196
+    },
+    "sigmoid": {
+      "n": 112,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.932,
+        1
+      ],
+      "urgent_specificity": 1.0,
+      "urgent_specificity_ci95": [
+        0.939,
+        1
+      ],
+      "urgent_precision": 1.0,
+      "urgent_f1": 1.0,
+      "macro_f1": 0.939,
+      "urgent_auc": 1.0,
+      "brier": 0.1188,
+      "log_loss": 0.2635
+    },
+    "isotonic": {
+      "n": 112,
+      "urgent_sensitivity": 0.9811,
+      "urgent_sensitivity_ci95": [
+        0.901,
+        0.997
+      ],
+      "urgent_specificity": 0.9661,
+      "urgent_specificity_ci95": [
+        0.885,
+        0.991
+      ],
+      "urgent_precision": 0.963,
+      "urgent_f1": 0.972,
+      "macro_f1": 0.9049,
+      "urgent_auc": 0.999,
+      "brier": 0.1008,
+      "log_loss": 0.1564
+    }
+  },
+  "threshold": 0.2,
+  "fairness": {
+    "sex:male": {
+      "n": 69,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.89,
+        1.0
+      ],
+      "urgent_specificity": 0.8947,
+      "urgent_specificity_ci95": [
+        0.759,
+        0.958
+      ]
+    },
+    "sex:female": {
+      "n": 68,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.898,
+        1
+      ],
+      "urgent_specificity": 0.8529,
+      "urgent_specificity_ci95": [
+        0.699,
+        0.936
+      ]
+    },
+    "age:child_0_17": {
+      "n": 26,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.772,
+        1
+      ],
+      "urgent_specificity": 0.8462,
+      "urgent_specificity_ci95": [
+        0.578,
+        0.957
+      ]
+    },
+    "age:adult_18_39": {
+      "n": 46,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.839,
+        1
+      ],
+      "urgent_specificity": 0.9615,
+      "urgent_specificity_ci95": [
+        0.811,
+        0.993
+      ]
+    },
+    "age:middle_40_64": {
+      "n": 41,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.839,
+        1
+      ],
+      "urgent_specificity": 0.8095,
+      "urgent_specificity_ci95": [
+        0.6,
+        0.923
+      ]
+    },
+    "age:older_65_plus": {
+      "n": 24,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.757,
+        1
+      ],
+      "urgent_specificity": 0.8333,
+      "urgent_specificity_ci95": [
+        0.552,
+        0.953
+      ]
+    }
+  },
+  "importance": {
+    "spo2": 0.1127,
+    "progression": 0.0924,
+    "respiratory_rate": 0.09,
+    "dyspnea": 0.0889,
+    "heart_rate": 0.0445,
+    "temperature": 0.0267,
+    "cough": 0.0152,
+    "symptom_days": 0.0082,
+    "age": 0.0074,
+    "asthma": 0.0068,
+    "chest_pain": 0.0056,
+    "smoking": 0.0026,
+    "diabetes": 0.0017,
+    "copd": 0.0004,
+    "cardiovascular": 0.0003,
+    "pregnancy": 0.0002
+  },
+  "test": {
+    "full": {
+      "n": 23,
+      "urgent_sensitivity": 1.0,
+      "urgent_sensitivity_ci95": [
+        0.741,
+        1
+      ],
+      "urgent_specificity": 1.0,
+      "urgent_specificity_ci95": [
+        0.757,
+        1
+      ],
+      "urgent_precision": 1.0,
+      "urgent_f1": 1.0,
+      "macro_f1": 0.7778,
+      "urgent_auc": 1.0,
+      "brier": 0.2451,
+      "log_loss": 0.3705
+    },
+    "symptoms_only": {
+      "n": 23,
+      "urgent_sensitivity": 0.9091,
+      "urgent_sensitivity_ci95": [
+        0.623,
+        0.984
+      ],
+      "urgent_specificity": 0.8333,
+      "urgent_specificity_ci95": [
+        0.552,
+        0.953
+      ],
+      "urgent_precision": 0.8333,
+      "urgent_f1": 0.8696,
+      "macro_f1": 0.6333,
+      "urgent_auc": 0.9848,
+      "brier": 0.322,
+      "log_loss": 0.4782
+    }
+  },
+  "plots": {
+    "confusion_matrix": [
+      [
+        4,
+        4,
+        0
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        11
+      ]
+    ],
+    "roc": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.6667,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.6364,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "clinically_validated": false,
+  "limitation": "All 160 records are synthetic: dataset/generate_datasets.js draws the vital signs from ranges chosen for each triage label. The labels are therefore easy to recover and these scores do NOT show how the model performs on real patients. The model is not clinically validated."
+}

@@ -90,41 +90,11 @@
     return null;
   }
 
-  function getStandardCareProtocol(conditionTitle, isEn) {
-    const isAsthma = String(conditionTitle).toLowerCase().includes("asthma") || String(conditionTitle).includes("ربو");
-    const isPneumonia = String(conditionTitle).toLowerCase().includes("pneumonia") || String(conditionTitle).includes("رئوي");
-
-    if (isAsthma) {
-      return {
-        medications: isEn
-          ? "1. Salbutamol 100mcg Inhaler: 2 puffs every 6-8 hours as needed for dyspnea.\n2. Budesonide/Formoterol 160/4.5mcg: 1 inhalation twice daily.\n3. Montelukast 10mg: 1 tablet daily at bedtime for 14 days."
-          : "1. بخاخ سالبوتامول (Salbutamol 100mcg): بختين كل 6 إلى 8 ساعات عند اللزوم لضيق التنفس.\n2. بخاخ بوديزونيد/فورموتيرول (Budesonide/Formoterol 160/4.5): بخة واحدة مرتين يومياً صباحاً ومساءً.\n3. أقراص مونتيلوكاست (Montelukast 10mg): قرص واحد يومياً قبل النوم لمدة أسبوعين.",
-        recommendations: isEn
-          ? "1. Avoid direct exposure to cold air, strong perfumes, chemical fumes, and active smoke.\n2. Monitor oxygen saturation (SpO2) twice daily and seek emergency care if SpO2 drops below 92%.\n3. Drink warm fluids and practice slow diaphragmatic breathing exercises.\n4. Clinical follow-up re-evaluation within 5 to 7 days."
-          : "1. تجنب التعرض المباشر للهواء البارد، الروائح النفاذة، الأتربة، والدخان.\n2. قياس نسبة تشبع الأكسجين (SpO2) مرتين يومياً والتوجّه للطوارئ فوراً إذا انخفضت عن 92%.\n3. الإكثار من السوائل الدافئة وممارسة تمارين التنفس البطني الهادئ.\n4. إعادة التقييم السريري والمتابعة خلال 5 إلى 7 أيام."
-      };
-    }
-
-    if (isPneumonia) {
-      return {
-        medications: isEn
-          ? "1. Amoxicillin/Clavulanate 1g: 1 tablet every 12 hours for 7 days (after food).\n2. Paracetamol 1000mg: 1 tablet every 8 hours as needed for fever/pain.\n3. N-Acetylcysteine 600mg effervescent: 1 sachet once daily after lunch."
-          : "1. أموكسيسيلين/كلافولانات (Amoxicillin/Clavulanate 1g): قرص كل 12 ساعة لمدة 7 أيام بعد الطعام.\n2. باراسيتامول (Paracetamol 1000mg): قرص عند اللزوم للحرارة أو الصداع كل 8 ساعات.\n3. أكياس إن-أسيتيل سيستايين فوار (NAC 600mg): كيس فوار مرة يومياً بعد الغداء لإذابة الإفرازات.",
-        recommendations: isEn
-          ? "1. Complete the full antibiotic course without interruption even if symptoms improve early.\n2. Rest adequately in a well-ventilated room with head elevated 30 degrees.\n3. Seek immediate ER care if hemoptysis (coughing blood) or SpO2 < 90% occurs.\n4. Repeat chest radiograph (X-Ray) in 2 weeks for radiological clearance."
-          : "1. الالتزام بإنهاء الكورس العلاجي بالكامل دون انقطاع حتى مع تحسن الأعراض.\n2. الراحة التامة في غرفة جيدة التهوية والنوم برأس مرفوع 30 درجة.\n3. التوجه الفوري للطوارئ في حال ظهور سعال مصحوب بدم أو انخفاض الأكسجين عن 90%.\n4. إعادة فحص أشعة الصدر (X-Ray) بعد أسبوعين للتحقق من زوال الارتشاح الرئوي."
-      };
-    }
-
-    // Standard acute bronchitis care protocol
-    return {
-      medications: isEn
-        ? "1. Levodropropizine 60mg syrup: 10ml three times daily for dry, irritating cough.\n2. Paracetamol 500mg: 1-2 tablets every 6 hours as needed for discomfort or fever.\n3. Saline nasal spray: 2 sprays per nostril 3 times daily."
-        : "1. شراب ليفودروبروبيزين (Levodropropizine syrup): ملعقة كبيرة 3 مرات يومياً لتهدئة السعال الجاف.\n2. أقراص باراسيتامول (Paracetamol 500mg): قرص إلى قرصين كل 6 ساعات عند اللزوم للحرارة.\n3. بخاخ محلول ملحي للأنف: بختان بكل فتحة أنف 3 مرات يومياً.",
-      recommendations: isEn
-        ? "1. Increase warm fluid intake (herbal teas, warm water with honey) to soothe respiratory mucosa.\n2. Avoid active and passive smoking completely.\n3. Rest vocal cords and use room humidification if possible.\n4. Consult attending doctor if symptoms persist beyond 10 days."
-        : "1. الإكثار من شرب السوائل الدافئة (اليانسون، التيليو، الماء الدافئ بالعسل) لترطيب مجرى التنفس.\n2. الامتناع التام عن التدخين السلبي والإيجابي.\n3. إراحة الصوت واستخدام مرطب هواء في غرفة النوم إن أمكن.\n4. مراجعة الطبيب المعالج إذا استمرت الكحة لأكثر من 10 أيام دون تحسن."
-    };
+  // Medicines are never suggested automatically: only the doctor writes them (#170).
+  function getStandardCareProtocol(_conditionTitle, isEn, caseData = {}) {
+    const core = global.HealthVibes?.RespiratoryCore;
+    const draft = core ? core.analyzeCase({ ...caseData, mlAssessment: null }, []).recommendations : { ar: [], en: [] };
+    return { medications: "", recommendations: (isEn ? draft.en : draft.ar).join("\n") };
   }
 
   /**
@@ -135,15 +105,15 @@
 
     const caseId = escapeHtml(c.id || "");
     const patientName = escapeHtml(c.name || c.patientName || c.nameEn || (isEn ? "Patient" : "المريض"));
-    const age = escapeHtml(c.calculatedAge || c.age || c.patientAge || (c.dob ? "42" : "--"));
-    const gender = (c.gender === "female" || c.gender === "أنثى") ? (isEn ? "Female 👩" : "أنثى 👩") : (isEn ? "Male 👨" : "ذكر 👨");
-    const mrn = escapeHtml(c.mrn || `MRN-${(caseId.slice(-6) || "94821").toUpperCase()}`);
-    const phone = escapeHtml(c.phone || c.patientPhone || c.emergencyContact || (isEn ? "+20 100 000 0000" : "0100 000 0000"));
+    const age = escapeHtml(c.calculatedAge || c.age || c.patientAge || "--");
+    const gender = ((c.gender || c.patientGender) === "female" || c.gender === "أنثى") ? (isEn ? "Female 👩" : "أنثى 👩") : ((c.gender || c.patientGender) === "male" || c.gender === "ذكر") ? (isEn ? "Male 👨" : "ذكر 👨") : (isEn ? "Not recorded" : "غير مسجل");
+    const mrn = escapeHtml(c.mrn || (isEn ? "Not recorded" : "غير مسجل"));
+    const phone = escapeHtml(c.phone || c.patientPhone || c.emergencyContact || (isEn ? "Not recorded" : "غير مسجل"));
 
     // Attending Physician details
-    const doctorName = escapeHtml(c.attendingPhysicianName || c.assignedDoctorName || options.doctorName || (isEn ? "Dr. Tarek Mahmoud" : "د. طارق محمود"));
-    const doctorLicense = escapeHtml(c.attendingPhysicianLicense || c.assignedDoctorLicense || options.doctorLicense || "EMS #48291");
-    const doctorHospital = escapeHtml(c.attendingPhysicianHospital || c.assignedDoctorHospital || (isEn ? "Cairo Chest & Pulmonary Center" : "مركز القاهرة لأمراض الصدر والحساسية"));
+    const doctorName = escapeHtml(c.attendingPhysicianName || c.assignedDoctorName || options.doctorName || (isEn ? "Not recorded" : "غير مسجل"));
+    const doctorLicense = escapeHtml(c.attendingPhysicianLicense || c.assignedDoctorLicense || options.doctorLicense || (isEn ? "Not recorded" : "غير مسجل"));
+    const doctorHospital = escapeHtml(c.attendingPhysicianHospital || c.assignedDoctorHospital || (isEn ? "Not recorded" : "غير مسجل"));
 
     // Triage & Priority
     const o2 = getOxygenValue(c);
@@ -154,20 +124,20 @@
     const priorityLabel = isUrgent ? (isEn ? "CRITICAL TRIAGE 🚨" : "فرز حرج جداً 🚨") : (isHigh ? (isEn ? "HIGH PRIORITY 🟠" : "أولوية عالية 🟠") : (isEn ? "ROUTINE 🟢" : "فرز اعتيادي 🟢"));
 
     // Vitals
-    const heartRate = escapeHtml(c.heartRate || c.pulse || "82");
-    const bp = escapeHtml((c.systolic && c.diastolic) ? `${c.systolic}/${c.diastolic}` : (c.systolicBp ? `${c.systolicBp}/${c.diastolicBp}` : "122/78"));
-    const respRate = escapeHtml(c.respiratoryRate || "20");
-    const temp = escapeHtml(c.temperature ? `${c.temperature}°C` : "37.2°C");
-    const duration = escapeHtml(isEn ? (c.durationEn || c.duration || "4 days") : (c.duration || "4 أيام"));
-    const chiefComplaint = escapeHtml(c.chiefComplaint || c.patientNotes || c.symptoms || (isEn ? "Shortness of breath with dry cough and mild chest tightness" : "ضيق في التنفس مع سعال جاف وشعور بامتلاء الصدر"));
+    const heartRate = escapeHtml(c.heartRate || c.pulse || c.assessment?.extended?.heartRate || "--");
+    const bp = escapeHtml((c.systolic && c.diastolic) ? `${c.systolic}/${c.diastolic}` : (c.systolicBp ? `${c.systolicBp}/${c.diastolicBp}` : "--"));
+    const respRate = escapeHtml(c.respiratoryRate || "--");
+    const temp = escapeHtml(c.temperature ? `${c.temperature}°C` : "--");
+    const duration = escapeHtml(isEn ? (c.durationEn || c.duration || "Not recorded") : (c.duration || "غير مسجل"));
+    const chiefComplaint = escapeHtml(c.chiefComplaint || c.patientNotes || c.symptoms || (isEn ? "Not recorded" : "غير مسجل"));
 
     // Medical History
     const hasAsthma = Boolean(c.asthma || c.asthmaCopd || String(c.asthmaCopd).includes("yes"));
     const hasHypertension = Boolean(c.hypertension || c.chronicHypertension);
     const hasDiabetes = Boolean(c.diabetes || c.diabetesType);
-    const smoking = escapeHtml(c.smokingStatus || (c.smoker ? (isEn ? "Active smoker (15 pack-years)" : "مدخن حالي (15 سنة/علبة)") : (isEn ? "Non-smoker" : "غير مدخن")));
-    const allergies = escapeHtml(c.allergies || c.drugAllergies || (isEn ? "No known drug allergies (NKDA)" : "لا توجد حساسية دوائية مسجلة"));
-    const medications = escapeHtml(c.currentMedications || c.medications || (isEn ? "Salbutamol inhaler PRN" : "بخاخ فينتولين عند اللزوم"));
+    const smoking = escapeHtml(c.smokingStatus || (c.smoker === true ? (isEn ? "Active smoker" : "مدخن حالي") : (isEn ? "Not recorded" : "غير مسجل")));
+    const allergies = escapeHtml(c.allergies || c.drugAllergies || (isEn ? "Not recorded" : "غير مسجل"));
+    const medications = escapeHtml(c.currentMedications || c.medications || (isEn ? "Not recorded" : "غير مسجل"));
 
     // AI Prediction & Confidence
     const aiCondition = deriveAiCondition(c, isEn);
@@ -175,7 +145,7 @@
     const confidenceColor = aiConfidence === null ? "#64748b" : (aiConfidence >= 88 ? "#10b981" : (aiConfidence >= 75 ? "#f59e0b" : "#ef4444"));
 
     // Standard Protocol
-    const protocol = getStandardCareProtocol(aiCondition, isEn);
+    const protocol = getStandardCareProtocol(aiCondition, isEn, c);
 
     return `
       <div class="rology-cockpit-container" id="rologyCockpitRoot" data-case-id="${caseId}">
@@ -271,7 +241,7 @@
 
                 <div class="history-block allergy-block">
                   <span class="block-label">${isEn ? "Drug Allergies" : "الحساسية الدوائية"}:</span>
-                  <span class="block-value allergy-val ${allergies.includes('No') || allergies.includes('لا') ? 'safe' : 'alert'}">
+                  <span class="block-value allergy-val ${c.allergies || c.drugAllergies ? 'alert' : ''}">
                     ⚠️ ${allergies}
                   </span>
                 </div>
@@ -295,34 +265,34 @@
 
               <!-- VITALS TILES MATRIX -->
               <div class="vitals-matrix">
-                <div class="vital-tile ${o2 < 92 ? 'critical' : (o2 < 95 ? 'warning' : 'optimal')}">
+                <div class="vital-tile ${!o2 ? '' : o2 < 92 ? 'critical' : (o2 < 95 ? 'warning' : 'optimal')}">
                   <span class="vital-name">SpO2</span>
                   <strong class="vital-num">${o2 || '--'}%</strong>
-                  <span class="vital-sub">${o2 >= 95 ? (isEn ? 'Optimal' : 'طبيعي') : (o2 >= 92 ? (isEn ? 'Borderline' : 'حذر') : (isEn ? 'Hypoxemia 🚨' : 'نقص حاد 🚨'))}</span>
+                  <span class="vital-sub">${!o2 ? (isEn ? 'Not measured' : 'لم يُقَس') : o2 >= 95 ? (isEn ? 'Optimal' : 'طبيعي') : (o2 >= 92 ? (isEn ? 'Borderline' : 'حذر') : (isEn ? 'Hypoxemia 🚨' : 'نقص حاد 🚨'))}</span>
                 </div>
 
-                <div class="vital-tile optimal">
+                <div class="vital-tile">
                   <span class="vital-name">${isEn ? 'Heart Rate' : 'النبض'}</span>
                   <strong class="vital-num">${heartRate} <small>bpm</small></strong>
-                  <span class="vital-sub">${isEn ? 'Regular' : 'منتظم'}</span>
+                  <span class="vital-sub"></span>
                 </div>
 
-                <div class="vital-tile optimal">
+                <div class="vital-tile">
                   <span class="vital-name">${isEn ? 'Blood Pressure' : 'ضغط الدم'}</span>
                   <strong class="vital-num">${bp} <small>mmHg</small></strong>
-                  <span class="vital-sub">${isEn ? 'Normotensive' : 'ضمن المعدل'}</span>
+                  <span class="vital-sub"></span>
                 </div>
 
-                <div class="vital-tile optimal">
+                <div class="vital-tile">
                   <span class="vital-name">${isEn ? 'Resp Rate' : 'معدل التنفس'}</span>
                   <strong class="vital-num">${respRate} <small>/min</small></strong>
-                  <span class="vital-sub">${isEn ? 'Eupnea' : 'تنفس تلقائي'}</span>
+                  <span class="vital-sub"></span>
                 </div>
 
-                <div class="vital-tile optimal">
+                <div class="vital-tile">
                   <span class="vital-name">${isEn ? 'Temperature' : 'الحرارة'}</span>
                   <strong class="vital-num">${temp}</strong>
-                  <span class="vital-sub">${isEn ? 'Afebrile' : 'حرارة مستقرة'}</span>
+                  <span class="vital-sub"></span>
                 </div>
               </div>
 
@@ -334,8 +304,8 @@
                 </div>
                 <div class="complaint-meta">
                   <span>⏱️ <strong>${isEn ? "Duration" : "مدة الأعراض"}:</strong> ${duration}</span>
-                  <span>🫁 <strong>${isEn ? "Dyspnea Severity" : "درجة صعوبة التنفس"}:</strong> ${escapeHtml(c.breathingDifficulty || (isEn ? "Moderate with exertion" : "متوسطة مع المجهود"))}</span>
-                  <span>🌡️ <strong>${isEn ? "Cough Type" : "طبيعة السعال"}:</strong> ${escapeHtml(c.coughLevel || (isEn ? "Irritating dry cough" : "سعال جاف متهيج"))}</span>
+                  <span>🫁 <strong>${isEn ? "Dyspnea Severity" : "درجة صعوبة التنفس"}:</strong> ${escapeHtml(c.breathingDifficulty || (isEn ? "Not recorded" : "غير مسجل"))}</span>
+                  <span>🌡️ <strong>${isEn ? "Cough Type" : "طبيعة السعال"}:</strong> ${escapeHtml(c.coughLevel || (isEn ? "Not recorded" : "غير مسجل"))}</span>
                 </div>
               </div>
 
@@ -345,24 +315,9 @@
                   <strong style="font-size: 13px; display: flex; align-items: center; gap: 6px;">
                     <span>📸</span> ${isEn ? "Radiology Scans & Diagnostics (X-Ray / CT)" : "الفحوصات والأشعة التشخيصية المرفقة"}
                   </strong>
-                  <span class="pill info" style="font-size: 10.5px;">${isEn ? "Rology Viewer Ready" : "جاهز للمعاينة الفورية"}</span>
+                  
                 </div>
-                <div class="att-gallery">
-                  <div class="att-card" onclick="HealthVibes.DoctorReviewCockpit.openRadiologyViewer('chest_xray_demo', '${isEn ? 'Digital Chest Radiograph (PA View)' : 'أشعة الصدر الرقمية (PA View)'}')">
-                    <div class="att-thumb">🩻</div>
-                    <div class="att-info">
-                      <span class="att-title">${isEn ? "Chest X-Ray PA View" : "أشعة سينية للصدر (PA View)"}</span>
-                      <small>${isEn ? "Click to inspect in high-res" : "انقر للفحص والتكبير عالي الدقة"}</small>
-                    </div>
-                  </div>
-                  <div class="att-card" onclick="HealthVibes.DoctorReviewCockpit.openRadiologyViewer('cbc_lab_demo', '${isEn ? 'CBC & Pulmonary Function Biomarkers' : 'صورة الدم الكاملة ومؤشرات وظائف التنفس'}')">
-                    <div class="att-thumb">🔬</div>
-                    <div class="att-info">
-                      <span class="att-title">${isEn ? "Complete Blood Count & CRP" : "تحليل صورة الدم ومؤشر CRP"}</span>
-                      <small>${isEn ? "Normal leukocytic count" : "كريات الدم البيضاء طبيعية"}</small>
-                    </div>
-                  </div>
-                </div>
+                <p style="margin: 0; font-size: 12.5px; color: var(--muted);">${isEn ? "Chest X-Rays and lab files appear in the patient's medical files only when the patient uploads them." : "أي أشعة سينية أو تحاليل يرفعها المريض تظهر في ملفاته الطبية. لا توجد صور تجريبية هنا."}</p>
               </div>
             </section>
 
@@ -378,13 +333,13 @@
                   <span class="card-icon">🤖</span>
                   <h4>${isEn ? "AI Model Outputs & Confidence Score" : "مخرجات الذكاء الاصطناعي ونسبة الثقة"}</h4>
                 </div>
-                <span class="pill ok" style="font-size: 11px;">Rology ML Engine v2.4</span>
+                <span class="pill ok" style="font-size: 11px;">${escapeHtml(c.model_version || c.modelVersion || (isEn ? "Rules" : "قواعد"))}</span>
               </div>
 
               <!-- PRIMARY AI DIAGNOSTIC PREDICTION BOX -->
               <div class="ai-prediction-box">
-                <div class="pred-label">${isEn ? "Predicted Clinical Diagnosis" : "التشخيص السريري المقترح من نموذج الـ AI"}:</div>
-                <div class="pred-title">🫁 ${aiCondition}</div>
+                <div class="pred-label">${isEn ? "Rule-based possibility, not a diagnosis" : "احتمال أولي من قواعد بسيطة، وليس تشخيصاً"}:</div>
+                <div class="pred-title">🫁 ${escapeHtml(aiCondition)}</div>
               </div>
 
               <!-- AI CONFIDENCE GAUGE & METRIC -->
@@ -403,13 +358,13 @@
                 <div class="confidence-details">
                   <div class="conf-badge-row">
                     <span class="pill ok" style="font-size: 12px; font-weight: 800; background: ${confidenceColor}22; color: ${confidenceColor}; border: 1px solid ${confidenceColor};">
-                      ⚡ ${isEn ? "High Clinical Certainty" : "ثقة سريرية عالية (High Certainty)"}
+                      ${aiConfidence >= 88 ? (isEn ? "High recorded confidence" : "ثقة سريرية عالية كما سُجلت") : (isEn ? "Recorded confidence" : "نسبة الثقة المسجلة")}
                     </span>
                   </div>
                   <p class="conf-desc">
                     ${isEn
-                      ? "The AI model evaluated 14 clinical respiratory biomarkers with a statistically validated confidence score of " + aiConfidence + "% based on patient symptoms, SpO2 levels, and past medical history."
-                      : "قام نموذج الذكاء الاصطناعي بتحليل 14 مؤشراً سريرياً وتنفسياً بنسبة ثقة إحصائية " + aiConfidence + "% استناداً لمستوى تشبع الأكسجين، طبيعة السعال، والتاريخ المرضي للصدر."}
+                      ? "Score stored with this case. It does not replace clinical judgement."
+                      : "النسبة محفوظة مع الحالة، ولا تغني عن التقييم السريري."}
                   </p>
                 </div>
               </div>` : `<div class="ai-confidence-container"><div class="confidence-details"><span class="pill info">${isEn ? "No recorded statistical confidence score" : "لا توجد نسبة ثقة إحصائية مسجلة"}</span><p class="conf-desc">${isEn ? "This rules-based triage indicator is not a validated statistical confidence score." : "مؤشر الفرز الحالي مبني على قواعد، وليس نسبة ثقة إحصائية متحققاً منها."}</p></div></div>`}
@@ -418,22 +373,9 @@
               <div class="ai-evidence-box">
                 <strong class="evidence-title">🧬 ${isEn ? "Key Diagnostic Drivers & Clinical Findings" : "الدلائل السريرية والمؤشرات المرجحة للتشخيص"}:</strong>
                 <ul class="evidence-list">
-                  <li>
-                    <span>${isEn ? 'Oxygen Saturation Level (' + o2 + '%)' : 'نسبة تشبع الأكسجين المقاسة (' + o2 + '%)'}</span>
-                    <strong style="color: #10b981;">+38% ${isEn ? 'Weight' : 'وزن نسبي'}</strong>
-                  </li>
-                  <li>
-                    <span>${isEn ? 'Dyspnea with Wheezing and Chest Tightness' : 'ضيق تنفس مصحوب بأزيز وسعال متهيج'}</span>
-                    <strong style="color: #10b981;">+28% ${isEn ? 'Weight' : 'وزن نسبي'}</strong>
-                  </li>
-                  <li>
-                    <span>${isEn ? 'Underlying Bronchial Hyperresponsiveness History' : 'وجود تاريخ سابق لحساسية الشعب الهوائية'}</span>
-                    <strong style="color: #10b981;">+20% ${isEn ? 'Weight' : 'وزن نسبي'}</strong>
-                  </li>
-                  <li>
-                    <span>${isEn ? 'Subacute Progression (' + duration + ')' : 'تطور الأعراض خلال (' + duration + ')'}</span>
-                    <strong style="color: #10b981;">+14% ${isEn ? 'Weight' : 'وزن نسبي'}</strong>
-                  </li>
+                  <li><span>${isEn ? "Oxygen saturation" : "نسبة تشبع الأكسجين"}: ${o2 ? `${o2}%` : (isEn ? "Not measured" : "لم تُقَس")}</span></li>
+                  <li><span>${isEn ? "Symptom duration" : "مدة الأعراض"}: ${duration}</span></li>
+                  <li><span>${isEn ? "Asthma / COPD history" : "تاريخ ربو أو سدة رئوية"}: ${hasAsthma ? (isEn ? "Yes" : "نعم") : (isEn ? "Not recorded" : "غير مسجل")}</span></li>
                 </ul>
               </div>
 
@@ -453,17 +395,12 @@
               <div class="card-header">
                 <div class="card-title-group">
                   <span class="card-icon">💊</span>
-                  <h4>${isEn ? "Standard Clinical Protocol (Rx & Care Plan)" : "البروتوكول العلاجي المقترح (الروشتة والتوصيات)"}</h4>
+                  <h4>${isEn ? "Suggested recommendations (draft)" : "توصيات مقترحة (مسودة)"}</h4>
                 </div>
-                <span class="pill info" style="font-size: 11px;">${isEn ? "Auto-Applied on Approve" : "تعتمد عند الضغط على Approve"}</span>
+                <span class="pill info" style="font-size: 11px;">${isEn ? "Needs your approval" : "تحتاج موافقتك"}</span>
               </div>
 
               <div class="regimen-preview-box">
-                <strong style="font-size: 12.5px; color: var(--teal); display: block; margin-bottom: 6px;">
-                  📋 ${isEn ? "Prescription & Medication Regimen (Rx):" : "الخطة الدوائية المعتمدة (Rx):"}
-                </strong>
-                <pre class="regimen-text">${escapeHtml(protocol.medications)}</pre>
-
                 <strong style="font-size: 12.5px; color: var(--teal); display: block; margin: 12px 0 6px;">
                   💡 ${isEn ? "Clinical Recommendations:" : "التوصيات الطبية والمتابعة:"}
                 </strong>
@@ -531,24 +468,21 @@
       }
     }
 
-    // Prepare standard protocol
-    const cases = (typeof global.getCases === "function") ? await global.getCases({ includeTest: true }) : [];
-    const targetCase = cases.find(c => c.id === caseId) || { id: caseId };
-    const condition = deriveAiCondition(targetCase, isEn);
-    const protocol = getStandardCareProtocol(condition, isEn);
-
-    // Populate draft inputs in DOM if present
-    const diagInput = document.getElementById("doctorDiagnosisInput");
-    const medsInput = document.getElementById("doctorMedicationsInput");
-    const recsInput = document.getElementById("doctorRecommendationsInput");
-    if (diagInput && !diagInput.value.trim()) diagInput.value = condition;
-    if (medsInput && !medsInput.value.trim()) medsInput.value = protocol.medications;
-    if (recsInput && !recsInput.value.trim()) recsInput.value = protocol.recommendations;
+    // Approve only what the doctor wrote. Nothing is filled in on their behalf.
+    const diagnosis = document.getElementById("doctorDiagnosisInput")?.value.trim();
+    const recommendations = document.getElementById("doctorRecommendationsInput")?.value.trim();
+    if (!diagnosis || !recommendations) {
+      if (typeof global.showToast === "function") {
+        global.showToast(isEn ? "Write the diagnosis and recommendations first." : "اكتب التشخيص والتوصيات أولاً.");
+      }
+      await openModifyAndApproveModal(caseId);
+      return;
+    }
 
     if (typeof global.generateAndApproveReport === "function") {
       await global.generateAndApproveReport(caseId);
     } else {
-      console.log(`[DoctorReviewCockpit] Approved case ${caseId} directly with diagnosis: ${condition}`);
+      console.log(`[DoctorReviewCockpit] Approved case ${caseId} directly`);
     }
   }
 
@@ -563,7 +497,11 @@
     const targetCase = cases.find(c => c.id === caseId) || { id: caseId };
     const defaultCondition = deriveAiCondition(targetCase, isEn);
     const defaultPriority = targetCase.priority || "routine";
-    const protocol = getStandardCareProtocol(defaultCondition, isEn);
+    const written = id => document.getElementById(id)?.value.trim() || "";
+    const protocol = {
+      medications: written("doctorMedicationsInput"),
+      recommendations: written("doctorRecommendationsInput") || getStandardCareProtocol(defaultCondition, isEn, targetCase).recommendations
+    };
 
     const modalHtml = `
       <div class="cockpit-modal-backdrop" id="modifyApproveModalBackdrop" onclick="if(event.target===this) HealthVibes.DoctorReviewCockpit.closeCockpitModal()">
@@ -987,48 +925,6 @@
     }
   }
 
-  /**
-   * 5. Interactive High-Res Radiology Viewer Modal (Rology PACS style)
-   */
-  function openRadiologyViewer(imageKey, title) {
-    const isEn = (global.currentLanguage || "ar") === "en";
-    const container = document.getElementById("doctorCockpitModalContainer") || document.body;
-
-    const modalHtml = `
-      <div class="cockpit-modal-backdrop" id="radiologyViewerModalBackdrop" onclick="if(event.target===this) HealthVibes.DoctorReviewCockpit.closeCockpitModal()">
-        <div class="cockpit-modal-dialog radiology-dialog">
-          <div class="modal-head">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 22px;">🩻</span>
-              <h4 style="margin: 0; font-size: 16px; font-weight: 800;">${escapeHtml(title)}</h4>
-            </div>
-            <button type="button" class="modal-close-btn" onclick="HealthVibes.DoctorReviewCockpit.closeCockpitModal()">✕</button>
-          </div>
-
-          <div class="modal-body" style="background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 380px; border-radius: 12px; padding: 20px;">
-            <div style="color: #67e8f9; font-size: 110px; line-height: 1; filter: drop-shadow(0 0 20px rgba(103, 232, 249, 0.4)); margin-bottom: 12px;">🫁</div>
-            <div style="color: #94a3b8; font-size: 13.5px; text-align: center; max-width: 420px; line-height: 1.6;">
-              <strong style="color: #fff; display: block; font-size: 15px; margin-bottom: 4px;">${escapeHtml(title)}</strong>
-              ${isEn
-                ? "Digital Diagnostic Chest Radiograph: Clear bilateral lung fields, sharp costophrenic angles, normal cardiothoracic ratio (< 0.5), no focal consolidation or pneumothorax."
-                : "صورة أشعة الصدر الرقمية: حقول الرئة الثنائية خالية من الارتشاحات، الزوايا الضلعية الحجابية حادة، الحجم القلبي الصدري طبيعي، ولا يوجد استرواح هوائي."}
-            </div>
-          </div>
-
-          <div class="modal-footer" style="background: var(--surface);">
-            <span style="font-size: 12px; color: var(--muted);">DICOM Standard • Rology PACS Engine</span>
-            <button type="button" class="soft-button" onclick="HealthVibes.DoctorReviewCockpit.closeCockpitModal()">${isEn ? "Close Viewer" : "إغلاق نافذة الأشعة"}</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const el = document.createElement("div");
-    el.id = "radiologyViewerModalWrapper";
-    el.innerHTML = modalHtml;
-    container.appendChild(el);
-  }
-
   function closeCockpitModal() {
     const ids = [
       "modifyApproveModalWrapper",
@@ -1063,7 +959,6 @@
     updateRejectCharCount,
     openRequestFollowUpModal,
     submitFollowUpRequest,
-    openRadiologyViewer,
     closeCockpitModal
   };
 

@@ -36,7 +36,7 @@ async function runTests() {
   const activeModel = govService.getActiveModel();
   assert.strictEqual(activeModel.version, "resp_rf_v1.0.2");
   assert.strictEqual(activeModel.status, "active");
-  assert.strictEqual(activeModel.accuracy >= 0.94, true, "Active model accuracy benchmark verified");
+  assert.strictEqual(activeModel.accuracy, null, "No accuracy may be shown until one is measured");
   console.log("  ✔ Registry verified with active model resp_rf_v1.0.2 and baseline target resp_rf_v1.0.1\n");
 
   // -----------------------------------------------------------------------------

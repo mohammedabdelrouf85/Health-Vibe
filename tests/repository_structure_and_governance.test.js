@@ -126,7 +126,9 @@ test("ml_models registry must specify active production version 'resp_rf_v1.0.2'
   const registry = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'ml_models', 'model_registry.json'), 'utf8'));
   assert.strictEqual(registry.active_production_version, 'resp_rf_v1.0.2');
   assert.ok(registry.models['resp_rf_v1.0.2'], "Model 'resp_rf_v1.0.2' must be registered.");
-  assert.ok(registry.models['resp_rf_v1.0.2'].validation_metrics.sensitivity >= 0.95, "Sensitivity must exceed 95%.");
+  assert.strictEqual(registry.models['resp_rf_v1.0.2'].validation_metrics.status, 'withdrawn', "Unsupported metrics must stay withdrawn.");
+  const evaluation = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'backend', 'models', 'evaluation.json'), 'utf8'));
+  assert.strictEqual(registry.models['resp_rf_v2.0.0'].validation_metrics.sensitivity, evaluation.test.full.urgent_sensitivity, "Registry must match the saved evaluation.");
 });
 
 // -----------------------------------------------------------------------------

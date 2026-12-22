@@ -14,6 +14,12 @@
  * 10. Express REST API endpoints integration and route guards.
  */
 
+// Fixed dates expire. Move each one forward by whole weeks, so it stays in the future on the same weekday.
+const upcoming = iso => {
+  const day = new Date(`${iso}T00:00:00Z`);
+  while (day.getTime() < Date.now() + 7 * 864e5) day.setUTCDate(day.getUTCDate() + 7);
+  return day.toISOString().slice(0, 10);
+};
 const assert = require('assert');
 const http = require('http');
 const app = require('../backend/server');
@@ -159,7 +165,7 @@ async function runTests() {
   // ─────────────────────────────────────────────────────────────────
   console.log('▶ TEST 3: Room Creation Linked Strictly to Confirmed Appointment');
 
-  const testDate = '2026-10-20';
+  const testDate = upcoming('2026-10-20');
   const testSlot = 'slot_1000'; // 10:00 AM
 
   // Create a confirmed appointment in db

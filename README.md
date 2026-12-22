@@ -7,7 +7,7 @@
 [![Firebase](https://img.shields.io/badge/firebase-hosting%20%7C%20firestore-orange.svg?style=flat-square)](https://firebase.google.com/)
 [![Security Standards](https://img.shields.io/badge/security-HIPAA%20%7C%20AES--256-blueviolet.svg?style=flat-square)](#-security-data-privacy--encryption)
 [![Accessibility](https://img.shields.io/badge/accessibility-WCAG%202.1%20AAA-success.svg?style=flat-square)](#-accessibility--design-system)
-[![Clinical Validation](https://img.shields.io/badge/clinical%20accuracy-96.2%25%20sensitivity-red.svg?style=flat-square)](#-machine-learning-models)
+[![Clinical Validation](https://img.shields.io/badge/clinical%20validation-not%20done-lightgrey.svg?style=flat-square)](ml_models/MODEL_CARD.md)
 [![Egyptian Law Compliance](https://img.shields.io/badge/compliance-Law%20151%2F2020-informational.svg?style=flat-square)](#-regulatory-compliance)
 
 ---
@@ -16,7 +16,7 @@
 
 **HealthVibe AI** is a state-of-the-art clinical intelligence and telemedicine ecosystem engineered to bridge the diagnostic gap in respiratory and chronic disease management. 
 
-By combining calibrated machine learning algorithms (Random Forest ensembles with $96.2\%$ sensitivity) with verified human-in-the-loop physician oversight, HealthVibe AI provides instant triage risk-stratification, automated clinical scribing, secure telehealth consultations, and tamper-evident certified medical reports.
+By combining triage rules and a decision-support model (trained on synthetic data, not clinically validated) with verified human-in-the-loop physician oversight, HealthVibe AI provides instant triage risk-stratification, automated clinical scribing, secure telehealth consultations, and tamper-evident certified medical reports.
 
 - 🌐 **Live Production Application:** [https://healthvibes.app](https://healthvibes.app) / [https://health-vibes-a4b3b.web.app](https://health-vibes-a4b3b.web.app)
 - 🏢 **Target Market:** Egyptian & MENA Healthcare Systems, Private Polyclinics, Pulmonology Centers, and Remote Telehealth.

@@ -13,6 +13,12 @@
  * 9. Express REST API Endpoints verification.
  */
 
+// Fixed dates expire. Move each one forward by whole weeks, so it stays in the future on the same weekday.
+const upcoming = iso => {
+  const day = new Date(`${iso}T00:00:00Z`);
+  while (day.getTime() < Date.now() + 7 * 864e5) day.setUTCDate(day.getUTCDate() + 7);
+  return day.toISOString().slice(0, 10);
+};
 const assert = require('assert');
 const http = require('http');
 const app = require('../backend/server');
@@ -89,7 +95,7 @@ async function runTests() {
   // ─────────────────────────────────────────────────────────────────
   console.log('▶ TEST 1: Waiting List Priority Tiers, FIFO Ordering & Validation');
 
-  const targetDate = '2026-10-15';
+  const targetDate = upcoming('2026-10-15');
   const doctorId = 'dr_mona';
 
   // 1A: Routine patient joins first
@@ -173,7 +179,7 @@ async function runTests() {
     patientName: 'Nader Fouad',
     doctorId: 'dr_mona',
     clinicId: 'clinic_cairo_main',
-    date: '2026-10-14',
+    date: upcoming('2026-10-14'),
     slotId: 'slot_1000',
     timeSlot: '10:00 صباحاً'
   }, { uid: 'usr_chronic_noshow_patient', email: 'nader@example.com', role: 'patient' });
@@ -224,7 +230,7 @@ async function runTests() {
     patientId: 'usr_chronic_noshow_patient',
     doctorId: 'dr_mona',
     clinicId: 'clinic_cairo_main',
-    date: '2026-10-14',
+    date: upcoming('2026-10-14'),
     slotId: 'slot_1030',
     status: 'confirmed'
   });
@@ -233,7 +239,7 @@ async function runTests() {
     patientId: 'usr_chronic_noshow_patient',
     doctorId: 'dr_mona',
     clinicId: 'clinic_cairo_main',
-    date: '2026-10-14',
+    date: upcoming('2026-10-14'),
     slotId: 'slot_1100',
     status: 'confirmed'
   });
@@ -456,7 +462,7 @@ async function runTests() {
     clinicNameEn: 'Specialized Chest Clinic',
     clinicAddressEn: 'Abbas El-Akkad St, Cairo',
     clinicTimeZone: 'Africa/Cairo',
-    date: '2026-10-18',
+    date: upcoming('2026-10-18'),
     slotId: 'slot_1130',
     timeSlotEn: '11:30 AM',
     status: 'confirmed',
@@ -508,7 +514,7 @@ async function runTests() {
   const rescheduledAppointment = {
     ...sensitiveAppointment,
     googleCalendarEventId: syncCreate.eventId,
-    date: '2026-10-19',
+    date: upcoming('2026-10-19'),
     slotId: 'slot_1200',
     timeSlotEn: '12:00 PM'
   };
@@ -516,7 +522,7 @@ async function runTests() {
   assert.strictEqual(syncReschedule.synced, true);
 
   const updatedExternal = googleCalendarService._inMemoryExternalGoogleCalendarEvents.get(syncCreate.eventId);
-  assert.strictEqual(updatedExternal.start.dateTime, '2026-10-19T12:00:00');
+  assert.strictEqual(updatedExternal.start.dateTime, `${upcoming('2026-10-19')}T12:00:00`);
 
   // 8C: Cancellation synchronization
   const syncCancel = await googleCalendarService.syncAppointmentCancelled(db, rescheduledAppointment, 'Patient requested');
@@ -539,7 +545,7 @@ async function runTests() {
     id: 'appt_authoritative_sot_999',
     patientId: 'usr_pat_alpha',
     doctorId: 'dr_mona',
-    date: '2026-10-22',
+    date: upcoming('2026-10-22'),
     slotId: 'slot_1000',
     timeSlot: '10:00 صباحاً',
     timeSlotEn: '10:00 AM',
@@ -555,7 +561,7 @@ async function runTests() {
   // or marks it deleted externally!
   const rogueExternalEvent = {
     id: 'gcal_evt_appt_authoritative_sot_999',
-    start: { dateTime: '2026-10-25T14:00:00' },
+    start: { dateTime: `${upcoming('2026-10-25')}T14:00:00` },
     status: 'tentative'
   };
   googleCalendarService._inMemoryExternalGoogleCalendarEvents.set('gcal_evt_appt_authoritative_sot_999', rogueExternalEvent);
@@ -570,7 +576,7 @@ async function runTests() {
 
   // Verify external event was restored to match authoritative Health Vibe record (2026-10-22, status: confirmed)
   const reconciledExternal = googleCalendarService._inMemoryExternalGoogleCalendarEvents.get('gcal_evt_appt_authoritative_sot_999');
-  assert.strictEqual(reconciledExternal.start.dateTime.slice(0, 10), '2026-10-22');
+  assert.strictEqual(reconciledExternal.start.dateTime.slice(0, 10), upcoming('2026-10-22'));
   assert.strictEqual(reconciledExternal.status, 'confirmed');
 
   console.log('  ✓ System Source of Truth (SoT) strictly established as HEALTH_VIBE_CORE_DB.');

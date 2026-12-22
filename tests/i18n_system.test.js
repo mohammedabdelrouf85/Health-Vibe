@@ -218,7 +218,7 @@ console.log('  ✓ Declarative translateDOM() translates textContent, HTML, plac
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 7: HTML Script Loading & Declarative Attribute Coverage');
 assert(
-  indexHtmlContent.includes('<script src="./i18n.js?v=4.6"></script>'),
+  /<script src="\.\/i18n\.js\?v=[\d.]+"><\/script>/.test(indexHtmlContent),
   'app/index.html must load i18n.js before config.js and app.js'
 );
 

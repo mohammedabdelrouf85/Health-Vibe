@@ -209,7 +209,7 @@ console.log('\n▶ TEST 8: CSS Theme and Layout Verification');
   assert.ok(cssContent.includes('.doctor-approved-report-card'), 'Missing .doctor-approved-report-card style');
 
   // Verify WCAG requirement for light theme
-  assert.ok(cssContent.includes('--muted: #2e4d50;'), 'Must maintain WCAG compliant --muted in light theme');
+  assert.ok(cssContent.includes('--muted: #334155;'), 'Must maintain WCAG compliant --muted in light theme');
 
   console.log('  ✓ Verified CSS styles for tabs, patient cards, report cards, and WCAG compliance.');
 })();

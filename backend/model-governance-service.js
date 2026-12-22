@@ -14,37 +14,37 @@ const STATE_FILE = path.join(__dirname, 'model-governance-state.json');
 const INITIAL_REGISTRY = [
   {
     version: 'resp_rf_v1.0.1',
-    name: 'Respiratory Random Forest - Baseline Gold Standard',
+    name: 'Respiratory Random Forest - Baseline',
     framework: 'scikit-learn / Random Forest',
-    accuracy: 0.942,
-    f1Score: 0.938,
+    accuracy: null,
+    f1Score: null,
     status: 'archived_stable', // candidate for rollback
     deployedAt: '2026-08-15T10:00:00.000Z',
     retiredAt: '2026-09-20T12:00:00.000Z',
-    description: 'Gold standard baseline clinically verified across 12,000 cases with zero safety incidents.',
-    checksum: 'sha256-a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6'
+    description: 'Previous version, kept as the rollback target. No measured accuracy on record.',
+    checksum: null
   },
   {
     version: 'resp_rf_v1.0.2',
     name: 'Respiratory Random Forest - Pre-Triage Model',
     framework: 'scikit-learn / Random Forest',
-    accuracy: 0.951,
-    f1Score: 0.949,
+    accuracy: null,
+    f1Score: null,
     status: 'active',
     deployedAt: '2026-09-20T12:05:00.000Z',
-    description: 'Current production release with improved pediatric cough and wheeze feature engineering.',
-    checksum: 'sha256-9f8e7d6c5b4a3210fedcba0987654321'
+    description: 'Rule-based pre-triage. No measured accuracy on record.',
+    checksum: null
   },
   {
     version: 'resp_rf_v2.0.0-rc1',
     name: 'Respiratory Gradient Boosted Trees - Experimental Staged',
     framework: 'XGBoost / LightGBM',
-    accuracy: 0.918,
-    f1Score: 0.904,
+    accuracy: null,
+    f1Score: null,
     status: 'staged',
     deployedAt: null,
-    description: 'Candidate model under shadow evaluation. Flagged for elevated physician override rate in geriatric cohort.',
-    checksum: 'sha256-112233445566778899aabbccddeeff00'
+    description: 'Planned candidate. No trained model or measured accuracy on record.',
+    checksum: null
   }
 ];
 
@@ -80,7 +80,7 @@ class ModelGovernanceService {
         version: 'resp_rf_v1.0.2',
         timestamp: '2026-09-20T12:05:00.000Z',
         actor: 'system_ci_cd',
-        reason: 'Automated clinical validation pipeline passed with >95% accuracy'
+        reason: 'Initial registry entry'
       }
     ];
     this.doctorObjections = [];

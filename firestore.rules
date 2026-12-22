@@ -458,7 +458,10 @@ service cloud.firestore {
       ]) && (!(request.resource.data.status in ['approved', 'closed']) || request.resource.data.status == resource.data.status) &&
       (!('doctorApproved' in resource.data) || resource.data.doctorApproved != true ||
        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
-         'clinicalDiagnosis', 'clinicalNotes', 'medications', 'recommendation', 'recommendations'
+         'clinicalDiagnosis', 'clinicalNotes', 'medications', 'recommendation', 'recommendations',
+         // The inputs the doctor approved are frozen too (#187).
+         'assessment', 'oxygenLevel', 'o2', 'oxygenStatus', 'temperature', 'respiratoryRate',
+         'symptoms', 'priority', 'criticalSymptoms'
        ]));
     }
 

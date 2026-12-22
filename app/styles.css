@@ -10043,3 +10043,25 @@ body.dark .mandatory-override-box.highlight-required {
 .resp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .resp-grid input { width: 100%; box-sizing: border-box; }
 .resp-inline-check { display: inline-flex; align-items: center; gap: 8px; margin: 8px 0; }
+
+/* Respiratory review workspace (#191-#250) */
+.rw { display: grid; gap: 12px; margin-bottom: 16px; min-width: 0; }
+.rw-banner { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 13px; }
+.rw-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--surface); color: var(--ink); min-width: 0; margin-top: 10px; }
+.rw-card h4 { margin: 0 0 8px; }
+.rw-card label { display: block; margin: 10px 0 4px; font-weight: 700; }
+.rw-card textarea, .rw-card input, .rw-card select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); font: inherit; margin-bottom: 6px; }
+.rw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.rw-grid img { width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.rw-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.rw-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rw-table th, .rw-table td { padding: 6px; border-bottom: 1px solid var(--line); text-align: start; }
+.rw-scroll { overflow-x: auto; }
+.rw-flags { margin-top: 10px; padding: 10px 12px; border: 1px solid #dc2626; border-inline-start-width: 6px; border-radius: 12px; }
+.rw-alert { color: #dc2626; font-weight: 700; }
+.rw-warn { padding: 8px 10px; border-inline-start: 4px solid #f59e0b; font-size: 13px; }
+.rw-none { color: var(--muted); }
+.rw-bar { display: grid; grid-template-columns: minmax(90px, 35%) 1fr auto; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.rw-bar i { display: block; height: 10px; border-radius: 5px; }
+.rw-bar i.up { background: #dc2626; }
+.rw-bar i.down { background: #0f766e; }

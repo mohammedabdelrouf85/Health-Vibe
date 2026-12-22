@@ -96,6 +96,7 @@ const { DoctorAssignmentService } = require('./doctor-assignment-service');
 const inputSnapshotService = require('./input-snapshot-service');
 const authLockoutService = require('./auth-lockout-service');
 const { defaultInstance: modelGovernanceService } = require('./model-governance-service');
+const { registerRespiratoryRoutes, validateDoctorCredentials, claimSyndicateNumber } = require('./respiratory-routes');
 
 
 // =============================================================================
@@ -5874,26 +5875,21 @@ app.get('/api/admin/metrics', requireAuth, requireAdmin, async (req, res) => {
     const urgentCases = cases.filter(c => (Number(c.oxygenLevel) > 0 && Number(c.oxygenLevel) < 90) || String(c.priority || c.risk || '').toLowerCase() === 'urgent').length;
 
     // AI Clinical Model Metrics (Concordance, Latency, Benchmark)
+    // Values come from the saved evaluation of the shipped model. Doctor agreement and
+    // latency are measured from real cases by /api/respiratory/admin/summary.
+    const evaluation = require('./models/evaluation.json');
     const aiModelMetrics = {
-      sensitivity: 0.954,
-      specificity: 0.912,
-      precision: 0.908,
-      auc: 0.963,
-      concordanceRate: 94.8,
-      meanLatencyMs: 340,
-      guardrailTriggers: 12,
-      modelName: "HealthVibe-Respiratory-Clinical-v1.2",
-      stagedModelName: "HealthVibe-Respiratory-Clinical-v2.0-Staged",
-      stagedMetrics: {
-        sensitivity: 0.971,
-        specificity: 0.938,
-        precision: 0.932,
-        auc: 0.979,
-        concordanceRate: 96.4,
-        meanLatencyMs: 285
-      },
-      evaluationDataset: "Validated Respiratory Clinical Cases (Kaggle Multi-Center + Synthetic Cohort)",
-      lastEvaluatedAt: new Date().toISOString()
+      sensitivity: evaluation.test.full.urgent_sensitivity,
+      specificity: evaluation.test.full.urgent_specificity,
+      precision: evaluation.test.full.urgent_precision,
+      auc: evaluation.test.full.urgent_auc,
+      concordanceRate: null,
+      meanLatencyMs: null,
+      guardrailTriggers: null,
+      modelName: evaluation.version,
+      clinicallyValidated: evaluation.clinically_validated === true,
+      evaluationDataset: `Synthetic test records (n=${evaluation.test.full.n})`,
+      lastEvaluatedAt: evaluation.trained_at
     };
 
     res.json({
@@ -5963,6 +5959,14 @@ app.post('/api/admin/approve-doctor-application', requireAuth, auditOperationalA
         error: 'INVALID_DOCTOR_APPLICATION_STATUS',
         message: 'Only pending doctor applications can be approved.'
       });
+    }
+
+    // One syndicate number, one doctor (#197). Checked again here because applications are written by the client.
+    if (appData.licenseNumber) {
+      const sameNumber = await db.collection('doctor_applications').where('licenseNumber', '==', appData.licenseNumber).get();
+      if (sameNumber.docs.some(d => d.data().userId !== applicantUserId && d.data().status === 'approved')) {
+        return res.status(409).json({ error: 'SYNDICATE_NUMBER_IN_USE', message: 'Another approved doctor already has this syndicate number.' });
+      }
     }
 
     if (!applicantDoc.exists || normalizeRole(applicantDoc.data().role) !== ROLES.DOCTOR_PENDING) {
@@ -6314,6 +6318,8 @@ app.post('/api/doctor/submit-application', requireAuth, async (req, res) => {
   if (!licenseNumber || typeof licenseNumber !== 'string') {
     return res.status(400).json({ error: 'INVALID_REQUEST', message: 'Valid licenseNumber is required.' });
   }
+  const credentials = validateDoctorCredentials(req.body);
+  if (!credentials.ok) return res.status(400).json({ error: credentials.error, message: credentials.message });
 
   // Validate National ID policy & legal review safeguard
   const nationalIdValidation = validateNationalIdCollection(nationalId, nationalIdConsent, { legalBasis: legalReviewBasis });
@@ -6341,13 +6347,18 @@ app.post('/api/doctor/submit-application', requireAuth, async (req, res) => {
   } catch (_) {
     return res.status(409).json({ error: 'DOCUMENT_VALIDATION_PENDING_OR_FAILED' });
   }
+  if (db && !(await claimSyndicateNumber(db, credentials.licenseNumber, userId))) {
+    return res.status(409).json({ error: 'SYNDICATE_NUMBER_IN_USE', message: 'This syndicate number is already registered.' });
+  }
 
   const appData = {
     id: appId,
     userId,
     name: String(name || req.user.name || '').trim(),
     email: req.user.email || '',
-    licenseNumber: String(licenseNumber).trim(),
+    licenseNumber: credentials.licenseNumber,
+    specialtyKey: req.body.specialtyKey,
+    degree: req.body.degree,
     specialty: String(specialty || 'General Practitioner').trim(),
     clinic: String(clinic || 'Health Vibe Clinic').trim(),
     clinicId: clinicId || null,
@@ -6612,6 +6623,31 @@ async function getVerifiedDoctorIdentity(uid) {
     nationalIdLegalReview: data.nationalIdLegalReview || null
   };
 }
+
+// Respiratory review API (#131-#250). Kept in its own module so it can be tested alone.
+const respiratoryHooks = registerRespiratoryRoutes(app, {
+  getDb: () => db,
+  FieldValue: admin.firestore.FieldValue,
+  requireAuth, requireVerifiedEmail, requireDoctor, requireAdmin, createRateLimiter,
+  doctorAssignmentService, getVerifiedDoctorIdentity,
+  audit: (req, type, details) => auditService.recordAuditEvent(db, { type, req, details })
+});
+
+/** Reserves a syndicate number before the application is written: digits only, one doctor each. */
+app.post('/api/doctor/claim-syndicate-number', requireAuth, requireVerifiedEmail,
+  createRateLimiter({ windowMs: 3600000, maxRequests: 10, message: 'Too many attempts.', keyGenerator: req => `synd:${req.user.uid}` }),
+  async (req, res) => {
+    const check = validateDoctorCredentials(req.body || {});
+    if (!check.ok) return res.status(400).json({ error: check.error, message: check.message });
+    try {
+      if (!(await claimSyndicateNumber(db, check.licenseNumber, req.user.uid))) {
+        return res.status(409).json({ error: 'SYNDICATE_NUMBER_IN_USE', message: 'This syndicate number is already registered.' });
+      }
+      return res.json({ success: true, licenseNumber: check.licenseNumber });
+    } catch (err) {
+      return res.status(503).json({ error: 'VERIFICATION_UNAVAILABLE', message: 'Please try again later.' });
+    }
+  });
 
 app.get('/api/doctor/verified-profile', requireAuth, requireDoctor, async (req, res) => {
   try {
@@ -8034,6 +8070,10 @@ async function executeDoctorTransition({
         });
       }
 
+      if (targetStatus === 'approved' && respiratoryHooks) {
+        await respiratoryHooks.onApproved(caseId).catch(err => console.warn('[RESPIRATORY] release note failed:', err.message));
+      }
+
       // 📧 CLINICAL NOTIFICATION DISPATCH (Result Ready / More Info Requested)
       let notificationResult = null;
       const caseData = transitionResult.caseData;
@@ -8105,6 +8145,7 @@ async function executeDoctorTransition({
     }
 
   } catch (err) {
+    if (res.headersSent) return undefined;
     const httpStatus = err.httpStatus;
     if (httpStatus) {
       return res.status(httpStatus).json({
@@ -8206,8 +8247,8 @@ app.post('/api/notifications/notify-doctor-new-case', requireAuth, async (req, r
 
     // Default fallback doctor email if not set
     doctorEmail = doctorEmail || (caseData.assignedDoctorEmail || 'doctor@healthvibe.ai');
-    doctorName = doctorName || caseData.assignedDoctorName || 'د. طارق محمود';
-    doctorSpecialty = doctorSpecialty || 'استشاري أمراض الصدر والحساسية';
+    doctorName = doctorName || caseData.assignedDoctorName || 'الطبيب المعالج';
+    doctorSpecialty = doctorSpecialty || 'غير مسجل';
 
     const notification = await notifyDoctorNewCase({
       doctorEmail,
@@ -8227,7 +8268,7 @@ app.post('/api/notifications/notify-doctor-new-case', requireAuth, async (req, r
         respiratoryRate: caseData.respiratoryRate
       },
       aiPrediction: caseData.aiPrediction || caseData.assessment?.aiTriage?.priority || 'فحص تنفسي بحاجة لاعتماد',
-      aiConfidence: caseData.aiConfidence || '94.6%',
+      aiConfidence: caseData.aiConfidence || 'غير محسوبة',
       db
     });
 

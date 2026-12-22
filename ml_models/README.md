@@ -29,13 +29,11 @@ ml_models/
 | Property | Value |
 | :--- | :--- |
 | **Model ID** | `resp_rf_v1.0.2` |
-| **Algorithm** | Calibrated Random Forest Ensemble (100 Trees) |
+| **Algorithm** | Hand-written rules in `respiratory_rf_classifier.js` (not a trained model) |
 | **Clinical Specialty** | Pulmonology Triage & Urgency Stratification |
 | **Random Seed** | `42` (Strictly pinned across Python & Node.js) |
 | **Reproducibility Guarantee** | Zero variance ($s = 0.000$) on identical inputs |
-| **Sensitivity** | **96.2%** (Severe / Emergency presentations) |
-| **Specificity** | **94.8%** |
-| **AUROC** | **0.974** |
+| **Measured performance** | None on record. Earlier figures were withdrawn, see [MODEL_CARD.md](MODEL_CARD.md) |
 | **Safety Overrides** | Hard triage triggers for $SpO_2 < 90\%$, $RR \ge 32$, and hemoptysis |
 
 ---
@@ -126,3 +124,13 @@ The extractor multi-hot encodes dust, vehicle exhaust, rice-straw/crop-residue b
 ## Atopy History Feature Processing Candidate
 
 The extractor encodes allergic rhinitis, eczema, childhood asthma, family asthma, and family pulmonary fibrosis using separate yes/no/unknown one-hot values with an explicit missing flag per field. Missing values are imputed to `unknown`; the training-only fit metadata remains unfitted while the current cohort has no atopy labels. Run `npm run evaluate:atopy-history-preprocessing` for encoding, missingness, and holdout compatibility checks. This cohort cannot estimate predictive accuracy impact; a retrained model and labeled holdout are required.
+
+## Trained model (`resp_rf_v2.0.0`)
+
+Shown to doctors as decision support only. Trained on synthetic data, not clinically validated.
+
+```
+python ml_models/train_respiratory_model.py
+```
+
+Results: [EVALUATION.md](../reports/respiratory_model/EVALUATION.md). Limits: [MODEL_CARD.md](MODEL_CARD.md).

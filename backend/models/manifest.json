@@ -1,0 +1,15 @@
+{
+  "active": "resp_rf_v2.0.0",
+  "files": {
+    "resp_rf_v2.0.0.joblib": "a3b204921c7127e95e840cc64422bb553844f93ea375bfdd8ef73629bcd03fb1",
+    "resp_rf_v2.0.0.json": "cabf5b88ea3f727f751fd190d62bd90066fc6a886c04a73c0d2eeb73ae2f47f6"
+  },
+  "frozen_test_sha256": "a72ea27a91e203df4c91e15101e574166e4f58947f9e21ba334c2135597bcb92",
+  "environment": {
+    "python": "3.11.9",
+    "scikit-learn": "1.4.2",
+    "numpy": "1.26.4",
+    "joblib": "1.4.0"
+  },
+  "clinically_validated": false
+}

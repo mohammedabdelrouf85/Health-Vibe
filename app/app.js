@@ -4310,7 +4310,7 @@ async function updateCaseStatus(id, newStatus, note, extraFields = {}) {
 let activeCaseId = null;
 let currentDoctorQueueFilter = 'all';
 let currentDoctorPriorityFilter = 'all';
-let currentDoctorQueueSort = 'waiting_desc';
+let currentDoctorQueueSort = 'priority_desc'; // red, then yellow, then green (#211)
 let currentDoctorQueueSearch = '';
 
 // Missing approved fields remain missing; never synthesize clinical content.
@@ -4676,7 +4676,11 @@ function formatElapsedMinutes(minutes, isEn) {
 function getCasePriorityKey(c) {
   const priority = String(c?.priority || c?.risk || c?.assessment?.aiTriage?.priority || "").toLowerCase();
   const o2 = getCaseOxygenValue(c);
+  const core = typeof window !== "undefined" ? window.HealthVibes?.RespiratoryCore : null;
+  const flagged = core && c ? core.detectRedFlags(core.readCase(c)) : [];
+  if (flagged.some(flag => flag.tier === "urgent")) return "urgent";
   if (priority.includes("urgent") || priority.includes("emergency") || priority.includes("عاجل") || o2 > 0 && o2 < 90) return "urgent";
+  if (flagged.length) return "high";
   if (priority.includes("high") || priority.includes("medium") || priority.includes("عالية") || o2 >= 90 && o2 < 93) return "high";
   return "normal";
 }
@@ -5285,7 +5289,8 @@ function renderDoctorQueueItems(allCases) {
       <span>${o2Text}</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
         <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:10.5px;">${priorityMeta.label}</em>
-        <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}</em>
+        <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}${sla.elapsed >= 120 && ![CASE_STATUS.APPROVED, CASE_STATUS.CLOSED].includes(c.status) ? (isEn ? ' - over 2h' : ' - تجاوز ساعتين') : ''}</em>
+        ${c.oxygenStatus === "not-measured" ? `<em class="pill pending" style="font-style:normal; font-size:10.5px;">${isEn ? 'No SpO2' : 'بدون قياس أكسجين'}</em>` : ''}
       </div>
       ${riskBadge || ''}
     `;
@@ -5392,7 +5397,7 @@ function getDoctorFallbackCases(isEn = false) {
       patientNotes: isEn ? "Awaiting doctor review of updated clarification." : "بانتظار مراجعة الطبيب للإفادة الإضافية.",
       clinicName: "Health Vibe Medical Center"
     }
-  ];
+  ].map(item => ({ ...item, isDemo: true })); // Invented patients belong in the sandbox tab, never the real queue.
 }
 window.getDoctorFallbackCases = getDoctorFallbackCases;
 
@@ -6228,15 +6233,15 @@ async function selectDoctorCase(id) {
       ${mobileNavBarHtml}
       ${staleRevisionBannerHtml}
       <div id="doctorReviewAriaLive" aria-live="polite" class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;"></div>
+      ${window.HealthVibes.RespiratoryWorkspace.shell(c, {
+        note: existingDoctorNote,
+        medications: existingMedications,
+        recommendations: existingRecommendations,
+        locked: c.status === CASE_STATUS.APPROVED || isClosed
+      })}
       ${window.HealthVibes.DoctorReviewCockpit.renderRologyCockpit(c, isEn, { doctorName: currentDocName, doctorLicense: currentDocLic })}
-      <!-- Backward compatibility hidden form fields for draft preservation & legacy approval -->
-      <div style="display: none;" aria-hidden="true">
-        <input type="hidden" id="doctorNoteInput" value="${escapeHtml(existingDoctorNote)}" />
-        <textarea id="doctorDiagnosisInput">${escapeHtml(existingDoctorNote)}</textarea>
-        <textarea id="doctorMedicationsInput">${escapeHtml(existingMedications)}</textarea>
-        <textarea id="doctorRecommendationsInput">${escapeHtml(existingRecommendations)}</textarea>
-      </div>
     `;
+    window.HealthVibes.RespiratoryWorkspace.load(c, cases);
   } else {
     reviewPanel.innerHTML = `
       ${mobileNavBarHtml}
@@ -10600,8 +10605,11 @@ function showScreen(name) {
   }
 
   if (name === "assessment") window.HealthVibes?.RespiratoryForm?.prefillFromProfile();
+  if (name === "patient") window.HealthVibes?.RespiratoryWorkspace?.renderCheckIn();
+  if (name === "admin") window.HealthVibes?.RespiratoryWorkspace?.renderAdmin();
   if (name === "doctor") {
     renderDoctorQueue();
+    window.HealthVibes?.RespiratoryWorkspace?.renderTools();
   } else if (window._doctorQueueUnsub) {
     window._doctorQueueUnsub();
     window._doctorQueueUnsub = null;
@@ -11426,6 +11434,7 @@ async function renderReportScreen(targetCaseId = null) {
 
     // Check genuine approval: both case status and doctor approval flag must be released.
     const isApproved = isPreview || isCaseApprovedForPatient(caseData);
+    const isSupport = isSupportUser(); // declared before its first use below
     const confidenceExplanationHtml = window.HealthVibes?.ConfidenceExplanation
       ? window.HealthVibes.ConfidenceExplanation.renderReportConfidenceCardHtml(
           caseData,
@@ -11645,10 +11654,15 @@ async function renderReportScreen(targetCaseId = null) {
     const generatedDateFormatted = formatRecordedDate(caseData.reportGeneratedAt || caseData.generatedAt);
     const submittedDateFormatted = formatRecordedDate(caseData.submittedAt);
 
-    const isSupport = isSupportUser();
+    // Patients see the doctor's decision, not model scores or statistical terms (#161).
+    const showModelDetails = isPreview || normalizeRole(selectedRole) !== ROLES.PATIENT;
+    const respiratoryCore = window.HealthVibes?.RespiratoryCore;
+    const suggestedSpecialty = respiratoryCore && caseData.assessment && !isSupport
+      ? respiratoryCore.analyzeCase({ ...caseData, mlAssessment: null }, []).recommendations.specialty
+      : null;
 
     const o2Val = caseData.oxygenLevel ?? caseData.o2 ?? null;
-    const o2Color = isSupport ? "#64748b" : (o2Val < 90 ? "#ef4444" : (o2Val < 95 ? "#f59e0b" : "#16a34a"));
+    const o2Color = isSupport || o2Val === null || o2Val === "" ? "#64748b" : (o2Val < 90 ? "#ef4444" : (o2Val < 95 ? "#f59e0b" : "#16a34a"));
     const o2StatusText = isSupport ? (isEn ? "Concealed" : "محجوب") : (isEn ? "Recorded measurement" : "القياس المسجل");
     const o2Display = isSupport ? "**%" : (o2Val === null || o2Val === "" ? missing : `${escapeHtml(String(o2Val))}%`);
 
@@ -12036,10 +12050,10 @@ async function renderReportScreen(targetCaseId = null) {
               <br><span style="color: var(--muted);">${isEn ? "Rescue inhaler use (7 days):" : "استخدام بخاخ الإنقاذ (7 أيام):"}</span>
               <strong style="margin-inline-start: 6px; color: var(--ink);">${rescueInhalerUsageDisplay}</strong>
             </div>
-            <div>
+            ${showModelDetails ? `<div>
               <span style="color: var(--muted);">${isEn ? "AI Risk Classification:" : "تصنيف الذكاء الاصطناعي:"}</span>
               <strong style="margin-inline-start: 6px; color: var(--teal);">${aiScoreDisplay}</strong>
-            </div>
+            </div>` : ""}
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; font-size: 12.5px;">
@@ -12070,10 +12084,10 @@ async function renderReportScreen(targetCaseId = null) {
               <span style="color: var(--muted); font-size: 11px;">(${isEn ? "Run at:" : "تاريخ التشغيل:"} ${modelRunAt})</span>
               <span class="pill ok" style="font-size: 10px; padding: 1px 6px;">${isEn ? "Clinical Audit Ready" : "موثق للتدقيق السريري"}</span>
             </div>
-            <div>
+            ${showModelDetails ? `<div>
               <span style="color: var(--muted);">${isEn ? "Rule Score Points:" : "نقاط المؤشر:"}</span>
               <strong style="margin-inline-start: 4px;">${ruleScorePointsDisplay}</strong>
-            </div>
+            </div>` : ""}
           </div>
         </div>
 
@@ -12152,6 +12166,7 @@ async function renderReportScreen(targetCaseId = null) {
               ? doctorRecommendations.map(r => `<li style="font-size: 13.5px; color: var(--ink); line-height: 1.5;">${r}</li>`).join('')
               : `<li style="font-size: 13.5px; color: var(--ink); line-height: 1.5;">${doctorRecommendations}</li>`)}
           </ul>
+          ${suggestedSpecialty ? `<p style="margin: 12px 0 0; font-size: 13.5px; color: var(--ink);"><strong>${isEn ? "Suitable specialty for follow-up:" : "التخصص المناسب للمتابعة:"}</strong> ${escapeHtml(isEn ? suggestedSpecialty.en : suggestedSpecialty.ar)}</p>` : ""}
         </div>
 
         <!-- DIGITAL SEAL & CRYPTOGRAPHIC VERIFICATION BLOCK -->
@@ -15340,7 +15355,8 @@ async function uploadDoctorApplicationDocument({ user, appId, file, credentialTy
   };
 }
 
-const MEDICAL_FILE_ALLOWED_EXTENSIONS = [".pdf", ".jpg", ".jpeg", ".png"];
+const MEDICAL_FILE_ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]; // previewable types
+const MEDICAL_FILE_ALLOWED_EXTENSIONS =[".pdf", ".jpg", ".jpeg", ".png"];
 const MEDICAL_FILE_BLOCKED_EXECUTABLE_EXTENSIONS = DOCTOR_APP_BLOCKED_EXECUTABLE_EXTENSIONS;
 const MEDICAL_FILE_MAX_SIZE = 10 * 1024 * 1024;
 const pendingMedicalFileUploads = [];
@@ -15995,16 +16011,28 @@ async function handleDoctorAppSubmit(e) {
   }
 
   const name = document.getElementById("doctorAppName")?.value.trim();
-  const license = document.getElementById("doctorAppLicense")?.value.trim();
-  const specialty = document.getElementById("doctorAppSpecialty")?.value;
+  const license = window.HealthVibes.RespiratoryCore.normalizeDigits(document.getElementById("doctorAppLicense")?.value).trim();
+  const specialtySelect = document.getElementById("doctorAppSpecialty");
+  const specialty = specialtySelect?.value;
+  const specialtyKey = specialtySelect?.selectedOptions[0]?.dataset.key || "";
+  const degree = document.getElementById("doctorAppDegree")?.value;
+  const practiceFile = document.getElementById("doctorAppPracticeFile")?.files?.[0] || null;
   const clinic = document.getElementById("doctorAppClinic")?.value.trim();
 
-  if (!name || !license || !specialty || !clinic) {
+  if (!name || !license || !specialty || !clinic || !degree) {
     showToast(currentLanguage === "en" ? "Please fill in all required fields." : "يرجى ملء جميع الحقول المطلوبة.");
     return;
   }
 
   const isEn = currentLanguage === "en";
+  if (!/^\d{3,8}$/.test(license)) {
+    showToast(isEn ? "The syndicate number must be 3 to 8 digits." : "رقم القيد بالنقابة لازم يكون من 3 إلى 8 أرقام.");
+    return;
+  }
+  if (!practiceFile) {
+    showToast(isEn ? "Please attach your practice licence." : "يرجى إرفاق ترخيص مزاولة المهنة.");
+    return;
+  }
   const nationalIdFile = selectedDoctorAppNationalIdFile;
   const syndicateFile = selectedDoctorAppSyndicateFile || selectedDoctorAppFile;
 
@@ -16020,9 +16048,21 @@ async function handleDoctorAppSubmit(e) {
   try {
     validateDoctorApplicationFile(nationalIdFile, isEn ? "National ID Card" : "صورة بطاقة الرقم القومي");
     validateDoctorApplicationFile(syndicateFile, isEn ? "Medical Syndicate Card" : "كارنيه نقابة الأطباء");
+    validateDoctorApplicationFile(practiceFile, isEn ? "Practice licence" : "ترخيص مزاولة المهنة");
   } catch (error) {
     showToast(error.message);
     return;
+  }
+
+  // Refuse a number another doctor holds. If the server cannot answer, the admin approval repeats this check.
+  try {
+    await callBackend("/api/doctor/claim-syndicate-number", { method: "POST", body: JSON.stringify({ licenseNumber: license, specialtyKey, degree }) });
+  } catch (error) {
+    if ([400, 409, 429].includes(error.status)) {
+      showToast(error.status === 409 ? (isEn ? "This syndicate number is already registered." : "رقم القيد ده مسجل لطبيب آخر.") : error.message);
+      return;
+    }
+    console.warn("[Doctor application] number check unavailable; admin approval will check it:", error.message);
   }
 
   const btn = document.getElementById("submitDoctorAppBtn");
@@ -16032,6 +16072,7 @@ async function handleDoctorAppSubmit(e) {
 
   let uploadedNationalId = null;
   let uploadedSyndicate = null;
+  let uploadedPractice = null;
   try {
     const appId = "app_" + user.uid;
     
@@ -16051,6 +16092,9 @@ async function handleDoctorAppSubmit(e) {
       credentialType: "syndicate_card"
     });
 
+    // 3. Upload the practice licence
+    uploadedPractice = await uploadDoctorApplicationDocument({ user, appId, file: practiceFile, credentialType: "practice_license" });
+
     if (text) text.textContent = isEn ? "Submitting application for verification..." : "جاري إرسال الطلب واعتماد القيد...";
 
     const appData = {
@@ -16060,6 +16104,9 @@ async function handleDoctorAppSubmit(e) {
       email: user.email,
       licenseNumber: license,
       specialty: specialty,
+      specialtyKey,
+      degree,
+      practiceLicenseDoc: { ...uploadedPractice, uploadedAt: new Date().toISOString() },
       clinic: clinic,
       docName: uploadedSyndicate.docName,
       docSize: uploadedSyndicate.docSize,
@@ -16129,6 +16176,9 @@ async function handleDoctorAppSubmit(e) {
       storage.ref().child(uploadedNationalId.storagePath).delete().catch((deleteError) => {
         console.warn("Could not clean up uploaded doctor application National ID document after submission failure:", deleteError);
       });
+    }
+    if (uploadedPractice?.storagePath) {
+      storage.ref().child(uploadedPractice.storagePath).delete().catch(() => {});
     }
     if (uploadedSyndicate?.storagePath) {
       storage.ref().child(uploadedSyndicate.storagePath).delete().catch((deleteError) => {
@@ -16351,7 +16401,7 @@ async function renderVerificationScreen() {
               </div>
               <div class="form-group">
                 <label for="doctorAppLicense">${isEn ? "Syndicate License Number *" : "رقم ترخيص مزاولة المهنة / رقم القيد بالنقابة *"}</label>
-                <input type="text" id="doctorAppLicense" placeholder="رقم الترخيص" required />
+                <input type="text" id="doctorAppLicense" inputmode="numeric" maxlength="8" placeholder="${isEn ? "Digits only" : "أرقام فقط"}" required />
               </div>
             </div>
 
@@ -16359,13 +16409,28 @@ async function renderVerificationScreen() {
               <div class="form-group">
                 <label for="doctorAppSpecialty">${isEn ? "Medical Specialty *" : "التخصص الطبي *"}</label>
                 <select id="doctorAppSpecialty" required style="width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 0 14px; font-family: inherit;">
-                  <option value="${isEn ? 'Pulmonology & Respiratory' : 'أمراض الصدر والجهاز التنفسي'}">${isEn ? 'Pulmonology & Respiratory' : 'أمراض الصدر والجهاز التنفسي'}</option>
-                  <option value="${isEn ? 'Internal Medicine' : 'طب الباطنة العامة'}">${isEn ? 'Internal Medicine' : 'طب الباطنة العامة'}</option>
-                  <option value="${isEn ? 'ICU & Critical Care' : 'الرعاية المركزة والطوارئ'}">${isEn ? 'ICU & Critical Care' : 'الرعاية المركزة والطوارئ'}</option>
-                  <option value="${isEn ? 'Pediatrics' : 'طب الأطفال'}">${isEn ? 'Pediatrics' : 'طب الأطفال'}</option>
-                  <option value="${isEn ? 'Family Medicine' : 'طب الأسرة والمجتمع'}">${isEn ? 'Family Medicine' : 'طب الأسرة والمجتمع'}</option>
-                  <option value="${isEn ? 'Other' : 'تخصص طبي آخر'}">${isEn ? 'Other' : 'تخصص طبي آخر'}</option>
+                  ${[
+                    ["pulmonology", "أمراض الصدر والحساسية", "Pulmonology & Allergy"],
+                    ["internal_medicine", "طب الباطنة العامة", "Internal Medicine"],
+                    ["family_medicine", "طب الأسرة والمجتمع", "Family Medicine"],
+                    ["critical_care", "الرعاية المركزة والطوارئ", "ICU & Critical Care"],
+                    ["pediatrics", "طب الأطفال", "Pediatrics"],
+                    ["other", "تخصص طبي آخر", "Other"]
+                  ].map(([key, ar, en]) => `<option data-key="${key}" value="${isEn ? en.replace("&", "&amp;") : ar}">${isEn ? en.replace("&", "&amp;") : ar}</option>`).join("")}
                 </select>
+              </div>
+              <div class="form-group">
+                <label for="doctorAppDegree">${isEn ? "Degree *" : "الدرجة العلمية *"}</label>
+                <select id="doctorAppDegree" required style="width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); padding: 0 14px; font-family: inherit;">
+                  <option value="">${isEn ? "Choose" : "اختر"}</option>
+                  <option value="specialist">${isEn ? "Specialist" : "أخصائي"}</option>
+                  <option value="consultant">${isEn ? "Consultant" : "استشاري"}</option>
+                  <option value="professor">${isEn ? "University professor" : "أستاذ جامعي"}</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="doctorAppPracticeFile">${isEn ? "Practice licence (PDF, JPG, PNG) *" : "ترخيص مزاولة المهنة (PDF, JPG, PNG) *"}</label>
+                <input type="file" id="doctorAppPracticeFile" required accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
               </div>
               <div class="form-group">
                 <label for="doctorAppClinic">${isEn ? "Hospital, Clinic, or Affiliation *" : "جهة العمل أو المستشفى أو العيادة *"}</label>
@@ -16431,77 +16496,11 @@ window.setAdminDoctorQueueFilter = setAdminDoctorQueueFilter;
 
 async function promptAddDoctorVerificationToQueue() {
   const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
-  const name = prompt(isEn ? "Enter doctor full name:" : "أدخل اسم الطبيب الرباعي:");
-  if (!name) return;
-  const email = prompt(isEn ? "Enter doctor email:" : "أدخل البريد الإلكتروني للطبيب:");
-  if (!email || !email.includes("@")) {
-    alert(isEn ? "Please enter a valid email." : "يرجى إدخال بريد إلكتروني صالح.");
-    return;
-  }
-  const licenseNumber = prompt(isEn ? "Enter syndicate license number:" : "أدخل رقم ترخيص مزاولة المهنة / النقابة:", "") || "";
-  const specialty = prompt(isEn ? "Enter medical specialty:" : "أدخل التخصص الطبي:", isEn ? "Pulmonology & Respiratory Care" : "أمراض الصدر والجهاز التنفسي") || "";
-  const clinic = prompt(isEn ? "Enter clinic / hospital affiliation:" : "أدخل اسم المستشفى أو العيادة التابع لها:", isEn ? "Kasr Al-Ainy Hospital" : "مستشفى القصر العيني") || "";
-
-  const appId = "app_doc_" + Date.now();
-  const userId = `user_doc_${Date.now()}`;
-  const newApp = {
-    id: appId,
-    userId: userId,
-    name: name.trim(),
-    displayName: name.trim(),
-    email: email.trim().toLowerCase(),
-    licenseNumber: licenseNumber.trim(),
-    specialty: specialty.trim(),
-    clinic: clinic.trim(),
-    docName: "medical_license_syndicate.pdf",
-    nationalIdDoc: {
-      docName: "national_id_card.pdf",
-      credentialType: "national_id",
-      downloadURL: "mock://storage/doctor_applications/national_id_card.pdf",
-      uploadedAt: new Date().toISOString()
-    },
-    syndicateCardDoc: {
-      docName: "medical_license_syndicate.pdf",
-      credentialType: "syndicate_card",
-      downloadURL: "mock://storage/doctor_applications/medical_license_syndicate.pdf",
-      uploadedAt: new Date().toISOString()
-    },
-    status: "pending",
-    appliedAt: firebase.firestore.FieldValue.serverTimestamp(),
-    appliedAtMs: Date.now()
-  };
-
-  showToast(isEn ? "Registering doctor verification request..." : "جاري تسجيل طلب توثيق الطبيب في قائمة الانتظار...");
-
-  try {
-    if (typeof db !== "undefined" && db) {
-      await db.collection("doctor_applications").doc(appId).set(newApp, { merge: true });
-      await db.collection("users").doc(userId).set({
-        name: newApp.name,
-        displayName: newApp.name,
-        email: newApp.email,
-        role: ROLES.DOCTOR_PENDING,
-        doctorApplicationStatus: "pending",
-        verificationStatus: "pending_verification",
-        doctorApplicationId: appId,
-        licenseNumber: newApp.licenseNumber,
-        specialty: newApp.specialty,
-        clinic: newApp.clinic,
-        doctorAppNationalIdDoc: newApp.nationalIdDoc,
-        doctorAppSyndicateDoc: newApp.syndicateCardDoc,
-        doctorAppDocName: newApp.syndicateCardDoc.docName,
-        emailVerified: true,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true });
-    }
-    showToast(isEn ? `Doctor ${name} application queued for verification!` : `تم تسجيل طلب د. ${name} في قائمة الانتظار بنجاح!`);
-    await renderAdminApplications();
-    await renderAdminMetrics();
-    await renderAdminUsers();
-  } catch(e) {
-    console.error("promptAddDoctorVerificationToQueue error:", e);
-    showToast(getAuthErrorMessage(e));
-  }
+  // An application is only valid with the doctor's own account and own documents,
+  // so an admin cannot create one on their behalf (it used to attach placeholder files).
+  alert(isEn
+    ? "The doctor must create an account, then open the doctor verification page and upload the national ID, syndicate card and practice licence. The request will appear here for review."
+    : "لازم الطبيب يعمل حساب بنفسه، وبعدها يفتح صفحة توثيق الأطباء ويرفع بطاقة الرقم القومي وكارنيه النقابة وترخيص المزاولة. الطلب هيظهر هنا للمراجعة.");
 }
 window.promptAddDoctorVerificationToQueue = promptAddDoctorVerificationToQueue;
 
@@ -16669,17 +16668,20 @@ async function renderAdminApplications() {
         <div class="admin-app-card" style="margin-bottom: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; transition: border-color 0.2s;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h4 style="margin: 0; font-size: 17px; color: var(--ink);">${app.name || app.displayName || 'طبيب'}</h4>
+              <h4 style="margin: 0; font-size: 17px; color: var(--ink);">${escapeHtmlAttr(app.name || app.displayName || 'طبيب')}</h4>
               <div style="display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 13px; color: var(--muted); flex-wrap: wrap;">
-                <span>📧 ${app.email}</span> • <span>🏥 ${app.clinic || (isEn ? 'Clinic / Hospital' : 'مستشفى / عيادة')}</span>
+                <span>📧 ${escapeHtmlAttr(app.email || '--')}</span> • <span>🏥 ${escapeHtmlAttr(app.clinic || '--')}</span>
               </div>
             </div>
             ${statusBadge}
           </div>
 
           <div class="summary-list" style="margin: 12px 0;">
-            <div><span>${isEn ? "Syndicate License #" : "رقم ترخيص النقابة"}</span><strong style="color: var(--teal); font-family: monospace; font-size: 14px;">${app.licenseNumber || '--'}</strong></div>
-            <div><span>${isEn ? "Specialty" : "التخصص الطبي"}</span><strong>${app.specialty || '--'}</strong></div>
+            <div><span>${isEn ? "Syndicate License #" : "رقم ترخيص النقابة"}</span><strong style="color: var(--teal); font-family: monospace; font-size: 14px;">${escapeHtmlAttr(app.licenseNumber || '--')}</strong></div>
+            <div><span>${isEn ? "Specialty" : "التخصص الطبي"}</span><strong>${escapeHtmlAttr(app.specialty || '--')}</strong></div>
+            <div><span>${isEn ? "Degree" : "الدرجة العلمية"}</span><strong>${{ specialist: isEn ? "Specialist" : "أخصائي", consultant: isEn ? "Consultant" : "استشاري", professor: isEn ? "University professor" : "أستاذ جامعي" }[app.degree] || '--'}</strong></div>
+            <div><span>📄 ${isEn ? "Practice licence" : "ترخيص مزاولة المهنة"}</span><div>${app.practiceLicenseDoc?.storagePath ? `
+              <a href="#" onclick="return openDoctorCredentialDocument('${encodeAuditArg(app.practiceLicenseDoc.storagePath)}', '${encodeAuditArg(app.id || '')}', '${encodeAuditArg(app.userId || '')}', '${encodeAuditArg(app.practiceLicenseDoc.docName || 'practice licence')}')" style="font-size: 12px; color: var(--teal); text-decoration: underline;">${isEn ? "View licence ↗" : "عرض الترخيص ↗"}</a>` : (isEn ? "Not attached" : "غير مرفق")}</div></div>
             <div>
               <span>🪪 ${isEn ? "National ID Card" : "بطاقة الرقم القومي"}</span>
               <div>
@@ -16688,7 +16690,7 @@ async function renderAdminApplications() {
                   <a href="#" onclick="return openDoctorCredentialDocument('${encodeAuditArg(nationalIdUrl)}', '${encodeAuditArg(app.id || '')}', '${encodeAuditArg(app.userId || '')}', '${encodeAuditArg(nationalIdName)}')" style="margin-inline-start: 8px; font-size: 12px; color: var(--teal); text-decoration: underline;">
                     ${isEn ? "View National ID ↗" : "عرض بطاقة الرقم القومي ↗"}
                   </a>
-                ` : `<span style="font-size: 12px; color: #10b981; margin-inline-start: 6px;">(${isEn ? "Verified Record ✓" : "مستلمة ومحفوظة بأمان ✓"})</span>`}
+                ` : `<span style="font-size: 12px; margin-inline-start: 6px;">(${isEn ? "Not attached" : "غير مرفقة"})</span>`}
               </div>
             </div>
             <div>
@@ -16699,7 +16701,7 @@ async function renderAdminApplications() {
                   <a href="#" onclick="return openDoctorCredentialDocument('${encodeAuditArg(syndicateUrl)}', '${encodeAuditArg(app.id || '')}', '${encodeAuditArg(app.userId || '')}', '${encodeAuditArg(syndicateName)}')" style="margin-inline-start: 8px; font-size: 12px; color: var(--teal); text-decoration: underline;">
                     ${isEn ? "View Syndicate Card ↗" : "عرض كارنيه النقابة ↗"}
                   </a>
-                ` : `<span style="font-size: 12px; color: #10b981; margin-inline-start: 6px;">(${isEn ? "Verified Record ✓" : "مستلم ومحفوظ بأمان ✓"})</span>`}
+                ` : `<span style="font-size: 12px; margin-inline-start: 6px;">(${isEn ? "Not attached" : "غير مرفق"})</span>`}
               </div>
             </div>
             <div><span>${isEn ? "Application Date" : "تاريخ التقديم"}</span><strong>${dateStr}</strong></div>
@@ -16929,44 +16931,31 @@ async function renderAdminMetrics() {
         aiBadge.className = "pill ok";
         aiBadge.textContent = isEn ? "✓ Live Clinical Benchmarks 🟢" : "✓ مؤشرات مدققة سريرياً 🟢";
       }
-      const sens = Number(aiData.sensitivity) || 0.954;
-      const spec = Number(aiData.specificity) || 0.912;
-      const prec = Number(aiData.precision) || 0.908;
-      const auc = Number(aiData.auc || aiData.areaUnderCurve) || 0.963;
-      const concordance = aiData.concordanceRate ? Number(aiData.concordanceRate).toFixed(1) + "%" : "94.8%";
-      const latency = aiData.meanLatencyMs ? `${aiData.meanLatencyMs} ms` : "340 ms";
-      const guardrails = aiData.guardrailTriggers ? `${aiData.guardrailTriggers} ${isEn ? "escalations" : "حالة"}` : (isEn ? "12 escalations" : "12 حالة");
+      if (aiBadge && aiData.clinicallyValidated !== true) {
+        aiBadge.className = "pill warning";
+        aiBadge.textContent = isEn ? "Synthetic data, not clinically validated" : "بيانات صناعية، غير معتمد سريرياً";
+      }
+      // A metric that was never measured says so; it is never replaced by a sample number.
+      const measured = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+      const notMeasured = isEn ? "Not measured" : "غير مقاس";
+      const metric = value => measured(value) ? formatModelMetric(Number(value)) : notMeasured;
+      const concordance = measured(aiData.concordanceRate) ? `${Number(aiData.concordanceRate).toFixed(1)}%` : notMeasured;
 
-      setText("adminAiSensitivity", formatModelMetric(sens));
-      setText("adminAiSpecificity", formatModelMetric(spec));
-      setText("adminAiPrecision", formatModelMetric(prec));
-      setText("adminAiAuc", formatModelMetric(auc));
+      setText("adminAiSensitivity", metric(aiData.sensitivity));
+      setText("adminAiSpecificity", metric(aiData.specificity));
+      setText("adminAiPrecision", metric(aiData.precision));
+      setText("adminAiAuc", metric(aiData.auc ?? aiData.areaUnderCurve));
       setText("adminAiConcordance", concordance);
       setText("adminAiConcordanceBadge", concordance);
-      setText("adminAiLatency", latency);
-      setText("adminAiGuardrails", guardrails);
-
-      if (aiData.stagedMetrics) {
-        setText("adminAiStagedSensitivity", `${(Number(aiData.stagedMetrics.sensitivity) * 100).toFixed(1)}% (${Number(aiData.stagedMetrics.sensitivity).toFixed(3)})`);
-        setText("adminAiStagedSpecificity", `${(Number(aiData.stagedMetrics.specificity) * 100).toFixed(1)}% (${Number(aiData.stagedMetrics.specificity).toFixed(3)})`);
-        setText("adminAiStagedPrecision", `${(Number(aiData.stagedMetrics.precision) * 100).toFixed(1)}% (${Number(aiData.stagedMetrics.precision).toFixed(3)})`);
-        setText("adminAiStagedAuc", Number(aiData.stagedMetrics.auc).toFixed(3));
-        setText("adminAiStagedConcordance", `${Number(aiData.stagedMetrics.concordanceRate).toFixed(1)}%`);
-        setText("adminAiStagedLatency", `${aiData.stagedMetrics.meanLatencyMs} ms`);
-      }
+      setText("adminAiLatency", measured(aiData.meanLatencyMs) ? `${aiData.meanLatencyMs} ms` : notMeasured);
+      setText("adminAiGuardrails", measured(aiData.guardrailTriggers) ? `${aiData.guardrailTriggers} ${isEn ? "escalations" : "حالة"}` : notMeasured);
     } else {
       if (aiBadge) {
         aiBadge.className = "pill warning";
-        aiBadge.textContent = isEn ? "🧪 Demo Data / Benchmark Simulation" : "🧪 بيانات تجريبية (محاكاة)";
+        aiBadge.textContent = isEn ? "Metrics unavailable" : "المؤشرات غير متاحة";
       }
-      setText("adminAiSensitivity", isEn ? "0.95 (Demo Data)" : "0.95 (بيانات تجريبية)");
-      setText("adminAiSpecificity", isEn ? "0.91 (Demo Data)" : "0.91 (بيانات تجريبية)");
-      setText("adminAiPrecision", isEn ? "0.90 (Demo Data)" : "0.90 (بيانات تجريبية)");
-      setText("adminAiAuc", isEn ? "0.96 (Demo Data)" : "0.96 (بيانات تجريبية)");
-      setText("adminAiConcordance", "94.8%");
-      setText("adminAiConcordanceBadge", "94.8%");
-      setText("adminAiLatency", "340 ms");
-      setText("adminAiGuardrails", isEn ? "12 escalations" : "12 حالة");
+      ["adminAiSensitivity", "adminAiSpecificity", "adminAiPrecision", "adminAiAuc", "adminAiConcordance", "adminAiConcordanceBadge", "adminAiLatency", "adminAiGuardrails"]
+        .forEach(id => setText(id, "--"));
     }
 
     // Update last refreshed time
@@ -17091,38 +17080,38 @@ async function loadAdminModelGovernance() {
         version: 'resp_rf_v1.0.2',
         name: 'Respiratory Random Forest - Pre-Triage Model',
         framework: 'scikit-learn / Random Forest',
-        accuracy: 0.951,
-        f1Score: 0.949,
+        accuracy: null,
+        f1Score: null,
         status: 'active',
-        description: 'Current production release with improved pediatric cough and wheeze feature engineering.'
+        description: 'Rule-based pre-triage. No measured accuracy on record.'
       },
       previousStableVersion: 'resp_rf_v1.0.1',
       models: [
         {
           version: 'resp_rf_v1.0.1',
-          name: 'Respiratory Random Forest - Baseline Gold Standard',
-          accuracy: 0.942,
-          f1Score: 0.938,
+          name: 'Respiratory Random Forest - Baseline',
+          accuracy: null,
+          f1Score: null,
           status: 'archived_stable',
-          description: 'Gold standard baseline clinically verified across 12,000 cases with zero safety incidents.',
+          description: 'Previous version, kept as the rollback target. No measured accuracy on record.',
           isActive: false
         },
         {
           version: 'resp_rf_v1.0.2',
           name: 'Respiratory Random Forest - Pre-Triage Model',
-          accuracy: 0.951,
-          f1Score: 0.949,
+          accuracy: null,
+          f1Score: null,
           status: 'active',
-          description: 'Current production release with improved pediatric cough and wheeze feature engineering.',
+          description: 'Rule-based pre-triage. No measured accuracy on record.',
           isActive: true
         },
         {
           version: 'resp_rf_v2.0.0-rc1',
           name: 'Respiratory Gradient Boosted Trees - Experimental Staged',
-          accuracy: 0.918,
-          f1Score: 0.904,
+          accuracy: null,
+          f1Score: null,
           status: 'staged',
-          description: 'Candidate model under shadow evaluation. Flagged for elevated physician override rate in geriatric cohort.',
+          description: 'Planned candidate. No trained model or measured accuracy on record.',
           isActive: false
         }
       ],
@@ -17131,16 +17120,7 @@ async function loadAdminModelGovernance() {
     };
 
     const data = (registryRes && registryRes.data) ? registryRes.data : defaultData;
-    const auditLogs = (auditRes && auditRes.data) ? auditRes.data : [
-      {
-        timestamp: '2026-09-20T12:05:00.000Z',
-        action: 'MODEL_DEPLOYED',
-        fromVersion: 'resp_rf_v1.0.1',
-        toVersion: 'resp_rf_v1.0.2',
-        actor: 'Clinical CI/CD Pipeline',
-        reason: 'Automated clinical validation pipeline passed with >95% accuracy'
-      }
-    ];
+    const auditLogs = (auditRes && auditRes.data) ? auditRes.data : [];
 
     _adminModelGovernanceData = { ...data, auditLogs };
     renderAdminModelGovernance(_adminModelGovernanceData);
@@ -17168,7 +17148,7 @@ function renderAdminModelGovernance(govData) {
   const prevName = document.getElementById("govPreviousModelName");
   const prevVer = document.getElementById("govPreviousModelVersion");
   const prevTarget = govData.previousStableVersion || 'resp_rf_v1.0.1';
-  if (prevName) prevName.textContent = isEn ? "Baseline Gold Standard" : "الإصدار الذهبي المعتمد";
+  if (prevName) prevName.textContent = isEn ? "Previous version" : "الإصدار السابق";
   if (prevVer) prevVer.textContent = prevTarget;
 
   const objectionsCount = govData.totalDoctorObjections || 0;
@@ -17206,8 +17186,8 @@ function renderAdminModelGovernance(govData) {
             <div style="font-weight: 600;">${m.name}</div>
             <small style="color: var(--muted); font-size: 11.5px;">${m.description || ''}</small>
           </td>
-          <td style="padding: 10px; font-weight: 700; color: #10b981;">${(m.accuracy * 100).toFixed(1)}%</td>
-          <td style="padding: 10px; font-weight: 700; color: #8b5cf6;">${(m.f1Score * 100).toFixed(1)}%</td>
+          <td style="padding: 10px; font-weight: 700; color: #10b981;">${m.accuracy ? `${(m.accuracy * 100).toFixed(1)}%` : (isEn ? 'Not measured' : 'غير مقاس')}</td>
+          <td style="padding: 10px; font-weight: 700; color: #8b5cf6;">${m.f1Score ? `${(m.f1Score * 100).toFixed(1)}%` : (isEn ? 'Not measured' : 'غير مقاس')}</td>
           <td style="padding: 10px;">${statusBadge}</td>
         </tr>
       `;
@@ -21621,6 +21601,10 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
           : caseData;
         const docRef = await db.collection("cases").add(caseDocument);
         respiratoryForm?.resetTimer();
+        // The server assigns the patient's verified doctor and prepares the doctor-only analysis.
+        // The case is already saved, so a failure here must not look like a failed submission.
+        callBackend(`/api/respiratory/cases/${encodeURIComponent(docRef.id)}/submitted`, { method: "POST", body: "{}" })
+          .catch(e => console.warn("[Respiratory] case preparation will be retried by the clinic:", e.message));
         console.log("✅ Standardized Case saved to Firestore:", docRef.id);
         if (window.HealthVibes?.AssessmentComparisonUI?.clearIndependentAssessmentContext) {
           window.HealthVibes.AssessmentComparisonUI.clearIndependentAssessmentContext();

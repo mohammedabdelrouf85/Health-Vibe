@@ -1,0 +1,4 @@
+# Model files are checked by SHA-256: never change their line endings.
+ml_models/artifacts/** -text
+backend/models/** -text
+*.joblib binary

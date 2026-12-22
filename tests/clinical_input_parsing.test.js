@@ -21,6 +21,7 @@ function include(start, end) {
 }
 
 include('function normalizeArabicIndicDigits', 'window.openEmergencyGuideModal');
+include('function parseOptionalSmokingExposureNumber', 'function buildAssessmentModel');
 include('function validateAssessmentFields', 'document.getElementById("submitAssessment")');
 
 const validCommon = {
@@ -28,6 +29,9 @@ const validCommon = {
   coughLevel: 'متوسطة',
   symptomDuration: '3 أيام',
   chestPain: 'لا',
+  chills: 'لا',
+  nightSweats: 'لا',
+  atopyHistory: Object.fromEntries(['nasalAllergy', 'eczema', 'childhoodAsthma', 'familyAsthma', 'familyPulmonaryFibrosis'].map(key => [key, 'unknown'])),
   symptomProgression: 'ثابتة',
   recentInfection: 'لا',
   asthmaCopd: 'لا',
