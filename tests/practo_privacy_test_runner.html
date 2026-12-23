@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Chronic Medications — Privacy & Access Control Interactive Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #0f172a;
+      direction: ltr;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #14bef0 0%, #0284c7 50%, #28328c 100%);
+      color: white;
+      padding: 26px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(2, 132, 199, 0.25);
+    }
+    .matrix-card {
+      background: white;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(2, 132, 199, 0.05);
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid #e2e8f0;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .matrix-table th {
+      background: #eef9fe;
+      color: #0369a1;
+      font-weight: 700;
+    }
+    .badge-allow {
+      background: #dcfce7;
+      color: #15803d;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+    }
+    .badge-block {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+    }
+    .badge-redacted {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+    }
+    .interactive-simulator {
+      background: white;
+      border: 1.5px solid #14bef0;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(20, 190, 240, 0.08);
+    }
+    .role-selector {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .role-btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: white;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .role-btn:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .role-btn.active {
+      background: #0284c7;
+      color: white;
+      border-color: #0284c7;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+    }
+    .action-panel {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-open {
+      background: #14bef0;
+      color: white;
+    }
+    .btn-open:hover {
+      background: #0284c7;
+    }
+    .btn-download {
+      background: #28328c;
+      color: white;
+    }
+    .btn-download:hover {
+      background: #1e256b;
+    }
+    .btn-save-meds {
+      background: #10b981;
+      color: white;
+    }
+    .btn-save-meds:hover {
+      background: #059669;
+    }
+    .audit-terminal {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: 'Consolas', 'Courier New', monospace;
+      padding: 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #1e293b;
+    }
+    .preview-container {
+      margin-top: 24px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      background: white;
+      min-height: 200px;
+    }
+    .result-alert {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-success {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .alert-error {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .alert-info {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Banner -->
+  <div class="header-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <h1 style="margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
+          <span>💊</span> HealthVibe Chronic Medications & Inhalers — Privacy & Access Control Interactive Runner
+        </h1>
+        <p style="margin: 6px 0 0 0; opacity: 0.95; font-size: 13px;">
+          Strict Patient & Attending Physician Exclusivity • 403 Forbidden Defense • Support PHI Shielding • Audit Trail • internal privacy checklist & HIPAA
+        </p>
+      </div>
+      <div style="background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700;">
+        Benchmark: HealthVibe E-Rx Security Standard
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Simulator -->
+  <div class="interactive-simulator">
+    <h3 style="margin-top: 0; color: #28328c; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+      <span>🛡️</span> Interactive Identity & Role Access Testing Simulator
+    </h3>
+    <p style="font-size: 13px; color: #64748b; margin-bottom: 14px;">
+      Select an authenticated security context below to test report opening, download, medication updates, and PHI shielding in real time:
+    </p>
+
+    <!-- Role Buttons -->
+    <div class="role-selector">
+      <button class="role-btn active" onclick="selectRole('owningPatient')">👤 Owning Patient (Nadia Al-Mansour)</button>
+      <button class="role-btn" onclick="selectRole('assignedDoctor')">🩺 Assigned Physician (Dr. Tariq Al-Ghamdi)</button>
+      <button class="role-btn" onclick="selectRole('careTeamDoctor')">👩‍⚕️ Care Team Physician (Dr. Sarah Al-Mansour)</button>
+      <button class="role-btn" onclick="selectRole('strangerPatient')">🚫 Stranger Patient (Unauthorized)</button>
+      <button class="role-btn" onclick="selectRole('unassignedDoctor')">⚠️ Unassigned External Doctor</button>
+      <button class="role-btn" onclick="selectRole('supportUser')">🛠️ Support Specialist (PHI Shielded)</button>
+      <button class="role-btn" onclick="selectRole('adminUser')">👑 Compliance Officer (Admin)</button>
+      <button class="role-btn" onclick="selectRole('unauthenticated')">❓ Unauthenticated (No Token)</button>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-panel">
+      <button class="action-btn btn-open" onclick="triggerAction('OPEN')">
+        <span>👁️</span> Open Certified Report
+      </button>
+      <button class="action-btn btn-download" onclick="triggerAction('DOWNLOAD')">
+        <span>📥</span> Download Report (HTML)
+      </button>
+      <button class="action-btn btn-save-meds" onclick="triggerAction('SAVE_MEDICATIONS')">
+        <span>💊</span> Save Patient Medication Update
+      </button>
+    </div>
+
+    <!-- Live Status Box -->
+    <div id="status-container">
+      <div class="result-alert alert-info">
+        <span>ℹ️</span> <strong>Ready:</strong> Selected security role is currently set to <strong>Owning Patient</strong>. Click an action button above to test access enforcement.
+      </div>
+    </div>
+
+    <!-- Live Audit Trail Log -->
+    <h4 style="margin: 16px 0 8px 0; color: #0369a1; font-size: 13px;">📜 Security Audit Trail Log (Real-Time Enforcement Events):</h4>
+    <div class="audit-terminal" id="audit-terminal">
+[AUDIT] Security subsystem initialized for HealthVibe Chronic Medications & Inhalers Ledger.
+[AUDIT] Enforcing strict doctor/patient exclusivity per internal privacy checklist & HIPAA privacy controls.
+    </div>
+
+    <!-- Preview Container -->
+    <div class="preview-container" id="preview-container" style="display: none;">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Access Control Matrix -->
+  <div class="matrix-card">
+    <h3 style="margin-top: 0; color: #28328c; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+      <span>📋</span> HealthVibe Security & Privacy Authorization Matrix
+    </h3>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>User Identity / Role</th>
+          <th>Open Certified Report</th>
+          <th>Download Report</th>
+          <th>Save/Update Meds</th>
+          <th>PHI Data Exposure</th>
+          <th>Expected HTTP Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Owning Patient</strong><br><span style="font-size: 11px; color: #64748b;">(Verified Account Holder)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td>Full Patient Demographics & Meds</td>
+          <td><code>200 OK (OWNING_PATIENT_ACCESS)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Assigned Attending Doctor</strong><br><span style="font-size: 11px; color: #64748b;">(Consultant Pulmonology)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td>Full Patient Demographics & Meds</td>
+          <td><code>200 OK (ASSIGNED_DOCTOR_ACCESS)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Care Team Physician</strong><br><span style="font-size: 11px; color: #64748b;">(In careTeamDoctorIds)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td>Full Patient Demographics & Meds</td>
+          <td><code>200 OK (ASSIGNED_DOCTOR_ACCESS)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Stranger Patient</strong><br><span style="font-size: 11px; color: #64748b;">(Third-party patient)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td>Zero Exposure (Strict Block)</td>
+          <td><code>403 FORBIDDEN_CROSS_PATIENT_ACCESS</code></td>
+        </tr>
+        <tr>
+          <td><strong>Unassigned External Doctor</strong><br><span style="font-size: 11px; color: #64748b;">(No treatment relationship)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td>Zero Exposure (Strict Block)</td>
+          <td><code>403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS</code></td>
+        </tr>
+        <tr>
+          <td><strong>Technical Support</strong><br><span style="font-size: 11px; color: #64748b;">(Internal Helpdesk)</span></td>
+          <td><span class="badge-redacted">✓ SHIELDED (200)</span></td>
+          <td><span class="badge-redacted">✓ SHIELDED (200)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (403)</span></td>
+          <td><strong>[REDACTED - TECHNICAL SUPPORT]</strong></td>
+          <td><code>200 OK (SUPPORT_AUDIT_ACCESS)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Compliance Officer</strong><br><span style="font-size: 11px; color: #64748b;">(internal privacy checklist Admin)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
+          <td>Full Audit Oversight</td>
+          <td><code>200 OK (ADMIN_COMPLIANCE_ACCESS)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Unauthenticated User</strong><br><span style="font-size: 11px; color: #64748b;">(No credentials)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (401)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (401)</span></td>
+          <td><span class="badge-block">✗ BLOCKED (401)</span></td>
+          <td>Zero Exposure (Strict Block)</td>
+          <td><code>401 AUTHENTICATION_REQUIRED</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentRole = 'owningPatient';
+    var patientId = 'pat_prac_sec_01';
+
+    var roles = {
+      owningPatient: { uid: 'pat_prac_sec_01', role: 'patient', patientId: 'pat_prac_sec_01', name: 'Nadia Al-Mansour', mrn: 'MRN-PRAC-88421' },
+      assignedDoctor: { uid: 'doc_prac_sec_8841', role: 'doctor', name: 'Dr. Tariq Al-Ghamdi, MD, FCCP', licenseNumber: 'SCFHS-771249' },
+      careTeamDoctor: { uid: 'doc_careteam_prac_8842', role: 'doctor', name: 'Dr. Sarah Al-Mansour, MD', licenseNumber: 'SCFHS-882190' },
+      strangerPatient: { uid: 'pat_prac_stranger_99', role: 'patient', patientId: 'pat_prac_stranger_99', name: 'Unauthorized Stranger Patient' },
+      unassignedDoctor: { uid: 'doc_stranger_prac_999', role: 'doctor', name: 'Dr. External Unassigned Clinician' },
+      supportUser: { uid: 'sup_tech_prac_55', role: 'support', isSupport: true, name: 'Support Specialist' },
+      adminUser: { uid: 'adm_prac_compliance_01', role: 'admin', isAdmin: true, name: 'internal privacy checklist Compliance Officer' },
+      unauthenticated: null
+    };
+
+    var sampleMedications = [
+      {
+        id: "med_1",
+        brandName: "Symbicort Turbuhaler",
+        genericName: "Budesonide / Formoterol (160/4.5 mcg)",
+        category: "controller_inhaler",
+        dosage: "160 / 4.5 mcg",
+        schedule: "Twice daily (Morning & Evening)",
+        frequency: "2 puffs twice daily",
+        route: "Oral Inhalation",
+        startDate: "2026-01-15",
+        nextRefillDate: "2026-12-05",
+        adherenceRate: 95,
+        prescribingDoctor: "Dr. Tariq Al-Ghamdi, MD, FCCP",
+        doctorLicense: "SCFHS-771249",
+        instructions: "Rinse mouth thoroughly with water after inhalation."
+      },
+      {
+        id: "med_2",
+        brandName: "Ventolin Evohaler",
+        genericName: "Salbutamol Sulfate (100 mcg)",
+        category: "rescue_inhaler",
+        dosage: "100 mcg",
+        schedule: "As needed (PRN) for acute shortness of breath",
+        frequency: "1-2 puffs as needed",
+        route: "Oral Inhalation",
+        startDate: "2025-11-01",
+        nextRefillDate: "2026-12-20",
+        adherenceRate: 92,
+        prescribingDoctor: "Dr. Tariq Al-Ghamdi, MD, FCCP",
+        doctorLicense: "SCFHS-771249",
+        instructions: "Use spacer chamber for maximal drug delivery into airways."
+      }
+    ];
+
+    function selectRole(roleKey) {
+      currentRole = roleKey;
+      var btns = document.querySelectorAll('.role-btn');
+      btns.forEach(function(b) { b.classList.remove('active'); });
+      event.target.classList.add('active');
+
+      logAudit("Role switched to: " + roleKey + " (" + (roles[roleKey] ? roles[roleKey].name : 'Unauthenticated') + ")");
+      document.getElementById('status-container').innerHTML =
+        '<div class="result-alert alert-info"><span>ℹ️</span> Switched active security role to <strong>' + roleKey + '</strong>. Click Open, Download, or Save Meds above to test authorization.</div>';
+      document.getElementById('preview-container').style.display = 'none';
+    }
+
+    function logAudit(msg) {
+      var terminal = document.getElementById('audit-terminal');
+      var time = new Date().toLocaleTimeString();
+      terminal.innerHTML += '\n[' + time + '] ' + msg;
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function triggerAction(action) {
+      var user = roles[currentRole];
+      var statusContainer = document.getElementById('status-container');
+      var preview = document.getElementById('preview-container');
+
+      if (!user) {
+        logAudit('SECURITY ALERT: Blocked ' + action + ' attempt from Unauthenticated request (HTTP 401 AUTHENTICATION_REQUIRED)');
+        statusContainer.innerHTML =
+          '<div class="result-alert alert-error"><span>🛑</span> <strong>401 Unauthorized:</strong> AUTHENTICATION_REQUIRED. Valid session credentials are required to access or modify patient chronic medications.</div>';
+        preview.style.display = 'none';
+        return;
+      }
+
+      if (action === 'SAVE_MEDICATIONS') {
+        if (user.role === 'patient' && user.uid !== patientId) {
+          logAudit('SECURITY DEFENSE: Blocked stranger patient ' + user.uid + ' from updating medications of patient ' + patientId + ' (403 FORBIDDEN_CROSS_PATIENT_ACCESS)');
+          statusContainer.innerHTML =
+            '<div class="result-alert alert-error"><span>🚫</span> <strong>403 Forbidden:</strong> FORBIDDEN_CROSS_PATIENT_ACCESS. Patients are strictly barred from updating or recording medications in another patient\'s medical file.</div>';
+          preview.style.display = 'none';
+          return;
+        }
+        if (user.role === 'support') {
+          logAudit('SECURITY DEFENSE: Support role blocked from updating patient clinical prescription ledger (403 FORBIDDEN_WRITE_ACCESS)');
+          statusContainer.innerHTML =
+            '<div class="result-alert alert-error"><span>🚫</span> <strong>403 Forbidden:</strong> Technical support personnel have read-only audit permissions and cannot write clinical prescriptions.</div>';
+          preview.style.display = 'none';
+          return;
+        }
+        logAudit('EVENT: PRACTO_MEDICATIONS_SAVED successfully by ' + user.name + ' (' + user.role + ') for patient ' + patientId);
+        statusContainer.innerHTML =
+          '<div class="result-alert alert-success"><span>✅</span> <strong>200 OK:</strong> Medications saved successfully. HealthVibe audit trail updated and linked to patient medical history.</div>';
+        return;
+      }
+
+      if (user.role === 'patient' && user.uid !== patientId) {
+        logAudit('SECURITY VIOLATION BLOCKED: Patient ' + user.uid + ' attempted to ' + action + ' report belonging to ' + patientId + ' (403 FORBIDDEN_CROSS_PATIENT_ACCESS)');
+        statusContainer.innerHTML =
+          '<div class="result-alert alert-error"><span>🚫</span> <strong>403 Forbidden:</strong> FORBIDDEN_CROSS_PATIENT_ACCESS. You are not authorized to view or download other patients\' medications reports.</div>';
+        preview.style.display = 'none';
+        return;
+      }
+
+      if (user.role === 'doctor' && user.uid === 'doc_stranger_prac_999') {
+        logAudit('SECURITY VIOLATION BLOCKED: Unassigned Doctor ' + user.uid + ' attempted to ' + action + ' report for patient ' + patientId + ' (403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS)');
+        statusContainer.innerHTML =
+          '<div class="result-alert alert-error"><span>🚫</span> <strong>403 Forbidden:</strong> FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS. Only the patient\'s assigned attending physician or verified care team members may open or download clinical records.</div>';
+        preview.style.display = 'none';
+        return;
+      }
+
+      var isSupport = Boolean(user.isSupport);
+      logAudit('EVENT: ' + (isSupport ? 'PRACTO_SUPPORT_PHI_REDACTED_ACCESS' : ('PRACTO_REPORT_' + action + '_GRANTED')) + ' for ' + user.name + ' (' + user.role + ')');
+
+      var renderedHtml = reportsUI.renderPractoMedicationsSection({
+        patientName: isSupport ? '[REDACTED - TECHNICAL SUPPORT]' : 'Nadia Abdulaziz Al-Mansour',
+        patientMrn: isSupport ? '[REDACTED - TECHNICAL SUPPORT]' : 'MRN-PRAC-88421',
+        medications: sampleMedications
+      }, { isSupport: isSupport, isEn: true });
+
+      statusContainer.innerHTML =
+        '<div class="result-alert alert-success"><span>✅</span> <strong>200 OK (' + (isSupport ? 'SUPPORT_AUDIT_ACCESS' : (user.role === 'patient' ? 'OWNING_PATIENT_ACCESS' : 'ASSIGNED_DOCTOR_ACCESS')) + '):</strong> ' +
+        (isSupport ? 'Access granted with strict PHI Shielding applied.' : ('Report ' + (action === 'DOWNLOAD' ? 'download authorized and compiled.' : 'opened successfully.'))) +
+        '</div>';
+
+      preview.style.display = 'block';
+      preview.innerHTML = renderedHtml;
+    }
+  </script>
+</body>
+</html>
+

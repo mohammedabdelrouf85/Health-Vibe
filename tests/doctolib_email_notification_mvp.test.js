@@ -60,7 +60,7 @@ assert.ok(routineDocEmail.html.includes("د. طارق محمود"), "HTML must c
 assert.ok(routineDocEmail.html.includes("أحمد علي"), "HTML must contain patient name");
 assert.ok(routineDocEmail.html.includes("97%"), "HTML must contain SpO2 vital reading");
 assert.ok(routineDocEmail.html.includes("screen=doctor"), "HTML must contain link to doctor review cockpit");
-assert.ok(routineDocEmail.html.includes("Doctolib Standard") || routineDocEmail.html.includes("إشعار سرية وخصوصية طبية"), "HTML must contain Doctolib confidentiality notice");
+assert.ok(routineDocEmail.html.includes("HealthVibe Standard") || routineDocEmail.html.includes("إشعار سرية وخصوصية طبية"), "HTML must contain HealthVibe confidentiality notice");
 
 // 1.2 Urgent case
 const urgentDocEmail = notifService.buildNewCaseForDoctorEmail({
@@ -112,7 +112,7 @@ assert.ok(patientApprovalEmail.html.includes("مركز الحياة الطبي")
 assert.ok(patientApprovalEmail.html.includes("حساسية صدرية ونوبة ربو"), "HTML must state clinical diagnosis");
 assert.ok(patientApprovalEmail.html.includes("Salbutamol Inhaler"), "HTML must state prescribed medications (Rx)");
 assert.ok(patientApprovalEmail.html.includes("screen=report"), "HTML must contain link to view patient report");
-assert.ok(patientApprovalEmail.html.includes("اعتماد سريري موثق") || patientApprovalEmail.html.includes("Doctolib Standard"), "HTML must include Doctolib digital verification seal");
+assert.ok(patientApprovalEmail.html.includes("اعتماد سريري موثق") || patientApprovalEmail.html.includes("HealthVibe Standard"), "HTML must include HealthVibe digital verification seal");
 
 console.log("  ✓ Patient certified report approval email verified with doctor credentials, Rx, and verification seal.");
 
@@ -139,7 +139,7 @@ const routedReportApproved = notifService.buildNotificationEmailTemplate(notifSe
 });
 assert.ok(routedReportApproved.subject.includes("HV-REP-R02"), "REPORT_APPROVED must route to buildResultReadyEmail");
 
-console.log("  ✓ buildNotificationEmailTemplate routing confirmed for all Doctolib notification types.");
+console.log("  ✓ buildNotificationEmailTemplate routing confirmed for all HealthVibe notification types.");
 
 // -----------------------------------------------------------------------------
 // TEST 4: Dispatch Function notifyDoctorNewCase (Simulated / Local Mode)

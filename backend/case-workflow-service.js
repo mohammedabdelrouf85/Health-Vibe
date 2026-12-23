@@ -251,8 +251,8 @@ class CaseWorkflowService {
     const clinicId = currentCase ? currentCase.clinicId : reviewData.clinicId;
 
     // Doctor profile resolution
-    const doctorLegalName = doctorUser.displayName || doctorUser.name || 'Dr. Tarek Mahmoud, MD';
-    const doctorSyndicateNumber = doctorUser.syndicateRegistrationNumber || 'EG-MED-44821';
+    const doctorLegalName = doctorUser.displayName || doctorUser.name || null;
+    const doctorSyndicateNumber = doctorUser.syndicateRegistrationNumber || null;
 
     // 2. Build Doctor Review Object (Private notes strictly segregated)
     const doctorReviewRecord = {

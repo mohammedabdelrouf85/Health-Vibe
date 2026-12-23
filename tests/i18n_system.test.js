@@ -315,7 +315,8 @@ assert.ok(reportCenter.includes('مركز هيلث فايب الطبي التخ�
 assert.ok(reportTitle.includes('التقرير الطبي السريري المعتمد'), 'Formal certified report title');
 assert.ok(reportDiag.includes('التشخيص الإكلينيكي المعتمد'), 'Formal certified clinical diagnosis label');
 assert.ok(reportDisclaimer.includes('إخلاء مسؤولية سريري معتمد'), 'Formal certified clinical disclaimer');
-assert.ok(reportDigital.includes('مشفر ضد التلاعب برمجياً'), 'Formal digital verification notice');
+assert.ok(reportDigital.includes('البصمة الرقمية'), 'Digital verification notice');
+assert.ok(!reportDigital.includes('مشفر'), 'A checksum is not described as encryption');
 
 console.log('  ✓ Patient namespace verified with simple Arabic and Report namespace with formal clinical Arabic.\n');
 

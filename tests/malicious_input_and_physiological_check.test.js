@@ -403,7 +403,7 @@ async function runMaliciousInputTestSuite() {
   passedAssertions++;
 
   // 3.9 Immutable Input Snapshot & Tamper Detection (K Health benchmark)
-  console.log('\n  [Category 3.9] Testing Immutable Assessment Input Snapshot (K Health standard):');
+  console.log('\n  [Category 3.9] Testing Immutable Assessment Input Snapshot (HealthVibe standard):');
   const user = { uid: 'patient-test-1', email: 'patient@healthvibe.test', role: 'patient' };
   const mockBody = {
     spo2: 96,

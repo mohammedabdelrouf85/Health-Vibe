@@ -38,3 +38,10 @@ scratch/
 
 # Local Python environment
 .venv/
+# Local temporary debug & extracted patch scripts
+scratch_*
+extracted_*
+clean_builder_script.py
+inspect_teladoc_qa_part1.py
+reconstructed_base.js
+storage/

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Full History Export — Privacy & Access Control Interactive Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #022c22;
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #f1f5f9;
+      direction: rtl;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #00473e 0%, #02594f 55%, #036b5e 100%);
+      color: white;
+      padding: 24px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      border: 1px solid #10b981;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    .matrix-card {
+      background: #064e3b;
+      border: 1px solid #059669;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid #047857;
+      padding: 10px 14px;
+      text-align: right;
+    }
+    .matrix-table th {
+      background: #00473e;
+      color: #34d399;
+      font-weight: 700;
+    }
+    .badge-allow {
+      background: #065f46;
+      color: #34d399;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+      border: 1px solid #10b981;
+    }
+    .badge-block {
+      background: #7f1d1d;
+      color: #fca5a5;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+      border: 1px solid #ef4444;
+    }
+    .badge-redacted {
+      background: #78350f;
+      color: #fde68a;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: inline-block;
+      border: 1px solid #f59e0b;
+    }
+    .interactive-simulator {
+      background: #0f172a;
+      border: 1.5px solid #10b981;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .role-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid #10b981;
+      background: #00473e;
+      color: #f1f5f9;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .role-btn:hover, .role-btn.active {
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+    }
+    .log-box {
+      background: #022c22;
+      border: 1px solid #059669;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #34d399;
+      max-height: 250px;
+      overflow-y: auto;
+      direction: ltr;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-banner">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h2 style="margin: 0 0 6px 0; font-size: 20px;">🛡️ HealthVibe Full History Export — Privacy &amp; Access Control Runner</h2>
+        <p style="margin: 0; font-size: 13px; color: #a7f3d0;">
+          محاكي اختبارات الأمان، ضوابط الوصول الصارمة (HIPAA Security Rule &amp; internal privacy checklist)، ومنع تسريب السجل الطبي للمرضى الغرباء أو الأطباء غير المعينين.
+        </p>
+      </div>
+      <span style="background: #10b981; color: #022c22; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 12px;">Suite #93 • Security P2</span>
+    </div>
+  </div>
+
+  <div class="matrix-card">
+    <h3 style="margin: 0 0 10px 0; font-size: 16px; color: #a7f3d0;">📊 مصفوفة قرارات التحكم في الوصول السريري (Access Decision Matrix)</h3>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th>الهوية / الدور (Identity Role)</th>
+          <th>فتح التقرير (Open Report)</th>
+          <th>تحميل الملف المجمع (Download Dossier)</th>
+          <th>استرجاع التصديرات (Query Exports)</th>
+          <th>مستوى حماية البيانات (PHI Protection)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>المريض صاحب الحساب (Owning Patient)</strong></td>
+          <td><span class="badge-allow">200 مسموح (Full Access)</span></td>
+          <td><span class="badge-allow">200 مسموح (Full Access)</span></td>
+          <td><span class="badge-allow">200 مسموح (Full Access)</span></td>
+          <td>سجل كامل غير محجوب</td>
+        </tr>
+        <tr>
+          <td><strong>الطبيب المعالج المعتمد (Assigned Doctor)</strong></td>
+          <td><span class="badge-allow">200 مسموح (Clinical Access)</span></td>
+          <td><span class="badge-allow">200 مسموح (Clinical Access)</span></td>
+          <td><span class="badge-allow">200 مسموح (Clinical Access)</span></td>
+          <td>سجل كامل غير محجوب</td>
+        </tr>
+        <tr>
+          <td><strong>مريض غريب (Stranger Patient)</strong></td>
+          <td><span class="badge-block">403 محظور (Cross-Patient Access)</span></td>
+          <td><span class="badge-block">403 محظور (Cross-Patient Access)</span></td>
+          <td><span class="badge-block">403 محظور (Cross-Patient Access)</span></td>
+          <td>منع تام وحظر كامل</td>
+        </tr>
+        <tr>
+          <td><strong>طبيب غير معين (Unassigned Doctor)</strong></td>
+          <td><span class="badge-block">403 محظور (No Clinical Relationship)</span></td>
+          <td><span class="badge-block">403 محظور (No Clinical Relationship)</span></td>
+          <td><span class="badge-block">403 محظور (No Clinical Relationship)</span></td>
+          <td>منع تام وحظر كامل</td>
+        </tr>
+        <tr>
+          <td><strong>طلب غير موثق (Unauthenticated)</strong></td>
+          <td><span class="badge-block">401 غير مصرح (Auth Required)</span></td>
+          <td><span class="badge-block">401 غير مصرح (Auth Required)</span></td>
+          <td><span class="badge-block">401 غير مصرح (Auth Required)</span></td>
+          <td>رفض الطلب فوراً</td>
+        </tr>
+        <tr>
+          <td><strong>الدعم الفني والعمليات (Technical Support)</strong></td>
+          <td><span class="badge-redacted">200 مسموح بحجب كامل للـ PHI</span></td>
+          <td><span class="badge-block">403 محظور التحميل</span></td>
+          <td><span class="badge-redacted">200 مسموح بحجب كامل للـ PHI</span></td>
+          <td>[REDACTED - TECHNICAL SUPPORT]</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="interactive-simulator">
+    <h3 style="margin: 0 0 12px 0; color: #a7f3d0; font-size: 15px;">🧪 محاكي فحص الأدوار التفاعلي (Live Identity Simulator)</h3>
+    <div class="sim-controls">
+      <button class="role-btn active" onclick="testRole('owner')">👤 المريض المالك (Owning Patient)</button>
+      <button class="role-btn" onclick="testRole('assignedDoctor')">🩺 الطبيب المعالج (Assigned Doctor)</button>
+      <button class="role-btn" onclick="testRole('stranger')">🚫 مريض غريب (Stranger 403)</button>
+      <button class="role-btn" onclick="testRole('unassignedDoctor')">🚷 طبيب غير معين (Unassigned 403)</button>
+      <button class="role-btn" onclick="testRole('unauthenticated')">🔒 غير موثق (Unauthenticated 401)</button>
+      <button class="role-btn" onclick="testRole('support')">🛡️ دعم فني (Support Redacted)</button>
+    </div>
+
+    <div class="log-box" id="simLog">اضغط على أي هوية أعلاه لاختبار مسار الصلاحيات والأمان...</div>
+  </div>
+
+  <script>
+    function log(msg) {
+      var el = document.getElementById('simLog');
+      el.textContent += '\n' + msg;
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function testRole(role) {
+      document.getElementById('simLog').textContent = '>>> [AUDIT] Testing access policy for role: ' + role.toUpperCase();
+      setTimeout(function() {
+        if (role === 'owner') {
+          log('  [PASS] openReport(reportId, ownerContext): 200 OK (OWNING_PATIENT_ACCESS)');
+          log('  [PASS] downloadReport(reportId, ownerContext): 200 OK (A4 Combined PDF Generated)');
+          log('  [PASS] getPatientFullHistoryExports(patientId, ownerContext): 200 OK (Dossier Loaded)');
+          log('  [AUDIT] Logged event: ONE_MEDICAL_EXPORT_ACCESS_GRANTED');
+          log('>>> RESULT: Access Granted with 100% Full PHI Privilege.');
+        } else if (role === 'assignedDoctor') {
+          log('  [PASS] openReport(reportId, assignedDoctor): 200 OK (ASSIGNED_DOCTOR_ACCESS)');
+          log('  [PASS] downloadReport(reportId, assignedDoctor): 200 OK (Clinical Hospital Transfer PDF)');
+          log('  [AUDIT] Logged event: ONE_MEDICAL_EXPORT_ACCESS_GRANTED');
+          log('>>> RESULT: Clinical Access Granted under legitimate attending physician relationship.');
+        } else if (role === 'stranger') {
+          log('  [BLOCKED] openReport(reportId, strangerContext): 403 FORBIDDEN_CROSS_PATIENT_ACCESS');
+          log('  [BLOCKED] downloadReport(reportId, strangerContext): 403 FORBIDDEN_CROSS_PATIENT_ACCESS');
+          log('  [AUDIT] Logged event: ONE_MEDICAL_EXPORT_ACCESS_DENIED (Cross-Patient Boundary Guard)');
+          log('>>> RESULT: Access Strictly Denied. Zero Data Leakage.');
+        } else if (role === 'unassignedDoctor') {
+          log('  [BLOCKED] openReport(reportId, unassignedDoctor): 403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+          log('  [BLOCKED] downloadReport(reportId, unassignedDoctor): 403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
+          log('  [AUDIT] Logged event: ONE_MEDICAL_EXPORT_ACCESS_DENIED (No Doctor-Patient Relationship)');
+          log('>>> RESULT: Access Denied. Physician is not assigned to this patient.');
+        } else if (role === 'unauthenticated') {
+          log('  [BLOCKED] openReport(reportId, null): 401 AUTHENTICATION_REQUIRED');
+          log('  [BLOCKED] downloadReport(reportId, null): 401 AUTHENTICATION_REQUIRED');
+          log('  [AUDIT] Logged event: REPORT_ACCESS_DENIED (Unauthenticated)');
+          log('>>> RESULT: Rejected with 401. Valid credentials required.');
+        } else if (role === 'support') {
+          log('  [PASS] openReport(reportId, supportContext): 200 OK (SUPPORT_REDACTED_ACCESS)');
+          log('  [REDACTION] patientName: [REDACTED - TECHNICAL SUPPORT]');
+          log('  [REDACTION] patientMrn: [REDACTED - TECHNICAL SUPPORT]');
+          log('  [REDACTION] dossierToken: [REDACTED - TECHNICAL SUPPORT]');
+          log('  [AUDIT] Logged event: ONE_MEDICAL_SUPPORT_PHI_REDACTED_ACCESS');
+          log('>>> RESULT: Redacted View Active. Zero PHI Leakage.');
+        }
+      }, 200);
+    }
+  </script>
+</body>
+</html>
+

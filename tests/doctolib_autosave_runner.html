@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Real-Time Draft Autosave & Symptom Intake Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      background: #041214;
+      color: #e2f0ee;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .runner-header {
+      max-width: 900px;
+      margin: 0 auto 24px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #07191b;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #143e44;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .runner-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #1a4f56;
+      background: #0d282d;
+      color: #5dd6d4;
+      transition: all 0.2s;
+    }
+    .runner-btn:hover {
+      background: #11383c;
+      border-color: #09b8b6;
+    }
+    .runner-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .test-log-card {
+      margin-top: 24px;
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; color: #fff;">
+        🩺 HealthVibe Live Draft Autosave Interactive Runner
+      </h1>
+      <p style="margin: 4px 0 0; font-size: 12px; color: #9ac1bf;">
+        اختبار التفاعل الحي مع ميزة الحفظ التلقائي الفوري ومنع فقدان بيانات المريض عند إغلاق المتصفح
+      </p>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="runner-btn" onclick="toggleLanguage()">🌐 تبديل اللغة (Toggle AR/EN)</button>
+      <button type="button" class="runner-btn" onclick="simulateTabClose()">🔄 محاكاة إعادة تحميل الصفحة</button>
+      <button type="button" class="runner-btn" style="color: #f87171;" onclick="clearStorageData()">🗑️ تفريغ المسودة</button>
+    </div>
+  </div>
+
+  <div class="runner-container" id="runnerContainer">
+    <!-- Showcase renders here -->
+  </div>
+
+  <div class="runner-container">
+    <div class="test-log-card" id="testLogCard">
+      <div>[System Ready] HealthVibe SafeSync Autosave UI initialized. Type in any field to watch live auto-save and debounce...</div>
+    </div>
+  </div>
+
+  <!-- Load Modules -->
+  <script src="../app/modules/patient/doctolib-autosave-ui.js"></script>
+
+  <script>
+    var currentLang = "ar";
+
+    function log(msg) {
+      var logCard = document.getElementById("testLogCard");
+      var item = document.createElement("div");
+      item.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      logCard.appendChild(item);
+      logCard.scrollTop = logCard.scrollHeight;
+    }
+
+    function renderComponent() {
+      var container = document.getElementById("runnerContainer");
+      container.innerHTML = HealthVibes.DoctolibAutosaveUI.renderDoctolibAutosaveShowcase({
+        lang: currentLang
+      });
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      log("Rendered showcase in " + currentLang.toUpperCase());
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      renderComponent();
+    }
+
+    function simulateTabClose() {
+      log("Simulating browser tab reload... Checking for persisted draft...");
+      renderComponent();
+    }
+
+    function clearStorageData() {
+      HealthVibes.DoctolibAutosaveUI.clearDraft();
+      log("Storage draft purged.");
+      renderComponent();
+    }
+
+    // Initialize
+    window.addEventListener("DOMContentLoaded", function () {
+      renderComponent();
+    });
+  </script>
+</body>
+</html>
+

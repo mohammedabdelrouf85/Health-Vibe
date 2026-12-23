@@ -26,41 +26,76 @@
    */
   function getRecordedClinicalContent(record, isEn = false) {
     const c = (record && record.reportSnapshot && record.reportSnapshot.clinicalContent) || record || {};
-    const parseRecs = (global.HealthVibes?.DoctorService?.parseDoctorRecommendations) || (raw => String(raw || "").split(/\r?\n/).filter(Boolean));
+    const parseRecs = (global.HealthVibes && global.HealthVibes.DoctorService && global.HealthVibes.DoctorService.parseDoctorRecommendations) || (raw => String(raw || "").split(/\r?\n/).filter(Boolean));
     const saved = Array.isArray(c.recommendations)
       ? c.recommendations.filter(value => typeof value === "string" && value.trim()).map(value => value.trim())
       : parseRecs(c.recommendation);
+    const inv = Array.isArray(c.investigations)
+      ? c.investigations
+      : (Array.isArray(c.orderedInvestigations)
+        ? c.orderedInvestigations
+        : (Array.isArray(record && record.investigations)
+          ? record.investigations
+          : (Array.isArray(record && record.orderedInvestigations) ? record.orderedInvestigations : [])));
+    const followUp = c.followUpPlan || (record && record.followUpPlan) || null;
     return {
       diag: recordedClinicalText(c.clinicalDiagnosis, isEn),
       meds: recordedClinicalText(c.medications, isEn),
-      recs: saved.length ? saved : [recordedClinicalText(null, isEn)]
+      recs: saved.length ? saved : [recordedClinicalText(null, isEn)],
+      investigations: inv,
+      followUpPlan: followUp
     };
   }
 
   /**
-   * Extracts and verifies attending doctor identity.
+   * Extracts and verifies attending doctor identity with Docus AI signature and seal.
    * @param {object} record
    * @param {boolean} isEn
-   * @returns {{ name: string, licenseNumber: string, specialty: string, clinic: string }}
+   * @returns {{ name: string, licenseNumber: string, specialty: string, clinic: string, uid: string|null, isVerified: boolean, verificationBadge: string, digitalSignature: object, professionalStamp: object }}
    */
   function getRecordedDoctorIdentity(record, isEn = false) {
     const snapshotIdentity = record && record.reportSnapshot && record.reportSnapshot.doctorIdentity;
-    if (snapshotIdentity && snapshotIdentity.name) {
-      return {
-        name: recordedClinicalText(snapshotIdentity.name, isEn),
-        licenseNumber: recordedClinicalText(snapshotIdentity.licenseNumber, isEn),
-        specialty: recordedClinicalText(snapshotIdentity.specialty, isEn),
-        clinic: recordedClinicalText(snapshotIdentity.clinic, isEn)
-      };
-    }
-    const identity = record && record.doctorIdentity;
-    const approvedDoctorId = record && (record.approvingDoctorId || record.assignedDoctorId || record.reportSnapshot?.approval?.approvedBy?.uid);
-    const verified = identity && ((identity.uid && identity.uid === approvedDoctorId) || identity.name) ? identity : {};
+    const approvedBy = record && record.reportSnapshot && record.reportSnapshot.approval && record.reportSnapshot.approval.approvedBy;
+    const approvedDoctorId = (record && (record.approvingDoctorId || (approvedBy && approvedBy.uid) || record.assignedDoctorId)) || null;
+    const identity = snapshotIdentity && snapshotIdentity.name ? snapshotIdentity : (record && record.doctorIdentity) || null;
+
+    // An identity that belongs to another account is never shown as this report's doctor.
+    const mismatch = Boolean(approvedDoctorId && identity && identity.uid && identity.uid !== approvedDoctorId);
+    const source = mismatch || !identity ? {} : identity;
+
+    // "Verified" needs the approving account to match and the credentials to have been checked.
+    // An approved status alone proves nothing about who signed.
+    const isVerified = Boolean(
+      source.uid && approvedDoctorId && source.uid === approvedDoctorId &&
+      (source.applicationId || source.verified === true || source.isVerified === true)
+    );
+    const missing = recordedClinicalText(null, isEn);
+    const signature = source.digitalSignature || {};
+    const stamp = source.professionalStamp || {};
+    const signedAt = signature.signedAt || (record && (record.approvedAt || record.signedAt)) || null;
+    const signedDate = signedAt ? new Date(signedAt.toDate ? signedAt.toDate() : signedAt) : null;
+
     return {
-      name: recordedClinicalText(verified.name, isEn),
-      licenseNumber: recordedClinicalText(verified.licenseNumber, isEn),
-      specialty: recordedClinicalText(verified.specialty, isEn),
-      clinic: recordedClinicalText(verified.clinic, isEn)
+      uid: source.uid || null,
+      name: recordedClinicalText(source.name || source.displayName || source.doctorName, isEn),
+      licenseNumber: recordedClinicalText(source.licenseNumber || source.licenseNo || source.syndicateNumber || source.license, isEn),
+      specialty: recordedClinicalText(source.specialty || source.specialization || source.clinicalSpecialty, isEn),
+      clinic: recordedClinicalText(source.clinic || source.clinicName || source.hospital, isEn),
+      isVerified,
+      verificationBadge: isVerified ? (isEn ? "Certified & Verified Physician" : "طبيب معتمد وموثق رسمي") : "",
+      digitalSignature: {
+        hash: signature.hash || source.signatureHash || (record && record.signatureHash) || missing,
+        algorithm: signature.algorithm || (signature.hash ? "SHA-256" : null),
+        signedAt,
+        style: signature.style || (record && record.signatureStyle) || "calligraphy",
+        status: isVerified ? "VERIFIED_CREDENTIAL" : "PROVISIONAL"
+      },
+      professionalStamp: {
+        sealNumber: stamp.sealNumber || missing,
+        governance: stamp.governance || (isEn ? "HEALTH VIBE AI" : "هيلث فايب"),
+        jurisdiction: stamp.jurisdiction || (isEn ? "ELECTRONIC APPROVAL" : "اعتماد إلكتروني"),
+        year: stamp.year || (signedDate && !Number.isNaN(signedDate.getTime()) ? signedDate.getFullYear() : null)
+      }
     };
   }
 
@@ -72,11 +107,25 @@
   function applyApprovedReportSnapshot(record) {
     const snapshot = record && record.reportSnapshot;
     if (!snapshot) return record;
+    const inv = (snapshot.clinicalContent && snapshot.clinicalContent.investigations)
+      || (snapshot.clinicalContent && snapshot.clinicalContent.orderedInvestigations)
+      || snapshot.investigations
+      || snapshot.orderedInvestigations
+      || record.investigations
+      || record.orderedInvestigations
+      || [];
+    const followUp = (snapshot.clinicalContent && snapshot.clinicalContent.followUpPlan)
+      || snapshot.followUpPlan
+      || record.followUpPlan
+      || null;
     return {
       ...record,
       ...(snapshot.patient || {}),
       ...(snapshot.caseDetails || {}),
       ...(snapshot.clinicalContent || {}),
+      investigations: inv,
+      orderedInvestigations: inv,
+      followUpPlan: followUp,
       doctorIdentity: snapshot.doctorIdentity || record.doctorIdentity,
       reportVersion: snapshot.versions?.reportVersion || record.reportVersion,
       modelVersion: snapshot.versions?.modelVersion || snapshot.versions?.model_version || record.modelVersion || record.model_version,
@@ -230,7 +279,7 @@
     if (typeof global.callBackend === "function") {
       return await global.callBackend("/api/reports/share", payload);
     }
-    const token = (typeof global.auth !== "undefined" && global.auth?.currentUser) ? await global.auth.currentUser.getIdToken() : "";
+    const token = (typeof global.auth !== "undefined" && global.auth && global.auth.currentUser) ? await global.auth.currentUser.getIdToken() : "";
     const res = await fetch("/api/reports/share", {
       method: "POST",
       headers: {
@@ -255,7 +304,7 @@
     if (typeof global.callBackend === "function") {
       return await global.callBackend("/api/reports/share/revoke", payload);
     }
-    const token = (typeof global.auth !== "undefined" && global.auth?.currentUser) ? await global.auth.currentUser.getIdToken() : "";
+    const token = (typeof global.auth !== "undefined" && global.auth && global.auth.currentUser) ? await global.auth.currentUser.getIdToken() : "";
     const res = await fetch("/api/reports/share/revoke", {
       method: "POST",
       headers: {
@@ -282,11 +331,46 @@
   }
 
   /**
+   * Fetches the authoritative Docus AI certified PDF footer metadata for an approved case.
+   * @param {string} caseId
+   * @returns {Promise<object>}
+   */
+  async function getReportFooterCertification(caseId) {
+    if (!caseId) throw new Error("caseId is required");
+    const res = await fetch(`/api/reports/${encodeURIComponent(caseId)}/footer-certification`);
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, ...data };
+  }
+
+  /**
+   * Verifies cryptographic authenticity of doctor digital signature & official stamp.
+   * @param {{ reportRef?: string, signatureHash?: string, caseId?: string }} params
+   * @returns {Promise<object>}
+   */
+  async function verifyReportSignature({ reportRef, signatureHash, caseId } = {}) {
+    const res = await fetch("/api/reports/verify-signature", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ reportRef, signatureHash, caseId })
+    });
+    const data = await res.json();
+    return { ok: res.ok, status: res.status, ...data };
+  }
+
+  /**
    * Formats report for bilingual PDF export matching the approved version.
    * @param {object} params { record: object, language: 'ar' | 'en' }
    * @returns {object}
    */
-  function formatReportForPdfExport({ record, language = "ar" }) {
+  function formatReportForPdfExport(paramsOrRecord, langFallback = "ar") {
+    let record, language;
+    if (paramsOrRecord && typeof paramsOrRecord === "object" && paramsOrRecord.record) {
+      record = paramsOrRecord.record;
+      language = paramsOrRecord.language || "ar";
+    } else {
+      record = paramsOrRecord;
+      language = typeof langFallback === "string" ? langFallback : "ar";
+    }
     if (!record) return null;
     const isEn = language === "en";
     const approved = applyApprovedReportSnapshot(record);
@@ -309,7 +393,21 @@
       revisionNumber: approved.reportRevisionNumber || 1,
       dates,
       clinical,
+      investigations: clinical.investigations || [],
+      followUpPlan: clinical.followUpPlan || approved.followUpPlan || null,
       doctor,
+      pdfFooterCertification: {
+        doctorName: doctor.name,
+        specialty: doctor.specialty,
+        licenseNumber: doctor.licenseNumber,
+        clinic: doctor.clinic,
+        isVerified: doctor.isVerified,
+        verificationBadge: doctor.verificationBadge,
+        signatureHash: (doctor.digitalSignature && doctor.digitalSignature.hash),
+        signedAt: dates.approvedAt || dates.generatedAt,
+        sealNumber: (doctor.professionalStamp && doctor.professionalStamp.sealNumber),
+        governance: (doctor.professionalStamp && doctor.professionalStamp.governance)
+      },
       isWithdrawn: Boolean(approved.reportWithdrawal && approved.reportWithdrawal.status === "withdrawn"),
       withdrawal: approved.reportWithdrawal || null
     };
@@ -1325,7 +1423,9 @@
     getArabicReshaper,
     reshapeArabicText,
     bidiReorder,
-    processArabicForPdf
+    processArabicForPdf,
+    getReportFooterCertification,
+    verifyReportSignature
   };
 
   global.HealthVibes = global.HealthVibes || {};
@@ -1338,4 +1438,4 @@
   if (typeof module !== "undefined" && module.exports) {
     module.exports = ReportsService;
   }
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : (typeof global !== "undefined" ? global : this));

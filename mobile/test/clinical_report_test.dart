@@ -34,6 +34,48 @@ void main() {
       expect(report.verificationUrl, contains('/api/reports/verify/'));
     });
 
+    test('Parses HealthVibe vitals and symptoms accurately', () {
+      final nuvoairJson = {
+        'caseId': 'case_nuvoair_test_01',
+        'report': {
+          'reference': 'HV-REP-NUVOAIR-99',
+          'doctor': {
+            'name': 'د. سارة المنصور',
+            'license': 'MOH-DOC-99214',
+          },
+          'vitals': {
+            'spO2': 94,
+            'respiratoryRate': 22,
+            'temperature': 38.1,
+            'pulse': 84,
+          },
+          'symptoms': {
+            'breathingDifficulty': 'moderate',
+            'coughLevel': 'mild',
+            'chestPain': 'none',
+            'duration': '3 days',
+            'progression': 'Exertional dyspnea with nocturnal cough',
+          },
+          'diagnosis': 'التهاب شعبي حاد مع نقص أكسجة طفيف',
+          'recommendations': 'مراقبة تشبع الأكسجين وجلسات استنشاق',
+          'prescriptions': 'Salbutamol + Budesonide Inhaler',
+        },
+        'patientName': 'عمر المنشاوي',
+      };
+
+      final report = ClinicalReportModel.fromJson(nuvoairJson);
+
+      expect(report.oxygenLevel, equals(94.0));
+      expect(report.respiratoryRate, equals(22));
+      expect(report.temperature, equals(38.1));
+      expect(report.pulse, equals(84));
+      expect(report.breathingDifficulty, equals('moderate'));
+      expect(report.coughLevel, equals('mild'));
+      expect(report.chestPain, equals('none'));
+      expect(report.symptomDuration, equals('3 days'));
+      expect(report.symptomProgression, contains('Exertional dyspnea'));
+    });
+
     test('CaseStatusHelper maps lifecycle states to appropriate keys and icons', () {
       expect(CaseStatusHelper.fromString('pending'), equals(CaseStatusType.pending));
       expect(CaseStatusHelper.fromString('under_review'), equals(CaseStatusType.underReview));
@@ -44,5 +86,32 @@ void main() {
       expect(CaseStatusHelper.toKey(CaseStatusType.approved), equals('status_approved'));
       expect(CaseStatusHelper.toKey(CaseStatusType.pending), equals('status_pending'));
     });
+
+    test('Parses HealthVibe Plan follow-up timeline, approval status, and 4 action steps', () {
+      final khealthJson = {
+        'caseId': 'case_khealth_mobile_01',
+        'report': {
+          'reference': 'HV-REP-KHEALTH-01',
+          'doctor': {
+            'name': 'د. سارة العتيبي',
+            'license': 'SCFHS-784291',
+          },
+          'followUpTime': 'خلال 48 إلى 72 ساعة',
+          'emergencyHotline': '937 / 911',
+          'doctorReviewed': true,
+          'diagnosis': 'التهاب قصبات هوائية حاد',
+          'recommendations': 'الالتزام بالخطة الدوائية ومراقبة الأكسجين',
+          'prescriptions': 'Salbutamol 100mcg',
+        },
+        'patientName': 'فهد الشمري',
+      };
+
+      final report = ClinicalReportModel.fromJson(khealthJson);
+      expect(report.isClinicianApproved, isTrue);
+      expect(report.followUpTimeline, contains('48'));
+      expect(report.emergencyHotline, contains('937'));
+      expect(report.actionSteps.length, equals(4));
+    });
   });
 }
+

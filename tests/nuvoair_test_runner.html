@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HealthVibe Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body { font-family: monospace; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .pass { color: #4ade80; font-weight: bold; }
+    .fail { color: #f87171; font-weight: bold; }
+    #preview-container { background: #fff; color: #000; padding: 20px; border-radius: 12px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>HealthVibe Vitals &amp; Symptoms Automated In-Browser Verification</h1>
+  <div id="log"></div>
+  <div id="preview-container"></div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    const logEl = document.getElementById('log');
+    const previewEl = document.getElementById('preview-container');
+
+    let total = 0;
+    let passed = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+
+    function it(name, fn) {
+      total++;
+      try {
+        fn();
+        passed++;
+        const p = document.createElement('div');
+        p.className = 'pass';
+        p.textContent = `[PASS] ${total}: ${name}`;
+        logEl.appendChild(p);
+      } catch (err) {
+        const p = document.createElement('div');
+        p.className = 'fail';
+        p.textContent = `[FAIL] ${total}: ${name} - ${err.message}`;
+        logEl.appendChild(p);
+      }
+    }
+
+    const reportsUI = window.HealthVibes && window.HealthVibes.ReportsUI;
+
+    it('ReportsUI is loaded and exports HealthVibe functions', () => {
+      assert(reportsUI, 'reportsUI must exist on window.HealthVibes');
+      assert.strictEqual(typeof reportsUI.renderNuvoAirVitalsAndSymptomsSummary, 'function', 'renderNuvoAirVitalsAndSymptomsSummary must be a function');
+      assert.strictEqual(typeof reportsUI.validateNuvoAirVitalsAndSymptomsSummary, 'function', 'validateNuvoAirVitalsAndSymptomsSummary must be a function');
+      assert.strictEqual(typeof reportsUI.simulateNuvoAirPlatformRendering, 'function', 'simulateNuvoAirPlatformRendering must be a function');
+    });
+
+    const mockRecord = {
+      id: 'case_browser_01',
+      patientName: 'أحمد محمود العبدالله',
+      submittedAt: '2026-10-27T03:15:00.000Z',
+      vitals: {
+        spO2: 93,
+        respiratoryRate: 24,
+        temperature: 38.2,
+        pulse: 88
+      },
+      symptoms: {
+        breathingDifficulty: 'moderate',
+        coughLevel: 'mild',
+        chestPain: 'mild',
+        duration: '3 أيام',
+        progression: 'تفاقم تدريجي عند بذل مجهود'
+      },
+      asthmaCopd: 'تاريخ حساسية صدرية موسمية',
+      infection: 'التهاب شعبي خفيف',
+      currentMedications: 'بخاخ فنتولين',
+      patientNotes: 'يشكو من صعوبة في صعود الدرج'
+    };
+
+    it('Renders Arabic HealthVibe Vitals and Symptoms Card with BiDi isolation', () => {
+      const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'ar' });
+      assert(html.indexOf('nuvoair-vitals-symptoms-card') !== -1, 'Must contain container class');
+      assert(html.indexOf('dir="rtl"') !== -1, 'Arabic must have dir="rtl"');
+      assert(html.indexOf('data-vital="spo2"') !== -1, 'Must have SpO2 card');
+      assert(html.indexOf('data-vital="respiratoryRate"') !== -1, 'Must have RR card');
+      assert(html.indexOf('data-vital="temperature"') !== -1, 'Must have Temp card');
+      assert(html.indexOf('data-symptom="dyspnea"') !== -1, 'Must have dyspnea row');
+      assert(html.indexOf('<bdi class="bidi-isolate" dir="ltr">93</bdi>') !== -1, 'SpO2 must be in bidi');
+      previewEl.innerHTML = html;
+    });
+
+    it('Validates Arabic HTML with validateNuvoAirVitalsAndSymptomsSummary', () => {
+      const html = previewEl.innerHTML;
+      const val = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(html);
+      assert.strictEqual(val.isValid, true, 'Validation must pass: ' + JSON.stringify(val.errors));
+      assert.strictEqual(val.vitalsTriage.hasSpo2, true, 'Must detect SpO2');
+      assert.strictEqual(val.vitalsTriage.hasRr, true, 'Must detect RR');
+      assert.strictEqual(val.vitalsTriage.hasTemp, true, 'Must detect Temp');
+    });
+
+    it('Renders English HealthVibe Card correctly', () => {
+      const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'en' });
+      assert(htmlEn.indexOf('dir="ltr"') !== -1, 'English must have dir="ltr"');
+      assert(htmlEn.indexOf('Oxygen Saturation (SpO2)') !== -1, 'Must have English SpO2 title');
+      assert(htmlEn.indexOf('Shortness of Breath (Dyspnea)') !== -1, 'Must have English Dyspnea title');
+      const val = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(htmlEn);
+      assert.strictEqual(val.isValid, true, 'English validation must pass');
+    });
+
+    it('Renders Redacted Support View correctly with PHI Shield', () => {
+      const htmlRedacted = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { isSupport: true, language: 'ar' });
+      assert(htmlRedacted.indexOf('data-support-redacted="true"') !== -1, 'Must be flagged as redacted');
+      assert(htmlRedacted.indexOf('93') === -1, 'SpO2 93 must not leak in support view');
+      assert(htmlRedacted.indexOf('38.2') === -1, 'Temp 38.2 must not leak in support view');
+      const val = reportsUI.validateNuvoAirVitalsAndSymptomsSummary(htmlRedacted);
+      assert.strictEqual(val.isValid, true, 'Redacted validation must pass');
+      assert.strictEqual(val.isRedacted, true, 'isRedacted flag must be true');
+    });
+
+    it('Cross-platform simulations pass for Android, iOS, Windows, and Print', () => {
+      ['android', 'ios', 'windows', 'print'].forEach(platform => {
+        const sim = reportsUI.simulateNuvoAirPlatformRendering(mockRecord, { platform: platform, language: 'ar' });
+        assert.strictEqual(sim.passed, true, `Platform simulation ${platform} must pass`);
+      });
+    });
+
+    it('Verifies bilingual reference labels and typography alignment', () => {
+      const htmlAr = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'ar' });
+      assert(htmlAr.indexOf('المرجع:') !== -1, 'Arabic must have المرجع:');
+      assert(htmlAr.indexOf('معيار جدول هيلث فايب™') !== -1, 'Arabic must have table subtitle');
+
+      const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'en' });
+      assert(htmlEn.indexOf('Ref:') !== -1, 'English must have Ref:');
+      assert(htmlEn.indexOf('HealthVibe Clean-Table™ Standard') !== -1, 'English must have table subtitle');
+    });
+
+    const summaryDiv = document.createElement('h2');
+    summaryDiv.textContent = `Completed: ${passed} / ${total} tests passed!`;
+    summaryDiv.style.color = (passed === total) ? '#4ade80' : '#f87171';
+    logEl.insertBefore(summaryDiv, logEl.firstChild);
+    document.title = (passed === total) ? "TESTS_PASSED" : "TESTS_FAILED";
+  </script>
+</body>
+</html>

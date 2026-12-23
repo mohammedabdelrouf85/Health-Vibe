@@ -252,8 +252,8 @@ console.log("  ✓ Server-authoritative rejection and override validation guards
 console.log("\n▶ TEST 6: Frontend app.js Integration");
 
 const appJsContent = fs.readFileSync(path.resolve(__dirname, "../app/app.js"), "utf8");
-assert.ok(appJsContent.includes("Docus AI Benchmark (Req #61): Mandatory Clinical Note on AI Diagnosis or Risk Override"), "app.js updateCaseStatus must check AI override");
-assert.ok(appJsContent.includes("Docus AI Benchmark (Req #61): Mandatory Clinical Justification / Patient Directive on Rejection"), "app.js updateCaseStatus must check rejection reason");
+assert.ok(appJsContent.includes("HealthVibe Benchmark (Req #61): Mandatory Clinical Note on AI Diagnosis or Risk Override"), "app.js updateCaseStatus must check AI override");
+assert.ok(appJsContent.includes("HealthVibe Benchmark (Req #61): Mandatory Clinical Justification / Patient Directive on Rejection"), "app.js updateCaseStatus must check rejection reason");
 assert.ok(appJsContent.includes("window._doctorActiveModifiedOverride"), "app.js generateAndApproveReport must merge _doctorActiveModifiedOverride");
 
 console.log("  ✓ app.js integration verified.");

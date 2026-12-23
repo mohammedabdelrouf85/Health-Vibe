@@ -66,6 +66,7 @@ class CaseHandoverService {
     this.escalationsStore = new Map();      // escalationId -> EscalationRecord
     this.escalationFingerprints = new Map();// fingerprint -> { escalationId, expiresAt }
     this.doctorAvailability = new Map();    // doctorId -> { isAvailable, onLeave, dutyStatus, fallbackQueue }
+    this.doctorAvailabilityHistory = new Map(); // doctorId -> Array<HistoryEntry>
     this.casesStore = new Map();            // caseId -> CaseRecord
     this.doctorsDirectory = new Map();      // doctorId -> DoctorIdentityRecord
     this.auditLogs = [];
@@ -85,6 +86,7 @@ class CaseHandoverService {
       clinicMemberships: Array.isArray(doctorRecord.clinicMemberships) ? doctorRecord.clinicMemberships : [doctorRecord.clinicId || 'clinic_main'],
       status: doctorRecord.status || 'approved',
       licenseStatus: doctorRecord.licenseStatus || 'active',
+      licenseExpiryDate: doctorRecord.licenseExpiryDate || null,
       isLicenseExpired: Boolean(doctorRecord.isLicenseExpired),
       suspended: Boolean(doctorRecord.suspended),
       specialty: doctorRecord.specialty || 'General Medicine'
@@ -101,22 +103,206 @@ class CaseHandoverService {
     return this.doctorsDirectory.get(doctorRecord.uid);
   }
 
-  setDoctorDutyStatus(doctorId, { dutyStatus = 'on_duty', isAvailable = true, onLeave = false, fallbackQueue = TARGET_QUEUES.CLINIC_ON_CALL_POOL } = {}) {
-    this.doctorAvailability.set(doctorId, {
-      dutyStatus,
+  setDoctorDutyStatus(doctorId, {
+    dutyStatus = 'on_duty',
+    isAvailable = true,
+    onLeave = false,
+    fallbackQueue = TARGET_QUEUES.CLINIC_ON_CALL_POOL,
+    unavailableReason = 'direct_examination',
+    fallbackDoctorId = null,
+    fallbackDoctorName = null,
+    estimatedDurationMinutes = 30,
+    handoverNotes = '',
+    divertedCount = 0,
+    clinicId = null,
+    actor = null
+  } = {}) {
+    if (!doctorId) {
+      const err = new Error('Doctor ID is required to set duty status.');
+      err.code = 'DOCTOR_ID_REQUIRED';
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // 1. Self-delegation guard
+    if (!isAvailable && fallbackDoctorId && fallbackDoctorId === doctorId) {
+      const err = new Error('Physician cannot delegate availability to themselves.');
+      err.code = 'CANNOT_DELEGATE_TO_SELF';
+      err.statusCode = 400;
+      throw err;
+    }
+
+    // 2. Covering Doctor Verification & Clinic Boundary Guard (if covering peer registered in directory)
+    if (!isAvailable && fallbackDoctorId && fallbackDoctorId !== TARGET_QUEUES.CLINIC_ON_CALL_POOL && this.doctorsDirectory.has(fallbackDoctorId)) {
+      const fallbackPeer = this.doctorsDirectory.get(fallbackDoctorId);
+      if (fallbackPeer.suspended || fallbackPeer.status === 'suspended') {
+        const err = new Error(`Covering doctor ${fallbackDoctorId} clinical privileges are suspended.`);
+        err.code = 'COVERING_DOCTOR_SUSPENDED';
+        err.statusCode = 403;
+        throw err;
+      }
+      if (fallbackPeer.isLicenseExpired || fallbackPeer.licenseStatus === 'expired' || fallbackPeer.licenseStatus === 'revoked') {
+        const err = new Error(`Covering doctor ${fallbackDoctorId} syndicate medical license is expired or revoked.`);
+        err.code = 'COVERING_DOCTOR_NOT_VERIFIED';
+        err.statusCode = 403;
+        throw err;
+      }
+      const effectiveClinic = clinicId || (this.doctorsDirectory.get(doctorId) && this.doctorsDirectory.get(doctorId).clinicId) || null;
+      if (effectiveClinic && fallbackPeer.clinicId && fallbackPeer.clinicId !== effectiveClinic) {
+        const inMemberships = Array.isArray(fallbackPeer.clinicMemberships) && fallbackPeer.clinicMemberships.includes(effectiveClinic);
+        if (!inMemberships) {
+          const err = new Error(`Covering doctor ${fallbackDoctorId} does not belong to clinic ${effectiveClinic}. Cross-clinic handover strictly forbidden.`);
+          err.code = 'CLINIC_BOUNDARY_VIOLATION';
+          err.statusCode = 403;
+          throw err;
+        }
+      }
+    }
+
+    const existing = this.doctorAvailability.get(doctorId) || {};
+    const record = {
+      doctorId,
+      dutyStatus: dutyStatus || (isAvailable ? 'on_duty' : 'off_duty'),
       isAvailable: Boolean(isAvailable),
       onLeave: Boolean(onLeave),
-      fallbackQueue
+      fallbackQueue,
+      unavailableReason: isAvailable ? null : unavailableReason,
+      fallbackDoctorId: fallbackDoctorId || existing.fallbackDoctorId || null,
+      fallbackDoctorName: fallbackDoctorName || existing.fallbackDoctorName || null,
+      estimatedDurationMinutes: Number(estimatedDurationMinutes) || 30,
+      handoverNotes: handoverNotes || existing.handoverNotes || '',
+      divertedCount: typeof divertedCount === 'number' ? divertedCount : (existing.divertedCount || 0),
+      clinicId: clinicId || existing.clinicId || (this.doctorsDirectory.get(doctorId) && this.doctorsDirectory.get(doctorId).clinicId) || null,
+      updatedAt: new Date().toISOString()
+    };
+    this.doctorAvailability.set(doctorId, record);
+
+    // Record in memory availability history
+    if (!this.doctorAvailabilityHistory.has(doctorId)) {
+      this.doctorAvailabilityHistory.set(doctorId, []);
+    }
+    const historyList = this.doctorAvailabilityHistory.get(doctorId);
+    historyList.unshift({
+      timestamp: record.updatedAt,
+      isAvailable: record.isAvailable,
+      dutyStatus: record.dutyStatus,
+      unavailableReason: record.unavailableReason,
+      fallbackDoctorId: record.fallbackDoctorId,
+      fallbackDoctorName: record.fallbackDoctorName,
+      estimatedDurationMinutes: record.estimatedDurationMinutes,
+      divertedCount: record.divertedCount,
+      handoverNotes: record.handoverNotes,
+      actorUid: (actor && actor.uid) ? actor.uid : doctorId
     });
-    return this.doctorAvailability.get(doctorId);
+    if (historyList.length > 100) historyList.pop();
+
+    // Audit Logging
+    this._logAudit(isAvailable ? 'DOCTOR_DUTY_RESUMED' : 'DOCTOR_AVAILABILITY_CHANGED', {
+      doctorId,
+      isAvailable: record.isAvailable,
+      dutyStatus: record.dutyStatus,
+      unavailableReason: record.unavailableReason,
+      fallbackDoctorId: record.fallbackDoctorId,
+      fallbackDoctorName: record.fallbackDoctorName,
+      estimatedDurationMinutes: record.estimatedDurationMinutes,
+      divertedCount: record.divertedCount,
+      clinicId: record.clinicId,
+      actor
+    });
+
+    return record;
   }
 
   getDoctorDutyStatus(doctorId) {
     return this.doctorAvailability.get(doctorId) || {
+      doctorId,
       dutyStatus: 'on_duty',
       isAvailable: true,
       onLeave: false,
-      fallbackQueue: TARGET_QUEUES.CLINIC_ON_CALL_POOL
+      fallbackQueue: TARGET_QUEUES.CLINIC_ON_CALL_POOL,
+      unavailableReason: null,
+      fallbackDoctorId: null,
+      fallbackDoctorName: null,
+      estimatedDurationMinutes: 30,
+      handoverNotes: '',
+      divertedCount: 0,
+      clinicId: (this.doctorsDirectory.get(doctorId) && this.doctorsDirectory.get(doctorId).clinicId) || null,
+      updatedAt: new Date().toISOString()
+    };
+  }
+
+  getDoctorAvailabilityHistory(doctorId) {
+    return this.doctorAvailabilityHistory.get(doctorId) || [];
+  }
+
+  getClinicPeers({ clinicId = 'clinic_main', excludeDoctorId = null } = {}) {
+    const peers = [];
+    for (const [uid, doc] of this.doctorsDirectory.entries()) {
+      if (excludeDoctorId && uid === excludeDoctorId) continue;
+      const belongsToClinic = doc.clinicId === clinicId || (Array.isArray(doc.clinicMemberships) && doc.clinicMemberships.includes(clinicId));
+      if (!belongsToClinic) continue;
+      if (doc.suspended || doc.status === 'suspended') continue;
+      if (doc.isLicenseExpired || doc.licenseStatus === 'expired' || doc.licenseStatus === 'revoked') continue;
+
+      const duty = this.getDoctorDutyStatus(uid);
+      peers.push({
+        uid: doc.uid,
+        name: doc.name,
+        specialty: doc.specialty,
+        clinicId: doc.clinicId,
+        isAvailable: duty.isAvailable,
+        dutyStatus: duty.dutyStatus,
+        licenseStatus: doc.licenseStatus
+      });
+    }
+    return peers;
+  }
+
+  async divertDoctorUrgentCases({ doctorId, fromDoctor, toDoctorId = null, targetQueue = null, handoverReason = 'capacity_overload', clinicalNotes = '' }) {
+    if (!doctorId) throw new Error('doctorId is mandatory.');
+    const divertedHandovers = [];
+    const divertedCaseIds = [];
+    const fromDocIdentity = fromDoctor || { uid: doctorId, role: 'doctor' };
+
+    const effectiveToDoctorId = (toDoctorId && toDoctorId !== 'clinic_on_call_pool' && toDoctorId !== TARGET_QUEUES.CLINIC_ON_CALL_POOL) ? toDoctorId : null;
+    const effectiveTargetQueue = targetQueue || (toDoctorId === 'clinic_on_call_pool' || toDoctorId === TARGET_QUEUES.CLINIC_ON_CALL_POOL ? TARGET_QUEUES.CLINIC_ON_CALL_POOL : null) || TARGET_QUEUES.CLINIC_ON_CALL_POOL;
+
+    for (const [caseId, c] of this.casesStore.entries()) {
+      if (c.assignedDoctorId === doctorId && (c.priority === 'urgent' || c.priority === 'high' || (c.oxygenLevel && c.oxygenLevel < 92))) {
+        try {
+          const handover = await this.requestHandover({
+            caseId,
+            fromDoctor: fromDocIdentity,
+            toDoctorId: effectiveToDoctorId,
+            targetQueue: effectiveTargetQueue,
+            handoverReason,
+            clinicalNotes: clinicalNotes || 'Automated urgent routing due to treating physician in-clinic unavailability.',
+            routeToQueueIfUnavailable: true
+          });
+          divertedHandovers.push(handover);
+          divertedCaseIds.push(caseId);
+        } catch (e) {
+          // ignore already pending handovers
+        }
+      }
+    }
+
+    const currentDuty = this.getDoctorDutyStatus(doctorId);
+    currentDuty.divertedCount = (currentDuty.divertedCount || 0) + divertedHandovers.length;
+    this.doctorAvailability.set(doctorId, currentDuty);
+
+    this._logAudit('DOCTOR_URGENT_CASES_DIVERTED', {
+      doctorId,
+      toDoctorId: toDoctorId || targetQueue || TARGET_QUEUES.CLINIC_ON_CALL_POOL,
+      divertedCount: divertedHandovers.length,
+      divertedCaseIds,
+      reason: handoverReason
+    });
+
+    return {
+      divertedCount: divertedHandovers.length,
+      divertedCaseIds,
+      handovers: divertedHandovers
     };
   }
 
@@ -194,6 +380,12 @@ class CaseHandoverService {
     let finalTargetDoctorName = null;
     let finalTargetQueue = targetQueue;
     let fallbackRoutingApplied = false;
+
+    if (toDoctorId === 'clinic_on_call_pool' || toDoctorId === TARGET_QUEUES.CLINIC_ON_CALL_POOL) {
+      toDoctorId = null;
+      finalTargetDoctorId = null;
+      finalTargetQueue = finalTargetQueue || TARGET_QUEUES.CLINIC_ON_CALL_POOL;
+    }
 
     // Validate Target Doctor if specific clinician requested
     if (toDoctorId) {
@@ -803,7 +995,7 @@ class CaseHandoverService {
   getAuditLogs({ eventType = null, caseId = null } = {}) {
     return this.auditLogs.filter(l => {
       if (eventType && l.eventType !== eventType) return false;
-      if (caseId && l.metadata?.caseId !== caseId) return false;
+      if (caseId && (!l.metadata || l.metadata.caseId !== caseId)) return false;
       return true;
     });
   }

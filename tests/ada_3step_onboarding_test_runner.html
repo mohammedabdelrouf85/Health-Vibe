@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe 3-Step Streamlined Onboarding Visual Runner & Tests</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f1f5f9;
+      font-family: "Cairo", -apple-system, sans-serif;
+      margin: 0;
+      padding: 24px;
+      color: #0f172a;
+    }
+    .runner-header {
+      max-width: 900px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 16px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+    }
+    .runner-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 8px;
+    }
+    .test-pill {
+      background: #0f766e;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+    }
+    .test-pill-secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .runner-layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .runner-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .preview-box {
+      background: transparent;
+    }
+    .results-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+    .results-heading {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+    .test-log {
+      max-height: 520px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .test-item {
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-item.pass {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+    .test-item.fail {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="runner-header">
+    <div class="runner-title">
+      <span>⚡</span>
+      <span>HealthVibe 3-Step Streamlined Patient Onboarding Standard (Suite #120)</span>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="test-pill" onclick="toggleLanguage()">🌐 Switch Language (عربي / English)</button>
+      <button type="button" class="test-pill test-pill-secondary" onclick="fillSampleData()">✍️ Fill Sample Patient Data</button>
+      <button type="button" class="test-pill test-pill-secondary" onclick="runAutomatedBrowserTests()">▶ Run All 14 Tests</button>
+    </div>
+  </header>
+
+  <main class="runner-layout">
+    <!-- Live Interactive Component Frame -->
+    <section class="preview-box">
+      <div id="wizardMountTarget"></div>
+    </section>
+
+    <!-- Browser Test Suite Verification Panel -->
+    <aside class="results-panel">
+      <div class="results-heading">
+        <span>🧪 Test Suite #120 Results</span>
+        <span id="testSummaryBadge" style="font-size: 12px; padding: 2px 8px; background: #e2e8f0; border-radius: 9999px;">0 / 14</span>
+      </div>
+      <div class="test-log" id="testLogList">
+        <p style="color: #64748b; font-size: 12px;">Click "Run All 14 Tests" to verify the suite in-browser.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/patient/onboarding-wizard-ui.js"></script>
+  <script>
+    let currentLang = "ar";
+    let wizardController = null;
+
+    function initRunner() {
+      wizardController = HealthVibes.OnboardingWizardUI.createController({
+        currentStep: 1,
+        lang: currentLang,
+        formData: {
+          fullName: "سارة المنصوري",
+          emailOrPhone: "sara.almansoori@example.com",
+          password: "SecretPassword123",
+          dob: "1994-08-12",
+          gender: "female",
+          bloodGroup: "A+",
+          height: "165",
+          weight: "58",
+          conditions: ["asthma"],
+          allergies: ["penicillin"],
+          smokingStatus: "never",
+          emergencyContactName: "خالد المنصوري (الأب)",
+          emergencyContactPhone: "0509876543"
+        }
+      }, {
+        onComplete: function(finalData) {
+          alert(currentLang === "en" 
+            ? "🎉 Onboarding successfully completed for: " + finalData.formData.fullName 
+            : "🎉 تم إكمال الملف الطبي بنجاح للمريض: " + finalData.formData.fullName);
+        },
+        onSwitchSignIn: function() {
+          alert(currentLang === "en" ? "Redirecting to Sign-In..." : "الانتقال إلى صفحة تسجيل الدخول...");
+        }
+      });
+
+      wizardController.mount("wizardMountTarget");
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+      document.body.style.fontFamily = currentLang === "en" ? '"Inter", sans-serif' : '"Cairo", sans-serif';
+      
+      const st = wizardController.getState();
+      st.lang = currentLang;
+      wizardController.setState(st);
+    }
+
+    function fillSampleData() {
+      const isEn = currentLang === "en";
+      const st = wizardController.getState();
+      st.formData = {
+        fullName: isEn ? "Dr. Layla Hassan" : "د. ليلى حسن",
+        emailOrPhone: "layla.hassan@healthvibe.ai",
+        password: "RobustPassword2026",
+        dob: "1988-11-20",
+        gender: "female",
+        bloodGroup: "O+",
+        height: "172",
+        weight: "66",
+        conditions: ["asthma", "hypertension"],
+        allergies: ["aspirin"],
+        smokingStatus: "never",
+        emergencyContactName: isEn ? "Omar Hassan (Spouse)" : "عمر حسن (الزوج)",
+        emergencyContactPhone: "+966501122334"
+      };
+      wizardController.setState(st);
+    }
+
+    function runAutomatedBrowserTests() {
+      const tests = [
+        { id: "ADA-ONB-01", name: "Module Exports & Catalogs", fn: () => typeof HealthVibes.OnboardingWizardUI.renderAdaOnboardingWizard === 'function' },
+        { id: "ADA-ONB-02", name: "Dynamic Stepper Progress (33%, 66%, 100%)", fn: () => HealthVibes.OnboardingWizardUI.calculateProgress(1) === 33 && HealthVibes.OnboardingWizardUI.calculateProgress(3) === 100 },
+        { id: "ADA-ONB-03", name: "Step 1 Minimal Friction Registration Fields", fn: () => HealthVibes.OnboardingWizardUI.renderStep1({}, {}, 'en').includes('ada_fullName') },
+        { id: "ADA-ONB-04", name: "Step 1 Validation Logic (Name, Email/Phone, Pass)", fn: () => !HealthVibes.OnboardingWizardUI.validateStep1({}, 'en').isValid },
+        { id: "ADA-ONB-05", name: "Step 2 Demographics & Physical Baseline Card", fn: () => HealthVibes.OnboardingWizardUI.renderStep2({}, {}, 'en').includes('ada_bloodGroup') },
+        { id: "ADA-ONB-06", name: "Live BMI Calculation & Classification", fn: () => HealthVibes.OnboardingWizardUI.calculateBmi(175, 70).category === 'normal' },
+        { id: "ADA-ONB-07", name: "Progressive Profiling Skip Capability", fn: () => HealthVibes.OnboardingWizardUI.validateStep2({}, 'en').isValid === true },
+        { id: "ADA-ONB-08", name: "Step 3 Respiratory Snapshot Card Rendering", fn: () => HealthVibes.OnboardingWizardUI.renderStep3({}, {}, 'ar').includes('data-category="conditions"') },
+        { id: "ADA-ONB-09", name: "Quick Chip Toggle & 'None' Exclusivity", fn: () => {
+          const ctrl = HealthVibes.OnboardingWizardUI.createController({ currentStep: 3, formData: { conditions: ['asthma'] } });
+          ctrl.toggleChipSelection('conditions', 'none');
+          return ctrl.getState().formData.conditions[0] === 'none';
+        }},
+        { id: "ADA-ONB-10", name: "BiDi Isolation (<bdi>) on Steps & Metrics", fn: () => HealthVibes.OnboardingWizardUI.renderStepper(2, 3, 'ar').includes('<bdi>2</bdi>') },
+        { id: "ADA-ONB-11", name: "Strict Anti-XSS Sanitization", fn: () => !HealthVibes.OnboardingWizardUI.renderStep1({ fullName: '<script>alert(1)</script>' }, {}, 'en').includes('<script>') },
+        { id: "ADA-ONB-12", name: "Mobile Responsiveness & >= 44px Touch Targets", fn: () => document.querySelector('.ada-btn').offsetHeight >= 40 },
+        { id: "ADA-ONB-13", name: "Bilingual Arabic RTL & English LTR Parity", fn: () => Object.keys(i18n.translations.ar.onboarding).length === Object.keys(i18n.translations.en.onboarding).length },
+        { id: "ADA-ONB-14", name: "Full Controller Step Transitions Workflow", fn: () => {
+          let done = false;
+          const c = HealthVibes.OnboardingWizardUI.createController({ currentStep: 1, formData: { fullName: "A", emailOrPhone: "a@b.com", password: "123456" } }, { onComplete: () => { done = true; } });
+          c.nextStep();
+          c.nextStep();
+          c.finish();
+          return done;
+        }}
+      ];
+
+      const logList = document.getElementById("testLogList");
+      logList.innerHTML = "";
+      let pass = 0;
+
+      tests.forEach(t => {
+        let isPass = false;
+        try {
+          isPass = t.fn();
+        } catch(e) {
+          isPass = false;
+        }
+
+        const div = document.createElement("div");
+        div.className = "test-item " + (isPass ? "pass" : "fail");
+        div.innerHTML = `<span>${isPass ? "✓" : "✗"}</span> <strong>${t.id}:</strong> ${t.name}`;
+        logList.appendChild(div);
+
+        if (isPass) pass++;
+      });
+
+      const badge = document.getElementById("testSummaryBadge");
+      badge.textContent = `${pass} / ${tests.length} PASS`;
+      badge.style.background = pass === tests.length ? "#dcfce7" : "#fee2e2";
+      badge.style.color = pass === tests.length ? "#166534" : "#991b1b";
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      initRunner();
+      runAutomatedBrowserTests();
+    });
+  </script>
+</body>
+</html>
+

@@ -71,6 +71,10 @@ const context = {
   isRealProductionRecord: c => !c.isDemo && !c.isTest,
   isTestOrDemoRecord: c => Boolean(c.isDemo || c.isTest),
   updateDoctorMiniKpiBar() {},
+  renderDoctorQuickChips() {},
+  // The search box waits for typing to pause; run it at once here.
+  setTimeout: fn => { fn(); return 0; },
+  clearTimeout() {},
   selectDoctorCase(id) { context.activeCaseId = id; },
   getCaseStatusMeta: status => ({ icon: '', en: status, ar: status, pillClass: 'pending' })
 };
@@ -86,6 +90,7 @@ function include(start, end) {
 }
 
 include('let activeCaseId = null;', 'window.applyDiagPreset');
+include('function normalizeSearchText', 'function renderDoctorQuickChips');
 include('function renderDoctorQueueItems', 'async function renderDoctorQueue');
 vm.runInContext(`
   globalThis.renderDoctorQueueItems = renderDoctorQueueItems;

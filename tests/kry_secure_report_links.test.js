@@ -22,7 +22,7 @@ const {
   buildResultReadyEmail
 } = require('../backend/notification-service');
 
-describe('🔒 Kry Benchmark: Secure Report Links & Zero-PHI Messaging (Req #63)', () => {
+describe('🔒 HealthVibe Benchmark: Secure Report Links & Zero-PHI Messaging (Req #63)', () => {
   const patientId = 'patient_user_789';
   const caseId = 'case_resp_456';
   const reportRef = 'HV-REP-RESP-456';
@@ -135,7 +135,7 @@ describe('🔒 Kry Benchmark: Secure Report Links & Zero-PHI Messaging (Req #63)
     });
   });
 
-  describe('3. Zero-PHI SMS & Notification Generation (Kry Compliance)', () => {
+  describe('3. Zero-PHI SMS & Notification Generation (HealthVibe Compliance)', () => {
     it('should format an Arabic SMS without any sensitive clinical diagnosis or vitals in SMS body', () => {
       const sms = formatSecureReportSms({
         patientName: 'أحمد محمود',
@@ -200,7 +200,7 @@ describe('🔒 Kry Benchmark: Secure Report Links & Zero-PHI Messaging (Req #63)
       });
 
       assert(email.actionUrl.includes('token='), 'actionUrl must contain cryptographic token');
-      assert(email.html.includes('معيار Kry'));
+      assert(email.html.includes('معيار HealthVibe'));
       assert(email.html.includes('حماية وتشفير البيانات الطبية'));
       assert(email.html.includes('د. خالد عبد الرحمن'));
     });

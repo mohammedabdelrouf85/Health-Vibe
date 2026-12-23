@@ -553,12 +553,12 @@
               </select>
             </div>
 
-            <!-- 🛡️ Docus AI Mandatory Clinical Override Box (Revealed upon AI Diagnosis or Risk Modification) -->
+            <!-- 🛡️ HealthVibe Mandatory Clinical Override Box (Revealed upon AI Diagnosis or Risk Modification) -->
             <div id="mandatoryOverrideBox" class="mandatory-override-box" style="display: none;">
               <div class="docus-override-notice">
                 <span style="font-size: 20px;">🛡️</span>
                 <div>
-                  <strong>${isEn ? "Docus AI Clinical Override Governance:" : "معيار Docus AI للحوكمة السريرية عند التعديل:"}</strong>
+                  <strong>${isEn ? "HealthVibe Clinical Override Governance:" : "معيار HealthVibe للحوكمة السريرية عند التعديل:"}</strong>
                   <div style="margin-top: 2px;">
                     ${isEn
                       ? "You are overriding the AI diagnosis or modifying the clinical risk level. Documenting a clear medical rationale and guidance for the patient is strictly required (minimum 15 characters) before certifying the report."
@@ -733,11 +733,11 @@
           </div>
 
           <div class="modal-body">
-            <!-- 🛡️ Docus AI Mandatory Rejection Guidance Notice -->
+            <!-- 🛡️ HealthVibe Mandatory Rejection Guidance Notice -->
             <div class="docus-override-notice rejection">
               <span style="font-size: 20px;">🛡️</span>
               <div>
-                <strong>${isEn ? "Docus AI Rejection Requirement:" : "معيار Docus AI الإلزامي لرفض الحالة:"}</strong>
+                <strong>${isEn ? "HealthVibe Rejection Requirement:" : "معيار HealthVibe الإلزامي لرفض الحالة:"}</strong>
                 <div style="margin-top: 2px;">
                   ${isEn
                     ? "A documented clinical reason or clear directive for the patient is strictly mandatory (minimum 15 characters) before rejecting an assessment."

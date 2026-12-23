@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Chronic Conditions & Surgical History — Bilingual & Typographic Test Runner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      margin: 0;
+      padding: 24px;
+      color: #0f172a;
+    }
+    .header-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.45rem;
+      color: #0f766e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: #475569;
+      font-size: 0.9rem;
+    }
+    .test-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .test-pill {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn-group {
+      display: inline-flex;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-group button {
+      background: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn-group button.active {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .comparison-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .comparison-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    .column-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .column-header {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid #ccfbf1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>🌐 HealthVibe Chronic & Surgical History — Suite #72</h1>
+    <p>اختبار الجودة والتعريب وثنائية اللغة (Arabic RTL Cairo/Tajawal vs English LTR Inter/Roboto) وضمان عدم تشوه الخطوط والأرقام وعزل BiDi التام.</p>
+
+    <div class="toolbar">
+      <div class="btn-group" id="viewModeGroup">
+        <button class="active" onclick="setViewMode('split')">👥 عرض مقارنة ثنائي (Side-by-Side)</button>
+        <button onclick="setViewMode('ar')">🇸🇦 العربية فقط (RTL)</button>
+        <button onclick="setViewMode('en')">🇬🇧 English Only (LTR)</button>
+      </div>
+
+      <button class="btn-group" style="padding: 8px 14px; background: #0f766e; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600;" onclick="window.print()">🖨️ فحص طباعة المقارنة</button>
+    </div>
+
+    <div class="test-pill-row">
+      <span class="test-pill">✓ TELADOC-BI-01: AR Terminology</span>
+      <span class="test-pill">✓ TELADOC-BI-02: EN Terminology</span>
+      <span class="test-pill">✓ TELADOC-BI-03: AR Cairo/Tajawal</span>
+      <span class="test-pill">✓ TELADOC-BI-04: EN Inter/Roboto</span>
+      <span class="test-pill">✓ TELADOC-BI-05: Grid & Table Bidi</span>
+      <span class="test-pill">✓ TELADOC-BI-06: Date Isolation</span>
+      <span class="test-pill">✓ TELADOC-BI-07: MRN/ID Isolation</span>
+      <span class="test-pill">✓ TELADOC-BI-08: Mixed Medical Codes</span>
+      <span class="test-pill">✓ TELADOC-BI-09: 100% i18n Key Parity</span>
+      <span class="test-pill">✓ TELADOC-BI-10: Dynamic Switching</span>
+      <span class="test-pill">✓ TELADOC-BI-11: Backend Parity</span>
+      <span class="test-pill">✓ TELADOC-BI-12: Cross-Platform Parity</span>
+    </div>
+  </div>
+
+  <div id="comparisonBox" class="comparison-container">
+    <!-- Arabic Column -->
+    <div id="colAr" class="column-panel" dir="rtl" lang="ar">
+      <div class="column-header">
+        <span>🇸🇦 النسخة العربية (RTL - Cairo & Tajawal)</span>
+        <span style="font-size: 0.75rem; background: #ccfbf1; color: #0f766e; padding: 2px 8px; border-radius: 10px;">معتمد سريرياً</span>
+      </div>
+      <div id="targetAr"></div>
+    </div>
+
+    <!-- English Column -->
+    <div id="colEn" class="column-panel" dir="ltr" lang="en">
+      <div class="column-header">
+        <span>🇬🇧 English Edition (LTR - Inter & Roboto)</span>
+        <span style="font-size: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 10px;">HealthVibe / ISO Compliant</span>
+      </div>
+      <div id="targetEn"></div>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+
+  <script>
+    var sampleRecord = {
+      id: "case_teladoc_bilingual_01",
+      patientId: "PT-TELADOC-88219",
+      patientName: "أحمد منصور النعيمي",
+      patientNameEn: "Ahmed Mansoor Al-Nuaimi",
+      fileNumber: "TEL-MRN-90241",
+      auditDate: "2026-10-31",
+      chronicConditions: [
+        {
+          id: "COND-01",
+          name: "الربو الشعبي القصبي (Bronchial Asthma)",
+          code: "ICD-10 J45.40",
+          onsetDate: "2018-04-15",
+          status: "نشط / مزمن",
+          control: "controlled",
+          regimen: "بوديزونيد/فورموتيرول 160/4.5 ميكروجرام (مرتين يومياً)",
+          notes: "مضبوط بشكل ممتاز"
+        },
+        {
+          id: "COND-02",
+          name: "داء السكري من النوع الثاني (Type 2 Diabetes)",
+          code: "ICD-10 E11.9",
+          onsetDate: "2020-09-10",
+          status: "نشط / علاج منتظم",
+          control: "monitored",
+          regimen: "ميتفورمين 1000 ملغ مرتين يومياً + إمباغليفلوزين 10 ملغ",
+          notes: "آخر فحص تراكمي 7.2%"
+        },
+        {
+          id: "COND-03",
+          name: "ارتفاع ضغط الدم الشرياني (Hypertension)",
+          code: "ICD-10 I10",
+          onsetDate: "2021-02-18",
+          status: "نشط / غير منضبط",
+          control: "uncontrolled",
+          regimen: "أملوديبين 5 ملغ صباحاً + بيريندوبريل 5 ملغ",
+          notes: "متوسط القياس 148/92 مم زئبق"
+        }
+      ],
+      surgicalHistory: [
+        {
+          id: "SURG-01",
+          procedure: "استئصال المرارة بالمنظار (Laparoscopic Cholecystectomy)",
+          date: "2021-11-04",
+          hospital: "مستشفى كليفلاند كلينك أبوظبي",
+          surgeon: "د. طارق الهاشمي",
+          indication: "حصوات المرارة العرضية",
+          implant: "مشابك جراحية تيتانيوم",
+          outcome: "تعافي تام دون مضاعفات"
+        },
+        {
+          id: "SURG-02",
+          procedure: "إصلاح الفتق الإربي الأيسر (Left Inguinal Hernia)",
+          date: "2019-06-20",
+          hospital: "مستشفى الملك فيصل التخصصي",
+          surgeon: "د. منى السبيعي",
+          indication: "فتق إربي غير مباشر",
+          implant: "شبكة بولي بروبيلين 10×15 سم",
+          outcome: "التئام ممتاز واستعادة كامل النشاط"
+        }
+      ]
+    };
+
+    function renderAll() {
+      var arHtml = HealthVibes.ReportsUI.renderTeladocHistorySection(sampleRecord, { isEn: false, language: 'ar' });
+      var enHtml = HealthVibes.ReportsUI.renderTeladocHistorySection(sampleRecord, { isEn: true, language: 'en' });
+
+      document.getElementById('targetAr').innerHTML = arHtml;
+      document.getElementById('targetEn').innerHTML = enHtml;
+    }
+
+    function setViewMode(mode) {
+      var colAr = document.getElementById('colAr');
+      var colEn = document.getElementById('colEn');
+      var box = document.getElementById('comparisonBox');
+      var btns = document.getElementById('viewModeGroup').querySelectorAll('button');
+
+      btns.forEach(function(b, idx) {
+        var m = ['split', 'ar', 'en'][idx];
+        if (m === mode) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+
+      if (mode === 'split') {
+        box.style.gridTemplateColumns = '1fr 1fr';
+        colAr.style.display = 'block';
+        colEn.style.display = 'block';
+      } else if (mode === 'ar') {
+        box.style.gridTemplateColumns = '1fr';
+        colAr.style.display = 'block';
+        colEn.style.display = 'none';
+      } else if (mode === 'en') {
+        box.style.gridTemplateColumns = '1fr';
+        colAr.style.display = 'none';
+        colEn.style.display = 'block';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
+

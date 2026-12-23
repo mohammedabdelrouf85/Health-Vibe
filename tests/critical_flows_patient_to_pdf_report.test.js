@@ -202,7 +202,7 @@ async function runCriticalFlowsTest() {
   // ===========================================================================
   // STAGE 3: ML MODEL EXECUTION, LOADING STATE & DOUBLE SUBMISSION GUARD
   // ===========================================================================
-  console.log('\n▶ STAGE 3: ML Assessment Execution & Double-Submission Guard (Ada Health)');
+  console.log('\n▶ STAGE 3: ML Assessment Execution & Double-Submission Guard (HealthVibe)');
 
   // Simulate Ada Health Double-Submission Lock
   let isSubmitting = false;
@@ -241,7 +241,7 @@ async function runCriticalFlowsTest() {
   const secondSubmission = triggerMlAssessment(respiratoryInput);
   assert.strictEqual(secondSubmission.rejected, true, 'Concurrent submission must be blocked by double-submission guard');
   assert.strictEqual(secondSubmission.reason, 'DOUBLE_SUBMISSION_PREVENTED');
-  console.log('  ✓ Ada Health double-submission guard verified: Rapid consecutive clicks rejected.');
+  console.log('  ✓ HealthVibe double-submission guard verified: Rapid consecutive clicks rejected.');
 
   // Persist generated case in Firestore
   const { id: caseId } = await firestore.collection('cases').add(firstSubmission.caseRecord);
@@ -354,7 +354,7 @@ async function runCriticalFlowsTest() {
   // ===========================================================================
   // STAGE 5: CERTIFIED PDF REPORT GENERATION, KRY LINK & AUTHENTICITY
   // ===========================================================================
-  console.log('\n▶ STAGE 5: Certified PDF Generation, Kry Signed URL & Authenticity Verification');
+  console.log('\n▶ STAGE 5: Certified PDF Generation, HealthVibe Signed URL & Authenticity Verification');
 
   const finalCaseData = { id: caseId, ...updatedCaseDoc.data() };
   assert.strictEqual(isCaseApprovedForPatient(finalCaseData), true, 'Report is now officially UNLOCKED for patient');
@@ -373,7 +373,7 @@ async function runCriticalFlowsTest() {
   const tokenVerify = verifySecureReportToken(secureLink.token, patientData.uid);
   assert.strictEqual(tokenVerify.valid, true);
   assert.strictEqual(tokenVerify.authorized, true);
-  console.log('  ✓ Kry Signed URL generated with HMAC-SHA256 & 48h TTL.');
+  console.log('  ✓ HealthVibe Signed URL generated with HMAC-SHA256 & 48h TTL.');
 
   // 2. Format Zero-PHI SMS
   const sms = formatSecureReportSms({
@@ -400,7 +400,7 @@ async function runCriticalFlowsTest() {
   assert(pdfHtml.includes('التهاب شعبي حاد'), 'PDF must display certified diagnosis');
   assert(pdfHtml.includes('بخاخ فنتولين'), 'PDF must display prescribed Rx medications');
   assert(pdfHtml.includes('seal-block') || pdfHtml.includes('OFFICIAL SEAL'), 'PDF must contain digital clinical stamp');
-  console.log('  ✓ Certified PDF Report HTML generated with Doctolib digital seal & @media print rules.');
+  console.log('  ✓ Certified PDF Report HTML generated with HealthVibe digital seal & @media print rules.');
 
   // 4. QR Code Authenticity Verification
   const qrUrl = ReportsService.buildQrPayload(finalCaseData, 'https://healthvibes.app');

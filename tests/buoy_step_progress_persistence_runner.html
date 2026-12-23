@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Step Progress — Backend State & Persistence Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #090e17;
+      font-family: "Cairo", -apple-system, sans-serif;
+      margin: 0;
+      padding: 24px;
+      color: #f1f5f9;
+      box-sizing: border-box;
+    }
+    .runner-header {
+      max-width: 1300px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: #111827;
+      padding: 18px 24px;
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .header-info h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0ea5e9;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-info p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .runner-grid {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .runner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .card-panel {
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin: 0 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-action {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #374151;
+      background: #1f2937;
+      color: #f3f4f6;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+    .btn-action:hover {
+      background: #374151;
+    }
+    .btn-action.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .json-preview {
+      background: #030712;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: "Fira Code", monospace;
+      font-size: 11.5px;
+      color: #38bdf8;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: "Fira Code", monospace;
+      font-size: 11px;
+    }
+    .audit-entry {
+      background: #1f2937;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      border-inline-start: 3px solid #10b981;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="runner-header">
+    <div class="header-info">
+      <h1><span>💾</span> HealthVibe Step Progress — إدارة الحالة والتخزين المزدوج</h1>
+      <p>معمارية حفظ الجلسة ومنع ترك الاستمارة (Dual-Layer DB/LocalStorage | HIPAA 401/403 | Checksum)</p>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn-action primary" onclick="simulateNextStep()">▶ حفظ والانتقال للخطوة التالية</button>
+      <button class="btn-action" onclick="simulateResume()">🔄 استئناف الجلسة (Resume Session)</button>
+      <button class="btn-action" onclick="simulateReset()">🗑 إعادة التعيين</button>
+    </div>
+  </header>
+
+  <main class="runner-grid">
+    <!-- UI Visual State -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>معاينة الواجهة والحالة اللحظية</span>
+        <span id="active_step_badge" style="font-size: 11px; background: rgba(14, 165, 233, 0.15); color: #38bdf8; padding: 2px 8px; border-radius: 9999px;">الخطوة 1 من 4 (25%)</span>
+      </div>
+      <div id="ui_preview_host"></div>
+    </section>
+
+    <!-- Storage Inspector -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>سجل التخزين المزدوج (Dual-Layer Persistence)</span>
+        <span id="checksum_badge" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 8px; border-radius: 9999px;">HV-BUOY-CHECKSUM</span>
+      </div>
+      <div style="font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 6px;">قاعدة البيانات (Database State):</div>
+      <pre class="json-preview" id="db_json"></pre>
+
+      <div style="font-size: 12px; font-weight: 700; color: #94a3b8; margin: 12px 0 6px;">كاش المتصفح (Browser LocalStorage):</div>
+      <pre class="json-preview" id="local_json"></pre>
+    </section>
+
+    <!-- Role Access & PHI Redaction -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>اختبار الصلاحيات وحجب البيانات (Zero-PHI Shielding)</span>
+      </div>
+      <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+        <button class="btn-action primary" id="btn_role_patient" onclick="setRole('patient')">المريض المالك (Patient)</button>
+        <button class="btn-action" id="btn_role_support" onclick="setRole('support')">الدعم الفني (Support PHI-Redacted)</button>
+        <button class="btn-action" id="btn_role_stranger" onclick="setRole('stranger')">مريض غريب (403 Forbidden)</button>
+      </div>
+      <pre class="json-preview" id="role_json"></pre>
+    </section>
+
+    <!-- Audit Trail -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>سجل التدقيق الأمني (Security Audit Trail)</span>
+        <span style="font-size: 11px; color: #94a3b8;" id="audit_count">0 أحداث</span>
+      </div>
+      <div class="audit-list" id="audit_stream"></div>
+    </section>
+  </main>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/patient/buoy-step-progress-ui.js"></script>
+  <script src="../app/modules/patient/buoy-step-state-service.js"></script>
+
+  <script>
+    var patientId = "pat_demo_buoy";
+    var currentRole = "patient";
+
+    function getCaller() {
+      if (currentRole === "patient") return { id: patientId, role: "patient" };
+      if (currentRole === "support") return { id: "supp_99", role: "support" };
+      if (currentRole === "stranger") return { id: "pat_stranger_88", role: "patient" };
+      return null;
+    }
+
+    function refreshAll() {
+      var Service = window.HealthVibes.BuoyStepStateService;
+      var UI = window.HealthVibes.BuoyStepProgressUI;
+
+      try {
+        var caller = getCaller();
+        var session = Service.getAssessmentSession(patientId, caller);
+
+        // Render UI
+        document.getElementById("ui_preview_host").innerHTML = UI.renderBuoyProgressShowcase({
+          currentStep: session.currentStep,
+          lang: "ar"
+        }, { lang: "ar" });
+
+        document.getElementById("active_step_badge").innerText = "الخطوة " + session.currentStep + " من 4 (" + session.percentage + "%)";
+        document.getElementById("checksum_badge").innerText = session.checksum;
+
+        // Render DB and Local
+        document.getElementById("db_json").innerText = JSON.stringify(session, null, 2);
+        document.getElementById("local_json").innerText = JSON.stringify(Service.loadFromBrowserStorage(patientId), null, 2);
+        document.getElementById("role_json").innerText = JSON.stringify(session, null, 2);
+
+        // Audit log
+        var audits = Service.getAuditTrail(patientId, { id: patientId, role: "patient" });
+        document.getElementById("audit_count").innerText = audits.length + " أحداث مسجلة";
+        var stream = document.getElementById("audit_stream");
+        stream.innerHTML = "";
+        audits.slice().reverse().forEach(function(a) {
+          var div = document.createElement("div");
+          div.className = "audit-entry";
+          div.innerHTML = `<span><strong>${a.eventType}</strong> (${a.actorRole})</span><span>${a.timestamp.split("T")[1].slice(0, 8)}</span>`;
+          stream.appendChild(div);
+        });
+
+      } catch (err) {
+        document.getElementById("role_json").innerText = "❌ خطأ أمني مبرمج: " + err.message + " [Code: " + (err.code || 403) + "]";
+      }
+    }
+
+    function simulateNextStep() {
+      var Service = window.HealthVibes.BuoyStepStateService;
+      var session = Service.getAssessmentSession(patientId, { id: patientId, role: "patient" });
+      var nextStep = session.currentStep < 4 ? session.currentStep + 1 : 1;
+
+      Service.saveStepProgress(patientId, {
+        step: nextStep,
+        answers: {
+          ["step_" + nextStep + "_answer"]: "تم التأكيد بنجاح عند " + new Date().toLocaleTimeString()
+        }
+      }, { id: patientId, role: "patient" });
+
+      refreshAll();
+    }
+
+    function simulateResume() {
+      var Service = window.HealthVibes.BuoyStepStateService;
+      var resumed = Service.resumeAssessmentSession(patientId, { id: patientId, role: "patient" });
+      alert("✅ تم استئناف الجلسة بنجاح من الخطوة " + resumed.resumeStep + " من 4 بنسبة " + resumed.percentage + "% مكتمل");
+      refreshAll();
+    }
+
+    function simulateReset() {
+      window.HealthVibes.BuoyStepStateService.resetDatabase();
+      refreshAll();
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      document.getElementById("btn_role_patient").classList.toggle("primary", role === "patient");
+      document.getElementById("btn_role_support").classList.toggle("primary", role === "support");
+      document.getElementById("btn_role_stranger").classList.toggle("primary", role === "stranger");
+      refreshAll();
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      refreshAll();
+    });
+  </script>
+</body>
+</html>
+

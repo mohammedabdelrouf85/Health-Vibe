@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Side-by-Side Dual Clinical Report Comparison — Visual Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07101f;
+      --card-bg: #0f1d33;
+      --border-color: #1e3a5f;
+      --accent-teal: #0d9488;
+      --accent-cyan: #14b8a6;
+      --accent-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      margin: 0;
+      padding: 24px;
+      color: var(--text-main);
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.45rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn.active {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      border-color: #14b8a6;
+      box-shadow: 0 0 12px rgba(13, 148, 136, 0.5);
+    }
+    .sim-container {
+      background: #020617;
+      border: 2px dashed #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 480px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      transition: all 0.3s ease;
+    }
+    .device-frame {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      padding: 20px;
+      width: 100%;
+      max-width: 900px;
+      transition: all 0.3s ease;
+    }
+    .device-frame.android {
+      max-width: 412px;
+      border-radius: 32px;
+      padding: 16px 12px;
+      border: 8px solid #1e293b;
+    }
+    .device-frame.ios {
+      max-width: 393px;
+      border-radius: 40px;
+      padding: 16px 12px;
+      border: 8px solid #334155;
+    }
+    .device-frame.windows {
+      max-width: 940px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+    }
+    .device-frame.print {
+      max-width: 800px;
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .spec-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+    }
+    .spec-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .spec-val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+    .audit-checklist {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .audit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.9rem;
+    }
+    .audit-item:last-child {
+      border-bottom: none;
+    }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+      border: 1px solid #10b981;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1><span>🩺</span> HealthVibe Medical Side-by-Side Dual Clinical Report Comparison Standard</h1>
+    <p>
+      مقارنة تقرير اليوم بتقرير الشهر الماضي لتمكين الطبيب والمريض من ملاحظة التحسن السريري (Baseline vs. Current)
+      مع حساب الفارق العلاجي التراكمي (FEV1, SpO2, Dyspnea mMRC) ومسار الاستجابة السريرية (Longitudinal Trajectory).
+    </p>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">الحالة السريرية:</span>
+      <button class="btn active" onclick="setScenario('improved')">📈 تحسن سريري (+16% FEV1)</button>
+      <button class="btn" onclick="setScenario('stable')">⚖️ استقرار سريري (Stable)</button>
+      <button class="btn" onclick="setScenario('deteriorated')">⚠️ تراجع في المؤشرات (Deterioration)</button>
+      <button class="btn" onclick="setScenario('support')">🛡️ حجب الدعم الفني (Zero-PHI)</button>
+      <button class="btn" onclick="setScenario('xss')">🛡️ اختبار التعقيم (Anti-XSS)</button>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">بيئة العرض والجهاز:</span>
+      <button class="btn active" id="btn-desktop" onclick="setDevice('windows')">🖥️ حاسوب Windows Edge (مقارنة أفقية)</button>
+      <button class="btn" id="btn-android" onclick="setDevice('android')">📱 هاتف Android Chrome (عمود رأسي)</button>
+      <button class="btn" id="btn-ios" onclick="setDevice('ios')">🍏 هاتف Apple iPhone 15 Pro</button>
+      <button class="btn" id="btn-print" onclick="setDevice('print')">🖨️ وضع الطباعة والأرشفة (Print A4)</button>
+    </div>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; color: #cbd5e1; font-size: 0.88rem;">اللغة والاتجاه:</span>
+      <button class="btn active" id="btn-lang-ar" onclick="setLanguage('ar')">🇸🇦 العربية (RTL)</button>
+      <button class="btn" id="btn-lang-en" onclick="setLanguage('en')">🇬🇧 English (LTR)</button>
+    </div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card">
+      <div class="spec-title">مؤشر التحسن (FEV1 Delta)</div>
+      <div class="spec-val" id="spec-fev1">+16%</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">فارق الأكسجين (SpO2 Delta)</div>
+      <div class="spec-val" id="spec-spo2">+6%</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">تراجع ضيق التنفس (mMRC)</div>
+      <div class="spec-val" id="spec-dyspnea">-2 درجات</div>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">اكتمال المعايير السريرية</div>
+      <div class="spec-val" id="spec-score" style="color: #10b981;">100% (Certified)</div>
+    </div>
+  </div>
+
+  <div class="sim-container">
+    <div class="device-frame windows" id="device-wrapper">
+      <div id="render-target"></div>
+    </div>
+  </div>
+
+  <div class="audit-checklist">
+    <h3 style="margin-top: 0; color: var(--accent-cyan); display: flex; align-items: center; gap: 8px;">
+      <span>📋</span> قائمة تدقيق معايير HealthVibe Side-by-Side Comparison
+    </h3>
+    <div id="checklist-items"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentScenario = 'improved';
+    var currentDevice = 'windows';
+    var currentLang = 'ar';
+
+    var testScenarios = {
+      improved: {
+        comparisonId: "CMP-NUVO-2026-7231",
+        patientName: "د. هدى عبد الرحيم المنشاوي",
+        patientMrn: "HV-NUVO-101-ALPHA",
+        baseline: {
+          date: "2026-10-03",
+          reportRef: "HV-REP-202610-1001",
+          doctor: "د. طارق الغامدي",
+          spO2: 92,
+          fev1: 68,
+          dyspneaGrade: 3,
+          symptoms: "سعال جاف متكرر، أزيز خفيف، وضيق تنفس عند بذل مجهود بسيط"
+        },
+        current: {
+          date: "2026-11-03",
+          reportRef: "HV-REP-202611-2002",
+          doctor: "د. طارق الغامدي",
+          spO2: 98,
+          fev1: 84,
+          dyspneaGrade: 1,
+          symptoms: "تحسن سريري ملحوظ، هدوء تام للسعال، والقدرة على ممارسة الأنشطة اليومية بدون إجهاد"
+        }
+      },
+      stable: {
+        comparisonId: "CMP-NUVO-2026-8804",
+        patientName: "أحمد بن عبد الله الخالدي",
+        patientMrn: "HV-NUVO-204-BETA",
+        baseline: {
+          date: "2026-10-01",
+          reportRef: "HV-REP-202610-0842",
+          doctor: "د. سارة المنصور",
+          spO2: 95,
+          fev1: 75,
+          dyspneaGrade: 2,
+          symptoms: "ضيق تنفس مستقر عند صعود المرتفعات دون أعراض حادة"
+        },
+        current: {
+          date: "2026-11-01",
+          reportRef: "HV-REP-202611-1920",
+          doctor: "د. سارة المنصور",
+          spO2: 95,
+          fev1: 75,
+          dyspneaGrade: 2,
+          symptoms: "حالة تنفسية مستقرة تماماً مع الالتزام التام بالبخاخات الوقائية"
+        }
+      },
+      deteriorated: {
+        comparisonId: "CMP-NUVO-2026-9110",
+        patientName: "خالد بن إبراهيم الدوسري",
+        patientMrn: "HV-NUVO-305-GAMMA",
+        baseline: {
+          date: "2026-10-05",
+          reportRef: "HV-REP-202610-0931",
+          doctor: "د. فيصل العتيبي",
+          spO2: 97,
+          fev1: 82,
+          dyspneaGrade: 1,
+          symptoms: "أعراض خفيفة مستقرة"
+        },
+        current: {
+          date: "2026-11-03",
+          reportRef: "HV-REP-202611-2049",
+          doctor: "د. فيصل العتيبي",
+          spO2: 91,
+          fev1: 67,
+          dyspneaGrade: 3,
+          symptoms: "تفاقم السعال وضيق شديد في التنفس يتطلب تكثيف العلاج بالبخاخات الاستنشاقية"
+        }
+      },
+      support: {
+        comparisonId: "CMP-NUVO-2026-7231",
+        patientName: "د. هدى عبد الرحيم المنشاوي",
+        patientMrn: "HV-NUVO-101-ALPHA",
+        isSupport: true,
+        baseline: {
+          date: "2026-10-03",
+          reportRef: "HV-REP-202610-1001",
+          doctor: "د. طارق الغامدي",
+          spO2: 92,
+          fev1: 68,
+          dyspneaGrade: 3,
+          symptoms: "سعال جاف متكرر"
+        },
+        current: {
+          date: "2026-11-03",
+          reportRef: "HV-REP-202611-2002",
+          doctor: "د. طارق الغامدي",
+          spO2: 98,
+          fev1: 84,
+          dyspneaGrade: 1,
+          symptoms: "تحسن سريري ملحوظ"
+        }
+      },
+      xss: {
+        comparisonId: 'CMP-XSS"><script>alert("xss")</script>',
+        patientName: 'Malicious <img src="x" onerror="alert(1)">',
+        patientMrn: 'MRN-HACK<iframe src="evil.com"></iframe>',
+        baseline: {
+          date: '2026-10-03<script>evil()</script>',
+          reportRef: 'REP-001<a href="javascript:steal()">click</a>',
+          doctor: 'Dr. Hack <b onmouseover="alert(1)">MD</b>',
+          spO2: 92,
+          fev1: 68,
+          dyspneaGrade: 3,
+          symptoms: '<script>alert("symptoms")</script>Sore throat'
+        },
+        current: {
+          date: '2026-11-03',
+          reportRef: 'REP-002',
+          doctor: 'Dr. Sanitized',
+          spO2: 98,
+          fev1: 84,
+          dyspneaGrade: 1,
+          symptoms: 'Cleaned up'
+        }
+      }
+    };
+
+    function setScenario(scenarioKey) {
+      currentScenario = scenarioKey;
+      document.querySelectorAll('.toolbar button').forEach(function(btn) {
+        if (btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf("setScenario('" + scenarioKey + "')") !== -1) {
+          btn.classList.add('active');
+        } else if (btn.getAttribute('onclick') && btn.getAttribute('onclick').indexOf('setScenario') !== -1) {
+          btn.classList.remove('active');
+        }
+      });
+      render();
+    }
+
+    function setDevice(deviceKey) {
+      currentDevice = deviceKey;
+      var wrapper = document.getElementById('device-wrapper');
+      wrapper.className = 'device-frame ' + deviceKey;
+      ['windows', 'android', 'ios', 'print'].forEach(function(d) {
+        var btn = document.getElementById('btn-' + (d === 'windows' ? 'desktop' : d));
+        if (btn) {
+          if (d === deviceKey) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      });
+      render();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = (lang === 'ar' ? 'rtl' : 'ltr');
+      document.getElementById('btn-lang-ar').classList.toggle('active', lang === 'ar');
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+      render();
+    }
+
+    function render() {
+      var data = testScenarios[currentScenario];
+      var isEn = (currentLang === 'en');
+      var isSupport = (currentScenario === 'support');
+
+      var sim = reportsUI.simulateNuvoAirComparisonPlatformRendering(data, {
+        platform: currentDevice,
+        language: currentLang,
+        isEn: isEn,
+        isSupport: isSupport
+      });
+
+      document.getElementById('render-target').innerHTML = sim.renderedHtml;
+
+      // Update specs
+      var fmt = reportsUI.formatNuvoAirComparisonData(data, isEn, isSupport);
+      document.getElementById('spec-fev1').textContent = fmt.deltas.fev1DeltaFormatted;
+      document.getElementById('spec-fev1').style.color = fmt.deltas.fev1Delta >= 0 ? '#10b981' : '#f43f5e';
+
+      document.getElementById('spec-spo2').textContent = fmt.deltas.spo2DeltaFormatted;
+      document.getElementById('spec-spo2').style.color = fmt.deltas.spo2Delta >= 0 ? '#10b981' : '#f43f5e';
+
+      document.getElementById('spec-dyspnea').textContent = fmt.deltas.dyspneaDeltaFormatted;
+      document.getElementById('spec-score').textContent = sim.completenessScore + '% (' + sim.status + ')';
+
+      // Audit Checklist
+      var checklistHtml = '';
+      sim.validation.details.forEach(function(item) {
+        checklistHtml += '<div class="audit-item">' +
+          '<span>' + item.name + '</span>' +
+          '<span class="badge-ok">' + (item.ok ? '✓ PASS' : '✗ FAIL') + '</span>' +
+          '</div>';
+      });
+      document.getElementById('checklist-items').innerHTML = checklistHtml;
+    }
+
+    // Global print/export mocks
+    function printNuvoAirComparison(id) {
+      window.print();
+    }
+    function exportNuvoAirComparisonPdf(id) {
+      alert((currentLang === 'ar' ? 'جاري تصدير ملف المقارنة بصيغة PDF: ' : 'Exporting comparison PDF: ') + id);
+    }
+
+    window.onload = render;
+  </script>
+</body>
+</html>
+

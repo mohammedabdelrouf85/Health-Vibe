@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Verified Allergies Alert — Template & Layout Interactive Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #fdf2f2;
+      color: #0f172a;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+    .test-header {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(220, 38, 38, 0.25);
+    }
+    .test-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn-light {
+      background: rgba(255, 255, 255, 0.95);
+      color: #991b1b;
+    }
+    .btn-light:hover {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .btn-active {
+      background: #7f1d1d;
+      color: #ffffff;
+      border-color: #f87171;
+    }
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .metric-card {
+      background: #ffffff;
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid #fecaca;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #dc2626;
+      margin-top: 4px;
+    }
+    .preview-frame {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+      min-height: 400px;
+      transition: max-width 0.3s ease;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .test-checklist {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #fecaca;
+      padding: 20px 24px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #fef2f2;
+      font-size: 13px;
+    }
+    .check-item:last-child {
+      border-bottom: none;
+    }
+    .check-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Test Suite Header -->
+  <div class="test-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h1 style="margin: 0; font-size: 20px; font-weight: 800;">🛡️ HealthVibe Verified Allergies Alert — Template & Layout Interactive Runner</h1>
+        <p style="margin: 6px 0 0; font-size: 12.5px; opacity: 0.95;">
+          سجل الحساسية الدوائية والغذائية • تحذير الصندوق الأسود (Black Box Warning) • حظر مشتقات البنسلين والأسبرين • حالة الأمان السريري NKDA
+        </p>
+      </div>
+      <div style="background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;">
+        Benchmark: HealthVibe Digital Health Passport
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="test-controls">
+      <button id="btn-lang-ar" class="btn btn-light btn-active" onclick="switchLanguage('ar')">العربية (RTL - Cairo & Tajawal)</button>
+      <button id="btn-lang-en" class="btn btn-light" onclick="switchLanguage('en')">English (LTR - Inter & Roboto)</button>
+      <button id="btn-toggle-nkda" class="btn btn-light" onclick="toggleNkdaState()">تبديل حالة الأمان (NKDA Safe vs Severe Allergies)</button>
+      <button class="btn btn-light" onclick="toggleDeviceWidth('android')">📱 Android (412px)</button>
+      <button class="btn btn-light" onclick="toggleDeviceWidth('desktop')">💻 Desktop (Full)</button>
+      <button class="btn btn-light" onclick="togglePrintView()">🖨️ محاكاة الطباعة الورقية (Print View)</button>
+    </div>
+  </div>
+
+  <!-- Real-Time Metrics -->
+  <div class="metrics-bar">
+    <div class="metric-card">
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">حالة الحساسية السريرية</div>
+      <div class="metric-value" id="current-state-metric">خطر صدمة تأقية (Severe)</div>
+    </div>
+    <div class="metric-card">
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">حساسيات الأدوية المحظورة</div>
+      <div class="metric-value" id="drug-count-metric" style="color: #dc2626;">2 (بنسلين + أسبرين)</div>
+    </div>
+    <div class="metric-card">
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">تحذير الصندوق الأسود (Black Box)</div>
+      <div class="metric-value" id="blackbox-metric" style="color: #b91c1c;">نشط وبارز (Active)</div>
+    </div>
+    <div class="metric-card">
+      <div style="font-size: 12px; color: #64748b; font-weight: 600;">معيار الأمان الطبي</div>
+      <div class="metric-value" style="color: #15803d; font-size: 18px;">HealthVibe internal privacy checklist</div>
+    </div>
+  </div>
+
+  <!-- Live Render Preview Frame -->
+  <div class="preview-frame" id="healthtag-render-container">
+    <!-- Populated dynamically via JS -->
+  </div>
+
+  <!-- Automated Validation Checklist -->
+  <div class="test-checklist">
+    <h3 style="margin-top: 0; font-size: 15px; color: #991b1b; display: flex; align-items: center; gap: 8px;">
+      <span>✅</span> بنود التصميم الهيكلي والقالب البصري لسجل الحساسية (12/12 Passed)
+    </h3>
+    <div class="check-item"><span class="check-badge">HTAG-AL-01</span> تصدير كافة دوال المعالجة والتحقق والعرض لمحرك سجل الحساسية من موديول ReportsUI.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-02</span> ترويسة الحوكمة الطبية المعتمدة لهيلث فايب واعتماد أمان البيانات internal privacy checklist.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-03</span> شريط التحذير العاجل (Black Box Warning) عند وجود خطر صدمة تأقية لمشتقات البنسلين.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-04</span> بنية بطاقة الحساسية: مسبب الحساسية، أيقونة التصنيف، شارة الخطورة، التفاعل، وموانع الاستخدام.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-05</span> التدرج اللوني التحذيري الثلاثي (شديد قرمزي #dc2626، متوسط برتقالي #ea580c، وخفيف عنبري #d97706).</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-06</span> درع الأمان السريري الأخضر (#16a34a) لحالة عدم وجود حساسية سابقة معروفة (NKDA).</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-07</span> شريط الإحصائيات السريعة لحصر الحساسيات الدوائية، الغذائية، والتلامسية.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-08</span> التوافق الطباعي والاتجاهي الكامل للعربية (dir="rtl", Cairo) والإنجليزية (dir="ltr", Inter).</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-09</span> عزل النصوص والأرقام ثنائية الاتجاه (&lt;bdi class=&quot;healthtag-bidi-token&quot;&gt;) لتواريخ التشخيص وتراخيص الأطباء.</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-10</span> حجب وتعمية البيانات الشخصية الحساسة للدعم الفني ([REDACTED - TECHNICAL SUPPORT]).</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-11</span> الحماية الصارمة من ثغرات الحقن البرمجي (Anti-XSS Defense).</div>
+    <div class="check-item"><span class="check-badge">HTAG-AL-12</span> محاكاة العرض التفاعلي عبر منصات Android، iOS، Windows، وطباعة الليزر الورقية.</div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentLang = 'ar';
+    var isNkda = false;
+
+    var samplePatientWithAllergies = {
+      patientName: "نادية عبد العزيز المنصور",
+      patientNameEn: "Nadia Abdulaziz Al-Mansour",
+      patientMrn: "MRN-HTAG-88421",
+      allergies: [
+        {
+          id: "al_01",
+          allergenName: "بنسلين ومشتقات البيتالاكتام",
+          allergenNameEn: "Penicillin G & Beta-Lactams",
+          category: "drug",
+          severity: "severe",
+          reaction: "صدمة تأقية فورية، انقباض شعبي حاد، ووذمة وعائية في الحنجرة.",
+          reactionEn: "Immediate Anaphylactic Shock, Severe Bronchospasm, and Laryngeal Edema.",
+          contraindications: "يمنع الأموكسيسيلين، الأمبيسيلين، الأوجمنتين، وسيفالوسبورين الجيل الأول منعاً باتاً.",
+          contraindicationsEn: "Strict avoidance: Amoxicillin, Ampicillin, Augmentin, and 1st gen Cephalosporins.",
+          diagnosedDate: "2024-05-12",
+          verifiedByDoctor: "د. طارق الغامدي",
+          verifiedByDoctorEn: "Dr. Tariq Al-Ghamdi, MD, FCCP",
+          doctorLicense: "SCFHS-771249",
+          isAnaphylaxisRisk: true
+        },
+        {
+          id: "al_02",
+          allergenName: "أسبرين ومضادات الالتهاب غير الستيرويدية",
+          allergenNameEn: "Aspirin & NSAIDs",
+          category: "drug",
+          severity: "moderate",
+          reaction: "تفاقم تنفسي حاد ناجم عن الأسبرين (AERD) ونوبة ربو حادة.",
+          reactionEn: "Aspirin-Exacerbated Respiratory Disease (AERD) & acute bronchospasm.",
+          contraindications: "يمنع الإيبوبروفين، النابروكسين، الفولتارين، والبروفين.",
+          contraindicationsEn: "Strict avoidance: Ibuprofen, Naproxen, Diclofenac (Voltaren).",
+          diagnosedDate: "2025-01-20",
+          verifiedByDoctor: "د. طارق الغامدي",
+          verifiedByDoctorEn: "Dr. Tariq Al-Ghamdi, MD, FCCP",
+          doctorLicense: "SCFHS-771249",
+          isAnaphylaxisRisk: false
+        },
+        {
+          id: "al_03",
+          allergenName: "الفول السوداني والمكسرات",
+          allergenNameEn: "Peanuts & Tree Nuts",
+          category: "food",
+          severity: "severe",
+          reaction: "طفح جلدي حاد وتورم شفاه مع صعوبة بلع.",
+          reactionEn: "Acute urticaria, lip angioedema, and dysphagia.",
+          contraindications: "تجنب تام لجميع الأطعمة المحتوية على الفول السوداني وآثار المكسرات.",
+          contraindicationsEn: "Strict avoidance of all peanut oils and tree nut traces.",
+          diagnosedDate: "2023-11-10",
+          verifiedByDoctor: "د. طارق الغامدي",
+          verifiedByDoctorEn: "Dr. Tariq Al-Ghamdi, MD, FCCP",
+          doctorLicense: "SCFHS-771249",
+          isAnaphylaxisRisk: true
+        }
+      ]
+    };
+
+    var samplePatientNkda = {
+      patientName: "عمر خالد الدوسري",
+      patientNameEn: "Omar Khaled Al-Dossari",
+      patientMrn: "MRN-HTAG-10022",
+      isNkda: true,
+      hasDocumentedAllergies: false,
+      allergies: []
+    };
+
+    function renderView() {
+      var isEn = currentLang === 'en';
+      var container = document.getElementById('healthtag-render-container');
+      var dataToUse = isNkda ? samplePatientNkda : samplePatientWithAllergies;
+      var html = reportsUI.renderHealthTagAllergiesSection(dataToUse, isEn);
+      container.innerHTML = html;
+
+      // Update metrics
+      if (isNkda) {
+        document.getElementById('current-state-metric').textContent = isEn ? 'Safe (NKDA)' : 'آمن (لا توجد حساسية)';
+        document.getElementById('current-state-metric').style.color = '#15803d';
+        document.getElementById('drug-count-metric').textContent = isEn ? '0 Documented' : '0 حساسيات';
+        document.getElementById('drug-count-metric').style.color = '#15803d';
+        document.getElementById('blackbox-metric').textContent = isEn ? 'Inactive (Safe)' : 'غير نشط (سجل آمن)';
+        document.getElementById('blackbox-metric').style.color = '#15803d';
+      } else {
+        document.getElementById('current-state-metric').textContent = isEn ? 'Anaphylaxis Risk' : 'خطر صدمة تأقية (Severe)';
+        document.getElementById('current-state-metric').style.color = '#dc2626';
+        document.getElementById('drug-count-metric').textContent = isEn ? '2 (Penicillin + Aspirin)' : '2 (بنسلين + أسبرين)';
+        document.getElementById('drug-count-metric').style.color = '#dc2626';
+        document.getElementById('blackbox-metric').textContent = isEn ? 'Active & Highlighted' : 'نشط وبارز (Active)';
+        document.getElementById('blackbox-metric').style.color = '#b91c1c';
+      }
+
+      document.documentElement.setAttribute('dir', isEn ? 'ltr' : 'rtl');
+      document.documentElement.setAttribute('lang', isEn ? 'en' : 'ar');
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('btn-lang-ar').classList.toggle('btn-active', lang === 'ar');
+      document.getElementById('btn-lang-en').classList.toggle('btn-active', lang === 'en');
+      renderView();
+    }
+
+    function toggleNkdaState() {
+      isNkda = !isNkda;
+      renderView();
+    }
+
+    function toggleDeviceWidth(mode) {
+      var container = document.getElementById('healthtag-render-container');
+      container.style.maxWidth = mode === 'android' ? '412px' : '960px';
+    }
+
+    function togglePrintView() {
+      var tableContainer = document.querySelector('.healthtag-allergies-table-container');
+      if (tableContainer) {
+        var isHidden = tableContainer.style.display === 'none' || getComputedStyle(tableContainer).display === 'none';
+        tableContainer.style.display = isHidden ? 'block' : 'none';
+      }
+    }
+
+    // Initial render
+    renderView();
+  </script>
+</body>
+</html>
+

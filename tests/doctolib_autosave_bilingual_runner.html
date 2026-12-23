@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Autosave Drafts — Bilingual RTL/LTR Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body {
+      background: #041214;
+      color: #e2f0ee;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    .runner-header {
+      max-width: 960px;
+      margin: 0 auto 20px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #07191b;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #143e44;
+    }
+    .runner-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .runner-btn {
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #1a4f56;
+      background: #0d282d;
+      color: #5dd6d4;
+      transition: all 0.2s;
+    }
+    .runner-btn:hover {
+      background: #11383c;
+      border-color: #09b8b6;
+    }
+    .runner-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 800px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .preview-col {
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .preview-col-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #143e44;
+      display: flex;
+      justify-content: space-between;
+    }
+    .test-log-card {
+      margin-top: 24px;
+      background: #061517;
+      border: 1px solid #143e44;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #94a3b8;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 18px; color: #fff;">
+        🌐 HealthVibe Draft Autosave — Bilingual & RTL/LTR Showcase
+      </h1>
+      <p style="margin: 4px 0 0; font-size: 12px; color: #9ac1bf;">
+        التحقق من سلامة المحاذاة ثنائية الاتجاه، خطوط Cairo و Inter، وعدم انكسار التصميم في اللغتين العربية والإنجليزية
+      </p>
+    </div>
+    <div class="runner-controls">
+      <button type="button" class="runner-btn" onclick="switchView('single')">👁️ العرض الفردي مع التبديل</button>
+      <button type="button" class="runner-btn" onclick="switchView('split')">⚡ العرض المتزامن جنباً إلى جنب (Split View)</button>
+    </div>
+  </div>
+
+  <div class="runner-container" id="runnerContainer">
+    <!-- Rendered content here -->
+  </div>
+
+  <div class="runner-container">
+    <div class="test-log-card" id="testLogCard">
+      <div>[System Ready] HealthVibe Bilingual & BiDi Runner initialized.</div>
+    </div>
+  </div>
+
+  <!-- Load Modules -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/patient/doctolib-autosave-ui.js"></script>
+
+  <script>
+    var currentView = "split";
+    var currentLang = "ar";
+
+    function log(msg) {
+      var logCard = document.getElementById("testLogCard");
+      var item = document.createElement("div");
+      item.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+      logCard.appendChild(item);
+      logCard.scrollTop = logCard.scrollHeight;
+    }
+
+    function renderView() {
+      var container = document.getElementById("runnerContainer");
+      if (currentView === "split") {
+        container.innerHTML = [
+          '<div class="comparison-grid">',
+          '  <div class="preview-col" dir="rtl" lang="ar">',
+          '    <div class="preview-col-title">',
+          '      <span>🇸🇦 العربية (Arabic RTL - Cairo)</span>',
+          '      <span style="font-size: 11px; color: #5dd6d4;">dir="rtl"</span>',
+          '    </div>',
+          HealthVibes.DoctolibAutosaveUI.renderDoctolibAutosaveShowcase({ lang: "ar" }),
+          '  </div>',
+          '  <div class="preview-col" dir="ltr" lang="en">',
+          '    <div class="preview-col-title">',
+          '      <span>🇬🇧 الإنجليزية (English LTR - Inter)</span>',
+          '      <span style="font-size: 11px; color: #5dd6d4;">dir="ltr"</span>',
+          '    </div>',
+          HealthVibes.DoctolibAutosaveUI.renderDoctolibAutosaveShowcase({ lang: "en" }),
+          '  </div>',
+          '</div>'
+        ].join("\n");
+        log("Rendered Split Comparison View (Arabic RTL & English LTR)");
+      } else {
+        container.innerHTML = [
+          '<div style="margin-bottom: 14px; display: flex; justify-content: flex-end;">',
+          '  <button type="button" class="runner-btn" onclick="toggleLang()">🌐 Toggle: ' + (currentLang === "ar" ? "English" : "عربي") + '</button>',
+          '</div>',
+          '<div dir="' + (currentLang === "ar" ? "rtl" : "ltr") + '" lang="' + currentLang + '">',
+          HealthVibes.DoctolibAutosaveUI.renderDoctolibAutosaveShowcase({ lang: currentLang }),
+          '</div>'
+        ].join("\n");
+        log("Rendered Single View in " + currentLang.toUpperCase());
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      renderView();
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      renderView();
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      renderView();
+    });
+  </script>
+</body>
+</html>
+

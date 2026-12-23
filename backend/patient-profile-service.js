@@ -177,9 +177,9 @@ function validateMedicalProfile(raw = {}) {
   const clinicLink = raw.clinicLinkage || {};
   profile.clinicLinkage = {
     clinicId: String(clinicLink.clinicId || raw.clinicId || 'clinic-pulmo-care').trim(),
-    clinicName: String(clinicLink.clinicName || raw.clinicName || 'مركز رعاية الجهاز التنفسي التخصصي (معتمد)').trim(),
-    linkedDoctorId: String(clinicLink.linkedDoctorId || raw.linkedDoctorId || 'tarek_mahmoud_md').trim(),
-    linkedDoctorName: String(clinicLink.linkedDoctorName || raw.linkedDoctor || 'د. طارق محمود').trim()
+    clinicName: String(clinicLink.clinicName || raw.clinicName || '').trim(),
+    linkedDoctorId: String(clinicLink.linkedDoctorId || raw.linkedDoctorId || '').trim(),
+    linkedDoctorName: String(clinicLink.linkedDoctorName || raw.linkedDoctor || '').trim()
   };
 
   // Check baseline completeness

@@ -20,7 +20,7 @@ const { RelationalDatabaseService } = require('../backend/relational-db-service'
 
 console.log('==================================================================');
 console.log('🩺 HEALTH VIBE AI: DOCTOR ASSIGNMENT & WORKLOAD BALANCING TEST SUITE');
-console.log('   Benchmark: One Medical Primary Care Attending Physician Model');
+console.log('   Benchmark: HealthVibe Primary Care Attending Physician Model');
 console.log('==================================================================\n');
 
 (async () => {
@@ -207,7 +207,7 @@ console.log('==================================================================\
   assert(serverJsContent.includes('/api/patient/assigned-doctor'), 'Must define /api/patient/assigned-doctor route');
   assert(serverJsContent.includes('/api/patient/reassign-doctor'), 'Must define /api/patient/reassign-doctor route');
   assert(serverJsContent.includes('DoctorAssignmentService'), 'server.js must instantiate DoctorAssignmentService');
-  console.log('  ✓ All 4 One Medical doctor assignment API endpoints verified in backend/server.js.');
+  console.log('  ✓ All 4 HealthVibe doctor assignment API endpoints verified in backend/server.js.');
   passed++;
 
   // ---------------------------------------------------------------------------
@@ -236,7 +236,7 @@ console.log('==================================================================\
 
   console.log('==================================================================');
   console.log(`🎉 ALL ${passed}/${passed} DOCTOR ASSIGNMENT TESTS PASSED WITH 100% SUCCESS!`);
-  console.log('   One Medical Primary Pulmonologist Model is fully operational.');
+  console.log('   HealthVibe Primary Pulmonologist Model is fully operational.');
   console.log('==================================================================\n');
 })().catch(err => {
   console.error('❌ Test suite failed:', err);

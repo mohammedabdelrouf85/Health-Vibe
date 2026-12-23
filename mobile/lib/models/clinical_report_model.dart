@@ -9,6 +9,21 @@ class ClinicalReportModel {
   final String recommendations;
   final String prescriptions;
   final double? oxygenLevel;
+  final int? respiratoryRate;
+  final double? temperature;
+  final int? pulse;
+  final String? breathingDifficulty;
+  final String? coughLevel;
+  final String? chestPain;
+  final String? symptomDuration;
+  final String? symptomProgression;
+  final String? asthmaCopd;
+  final String? recentInfection;
+  final String? patientNotes;
+  final String followUpTimeline;
+  final String emergencyHotline;
+  final bool isClinicianApproved;
+  final List<String> actionSteps;
   final DateTime approvedAt;
   final String? verificationUrl;
 
@@ -23,6 +38,26 @@ class ClinicalReportModel {
     required this.recommendations,
     required this.prescriptions,
     this.oxygenLevel,
+    this.respiratoryRate,
+    this.temperature,
+    this.pulse,
+    this.breathingDifficulty,
+    this.coughLevel,
+    this.chestPain,
+    this.symptomDuration,
+    this.symptomProgression,
+    this.asthmaCopd,
+    this.recentInfection,
+    this.patientNotes,
+    this.followUpTimeline = 'غير مسجل',
+    this.emergencyHotline = '123',
+    this.isClinicianApproved = false,
+    this.actionSteps = const [
+      'اقرأ خطة الطبيب واتبعها',
+      'انتبه لعلامات الخطر',
+      'احضر موعد المتابعة',
+      'لا تبدأ أو توقف أو تغيّر أي دواء بدون سؤال طبيبك',
+    ],
     DateTime? approvedAt,
     this.verificationUrl,
   }) : approvedAt = approvedAt ?? DateTime.now();
@@ -30,7 +65,8 @@ class ClinicalReportModel {
   factory ClinicalReportModel.fromJson(Map<String, dynamic> json) {
     final report = json['report'] as Map<String, dynamic>? ?? json;
     final doctor = report['doctor'] as Map<String, dynamic>? ?? {};
-    final vitals = json['vitals'] as Map<String, dynamic>? ?? {};
+    final vitals = (report['vitals'] as Map<String, dynamic>?) ?? (json['vitals'] as Map<String, dynamic>?) ?? {};
+    final symptoms = (report['symptoms'] as Map<String, dynamic>?) ?? (json['symptoms'] as Map<String, dynamic>?) ?? {};
 
     return ClinicalReportModel(
       reportReference: report['reportReference']?.toString() ??
@@ -54,7 +90,44 @@ class ClinicalReportModel {
       prescriptions: report['prescriptions']?.toString() ??
           report['prescribedRx']?.toString() ??
           'Salbutamol Inhaler (عند اللزوم)',
-      oxygenLevel: (vitals['oxygenLevel'] as num?)?.toDouble() ?? (report['oxygenLevel'] as num?)?.toDouble(),
+      oxygenLevel: (vitals['oxygenLevel'] as num?)?.toDouble() ??
+          (vitals['spO2'] as num?)?.toDouble() ??
+          (vitals['spo2'] as num?)?.toDouble() ??
+          (report['oxygenLevel'] as num?)?.toDouble(),
+      respiratoryRate: (vitals['respiratoryRate'] as num?)?.toInt() ??
+          (vitals['rr'] as num?)?.toInt() ??
+          (report['respiratoryRate'] as num?)?.toInt(),
+      temperature: (vitals['temperature'] as num?)?.toDouble() ??
+          (vitals['temp'] as num?)?.toDouble() ??
+          (report['temperature'] as num?)?.toDouble(),
+      pulse: (vitals['pulse'] as num?)?.toInt() ??
+          (vitals['heartRate'] as num?)?.toInt() ??
+          (report['pulse'] as num?)?.toInt(),
+      breathingDifficulty: symptoms['breathingDifficulty']?.toString() ??
+          symptoms['dyspnea']?.toString() ??
+          report['breathingDifficulty']?.toString(),
+      coughLevel: symptoms['coughLevel']?.toString() ??
+          symptoms['cough']?.toString() ??
+          report['coughLevel']?.toString(),
+      chestPain: symptoms['chestPain']?.toString() ??
+          report['chestPain']?.toString(),
+      symptomDuration: symptoms['duration']?.toString() ??
+          report['duration']?.toString() ??
+          report['symptomDuration']?.toString(),
+      symptomProgression: symptoms['progression']?.toString() ??
+          report['progression']?.toString(),
+      asthmaCopd: report['asthmaCopd']?.toString() ??
+          symptoms['asthmaCopd']?.toString(),
+      recentInfection: report['infection']?.toString() ??
+          report['recentInfection']?.toString() ??
+          symptoms['infection']?.toString(),
+      patientNotes: report['patientNotes']?.toString() ??
+          report['notes']?.toString(),
+      followUpTimeline: report['followUpTime']?.toString() ??
+          report['nextFollowUp']?.toString() ??
+          'غير مسجل',
+      emergencyHotline: report['emergencyHotline']?.toString() ?? '123',
+      isClinicianApproved: report['doctorReviewed'] == true || report['doctorApproved'] == true || report['status'] == 'approved' || report['approvedAt'] != null,
       approvedAt: report['approvedAt'] != null
           ? DateTime.tryParse(report['approvedAt'].toString()) ?? DateTime.now()
           : DateTime.now(),
@@ -73,6 +146,21 @@ class ClinicalReportModel {
     'recommendations': recommendations,
     'prescriptions': prescriptions,
     'oxygenLevel': oxygenLevel,
+    'respiratoryRate': respiratoryRate,
+    'temperature': temperature,
+    'pulse': pulse,
+    'breathingDifficulty': breathingDifficulty,
+    'coughLevel': coughLevel,
+    'chestPain': chestPain,
+    'symptomDuration': symptomDuration,
+    'symptomProgression': symptomProgression,
+    'asthmaCopd': asthmaCopd,
+    'recentInfection': recentInfection,
+    'patientNotes': patientNotes,
+    'followUpTimeline': followUpTimeline,
+    'emergencyHotline': emergencyHotline,
+    'isClinicianApproved': isClinicianApproved,
+    'actionSteps': actionSteps,
     'approvedAt': approvedAt.toIso8601String(),
     'verificationUrl': verificationUrl,
   };

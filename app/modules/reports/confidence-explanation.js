@@ -168,7 +168,7 @@
     const doctorExtraBadge = isDoctor ? `
       <div style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--teal); font-family: monospace; display: flex; align-items: center; gap: 6px;">
         <span>🎯</span>
-        <strong>${isEn ? "Doctor CDS Confidence Metric:" : "دقة النموذج في لوحة الطبيب:"} ${conf.modelConfidenceNumeric}%</strong>
+        <strong>${isEn ? "Doctor CDS Confidence Metric:" : "دقة النموذج في لوحة الطبيب:"} ${conf.modelConfidenceNumeric === null || conf.modelConfidenceNumeric === undefined ? (isEn ? "Not recorded" : "غير مسجلة") : `${conf.modelConfidenceNumeric}%`}</strong>
       </div>
     ` : "";
 
@@ -176,7 +176,7 @@
       <div class="ada-confidence-report-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
           <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
-            <span>🛡️</span> ${isEn ? "Clinical Alignment & Certainty (Ada Health Standard)" : "مؤشر التوافق السريري المعتمد (معيار Ada Health)"}
+            <span>🛡️</span> ${isEn ? "Clinical Alignment & Certainty (HealthVibe Standard)" : "مؤشر التوافق السريري المعتمد (معيار HealthVibe)"}
           </h4>
           <span class="pill ${conf.pillClass}" style="font-size: 11px; font-weight: 700;">
             ${conf.badgeText}
@@ -238,7 +238,7 @@
         </div>
 
         <div style="background: rgba(14, 165, 164, 0.08); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6; color: var(--ink, #0f172a);">
-          <strong>${isEn ? "Ada Health Reassurance Principle:" : "مبدأ الطمأنينة الطبية (معيار Ada Health):"}</strong>
+          <strong>${isEn ? "HealthVibe Reassurance Principle:" : "مبدأ الطمأنينة الطبية (معيار HealthVibe):"}</strong>
           <p style="margin: 6px 0 0;">
             ${isEn
               ? "The statistical score is an estimate produced by the model. Your doctor reviews the assessment and makes the clinical decision; the score does not predict your outcome."

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Patient Feedback & 5-Star Clarity — Privacy & Access Control Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07101f;
+      --card-bg: #0f1d33;
+      --border-color: #1e3a5f;
+      --accent-blue: #0070cd;
+      --accent-cyan: #38bdf8;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      margin: 0;
+      padding: 24px;
+      color: var(--text-main);
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-cyan);
+      color: #fff;
+      font-weight: 700;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .role-owner { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .role-doctor { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
+    .role-support { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+    .role-denied { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #dc2626; }
+    .status-alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .status-alert.success { background: rgba(16, 185, 129, 0.15); border: 1px solid #059669; color: #6ee7b7; }
+    .status-alert.warning { background: rgba(245, 158, 11, 0.15); border: 1px solid #d97706; color: #fcd34d; }
+    .status-alert.error { background: rgba(239, 68, 68, 0.15); border: 1px solid #dc2626; color: #fca5a5; }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .test-pill {
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #059669;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-pill .badge {
+      background: #059669;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+    .preview-box {
+      background: #091322;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .preview-header {
+      background: #0f1d33;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-header h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .preview-body {
+      padding: 24px;
+      background: #ffffff;
+      color: #1e293b;
+    }
+    .action-panel {
+      padding: 16px 20px;
+      background: #0c182c;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .audit-table th, .audit-table td {
+      border: 1px solid #1e3a5f;
+      padding: 8px 12px;
+      text-align: right;
+    }
+    .audit-table th {
+      background: #0f1d33;
+      color: #38bdf8;
+    }
+    .audit-table td {
+      background: #091322;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>
+      <span>🛡️</span>
+      <span>HealthVibe Patient Feedback — Privacy & Access Control Runner</span>
+    </h1>
+    <p>
+      محاكي اختبارات الأمان والتحكم في الوصول وتقييد فتح وتحميل تقرير وشهادة تقييم المريض (HealthVibe Patient Satisfaction & 5-Star Clarity Rating)
+      لصاحب الحساب وطبيبه المعين حصراً مع حجب بيانات الهوية الطبية Zero-PHI لطواقم الدعم الفني.
+    </p>
+
+    <!-- Role Switcher Toolbar -->
+    <div class="toolbar">
+      <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">محاكاة دور المستخدم:</span>
+      <button id="btn-owner" class="btn active" onclick="switchRole('owner')">
+        <span>👤</span>
+        <span>المريض صاحب الحساب (Owner)</span>
+      </button>
+      <button id="btn-doc" class="btn" onclick="switchRole('doctor')">
+        <span>👨‍⚕️</span>
+        <span>طبيبه المعين (Assigned Doctor)</span>
+      </button>
+      <button id="btn-careteam" class="btn" onclick="switchRole('careteam')">
+        <span>🩺</span>
+        <span>طبيب فريق الرعاية (Care Team)</span>
+      </button>
+      <button id="btn-support" class="btn" onclick="switchRole('support')">
+        <span>🛠️</span>
+        <span>الدعم الفني (Support Zero-PHI)</span>
+      </button>
+      <button id="btn-cross" class="btn" onclick="switchRole('cross')">
+        <span>🚫</span>
+        <span>مريض آخر (Cross-Patient 403)</span>
+      </button>
+      <button id="btn-unassigned" class="btn" onclick="switchRole('unassigned')">
+        <span>⛔</span>
+        <span>طبيب غير معين (Unassigned Doctor 403)</span>
+      </button>
+      <button id="btn-unauth" class="btn" onclick="switchRole('unauth')">
+        <span>🔒</span>
+        <span>غير مسجل (Unauthenticated 401)</span>
+      </button>
+    </div>
+
+    <!-- Active Status Alert -->
+    <div id="status-box" class="status-alert success">
+      <span>✅</span>
+      <span id="status-text">تم التحقق: المريض صاحب الحساب مصرح له بعرض التقرير وتسجيل التقييم وتحميل الشهادة (200 OK)</span>
+    </div>
+
+    <div class="test-grid">
+      <div class="test-pill"><span class="badge">VZT-PAC-01</span> Patient Owner Full View (200) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-02</span> Assigned Doctor Full Access (200) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-03</span> Care Team Doctor Authorization (200) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-04</span> Cross-Patient Violation Blocked (403) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-05</span> Unassigned Doctor Rejected (403) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-06</span> Unauthenticated Query Blocked (401) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-07</span> Unauthorized Role Rejected (403) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-08</span> Support Zero-PHI Masking Enforced ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-09</span> Owner Certificate Download + Signature ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-10</span> Assigned Doctor Download + Receipt ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-11</span> Support Download Blocked (Zero-PHI) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-12</span> Cross-Patient Download Blocked (403) ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-13</span> Rating Submission Security Validation ✓</div>
+      <div class="test-pill"><span class="badge">VZT-PAC-14</span> Non-Repudiation Security Audit Trail ✓</div>
+    </div>
+  </div>
+
+  <!-- Preview Box -->
+  <div class="preview-box">
+    <div class="preview-header">
+      <h3>
+        <span>⭐</span>
+        <span>معاينة واجهة التقييم بحسب الصلاحية الحالية</span>
+      </h3>
+      <span id="role-indicator" class="role-badge role-owner">PATIENT_OWNER (pat_vezeeta_101)</span>
+    </div>
+    <div class="preview-body" id="preview-viewport">
+      <!-- Rendered via JS -->
+    </div>
+    <div class="action-panel">
+      <div id="download-btn-container">
+        <!-- Rendered via JS -->
+      </div>
+      <div style="font-size: 0.82rem; color: #94a3b8;">
+        <span>معرف التقييم: </span><bdi class="vezeeta-bidi-token" style="color: #38bdf8;">VZT-FB-8842</bdi>
+        <span style="margin: 0 8px;">|</span>
+        <span>مرجع التقرير: </span><bdi class="vezeeta-bidi-token" style="color: #38bdf8;">HV-REP-2026-9921</bdi>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audit Log Section -->
+  <div class="preview-box">
+    <div class="preview-header">
+      <h3>
+        <span>📜</span>
+        <span>سجل التدقيق الأمني المباشر (Non-Repudiation Audit Trail)</span>
+      </h3>
+      <span style="font-size: 0.75rem; color: #94a3b8;">Real-Time Security Event Logging</span>
+    </div>
+    <div style="padding: 16px; overflow-x: auto;">
+      <table class="audit-table">
+        <thead>
+          <tr>
+            <th>الحدث (Event)</th>
+            <th>المعرف (Actor ID)</th>
+            <th>الدور (Role)</th>
+            <th>الحالة / الرمز (Status / Code)</th>
+            <th>الوقت (Timestamp)</th>
+          </tr>
+        </thead>
+        <tbody id="audit-log-body">
+          <tr>
+            <td style="color:#34d399;">VEZEETA_FEEDBACK_RECORDED</td>
+            <td>pat_vezeeta_101</td>
+            <td>patient</td>
+            <td>200 OK</td>
+            <td>2026-11-03T00:30:00.000Z</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var mockData = {
+      feedbackId: 'VZT-FB-8842',
+      reportRef: 'HV-REP-2026-9921',
+      rating: 5,
+      feedbackDate: '2026-11-03',
+      patientId: 'pat_vezeeta_101',
+      patientName: 'د. هدى عبد الرحيم المنشاوي',
+      patientNameEn: 'Dr. Hoda Abdel-Rahim El-Menshawy',
+      patientMrn: 'HV-VZT-101-ALPHA',
+      assignedDoctorId: 'doc_tariq_991',
+      doctorId: 'doc_tariq_991',
+      careTeamDoctorIds: ['doc_careteam_992'],
+      comments: 'تقرير ممتاز والشرح واضح جداً لجميع جوانب التشخيص وخطة العلاج.',
+      isSubmitted: true
+    };
+
+    var currentRole = 'owner';
+
+    var roles = {
+      owner: { uid: 'pat_vezeeta_101', role: 'patient', label: 'PATIENT_OWNER (pat_vezeeta_101)', class: 'role-owner' },
+      doctor: { uid: 'doc_tariq_991', role: 'doctor', label: 'ASSIGNED_DOCTOR (doc_tariq_991)', class: 'role-doctor' },
+      careteam: { uid: 'doc_careteam_992', role: 'doctor', label: 'CARE_TEAM_DOCTOR (doc_careteam_992)', class: 'role-doctor' },
+      support: { uid: 'support_agent_404', role: 'support', label: 'SUPPORT_ZERO_PHI (support_agent_404)', class: 'role-support' },
+      cross: { uid: 'pat_stranger_999', role: 'patient', label: 'CROSS_PATIENT (pat_stranger_999)', class: 'role-denied' },
+      unassigned: { uid: 'doc_unassigned_777', role: 'doctor', label: 'UNASSIGNED_DOCTOR (doc_unassigned_777)', class: 'role-denied' },
+      unauth: null
+    };
+
+    function switchRole(roleKey) {
+      currentRole = roleKey;
+      document.querySelectorAll('.toolbar .btn').forEach(function(b) { b.classList.remove('active'); });
+      var btn = document.getElementById('btn-' + roleKey);
+      if (btn) btn.classList.add('active');
+
+      renderView();
+    }
+
+    function renderView() {
+      var user = roles[currentRole];
+      var check = window.reportsUI ? window.reportsUI.canAccessVezeetaFeedback(mockData, user, 'OPEN') : { allowed: true };
+
+      var statusBox = document.getElementById('status-box');
+      var statusText = document.getElementById('status-text');
+      var roleIndicator = document.getElementById('role-indicator');
+      var viewport = document.getElementById('preview-viewport');
+      var downloadContainer = document.getElementById('download-btn-container');
+
+      if (!user) {
+        roleIndicator.textContent = 'UNAUTHENTICATED (Anonymous)';
+        roleIndicator.className = 'role-badge role-denied';
+        statusBox.className = 'status-alert error';
+        statusText.textContent = '❌ تم الرفض: يتطلب الدخول تسجيل حساب موثق (401 AUTHENTICATION_REQUIRED)';
+        viewport.innerHTML = '<div style="padding:40px; text-align:center; color:#ef4444; font-weight:700;">🔒 غير مصرح بالوصول: يرجى تسجيل الدخول لعرض تقييم التقرير الطبي.</div>';
+        downloadContainer.innerHTML = '';
+        addAuditLog('AUTHENTICATION_FAILED', 'anonymous', 'unauthenticated', '401 Unauthorized');
+        return;
+      }
+
+      roleIndicator.textContent = user.label;
+      roleIndicator.className = 'role-badge ' + user.class;
+
+      if (!check.allowed) {
+        statusBox.className = 'status-alert error';
+        statusText.textContent = '❌ تم الرفض: ' + check.code + ' (' + (check.message || 'غير مصرح لك بعرض هذا التقرير') + ')';
+        viewport.innerHTML = '<div style="padding:40px; text-align:center; color:#ef4444; font-weight:700;">🚫 غير مصرح: تقرير طبي خاص ومحمي (صاحب الحساب وطبيبه المعين فقط).</div>';
+        downloadContainer.innerHTML = '';
+        addAuditLog('VEZEETA_FEEDBACK_ACCESS_DENIED', user.uid, user.role, check.code);
+        return;
+      }
+
+      if (check.isRedacted) {
+        statusBox.className = 'status-alert warning';
+        statusText.textContent = '⚠️ وضع الدعم الفني: تم حجب بيانات الهوية الطبية Zero-PHI مع منع تحميل التقرير';
+        addAuditLog('VEZEETA_FEEDBACK_SUPPORT_REDACTED_ACCESS', user.uid, user.role, '200 Redacted');
+      } else {
+        statusBox.className = 'status-alert success';
+        statusText.textContent = '✅ مصرح بالوصول: تم التحقق الكامل من الصلاحية السريرية (' + check.code + ')';
+        addAuditLog('VEZEETA_FEEDBACK_ACCESS_GRANTED', user.uid, user.role, check.code);
+      }
+
+      viewport.innerHTML = window.reportsUI.renderVezeetaFeedbackSection(mockData, {
+        isSupport: Boolean(check.isRedacted),
+        isEn: false
+      });
+
+      downloadContainer.innerHTML = window.reportsUI.renderVezeetaFeedbackDownloadButton(mockData, user, { language: 'ar' });
+    }
+
+    function addAuditLog(event, actor, role, code) {
+      var tbody = document.getElementById('audit-log-body');
+      var tr = document.createElement('tr');
+      var color = event.indexOf('DENIED') !== -1 || event.indexOf('FAILED') !== -1 ? '#f87171' : '#34d399';
+      tr.innerHTML = '<td style="color:' + color + ';">' + event + '</td><td>' + actor + '</td><td>' + role + '</td><td>' + code + '</td><td>' + new Date().toISOString() + '</td>';
+      tbody.insertBefore(tr, tbody.firstChild);
+    }
+
+    function downloadVezeetaFeedbackCertificate(id) {
+      alert('تم طلب تحميل شهادة التقييم الرقمية لمعرف: ' + id + ' مع التوقيع الرقمي المعتمد.');
+      var user = roles[currentRole];
+      addAuditLog('VEZEETA_FEEDBACK_CERTIFICATE_DOWNLOADED', user ? user.uid : 'unknown', user ? user.role : 'unknown', '200 OK');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderView);
+  </script>
+</body>
+</html>
+

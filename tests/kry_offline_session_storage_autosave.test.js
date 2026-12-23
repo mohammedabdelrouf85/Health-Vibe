@@ -27,7 +27,7 @@ async function runTests() {
   // -----------------------------------------------------------------------------
   // TEST 1: SessionStorage Autosave Engine Verification in app.js
   // -----------------------------------------------------------------------------
-  console.log("▶ TEST 1: SessionStorage Autosave Implementation (Kry Benchmark)");
+  console.log("▶ TEST 1: SessionStorage Autosave Implementation (HealthVibe Benchmark)");
 
   assert.ok(
     appJs.includes("saveAssessmentToSessionStorageSync"),
@@ -106,8 +106,8 @@ async function runTests() {
   assert.ok(translations.en.assessment.offlineBannerDesc, "English translation missing assessment.offlineBannerDesc");
 
   assert.ok(
-    translations.ar.assessment.offlineBannerTitle.includes("انقطاع") || translations.ar.assessment.offlineBannerTitle.includes("Kry"),
-    "Arabic title must mention offline status or Kry standard."
+    translations.ar.assessment.offlineBannerTitle.includes("انقطاع") || translations.ar.assessment.offlineBannerTitle.includes("HealthVibe"),
+    "Arabic title must mention offline status or HealthVibe standard."
   );
   assert.ok(
     translations.ar.assessment.offlineBannerDesc.includes("SessionStorage"),
@@ -118,7 +118,7 @@ async function runTests() {
     "English description must mention SessionStorage."
   );
 
-  console.log("  ✓ 100% Arabic and English parity for Kry offline banner keys.\n");
+  console.log("  ✓ 100% Arabic and English parity for HealthVibe offline banner keys.\n");
 
   // -----------------------------------------------------------------------------
   // TEST 5: Mock Functional Execution of SessionStorage Autosave & Restore

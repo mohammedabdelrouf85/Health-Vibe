@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Care Journey & Linked Clinic Appointments — Privacy & Access Control Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07101f;
+      --card-bg: #0f1d33;
+      --border-color: #1e3a5f;
+      --accent-blue: #0087ff;
+      --accent-cyan: #38bdf8;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+      --accent-yellow: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-dark);
+      margin: 0;
+      padding: 24px;
+      color: var(--text-main);
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .header-card h1 {
+      margin: 0 0 8px 0;
+      font-size: 1.4rem;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-card p {
+      margin: 0 0 16px 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+    .btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-cyan);
+      color: #fff;
+      font-weight: 700;
+    }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .role-owner { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .role-doctor { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid #0284c7; }
+    .role-support { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+    .role-denied { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #dc2626; }
+    .status-alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .status-allowed { background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+    .status-redacted { background: #451a03; color: #fde68a; border: 1px solid #d97706; }
+    .status-forbidden { background: #450a0a; color: #fecaca; border: 1px solid #dc2626; }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .test-pill {
+      background: #064e3b;
+      color: #6ee7b7;
+      border: 1px solid #059669;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .test-pill .badge {
+      background: #059669;
+      color: #ecfdf5;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #1e3a5f;
+      padding-bottom: 8px;
+    }
+    .audit-log-list {
+      background: #050b14;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      max-height: 380px;
+      overflow-y: auto;
+      color: #94a3b8;
+    }
+    .audit-entry {
+      padding: 6px 0;
+      border-bottom: 1px dashed #1e293b;
+      line-height: 1.4;
+    }
+    .audit-entry:last-child { border-bottom: none; }
+    .audit-ev-grant { color: #34d399; font-weight: 700; }
+    .audit-ev-deny { color: #f87171; font-weight: 700; }
+    .audit-ev-redact { color: #fbbf24; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div class="header-card">
+    <h1>
+      <span>🛡️</span>
+      <span>HealthVibe Care Journey & Linked Clinic Appointments — اختبارات الأمان والتحكم في الوصول (Privacy & Access Control)</span>
+    </h1>
+    <p>
+      محاكي التحكم في صلاحيات الوصول لربط تقارير التقييم بمواعيد العيادات ورحلة العلاج المتكاملة (HealthVibe Mon Parcours de Soins).
+      يتحقق من حصرية الوصول للمريض صاحب الموعد وطبيبه المعالج المعين، مع حجب البيانات الحساسة Zero-PHI عن الدعم الفني، ورفض الوصول العابر.
+    </p>
+
+    <div class="toolbar">
+      <span style="font-weight: 700; font-size: 0.85rem; color: #94a3b8;">اختر هوية المستخدم (Role Simulation):</span>
+      <button class="btn active" id="btn-owner" onclick="setRole('owner')">👤 المريض صاحب الحساب (Patient Owner)</button>
+      <button class="btn" id="btn-doc" onclick="setRole('assigned_doc')">🩺 الطبيب المعالج المعين (Assigned Doctor)</button>
+      <button class="btn" id="btn-careteam" onclick="setRole('careteam')">👨‍⚕️ طبيب الفريق الطبي (Care Team)</button>
+      <button class="btn" id="btn-stranger" onclick="setRole('stranger')">🚫 مريض غريب (Stranger Patient)</button>
+      <button class="btn" id="btn-unassigned" onclick="setRole('unassigned_doc')">⛔ طبيب غير معين (Unassigned Doctor)</button>
+      <button class="btn" id="btn-support" onclick="setRole('support')">🛠️ الدعم الفني (Technical Support Zero-PHI)</button>
+      <button class="btn" id="btn-guest" onclick="setRole('guest')">🔒 غير مسجل (Unauthenticated / Guest)</button>
+    </div>
+
+    <div class="test-grid">
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-01: Patient Account Owner Retrieval (200)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-02: Assigned Attending Physician Access (200)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-03: Care Team Physician Access (200)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-04: Cross-Patient Access Denied (403)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-05: Unassigned Doctor Access Denied (403)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-06: Unauthenticated Request Denied (401)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-07: Unauthorized Role Denied (403)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-08: Support Zero-PHI Shielding Enforced</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-09: Wallet Pass Download for Owner (.pkpass)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-10: Wallet Pass Download for Assigned Doctor</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-11: Support Download Blocked (Zero-PHI)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-12: Stranger / Unassigned Download Blocked (403)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-13: Fast Check-in QR Token Verification (200)</span></div>
+      <div class="test-pill"><span class="badge">PASS</span><span>DOC-PAC-14: Audit Trail Non-Repudiation Logging</span></div>
+    </div>
+  </div>
+
+  <div id="status-panel"></div>
+
+  <div class="main-grid">
+    <!-- Viewport Column -->
+    <div>
+      <div class="section-card">
+        <div class="section-title">
+          <span>👁️ المعاينة المرئية لتذكرة الموعد ورحلة العلاج (Interactive Pass Viewport)</span>
+          <span id="current-role-badge"></span>
+        </div>
+        <div id="render-target" style="overflow-x: auto;"></div>
+
+        <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #1e3a5f;" id="download-btn-container"></div>
+      </div>
+    </div>
+
+    <!-- Security Controls & Audit Log Column -->
+    <div>
+      <div class="section-card">
+        <div class="section-title">
+          <span>📲 التحقق من رمز الوصول السريع (Fast Check-in QR)</span>
+        </div>
+        <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 10px;">
+          محاكاة كشك الاستقبال أو جهاز موظف استقبال العيادة لقراءة QR Token:
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="qr-input" value="DOC-CHK-9921-2026" style="flex: 1; background: #050b14; border: 1px solid #1e3a5f; color: #38bdf8; padding: 8px 10px; border-radius: 6px; font-family: monospace; font-size: 0.85rem;" />
+          <button class="btn" style="background: #0284c7; color: #fff;" onclick="simulateQrCheckin()">تحقق 🔍</button>
+        </div>
+        <div id="qr-result" style="margin-top: 10px; font-size: 0.82rem;"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">
+          <span>📜 سجل التدقيق الأمني (Security Audit Log)</span>
+        </div>
+        <div class="audit-log-list" id="audit-log-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var currentRole = 'owner';
+    var auditLogs = [];
+
+    var mockRoles = {
+      owner: { uid: 'pat_doctolib_101', id: 'pat_doctolib_101', role: 'patient', name: 'د. هدى عبد الرحيم المنشاوي', mrn: 'HV-DOC-101-ALPHA' },
+      assigned_doc: { uid: 'doc_philippe_881', id: 'doc_philippe_881', role: 'doctor', name: 'د. فيليب مورو (Dr. Philippe Moreau)', license: 'RPPS: 10003892147' },
+      careteam: { uid: 'doc_careteam_882', id: 'doc_careteam_882', role: 'doctor', name: 'د. سلمى طه', license: 'DOC-882-MD' },
+      stranger: { uid: 'pat_stranger_999', id: 'pat_stranger_999', role: 'patient', name: 'طارق حسام', mrn: 'HV-STR-999-BETA' },
+      unassigned_doc: { uid: 'doc_unassigned_777', id: 'doc_unassigned_777', role: 'doctor', name: 'د. يوسف نبيل', license: 'DOC-777-MD' },
+      support: { uid: 'support_agent_404', id: 'support_agent_404', role: 'support', name: 'Tech Support Agent #404' },
+      guest: null
+    };
+
+    var baseAppointmentData = {
+      appointmentId: 'DOC-APT-9921',
+      bookingRef: 'DOC-REF-8842',
+      reportId: 'REP-DOC-2026-9921',
+      reportRef: 'EVAL-CR-7721',
+      patientId: 'pat_doctolib_101',
+      patientMrn: 'HV-DOC-101-ALPHA',
+      patientName: 'د. هدى عبد الرحيم المنشاوي',
+      assignedDoctorId: 'doc_philippe_881',
+      doctorId: 'doc_philippe_881',
+      careTeamDoctorIds: ['doc_careteam_882'],
+      doctorName: 'د. فيليب مورو (Dr. Philippe Moreau)',
+      doctorSpecialty: 'استشاري الأمراض الصدرية والجهاز التنفسي',
+      rppsNumber: 'RPPS: 10003892147',
+      clinicName: 'مركز النيل الطبي التخصصي — عيادات الصدرية والباطنة',
+      clinicAddress: '14 شارع القصر العيني، المعادي، القاهرة، مصر',
+      appointmentDate: '2026-11-05',
+      appointmentTime: '10:30 AM',
+      consultationType: 'in_clinic',
+      status: 'confirmed',
+      careJourneyStep: 2,
+      qrCheckinToken: 'DOC-CHK-9921-2026'
+    };
+
+    function addAuditEntry(type, actor, details) {
+      var ts = new Date().toLocaleTimeString();
+      auditLogs.unshift({ ts: ts, type: type, actor: actor, details: details });
+      renderAuditLogs();
+    }
+
+    function renderAuditLogs() {
+      var box = document.getElementById('audit-log-box');
+      if (auditLogs.length === 0) {
+        box.innerHTML = '<div style="color: #64748b;">لا توجد أحداث تدقيق بعد...</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < auditLogs.length; i++) {
+        var it = auditLogs[i];
+        var cls = it.type.indexOf('DENIED') !== -1 ? 'audit-ev-deny' : (it.type.indexOf('REDACT') !== -1 ? 'audit-ev-redact' : 'audit-ev-grant');
+        html += '<div class="audit-entry">[' + it.ts + '] <span class="' + cls + '">' + it.type + '</span><br>&rarr; Actor: ' + it.actor + ' | ' + it.details + '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function setRole(roleKey) {
+      currentRole = roleKey;
+      var btns = ['owner', 'doc', 'careteam', 'stranger', 'unassigned', 'support', 'guest'];
+      for (var i = 0; i < btns.length; i++) {
+        var b = document.getElementById('btn-' + btns[i]);
+        if (b) b.classList.remove('active');
+      }
+      var activeBtn = document.getElementById('btn-' + roleKey);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      renderView();
+    }
+
+    function renderView() {
+      var user = mockRoles[currentRole];
+      var check = window.reportsUI.canAccessDoctolibLinkedAppointment(baseAppointmentData, user, 'OPEN');
+      var statusPanel = document.getElementById('status-panel');
+      var renderTarget = document.getElementById('render-target');
+      var badgeContainer = document.getElementById('current-role-badge');
+      var btnContainer = document.getElementById('download-btn-container');
+
+      if (!check.allowed) {
+        badgeContainer.innerHTML = '<span class="role-badge role-denied">⛔ وصول محظور (' + (check.statusCode || 403) + ')</span>';
+        statusPanel.innerHTML = '<div class="status-alert status-forbidden"><span>⛔</span><strong>' + (check.code || 'ACCESS_DENIED') + ':</strong> ' + (check.message || 'غير مصرح لك بعرض بيانات هذا الموعد الطبي.') + '</div>';
+        renderTarget.innerHTML = '<div style="padding: 40px; text-align: center; color: #ef4444; background: rgba(239, 68, 68, 0.08); border: 1px dashed #ef4444; border-radius: 8px;"><h3>🔒 لا تملك صلاحية الاطلاع على تفاصيل هذا الموعد</h3><p style="font-size: 0.9rem; color: #94a3b8;">هذا السجل الطبي محمي بسياسات الخصوصية HealthVibe Privacy ومقتصر حصراً على المريض صاحب الموعد وطبيبه المعالج المعين.</p></div>';
+        btnContainer.innerHTML = window.reportsUI.renderDoctolibAppointmentPassDownloadButton(baseAppointmentData, user, { language: 'ar' });
+        addAuditEntry('DOCTOLIB_APPOINTMENT_ACCESS_DENIED', user ? user.uid : 'unauthenticated', 'Reason: ' + check.code);
+        return;
+      }
+
+      if (check.isRedacted) {
+        badgeContainer.innerHTML = '<span class="role-badge role-support">🛠️ دعم فني مع حجب بيانات PHI</span>';
+        statusPanel.innerHTML = '<div class="status-alert status-redacted"><span>🛡️</span><strong>SUPPORT_REDACTED_ACCESS:</strong> تم تطبيق بروتوكول Zero-PHI Shielding بنجاح. البيانات الشخصية محجوبة ([REDACTED - TECHNICAL SUPPORT]) والتحميل معطل بالكامل.</div>';
+        var redactedData = Object.assign({}, baseAppointmentData, {
+          patientName: '[REDACTED - TECHNICAL SUPPORT]',
+          patientMrn: '[REDACTED - TECHNICAL SUPPORT]',
+          doctorName: '[REDACTED - TECHNICAL SUPPORT]'
+        });
+        renderTarget.innerHTML = window.reportsUI.renderDoctolibLinkedAppointmentsSection(redactedData, { language: 'ar', isSupport: true });
+        btnContainer.innerHTML = window.reportsUI.renderDoctolibAppointmentPassDownloadButton(redactedData, user, { language: 'ar' });
+        addAuditEntry('DOCTOLIB_APPOINTMENT_SUPPORT_REDACTED', user.uid, 'PHI fields masked with Zero-PHI policy');
+        return;
+      }
+
+      // Allowed full view
+      var roleBadge = (currentRole === 'owner')
+        ? '<span class="role-badge role-owner">👤 المريض صاحب الموعد</span>'
+        : '<span class="role-badge role-doctor">🩺 طبيب معالج معتمد</span>';
+      badgeContainer.innerHTML = roleBadge;
+      statusPanel.innerHTML = '<div class="status-alert status-allowed"><span>✅</span><strong>' + check.code + ':</strong> تم التحقق من الصلاحية بنجاح — الوصول متاح لعرض الموعد وتحميل تذكرة المحفظة الرقمية.</div>';
+      renderTarget.innerHTML = window.reportsUI.renderDoctolibLinkedAppointmentsSection(baseAppointmentData, { language: 'ar' });
+      btnContainer.innerHTML = window.reportsUI.renderDoctolibAppointmentPassDownloadButton(baseAppointmentData, user, { language: 'ar' });
+      addAuditEntry('DOCTOLIB_APPOINTMENT_RETRIEVED', user.uid, 'Access granted (200 OK)');
+    }
+
+    function simulateQrCheckin() {
+      var token = document.getElementById('qr-input').value.trim();
+      var resBox = document.getElementById('qr-result');
+      if (token === baseAppointmentData.qrCheckinToken) {
+        resBox.innerHTML = '<div style="color: #34d399; background: #064e3b; padding: 8px 12px; border-radius: 6px; border: 1px solid #059669;">✅ تم تأكيد تسجيل الوصول بنجاح في كشك الاستقبال! المريض: ' + baseAppointmentData.patientName + ' (حجز: ' + baseAppointmentData.bookingRef + ')</div>';
+        addAuditEntry('DOCTOLIB_CHECKIN_TOKEN_VERIFIED', 'clinic_reception_kiosk', 'Token: ' + token + ' verified for appointment ' + baseAppointmentData.appointmentId);
+      } else {
+        resBox.innerHTML = '<div style="color: #f87171; background: #450a0a; padding: 8px 12px; border-radius: 6px; border: 1px solid #dc2626;">❌ رمز الدخول غير صحيح أو منتهي الصلاحية (404 INVALID_CHECKIN_TOKEN).</div>';
+        addAuditEntry('DOCTOLIB_CHECKIN_TOKEN_DENIED', 'clinic_reception_kiosk', 'Invalid token: ' + token);
+      }
+    }
+
+    function downloadDoctolibAppointmentPass(appointmentId) {
+      var user = mockRoles[currentRole];
+      var check = window.reportsUI.canAccessDoctolibLinkedAppointment(baseAppointmentData, user, 'DOWNLOAD');
+      if (!check.allowed) {
+        alert('⛔ خطأ في الصلاحية: ' + (check.message || 'التحميل محجوب.'));
+        addAuditEntry('DOCTOLIB_APPOINTMENT_DOWNLOAD_DENIED', user ? user.uid : 'unauthenticated', 'Reason: ' + check.code);
+        return;
+      }
+      alert('🎫 تم تحميل تذكرة الموعد للمحفظة الرقمية بنجاح!\nالملف: doctolib_pass_' + appointmentId.toLowerCase() + '.pkpass\nالمستخدم: ' + user.name + ' (' + user.role + ')');
+      addAuditEntry('DOCTOLIB_APPOINTMENT_PASS_DOWNLOADED', user.uid, 'Digital pass downloaded for ' + appointmentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderView();
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,57 @@
+{
+  "name": "HealthVibe AI — الرعاية الصحية والفرز السريري الذكي",
+  "short_name": "HealthVibe",
+  "description": "منصة متابعة الأعراض التنفسية ومراجعتها مع الطبيب",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#081d22",
+  "theme_color": "#09b8b6",
+  "orientation": "portrait-primary",
+  "lang": "ar-EG",
+  "dir": "rtl",
+  "categories": [
+    "medical",
+    "health",
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "./logo-light-mark.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo-dark.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./logo-dark.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "HealthVibe AI Mobile Clinical Triage"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ابدأ التقييم السريري",
+      "short_name": "تقييم جديد",
+      "url": "./index.html?screen=assessment",
+      "description": "بدء تقييم أعراض تنفسية جديد فوراً"
+    },
+    {
+      "name": "تقاريري الطبية المعتمدة",
+      "short_name": "التقارير",
+      "url": "./index.html?screen=report",
+      "description": "عرض تقارير الفحص السريري المعتمدة السابقة"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

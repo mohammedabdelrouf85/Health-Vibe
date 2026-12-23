@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HealthVibe Backend Test Runner</title>
+  <style>
+    body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
+    h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
+    .pass { color: #4ade80; font-weight: bold; }
+    .fail { color: #f87171; font-weight: bold; }
+    .summary { margin-top: 20px; padding: 14px; background: #1e293b; border-radius: 8px; border: 1px solid #475569; }
+    .summary.all-pass { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  </style>
+</head>
+<body>
+  <h1>HealthVibe Backend Generation &amp; Dual-Table Linking Test Runner</h1>
+  <div id="results"></div>
+
+  <!-- Browser Shims for CommonJS and Node builtins -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      const errDiv = document.createElement('div');
+      errDiv.className = 'fail';
+      errDiv.textContent = `[SCRIPT_ERROR] line ${line}: ${msg}`;
+      document.getElementById('results').appendChild(errDiv);
+    };
+    window.__dirname = '.';
+    window.process = { env: { REPORT_INTEGRITY_SALT: 'healthvibe-ada-integrity-key-2026' } };
+    window.module = { exports: {} };
+    window.exports = window.module.exports;
+
+    // Simple deterministic HMAC SHA256 fallback for browser testing
+    const cryptoShim = {
+      createHash: function(algo) {
+        return this.createHmac(algo, '');
+      },
+      createHmac: function(algo, secret) {
+        return {
+          update: function(str) {
+            this._str = (this._str || '') + str;
+            return this;
+          },
+          digest: function(encoding) {
+            let hash = 0;
+            const combined = secret + '::' + this._str;
+            for (let i = 0; i < combined.length; i++) {
+              hash = ((hash << 5) - hash) + combined.charCodeAt(i);
+              hash |= 0;
+            }
+            return Math.abs(hash).toString(16).padStart(16, '0') + 'beef1234';
+          }
+        };
+      }
+    };
+
+    // In-memory fs mock
+    const inMemFs = {};
+    const fsShim = {
+      existsSync: function(p) { return Boolean(inMemFs[p]); },
+      mkdirSync: function(p) { inMemFs[p] = true; return true; },
+      writeFileSync: function(p, content) { inMemFs[p] = content; return true; },
+      statSync: function(p) { return { size: (inMemFs[p] || '').length }; }
+    };
+
+    const pathShim = {
+      join: function(...parts) {
+        return parts.join('/').replace(/\/+/g, '/');
+      }
+    };
+
+    window.require = function(mod) {
+      if (mod === 'crypto') return cryptoShim;
+      if (mod === 'fs') return fsShim;
+      if (mod === 'path') return pathShim;
+      if (mod === './audit-service' || mod.indexOf('audit-service') !== -1) {
+        return {
+          logEvent: function(ev) {
+            window._lastAuditEvent = ev;
+          }
+        };
+      }
+      return {};
+    };
+  </script>
+
+  <!-- Load ReportGenerationService -->
+  <script src="../backend/report-generation-service.js"></script>
+
+  <!-- Test Suite Script -->
+  <script>
+    const ReportGenerationService = window.module.exports;
+    const resultsEl = document.getElementById('results');
+
+    let totalTests = 0;
+    let passedTests = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.equal = function(a, b, msg) {
+      if (a != b) throw new Error((msg ? msg + ": " : "") + a + " != " + b);
+    };
+    assert.ok = function(val, msg) {
+      if (!val) throw new Error(msg || "Expected truthy value, got " + val);
+    };
+    assert.throws = function(fn, expectedRegex, msg) {
+      let threw = false;
+      try { fn(); } catch(err) {
+        threw = true;
+        if (expectedRegex && !expectedRegex.test(err.message)) {
+          throw new Error("Expected error matching " + expectedRegex + ", got " + err.message);
+        }
+      }
+      if (!threw) throw new Error("Expected function to throw: " + msg);
+    };
+
+    function runTest(testNum, testTitle, testFn) {
+      totalTests++;
+      const p = document.createElement('div');
+      try {
+        testFn();
+        passedTests++;
+        p.className = 'pass';
+        p.textContent = `[PASS] Test ${testNum}: ${testTitle}`;
+      } catch (err) {
+        p.className = 'fail';
+        p.textContent = `[FAIL] Test ${testNum}: ${testTitle} - ${err.message}`;
+      }
+      resultsEl.appendChild(p);
+    }
+
+    // TEST 1
+    runTest(1, "ReportGenerationService exports HealthVibe assessment, table, file saving, and timeline methods", () => {
+      assert.ok(ReportGenerationService, "ReportGenerationService must be defined");
+      assert.equal(typeof ReportGenerationService.buildNuvoAirAssessment, "function", "buildNuvoAirAssessment");
+      assert.equal(typeof ReportGenerationService.formatBackendNuvoAirSeverity, "function", "formatBackendNuvoAirSeverity");
+      assert.equal(typeof ReportGenerationService.buildBackendNuvoAirSection, "function", "buildBackendNuvoAirSection");
+      assert.equal(typeof ReportGenerationService.saveReportToFile, "function", "saveReportToFile");
+      assert.equal(typeof ReportGenerationService.getReportNuvoAirSummary, "function", "getReportNuvoAirSummary");
+      assert.equal(typeof ReportGenerationService.getPatientVitalsTimeline, "function", "getPatientVitalsTimeline");
+    });
+
+    // TEST 2
+    runTest(2, "Extracts SpO2, RR, Temp (Celsius & Fahrenheit), and Pulse with accurate ATS/ERS clinical tiering", () => {
+      const timing = ReportGenerationService.formatAccurateTimestamps(new Date());
+      const caseData = {
+        vitals: { spO2: 93, respiratoryRate: 24, temperature: 38.2, pulse: 88 },
+        symptoms: { breathingDifficulty: "moderate", coughLevel: "mild", chestPain: "none", duration: "3 days" }
+      };
+      const assessment = ReportGenerationService.buildNuvoAirAssessment(caseData, timing, true);
+      assert.ok(assessment, "Assessment must be defined");
+      assert.equal(assessment.vitals.spO2.value, 93);
+      assert.equal(assessment.vitals.spO2.isHypoxia, true);
+      assert.equal(assessment.vitals.spO2.tierClass, "status-caution");
+      assert.equal(assessment.vitals.respiratoryRate.value, 24);
+      assert.equal(assessment.vitals.respiratoryRate.isTachypnea, true);
+      assert.equal(assessment.vitals.temperature.valueCelsius, 38.2);
+      assert.ok(assessment.vitals.temperature.valueFahrenheit >= 100);
+      assert.equal(assessment.vitals.temperature.isFever, true);
+      assert.equal(assessment.vitals.pulse.value, 88);
+    });
+
+    // TEST 3
+    runTest(3, "Extracts patient-reported symptoms into structured clean list with standardized severity badges", () => {
+      const timing = ReportGenerationService.formatAccurateTimestamps(new Date());
+      const caseData = {
+        symptoms: { breathingDifficulty: "severe", coughLevel: "moderate", chestPain: "mild", duration: "4 days" },
+        asthmaCopd: "Asthmatic since childhood",
+        patientNotes: "Patient reports cold weather triggers"
+      };
+      const assessment = ReportGenerationService.buildNuvoAirAssessment(caseData, timing, false);
+      assert.ok(Array.isArray(assessment.symptoms));
+      assert.equal(assessment.symptoms.length, 3);
+      assert.equal(assessment.symptoms[0].severity, "severe");
+      assert.equal(assessment.symptoms[1].severity, "moderate");
+      assert.equal(assessment.symptoms[2].severity, "mild");
+      assert.equal(assessment.clinicalContext.asthmaCopd, "Asthmatic since childhood");
+    });
+
+    // TEST 4
+    runTest(4, "generateReport saves record into 'reports' table and links atomically into 'patient_history' table", () => {
+      const doctorAuth = { uid: "doc_nuvo_01", role: "doctor", name: "Dr. Khaled Al-Nasser", licenseNumber: "MED-NUVO-881" };
+      const caseData = {
+        id: "case_dual_link_01",
+        patientId: "pat_nuvo_link_01",
+        patientName: "سامي منصور الحربي",
+        patientMrn: "MRN-SAM-901",
+        vitals: { spO2: 96, respiratoryRate: 18, temperature: 36.8, pulse: 74 },
+        symptoms: { breathingDifficulty: "mild", coughLevel: "none", chestPain: "none" }
+      };
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: false });
+      assert.ok(res.success);
+      assert.ok(res.report);
+      assert.ok(res.historyEntry);
+
+      const reportsTable = ReportGenerationService._getReportsTable();
+      assert.ok(reportsTable[res.report.id]);
+      assert.ok(res.report.nuvoairAssessment);
+
+      const historyTable = ReportGenerationService._getPatientHistoryTable();
+      const patHistory = historyTable["pat_nuvo_link_01"];
+      assert.ok(Array.isArray(patHistory));
+      assert.ok(patHistory.length >= 1);
+
+      const entry = patHistory[patHistory.length - 1];
+      assert.equal(entry.linkedReportId, res.report.id);
+      assert.equal(entry.reportRef, res.report.reportRef);
+      assert.ok(entry.nuvoairVitalsSnapshot);
+      assert.equal(entry.nuvoairVitalsSnapshot.spO2, 96);
+    });
+
+    // TEST 5
+    runTest(5, "Builds standalone printable HTML report embedding HealthVibe card, vitals grid, and clean table", () => {
+      const doctorAuth = { uid: "doc_nuvo_02", role: "doctor", name: "Dr. Laila Karim" };
+      const caseData = {
+        id: "case_html_embed_02",
+        patientId: "pat_html_02",
+        vitals: { spO2: 91, respiratoryRate: 26, temperature: 37.8, pulse: 92 },
+        symptoms: { breathingDifficulty: "moderate", coughLevel: "mild", chestPain: "none" }
+      };
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: true });
+      const html = res.report.documentHtml;
+      assert.ok(html.indexOf("nuvoair-vitals-symptoms-card") !== -1);
+      assert.ok(html.indexOf("nuvoair-vitals-grid") !== -1);
+      assert.ok(html.indexOf("nuvoair-symptoms-table") !== -1);
+      assert.ok(html.indexOf('data-vital="spo2"') !== -1);
+      assert.ok(html.indexOf('data-vital="respiratoryRate"') !== -1);
+      assert.ok(html.indexOf('data-vital="temperature"') !== -1);
+      assert.ok(html.indexOf('<bdi') !== -1);
+    });
+
+    // TEST 6
+    runTest(6, "saveReportToFile saves standalone HTML and JSON documents to persistent storage and logs audit event", () => {
+      const doctorAuth = { uid: "doc_nuvo_03", role: "doctor" };
+      const caseData = {
+        id: "case_save_file_03",
+        patientId: "pat_save_file_03",
+        vitals: { spO2: 98, respiratoryRate: 15, temperature: 37.0 }
+      };
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth, { isEn: true, saveToFile: true });
+      assert.ok(res.filePersistence);
+      assert.ok(res.filePersistence.htmlFilePath);
+
+      const directSave = ReportGenerationService.saveReportToFile(res.report.reportRef);
+      assert.ok(directSave.success);
+      assert.equal(directSave.reportRef, res.report.reportRef);
+
+      const audits = ReportGenerationService.getReportSecurityAuditEvents(res.report.reportRef);
+      const persistedEvents = audits.filter(e => e.eventType === "REPORT_FILE_PERSISTED");
+      assert.ok(persistedEvents.length >= 1);
+    });
+
+    // TEST 7
+    runTest(7, "Flags critical hypoxemia (SpO2 < 90%) and tachypnea, triggering NUVOAIR_CRITICAL_VITALS_TRIGGERED", () => {
+      const doctorAuth = { uid: "doc_nuvo_04", role: "doctor" };
+      const criticalCase = {
+        id: "case_critical_alert_04",
+        patientId: "pat_crit_04",
+        vitals: { spO2: 88, respiratoryRate: 34, temperature: 39.1, pulse: 120 },
+        symptoms: { breathingDifficulty: "severe", chestPain: "severe" }
+      };
+      const res = ReportGenerationService.generateReport(criticalCase, doctorAuth, { isEn: false });
+      assert.equal(res.nuvoairAssessment.criticalTriggers.hasCriticalAlert, true);
+      assert.equal(res.nuvoairAssessment.criticalTriggers.isSevereHypoxia, true);
+      assert.equal(res.nuvoairAssessment.criticalTriggers.isSevereTachypnea, true);
+      assert.equal(res.nuvoairAssessment.criticalTriggers.isHighFever, true);
+
+      const audits = ReportGenerationService.getReportSecurityAuditEvents(res.report.reportRef);
+      const alertEvent = audits.find(e => e.eventType === "NUVOAIR_CRITICAL_VITALS_TRIGGERED");
+      assert.ok(alertEvent, "Must log NUVOAIR_CRITICAL_VITALS_TRIGGERED");
+    });
+
+    // TEST 8
+    runTest(8, "getReportNuvoAirSummary returns structured summary and redacts patient notes for support role", () => {
+      const doctorAuth = { uid: "doc_nuvo_05", role: "doctor" };
+      const caseData = {
+        id: "case_support_redact_05",
+        patientId: "pat_support_05",
+        vitals: { spO2: 95, respiratoryRate: 18, temperature: 37.1 },
+        patientNotes: "Private clinical notes: Patient feeling severe emotional anxiety."
+      };
+      const res = ReportGenerationService.generateReport(caseData, doctorAuth);
+      const reportRef = res.report.reportRef;
+
+      const docSummary = ReportGenerationService.getReportNuvoAirSummary(reportRef, doctorAuth);
+      assert.ok(docSummary.success);
+      assert.equal(docSummary.isSupportRedacted, false);
+      assert.equal(docSummary.nuvoairAssessment.clinicalContext.patientNotes, "Private clinical notes: Patient feeling severe emotional anxiety.");
+
+      const supportAuth = { uid: "support_agent_09", role: "support", isSupport: true };
+      const supportSummary = ReportGenerationService.getReportNuvoAirSummary(reportRef, supportAuth);
+      assert.ok(supportSummary.success);
+      assert.equal(supportSummary.isSupportRedacted, true);
+      assert.ok(supportSummary.nuvoairAssessment.clinicalContext.patientNotes.indexOf("Redacted") !== -1);
+    });
+
+    // TEST 9
+    runTest(9, "getPatientVitalsTimeline queries patient_history and builds chronological SpO2, RR, and Temp progression", () => {
+      const doctorAuth = { uid: "doc_nuvo_06", role: "doctor" };
+      const patientId = "pat_timeline_patient_99";
+
+      ReportGenerationService.generateReport({
+        id: "case_timeline_day1",
+        patientId: patientId,
+        encounterDate: "2026-10-25",
+        vitals: { spO2: 91, respiratoryRate: 26, temperature: 38.6 },
+        symptoms: { breathingDifficulty: "severe" }
+      }, doctorAuth);
+
+      ReportGenerationService.generateReport({
+        id: "case_timeline_day3",
+        patientId: patientId,
+        encounterDate: "2026-10-27",
+        vitals: { spO2: 95, respiratoryRate: 19, temperature: 37.4 },
+        symptoms: { breathingDifficulty: "moderate" }
+      }, doctorAuth);
+
+      ReportGenerationService.generateReport({
+        id: "case_timeline_day5",
+        patientId: patientId,
+        encounterDate: "2026-10-29",
+        vitals: { spO2: 98, respiratoryRate: 16, temperature: 36.9 },
+        symptoms: { breathingDifficulty: "none" }
+      }, doctorAuth);
+
+      const timelineRes = ReportGenerationService.getPatientVitalsTimeline(patientId, doctorAuth);
+      assert.ok(timelineRes.success);
+      assert.equal(timelineRes.totalAssessments, 3);
+      assert.equal(timelineRes.timeline[0].spO2, 91);
+      assert.equal(timelineRes.timeline[1].spO2, 95);
+      assert.equal(timelineRes.timeline[2].spO2, 98);
+    });
+
+    // TEST 10
+    runTest(10, "Enforces strict RBAC: Prevents unassigned patients from accessing another patient's vitals timeline", () => {
+      const patientAAuth = { uid: "pat_patient_A", role: "patient" };
+      const patientBAuth = { uid: "pat_patient_B", role: "patient" };
+
+      assert.throws(() => {
+        ReportGenerationService.getPatientVitalsTimeline("pat_patient_B", patientAAuth);
+      }, /FORBIDDEN_CROSS_PATIENT_ACCESS/);
+
+      assert.throws(() => {
+        ReportGenerationService.generateReport({ id: "case_hack_01", patientId: "pat_01" }, patientAAuth);
+      }, /PERMISSION_DENIED/);
+    });
+
+    const sumDiv = document.createElement('div');
+    sumDiv.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
+    sumDiv.innerHTML = `<strong>Results: ${passedTests} / ${totalTests} tests passed (${Math.round((passedTests/totalTests)*100)}%)</strong>`;
+    resultsEl.appendChild(sumDiv);
+  </script>
+</body>
+</html>

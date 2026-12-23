@@ -259,14 +259,14 @@ function buildResultReadyEmail({
         </ul>
       </div>
 
-      <!-- Doctolib Digital Verification Seal -->
+      <!-- HealthVibe Digital Verification Seal -->
       <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px 16px; margin: 20px 0; font-size: 13px; color: #166534; line-height: 1.5;">
-        ✅ <strong>اعتماد سريري موثق (Doctolib Standard):</strong> هذا التقرير موقع رقمياً ومطابق لمعايير الحوكمة السريرية، ومتاح للمعاينة والطباعة وصرف الأدوية.
+        ✅ <strong>اعتماد سريري موثق (HealthVibe Standard):</strong> هذا التقرير موقع رقمياً ومطابق لمعايير الحوكمة السريرية، ومتاح للمعاينة والطباعة وصرف الأدوية.
       </div>
 
-      <!-- Kry Zero-PHI Security Notice -->
+      <!-- HealthVibe Zero-PHI Security Notice -->
       <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 16px; margin: 18px 0; font-size: 13px; color: #1e40af; line-height: 1.5;">
-        🔒 <strong>حماية وتشفير البيانات الطبية (معيار Kry):</strong> حرصاً على سرية بياناتك الصحية، رابط التقرير مشفر ومحمي برمز أمان رقمي (Signed URL) ويتطلب تسجيل الدخول للتحقق من هويتك كصاحب الملف قبل عرض الوصفة الطبية والتشخيص.
+        🔒 <strong>حماية وتشفير البيانات الطبية (معيار HealthVibe):</strong> حرصاً على سرية بياناتك الصحية، رابط التقرير مشفر ومحمي برمز أمان رقمي (Signed URL) ويتطلب تسجيل الدخول للتحقق من هويتك كصاحب الملف قبل عرض الوصفة الطبية والتشخيص.
       </div>
 
       <!-- Action CTA -->
@@ -403,9 +403,9 @@ function buildNewCaseForDoctorEmail({
         </a>
       </div>
 
-      <!-- Doctolib Security & Privacy Notice -->
+      <!-- HealthVibe Security & Privacy Notice -->
       <div style="background: #f1f5f9; border-right: 4px solid #64748b; border-radius: 6px; padding: 12px 14px; font-size: 12px; color: #475569; line-height: 1.5;">
-        🔒 <strong>إشعار سرية وخصوصية طبية (Doctolib Standard):</strong> هذا البريد موجه حصرياً للطبيب المعالج المعتمد ويخضع لقوانين سرية السجلات الصحية (HIPAA / GDPR). لا تقم بإعادة توجيهه لأي أطراف غير مصرح لها.
+        🔒 <strong>إشعار سرية وخصوصية طبية (HealthVibe Standard):</strong> هذا البريد موجه حصرياً للطبيب المعالج المعتمد ويخضع لقوانين سرية السجلات الصحية (HIPAA / GDPR). لا تقم بإعادة توجيهه لأي أطراف غير مصرح لها.
       </div>
     </div>
 

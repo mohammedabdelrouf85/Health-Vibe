@@ -48,6 +48,17 @@ window.dismissLoader = dismissLoader;
 const publicSite = document.getElementById("publicSite");
 const authScreen = document.getElementById("authScreen");
 const app = document.getElementById("app");
+
+/** Data the doctor and patient screens share while the app is open. */
+const state = {
+  doctorQueue: [],
+  appointments: [],
+  cases: [],
+  patientCases: [],
+  patientHistory: [],
+  isLoading: false,
+  isHistoryLoading: false
+};
 const toast = document.getElementById("toast");
 const srStatus = document.getElementById("srStatus");
 const screenTitle = document.getElementById("screenTitle");
@@ -596,21 +607,45 @@ function hasPermission(permission) {
   return perms.includes(permission);
 }
 
-function canAccessScreen(screenName) {
+function canAccessScreen(screenName, targetRole) {
   const user = (typeof getActiveUser === "function") ? getActiveUser() : ((typeof auth !== "undefined" && auth) ? auth.currentUser : null);
   const isOwner = Boolean(user && isOwnerUser(user));
-  // Resolve the active role: respect selectedRole (owner may be testing as patient/doctor).
-  const role = normalizeRole((typeof selectedRole !== "undefined" && selectedRole) ? selectedRole : (user?.role || ROLES.PATIENT), isOwner);
+  // Resolve the active role: respect targetRole, selectedRole, or user.role
+  const effectiveRole = targetRole || ((typeof selectedRole !== "undefined" && selectedRole) ? selectedRole : (user?.role || ROLES.PATIENT));
+  const role = normalizeRole(effectiveRole, isOwner && !targetRole);
   if (screenName === "verification" && tempAllowDoctorApplication && role === ROLES.PATIENT) {
     return true;
   }
   const allowed = ROLE_ALLOWED_SCREENS[role] || ROLE_ALLOWED_SCREENS[ROLES.PATIENT];
-  if (role === ROLES.SUPER_ADMIN) {
-    return allowed.includes(screenName);
-  }
-  return allowed.includes(screenName);
+  return Boolean(allowed && allowed.includes(screenName));
 }
-window.setSelectedRole = function(r) { selectedRole = r; };
+window.setSelectedRole = function(r) {
+  selectedRole = r;
+  const displayRole = normalizeRole(r);
+  if (typeof accountLabel !== "undefined" && accountLabel) {
+    accountLabel.textContent = currentLanguage === "en"
+      ? (englishRoleLabels[displayRole] || englishRoleLabels.patient)
+      : (roleLabels[displayRole] || roleLabels.patient);
+  }
+  if (typeof updateEmailVerificationUI === "function") {
+    try {
+      updateEmailVerificationUI((typeof auth !== "undefined" && auth) ? auth.currentUser : null);
+    } catch(e) {}
+  }
+  if (typeof updateNavVisibility === "function") {
+    updateNavVisibility();
+  }
+  if (typeof updateMobileBottomNav === "function") {
+    updateMobileBottomNav();
+  }
+  const curScreen = window.activeScreen || (typeof activeScreen !== "undefined" ? activeScreen : null);
+  if (curScreen && typeof canAccessScreen === "function" && !canAccessScreen(curScreen, r)) {
+    const fallback = typeof getRoleDefaultScreen === "function" ? getRoleDefaultScreen(r) : "patient";
+    if (typeof showScreen === "function") {
+      showScreen(fallback);
+    }
+  }
+};
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -1669,8 +1704,22 @@ function applyLanguage(language) {
     renderReportScreen(window._selectedReportCaseId || null);
   } else if (activeScreenName === "pending" && typeof renderPendingScreen === "function") {
     renderPendingScreen();
-  } else if (activeScreenName === "doctor" && typeof renderDoctorQueue === "function") {
-    renderDoctorQueue();
+  } else if (activeScreenName === "doctor") {
+    if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner(language === "en");
+    }
+    if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher(language === "en");
+    }
+    if (currentDoctorWorkspaceMode === "branches" && window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchesManagement === "function") {
+      window.HealthVibes.DoctorUI.renderDoctorBranchesManagement(language === "en");
+    } else if (currentDoctorWorkspaceMode === "analytics" && typeof renderDoctorAnalyticsDashboard === "function") {
+      renderDoctorAnalyticsDashboard();
+    } else if (currentDoctorWorkspaceMode === "history" && typeof renderDoctorReviewedHistory === "function") {
+      renderDoctorReviewedHistory();
+    } else if (typeof renderDoctorQueue === "function") {
+      renderDoctorQueue();
+    }
   } else if (activeScreenName === "history" && typeof renderPatientHistory === "function") {
     renderPatientHistory();
   } else if (activeScreenName === "appointments" && typeof renderAppointmentsScreen === "function") {
@@ -2139,6 +2188,7 @@ function clearActiveSession() {
     purgeSensitiveLegacyStorage();
     localStorage.removeItem("hv_active_screen");
     localStorage.removeItem("hv_remember_me");
+    sessionStorage.removeItem("hv_active_screen");
     document.documentElement.classList.remove("hv-has-session");
     if (window.HealthVibes && window.HealthVibes.AuthService && typeof window.HealthVibes.AuthService.clearActiveSession === "function") {
       window.HealthVibes.AuthService.clearActiveSession();
@@ -3761,8 +3811,14 @@ function isCaseApprovedForPatient(c) {
 }
 
 function maskUnapprovedPatientCase(c) {
-  if (!c || isCaseApprovedForPatient(c)) return c;
+  if (!c) return c;
   const masked = { ...c };
+  if (!masked.includePrivateNotesInReport) {
+    masked.privateDoctorNotes = null;
+    masked.privateNotes = null;
+    masked.doctorPrivateNotes = null;
+  }
+  if (isCaseApprovedForPatient(c)) return masked;
   [
     "result",
     "risk",
@@ -4259,7 +4315,8 @@ async function updateCaseStatus(id, newStatus, note, extraFields = {}) {
         } : null),
         reportRef: extraFields.reportRef || "",
         reviewedRevision: extraFields.reviewedRevision !== undefined ? extraFields.reviewedRevision : null,
-        expectedRevision: extraFields.expectedRevision !== undefined ? extraFields.expectedRevision : null
+        expectedRevision: extraFields.expectedRevision !== undefined ? extraFields.expectedRevision : null,
+        signatureStyle: extraFields.signatureStyle || (window.HealthVibes?.DoctorUI?.getDoctorSignatureStyle ? window.HealthVibes.DoctorUI.getDoctorSignatureStyle() : (window._activeDoctorSignatureStyle || "calligraphy"))
       })
     });
     if (!res || res.success !== true || res.saved !== true) {
@@ -4312,6 +4369,7 @@ let currentDoctorQueueFilter = 'all';
 let currentDoctorPriorityFilter = 'all';
 let currentDoctorQueueSort = 'priority_desc'; // red, then yellow, then green (#211)
 let currentDoctorQueueSearch = '';
+let currentDoctorQuickFilter = 'all';
 
 // Missing approved fields remain missing; never synthesize clinical content.
 function recordedClinicalText(value, isEn) {
@@ -4323,10 +4381,18 @@ function getRecordedClinicalContent(record, isEn) {
   const saved = Array.isArray(c.recommendations)
     ? c.recommendations.filter(value => typeof value === "string" && value.trim()).map(value => value.trim())
     : parseDoctorRecommendations(c.recommendation);
+  const inv = Array.isArray(c.investigations)
+    ? c.investigations
+    : (Array.isArray(c.orderedInvestigations)
+      ? c.orderedInvestigations
+      : (Array.isArray(record?.investigations)
+        ? record.investigations
+        : (Array.isArray(record?.orderedInvestigations) ? record.orderedInvestigations : [])));
   return {
     diag: recordedClinicalText(c.clinicalDiagnosis, isEn),
     meds: recordedClinicalText(c.medications, isEn),
-    recs: saved.length ? saved : [recordedClinicalText(null, isEn)]
+    recs: saved.length ? saved : [recordedClinicalText(null, isEn)],
+    investigations: inv
   };
 }
 
@@ -4346,11 +4412,21 @@ function getRecordedDoctorIdentity(record, isEn) {
 function applyApprovedReportSnapshot(record) {
   const snapshot = record && record.reportSnapshot;
   if (!snapshot) return record;
+  const inv = snapshot.clinicalContent?.investigations
+    || snapshot.clinicalContent?.orderedInvestigations
+    || snapshot.investigations
+    || snapshot.orderedInvestigations
+    || record.investigations
+    || record.orderedInvestigations
+    || [];
   return {
     ...record,
     ...(snapshot.patient || {}),
     ...(snapshot.caseDetails || {}),
     ...(snapshot.clinicalContent || {}),
+    investigations: inv,
+    orderedInvestigations: inv,
+    doctorIdentity: snapshot.doctorIdentity || record.doctorIdentity,
     reportVersion: snapshot.versions?.reportVersion || record.reportVersion,
     modelVersion: snapshot.versions?.modelVersion || snapshot.versions?.model_version || record.modelVersion || record.model_version,
     model_version: snapshot.versions?.model_version || snapshot.versions?.modelVersion || record.model_version || record.modelVersion,
@@ -4783,13 +4859,485 @@ window.setDoctorQueueSort = function(sortKey) {
   renderDoctorQueueItems(state.doctorQueue || []);
 };
 
-window.setDoctorQueueSearch = function(value) {
+let _doctorSearchDebounceTimer = null;
+window.setDoctorQueueSearch = function(value, immediate = false) {
   currentDoctorQueueSearch = String(value || "").trim().toLowerCase();
+  const clearBtn = document.getElementById("doctorPatientSearchClearBtn");
+  if (clearBtn) {
+    clearBtn.style.display = currentDoctorQueueSearch ? "inline-flex" : "none";
+  }
+
+  if (immediate) {
+    if (_doctorSearchDebounceTimer) {
+      clearTimeout(_doctorSearchDebounceTimer);
+      _doctorSearchDebounceTimer = null;
+    }
+    renderDoctorQueueItems(state.doctorQueue || []);
+    return;
+  }
+
+  if (_doctorSearchDebounceTimer) clearTimeout(_doctorSearchDebounceTimer);
+  _doctorSearchDebounceTimer = setTimeout(() => {
+    _doctorSearchDebounceTimer = null;
+    renderDoctorQueueItems(state.doctorQueue || []);
+  }, 120);
+};
+
+window.navigateDoctorQueue = function(direction) {
+  if (window.HealthVibes?.DoctorUI?.navigateDoctorQueue) {
+    return window.HealthVibes.DoctorUI.navigateDoctorQueue(direction);
+  }
+};
+
+window.clearDoctorPatientSearch = function() {
+  currentDoctorQueueSearch = '';
+  const searchInput = document.getElementById("doctorPatientSearchInput");
+  if (searchInput) {
+    searchInput.value = '';
+    searchInput.focus();
+  }
+  const clearBtn = document.getElementById("doctorPatientSearchClearBtn");
+  if (clearBtn) clearBtn.style.display = "none";
   renderDoctorQueueItems(state.doctorQueue || []);
 };
 
-window.applyDiagPreset = function(presetKey) {
+window.focusDoctorPatientSearch = function() {
+  const searchInput = document.getElementById("doctorPatientSearchInput");
+  if (searchInput) {
+    searchInput.focus();
+    searchInput.select();
+    searchInput.classList.add("focus-pulse-highlight");
+    setTimeout(() => searchInput.classList.remove("focus-pulse-highlight"), 1200);
+  }
+};
+
+window.setDoctorQuickFilter = function(quickKey) {
+  currentDoctorQuickFilter = quickKey || "all";
+  const filterTabsContainer = document.getElementById("doctorQueueFilterTabs");
+  if (filterTabsContainer) {
+    filterTabsContainer.querySelectorAll(".practo-chip-btn").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.quick === currentDoctorQuickFilter);
+    });
+  }
+  renderDoctorQueueItems(state.doctorQueue || []);
+};
+
+window.resetDoctorQueueFilters = function() {
+  currentDoctorQueueSearch = '';
+  currentDoctorQueueFilter = 'all';
+  currentDoctorPriorityFilter = 'all';
+  currentDoctorQuickFilter = 'all';
+  currentDoctorQueueSort = 'waiting_desc';
+
+  const searchInput = document.getElementById("doctorPatientSearchInput");
+  if (searchInput) searchInput.value = '';
+
+  const clearBtn = document.getElementById("doctorPatientSearchClearBtn");
+  if (clearBtn) clearBtn.style.display = "none";
+
+  const prioritySelect = document.getElementById("doctorPrioritySelect");
+  if (prioritySelect) prioritySelect.value = 'all';
+
+  const sortSelect = document.getElementById("doctorQueueSortSelect");
+  if (sortSelect) sortSelect.value = 'waiting_desc';
+
+  const filterTabsContainer = document.getElementById("doctorQueueFilterTabs");
+  if (filterTabsContainer) {
+    filterTabsContainer.querySelectorAll(".status-filter-tab").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === "all");
+    });
+    filterTabsContainer.querySelectorAll(".practo-chip-btn").forEach(btn => {
+      btn.classList.toggle("is-active", btn.dataset.quick === "all");
+    });
+  }
+
+  renderDoctorQueueItems(state.doctorQueue || []);
+  if (typeof showToast === "function") {
+    const isEn = (currentLanguage === "en");
+    showToast(isEn ? "Search & filters reset" : "تمت إعادة ضبط خيارات البحث والتصفية");
+  }
+};
+
+// ===========================================================================
+// ROLOGY REVIEWED CASES HISTORY & ARCHIVE CONTROLLERS
+// ===========================================================================
+
+let currentDoctorWorkspaceMode = 'worklist'; // 'worklist' | 'history'
+let currentDoctorArchiveSearch = '';
+let currentDoctorArchiveDateFilter = 'all';
+let currentDoctorArchivePriorityFilter = 'all';
+let currentDoctorArchiveSort = 'date_desc';
+let currentDoctorAnalyticsTimeframe = 'today';
+let currentDoctorUpcomingApptFilter = 'all';
+
+// The two rows of doctor tabs share one screen: opening a view from one row closes the other row's views.
+function hideDoctorSections(sectionIds, tabIds, activeClass) {
+  sectionIds.forEach(id => {
+    const section = document.getElementById(id);
+    if (section) section.style.display = "none";
+  });
+  tabIds.forEach(id => {
+    const tab = document.getElementById(id);
+    if (tab) {
+      tab.classList.remove(activeClass);
+      tab.setAttribute("aria-selected", "false");
+    }
+  });
+}
+
+window.setDoctorWorkspaceMode = function(mode) {
+  currentDoctorWorkspaceMode = (mode === 'history' || mode === 'analytics' || mode === 'branches') ? mode : 'worklist';
+  hideDoctorSections(["doctorAssignedPatientsView", "doctorApprovedReportsView"],
+    ["tabDoctorPendingQueue", "tabDoctorAssignedPatients", "tabDoctorApprovedReports"], "active");
+  if (currentDoctorWorkspaceMode === 'worklist') {
+    const pendingTab = document.getElementById("tabDoctorPendingQueue");
+    if (pendingTab) {
+      pendingTab.classList.add("active");
+      pendingTab.setAttribute("aria-selected", "true");
+    }
+  }
+  const worklistTab = document.getElementById("tabDoctorWorklist");
+  const historyTab = document.getElementById("tabDoctorReviewedHistory");
+  const analyticsTab = document.getElementById("tabDoctorAnalytics");
+  const branchesTab = document.getElementById("tabDoctorBranches");
+  const worklistLayout = document.getElementById("doctorWorkspaceLayout");
+  const historySection = document.getElementById("doctorReviewedHistorySection");
+  const analyticsSection = document.getElementById("doctorAnalyticsSection");
+  const branchesSection = document.getElementById("doctorBranchesSection");
+
+  if (worklistTab) {
+    worklistTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'worklist');
+    worklistTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'worklist' ? "true" : "false");
+  }
+  if (historyTab) {
+    historyTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'history');
+    historyTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'history' ? "true" : "false");
+  }
+  if (analyticsTab) {
+    analyticsTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'analytics');
+    analyticsTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'analytics' ? "true" : "false");
+  }
+  if (branchesTab) {
+    branchesTab.classList.toggle("is-active", currentDoctorWorkspaceMode === 'branches');
+    branchesTab.setAttribute("aria-selected", currentDoctorWorkspaceMode === 'branches' ? "true" : "false");
+  }
+
+  if (currentDoctorWorkspaceMode === 'history') {
+    if (worklistLayout) worklistLayout.style.display = "none";
+    if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
+    if (historySection) {
+      historySection.style.display = "block";
+      renderDoctorReviewedHistory();
+    }
+  } else if (currentDoctorWorkspaceMode === 'analytics') {
+    if (worklistLayout) worklistLayout.style.display = "none";
+    if (historySection) historySection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
+    if (analyticsSection) {
+      analyticsSection.style.display = "block";
+      renderDoctorAnalyticsDashboard();
+    }
+  } else if (currentDoctorWorkspaceMode === 'branches') {
+    if (worklistLayout) worklistLayout.style.display = "none";
+    if (historySection) historySection.style.display = "none";
+    if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) {
+      branchesSection.style.display = "block";
+      if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchesManagement === "function") {
+        window.HealthVibes.DoctorUI.renderDoctorBranchesManagement(currentLanguage === "en");
+      }
+    }
+  } else {
+    if (historySection) historySection.style.display = "none";
+    if (analyticsSection) analyticsSection.style.display = "none";
+    if (branchesSection) branchesSection.style.display = "none";
+    if (worklistLayout) worklistLayout.style.display = "grid";
+    renderDoctorQueue();
+  }
+};
+
+window.setDoctorAnalyticsTimeframe = function(timeframe) {
+  currentDoctorAnalyticsTimeframe = timeframe || 'today';
+  renderDoctorAnalyticsDashboard();
+};
+
+window.setDoctorUpcomingApptFilter = function(filter) {
+  currentDoctorUpcomingApptFilter = filter || 'all';
+  renderDoctorAnalyticsDashboard();
+};
+
+window.renderDoctorAnalyticsDashboard = async function() {
+  const container = document.getElementById("doctorAnalyticsSection");
+  if (!container) return;
+
+  const startLoadMs = (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
+  const isEn = (currentLanguage === "en");
+  let analyticsData = null;
+
+  // 1. Authoritative Backend Fetch (Verified Doctor)
+  if (typeof callBackend === "function" && selectedRole === ROLES.DOCTOR) {
+    try {
+      const qParams = new URLSearchParams({
+        timeframe: currentDoctorAnalyticsTimeframe || 'today',
+        apptFilter: currentDoctorUpcomingApptFilter || 'all',
+        lang: currentLanguage || 'ar'
+      });
+      const res = await callBackend(`/api/doctor/analytics?${qParams.toString()}`);
+      if (res && res.ok) {
+        analyticsData = res;
+      }
+    } catch (e) {
+      // Graceful offline fallback to local calculations
+    }
+  }
+
+  // 2. Client-side Local Fallback
+  if (!analyticsData) {
+    const cases = state.doctorQueue || [];
+    const appointments = state.appointments || [];
+
+    if (window.HealthVibes?.DoctorUI?.calculateDoctorAnalytics) {
+      analyticsData = window.HealthVibes.DoctorUI.calculateDoctorAnalytics(cases, appointments, {
+        timeframe: currentDoctorAnalyticsTimeframe,
+        appointmentFilter: currentDoctorUpcomingApptFilter,
+        isEn
+      });
+    }
+  }
+
+  if (analyticsData && window.HealthVibes?.DoctorUI?.renderDoctorAnalyticsDashboardHtml) {
+    const apptsBadge = document.getElementById("doctorUpcomingApptsCount");
+    if (apptsBadge && Array.isArray(analyticsData.upcomingAppointments)) {
+      apptsBadge.textContent = String(analyticsData.upcomingAppointments.length);
+    }
+
+    container.innerHTML = window.HealthVibes.DoctorUI.renderDoctorAnalyticsDashboardHtml(analyticsData, isEn);
+    const duration = Math.round(((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now()) - startLoadMs);
+    if (window.HealthVibes?.DoctorUI?.recordDoctorAnalyticsLoadMetric) {
+      window.HealthVibes.DoctorUI.recordDoctorAnalyticsLoadMetric('dashboard', duration);
+    }
+    const latencyEl = document.getElementById("doctorAnalyticsLatency");
+    if (latencyEl) {
+      latencyEl.textContent = String(duration);
+    }
+  }
+};
+
+window.handleDoctorExamineAppt = function(caseId) {
+  const startMs = (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
+  setDoctorWorkspaceMode('worklist');
+  if (typeof selectDoctorCase === "function" && caseId) {
+    selectDoctorCase(caseId);
+  }
+  const duration = Math.round(((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now()) - startMs);
+  if (window.HealthVibes?.DoctorUI?.recordDoctorAnalyticsLoadMetric) {
+    window.HealthVibes.DoctorUI.recordDoctorAnalyticsLoadMetric(`examine-${caseId}`, duration);
+  }
+};
+
+window.handleDoctorViewPatientDossier = function(caseId) {
+  const startMs = (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
+  setDoctorWorkspaceMode('worklist');
+  if (typeof selectDoctorCase === "function" && caseId) {
+    selectDoctorCase(caseId);
+    if (typeof switchReviewTab === "function") {
+      switchReviewTab('history');
+    }
+  }
+  const duration = Math.round(((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now()) - startMs);
+  if (window.HealthVibes?.DoctorUI?.recordDoctorAnalyticsLoadMetric) {
+    window.HealthVibes.DoctorUI.recordDoctorAnalyticsLoadMetric(`dossier-${caseId}`, duration);
+  }
+};
+
+window.handleDoctorSendApptReminder = async function(apptId) {
+  const isEn = (currentLanguage === "en");
+  let result = null;
+  if (typeof callBackend === "function" && selectedRole === ROLES.DOCTOR && apptId) {
+    try {
+      result = await callBackend(`/api/doctor/appointments/${encodeURIComponent(apptId)}/reminder`, {
+        method: 'POST',
+        body: JSON.stringify({ appointmentId: apptId })
+      });
+    } catch (e) {
+      result = null;
+    }
+  }
+  if (typeof showToast === "function") {
+    showToast(result && result.delivered === true
+      ? (isEn ? "Appointment reminder sent to patient" : "تم إرسال تذكير الموعد للمريض")
+      : (isEn ? "⚠️ The reminder was not sent. Please contact the patient directly." : "⚠️ التذكير لم يتم إرساله. يرجى التواصل مع المريض مباشرة."));
+  }
+};
+
+window.renderDoctorReviewedHistory = async function() {
+  const container = document.getElementById("doctorReviewedHistorySection");
+  if (!container) return;
+
+  const startLoadMs = (typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now();
   const isEn = currentLanguage === "en";
+  let reviewedCases = [];
+  let isBackendConnected = false;
+
+  // Attempt to fetch from backend authoritative endpoint if logged in as doctor
+  if (typeof callBackend === "function" && selectedRole === ROLES.DOCTOR) {
+    try {
+      const qParams = new URLSearchParams({
+        search: currentDoctorArchiveSearch || '',
+        dateFilter: currentDoctorArchiveDateFilter || 'all',
+        priority: currentDoctorArchivePriorityFilter || 'all',
+        sort: currentDoctorArchiveSort || 'date_desc',
+        lang: currentLanguage || 'ar'
+      });
+      const res = await callBackend(`/api/doctor/reviewed-cases?${qParams.toString()}`);
+      if (res && Array.isArray(res.cases)) {
+        reviewedCases = res.cases;
+        isBackendConnected = true;
+      }
+    } catch (e) {
+      // Graceful offline fallback
+    }
+  }
+
+  // Fallback to local state if backend not reached
+  if (!isBackendConnected) {
+    let allCases = state.doctorQueue || [];
+    if (allCases.length === 0) {
+      try {
+        allCases = await getCases({ includeTest: true });
+        state.doctorQueue = allCases;
+      } catch (e) {
+        console.warn("Could not fetch cases for archive:", e.message);
+      }
+    }
+
+    reviewedCases = (allCases || []).filter(c => {
+      if (!c) return false;
+      const isApproved = c.status === CASE_STATUS.APPROVED || String(c.status).toLowerCase() === "approved" || c.doctorApproved === true;
+      const hasApprovalHistory = Array.isArray(c.statusHistory) && c.statusHistory.some(h => String(h.status).toLowerCase() === "approved");
+      if (selectedRole === ROLES.DOCTOR && !isCaseAssignedToCurrentDoctor(c)) return false;
+      return isApproved || hasApprovalHistory;
+    });
+  }
+
+  const historyBadge = document.getElementById("doctorReviewedHistoryCount");
+  if (historyBadge) {
+    historyBadge.textContent = String(reviewedCases.length);
+  }
+
+  const elapsedMs = Math.round(((typeof performance !== "undefined" && typeof performance.now === "function") ? performance.now() : Date.now()) - startLoadMs);
+  if (window.HealthVibes?.DoctorUI?.recordArchivedCaseLoadMetric) {
+    window.HealthVibes.DoctorUI.recordArchivedCaseLoadMetric('archive_history', elapsedMs);
+  }
+
+  if (window.HealthVibes?.DoctorUI?.renderDoctorReviewedHistoryHtml) {
+    container.innerHTML = window.HealthVibes.DoctorUI.renderDoctorReviewedHistoryHtml({
+      cases: reviewedCases,
+      searchQuery: currentDoctorArchiveSearch,
+      dateFilter: currentDoctorArchiveDateFilter,
+      priorityFilter: currentDoctorArchivePriorityFilter,
+      sort: currentDoctorArchiveSort,
+      isEn
+    });
+  }
+};
+
+let _doctorArchiveSearchDebounceTimer = null;
+window.setDoctorArchiveSearch = function(val, immediate = false) {
+  currentDoctorArchiveSearch = String(val || "").trim().toLowerCase();
+  if (_doctorArchiveSearchDebounceTimer) {
+    clearTimeout(_doctorArchiveSearchDebounceTimer);
+    _doctorArchiveSearchDebounceTimer = null;
+  }
+  if (immediate) {
+    renderDoctorReviewedHistory();
+    return;
+  }
+  _doctorArchiveSearchDebounceTimer = setTimeout(() => {
+    renderDoctorReviewedHistory();
+  }, 150);
+};
+
+window.setDoctorArchiveDateFilter = function(val) {
+  currentDoctorArchiveDateFilter = val || "all";
+  renderDoctorReviewedHistory();
+};
+
+window.setDoctorArchivePriorityFilter = function(val) {
+  currentDoctorArchivePriorityFilter = val || "all";
+  renderDoctorReviewedHistory();
+};
+
+window.setDoctorArchiveSort = function(val) {
+  currentDoctorArchiveSort = val || "date_desc";
+  renderDoctorReviewedHistory();
+};
+
+window.resetDoctorArchiveFilters = function() {
+  currentDoctorArchiveSearch = '';
+  currentDoctorArchiveDateFilter = 'all';
+  currentDoctorArchivePriorityFilter = 'all';
+  currentDoctorArchiveSort = 'date_desc';
+  renderDoctorReviewedHistory();
+};
+
+window.navigateDoctorReviewedHistory = function(direction) {
+  if (window.HealthVibes?.DoctorUI?.navigateDoctorReviewedHistory) {
+    return window.HealthVibes.DoctorUI.navigateDoctorReviewedHistory(direction);
+  }
+  return null;
+};
+
+window.viewArchivedCaseReport = function(caseId) {
+  window._selectedReportCaseId = caseId;
+  showScreen("report");
+  if (typeof renderReportScreen === "function") {
+    renderReportScreen(caseId);
+  }
+};
+
+window.viewArchivedCasePdf = function(caseId) {
+  const cached = window.HealthVibes?.DoctorUI?.getCachedArchivedCaseData ? window.HealthVibes.DoctorUI.getCachedArchivedCaseData(caseId) : null;
+  if (cached && cached.pdfData && window.HealthVibes?.DoctorUI?.openArchivedCasePdfModal) {
+    window.HealthVibes.DoctorUI.openArchivedCasePdfModal(caseId, cached.pdfData);
+    return;
+  }
+
+  if (typeof callBackend === "function") {
+    callBackend(`/api/doctor/reviewed-cases/${encodeURIComponent(caseId)}/pdf?lang=${currentLanguage || 'ar'}`)
+      .then(res => {
+        if (res && res.pdfData && window.HealthVibes?.DoctorUI?.openArchivedCasePdfModal) {
+          if (window.HealthVibes?.DoctorUI?.cacheArchivedCaseData) {
+            window.HealthVibes.DoctorUI.cacheArchivedCaseData(caseId, { ...cached, pdfData: res.pdfData });
+          }
+          window.HealthVibes.DoctorUI.openArchivedCasePdfModal(caseId, res.pdfData);
+        } else if (window.HealthVibes?.DoctorUI?.openArchivedCasePdfModal) {
+          window.HealthVibes.DoctorUI.openArchivedCasePdfModal(caseId);
+        } else {
+          window.exportReportToPdf(caseId, currentLanguage);
+        }
+      })
+      .catch(() => {
+        if (window.HealthVibes?.DoctorUI?.openArchivedCasePdfModal) {
+          window.HealthVibes.DoctorUI.openArchivedCasePdfModal(caseId);
+        } else {
+          window.exportReportToPdf(caseId, currentLanguage);
+        }
+      });
+    return;
+  }
+
+  if (window.HealthVibes?.DoctorUI?.openArchivedCasePdfModal) {
+    window.HealthVibes.DoctorUI.openArchivedCasePdfModal(caseId);
+  } else {
+    window.exportReportToPdf(caseId, currentLanguage);
+  }
+};
+
+window.applyDiagPreset = function(presetKey, explicitLang = null) {
+  const targetLang = explicitLang || window._diagnosticPresetsLang || currentLanguage;
+  const isEn = (targetLang === "en");
   const diagInput = document.getElementById("doctorDiagnosisInput");
   const medInput = document.getElementById("doctorMedicationsInput");
   const recInput = document.getElementById("doctorRecommendationsInput");
@@ -4856,6 +5404,14 @@ window.previewCaseReport = async function(id) {
   const medications = medInput ? medInput.value.trim() : (c.medications || "");
   const recommendations = parseDoctorRecommendations(recInput ? recInput.value : (c.recommendation || ""));
 
+  const orderedInvestigations = window.HealthVibes?.DoctorUI?.getCaseInvestigations
+    ? window.HealthVibes.DoctorUI.getCaseInvestigations(id)
+    : (c.investigations || c.orderedInvestigations || []);
+
+  const followUpPlan = window.HealthVibes?.DoctorUI?.getCaseFollowUpPlan
+    ? window.HealthVibes.DoctorUI.getCaseFollowUpPlan(id)
+    : (c.followUpPlan || null);
+
   window.__doctorPreviewCase = {
     ...c,
     clinicalDiagnosis,
@@ -4864,12 +5420,21 @@ window.previewCaseReport = async function(id) {
     medications,
     recommendations,
     recommendation: recommendations.join("\n"),
+    investigations: orderedInvestigations,
+    orderedInvestigations,
+    followUpPlan,
     doctorIdentity,
     approvingDoctorId: auth.currentUser.uid,
     reportGeneratedAt: new Date().toISOString(),
     approvedAt: new Date().toISOString(),
     isDoctorPreview: true,
-    doctorApproved: true
+    doctorApproved: true,
+    signatureStyle: (window.HealthVibes?.DoctorUI?.getDoctorSignatureStyle
+      ? window.HealthVibes.DoctorUI.getDoctorSignatureStyle()
+      : (window._activeDoctorSignatureStyle || "calligraphy")),
+    privateDoctorNotes: (window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(id).privateNotes : ""),
+    privateNotes: (window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(id).privateNotes : ""),
+    includePrivateNotesInReport: Boolean(window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(id).includePrivateNotesInReport : false)
   };
 
   showScreen("report");
@@ -4901,6 +5466,14 @@ window.generateAndApproveReport = async function(id) {
     return;
   }
 
+  const orderedInvestigations = window.HealthVibes?.DoctorUI?.getCaseInvestigations
+    ? window.HealthVibes.DoctorUI.getCaseInvestigations(id)
+    : (targetCase?.investigations || targetCase?.orderedInvestigations || []);
+
+  const followUpPlan = window.HealthVibes?.DoctorUI?.getCaseFollowUpPlan
+    ? window.HealthVibes.DoctorUI.getCaseFollowUpPlan(id)
+    : (targetCase?.followUpPlan || null);
+
   const reportRef = `HV-REP-${id.slice(-8).toUpperCase()}`;
   const currentCaseRevision = window.HealthVibes?.DoctorUI?.getCaseRevisionNumber
     ? window.HealthVibes.DoctorUI.getCaseRevisionNumber(targetCase)
@@ -4912,6 +5485,14 @@ window.generateAndApproveReport = async function(id) {
 
   const activeOverride = window._doctorActiveModifiedOverride || null;
 
+  const activeSigStyle = window.HealthVibes?.DoctorUI?.getDoctorSignatureStyle
+    ? window.HealthVibes.DoctorUI.getDoctorSignatureStyle()
+    : (window._activeDoctorSignatureStyle || "calligraphy");
+
+  const privateNotesData = window.HealthVibes?.DoctorUI?.getCasePrivateNotes
+    ? window.HealthVibes.DoctorUI.getCasePrivateNotes(id)
+    : { privateNotes: "", includePrivateNotesInReport: false };
+
   const payload = {
     clinicalDiagnosis,
     clinicalNotes: clinicalDiagnosis,
@@ -4919,6 +5500,9 @@ window.generateAndApproveReport = async function(id) {
     medications,
     recommendations,
     recommendation: recommendations.join("\n"),
+    investigations: orderedInvestigations,
+    orderedInvestigations,
+    followUpPlan,
     reportRef,
     reportGeneratedAt: new Date().toISOString(),
     clinicalRevision: reviewedRevision,
@@ -4932,7 +5516,11 @@ window.generateAndApproveReport = async function(id) {
     originalDiagnosis: activeOverride ? (activeOverride.originalDiagnosis || "") : "",
     newDiagnosis: activeOverride ? (activeOverride.newDiagnosis || clinicalDiagnosis) : clinicalDiagnosis,
     originalRisk: activeOverride ? (activeOverride.originalRisk || "") : "",
-    newRisk: activeOverride ? (activeOverride.newRisk || "") : ""
+    newRisk: activeOverride ? (activeOverride.newRisk || "") : "",
+    signatureStyle: activeSigStyle,
+    privateDoctorNotes: privateNotesData.privateNotes || "",
+    privateNotes: privateNotesData.privateNotes || "",
+    includePrivateNotesInReport: Boolean(privateNotesData.includePrivateNotesInReport)
   };
 
   const success = await updateCaseStatus(id, CASE_STATUS.APPROVED, clinicalDiagnosis, payload);
@@ -5015,6 +5603,10 @@ window.escalateCase = async function(id) {
 
 window.rejectCase = async function(id) {
   if (!enforcePermission(PERMISSIONS.REVIEW_CASE, "Reject Case")) return;
+  if (window.HealthVibes?.DoctorUI?.openRejectReentryModal) {
+    window.HealthVibes.DoctorUI.openRejectReentryModal(id, "reentry");
+    return;
+  }
   const isEn = currentLanguage === "en";
   const defaultReason = isEn ? "Non-clinical data or duplicate submission" : "بيانات غير طبية أو تقييم مكرر";
 
@@ -5078,6 +5670,67 @@ window.resumeReview = async function(id) {
   }
 };
 
+function normalizeSearchText(text) {
+  if (text === null || text === undefined) return "";
+  return String(text)
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[\u064B-\u065F]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function renderDoctorQuickChips(realCases, isEn) {
+  const chipsContainer = document.getElementById("practoQuickChipsRow");
+  if (!chipsContainer) return;
+
+  const totalReal = (realCases || []).length;
+  const critCount = (realCases || []).filter(c => {
+    const o2 = getCaseOxygenValue(c);
+    const p = String(c?.priority || c?.risk || "").toLowerCase();
+    return (o2 > 0 && o2 < 90) || p.includes("urgent") || p.includes("عاجل");
+  }).length;
+  const awaitingCount = (realCases || []).filter(c => {
+    const hasReplied = Boolean(c.patientResponse || c.followUpResponse || c.moreInfoResponse);
+    return c.status === CASE_STATUS.MORE_INFO_REQUESTED && !hasReplied;
+  }).length;
+  const repliedCount = (realCases || []).filter(c => Boolean(c.patientResponse || c.followUpResponse || c.moreInfoResponse)).length;
+  const privateNotesCount = (realCases || []).filter(c => {
+    const memory = window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(c.id)?.privateNotes : '';
+    return Boolean(c.privateDoctorNotes || c.privateNotes || memory);
+  }).length;
+  const staleCount = (realCases || []).filter(c => Boolean(window.HealthVibes?.DoctorUI?.isRevisionStale && window.HealthVibes.DoctorUI.isRevisionStale(c))).length;
+
+  const i18n = window.HealthVibes?.DoctorUI?.getDoctorDirectoryI18n ? window.HealthVibes.DoctorUI.getDoctorDirectoryI18n(isEn) : null;
+
+  const chips = [
+    { key: 'all', label: i18n ? i18n.quick.all : (isEn ? 'All' : 'الكل'), count: totalReal, icon: '👥' },
+    { key: 'critical_spo2', label: i18n ? i18n.quick.critical_spo2 : (isEn ? 'Critical SpO2 (<90%)' : 'أكسجين حرج (<90%)'), count: critCount, icon: '🚨', pill: critCount > 0 ? 'danger' : '' },
+    { key: 'patient_replied', label: i18n ? i18n.quick.patient_replied : (isEn ? 'Patient Responded' : 'رد المريض متاح'), count: repliedCount, icon: '💬', pill: repliedCount > 0 ? 'ok' : '' },
+    { key: 'awaiting_patient', label: i18n ? i18n.quick.awaiting_patient : (isEn ? 'Awaiting Patient Reply' : 'بانتظار رد المريض'), count: awaitingCount, icon: '⏳' },
+    { key: 'with_private_notes', label: i18n ? i18n.quick.with_private_notes : (isEn ? 'Confidential Notes Quarantined' : 'ملاحظات سرية معزولة'), count: privateNotesCount, icon: '📝' },
+    { key: 'stale_revision', label: i18n ? i18n.quick.stale_revision : (isEn ? 'Stale Clinical Revision' : 'تحديث سريري معلق'), count: staleCount, icon: '⚠️', pill: staleCount > 0 ? 'pending' : '' }
+  ];
+
+  chipsContainer.innerHTML = chips.map(chip => {
+    const isActive = currentDoctorQuickFilter === chip.key;
+    return `
+      <button 
+        type="button" 
+        class="practo-chip-btn ${isActive ? 'is-active' : ''}" 
+        data-quick="${chip.key}" 
+        onclick="setDoctorQuickFilter('${chip.key}')"
+        title="${chip.label} (${chip.count})"
+      >
+        <span class="practo-chip-icon">${chip.icon}</span>
+        <span class="practo-chip-label">${chip.label}</span>
+        <span class="practo-chip-count ${chip.pill || ''}">${chip.count}</span>
+      </button>
+    `;
+  }).join('');
+}
+
 function renderDoctorQueueItems(allCases) {
   const queueList = document.getElementById("doctorQueueList");
   if (!queueList) return;
@@ -5120,13 +5773,71 @@ function renderDoctorQueueItems(allCases) {
     const uniquePatients = new Set(realCases.map(c => c.patientId || c.patientUid).filter(Boolean));
     assignedTabBadge.textContent = String(uniquePatients.size);
   }
+  const activeQueueBadge = document.getElementById("doctorActiveQueueCount");
+  if (activeQueueBadge) {
+    activeQueueBadge.textContent = String(actionable);
+  }
+  const reviewedBadge = document.getElementById("doctorReviewedHistoryCount");
+  if (reviewedBadge) {
+    const reviewedCount = (realCases || []).filter(c => c.status === CASE_STATUS.APPROVED || c.doctorApproved === true).length;
+    reviewedBadge.textContent = String(reviewedCount);
+  }
+  const upcomingApptsBadge = document.getElementById("doctorUpcomingApptsCount");
+  if (upcomingApptsBadge) {
+    if (window.HealthVibes?.DoctorUI?.buildDoctorUpcomingAppointments) {
+      const appts = window.HealthVibes.DoctorUI.buildDoctorUpcomingAppointments(state.appointments || [], realCases, { isEn });
+      upcomingApptsBadge.textContent = String(appts.length);
+    }
+  }
+
+  const activeBranchBadge = document.getElementById("doctorActiveBranchBadge");
+  if (activeBranchBadge && window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.getDoctorBranches === "function") {
+    const branches = window.HealthVibes.DoctorUI.getDoctorBranches();
+    activeBranchBadge.textContent = isEn ? `${branches.length} Branches` : `${branches.length} فروع`;
+  }
 
   // ⚡ تحديث شريط مؤشرات أداء الطبيب المصغر
   if (typeof updateDoctorMiniKpiBar === "function") {
     updateDoctorMiniKpiBar(realCases.length > 0 ? realCases : allCases);
   }
 
+  // 🚨 NuvoAir Medical High-Risk Red Alert Banner & Nav Badge
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorHighRiskAlertBanner(isEn);
+  }
+
+  // 🏥 Vezeeta Multi-Branch Clinic Switcher Widget
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorBranchSwitcher(isEn);
+  }
+
+  // 🩺 Altibbi Availability & On-Duty Urgent Handover Header Widget
+  if (window.HealthVibes && window.HealthVibes.DoctorUI && typeof window.HealthVibes.DoctorUI.renderDoctorAvailabilityHeaderWidget === "function") {
+    window.HealthVibes.DoctorUI.renderDoctorAvailabilityHeaderWidget(isEn);
+  }
+
+  // 🏷️ تحديث شرائح الفرز السريع (Practo Quick Triage Chips) بأحدث الإحصاءات
+  renderDoctorQuickChips(realCases, isEn);
+
+  // 🔍 تحديث زر مسح البحث
+  const clearBtn = document.getElementById("doctorPatientSearchClearBtn");
+  if (clearBtn) {
+    clearBtn.style.display = currentDoctorQueueSearch ? "inline-flex" : "none";
+  }
+
   queueList.innerHTML = '';
+
+  // ⛔ Altibbi Unavailable Banner in Queue
+  if (!isSandbox && window.HealthVibes?.DoctorUI?.renderDoctorQueueUnavailableBanner) {
+    const unavailBannerHtml = window.HealthVibes.DoctorUI.renderDoctorQueueUnavailableBanner(isEn);
+    if (unavailBannerHtml) {
+      const bannerWrap = document.createElement("div");
+      bannerWrap.innerHTML = unavailBannerHtml;
+      if (bannerWrap.firstElementChild) {
+        queueList.appendChild(bannerWrap.firstElementChild);
+      }
+    }
+  }
 
   // 🧪 في بيئة الاختبار: عرض تنبيه بيئة المحاكاة المعزولة
   if (isSandbox) {
@@ -5160,19 +5871,60 @@ function renderDoctorQueueItems(allCases) {
     }
   }
 
+  // 🎯 تصفية حسب الأولوية السريرية
   if (!isSandbox && currentDoctorPriorityFilter !== "all") {
     cases = cases.filter(c => getCasePriorityKey(c) === currentDoctorPriorityFilter);
   }
 
+  // 🚀 تصفية الفرز السريع (Practo Quick Triage Filter)
+  if (!isSandbox && currentDoctorQuickFilter !== 'all') {
+    if (currentDoctorQuickFilter === 'critical_spo2') {
+      cases = cases.filter(c => {
+        const o2 = getCaseOxygenValue(c);
+        const p = String(c?.priority || c?.risk || "").toLowerCase();
+        return (o2 > 0 && o2 < 90) || p.includes("urgent") || p.includes("عاجل");
+      });
+    } else if (currentDoctorQuickFilter === 'awaiting_patient') {
+      cases = cases.filter(c => {
+        const hasReplied = Boolean(c.patientResponse || c.followUpResponse || c.moreInfoResponse);
+        return c.status === CASE_STATUS.MORE_INFO_REQUESTED && !hasReplied;
+      });
+    } else if (currentDoctorQuickFilter === 'patient_replied') {
+      cases = cases.filter(c => Boolean(c.patientResponse || c.followUpResponse || c.moreInfoResponse));
+    } else if (currentDoctorQuickFilter === 'with_private_notes') {
+      cases = cases.filter(c => {
+        const memory = window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(c.id)?.privateNotes : '';
+        return Boolean(c.privateDoctorNotes || c.privateNotes || memory);
+      });
+    } else if (currentDoctorQuickFilter === 'stale_revision') {
+      cases = cases.filter(c => Boolean(window.HealthVibes?.DoctorUI?.isRevisionStale && window.HealthVibes.DoctorUI.isRevisionStale(c)));
+    }
+  }
+
+  // 🔍 البحث المتعمق في جميع حقول المريض (Practo Multi-field Search with Arabic Normalization)
   if (!isSandbox && currentDoctorQueueSearch) {
+    const normSearch = normalizeSearchText(currentDoctorQueueSearch);
     cases = cases.filter(c => {
-      const haystack = [
-        c.id, c.patientId, c.patientName, c.patientNameEn, c.name, c.nameEn,
-        c.patientEmail, c.userEmail, c.patientPhone, c.phone,
-        c.symptoms, c.symptomsEn, c.notes, c.patientNotes, c.clinicalDiagnosis,
-        c.doctorNote, c.moreInfoNote
-      ].map(value => String(value || "").toLowerCase()).join(" ");
-      return haystack.includes(currentDoctorQueueSearch);
+      const memory = window.HealthVibes?.DoctorUI?.getCasePrivateNotes ? window.HealthVibes.DoctorUI.getCasePrivateNotes(c.id)?.privateNotes : '';
+      const fields = [
+        c.id, c.reportRef, c.caseId,
+        c.patientId, c.patientUid,
+        c.patientName, c.patientNameEn, c.name, c.nameEn,
+        c.nationalId, c.civilId, c.patientNationalId,
+        c.fileNumber, c.patientFileNo, c.medicalRecordNumber, c.mrn,
+        c.patientEmail, c.userEmail,
+        c.patientPhone, c.phone, c.mobile,
+        c.symptoms, c.symptomsEn,
+        c.clinicalDiagnosis, c.doctorNote, c.notes, c.patientNotes,
+        c.moreInfoNote, c.privateDoctorNotes, c.privateNotes, memory,
+        c.assessment?.chiefComplaint, c.chiefComplaint,
+        Array.isArray(c.recommendations) ? c.recommendations.join(" ") : c.recommendations,
+        Array.isArray(c.doctorRecommendations) ? c.doctorRecommendations.join(" ") : c.doctorRecommendations,
+        Array.isArray(c.medications) ? c.medications.join(" ") : c.medications,
+        c.doctorDiagnosis, c.diagnosis
+      ];
+      const haystack = fields.filter(Boolean).map(v => normalizeSearchText(v)).join(" ");
+      return haystack.includes(normSearch);
     });
   }
 
@@ -5200,16 +5952,37 @@ function renderDoctorQueueItems(allCases) {
         </div>
       `;
     } else {
-      queueList.innerHTML = `
-        <div class="hv-state-card" style="margin: 16px 0;">
-          <span class="state-icon">📋</span>
-          <h4>${isEn ? 'No Cases in Queue' : 'لا توجد حالات في هذا التصنيف'}</h4>
-          <p>${isEn ? 'All patient assessments in this category have been attended to, or no new assessments have arrived yet.' : 'تم التعامل مع جميع التقييمات في هذا التصنيف، أو لم تصل تقييمات جديدة حتى الآن.'}</p>
-          <button type="button" class="outline-button" onclick="renderDoctorQueue()" style="font-size: 12.5px; padding: 6px 14px; margin-top: 4px;">
-            <span>🔄</span> ${isEn ? 'Refresh' : 'تحديث القائمة'}
-          </button>
-        </div>
-      `;
+      // 🏥 Practo Zero-Results State: Clear query readout & one-click reset action
+      const isFiltered = currentDoctorQueueSearch || currentDoctorQuickFilter !== 'all' || currentDoctorPriorityFilter !== 'all' || currentDoctorQueueFilter !== 'all';
+      if (isFiltered) {
+        queueList.innerHTML = `
+          <div class="practo-zero-results-card hv-state-card" style="margin: 16px 0; padding: 24px 16px; text-align: center; border-radius: 12px; background: var(--surface); border: 1.5px dashed var(--line);">
+            <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+            <h4 style="margin: 0 0 6px 0; font-size: 15px; color: var(--ink);">
+              ${isEn ? 'No Matching Patients Found' : 'لم يتم العثور على مرضى مطابقين'}
+            </h4>
+            <p style="margin: 0 0 14px 0; font-size: 12.5px; color: var(--muted); line-height: 1.5;">
+              ${currentDoctorQueueSearch 
+                ? (isEn ? `No assigned patient records matched "${escapeHtml(currentDoctorQueueSearch)}".` : `لا توجد نتائج مطابقة لبحثك: "${escapeHtml(currentDoctorQueueSearch)}".`)
+                : (isEn ? 'No patient records meet the active filter and triage selection.' : 'لا توجد حالات تطابق شروط الفلترة أو الفرز السريع المحددة.')}
+            </p>
+            <button type="button" class="soft-button" onclick="resetDoctorQueueFilters()" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 18px; font-size: 13px; font-weight: 700; margin: 0 auto;">
+              <span>🔄</span> ${isEn ? 'Reset Search & Filters' : 'إعادة ضبط البحث والفلترة'}
+            </button>
+          </div>
+        `;
+      } else {
+        queueList.innerHTML = `
+          <div class="hv-state-card" style="margin: 16px 0;">
+            <span class="state-icon">📋</span>
+            <h4>${isEn ? 'No Cases in Queue' : 'لا توجد حالات في هذا التصنيف'}</h4>
+            <p>${isEn ? 'All patient assessments in this category have been attended to, or no new assessments have arrived yet.' : 'تم التعامل مع جميع التقييمات في هذا التصنيف، أو لم تصل تقييمات جديدة حتى الآن.'}</p>
+            <button type="button" class="outline-button" onclick="renderDoctorQueue()" style="font-size: 12.5px; padding: 6px 14px; margin-top: 4px;">
+              <span>🔄</span> ${isEn ? 'Refresh' : 'تحديث القائمة'}
+            </button>
+          </div>
+        `;
+      }
     }
     const reviewPanel = document.getElementById("doctorReviewPanel");
     if (reviewPanel) {
@@ -5244,6 +6017,18 @@ function renderDoctorQueueItems(allCases) {
     const priorityB = getPriorityMeta(getCasePriorityKey(b), isEn).weight;
     const waitA = getCaseWaitingMinutes(a);
     const waitB = getCaseWaitingMinutes(b);
+    const o2A = getCaseOxygenValue(a) || 999;
+    const o2B = getCaseOxygenValue(b) || 999;
+    const nameA = String(a.name || a.patientName || a.nameEn || a.patientNameEn || "").trim();
+    const nameB = String(b.name || b.patientName || b.nameEn || b.patientNameEn || "").trim();
+
+    if (currentDoctorQueueSort === "oxygen_asc") {
+      if (o2A !== o2B) return o2A - o2B;
+      return priorityB - priorityA;
+    }
+    if (currentDoctorQueueSort === "patient_name_asc") {
+      return nameA.localeCompare(nameB, isEn ? "en" : "ar", { sensitivity: "base" });
+    }
     if (currentDoctorQueueSort === "priority_desc" && priorityA !== priorityB) return priorityB - priorityA;
     if (currentDoctorQueueSort === "waiting_desc" && waitA !== waitB) return waitB - waitA;
     if (currentDoctorQueueSort === "newest") return getCaseSubmittedMillis(b) - getCaseSubmittedMillis(a);
@@ -5291,6 +6076,11 @@ function renderDoctorQueueItems(allCases) {
         <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:10.5px;">${priorityMeta.label}</em>
         <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}${sla.elapsed >= 120 && ![CASE_STATUS.APPROVED, CASE_STATUS.CLOSED].includes(c.status) ? (isEn ? ' - over 2h' : ' - تجاوز ساعتين') : ''}</em>
         ${c.oxygenStatus === "not-measured" ? `<em class="pill pending" style="font-style:normal; font-size:10.5px;">${isEn ? 'No SpO2' : 'بدون قياس أكسجين'}</em>` : ''}
+        ${(isCritO2 || c.risk === "عاجل" || priorityMeta.weight >= 2 || c.priority === "urgent") ? `
+          <button type="button" class="btn-card-quick-handover" onclick="event.stopPropagation(); HealthVibes.DoctorUI.openQuickCaseHandoverModal('${c.id}')" title="${isEn ? 'Handover urgent case to on-duty doctor' : 'تحويل الحالة العاجلة لطبيب مناوب'}">
+            <span>🔄</span> <span>${isEn ? 'Handover' : 'مناوبة'}</span>
+          </button>
+        ` : ''}
       </div>
       ${riskBadge || ''}
     `;
@@ -5329,6 +6119,8 @@ function renderDoctorQueueItems(allCases) {
 }
 
 function getDoctorFallbackCases(isEn = false) {
+  // Sample patients exist only in the demo session; a real doctor sees an empty queue.
+  if (!window._isDemoSession) return [];
   const now = Date.now();
   return [
     {
@@ -5407,6 +6199,7 @@ async function renderDoctorQueue() {
   if (!queueList) return;
 
   const isEn = currentLanguage === "en";
+  const i18n = window.HealthVibes?.DoctorUI?.getDoctorDirectoryI18n ? window.HealthVibes.DoctorUI.getDoctorDirectoryI18n(isEn) : null;
 
   // Manage explicit loading state flags
   window.isDoctorQueueLoading = true;
@@ -5419,37 +6212,86 @@ async function renderDoctorQueue() {
     if (typeof state !== "undefined") state.isLoading = false;
   };
 
-  // Render filter tabs if container exists
+  // Render Practo Search & Filter Station if container exists
   if (filterTabsContainer) {
     const filters = [
       { key: 'all', ar: 'الكل (مرضى فعليين)', en: 'All Real Patients' },
-      { key: 'under_review', ar: 'قيد الفحص', en: 'Under Review' },
+      { key: 'under_review', ar: 'قيد الفحص السريري', en: 'Under Review' },
       { key: 'assigned', ar: 'بانتظار الطبيب', en: 'Awaiting Doctor' },
-      { key: 'more_info_requested', ar: 'مطلوب بيانات', en: 'More Info' },
-      { key: 'approved', ar: 'معتمد', en: 'Approved' },
+      { key: 'more_info_requested', ar: 'مطلوب بيانات', en: 'More Info Required' },
+      { key: 'approved', ar: 'معتمد سريرياً', en: 'Approved Clinically' },
       { key: 'closed_escalated', ar: 'مغلق ومصعّد', en: 'Closed & Escalated' },
       { key: 'test_sandbox', ar: '🧪 بيئة الاختبار (Sandbox)', en: '🧪 Test Sandbox' }
     ];
 
-    filterTabsContainer.innerHTML = filters.map(f => `
-      <button type="button" class="status-filter-tab ${currentDoctorQueueFilter === f.key ? 'active' : ''}" data-filter="${f.key}" onclick="setDoctorQueueFilter('${f.key}')">
-        ${isEn ? f.en : f.ar}
-      </button>
-    `).join('') + `
-      <div style="display:grid; grid-template-columns: minmax(160px, 1fr) minmax(130px, auto) minmax(150px, auto); gap:8px; width:100%; margin-top:10px;">
-        <input type="search" value="${escapeHtml(currentDoctorQueueSearch)}" oninput="setDoctorQueueSearch(this.value)" placeholder="${isEn ? 'Search patient, case, symptoms...' : 'بحث بالاسم أو الحالة أو الأعراض...'}" style="min-width:0; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--surface); color:var(--ink); font-family:inherit; font-size:12.5px;" />
-        <select onchange="setDoctorPriorityFilter(this.value)" style="border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--surface); color:var(--ink); font-family:inherit; font-size:12.5px;">
-          <option value="all" ${currentDoctorPriorityFilter === "all" ? "selected" : ""}>${isEn ? "All priorities" : "كل الأولويات"}</option>
-          <option value="urgent" ${currentDoctorPriorityFilter === "urgent" ? "selected" : ""}>${isEn ? "Urgent" : "عاجل"}</option>
-          <option value="high" ${currentDoctorPriorityFilter === "high" ? "selected" : ""}>${isEn ? "High" : "عالية"}</option>
-          <option value="normal" ${currentDoctorPriorityFilter === "normal" ? "selected" : ""}>${isEn ? "Routine" : "عادية"}</option>
-        </select>
-        <select onchange="setDoctorQueueSort(this.value)" style="border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--surface); color:var(--ink); font-family:inherit; font-size:12.5px;">
-          <option value="waiting_desc" ${currentDoctorQueueSort === "waiting_desc" ? "selected" : ""}>${isEn ? "Longest waiting" : "الأطول انتظاراً"}</option>
-          <option value="priority_desc" ${currentDoctorQueueSort === "priority_desc" ? "selected" : ""}>${isEn ? "Highest priority" : "الأعلى أولوية"}</option>
-          <option value="status" ${currentDoctorQueueSort === "status" ? "selected" : ""}>${isEn ? "Workflow status" : "حالة سير العمل"}</option>
-          <option value="newest" ${currentDoctorQueueSort === "newest" ? "selected" : ""}>${isEn ? "Newest first" : "الأحدث أولاً"}</option>
-        </select>
+    filterTabsContainer.innerHTML = `
+      <div class="practo-filter-station">
+        <!-- 1. Search Bar with Clear & Shortcut Key Hint -->
+        <div class="practo-search-bar-wrap">
+          <span class="practo-search-icon" aria-hidden="true">🔍</span>
+          <input 
+            type="search" 
+            id="doctorPatientSearchInput" 
+            class="practo-search-input" 
+            dir="auto"
+            value="${escapeHtml(currentDoctorQueueSearch)}" 
+            oninput="setDoctorQueueSearch(this.value)" 
+            onkeydown="if(event.key==='Enter'){event.preventDefault();setDoctorQueueSearch(this.value,true);}else if(event.key==='ArrowDown'){event.preventDefault();navigateDoctorQueue(1);}"
+            placeholder="${i18n ? i18n.search.placeholder : (isEn ? 'Search by patient name, MRN, National ID, diagnosis, phone... (Ctrl+K)' : 'ابحث باسم المريض، رقم الملف، الهوية الوطنية، التشخيص، الهاتف... (Ctrl+K)')}" 
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="${i18n ? i18n.search.ariaLabel : (isEn ? 'Search assigned patients directory' : 'البحث في قائمة المرضى المعينين')}"
+          />
+          <kbd class="practo-kbd-shortcut" title="${i18n ? i18n.search.shortcutHint : (isEn ? 'Press Ctrl+K or / to search' : 'اضغط Ctrl+K أو / للبحث')}" onclick="focusDoctorPatientSearch()">Ctrl+K</kbd>
+          <button 
+            type="button" 
+            id="doctorPatientSearchClearBtn" 
+            class="practo-search-clear-btn" 
+            style="display: ${currentDoctorQueueSearch ? 'inline-flex' : 'none'};" 
+            onclick="clearDoctorPatientSearch()" 
+            title="${i18n ? i18n.search.clearTitle : (isEn ? 'Clear search query' : 'مسح عبارة البحث')}"
+            aria-label="${i18n ? i18n.search.clearTitle : (isEn ? 'Clear search query' : 'مسح عبارة البحث')}"
+          >&times;</button>
+        </div>
+
+        <!-- 2. Workflow Stage Filter Tabs -->
+        <div class="practo-status-tabs-row" role="tablist" aria-label="${i18n ? i18n.search.statusTabsLabel : (isEn ? 'Filter by workflow status' : 'تصفية حسب حالة المراجعة')}">
+          ${filters.map(f => `
+            <button type="button" class="status-filter-tab ${currentDoctorQueueFilter === f.key ? 'active' : ''}" data-filter="${f.key}" onclick="setDoctorQueueFilter('${f.key}')">
+              ${isEn ? f.en : f.ar}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- 3. Multi-Dimension Filters: Clinical Priority & Smart Sorting -->
+        <div class="practo-controls-row">
+          <div class="practo-selector-field">
+            <label for="doctorPrioritySelect" class="practo-field-label">${i18n ? i18n.priority.label : (isEn ? 'Risk / Priority' : 'درجة الخطورة السريرية')}:</label>
+            <select id="doctorPrioritySelect" class="practo-select" onchange="setDoctorPriorityFilter(this.value)" aria-label="${i18n ? i18n.search.priorityAriaLabel : (isEn ? 'Filter by clinical priority' : 'تصفية حسب الأولوية السريرية')}">
+              <option value="all" ${currentDoctorPriorityFilter === "all" ? "selected" : ""}>${i18n ? i18n.priority.all : (isEn ? "All Priorities" : "كل الأولويات")}</option>
+              <option value="urgent" ${currentDoctorPriorityFilter === "urgent" ? "selected" : ""}>${i18n ? i18n.priority.urgent : (isEn ? "🚨 Urgent / Emergency" : "🚨 عاجل / طوارئ")}</option>
+              <option value="high" ${currentDoctorPriorityFilter === "high" ? "selected" : ""}>${i18n ? i18n.priority.high : (isEn ? "⚠️ High Priority" : "⚠️ أولوية عالية")}</option>
+              <option value="normal" ${currentDoctorPriorityFilter === "normal" ? "selected" : ""}>${i18n ? i18n.priority.normal : (isEn ? "🟢 Routine / Stable" : "🟢 عادية / مستقرة")}</option>
+            </select>
+          </div>
+
+          <div class="practo-selector-field">
+            <label for="doctorQueueSortSelect" class="practo-field-label">${i18n ? i18n.sort.label : (isEn ? 'Sort By' : 'الترتيب حسب')}:</label>
+            <select id="doctorQueueSortSelect" class="practo-select" onchange="setDoctorQueueSort(this.value)" aria-label="${i18n ? i18n.search.sortAriaLabel : (isEn ? 'Sort patient queue' : 'ترتيب قائمة المرضى')}">
+              <option value="waiting_desc" ${currentDoctorQueueSort === "waiting_desc" ? "selected" : ""}>${i18n ? i18n.sort.waiting_desc : (isEn ? "⏳ Longest Waiting (SLA)" : "⏳ الأطول انتظاراً (SLA)")}</option>
+              <option value="oxygen_asc" ${currentDoctorQueueSort === "oxygen_asc" ? "selected" : ""}>${i18n ? i18n.sort.oxygen_asc : (isEn ? "🫁 Lowest SpO2 (Hypoxemia)" : "🫁 الأكسجين الأقل (نقص أكسجة)")}</option>
+              <option value="priority_desc" ${currentDoctorQueueSort === "priority_desc" ? "selected" : ""}>${i18n ? i18n.sort.priority_desc : (isEn ? "🚨 Highest Priority" : "🚨 الأعلى أولوية")}</option>
+              <option value="newest" ${currentDoctorQueueSort === "newest" ? "selected" : ""}>${i18n ? i18n.sort.newest : (isEn ? "🆕 Newest First" : "🆕 الأحدث أولاً")}</option>
+              <option value="patient_name_asc" ${currentDoctorQueueSort === "patient_name_asc" ? "selected" : ""}>${i18n ? i18n.sort.patient_name_asc : (isEn ? "🔤 Patient Name (A-Z)" : "🔤 اسم المريض (أبجدياً)")}</option>
+              <option value="status" ${currentDoctorQueueSort === "status" ? "selected" : ""}>${i18n ? i18n.sort.status : (isEn ? "📋 Workflow Stage" : "📋 مرحلة سير العمل")}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. Practo Quick Triage Filter Chips with Live Badges -->
+        <div class="practo-quick-chips-row" id="practoQuickChipsRow" role="region" aria-label="${i18n ? i18n.search.filterRegionLabel : (isEn ? 'Quick Triage Filters' : 'تصنيفات الفرز السريع')}">
+          <!-- Dynamically populated via renderDoctorQuickChips -->
+        </div>
       </div>
     `;
   }
@@ -5619,13 +6461,24 @@ async function selectDoctorCase(id) {
     }
   }
 
+  const perfStart = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
   activeCaseId = id;
+  if (typeof window !== "undefined") {
+    window.activeDoctorCaseId = id;
+    window.activeCaseId = id;
+  }
   if (window.asyncContextManager) {
     window.asyncContextManager.switchCase(id);
   }
   const caseContextSnapshot = window.asyncContextManager ? window.asyncContextManager.captureContext() : null;
 
-  const cases = await getCases({ includeTest: true });
+  // SUB-SECOND FAST LOOKUP: Check in-memory doctor queue first to avoid slow wire fetch
+  let cases = (state?.doctorQueue && state.doctorQueue.length > 0) ? state.doctorQueue : [];
+  let c = cases.find(item => item.id === id);
+  if (!c) {
+    cases = await getCases({ includeTest: true });
+    c = cases.find(item => item.id === id);
+  }
 
   // Guard rapid case switching: if user clicked another case while fetching, discard this result
   if (window.asyncContextManager && caseContextSnapshot) {
@@ -5636,7 +6489,6 @@ async function selectDoctorCase(id) {
     }
   }
 
-  const c = cases.find(c => c.id === id);
   const reviewPanel = document.getElementById("doctorReviewPanel");
   if (!c || !reviewPanel || (selectedRole === ROLES.DOCTOR && !isTestOrDemoRecord(c) && !isCaseAssignedToCurrentDoctor(c))) {
     if (reviewPanel) {
@@ -5770,8 +6622,8 @@ async function selectDoctorCase(id) {
       </button>
     `
     : `
-      <button type="button" class="btn-clinical approve" onclick="generateAndApproveReport('${c.id}')" title="${isEn ? 'Approve and generate official certified report' : 'اعتماد سريري وتوليد التقرير الطبي المعتمد'}">
-        <span>✨</span> ${isEn ? 'Generate & Approve Report' : 'توليد واعتماد التقرير'}
+      <button type="button" class="btn-clinical approve" onclick="generateAndApproveReport('${c.id}')" title="${isEn ? 'Approve and generate official certified report (Ctrl+Enter / Alt+A)' : 'اعتماد سريري وتوليد التقرير الطبي المعتمد (Ctrl+Enter / Alt+A)'}">
+        <span>✨</span> ${isEn ? 'Generate & Approve Report' : 'توليد واعتماد التقرير'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.9; margin-inline-start: 6px; padding: 1.5px 5px; background: rgba(0,0,0,0.25); border-radius: 4px; font-family: monospace;">Ctrl+Enter</kbd>
       </button>
     `;
 
@@ -5787,8 +6639,11 @@ async function selectDoctorCase(id) {
     actionToolbarHtml = `
       <div class="doctor-actions-toolbar">
         ${approveButtonHtml}
-        <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval' : 'معاينة شكل التقرير الطبي قبل الاعتماد'}">
-          <span>👁️</span> ${isEn ? 'Preview Report' : 'معاينة التقرير'}
+        <button type="button" class="btn-clinical" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #38bdf8;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
+          <span>⚖️</span> ${isEn ? 'Override Risk' : 'تعديل الخطورة'}
+        </button>
+        <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval (Alt+P)' : 'معاينة شكل التقرير الطبي قبل الاعتماد (Alt+P)'}">
+          <span>👁️</span> ${isEn ? 'Preview Report' : 'معاينة التقرير'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1.5px 4px; background: rgba(0,0,0,0.2); border-radius: 4px; font-family: monospace;">Alt+P</kbd>
         </button>
         <button type="button" class="btn-clinical request-info" onclick="requestMoreInfo('${c.id}')">
           <span>❓</span> ${isEn ? 'Request More Info' : 'طلب بيانات إضافية'}
@@ -5796,8 +6651,8 @@ async function selectDoctorCase(id) {
         <button type="button" class="btn-clinical escalate" onclick="escalateCase('${c.id}')">
           <span>🚨</span> ${isEn ? 'Escalate (Emergency)' : 'تصعيد الحالة'}
         </button>
-        <button type="button" class="btn-clinical reject" onclick="rejectCase('${c.id}')">
-          <span>❌</span> ${isEn ? 'Reject' : 'رفض'}
+        <button type="button" class="btn-clinical reject" onclick="HealthVibes?.DoctorUI?.openRejectReentryModal('${c.id}', 'reentry')" title="${isEn ? 'Reject intake & request patient re-entry (Alt+R)' : 'رفض التقييم المبدئي وطلب إعادة قياس (Alt+R)'}">
+          <span>❌</span> ${isEn ? 'Reject / Re-entry' : 'رفض وإعادة قياس'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1px 4px; background: rgba(0,0,0,0.2); border-radius: 4px;">Alt+R</kbd>
         </button>
         <button type="button" class="btn-clinical close" onclick="closeCase('${c.id}')">
           <span>🔒</span> ${isEn ? 'Close Case' : 'إغلاق الحالة'}
@@ -6040,14 +6895,28 @@ async function selectDoctorCase(id) {
   const topActionsToolbarHtml = `
     <div class="doctor-top-actions">
       ${approveButtonHtml}
-      <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval' : 'معاينة شكل التقرير الطبي قبل الاعتماد'}">
-        <span>👁️</span> ${isEn ? 'Preview Report' : 'معاينة التقرير'}
+      <button type="button" class="btn-clinical reject-reentry-top-btn" style="background: rgba(234, 88, 12, 0.15); border: 1.5px solid #ea580c; color: #fb923c; font-weight: 700;" onclick="HealthVibes?.DoctorUI?.openRejectReentryModal('${c.id}', 'reentry')" title="${isEn ? 'Reject invalid intake & request patient re-entry (Alt+R)' : 'رفض التقييم المبدئي وطلب إعادة إدخال القياسات (Alt+R)'}">
+        <span>⚠️</span> ${isEn ? 'Reject / Re-entry' : 'رفض وطلب إعادة قياس'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1px 4px; background: rgba(234, 88, 12, 0.25); border: 1px solid rgba(234, 88, 12, 0.4); border-radius: 4px;">Alt+R</kbd>
       </button>
-      <button type="button" class="soft-button" onclick="HealthVibes?.DoctorUI?.switchReviewTab('notes')" title="${isEn ? 'Jump to notes' : 'الانتقال للتشخيص والروشتة'}">
-        <span>✏️</span> ${isEn ? 'Write Diagnosis' : 'كتابة التشخيص'}
+      <button type="button" class="btn-clinical" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #38bdf8;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
+        <span>⚖️</span> ${isEn ? 'Override Risk' : 'تعديل الخطورة'}
+      </button>
+      <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval (Alt+P)' : 'معاينة شكل التقرير الطبي قبل الاعتماد (Alt+P)'}">
+        <span>👁️</span> ${isEn ? 'Preview Report' : 'معاينة التقرير'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1px 4px; background: rgba(0,0,0,0.2); border-radius: 4px; font-family: monospace;">Alt+P</kbd>
+      </button>
+      <button type="button" class="soft-button" onclick="HealthVibes?.DoctorUI?.switchReviewTab('notes')" title="${isEn ? 'Jump to notes & diagnosis (Alt+N)' : 'الانتقال للتشخيص والروشتة (Alt+N)'}">
+        <span>✏️</span> ${isEn ? 'Write Diagnosis' : 'كتابة التشخيص'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1px 4px; background: rgba(0,0,0,0.15); border-radius: 4px; font-family: monospace;">Alt+N</kbd>
       </button>
     </div>
   `;
+
+  const riskOverrideHtml = (window.HealthVibes?.DoctorUI?.renderRiskOverrideSection)
+    ? window.HealthVibes.DoctorUI.renderRiskOverrideSection(c, isEn)
+    : '';
+
+  const patientMedicalHistoryCardHtml = (window.HealthVibes?.DoctorUI?.renderPatientMedicalHistoryCard)
+    ? window.HealthVibes.DoctorUI.renderPatientMedicalHistoryCard(c, isEn)
+    : '';
 
   const bpHistoryHtml = (window.HealthVibes?.DoctorUI?.renderHypertensionBpHistorySection)
     ? window.HealthVibes.DoctorUI.renderHypertensionBpHistorySection(c, isEn)
@@ -6085,6 +6954,8 @@ async function selectDoctorCase(id) {
       </div>
       ${demoCaseBanner}
       ${emergencyDoctorBanner}
+      ${riskOverrideHtml}
+      ${patientMedicalHistoryCardHtml}
       <div class="summary-list">
         <div><span>${isEn ? 'Rules-based suggestion' : 'اقتراح مبني على قواعد'}</span><strong>${(isEn ? c.aiScoreEn : c.aiScore) || (isEn ? 'Not clinically validated' : 'غير مدقق سريرياً')}${isDemoCase ? ' (Demo Data)' : ''}</strong></div>
         <div><span>${isEn ? 'Rule score' : 'مؤشر القواعد'}</span><strong>${(isEn ? c.ruleScoreLabelEn : c.ruleScoreLabelAr) || c.ruleScore || (isEn ? 'No validated confidence value' : 'لا توجد قيمة ثقة معتمدة')}</strong></div>
@@ -6150,9 +7021,19 @@ async function selectDoctorCase(id) {
 
         <!-- Quick Diagnostic Presets -->
         <div style="margin-bottom: 12px;">
-          <label style="font-size: 12px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 6px;">
-            ${isEn ? 'Manual diagnosis shortcuts:' : 'اختصارات إدخال التشخيص اليدوي:'}
-          </label>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+            <label style="font-size: 12px; font-weight: 700; color: var(--muted); margin: 0;">
+              ${isEn ? 'Manual diagnosis shortcuts:' : 'اختصارات إدخال التشخيص اليدوي:'}
+            </label>
+            <div class="preset-lang-toggle" role="group" aria-label="${isEn ? 'Preset Language' : 'لغة القوالب السريرية'}">
+              <button type="button" class="btn-chips-lang ${isEn ? 'is-active' : ''}" id="btnPresetLangEn" onclick="HealthVibes.DoctorUI.setDiagnosticPresetsLang('en')" style="font-size: 10px; padding: 2px 7px;">
+                EN
+              </button>
+              <button type="button" class="btn-chips-lang ${!isEn ? 'is-active' : ''}" id="btnPresetLangAr" onclick="HealthVibes.DoctorUI.setDiagnosticPresetsLang('ar')" style="font-size: 10px; padding: 2px 7px;">
+                عربي
+              </button>
+            </div>
+          </div>
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('asthma')">🫁 ${isEn ? 'Asthma Flare' : 'حساسية صدرية وربو'}</button>
             <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('bronchitis')">🌡️ ${isEn ? 'Acute Bronchitis' : 'التهاب شعبي حاد'}</button>
@@ -6166,7 +7047,7 @@ async function selectDoctorCase(id) {
           <label for="doctorDiagnosisInput" style="font-weight: 800; font-size: 13px; display: block; margin-bottom: 4px;">
             ${isEn ? '1. Physician Clinical Diagnosis & Assessment *' : '1. التشخيص الطبي السريري المعتمد *'}
           </label>
-          <textarea id="doctorDiagnosisInput" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'Manually enter the physician diagnosis and clinical notes. Do not rely on rule suggestions as a diagnosis.' : 'أدخل التشخيص والملاحظات السريرية يدوياً. لا تعتمد اقتراحات القواعد كتشخيص.'}" style="width: 100%; min-height: 75px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingDoctorNote)}</textarea>
+          <textarea id="doctorDiagnosisInput" dir="auto" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'Manually enter the physician diagnosis and clinical notes in English or Arabic...' : 'أدخل التشخيص والملاحظات السريرية يدوياً بالعربية أو الإنجليزية...'}" style="width: 100%; min-height: 75px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingDoctorNote)}</textarea>
           <input type="hidden" id="doctorNoteInput" value="${escapeHtml(existingDoctorNote)}" />
         </div>
 
@@ -6175,40 +7056,86 @@ async function selectDoctorCase(id) {
           <label for="doctorMedicationsInput" style="font-weight: 800; font-size: 13px; display: block; margin-bottom: 4px;">
             ${isEn ? '2. Prescription & Treatment Regimen (Rx)' : '2. الخطة العلاجية والروشتة الدوائية (Rx)'}
           </label>
-          <textarea id="doctorMedicationsInput" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'List prescribed medications, dosage and instructions...' : 'أدخل أسماء الأدوية، الجرعات، وطريقة الاستخدام...'}" style="width: 100%; min-height: 80px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingMedications)}</textarea>
+          <textarea id="doctorMedicationsInput" dir="auto" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'List prescribed medications, dosage and instructions (e.g. Ventolin inhaler 2 puffs bid)...' : 'أدخل أسماء الأدوية، الجرعات، وطريقة الاستخدام...'}" style="width: 100%; min-height: 80px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingMedications)}</textarea>
         </div>
 
         <!-- Care Plan & Recommendations -->
         <div style="margin-bottom: 14px;">
-          <label for="doctorRecommendationsInput" style="font-weight: 800; font-size: 13px; display: block; margin-bottom: 4px;">
-            ${isEn ? '3. Clinical Recommendations & Care Plan' : '3. التوصيات الطبية وخطة المتابعة'}
-          </label>
-          <textarea id="doctorRecommendationsInput" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'Add one recommendation per line.' : 'أضف كل توصية في سطر منفصل.'}" style="width: 100%; min-height: 85px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingRecommendations)}</textarea>
-        </div>
-
-        <!-- Doctor Identity & Credentials Box -->
-        <div style="background: rgba(var(--teal-rgb, 14, 165, 233), 0.05); border: 1px dashed var(--line); border-radius: 10px; padding: 12px;">
-          <span style="font-size: 12px; font-weight: 800; color: var(--teal); display: block; margin-bottom: 8px;">
-            🪪 ${isEn ? 'Doctor Credentials & Seal (Printed on report):' : 'بيانات الطبيب المعتمد والختم الرسمي (تظهر بالتقرير):'}
-          </span>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
-            <div>
-              <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Doctor Name' : 'اسم الطبيب'}</label>
-              <input type="text" id="doctorNameInput" readonly value="${escapeHtml(currentDocName)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Specialty' : 'التخصص'}</label>
-              <input type="text" id="doctorSpecialtyInput" readonly value="${escapeHtml(currentDocSpec)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Syndicate License #' : 'ترخيص النقابة'}</label>
-              <input type="text" id="doctorLicenseInput" readonly value="${escapeHtml(currentDocLic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
-            </div>
-            <div>
-              <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Clinic / Hospital' : 'العيادة / المستشفى'}</label>
-              <input type="text" id="doctorClinicInput" readonly value="${escapeHtml(currentDocClinic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+            <label for="doctorRecommendationsInput" style="font-weight: 800; font-size: 13px; margin: 0;">
+              ${isEn ? '3. Clinical Recommendations & Care Plan' : '3. التوصيات الطبية وخطة المتابعة'}
+            </label>
+            <div class="chips-lang-toggle" role="group" aria-label="${isEn ? 'Recommendations Language' : 'لغة التوصيات'}">
+              <button type="button" class="btn-chips-lang ${isEn ? 'is-active' : ''}" id="btnRecsLangEn" onclick="HealthVibes.DoctorUI.setPatientRecommendationChipsLang('en')" style="font-size: 10.5px; padding: 2px 8px;">
+                EN
+              </button>
+              <button type="button" class="btn-chips-lang ${!isEn ? 'is-active' : ''}" id="btnRecsLangAr" onclick="HealthVibes.DoctorUI.setPatientRecommendationChipsLang('ar')" style="font-size: 10.5px; padding: 2px 8px;">
+                عربي
+              </button>
             </div>
           </div>
+          <div id="patientRecommendationsChipsContainer" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+            ${(window.HealthVibes?.DoctorUI?.getPatientRecommendationChipsHtml ? window.HealthVibes.DoctorUI.getPatientRecommendationChipsHtml(isEn) : '')}
+          </div>
+          <textarea id="doctorRecommendationsInput" dir="auto" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'Add one recommendation per line in English or Arabic (e.g. Maintain hydration, review in clinic if SpO2 < 93%)...' : 'أضف كل توصية في سطر منفصل بالعربية أو الإنجليزية (مثل: الراحة التامة، متابعة نسبة الأكسجين)...'}" style="width: 100%; min-height: 85px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingRecommendations)}</textarea>
+        </div>
+
+        <!-- DOCTOR PRIVATE NOTES (CONFIDENTIAL CLINICAL QUARANTINE) -->
+        <div style="margin-bottom: 14px;">
+          ${(window.HealthVibes?.DoctorUI?.renderPrivateNotesStationHtml)
+            ? window.HealthVibes.DoctorUI.renderPrivateNotesStationHtml(c, isEn)
+            : ''}
+        </div>
+
+        <!-- 4. DIAGNOSTIC INVESTIGATIONS & RADIOLOGY (VEZEETA PATTERN) -->
+        <div style="margin-bottom: 14px;">
+          ${(window.HealthVibes?.DoctorUI?.renderOrderInvestigationsStationHtml)
+            ? window.HealthVibes.DoctorUI.renderOrderInvestigationsStationHtml(c, isEn)
+            : ''}
+        </div>
+
+        <!-- 5. RECOMMEND FOLLOW-UP WINDOW & CALENDAR BOOKING (DOCTOLIB PATTERN) -->
+        <div style="margin-bottom: 14px;">
+          ${(window.HealthVibes?.DoctorUI?.renderFollowUpSchedulingStationHtml)
+            ? window.HealthVibes.DoctorUI.renderFollowUpSchedulingStationHtml(c, isEn)
+            : ''}
+        </div>
+
+        <!-- 6. DOCTOR DIGITAL SIGNATURE & PROFESSIONAL STAMP STATION (DOCUS AI BENCHMARK) -->
+        <div style="margin-top: 14px;">
+          ${(window.HealthVibes?.DoctorUI?.renderDoctorSignatureClinicStationHtml)
+            ? window.HealthVibes.DoctorUI.renderDoctorSignatureClinicStationHtml({
+                name: currentDocName,
+                specialty: currentDocSpec,
+                licenseNumber: currentDocLic,
+                clinic: currentDocClinic,
+                isVerified: true
+              }, c, isEn)
+            : `
+              <div style="background: rgba(var(--teal-rgb, 14, 165, 233), 0.05); border: 1px dashed var(--line); border-radius: 10px; padding: 12px;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--teal); display: block; margin-bottom: 8px;">
+                  🪪 ${isEn ? 'Doctor Credentials & Seal (Printed on report):' : 'بيانات الطبيب المعتمد والختم الرسمي (تظهر بالتقرير):'}
+                </span>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
+                  <div>
+                    <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Doctor Name' : 'اسم الطبيب'}</label>
+                    <input type="text" id="doctorNameInput" readonly value="${escapeHtml(currentDocName)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
+                  </div>
+                  <div>
+                    <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Specialty' : 'التخصص'}</label>
+                    <input type="text" id="doctorSpecialtyInput" readonly value="${escapeHtml(currentDocSpec)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
+                  </div>
+                  <div>
+                    <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Syndicate License #' : 'ترخيص النقابة'}</label>
+                    <input type="text" id="doctorLicenseInput" readonly value="${escapeHtml(currentDocLic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
+                  </div>
+                  <div>
+                    <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Clinic / Hospital' : 'العيادة / المستشفى'}</label>
+                    <input type="text" id="doctorClinicInput" readonly value="${escapeHtml(currentDocClinic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
+                  </div>
+                </div>
+              </div>
+            `}
         </div>
       </div>
     </section>
@@ -6228,9 +7155,14 @@ async function selectDoctorCase(id) {
     </div>
   `;
 
+  const reentryAlertBannerHtml = (window.HealthVibes?.DoctorUI?.renderReentryStatusAlertBanner)
+    ? window.HealthVibes.DoctorUI.renderReentryStatusAlertBanner(c, isEn)
+    : '';
+
   if (window.HealthVibes?.DoctorReviewCockpit?.renderRologyCockpit) {
     reviewPanel.innerHTML = `
       ${mobileNavBarHtml}
+      ${reentryAlertBannerHtml}
       ${staleRevisionBannerHtml}
       <div id="doctorReviewAriaLive" aria-live="polite" class="sr-only" style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;"></div>
       ${window.HealthVibes.RespiratoryWorkspace.shell(c, {
@@ -6246,6 +7178,7 @@ async function selectDoctorCase(id) {
     reviewPanel.innerHTML = `
       ${mobileNavBarHtml}
       ${persistentHeaderHtml}
+      ${reentryAlertBannerHtml}
       ${staleRevisionBannerHtml}
       ${topActionsToolbarHtml}
       ${reviewTabsHtml}
@@ -6275,6 +7208,16 @@ async function selectDoctorCase(id) {
   // Attach auto-save listeners to draft textareas to preserve doctor notes
   if (window.HealthVibes?.DoctorUI?.attachDraftPreservationListeners) {
     window.HealthVibes.DoctorUI.attachDraftPreservationListeners(id);
+  }
+
+  // Record and display sub-second case load metric
+  const loadDuration = Math.round(((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - perfStart);
+  const perfMetricEl = document.getElementById("perfLoadMetric");
+  if (perfMetricEl) {
+    perfMetricEl.textContent = isEn ? `${loadDuration}ms` : `${loadDuration} مللي ثانية`;
+  }
+  if (window.HealthVibes?.DoctorUI?.recordCaseLoadMetric) {
+    window.HealthVibes.DoctorUI.recordCaseLoadMetric(id, loadDuration);
   }
 }
 
@@ -6313,6 +7256,8 @@ function switchDoctorWorkspaceTab(tabKey) {
   if (viewPending) viewPending.style.display = (tabKey === "pending_queue") ? "grid" : "none";
   if (viewPatients) viewPatients.style.display = (tabKey === "assigned_patients") ? "block" : "none";
   if (viewReports) viewReports.style.display = (tabKey === "approved_reports") ? "block" : "none";
+  hideDoctorSections(["doctorReviewedHistorySection", "doctorAnalyticsSection", "doctorBranchesSection"],
+    ["tabDoctorReviewedHistory", "tabDoctorAnalytics", "tabDoctorBranches"], "is-active");
 
   if (tabKey === "assigned_patients") {
     loadDoctorAssignedPatients();
@@ -6790,6 +7735,16 @@ function hideAuth() {
 
 window.showAuth = showAuth;
 window.hideAuth = hideAuth;
+window.openOverrideRiskModal = function(caseId) {
+  if (window.HealthVibes?.DoctorUI?.openOverrideRiskModal) {
+    window.HealthVibes.DoctorUI.openOverrideRiskModal(caseId);
+  }
+};
+window.closeOverrideRiskModal = function() {
+  if (window.HealthVibes?.DoctorUI?.closeOverrideRiskModal) {
+    window.HealthVibes.DoctorUI.closeOverrideRiskModal();
+  }
+};
 
 function showForgotView() {
   clearAuthError();
@@ -7770,9 +8725,20 @@ function transitionToApp(user, options = {}) {
   }
   if (navigate && typeof showScreen === "function") {
     let savedScreen = "";
-    try { savedScreen = ""; } catch(e) {}
+    try {
+      savedScreen = sessionStorage.getItem("hv_active_screen") || "";
+    } catch(e) {}
+    const initialParams = new URLSearchParams(window.location.search);
+    const urlScreen = initialParams.get("screen");
     const defaultScreen = getRoleDefaultScreen(selectedRole);
-    let targetScreen = options.targetScreen || ((savedScreen && canAccessScreen(savedScreen)) ? savedScreen : defaultScreen);
+    let targetScreen = options.targetScreen || defaultScreen;
+    if (!options.targetScreen) {
+      if (urlScreen && canAccessScreen(urlScreen, selectedRole)) {
+        targetScreen = urlScreen;
+      } else if (savedScreen && canAccessScreen(savedScreen, selectedRole)) {
+        targetScreen = savedScreen;
+      }
+    }
     if ((selectedRole === ROLES.PATIENT || selectedRole === "patient") &&
         (options.isNewSignup || options.targetScreen === "complete-medical-profile" || (typeof isPatientMedicalProfileIncomplete === "function" && isPatientMedicalProfileIncomplete()))) {
       targetScreen = "complete-medical-profile";
@@ -8248,7 +9214,7 @@ function renderDemoSandboxBanner(activePersona = "patient") {
   if (!demoBanner) {
     demoBanner = document.createElement("div");
     demoBanner.id = "hvDemoModeBanner";
-    demoBanner.style.cssText = "position:sticky;top:0;z-index:9999;background:linear-gradient(90deg, #0f766e 0%, #0369a1 100%);color:#f8fafc;font-weight:700;font-size:12px;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,0.3);gap:8px;";
+    demoBanner.style.cssText = "grid-column:1/-1;position:sticky;top:0;z-index:9999;background:linear-gradient(90deg, #0f766e 0%, #0369a1 100%);color:#f8fafc;font-weight:700;font-size:12px;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,0.3);gap:8px;";
     if (app) app.insertBefore(demoBanner, app.firstChild);
   }
   
@@ -9421,6 +10387,14 @@ function updateNavVisibility() {
     btn.style.display = canAccessScreen(screen) ? "flex" : "none";
   });
 
+  // Manage visibility of the expandable Disease Category container
+  const navGroupDisease = document.getElementById("navGroupDisease");
+  if (navGroupDisease) {
+    const diseaseScreens = ["diabetes", "hypertension", "blood-disorders", "obesity"];
+    const hasAnyDisease = diseaseScreens.some((s) => canAccessScreen(s));
+    navGroupDisease.style.display = hasAnyDisease ? "block" : "none";
+  }
+
   // Update profile doctor onboarding card visibility
   // Only patients see the apply-to-be-doctor card; doctors & admins do not.
   const docApplyCard = document.getElementById("doctorApplyCard");
@@ -10570,6 +11544,11 @@ function showScreen(name) {
   purgeSensitiveLegacyStorage();
   } catch(e) {}
 
+  window.activeScreen = name;
+  try {
+    sessionStorage.setItem("hv_active_screen", name);
+  } catch(e) {}
+
   updateNavVisibility();
 
   document.querySelectorAll(".screen").forEach((screen) => {
@@ -10577,11 +11556,22 @@ function showScreen(name) {
   });
 
   document.querySelectorAll(".nav-item").forEach((button) => {
-    button.classList.toggle("active", button.dataset.screen === name);
+    const isActive = button.dataset.screen === name;
+    button.classList.toggle("active", isActive);
+    if (isActive) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
   });
 
   const DISEASE_SCREENS = ["disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"];
-  if (DISEASE_SCREENS.includes(name)) {
+  const isDiseaseChild = DISEASE_SCREENS.includes(name);
+  const navCategoryDisease = document.getElementById("navCategoryDisease");
+  if (navCategoryDisease) {
+    navCategoryDisease.classList.toggle("has-active-child", isDiseaseChild);
+  }
+  if (isDiseaseChild) {
     if (typeof toggleDiseaseCategory === "function") {
       toggleDiseaseCategory(true);
     }
@@ -10589,7 +11579,13 @@ function showScreen(name) {
 
   // Update mobile bottom nav active item
   document.querySelectorAll(".mobile-nav-btn").forEach((button) => {
-    button.classList.toggle("active", button.dataset.mobileScreen === name);
+    const isActive = button.dataset.mobileScreen === name;
+    button.classList.toggle("active", isActive);
+    if (isActive) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
   });
 
   if (window.operationalSwitchesClient && typeof window.operationalSwitchesClient.renderAvailabilityBanners === "function") {
@@ -10667,6 +11663,9 @@ function showScreen(name) {
   }
   if (name === "obesity") {
     renderObesityModule();
+  }
+  if (name === "diabetes") {
+    renderDiabetesModule();
   }
   if (name === "admin") {
     renderAdminMetrics();
@@ -11344,10 +12343,14 @@ async function renderReportScreen(targetCaseId = null) {
         const docSnap = await db.collection("cases").doc(caseId).get();
         if (docSnap.exists) {
           const d = docSnap.data();
-          const isDocOrAdmin = normalizeRole(selectedRole) === ROLES.DOCTOR || isAdminRole(selectedRole) || isSupportRole(selectedRole);
-          if (d.patientId === user.uid || isDocOrAdmin) {
+          const isPatientOwner = (d.patientId === user.uid);
+          const isAssignedOrApprovingDoctor = (normalizeRole(selectedRole) === ROLES.DOCTOR && (isCaseAssignedToCurrentDoctor(d) || d.approvingDoctorId === user.uid));
+          const isAdminOrOwner = isAdminRole(selectedRole) || isOwnerUser(user?.email);
+          const isSupportViewer = isSupportRole(selectedRole); // Sees the redacted view only.
+
+          if (isPatientOwner || isAssignedOrApprovingDoctor || isAdminOrOwner || isSupportViewer) {
             caseData = { id: docSnap.id, ...d };
-            if (d.patientId === user.uid && normalizeRole(selectedRole) === ROLES.PATIENT) {
+            if (isPatientOwner && normalizeRole(selectedRole) === ROLES.PATIENT) {
               caseData = maskUnapprovedPatientCase(caseData);
             }
             if (typeof auditRecordViewed === "function" && caseId) {
@@ -11359,7 +12362,7 @@ async function renderReportScreen(targetCaseId = null) {
               <div class="content-grid">
                 <article class="panel" style="text-align: center; padding: 40px 20px; border-top: 4px solid #ef4444;">
                   <div style="font-size: 40px; margin-bottom: 12px;">🔒</div>
-                  <h2>${isEn ? "Access Denied (Kry Security Standard)" : "تم رفض الوصول (معيار Kry للأمان الطبي)"}</h2>
+                  <h2>${isEn ? "Access Denied" : "تم رفض الوصول"}</h2>
                   <p class="muted-copy" style="max-width: 500px; margin: 10px auto;">
                     ${isEn 
                       ? "This medical report is cryptographically bound to a different patient account. You must sign in with the authorized patient profile to view certified clinical details."
@@ -11684,9 +12687,10 @@ async function renderReportScreen(targetCaseId = null) {
       ? caseData.assessment.aiTriage.ruleScorePoints
       : (typeof caseData.ruleScorePoints === 'number' ? caseData.ruleScorePoints : missing);
     const rawPatientName = recordedClinicalText(caseData.name || caseData.patientName, isEn);
-    const patientName = escapeHtml(isSupport
+    const displayPatientName = isSupport
       ? (isEn ? `Patient #${caseData.id.slice(-6).toUpperCase()} (Identity Masked)` : `مريض #${caseData.id.slice(-6).toUpperCase()} (الاسم محجوب لدواعي الخصوصية)`)
-      : rawPatientName);
+      : rawPatientName;
+    const patientName = escapeHtml(displayPatientName);
 
     const recorded = getRecordedClinicalContent(caseData, isEn);
     const clinicalDiagnosis = escapeHtml(recorded.diag);
@@ -11839,11 +12843,15 @@ async function renderReportScreen(targetCaseId = null) {
       <div class="kry-security-banner no-print" style="background: rgba(14, 165, 164, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; color: var(--teal);">
         <span style="font-size: 20px;">🛡️</span>
         <div style="font-size: 13px; line-height: 1.5; color: var(--ink);">
-          <strong style="color: var(--teal);">${isEn ? "Encrypted Clinical Link (Kry Telehealth Standard):" : "رابط سريري مشفر ومحمي (معيار Kry للأمان الطبي):"}</strong>
-          ${isEn ? " Identity verified against patient profile. Zero unencrypted PHI was transmitted externally." : " تم التحقق من هويتك كصاحب الملف الطبي. لم يتم تداول أي بيانات حساسة عبر رسائل أو قنوات غير مشفرة."}
+          <strong style="color: var(--teal);">${isEn ? "Secure report link:" : "رابط آمن للتقرير:"}</strong>
+          ${isEn ? " Opened from the account that owns this medical file." : " تم الفتح من الحساب صاحب هذا الملف الطبي."}
         </div>
       </div>
     ` : '';
+
+    const reportsUI = window.HealthVibes?.ReportsUI;
+    const isRecordedDoctorVerified = !isPreview && caseData.doctorApproved === true && Boolean(caseData.approvingDoctorId)
+      && caseData.isDoctorVerified !== false;
 
     container.innerHTML = `
       <div class="report-page official-certified-report" id="printableReportArea">
@@ -11902,90 +12910,133 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
         ` : ''}
 
-        <!-- OFFICIAL REPORT HEADER -->
-        <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 20px;">
-          <div class="brand" style="display: flex; align-items: center; gap: 14px;">
-            <img src="${document.body.classList.contains("dark") ? LOGO_MARK_ASSETS.dark : LOGO_MARK_ASSETS.light}" alt="Health Vibe AI" class="report-logo" data-logo-mark />
-            <div>
-              <strong style="font-size: 20px; display: block; color: var(--ink);">${isEn ? "Health Vibe Medical Center" : "مركز هيلث فايب الطبي التخصصي"}</strong>
-              <span style="font-size: 12.5px; color: var(--teal); font-weight: 700;">${isEn ? "Certified Clinical Assessment Report" : "التقرير الطبي السريري المعتمد"}</span>
+        <!-- OFFICIAL ADA HEALTH REPORT HEADER & BRANDING -->
+        ${(function () {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderReportHeader === "function") {
+            return reportsUI.renderReportHeader(caseData, {
+              isEn: isEn,
+              isPreview: isPreview,
+              isSupport: isSupport,
+              reportRef: reportRef,
+              dateFormatted: dateFormatted,
+              submittedDateFormatted: submittedDateFormatted,
+              // Plain text: the header escapes what it prints.
+              doctorName: identity.name,
+              doctorSpecialty: identity.specialty,
+              doctorLicense: identity.licenseNumber,
+              clinicName: identity.clinic,
+              patientName: displayPatientName
+            });
+          }
+          return `
+            <div class="report-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--line); padding-bottom: 18px; margin-bottom: 20px;">
+              <div class="brand" style="display: flex; align-items: center; gap: 14px;">
+                <img src="${document.body.classList.contains("dark") ? LOGO_MARK_ASSETS.dark : LOGO_MARK_ASSETS.light}" alt="Health Vibe AI" class="report-logo" data-logo-mark />
+                <div>
+                  <strong style="font-size: 20px; display: block; color: var(--ink);">${isEn ? "Health Vibe Medical Center" : "مركز هيلث فايب الطبي التخصصي"}</strong>
+                  <span style="font-size: 12.5px; color: var(--teal); font-weight: 700;">${isEn ? "Certified Clinical Assessment Report" : "التقرير الطبي السريري المعتمد"}</span>
+                </div>
+              </div>
+              <div style="text-align: ${isEn ? 'right' : 'left'};">
+                <span class="pill ${isSupport ? 'info' : 'ok'}" style="font-size: 12.5px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+                  ${isSupport
+                    ? `🛡️ ${isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)"}`
+                    : (isPreview ? (isEn ? "Draft Preview" : "معاينة مسودة") : (isEn ? "Approved by Physician" : "معتمد سريرياً ورسمياً"))}
+                </span>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
+                  ${reportRef}
+                </div>
+              </div>
             </div>
-          </div>
-          <div style="text-align: ${isEn ? 'right' : 'left'};">
-            <span class="pill ${isSupport ? 'info' : 'ok'}" style="font-size: 12.5px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
-              ${isSupport
-                ? `🛡️ ${isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)"}`
-                : (isPreview ? (isEn ? "Draft Preview" : "معاينة مسودة") : (isEn ? "Approved by Physician" : "معتمد سريرياً ورسمياً"))}
-            </span>
-            <div style="font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
-              ${reportRef}
-            </div>
-          </div>
-        </div>
+          `;
+        })()}
 
-        <!-- CLINICAL DOSSIER GRID (ACTUAL CASE DATA) -->
-        <div class="report-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 20px;">
+        <!-- HEALTHTAG CLINICAL PATIENT DOSSIER CARD -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderHealthTagPatientDossier === "function") {
+            return reportsUI.renderHealthTagPatientDossier(caseData, {
+              isEn: isEn,
+              isSupport: isSupport,
+              patientName: displayPatientName,
+              patientMrn: caseData.patientMrn || caseData.mrn,
+              nationalId: caseData.nationalId || caseData.civilId,
+              avatarUrl: caseData.avatarUrl || caseData.photoUrl || caseData.avatar,
+              bloodGroup: caseData.bloodGroup || caseData.bloodType,
+              insurance: caseData.insurance || caseData.coverage,
+              allergies: caseData.allergies || caseData.allergyAlerts,
+              phone: caseData.patientPhone || caseData.phone
+            });
+          }
+          return '';
+        })()}
+
+        <!-- ATTENDING PHYSICIAN & ENCOUNTER METADATA -->
+        <div class="report-physician-meta-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Name" : "اسم المريض"}</span>
-            <strong style="font-size: 13.5px; color: var(--ink);">${patientName}</strong>
-            ${(() => {
-              const dob = caseData.dateOfBirth || caseData.dob;
-              const computedAge = dob ? calculateAge(dob) : (caseData.patientAge ?? caseData.age ?? "");
-              const hasAge = computedAge !== "" && computedAge !== null && computedAge !== undefined;
-              return hasAge ? `<small style="display: block; color: var(--muted); font-size: 11px;">${isEn ? "Age:" : "العمر:"} ${escapeHtml(recordedClinicalText(String(computedAge), isEn))} ${isEn ? "yrs" : "سنة"}</small>` : '';
-            })()}
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Phone / Contact" : "هاتف المريض"}</span>
-            <strong style="font-size: 13px; color: var(--ink);">${isSupport ? '🔒' : escapeHtml(recordedClinicalText(caseData.patientPhone || caseData.phone, isEn))}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${isSupport ? '' : escapeHtml(recordedClinicalText(caseData.patientEmail || caseData.userEmail, isEn))}</small>
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
             <strong style="font-size: 13.5px; color: var(--teal);">${doctorName}</strong>
+            <small style="display: block; color: var(--muted); font-size: 10.5px; font-family: monospace;">${doctorLicense}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Specialty & Clinic" : "التخصص والعيادة"}</span>
-            <strong style="font-size: 13px; color: var(--ink);">${doctorSpecialty}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${clinicName}</small>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Specialty & Medical Center" : "التخصص والمركز الطبي"}</span>
+            <strong style="font-size: 12.5px; color: var(--ink);">${doctorSpecialty}</strong>
+            <small style="display: block; color: var(--muted); font-size: 10.5px;">${clinicName}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Medical License #" : "رقم ترخيص النقابة"}</span>
-            <strong style="font-size: 13px; color: var(--ink); font-family: monospace;">${doctorLicense}</strong>
-          </div>
-          <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Approval Time" : "تاريخ ووقت الاعتماد"}</span>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Approval & Verification Time" : "تاريخ وتوقيت الاعتماد"}</span>
             <strong style="font-size: 12.5px; color: var(--ink);">${dateFormatted}</strong>
             <small style="display: block; color: var(--muted); font-size: 10.5px;">${isEn ? "Submitted:" : "تاريخ الفحص:"} ${submittedDateFormatted}</small>
           </div>
         </div>
 
-        <!-- VITALS & CLINICAL DATA SUMMARY WITH GAUGES -->
-        <div class="report-vitals-box" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-            <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
-              <span>🫁</span> ${isEn ? "Recorded Vital Signs & Physiological Metrics" : "العلامات الحيوية والمؤشرات الفسيولوجية"}
-            </h4>
-            <span class="pill info" style="font-size: 11px;">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
-          </div>
+        <!-- NUVOAIR MEDICAL™ CLINICAL VITALS & SYMPTOMS SUMMARY BLOCK -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderNuvoAirVitalsAndSymptomsSummary === "function") {
+            return reportsUI.renderNuvoAirVitalsAndSymptomsSummary(caseData, {
+              isEn: isEn,
+              language: isEn ? "en" : "ar",
+              isSupport: isSupport
+            });
+          }
+          return `
+            <div class="report-vitals-box" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
+                  <span>🫁</span> ${isEn ? "Recorded Vital Signs & Physiological Metrics" : "العلامات الحيوية والمؤشرات الفسيولوجية"}
+                </h4>
+                <span class="pill info" style="font-size: 11px;">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                <div style="background: var(--surface-2); border: 1.5px solid ${o2Color}; border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
+                  <strong style="font-size: 26px; color: ${o2Color}; line-height: 1;">${o2Display}</strong>
+                  <small style="display: block; margin-top: 4px; font-weight: 700; font-size: 11px; color: ${o2Color};">${o2StatusText}</small>
+                </div>
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
+                  <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${breathingDifficultyDisplay}</strong>
+                </div>
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
+                  <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
+                  <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${coughLevelDisplay}</strong>
+                </div>
+              </div>
+            </div>
+          `;
+        })()}
 
+        <!-- EVERYTHING THE PATIENT RECORDED, EXACTLY AS ENTERED -->
+        <div class="report-recorded-details" style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+          <h4 style="margin: 0 0 14px; font-size: 14.5px; color: var(--teal-2);">${isEn ? "Recorded Symptoms and History" : "الأعراض والتاريخ المرضي كما تم تسجيلهم"}</h4>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
-            <!-- OXYGEN SATURATION HERO GAUGE -->
-            <div style="background: var(--surface-2); border: 1.5px solid ${o2Color}; border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
-              <strong style="font-size: 26px; color: ${o2Color}; line-height: 1;">${o2Display}</strong>
-              <small style="display: block; margin-top: 4px; font-weight: 700; font-size: 11px; color: ${o2Color};">${o2StatusText}</small>
-            </div>
-
-            <!-- BREATHING DIFFICULTY -->
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
-              <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${breathingDifficultyDisplay}</strong>
-            </div>
-
-            <!-- COUGH SEVERITY -->
-            <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
+              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough" : "الكحة"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${coughLevelDisplay}</strong>
             </div>
 
@@ -12076,7 +13127,7 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
 
           <!-- CLINICAL RULES TRIAGE BADGE IN REPORT -->
-          <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 10px; padding: 8px 14px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
+          <div class="report-rules-badge-strip" style="display: flex; justify-content: space-between; align-items: center; background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 10px; padding: 8px 14px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span>📐</span>
               <span style="color: var(--muted);">${isEn ? "Clinical Triage & ML Model:" : "محرك الفرز ونموذج الذكاء الاصطناعي:"}</span>
@@ -12169,37 +13220,306 @@ async function renderReportScreen(targetCaseId = null) {
           ${suggestedSpecialty ? `<p style="margin: 12px 0 0; font-size: 13.5px; color: var(--ink);"><strong>${isEn ? "Suitable specialty for follow-up:" : "التخصص المناسب للمتابعة:"}</strong> ${escapeHtml(isEn ? suggestedSpecialty.en : suggestedSpecialty.ar)}</p>` : ""}
         </div>
 
-        <!-- DIGITAL SEAL & CRYPTOGRAPHIC VERIFICATION BLOCK -->
-        <div class="report-signature-block" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; padding: 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 20px;">
-          <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
-            <!-- QR CODE BOX -->
-            <div class="qr-verify-box" style="text-align: center;">
-              <a href="./index.html?screen=verify-report&ref=${encodeURIComponent(reportRef)}" target="_blank" rel="noopener" title="${isEn ? 'Verify Report Authenticity' : 'التحقق من صحة التقرير والاعتماد الرسمي'}" style="text-decoration: none; color: inherit; display: inline-block;">
-                ${qrSvg}
-                <small style="display: block; font-size: 9.5px; color: var(--teal); margin-top: 4px; font-family: monospace; font-weight: 700;">SCAN TO VERIFY</small>
-              </a>
-            </div>
+        <!-- K HEALTH CLINICAL CARE™ PERSONALIZED CARE PLAN & ACTIONABLE NEXT STEPS -->
+        ${(() => {
+          var reportsUI = (typeof HealthVibes !== "undefined" && HealthVibes.ReportsUI) ||
+                          (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ReportsUI);
+          if (reportsUI && typeof reportsUI.renderKHealthRecommendationsAndNextSteps === "function") {
+            return reportsUI.renderKHealthRecommendationsAndNextSteps({
+              ...caseData,
+              doctorName: identity.name,
+              doctorLicense: identity.licenseNumber
+            }, {
+              isEn: isEn,
+              language: isEn ? "en" : "ar",
+              isSupport: isSupport
+            });
+          }
+          return '';
+        })()}
 
-            <div>
-              <div style="font-size: 12.5px; color: var(--muted);">${isEn ? "Electronically Certified & Signed by:" : "تم الاعتماد والتوقيع الإلكتروني السريري بواسطة:"}</div>
-              <strong style="font-size: 16px; color: var(--ink); display: block; margin-top: 2px;">${doctorName}</strong>
-              <span style="font-size: 12px; color: var(--teal); font-weight: 600;">${doctorSpecialty} • ${doctorLicense}</span>
-              <div style="font-size: 11px; color: var(--muted); margin-top: 6px; font-family: monospace;">
-                Digital Hash: SHA256-${caseData.id.slice(0, 14).toUpperCase()}
+        <!-- INCLUDED DOCTOR CLINICAL OBSERVATIONS (IF EXPLICITLY INCLUDED BY PHYSICIAN) -->
+        ${(caseData.includePrivateNotesInReport && (caseData.privateDoctorNotes || caseData.privateNotes)) ? `
+          <div class="report-private-notes-section" style="background: rgba(14, 165, 233, 0.05); border: 1.5px solid rgba(14, 165, 233, 0.35); border-radius: 14px; padding: 18px; margin-bottom: 22px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+              <h3 style="margin: 0; font-size: 15.5px; color: var(--teal); display: flex; align-items: center; gap: 8px;">
+                <span>📝</span> ${isEn ? "Physician's Additional Clinical Observations" : "ملاحظات وتوجيهات سريرية إضافية مصرح بها من الطبيب"}
+              </h3>
+              <span class="pill ok" style="font-size: 11px;">${isEn ? "Disclosed by Doctor" : "مصرح به من الطبيب"}</span>
+            </div>
+            <p dir="auto" style="margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--ink); white-space: pre-line; unicode-bidi: plaintext; text-align: start;">
+              ${escapeHtml(caseData.privateDoctorNotes || caseData.privateNotes)}
+            </p>
+          </div>
+        ` : ''}
+
+        <!-- DIAGNOSTIC INVESTIGATIONS & RADIOLOGY REQUISITION (VEZEETA PATTERN) -->
+        ${(() => {
+          const orderedList = Array.isArray(caseData.investigations) && caseData.investigations.length > 0
+            ? caseData.investigations
+            : (Array.isArray(caseData.orderedInvestigations) && caseData.orderedInvestigations.length > 0 ? caseData.orderedInvestigations : []);
+
+          if (orderedList.length === 0) {
+            return '';
+          }
+
+          const labTests = orderedList.filter(i => String(i.category).toUpperCase() === 'LAB');
+          const radTests = orderedList.filter(i => String(i.category).toUpperCase() === 'RADIOLOGY');
+
+          return `
+            <div class="report-investigations-section" style="background: var(--surface); border: 1.5px solid rgba(20, 184, 166, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+                <h3 style="font-size: 15.5px; margin: 0; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
+                  <span>🔬</span> ${isEn ? "Complementary Diagnostic Tests & Radiology Requisition" : "الفحوصات الطبية والأشعة التكميلية المطلوبة"}
+                </h3>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="pill ok" style="font-size: 11px;">${isEn ? 'Official E-Referral' : 'إذن فحص سريري معتمد'}</span>
+                  <span style="font-size: 11px; font-family: monospace; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--line);">
+                    REF: #${caseData.id.slice(-6).toUpperCase()}-DIAG
+                  </span>
+                </div>
               </div>
-              <div style="font-size: 11px; color: var(--muted); font-family: monospace;">
-                Audit Ref: ${reportRef} | Ver: ${reportVersion} | Model: ${modelVersion} (${modelRunAt}) | Rules: ${ruleEngineVersion}
+
+              <p style="margin: 0 0 16px; font-size: 12.5px; color: var(--muted); line-height: 1.5;">
+                ${isEn
+                  ? "The following laboratory examinations and diagnostic imaging studies have been prescribed by the attending physician for definitive clinical staging. Please present this certified requisition to accredited diagnostic partner centers."
+                  : "تم اعتماد الفحوصات والتحاليل والأشعة التوضيحية التالية من قِبل الطبيب المعالج لاستكمال التقييم السريري. يُرجى تقديم هذا الإذن المعتمد لأي معمل أو مركز أشعة معتمد."}
+              </p>
+
+              <!-- LAB TESTS GROUP -->
+              ${labTests.length > 0 ? `
+                <div style="margin-bottom: 14px;">
+                  <strong style="font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                    <span>🧪</span> ${isEn ? "Prescribed Laboratory Tests" : "التحاليل والفحوصات المعملية:"} (${labTests.length})
+                  </strong>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;">
+                    ${labTests.map(t => {
+                      const isStat = String(t.urgency).toLowerCase() === 'stat';
+                      const title = isEn ? (t.nameEn || t.nameAr || t.code) : (t.nameAr || t.nameEn || t.code);
+                      return `
+                        <div style="background: var(--surface-2); border: 1px solid ${isStat ? 'rgba(239, 68, 68, 0.4)' : 'var(--line)'}; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+                          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                            <strong style="font-size: 13.5px; color: var(--ink);">${escapeHtml(title)}</strong>
+                            <span class="pill ${isStat ? 'danger' : 'info'}" style="font-size: 10px; padding: 1px 6px;">
+                              ${isStat ? (isEn ? '⚡ STAT' : '⚡ عاجل') : (isEn ? 'Routine' : 'عادي')}
+                            </span>
+                          </div>
+                          <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-family: monospace;">
+                            <span>CODE: ${escapeHtml(t.code)}</span>
+                            ${t.loinc ? `<span>• LOINC: ${escapeHtml(t.loinc)}</span>` : ''}
+                          </div>
+                          ${t.clinicalIndication ? `
+                            <div style="font-size: 11.5px; color: var(--ink); background: var(--surface); padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--line);">
+                              <span style="color: var(--muted);">${isEn ? 'Indication:' : 'دواعي الفحص:'}</span> ${escapeHtml(t.clinicalIndication)}
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- RADIOLOGY & IMAGING GROUP -->
+              ${radTests.length > 0 ? `
+                <div style="margin-bottom: 14px;">
+                  <strong style="font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+                    <span>🩻</span> ${isEn ? "Diagnostic Radiology & Imaging Studies" : "الأشعة والتصوير الطبي التكميلي:"} (${radTests.length})
+                  </strong>
+                  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;">
+                    ${radTests.map(t => {
+                      const isStat = String(t.urgency).toLowerCase() === 'stat';
+                      const title = isEn ? (t.nameEn || t.nameAr || t.code) : (t.nameAr || t.nameEn || t.code);
+                      return `
+                        <div style="background: var(--surface-2); border: 1px solid ${isStat ? 'rgba(239, 68, 68, 0.4)' : 'var(--line)'}; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+                          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;">
+                            <strong style="font-size: 13.5px; color: var(--ink);">${escapeHtml(title)}</strong>
+                            <span class="pill ${isStat ? 'danger' : 'info'}" style="font-size: 10px; padding: 1px 6px;">
+                              ${isStat ? (isEn ? '⚡ STAT' : '⚡ عاجل') : (isEn ? 'Routine' : 'عادي')}
+                            </span>
+                          </div>
+                          <div style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-family: monospace;">
+                            <span>CODE: ${escapeHtml(t.code)}</span>
+                            ${t.loinc ? `<span>• RADLEX: ${escapeHtml(t.loinc)}</span>` : ''}
+                          </div>
+                          ${t.clinicalIndication ? `
+                            <div style="font-size: 11.5px; color: var(--ink); background: var(--surface); padding: 4px 8px; border-radius: 6px; border: 1px dashed var(--line);">
+                              <span style="color: var(--muted);">${isEn ? 'Indication:' : 'دواعي الفحص:'}</span> ${escapeHtml(t.clinicalIndication)}
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- PATIENT PREPARATION INSTRUCTIONS -->
+              <div style="background: rgba(var(--teal-rgb, 14, 165, 233), 0.06); border: 1px dashed rgba(var(--teal-rgb, 14, 165, 233), 0.35); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: var(--ink); display: flex; align-items: center; gap: 8px;">
+                <span>📋</span>
+                <span>
+                  <strong>${isEn ? 'Patient Instructions: ' : 'إرشادات المريض: '}</strong>
+                  ${isEn
+                    ? 'Please attend accredited laboratory/radiology centers with this certified requisition. For blood chemistry requiring fasting, fast 8-12 hours prior to collection.'
+                    : 'يُرجى التوجه إلى معامل التحاليل ومراكز الأشعة المعتمدة مع إظهار هذا التقرير. في حال الفحوصات التي تتطلب صياماً، يُرجى الصيام لمدة 8 إلى 12 ساعة مع شرب الماء فقط.'}
+                </span>
               </div>
             </div>
-          </div>
+          `;
+        })()}
 
-          <!-- OFFICIAL CLINICAL SEAL -->
-          <div class="official-clinical-seal" style="text-align: center; border: 2.5px dashed #16a34a; border-radius: 50%; width: 105px; height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; background: rgba(22, 163, 74, 0.05); transform: rotate(-5deg); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);">
-            <span style="font-size: 22px;">🩺</span>
-            <strong style="font-size: 9px; color: #16a34a; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">Health Vibe AI</strong>
-            <span style="font-size: 8px; color: #15803d; font-weight: 800; margin-top: 2px;">CERTIFIED REPORT</span>
-            <span style="font-size: 7px; color: var(--muted);">${new Date().getFullYear()} OFFICIAL</span>
-          </div>
+        <!-- RECOMMEND FOLLOW-UP WINDOW & APPOINTMENT SYNC (DOCTOLIB PATTERN) -->
+        ${(() => {
+          const followUp = caseData.followUpPlan || (caseData.reportSnapshot && caseData.reportSnapshot.clinicalContent?.followUpPlan);
+          if (!followUp || !followUp.window) return '';
+
+          const windowKey = followUp.window;
+          const windowsCatalog = window.HealthVibes?.DoctorUI?.FOLLOW_UP_WINDOWS || [];
+          const windowDef = windowsCatalog.find(w => w.id === windowKey) || {
+            labelEn: windowKey,
+            labelAr: windowKey,
+            badgeClass: 'info',
+            icon: '📅'
+          };
+
+          const targetDateDisplay = isEn
+            ? (followUp.targetDateFormattedEn || followUp.targetDate || "PRN")
+            : (followUp.targetDateFormattedAr || followUp.targetDate || "عند اللزوم");
+
+          const modeLabels = {
+            clinic: isEn ? "In-Clinic Visit 🏥" : "زيارة بالعيادة 🏥",
+            video: isEn ? "Video Consultation 📹" : "استشارة عن بعد (فيديو) 📹",
+            phone: isEn ? "Phone Follow-up 📞" : "متابعة هاتفية 📞"
+          };
+          const modeDisplay = modeLabels[followUp.mode] || (isEn ? "In-Clinic Visit 🏥" : "زيارة بالعيادة 🏥");
+
+          return `
+            <div class="report-followup-section" style="background: var(--surface); border: 1.5px solid rgba(14, 165, 233, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+                <h3 style="font-size: 15.5px; margin: 0; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
+                  <span>📅</span> ${isEn ? "Recommended Follow-up Window" : "توصية بموعد متابعة محدد"}
+                </h3>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <span class="pill ${windowDef.badgeClass || 'info'}" style="font-size: 11px;">
+                    ${isEn ? (windowDef.labelEn || windowKey) : (windowDef.labelAr || windowKey)}
+                  </span>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px;">
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px;">
+                  <span style="font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px;">
+                    ${isEn ? "Recommended Timeframe" : "النافذة الزمنية الموصى بها"}
+                  </span>
+                  <strong style="font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 6px;">
+                    <span>${windowDef.icon || '🗓️'}</span> ${isEn ? windowDef.labelEn : windowDef.labelAr}
+                  </strong>
+                </div>
+
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px;">
+                  <span style="font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px;">
+                    ${isEn ? "Estimated Target Date" : "التاريخ المقترح"}
+                  </span>
+                  <strong style="font-size: 14px; color: var(--teal); display: block;">
+                    ${escapeHtml(targetDateDisplay)}
+                  </strong>
+                </div>
+
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px;">
+                  <span style="font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px;">
+                    ${isEn ? "Consultation Mode" : "نوع الزيارة"}
+                  </span>
+                  <strong style="font-size: 14px; color: var(--ink); display: block;">
+                    ${escapeHtml(modeDisplay)}
+                  </strong>
+                </div>
+              </div>
+
+              ${followUp.instructions ? `
+                <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+                  <strong style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;">
+                    ${isEn ? "Doctor's Clinical Directives for Follow-up:" : "توجيهات الطبيب المعالج لزيارة المتابعة:"}
+                  </strong>
+                  <p dir="auto" style="margin: 0; font-size: 13.5px; color: var(--ink); line-height: 1.5; text-align: start; unicode-bidi: plaintext;">
+                    ${escapeHtml(followUp.instructions)}
+                  </p>
+                </div>
+              ` : ''}
+
+              <div class="no-print" style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px;">
+                <button
+                  type="button"
+                  class="solid-button"
+                  style="background: var(--teal); padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;"
+                  onclick="HealthVibes.DoctorUI.linkToAppointmentBooking('${escapeHtml(caseData.id)}')"
+                >
+                  <span>📅</span> ${isEn ? "Book Follow-up Appointment Now" : "احجز موعد المتابعة الآن في التقويم"}
+                </button>
+              </div>
+            </div>
+          `;
+        })()}
+
+        <!-- DOCTOR DIGITAL SIGNATURE, PROFESSIONAL STAMP & VERIFICATION BADGE (DOCUS AI STANDARD) -->
+        ${(window.HealthVibes?.DoctorUI?.renderDoctorSignatureStampStationHtml)
+          ? window.HealthVibes.DoctorUI.renderDoctorSignatureStampStationHtml({
+              name: caseData.reportSnapshot?.doctorIdentity?.name || doctorName,
+              specialty: caseData.reportSnapshot?.doctorIdentity?.specialty || doctorSpecialty,
+              licenseNumber: caseData.reportSnapshot?.doctorIdentity?.licenseNumber || doctorLicense,
+              clinic: caseData.reportSnapshot?.doctorIdentity?.clinic || clinicName || missing,
+              isVerified: isRecordedDoctorVerified,
+              verificationBadge: caseData.reportSnapshot?.doctorIdentity?.verificationBadge || caseData.doctorVerificationBadge || missing,
+              digitalSignature: caseData.reportSnapshot?.doctorIdentity?.digitalSignature || caseData.digitalSignature || {
+                hash: caseData.signatureHash || missing,
+                signedAt: caseData.approvedAt || null,
+                style: caseData.reportSnapshot?.signature?.signatureStyle || caseData.signatureStyle || (window._activeDoctorSignatureStyle || "calligraphy")
+              },
+              professionalStamp: caseData.reportSnapshot?.doctorIdentity?.professionalStamp || caseData.professionalStamp || {
+                sealNumber: missing,
+                governance: isEn ? "HEALTH VIBE AI" : "هيلث فايب",
+                jurisdiction: isEn ? "ELECTRONIC APPROVAL" : "اعتماد إلكتروني",
+                year: caseData.approvedAt ? new Date(caseData.approvedAt.toDate ? caseData.approvedAt.toDate() : caseData.approvedAt).getFullYear() : ""
+              }
+            }, {
+              ...caseData,
+              reportRef,
+              reportVersion,
+              reportRevisionLabel,
+              ruleEngineVersion,
+              qrSvg
+            }, isEn, {
+              style: caseData.reportSnapshot?.signature?.signatureStyle || caseData.signatureStyle || (window._activeDoctorSignatureStyle || "calligraphy")
+            })
+          : `
+            <div class="report-signature-block" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px; padding: 18px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 20px;">
+              <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                <div class="qr-verify-box" style="text-align: center;">
+                  <a href="./index.html?screen=verify-report&ref=${encodeURIComponent(reportRef)}" target="_blank" rel="noopener" title="${isEn ? 'Verify Report Authenticity' : 'التحقق من صحة التقرير والاعتماد الرسمي'}" style="text-decoration: none; color: inherit; display: inline-block;">
+                    ${qrSvg}
+                    <small style="display: block; font-size: 9.5px; color: var(--teal); margin-top: 4px; font-family: monospace; font-weight: 700;">SCAN TO VERIFY</small>
+                  </a>
+                </div>
+                <div>
+                  <div style="font-size: 12.5px; color: var(--muted);">${isEn ? "Electronically Certified & Signed by:" : "تم الاعتماد والتوقيع الإلكتروني السريري بواسطة:"}</div>
+                  <strong style="font-size: 16px; color: var(--ink); display: block; margin-top: 2px;">${doctorName}</strong>
+                  <span style="font-size: 12px; color: var(--teal); font-weight: 600;">${doctorSpecialty} • ${doctorLicense}</span>
+                  <div style="font-size: 11px; color: var(--muted); margin-top: 6px; font-family: monospace;">
+                    Digital Hash: ${escapeHtml(caseData.signatureHash || missing)}
+                  </div>
+                  <div style="font-size: 11px; color: var(--muted); font-family: monospace;">
+                    Audit Ref: ${reportRef} | Ver: ${reportVersion} | Revision: ${reportRevisionLabel} | Rules: ${ruleEngineVersion}
+                  </div>
+                </div>
+              </div>
+              <div class="official-clinical-seal" style="text-align: center; border: 2.5px dashed #16a34a; border-radius: 50%; width: 105px; height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; background: rgba(22, 163, 74, 0.05); transform: rotate(-5deg); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);">
+                <span style="font-size: 22px;">🩺</span>
+                <strong style="font-size: 9px; color: #16a34a; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">Health Vibe AI</strong>
+                <span style="font-size: 8px; color: #15803d; font-weight: 800; margin-top: 2px;">${isEn ? "DOCTOR APPROVED" : "معتمد من الطبيب"}</span>              </div>
+            </div>
+          `}
+
+        <div style="font-size: 11px; color: var(--muted); font-family: monospace; margin-bottom: 16px;">
+          Audit Ref: ${reportRef} | Ver: ${reportVersion} | Model: ${modelVersion} (${modelRunAt}) | Rules: ${ruleEngineVersion}
         </div>
 
         ${isWithdrawnReport ? `
@@ -12210,15 +13530,54 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
         ` : ''}
 
-        <!-- MANDATORY MEDICAL NOTICE -->
-        <div class="safety-note" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 12px 16px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : 'var(--teal)'}; border-radius: 8px;">
+        <!-- MANDATORY MEDICAL NOTICE & BUOY HEALTH CLINICAL GOVERNANCE DISCLAIMER -->
+        ${reportsUI && typeof reportsUI.renderBuoyMedicalDisclaimerBox === 'function'
+          ? reportsUI.renderBuoyMedicalDisclaimerBox({
+              ...caseData,
+              doctorName: identity.name,
+              doctorLicense: identity.licenseNumber,
+              reportRef: caseData.reportRef || `HV-REP-${caseData.id.slice(-8).toUpperCase()}`
+            }, {
+              isEn: isEn,
+              language: isEn ? 'en' : 'ar',
+              isSupport: isSupport,
+              isPreview: isPreview
+            })
+          : `
+        <div class="safety-note buoy-disclaimer-box ${isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar'}" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 16px 20px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : '#0284c7'}; border-radius: 8px;">
           ${isSupport ? (isEn
             ? "Support Security Notice: This record is accessed under technical support privileges. Full physiological measurements, clinical diagnoses, and Rx prescriptions remain redacted in compliance with medical confidentiality standards."
             : "تنبيه أمان الدعم الفني: يتم استعراض هذا السجل بصلاحية الدعم الفني واللوجستي، وتظل كافة العلامات الفسيولوجية والتشخيصات والوصفات محجوبة ومحمية وفقاً للتشريعات الطبية.")
             : (isEn
-            ? "Medical Notice: This clinical report was compiled and verified by a licensed medical practitioner based on recorded vital signs, symptoms, and physiological assessment. For life-threatening emergencies, call emergency dispatch (123) immediately."
-            : "تنبيه طبي: هذا التقرير صادر ومعتمد سريرياً من قبل طبيب مرخص بناءً على فحص العلامات الحيوية والأعراض والتقييم السريري. في حالات الطوارئ الحادة يرجى الاتصال فوراً بالإسعاف (123).")}
-        </div>
+            ? "Mandatory Medical & Legal Disclaimer: This clinical assessment report is prepared for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. If you experience severe shortness of breath, acute crushing chest pain, cyanosis, or any life-threatening symptoms, immediately seek emergency medical attention or contact emergency medical services (911 / 997 / 123)."
+            : "إخلاء مسؤولية طبي وقانوني إلزامي: هذا التقرير الطبي وسجل التقييم السريري مُعد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).")}
+        </div>`}
+
+        <!-- ROLOGY™ CLINICAL AI MODEL VERSION & QR CODE VERIFICATION FOOTER -->
+        ${reportsUI && typeof reportsUI.renderRologyReportFooter === 'function'
+          ? reportsUI.renderRologyReportFooter(caseData, {
+              isEn: isEn,
+              language: isEn ? 'en' : 'ar',
+              isSupport: isSupport,
+              isPreview: isPreview,
+              reportRef: reportRef,
+              modelVersion: modelVersion,
+              ruleEngineVersion: ruleEngineVersion
+            })
+          : `
+        <footer class="rology-report-footer ${isEn ? 'rology-footer-en' : 'rology-footer-ar'}" data-testid="rology-report-footer" data-model-version="${modelVersion}">
+          <div class="rology-footer-header">
+            <strong>${isEn ? 'Report versions' : 'إصدارات التقرير'}</strong>
+          </div>
+          <div class="rology-footer-grid">
+            <div class="rology-footer-col rology-col-model">
+              <div class="rology-model-badge">
+                <span class="rology-lbl">${isEn ? 'AI Model:' : 'إصدار النموذج:'}</span>
+                <bdi class="rology-version-tag">${modelVersion}</bdi>
+              </div>
+            </div>
+          </div>
+        </footer>`}
 
         <!-- REPORT ACTION TOOLBAR (Hidden on Print) -->
         <div class="report-actions-toolbar no-print" style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px;">
@@ -12227,6 +13586,9 @@ async function renderReportScreen(targetCaseId = null) {
           </button>
           <button type="button" class="solid-button large print-report-btn" onclick="exportReportToPdf('${caseData.id}', 'ar')">
             <span>📄</span> ${isEn ? "Export PDF (Arabic)" : "تصدير PDF (عربي)"}
+          </button>
+          <button type="button" class="solid-button large print-report-btn" style="background: #10b981;" onclick="exportAltibbiArabicPdf('${caseData.id}')">
+            <span>⚡</span> ${isEn ? "Arabic PDF" : "نسخة عربية PDF"}
           </button>
           <button type="button" class="solid-button large print-report-btn" style="background: #0284c7;" onclick="exportReportToPdf('${caseData.id}', 'en')">
             <span>📄</span> ${isEn ? "Export PDF (English)" : "تصدير PDF (إنجليزي)"}
@@ -12335,6 +13697,59 @@ window.dispatchReportToDoctor = async function(caseId) {
       btn.disabled = false;
       btn.innerHTML = `<span>📨</span> ${isEn ? "Dispatched to Doctor (Send Update)" : "تم التسليم للطبيب (إرسال تحديث)"}`;
     }
+  }
+};
+
+/** Puts a rendered report in a new window and prints it once its stylesheet is ready. */
+function fillReportPrintWindow(printWindow, html, lang, title) {
+  const doc = printWindow.document;
+  doc.documentElement.lang = lang;
+  doc.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  doc.title = title;
+  doc.body.style.cssText = `padding:20px;background:#fff;font-family:${lang === "ar" ? "'Cairo','Tajawal'" : "'Inter','Roboto'"},sans-serif;`;
+  doc.body.innerHTML = html;
+  let printed = false;
+  const print = () => {
+    if (printed) return;
+    printed = true;
+    printWindow.focus();
+    printWindow.print();
+  };
+  const link = doc.createElement("link");
+  link.rel = "stylesheet";
+  link.href = new URL("styles.css", window.location.href).href;
+  link.onload = print;
+  link.onerror = print;
+  doc.head.appendChild(link);
+}
+
+window.exportAltibbiArabicPdf = function(caseId) {
+  const caseObj = (window._currentViewingCase && window._currentViewingCase.id === caseId) ? window._currentViewingCase : { id: caseId };
+  if (window.HealthVibes && window.HealthVibes.ReportsUI && typeof window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout === "function") {
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      const html = window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout(caseObj, { isEn: false });
+      fillReportPrintWindow(printWindow, html, "ar", "التقرير الطبي - " + (caseObj.id || ""));
+      return;
+    }
+  }
+  if (typeof window.exportReportToPdf === "function") {
+    window.exportReportToPdf(caseId, "ar");
+  }
+};
+
+window.exportDocusEnglishPdf = function(caseId) {
+  const caseObj = (window._currentViewingCase && window._currentViewingCase.id === caseId) ? window._currentViewingCase : { id: caseId };
+  if (window.HealthVibes && window.HealthVibes.ReportsUI && typeof window.HealthVibes.ReportsUI.renderDocusEnglishPdfLayout === "function") {
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      const html = window.HealthVibes.ReportsUI.renderDocusEnglishPdfLayout(caseObj, { language: "en" });
+      fillReportPrintWindow(printWindow, html, "en", "HealthVibe Clinical Report - " + (caseObj.id || ""));
+      return;
+    }
+  }
+  if (typeof window.exportReportToPdf === "function") {
+    window.exportReportToPdf(caseId, "en");
   }
 };
 
@@ -13424,6 +14839,96 @@ async function renderObesityModule() {
 
 window.renderObesityModule = renderObesityModule;
 window.loadObesityModule = renderObesityModule;
+
+async function renderDiabetesModule() {
+  const container = document.getElementById("diabetesViewContainer");
+  if (!container) return;
+
+  const isEn = (currentLanguage || "ar") === "en";
+  const user = (typeof auth !== "undefined" && auth) ? auth.currentUser : null;
+
+  container.innerHTML = `
+    <div style="text-align: center; padding: 36px 16px; color: var(--muted);">
+      <div class="spinner" style="margin: 0 auto 12px; width: 24px; height: 24px;"></div>
+      <p style="font-size: 13.5px; margin: 0;">${isEn ? "Loading Diabetes & Glycemic Management Module..." : "جاري استرجاع منظومة السكري وإدارة نسبة السكر..."}</p>
+    </div>
+  `;
+
+  let readings = [];
+  let cases = [];
+
+  // 1. Direct service fallback if in Node or shared instance
+  const diaSvc = (typeof window !== "undefined" && window.diabetesService) || (typeof global !== "undefined" && global.diabetesService);
+  if (diaSvc && user?.uid) {
+    readings = diaSvc.getPatientReadings(user.uid);
+    cases = diaSvc.getPatientCases(user.uid);
+  }
+
+  // 2. Authoritative REST API query
+  if (readings.length === 0 && user?.uid && typeof fetch === "function") {
+    try {
+      const token = await (user?.getIdToken ? user.getIdToken() : Promise.resolve(null));
+      const headers = { "Content-Type": "application/json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`/api/diabetes/patient/${user.uid}/measurements`, { headers });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.measurements)) {
+          readings = data.measurements;
+        }
+      }
+
+      const casesRes = await fetch(`/api/diabetes/patient/${user.uid}/cases`, { headers });
+      if (casesRes.ok) {
+        const casesData = await casesRes.json();
+        if (Array.isArray(casesData.cases)) {
+          cases = casesData.cases;
+        }
+      }
+    } catch (e) {
+      // Backend error - graceful fallback
+    }
+  }
+
+  // 3. Render UI with DiabetesUI module
+  if (window.HealthVibes?.DiabetesUI?.renderDiabetesScreen) {
+    window.HealthVibes.DiabetesUI.renderDiabetesScreen(container, {
+      readings,
+      cases,
+      currentCase: cases.length > 0 ? cases[0] : null,
+      isEn,
+      currentUser: user || { role: "patient" },
+      onRecordReading: async (newReading) => {
+        if (diaSvc && user?.uid) {
+          diaSvc.recordGlucoseReading({ ...newReading, patientId: user.uid });
+          renderDiabetesModule();
+        } else if (typeof fetch === "function" && user?.uid) {
+          try {
+            const token = await (user?.getIdToken ? user.getIdToken() : Promise.resolve(null));
+            const headers = { "Content-Type": "application/json" };
+            if (token) headers["Authorization"] = `Bearer ${token}`;
+            await fetch("/api/diabetes/measurements", {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ ...newReading, patientId: user.uid })
+            });
+            renderDiabetesModule();
+          } catch (e) {}
+        }
+      }
+    });
+  } else {
+    container.innerHTML = `
+      <div style="padding: 24px; text-align: center; color: var(--amber);">
+        <span>⚠️</span> ${isEn ? "Diabetes UI module not loaded." : "تعذر تحميل واجهة السكري وإدارة الجلوكوز."}
+      </div>
+    `;
+  }
+}
+
+window.renderDiabetesModule = renderDiabetesModule;
+window.loadDiabetesModule = renderDiabetesModule;
 
 // ============================================================================
 // 📅 CLINICAL APPOINTMENTS BOOKING & MANAGEMENT ENGINE
@@ -20537,8 +22042,8 @@ function updateAssessmentNetworkStatusBanner(forceOffline = null) {
 
   if (isOff && statusEl) {
     statusEl.textContent = isEn
-      ? "📡 Offline Mode (Kry Standard): Answers auto-saved in SessionStorage on your device"
-      : "📡 انقطاع الإنترنت (معيار Kry): يتم حفظ إجاباتك تلقائياً في SessionStorage حتى لا تضيع بياناتك";
+      ? "📡 Offline: your answers are saved on this device"
+      : "📡 لا يوجد إنترنت: إجاباتك محفوظة على هذا الجهاز";
   }
 }
 
@@ -20806,8 +22311,8 @@ async function saveAssessmentDraftNow() {
   if (isOff) {
     if (status) {
       status.textContent = isEn
-        ? "📡 Offline Mode: Answers safely preserved in SessionStorage (Kry Standard)"
-        : "📡 وضع عدم الاتصال: تم حفظ إجاباتك تلقائياً في SessionStorage (معيار Kry)";
+        ? "📡 Offline: your answers are saved on this device"
+        : "📡 لا يوجد إنترنت: إجاباتك محفوظة على هذا الجهاز";
     }
     return payload;
   }
@@ -23040,12 +24545,21 @@ function checkUrlAuthAction() {
 
 const initialParams = new URLSearchParams(window.location.search);
 const initialScreen = initialParams.get("screen");
+let bootSavedScreen = "";
+try {
+  bootSavedScreen = sessionStorage.getItem("hv_active_screen") || "";
+} catch(e) {}
 const isVerifyPath = typeof window !== "undefined" && window.location && window.location.pathname && (window.location.pathname.startsWith("/verify/") || window.location.pathname === "/verify");
 
 if (initialScreen === "verify-report" || initialScreen === "verify" || isVerifyPath) {
   showScreen("verify-report");
+} else if (initialScreen && typeof canAccessScreen === "function" && canAccessScreen(initialScreen, selectedRole)) {
+  showScreen(initialScreen);
+} else if (bootSavedScreen && typeof canAccessScreen === "function" && canAccessScreen(bootSavedScreen, selectedRole)) {
+  showScreen(bootSavedScreen);
 } else {
-  showScreen("patient");
+  const defaultScreen = typeof getRoleDefaultScreen === "function" ? getRoleDefaultScreen(selectedRole) : "patient";
+  showScreen(defaultScreen);
 }
 bindScreenNavigation();
 applyLanguage(currentLanguage);
@@ -25139,8 +26653,17 @@ function updateMobileBottomNav() {
       { screen: "profile", icon: "👤", label: isEn ? "Profile" : "الملف" },
       { isMenu: true, icon: "☰", label: isEn ? "Menu" : "المزيد" }
     ];
+  } else if (currentRole === ROLES.CLINIC_ADMIN) {
+    // Clinic Admin: dashboard, doctor queue, appointments, kpis, menu
+    items = [
+      { screen: "admin", icon: "⚙️", label: isEn ? "Admin" : "الإدارة" },
+      { screen: "doctor", icon: "🩺", label: isEn ? "Cases" : "الحالات" },
+      { screen: "appointments", icon: "📅", label: isEn ? "Appts" : "المواعيد" },
+      { screen: "kpi", icon: "📊", label: isEn ? "KPIs" : "المؤشرات" },
+      { isMenu: true, icon: "☰", label: isEn ? "Menu" : "المزيد" }
+    ];
   } else if (isAdminRole(currentRole)) {
-    // Admin / Owner
+    // Super Admin / Owner
     items = [
       { screen: "admin", icon: "⚙️", label: isEn ? "Admin" : "الإدارة" },
       { screen: "kpi", icon: "📊", label: isEn ? "KPIs" : "المؤشرات" },
@@ -25159,9 +26682,7 @@ function updateMobileBottomNav() {
     ];
   }
 
-  const activeScreenName = (typeof activeScreen !== "undefined" && activeScreen)
-    ? activeScreen
-    : getRoleDefaultScreen(currentRole);
+  const activeScreenName = window.activeScreen || (typeof activeScreen !== "undefined" && activeScreen ? activeScreen : getRoleDefaultScreen(currentRole));
 
   navContainer.innerHTML = items.map(item => {
     if (item.isMenu) {
@@ -25174,7 +26695,7 @@ function updateMobileBottomNav() {
     }
     const isActive = activeScreenName === item.screen;
     return `
-      <button type="button" class="mobile-nav-btn ${isActive ? 'active' : ''}" data-mobile-screen="${item.screen}" onclick="showScreen('${item.screen}')" aria-label="${item.label}">
+      <button type="button" class="mobile-nav-btn ${isActive ? 'active' : ''}" data-mobile-screen="${item.screen}" onclick="showScreen('${item.screen}')" aria-label="${item.label}" ${isActive ? 'aria-current="page"' : ''}>
         <span class="mobile-nav-icon">${item.icon}</span>
         <span class="mobile-nav-label">${item.label}</span>
       </button>

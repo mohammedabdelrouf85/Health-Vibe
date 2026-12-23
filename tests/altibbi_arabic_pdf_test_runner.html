@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Arabic RTL Medical PDF Report & Clinical Table - Interactive Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-runner: #0f172a;
+      --card-runner: #1e293b;
+      --text-runner: #f8fafc;
+      --line-runner: #334155;
+      --altibbi-emerald: #059669;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg-runner);
+      color: var(--text-runner);
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+    .runner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 2px solid var(--line-runner);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    .badge-pill {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
+      color: #34d399;
+      border-radius: 9999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .runner-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 1024px) {
+      .runner-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .panel-card {
+      background: var(--card-runner);
+      border: 1px solid var(--line-runner);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .control-group {
+      margin-bottom: 16px;
+    }
+    .control-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    select, button {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid var(--line-runner);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.primary-btn {
+      background: var(--altibbi-emerald);
+      border-color: #047857;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    button.primary-btn:hover {
+      background: #047857;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-box {
+      background: #0f172a;
+      border: 1px solid var(--line-runner);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #34d399;
+    }
+    .stat-box .lbl {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .preview-viewport-frame {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      color: #0f172a;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      min-height: 600px;
+      transition: all 0.3s ease;
+      margin: 0 auto;
+    }
+    /* Platform Viewport Emulation */
+    .viewport-android {
+      max-width: 412px;
+    }
+    .viewport-ios {
+      max-width: 393px;
+    }
+    .viewport-windows {
+      max-width: 900px;
+    }
+    .viewport-print {
+      max-width: 794px; /* A4 aspect ratio representation */
+      background: #ffffff;
+      border: 2px dashed #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="runner-header">
+    <div>
+      <h1 style="margin: 0; font-size: 22px; display: flex; align-items: center; gap: 10px;">
+        <span>⚡</span> HealthVibe Arabic RTL Medical PDF Report & Clinical Table
+      </h1>
+      <span style="font-size: 13px; color: #94a3b8;">
+        معيار الطبي (HealthVibe) لاعتماد التقارير الطبية العربية والطباعة عالية الدقة دون تكسر الحروف
+      </span>
+    </div>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <span class="badge-pill">ATS/ERS & SCFHS Standard</span>
+      <span class="badge-pill" style="border-color: #38bdf8; color: #38bdf8; background: rgba(56, 189, 248, 0.15);">300 DPI Medical PDF</span>
+    </div>
+  </header>
+
+  <main class="runner-grid">
+    <!-- Controls & Verification Panel -->
+    <aside class="panel-card">
+      <h2 style="margin: 0 0 16px 0; font-size: 16px; border-bottom: 1px solid var(--line-runner); padding-bottom: 8px;">
+        🛠️ إعدادات المحاكاة والتحقق
+      </h2>
+
+      <div class="control-group">
+        <label for="platformSelect">📱 بيئة المنصة والجهاز:</label>
+        <select id="platformSelect" onchange="updateView()">
+          <option value="windows" selected>🖥️ كمبيوتر مكتبي (Windows 11 Edge)</option>
+          <option value="android">📱 هاتف أندرويد (Google Chrome 412px)</option>
+          <option value="ios">🍏 هاتف آيفون (Apple Safari iOS 393px)</option>
+          <option value="print">🖨️ طباعة ورق ليزر طبي (A4 Medical Print)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="languageSelect">🌐 اللغة واتجاه العرض:</label>
+        <select id="languageSelect" onchange="updateView()">
+          <option value="ar" selected>🇸🇦 العربية (Arabic RTL - الطبي)</option>
+          <option value="en">🇺🇸 English (English LTR)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="roleSelect">🛡️ الصلاحية والأمان (RBAC):</label>
+        <select id="roleSelect" onchange="updateView()">
+          <option value="patient" selected>👤 مريض معتمد / طبيب معالج</option>
+          <option value="support">🔒 وضع الدعم الفني (PHI Shielded)</option>
+        </select>
+      </div>
+
+      <button type="button" class="primary-btn" onclick="triggerNativePrint()">
+        🖨️ طباعة التقرير (Print PDF Preview)
+      </button>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="num" id="statScore">100%</div>
+          <div class="lbl">درجة اكتمال الهيكل</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="statBidi">محمي ✓</div>
+          <div class="lbl">عزل الأرقام (BiDi)</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; font-size: 12px; color: #94a3b8; line-height: 1.6; border-top: 1px solid var(--line-runner); padding-top: 12px;">
+        <strong>📋 بنك الفحوصات الطبية:</strong>
+        <ul style="padding-right: 18px; margin: 6px 0 0 0;">
+          <li>جدول العلامات الحيوية: تشبع الأكسجين، التنفس، الحرارة، النبض والضغط.</li>
+          <li>اتصال الحروف العربية ومنع تقطع الكلمات (Ligatures & Cursive).</li>
+          <li>العزل الرقمي الصارم للرموز والوحدات والـ MRN.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Interactive Live Preview Frame -->
+    <section>
+      <div id="previewFrame" class="preview-viewport-frame viewport-windows">
+        <!-- Rendered Report Injected Here -->
+      </div>
+    </section>
+  </main>
+
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var mockCase = {
+      id: "case_altibbi_demo_881",
+      reportRef: "HV-ALTIBBI-2026-DEMO",
+      patientName: "نادية عبد العزيز المنصور",
+      patientMrn: "MRN-ALTIBBI-55421",
+      nationalId: "1098273645",
+      patientAge: "38",
+      patientGender: "أنثى",
+      bloodGroup: "B+",
+      doctorName: "د. يوسف التميمي",
+      doctorLicense: "SCFHS-882190",
+      doctorSpecialty: "أمراض الجهاز التنفسي وطب الرئة",
+      issuedAt: "2026-10-30T10:30:00.000Z",
+      vitals: {
+        spO2: 97,
+        respiratoryRate: 18,
+        temperature: 36.9,
+        pulse: 74,
+        bloodPressure: "120/78"
+      },
+      symptoms: {
+        breathingDifficulty: "none",
+        coughLevel: "mild",
+        chestPain: "none"
+      },
+      clinicalSummary: {
+        diagnosis: "نزلة شعبية حادة متماثلة للشفاء مع استقرار كامل للعلامات الحيوية",
+        treatmentPlan: "الاستمرار على المشروبات الدافئة، واستخدام الباراسيتامول عند الحاجة فقط."
+      }
+    };
+
+    function updateView() {
+      var plat = document.getElementById("platformSelect").value;
+      var lang = document.getElementById("languageSelect").value;
+      var role = document.getElementById("roleSelect").value;
+
+      var isEn = (lang === "en");
+      var isSupport = (role === "support");
+
+      var frame = document.getElementById("previewFrame");
+      frame.className = "preview-viewport-frame viewport-" + plat;
+
+      if (window.HealthVibes && window.HealthVibes.ReportsUI && typeof window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout === "function") {
+        var html = window.HealthVibes.ReportsUI.renderAltibbiArabicPdfLayout(mockCase, {
+          isEn: isEn,
+          language: lang,
+          isSupport: isSupport
+        });
+        frame.innerHTML = html;
+
+        var validation = window.HealthVibes.ReportsUI.validateAltibbiArabicPdfLayout(html);
+        document.getElementById("statScore").textContent = validation.completenessScore + "%";
+        document.getElementById("statBidi").textContent = validation.hasBidiIsolation ? "محمي ✓" : "تنبيه ⚠️";
+      } else {
+        frame.innerHTML = "<p>ReportsUI module not loaded</p>";
+      }
+    }
+
+    function triggerNativePrint() {
+      window.print();
+    }
+
+    window.onload = function() {
+      updateView();
+    };
+  </script>
+</body>
+</html>
+

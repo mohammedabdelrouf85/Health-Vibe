@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthVibe Mandatory Disclaimer Visual & QA Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: #f8fafc;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      padding: 24px;
+      margin: 0;
+      color: #1e293b;
+    }
+    .runner-header {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+      color: white;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.2);
+    }
+    .preview-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .preview-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #0c4a6e;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #e0f2fe;
+      padding-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="runner-header">
+    <h1 style="margin: 0; font-size: 22px;">🛡️ HealthVibe Clinical Governance — Mandatory Disclaimer Visual Suite</h1>
+    <p style="margin: 6px 0 0 0; font-size: 13px; opacity: 0.9;">Visual Regression & Layout Compliance for Arabic (RTL), English (LTR), and Support PHI Redacted States</p>
+  </div>
+
+  <!-- Arabic Preview -->
+  <div class="preview-card">
+    <div class="preview-title">1. معاينة صندوق إخلاء المسؤولية الطبية الإلزامي باللغة العربية (RTL)</div>
+    <div id="preview-ar"></div>
+  </div>
+
+  <!-- English Preview -->
+  <div class="preview-card" dir="ltr" style="font-family: 'Inter', sans-serif;">
+    <div class="preview-title">2. Mandatory Medical Disclaimer Box English Layout Preview (LTR)</div>
+    <div id="preview-en"></div>
+  </div>
+
+  <!-- Support Redacted Preview -->
+  <div class="preview-card">
+    <div class="preview-title">3. معاينة إشعار الدعم الفني مع حجب البيانات السريرية (Support PHI Redacted)</div>
+    <div id="preview-support"></div>
+  </div>
+
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    var sampleCase = {
+      id: "HV-CASE-BUOY-PREVIEW",
+      reportRef: "HV-REP-2026-BUOY-DEMO",
+      patientName: "فيصل الحربي",
+      patientId: "patient_faisal_801",
+      doctorName: "د. ريم الغامدي",
+      doctorLicense: "SCFHS-109283",
+      timing: { iso: new Date().toISOString() }
+    };
+
+    var ui = window.ReportsUI || reportsUI;
+    if (ui && ui.renderBuoyMedicalDisclaimerBox) {
+      document.getElementById('preview-ar').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'ar', isEn: false });
+      document.getElementById('preview-en').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'en', isEn: true });
+      document.getElementById('preview-support').innerHTML = ui.renderBuoyMedicalDisclaimerBox(sampleCase, { language: 'ar', isSupport: true });
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HealthVibe Recommendations Test Runner</title>
+  <link rel="stylesheet" href="../app/styles.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; padding: 20px; background: #0f172a; color: #f8fafc; }
+    .pass { color: #4ade80; font-weight: bold; margin-bottom: 4px; }
+    .fail { color: #f87171; font-weight: bold; margin-bottom: 4px; background: rgba(239,68,68,0.1); padding: 4px; }
+    #preview-container { background: #fff; color: #000; padding: 24px; border-radius: 14px; margin-top: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); }
+    h1 { color: #38bdf8; font-size: 20px; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <h1>⚡ HealthVibe Recommendations &amp; Next Steps Automated In-Browser Verification</h1>
+  <div id="log"></div>
+  <div id="preview-container"></div>
+
+  <!-- Shims to prevent modal blocks -->
+  <script>
+    window.alert = function() {};
+    window.confirm = function() { return true; };
+    window.prompt = function() { return null; };
+  </script>
+
+  <script src="../app/i18n.js"></script>
+  <script src="../app/modules/reports/reports-ui.js"></script>
+  <script>
+    const logEl = document.getElementById('log');
+    const previewEl = document.getElementById('preview-container');
+
+    let total = 0;
+    let passed = 0;
+
+    function assert(cond, msg) {
+      if (!cond) throw new Error(msg || "Assertion failed");
+    }
+    assert.strictEqual = function(a, b, msg) {
+      if (a !== b) throw new Error((msg ? msg + ": " : "") + a + " !== " + b);
+    };
+
+    function it(name, fn) {
+      total++;
+      try {
+        fn();
+        passed++;
+        const p = document.createElement('div');
+        p.className = 'pass';
+        p.textContent = `[PASS] Test ${total}: ${name}`;
+        logEl.appendChild(p);
+      } catch (err) {
+        const p = document.createElement('div');
+        p.className = 'fail';
+        p.textContent = `[FAIL] Test ${total}: ${name} - ${err.message}`;
+        logEl.appendChild(p);
+        console.error(err);
+      }
+    }
+
+    const reportsUI = window.HealthVibes && window.HealthVibes.ReportsUI;
+
+    it('ReportsUI is loaded and exports all HealthVibe care plan functions', () => {
+      assert(reportsUI, 'reportsUI must exist on window.HealthVibes');
+      assert.strictEqual(typeof reportsUI.formatKHealthCarePlan, 'function', 'formatKHealthCarePlan must be a function');
+      assert.strictEqual(typeof reportsUI.renderKHealthRecommendationsAndNextSteps, 'function', 'renderKHealthRecommendationsAndNextSteps must be a function');
+      assert.strictEqual(typeof reportsUI.validateKHealthRecommendations, 'function', 'validateKHealthRecommendations must be a function');
+      assert.strictEqual(typeof reportsUI.simulateKHealthPlatformRendering, 'function', 'simulateKHealthPlatformRendering must be a function');
+    });
+
+    const mockRecord = {
+      id: 'case_khealth_browser_01',
+      status: 'approved',
+      doctorReviewed: true,
+      doctorReviewedAt: '2026-10-28T02:45:00.000Z',
+      attendingPhysician: 'د. سارة المنصور (استشاري الأمراض الصدرية)',
+      doctorLicense: 'SCFHS-987410',
+      patientName: 'عمر خالد الدوسري',
+      patientMrn: 'MRN-847291',
+      followUpTime: 'خلال 48 إلى 72 ساعة',
+      prescribedMedications: [
+        {
+          name: 'أموكسيسيلين / كلافولانات (Augmentin)',
+          dosage: '1000 ملغم',
+          frequency: 'كل 12 ساعة',
+          duration: 'لمدة 7 أيام',
+          instructions: 'تناول القرص مباشرة مع بداية الوجبة لتجنب اضطراب المعدة.'
+        },
+        {
+          name: 'بخاخ فينتولين (Salbutamol Inhaler)',
+          dosage: 'بختان',
+          frequency: 'كل 4 إلى 6 ساعات عند اللزوم',
+          duration: 'عند الشعور بضيق التنفس',
+          instructions: 'استخدم المباعد (Spacer) ورج البخاخ جيداً.'
+        }
+      ],
+      vitals: {
+        spO2: 94,
+        respiratoryRate: 22,
+        temperature: 38.1,
+        pulse: 86
+      },
+      clinicalSummary: {
+        diagnosis: 'التهاب الشعب الهوائية الحاد مع تشنج قصبي خفيف'
+      }
+    };
+
+    it('Renders Arabic HealthVibe Plan with 4 Pillars and Clinician Approval', () => {
+      const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { language: 'ar' });
+      assert(html.indexOf('khealth-recommendations-card khealth-ar') !== -1, 'Must contain container class and khealth-ar');
+      assert(html.indexOf('dir="rtl"') !== -1, 'Arabic must have dir="rtl"');
+      assert(html.indexOf('data-khealth-approved="true"') !== -1, 'Must have data-khealth-approved="true"');
+      assert(html.indexOf('khealth-brand-badge') !== -1, 'Must have brand badge');
+      assert(html.indexOf('HealthVibe') !== -1, 'Must mention HealthVibe');
+      assert(html.indexOf('data-pillar="medication"') !== -1, 'Must contain medication pillar');
+      assert(html.indexOf('data-pillar="monitoring"') !== -1, 'Must contain monitoring pillar');
+      assert(html.indexOf('data-pillar="lifestyle"') !== -1, 'Must contain lifestyle pillar');
+      assert(html.indexOf('data-pillar="timeline"') !== -1, 'Must contain timeline pillar');
+      previewEl.innerHTML = html;
+    });
+
+    it('Renders Emergency Red Flags Banner (.khealth-redflag-banner) with hotline', () => {
+      const html = previewEl.innerHTML;
+      assert(html.indexOf('khealth-redflag-banner') !== -1, 'Must contain .khealth-redflag-banner');
+      assert(html.indexOf('data-testid="khealth-redflag-banner"') !== -1, 'Must have data-testid');
+      assert(html.indexOf('role="alert"') !== -1, 'Must have role="alert"');
+      assert(html.indexOf('90%') !== -1, 'Must include 90% threshold');
+      assert(html.indexOf('997') !== -1 || html.indexOf('123') !== -1, 'Must include hotline');
+    });
+
+    it('Renders Patient Action Checklist (.khealth-action-checklist) with Steps 1 to 4', () => {
+      const html = previewEl.innerHTML;
+      assert(html.indexOf('khealth-action-checklist') !== -1, 'Must contain .khealth-action-checklist');
+      assert(html.indexOf('data-testid="khealth-action-checklist"') !== -1, 'Must have data-testid');
+      assert(html.indexOf('data-step="1"') !== -1, 'Must have step 1');
+      assert(html.indexOf('data-step="2"') !== -1, 'Must have step 2');
+      assert(html.indexOf('data-step="3"') !== -1, 'Must have step 3');
+      assert(html.indexOf('data-step="4"') !== -1, 'Must have step 4');
+    });
+
+    it('Validates Arabic Care Plan using validateKHealthRecommendations', () => {
+      const val = reportsUI.validateKHealthRecommendations(previewEl.innerHTML);
+      assert.strictEqual(val.isValid, true, 'Arabic care plan must be valid: ' + JSON.stringify(val.errors));
+      assert.strictEqual(val.isComplete, true, 'Must be complete');
+      assert.strictEqual(val.completenessScore, 100, 'Score must be 100');
+      assert.strictEqual(val.missingPillars.length, 0, 'No pillars missing');
+      assert.strictEqual(val.missingSteps.length, 0, 'No steps missing');
+    });
+
+    it('Renders English HealthVibe Plan correctly with LTR direction', () => {
+      const htmlEn = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { language: 'en' });
+      assert(htmlEn.indexOf('khealth-recommendations-card khealth-en') !== -1, 'English must have khealth-en');
+      assert(htmlEn.indexOf('dir="ltr"') !== -1, 'English must have dir="ltr"');
+      assert(htmlEn.indexOf('Clinician-Approved Personalized Care Plan') !== -1, 'English header title');
+      assert(htmlEn.indexOf('Emergency Red Flags') !== -1 && htmlEn.indexOf('Urgent Warning Signs') !== -1, 'English red flags header');
+      assert(htmlEn.indexOf('Patient Action Plan') !== -1 && htmlEn.indexOf('Immediate Next Steps') !== -1, 'English checklist title');
+      const val = reportsUI.validateKHealthRecommendations(htmlEn);
+      assert.strictEqual(val.isValid, true, 'English validation must pass');
+    });
+
+    it('Renders Redacted Support View (PHI Shield) without leaking medications', () => {
+      const htmlSupport = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { isSupport: true, language: 'ar' });
+      assert(htmlSupport.indexOf('data-support-redacted="true"') !== -1, 'Must have data-support-redacted="true"');
+      assert(htmlSupport.indexOf('khealth-support-redacted') !== -1, 'Must have .khealth-support-redacted');
+      assert(htmlSupport.indexOf('Augmentin') === -1, 'Must NOT leak Augmentin');
+      assert(htmlSupport.indexOf('Salbutamol') === -1, 'Must NOT leak Salbutamol');
+      const val = reportsUI.validateKHealthRecommendations(htmlSupport);
+      assert.strictEqual(val.isValid, true, 'Redacted validation must pass');
+      assert.strictEqual(val.isRedacted, true, 'isRedacted flag must be true');
+      assert.strictEqual(val.completenessScore, 100, 'Completeness score must be 100');
+    });
+
+    it('Cross-platform simulations pass for Android, iOS, Windows, and Print', () => {
+      ['android', 'ios', 'windows', 'print'].forEach(plat => {
+        const sim = reportsUI.simulateKHealthPlatformRendering(mockRecord, { platform: plat, isEn: false });
+        assert.strictEqual(sim.passed, true, `Platform ${plat} simulation must pass`);
+        assert.strictEqual(sim.hasFourPillars, true, `Platform ${plat} must have 4 pillars`);
+        assert.strictEqual(sim.hasActionChecklist, true, `Platform ${plat} must have action checklist`);
+        assert.strictEqual(sim.hasNoScriptLeak, true, `Platform ${plat} must have no script leaks`);
+      });
+    });
+
+    it('BiDi isolation wraps numeric dosages, frequencies, and percentages', () => {
+      const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { language: 'ar' });
+      assert(html.indexOf('<bdi class="bidi-isolate" dir="ltr">') !== -1 || html.indexOf('<bdi') !== -1, 'Must contain <bdi> tags');
+      assert(html.indexOf('90%') !== -1, 'Must contain 90%');
+      assert(html.indexOf('2.0 - 2.5') !== -1, 'Must contain fluid recommendation');
+    });
+
+    it('XSS defense sanitizes malicious medication and instruction payloads', () => {
+      const maliciousRecord = {
+        id: 'case_xss',
+        status: 'approved',
+        prescribedMedications: [
+          {
+            name: '<scr' + 'ipt>window.xssTrapped=1</scr' + 'ipt>',
+            dosage: '500mg',
+            instructions: '<img src="x" onerror="window.xssTrapped=1">'
+          }
+        ]
+      };
+      const html = reportsUI.renderKHealthRecommendationsAndNextSteps(maliciousRecord, { language: 'en' });
+      assert(html.indexOf('<script>') === -1, 'Literal <script> tag must not exist');
+      assert(html.indexOf('&lt;scr') !== -1 || html.indexOf('window.xssTrapped') === -1, 'Payload must be escaped');
+    });
+
+    const summaryDiv = document.createElement('h2');
+    summaryDiv.textContent = `Completed: ${passed} / ${total} tests passed!`;
+    summaryDiv.style.color = (passed === total) ? '#4ade80' : '#f87171';
+    logEl.insertBefore(summaryDiv, logEl.firstChild);
+    document.title = (passed === total) ? "TESTS_PASSED" : "TESTS_FAILED";
+  </script>
+</body>
+</html>
