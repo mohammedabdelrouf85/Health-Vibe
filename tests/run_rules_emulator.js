@@ -50,7 +50,7 @@ const child = spawn(process.execPath, [
   projectId,
   "--only",
   "auth,firestore,storage",
-  "node tests/firestore_rules_emulator.test.js"
+  "node tests/firestore_rules_emulator.test.js && node tests/firestore_specialty_rules.emulator.test.js"
 ], {
   cwd: path.join(__dirname, ".."),
   env: {

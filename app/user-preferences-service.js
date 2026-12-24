@@ -111,7 +111,12 @@
    * Loads preferences from localStorage with fallback to defaults.
    */
   function loadLocalPreferences() {
-    if (memoryPrefs) return { ...memoryPrefs };
+    if (memoryPrefs) {
+      // The language button writes hv_lang itself, so the copy in memory can be out of date.
+      const lang = safeStorageGet('hv_lang');
+      if (lang) Object.assign(memoryPrefs, { language: lang, direction: lang === 'en' ? 'ltr' : 'rtl' });
+      return { ...memoryPrefs };
+    }
 
     const raw = safeStorageGet(STORAGE_KEY);
     let parsed = {};

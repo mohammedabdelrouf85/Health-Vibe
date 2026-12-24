@@ -112,10 +112,11 @@ console.log("  ✓ Strict-Transport-Security: max-age=31536000; includeSubDomain
 console.log("\n▶ TEST 7: Permissions-Policy Hardware Isolation");
 const permissionsPolicy = headerMap['permissions-policy'];
 assert.ok(permissionsPolicy, "Permissions-Policy header must be present.");
-assert.ok(permissionsPolicy.includes('camera=()'), "Permissions-Policy must disable camera.");
-assert.ok(permissionsPolicy.includes('microphone=()'), "Permissions-Policy must disable microphone.");
+// Video visits (#995-#997) need them on this site only; the browser still asks each person.
+assert.ok(/(^|, )camera=\(self\)(,|$)/.test(permissionsPolicy), "Permissions-Policy must limit the camera to this site.");
+assert.ok(/(^|, )microphone=\(self\)(,|$)/.test(permissionsPolicy), "Permissions-Policy must limit the microphone to this site.");
 assert.ok(permissionsPolicy.includes('geolocation=()'), "Permissions-Policy must disable geolocation.");
-console.log("  ✓ Permissions-Policy camera=(), microphone=(), geolocation=() verified.");
+console.log("  ✓ Permissions-Policy camera=(self), microphone=(self), geolocation=() verified.");
 
 // -----------------------------------------------------------------------------
 // TEST 8: Static HTML Meta Tag Defense-in-Depth in app/index.html

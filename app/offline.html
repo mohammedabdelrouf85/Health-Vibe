@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Health Vibe AI - كارت الطوارئ والتقارير بدون إنترنت</title>
+  <link rel="stylesheet" href="./modules/expansion/offline.css">
+</head>
+<body>
+  <main>
+    <h1>كارت الطوارئ <small lang="en" dir="ltr">Emergency card</small></h1>
+    <section id="card" aria-live="polite"></section>
+    <h2>تقاريرك المحفوظة <small lang="en" dir="ltr">Saved reports</small></h2>
+    <form id="open">
+      <label for="pin">الرقم السري · PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" minlength="6" maxlength="12" required>
+      <button type="submit">افتح · Open</button>
+    </form>
+    <section id="reports" aria-live="polite"></section>
+    <p><a href="./index.html">رجوع للموقع · Back to the site</a></p>
+  </main>
+  <script src="./modules/expansion/offline-vault.js"></script>
+  <script src="./modules/expansion/offline-page.js"></script>
+</body>
+</html>
