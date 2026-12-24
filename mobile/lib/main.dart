@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/constants/app_colors.dart';
 import 'core/localization/app_localizations.dart';
+import 'core/security/app_lock.dart';
 import 'core/security/secure_storage_service.dart';
 import 'services/auth_service.dart';
 import 'ui/screens/home_dashboard_screen.dart';
@@ -64,6 +65,7 @@ class _HealthVibeMobileAppState extends State<HealthVibeMobileApp> {
     return MaterialApp(
       title: 'Health Vibe AI',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => AppLock(child: child ?? const SizedBox.shrink()),
       locale: _currentLocale,
       supportedLocales: const [
         Locale('ar'),

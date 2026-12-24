@@ -43,12 +43,15 @@ service cloud.firestore {
           ('authzVersion' in request.auth.token && request.auth.token.authzVersion == getUserData().authzVersion));
     }
 
-    function isVerificationRevoked() {
-      return isAuthenticated() &&
-             'email' in request.auth.token &&
+    function isRevokedEmail() {
+      return 'email' in request.auth.token &&
              request.auth.token.email.lower() in [
                'devilunderurwater@gmail.com'
              ];
+    }
+
+    function isVerificationRevoked() {
+      return isAuthenticated() && isRevokedEmail();
     }
 
     // 👑 MASTER OWNER PRIVILEGE
@@ -936,6 +939,205 @@ service cloud.firestore {
       allow read: if isOwner() || isPlatformAdmin();
       allow create: if isAuthenticated();
       allow update, delete: if false; // Immutable audit trail
+    }
+
+    // =========================================================================
+    // 🧭 SPECIALTY SERVICES (#923-#999)
+    // The patient saves answers only; the result is written by the assigned
+    // verified doctor. Administrators cannot read these records.
+    // =========================================================================
+    // Firestore stops a request after 1000 expressions, and isAuthenticated() alone is a
+    // large share of that. Each rule below therefore checks the account once only.
+    function isVerifiedDoctorId(uid) {
+      let account = get(/databases/$(database)/documents/users/$(uid)).data;
+      return account.get('role', '') == 'doctor' &&
+        account.get('doctorApplicationStatus', '') == 'approved' &&
+        account.get('verifiedDoctor', false) == true;
+    }
+    function isActiveDoctor() {
+      return isAuthenticated() && request.auth.token.get('role', 'doctor') == 'doctor' &&
+        isVerifiedDoctorId(request.auth.uid);
+    }
+    // Same meaning as isPatient() && isEmailVerified().
+    function isConfirmedPatient() {
+      return isAuthenticated() && request.auth.token.get('email_verified', false) == true && !isRevokedEmail() &&
+        (('role' in request.auth.token) ? request.auth.token.role == 'patient' :
+         (!hasUserDoc() || getUserData().get('role', 'patient') in ['patient', 'clinic_admin', 'super_admin', 'owner', 'admin']));
+    }
+    function shortText(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+    function isSpecialtyModule(id) {
+      return id in ['cardio-risk', 'metabolic', 'nutrition', 'lipid', 'clot-risk', 'inr', 'ild', 'spirometry', 'home-vitals'];
+    }
+    // Medical modules stay closed until a specialist's approval of this version is recorded.
+    function isModuleOpen(id, version) {
+      let path = /databases/$(database)/documents/system_settings/clinical_signoff;
+      return id in ['ct-review', 'insurance', 'travel-care'] ||
+        (isSpecialtyModule(id) && exists(path) &&
+         get(path).data.get(['modules', id, 'version'], '') == version);
+    }
+
+    match /system_settings/clinical_signoff {
+      allow read: if isAuthenticated();
+      allow write: if isPlatformAdmin();
+    }
+    match /system_settings/finance_policy {
+      allow read: if isActiveDoctor() || isPlatformAdmin();
+      allow create, update: if isPlatformAdmin() &&
+        request.resource.data.keys().hasOnly(['commissionPercent', 'payoutDay']) &&
+        request.resource.data.commissionPercent is number &&
+        request.resource.data.commissionPercent >= 0 && request.resource.data.commissionPercent <= 50 &&
+        request.resource.data.payoutDay is int &&
+        request.resource.data.payoutDay >= 1 && request.resource.data.payoutDay <= 28;
+      allow delete: if false;
+    }
+
+    match /expansion_records/{recordId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.patientId == request.auth.uid ||
+         (resource.data.doctorId == request.auth.uid && isActiveDoctor()));
+      allow create: if isConfirmedPatient() &&
+        request.resource.data.keys().hasOnly(['patientId', 'patientName', 'doctorId', 'doctorName', 'moduleId', 'moduleVersion',
+          'inputs', 'urgent', 'consent', 'status', 'review', 'createdAt', 'updatedAt']) &&
+        request.resource.data.patientId == request.auth.uid &&
+        request.resource.data.doctorId != request.auth.uid &&
+        shortText(request.resource.data.patientName, 120) &&
+        shortText(request.resource.data.doctorName, 120) &&
+        shortText(request.resource.data.moduleVersion, 20) &&
+        request.resource.data.inputs is map && request.resource.data.inputs.size() <= 60 &&
+        request.resource.data.urgent is bool &&
+        request.resource.data.consent == true &&
+        request.resource.data.status == 'submitted' &&
+        request.resource.data.review == null &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        isModuleOpen(request.resource.data.moduleId, request.resource.data.moduleVersion) &&
+        isVerifiedDoctorId(request.resource.data.doctorId);
+      // One decision per request, by the doctor it was sent to.
+      allow update: if isActiveDoctor() &&
+        resource.data.doctorId == request.auth.uid &&
+        resource.data.status == 'submitted' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'review', 'updatedAt']) &&
+        request.resource.data.status in ['approved', 'needs_info'] &&
+        request.resource.data.review is map &&
+        request.resource.data.review.keys().hasOnly(['note', 'values', 'metrics', 'tier']) &&
+        shortText(request.resource.data.review.note, 2000) &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if isAuthenticated() &&
+        resource.data.patientId == request.auth.uid && resource.data.status == 'submitted';
+    }
+
+    function approvedRecord(id, patientId) {
+      let record = get(/databases/$(database)/documents/expansion_records/$(id)).data;
+      return record.doctorId == request.auth.uid && record.patientId == patientId && record.status == 'approved';
+    }
+    match /expansion_prescriptions/{rxId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.patientId == request.auth.uid ||
+         (resource.data.doctorId == request.auth.uid && isActiveDoctor()));
+      allow create: if isActiveDoctor() &&
+        request.resource.data.keys().hasOnly(['patientId', 'patientName', 'doctorId', 'doctorName', 'licenceNo', 'recordId',
+          'issuedOn', 'items', 'hash', 'status', 'createdAt']) &&
+        request.resource.data.doctorId == request.auth.uid &&
+        shortText(request.resource.data.licenceNo, 30) &&
+        request.resource.data.items is list &&
+        request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 15 &&
+        shortText(request.resource.data.hash, 64) &&
+        request.resource.data.status == 'issued' &&
+        request.resource.data.createdAt == request.time &&
+        shortText(request.resource.data.recordId, 128) &&
+        approvedRecord(request.resource.data.recordId, request.resource.data.patientId);
+      // An issued prescription never changes; it can only be cancelled.
+      allow update: if isActiveDoctor() && resource.data.doctorId == request.auth.uid &&
+        resource.data.status == 'issued' && request.resource.data.status == 'cancelled' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    function validMoney(data) {
+      return data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 1000000000 && data.currency == 'EGP';
+    }
+    match /expansion_ledger/{entryId} {
+      allow read: if isPlatformAdmin() || (resource.data.doctorId == request.auth.uid && isActiveDoctor());
+      allow create: if
+        request.resource.data.keys().hasOnly(['doctorId', 'kind', 'amountMinor', 'currency', 'method', 'note', 'reversalOf', 'date', 'createdBy', 'createdAt']) &&
+        validMoney(request.resource.data) &&
+        request.resource.data.note is string && request.resource.data.note.size() <= 200 &&
+        shortText(request.resource.data.date, 10) &&
+        request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        ((request.resource.data.kind in ['income', 'reversal'] &&
+          request.resource.data.doctorId == request.auth.uid && isActiveDoctor()) ||
+         (request.resource.data.kind == 'payout' && isPlatformAdmin() && isVerifiedDoctorId(request.resource.data.doctorId)));
+      allow update, delete: if false;
+    }
+    match /expansion_transfers/{transferId} {
+      allow read: if isAuthenticated() &&
+        (resource.data.patientId == request.auth.uid ||
+         (resource.data.doctorId == request.auth.uid && isActiveDoctor()));
+      allow create: if isConfirmedPatient() &&
+        request.resource.data.keys().hasOnly(['patientId', 'patientName', 'doctorId', 'doctorName', 'amountMinor', 'currency', 'method', 'reference', 'status', 'createdAt']) &&
+        request.resource.data.patientId == request.auth.uid &&
+        shortText(request.resource.data.patientName, 120) &&
+        shortText(request.resource.data.reference, 60) &&
+        validMoney(request.resource.data) &&
+        request.resource.data.status == 'reported' &&
+        request.resource.data.createdAt == request.time &&
+        isVerifiedDoctorId(request.resource.data.doctorId);
+      allow update: if isActiveDoctor() && resource.data.doctorId == request.auth.uid &&
+        resource.data.status == 'reported' &&
+        request.resource.data.status in ['confirmed', 'rejected'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    match /regional_licences/{licenceId} {
+      allow read: if isPlatformAdmin() || (isAuthenticated() && resource.data.doctorId == request.auth.uid);
+      // A changed number goes back to review.
+      allow create, update: if isActiveDoctor() &&
+        request.resource.data.keys().hasOnly(['doctorId', 'doctorName', 'country', 'number', 'status', 'createdAt']) &&
+        request.resource.data.doctorId == request.auth.uid &&
+        licenceId == request.auth.uid + '_' + request.resource.data.country &&
+        request.resource.data.country in ['SA', 'AE', 'KW', 'QA', 'BH', 'OM', 'JO', 'MA'] &&
+        shortText(request.resource.data.number, 40) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.createdAt == request.time;
+      allow update: if isPlatformAdmin() &&
+        request.resource.data.status in ['verified', 'rejected'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // Video calls: connection details only, for the two people of one visit.
+    function isOwnRecord(id, patientId) {
+      let record = get(/databases/$(database)/documents/expansion_records/$(id)).data;
+      return record.doctorId == request.auth.uid && record.patientId == patientId;
+    }
+    function isOwnVisit(id, patientId) {
+      let visit = get(/databases/$(database)/documents/appointments/$(id)).data;
+      return visit.get('doctorId', '') == request.auth.uid && visit.patientId == patientId && visit.status == 'confirmed';
+    }
+    function videoSource(id, data) {
+      return (data.source == 'record' && isOwnRecord(id, data.patientId)) ||
+        (data.source == 'appointment' && isOwnVisit(id, data.patientId));
+    }
+    match /video_sessions/{sessionId} {
+      allow read: if isAuthenticated() &&
+        (resource == null || resource.data.patientId == request.auth.uid || resource.data.doctorId == request.auth.uid);
+      allow create, update: if isActiveDoctor() &&
+        request.resource.data.keys().hasOnly(['source', 'patientId', 'patientName', 'doctorId', 'doctorName', 'offer', 'answer', 'createdAt']) &&
+        request.resource.data.doctorId == request.auth.uid &&
+        shortText(request.resource.data.offer, 40000) &&
+        request.resource.data.answer == null &&
+        request.resource.data.createdAt == request.time &&
+        videoSource(sessionId, request.resource.data);
+      allow update: if isAuthenticated() && resource.data.patientId == request.auth.uid &&
+        resource.data.answer == null &&
+        shortText(request.resource.data.answer, 40000) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answer']);
+      allow delete: if isAuthenticated() &&
+        (resource.data.patientId == request.auth.uid || resource.data.doctorId == request.auth.uid);
     }
 
     // =========================================================================

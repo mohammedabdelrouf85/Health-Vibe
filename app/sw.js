@@ -13,7 +13,7 @@
  * - Offline Fallback: Returns cached assessment form and offline status when disconnected.
  */
 
-var CACHE_NAME = "healthvibe-pwa-v1.1.0";
+var CACHE_NAME = "healthvibe-pwa-v1.2.0";
 
 var STATIC_ASSETS = [
   "./",
@@ -22,6 +22,10 @@ var STATIC_ASSETS = [
   "./app.js",
   "./i18n.js",
   "./manifest.json",
+  "./offline.html",
+  "./modules/expansion/offline.css",
+  "./modules/expansion/offline-vault.js",
+  "./modules/expansion/offline-page.js",
   "./logo-dark.webp",
   "./logo-light-mark.webp",
   "./modules/patient/altibbi-pwa-install-ui.js",
@@ -92,7 +96,7 @@ self.addEventListener("fetch", function (event) {
           return networkResponse;
         })
         .catch(function () {
-          return caches.match("./index.html");
+          return caches.match(url.pathname === "/offline.html" ? "./offline.html" : "./index.html");
         })
     );
     return;

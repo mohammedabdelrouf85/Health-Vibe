@@ -34188,3 +34188,25 @@ html:not(.hv-preview-enabled) :is(
     white-space: normal;
   }
 }
+
+/* Phone top bar: one row for the title and one for the buttons, inside the screen */
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .topbar .top-actions {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .topbar .top-actions > a[href*="clinics.html"],
+  .topbar .top-actions > .avatar {
+    display: none !important;
+  }
+}

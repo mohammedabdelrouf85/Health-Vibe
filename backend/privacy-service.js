@@ -164,6 +164,9 @@ function verifyRecentAuthentication(reqUser, options = {}) {
   return { ok: true, authAgeSeconds, maxAgeSeconds: RECENT_AUTH_MAX_AGE_SECONDS };
 }
 
+/** Patient-linked collections of the specialty services screen (#923-#999). */
+const SPECIALTY_COLLECTIONS = ['expansion_records', 'expansion_prescriptions', 'expansion_transfers'];
+
 /**
  * Inventories all personal data associated with a user across all datastores
  */
@@ -423,7 +426,8 @@ async function generateDataExport({ userId, userEmail, firestoreDb, storageBucke
     appointments: [],
     feedbacks: [],
     consents: [],
-    notifications: []
+    notifications: [],
+    specialtyServices: {}
   };
 
   if (firestoreDb && typeof firestoreDb.collection === 'function') {
@@ -433,6 +437,13 @@ async function generateDataExport({ userId, userEmail, firestoreDb, storageBucke
       const data = uDoc.data();
       delete data.authzVersion; // internal security state
       exportPayload.profile = { id: uDoc.id, ...data };
+    }
+
+    // Specialty services (#923-#999)
+    for (const col of SPECIALTY_COLLECTIONS) {
+      const snap = await firestoreDb.collection(col).where('patientId', '==', userId).get().catch(() => null);
+      exportPayload.specialtyServices[col] = [];
+      if (snap) snap.forEach(d => exportPayload.specialtyServices[col].push({ id: d.id, ...d.data() }));
     }
 
     // 2. Cases
@@ -719,6 +730,20 @@ async function executeAccountDeletion({
             if (rSnap) {
               rSnap.forEach(d => operations.push({ type: 'delete', ref: d.ref }));
             }
+          }
+
+          // Specialty services: an unanswered request goes; what a doctor signed or was paid is kept without the person.
+          for (const col of [...SPECIALTY_COLLECTIONS, 'video_sessions']) {
+            const snap = await firestoreDb.collection(col).where('patientId', '==', userId).get().catch(() => null);
+            if (snap) snap.forEach(d => {
+              if (col === 'video_sessions' || (d.data() || {}).status === 'submitted') {
+                operations.push({ type: 'delete', ref: d.ref });
+                cDeleted += 1;
+              } else {
+                operations.push({ type: 'update', ref: d.ref, data: { patientId: `deleted_${userId.substring(0, 6)}`, patientName: 'Deleted Patient', isAnonymized: true } });
+                cAnonymized += 1;
+              }
+            });
           }
 
           await commitBatchedOperations(firestoreDb, operations);

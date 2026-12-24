@@ -33628,5 +33628,9 @@ app.get('/api/analytics/google-calendar', requireAuth, handleGoogleCalendarAnaly
 // Alerts (Practo), Doctor Directory (Vezeeta), Fee & Wait (CliniDo), Chat History (Esaal)
 // ─────────────────────────────────────────────────────────────────────────────
 require('./feature-routes-641-670')(app, requireAuth);
+{
+  const { createPaymentGateway, mountPaymentRoutes } = require('./payment-gateway-service');
+  mountPaymentRoutes(app, requireAuth, createPaymentGateway({ db, serverTime: () => admin.firestore.FieldValue.serverTimestamp() }));
+}
 
 module.exports = app;

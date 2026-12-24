@@ -193,7 +193,8 @@ const titles = {
   diabetes: "داء السكري",
   hypertension: "ارتفاع ضغط الدم",
   "blood-disorders": "تجلط الدم / اضطرابات الدم",
-  obesity: "السمنة"
+  obesity: "السمنة",
+  "care-plus": "خدمات متخصصة"
 };
 
 // --- Real Role-Based Access Control (RBAC) Engine ---
@@ -369,7 +370,7 @@ const ROLE_PERMISSIONS_MAP = {
 const ROLE_ALLOWED_SCREENS = {
   [ROLES.PATIENT]: [
     "patient", "consent", "profile", "complete-medical-profile", "assessment", "pending", "result",
-    "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify",
+    "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify", "care-plus",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.DOCTOR_PENDING]: [
@@ -377,7 +378,7 @@ const ROLE_ALLOWED_SCREENS = {
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.DOCTOR]: [
-    "doctor", "doctor-schedule", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
+    "doctor", "doctor-schedule", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "care-plus",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.CLINIC_ADMIN]: [
@@ -396,7 +397,7 @@ const ROLE_ALLOWED_SCREENS = {
   [ROLES.SUPER_ADMIN]: [
     "patient", "consent", "profile", "complete-medical-profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "verification",
-    "doctor", "doctor-schedule", "kpi", "report", "admin", "audit", "verify-report", "verify",
+    "doctor", "doctor-schedule", "kpi", "report", "admin", "audit", "verify-report", "verify", "care-plus",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ]
 };
@@ -422,7 +423,7 @@ window.handleOpenDoctorApply = handleOpenDoctorApply;
 const AUTH_REQUIRED_SCREENS = [
   "consent", "profile", "complete-medical-profile", "assessment", "pending", "result",
   "history", "appointments", "feedback", "assistant", "report",
-  "verification", "doctor", "doctor-schedule", "kpi", "admin", "audit",
+  "verification", "doctor", "doctor-schedule", "kpi", "admin", "audit", "care-plus",
   "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
 ];
 
@@ -914,7 +915,8 @@ const englishTitles = {
   diabetes: "Diabetes",
   hypertension: "Hypertension",
   "blood-disorders": "Blood Clotting / Blood Disorders",
-  obesity: "Obesity"
+  obesity: "Obesity",
+  "care-plus": "Specialty services"
 };
 
 const englishRoleLabels = {
@@ -11961,6 +11963,11 @@ function showScreen(name) {
   }
   if (name === "obesity") {
     renderObesityModule();
+  }
+  if (name === "care-plus") {
+    window.HealthVibes?.Expansion?.UI?.renderScreen();
+  } else {
+    window.HealthVibes?.Expansion?.UI?.leave();
   }
   if (name === "diabetes") {
     renderDiabetesModule();
@@ -27308,7 +27315,7 @@ if (new URLSearchParams(window.location.search).get("doctorApply") === "1") {
     const allScreenNames = [
       "patient","consent","profile","complete-medical-profile","assessment","pending","result",
       "history","appointments","feedback","assistant","report",
-      "verification","doctor","kpi","admin","audit","verify-report","verify",
+      "verification","doctor","kpi","admin","audit","verify-report","verify","care-plus",
       "disease-dashboard","disease","diabetes","hypertension","blood-disorders","obesity"
     ];
     if (allScreenNames.includes(screenFromHash)) {
