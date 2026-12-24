@@ -25,8 +25,11 @@ require('firebase/compat/firestore');
     await d.doc('expansion_records/done').set({ ...record(), createdAt: 1, updatedAt: 1, status: 'approved', review: { note: 'x' } });
   });
   let failed = 0;
-  const yes = async (n, p) => { try { await assertSucceeds(p); console.log(`✓ ${n}`); } catch (e) { failed += 1; console.error(`✗ ${n}: ${String(e.message).slice(0, 300)}`); } };
-  const no = async (n, p) => { try { await assertFails(p); console.log(`✓ ${n}`); } catch (e) { failed += 1; console.error(`✗ ${n}: was allowed or failed otherwise: ${String(e.message).slice(0, 200)}`); } };
+  // A write the emulator cannot answer is retried for ever, so every check has a time limit.
+  const limit = p => { let t; return Promise.race([p, new Promise((_, f) => { t = setTimeout(() => f(new Error('no answer after 20 seconds')), 20000); })]).finally(() => clearTimeout(t)); };
+  const fail = m => { failed += 1; console.error(`✗ ${m}`); if (process.env.GITHUB_ACTIONS) console.log(`::error title=Specialty rules::${m.replace(/\s+/g, ' ')}`); };
+  const yes = async (n, p) => { try { await limit(assertSucceeds(p)); console.log(`✓ ${n}`); } catch (e) { fail(`${n}: ${String(e.message).slice(0, 300)}`); } };
+  const no = async (n, p) => { try { await limit(assertFails(p)); console.log(`✓ ${n}`); } catch (e) { fail(`${n}: was allowed or failed otherwise: ${String(e.message).slice(0, 200)}`); } };
   const R = db => db.collection('expansion_records');
 
   await yes('patient sends a request', R(patient).doc('r1').set(record()));
@@ -58,7 +61,7 @@ require('firebase/compat/firestore');
   await yes('assigned doctor approves', R(doctor).doc('r1').update(review));
   await no('approval cannot be changed', R(doctor).doc('r1').update({ ...review, status: 'needs_info' }));
   await no('approved request cannot be deleted', R(patient).doc('r1').delete());
-  await R(patient).doc('r2').set(record());
+  await yes('patient sends another request', R(patient).doc('r2').set(record()));
   await yes('patient withdraws an open request', R(patient).doc('r2').delete());
 
   const rx = (o = {}) => ({ patientId: 'p1', patientName: 'P', doctorId: 'd1', doctorName: 'D', licenceNo: '123', recordId: 'r1', issuedOn: '2026-01-01', items: [{ name: 'A' }], hash: 'h', status: 'issued', createdAt: now(), ...o });
@@ -113,6 +116,12 @@ require('firebase/compat/firestore');
   await yes('either side ends the call', patient.doc('video_sessions/v1').delete());
   await no('payment requests are server-only', doctor.collection('payment_requests').add({ amountMinor: 1 }));
 
-  await env.cleanup();
-  if (failed) { console.error(`${failed} failed`); process.exitCode = 1; }
-})().catch(e => { console.error(e); process.exitCode = 1; });
+  await limit(env.cleanup());
+  if (failed) console.error(`${failed} failed`);
+  process.exit(failed ? 1 : 0);
+})().catch(e => {
+  // Exit at once: open Firestore connections would otherwise keep the process, and the whole CI job, running.
+  console.error(e);
+  if (process.env.GITHUB_ACTIONS) console.log(`::error title=Specialty rules::${String(e && e.stack).slice(0, 600).replace(/\s+/g, ' ')}`);
+  process.exit(1);
+});
