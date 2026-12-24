@@ -541,7 +541,7 @@ function applyRouteGuards(targetScreen) {
       if (typeof openVerifyRequiredModal === "function") {
         const actionAr = typeof titles !== "undefined" ? (titles[targetScreen] || targetScreen) : targetScreen;
         const actionEn = typeof englishTitles !== "undefined" ? (englishTitles[targetScreen] || targetScreen) : targetScreen;
-        openVerifyRequiredModal(actionAr, actionEn, "otp");
+        openVerifyRequiredModal(actionAr, actionEn, "email");
       } else if (typeof showToast === "function") {
         showToast(isEn
           ? "🔒 Account verification is required to access this section."
@@ -1371,7 +1371,7 @@ const uiText = {
   "✅ تم إرسال كود التفعيل السري عبر بوت الواتساب! يرجى إدخال الكود أدناه.": "✅ Secret activation code sent via WhatsApp! Please enter it below.",
   "أدخل كود التحقق المكون من 6 أرقام المستلم عبر البوت:": "Enter the 6-digit verification code received from the bot:",
   "الكود صالح لمدة 5 دقائق": "Code is valid for 5 minutes",
-  "تأكيد الكود وتفعيل الحساب الآن ✓": "Confirm Code & Activate Account Now ✓",
+  "تأكيد رقم الهاتف ✓": "Verify phone number ✓",
   "أرسلنا رابط تأكيد إلى بريدك الإلكتروني المسجل. يرجى فحص صندوق الوارد أو مجلد Spam ثم النقر على \"تحقق الآن\".": "We sent a confirmation link to your registered email. Please check your inbox or spam folder and click 'Check Status'.",
   "تأكيد إرسال التقييم للطبيب": "Confirm Submitting Assessment to Doctor",
   "عادية": "Normal",
@@ -9663,7 +9663,7 @@ function isUserVerified(user) {
   if (isOwnerUser(user)) return true;
   if (user.emailVerified) return true;
   if (window._isUserVerified) return true;
-  if (window._cachedUserDoc && (window._cachedUserDoc.emailVerified === true || window._cachedUserDoc.isVerified === true || window._cachedUserDoc.phoneVerified === true)) {
+  if (window._cachedUserDoc && (window._cachedUserDoc.emailVerified === true || window._cachedUserDoc.isVerified === true)) {
     return true;
   }
   return false;
@@ -9724,8 +9724,8 @@ function updateEmailVerificationUI(user) {
 
   if (title) title.textContent = isEn ? "Account Verification Needed (CliniDo Standard)" : "تأكيد بيانات التواصل وتوثيق الحساب (معيار كلينيدو)";
   if (desc) desc.textContent = isEn
-    ? `Verify your Egyptian mobile number (010/011/012/015) or email address via OTP to ensure secure delivery of certified medical reports.`
-    : `يرجى تأكيد رقم هاتفك المحمول (010/011/012/015) أو بريدك الإلكتروني عبر رمز OTP لضمان صحة بيانات التواصل عند إرسال واستلام التقارير الطبية.`;
+    ? `Verify your email address before sending an assessment. You can also verify your Egyptian mobile number (010/011/012/015).`
+    : `يرجى تأكيد بريدك الإلكتروني قبل إرسال أي تقييم. ويمكنك أيضًا تأكيد رقم هاتفك المحمول (010/011/012/015).`;
   if (resendText && !resendCooldown) {
     resendText.textContent = isEn ? "Resend Link" : "إعادة إرسال الرابط";
   }
@@ -10026,36 +10026,25 @@ async function verifyPhoneOtp() {
       return;
     }
 
-    // 1. Update client verified state
-    window._isUserVerified = true;
-    try {
-      window._isUserVerified = true;
-    } catch(e) {}
-
-    // 2. Update Firestore user document
+    // The server has already recorded the phone as verified. The account itself
+    // still needs a verified email, so the phone never opens it on its own.
     if (user && db) {
-      await db.collection("users").doc(user.uid).set({
-        emailVerified: true,
-        phoneVerified: true,
-        phoneNumber,
-        verificationMethod: "whatsapp_bot",
-        verifiedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(err => console.warn("Firestore user verification update warning:", err));
+      await db.collection("users").doc(user.uid).set({ phoneNumber }, { merge: true })
+        .catch(err => console.warn("Saving the phone number failed:", err));
     }
 
     purgeSensitiveLegacyStorage();
+    updateEmailVerificationUI(user);
 
-    // 4. Update UI
-    if (user) {
-      updateEmailVerificationUI(user);
+    if (isUserVerified(user)) {
+      closeVerifyRequiredModal();
+      showToast(isEn ? "Phone number verified." : "تم تأكيد رقم الهاتف.");
     } else {
-      updateEmailVerificationUI(auth?.currentUser || null);
+      switchVerifyModalTab("email");
+      showToast(isEn
+        ? "Phone number verified. Now verify your email to send assessments."
+        : "تم تأكيد رقم الهاتف. فاضل تأكيد بريدك الإلكتروني عشان تقدر ترسل تقييماتك.");
     }
-    closeVerifyRequiredModal();
-
-    showToast(isEn
-      ? "🎉 Account successfully verified and activated via WhatsApp Bot! All clinical privileges are now active."
-      : "🎉 تم تأكيد الكود وتفعيل الحساب بنجاح عبر بوت الواتساب! تم فتح كافة الصلاحيات الطبية.");
 
     // 5. Refresh admin lists if currently viewing
     if (typeof renderAdminUsers === "function") renderAdminUsers().catch(() => {});
@@ -10066,7 +10055,7 @@ async function verifyPhoneOtp() {
   } finally {
     if (confirmBtn) {
       confirmBtn.disabled = false;
-      confirmBtn.textContent = isEn ? "Verify Code & Activate Account ✓" : "تأكيد الكود وتفعيل الحساب الآن ✓";
+      confirmBtn.textContent = isEn ? "Verify phone number ✓" : "تأكيد رقم الهاتف ✓";
     }
   }
 }
@@ -10259,7 +10248,7 @@ async function checkEmailVerification() {
   }
 }
 
-function openVerifyRequiredModal(actionNameAr = "هذا الإجراء", actionNameEn = "this action", defaultTab = "otp") {
+function openVerifyRequiredModal(actionNameAr = "هذا الإجراء", actionNameEn = "this action", defaultTab = "email") {
   const modal = document.getElementById("verifyRequiredModal");
   if (!modal) return;
   const isEn = currentLanguage === "en";
@@ -10268,8 +10257,8 @@ function openVerifyRequiredModal(actionNameAr = "هذا الإجراء", actionN
   if (title) title.textContent = isEn ? "Contact Verification Required (CliniDo Standard)" : "تأكيد بيانات التواصل وتوثيق الحساب (معيار كلينيدو)";
   if (desc) {
     desc.textContent = isEn
-      ? `Verify your Egyptian mobile number (010/011/012/015) or email address via a 6-digit OTP code to ensure accurate communication before ${actionNameEn}.`
-      : `يرجى تفعيل التحقق من رقم الموبايل المصري (010/011/012/015) أو البريد الإلكتروني عبر رمز تحقق OTP لضمان صحة بيانات التواصل قبل ${actionNameAr}.`;
+      ? `Verify your email address before ${actionNameEn}. Verifying your Egyptian mobile number (010/011/012/015) is extra and does not replace the email.`
+      : `يرجى تأكيد بريدك الإلكتروني قبل ${actionNameAr}. تأكيد رقم الموبايل المصري (010/011/012/015) إضافي ولا يغني عن البريد.`;
   }
   const phoneInput = document.getElementById("verifyPhoneInput");
   if (phoneInput && !phoneInput.value) {
@@ -10373,7 +10362,7 @@ async function enforceEmailVerification(actionNameAr = "هذا الإجراء", 
     setTimeout(() => banner.classList.remove("pulse-highlight"), 3000);
   }
 
-  openVerifyRequiredModal(actionNameAr, actionNameEn, "otp");
+  openVerifyRequiredModal(actionNameAr, actionNameEn, "email");
   const isEn = currentLanguage === "en";
   showToast(isEn ? `🔒 Account verification is required before ${actionNameEn}.` : `🔒 توثيق وتفعيل الحساب إجباري قبل ${actionNameAr}.`);
   return false;
@@ -13650,7 +13639,7 @@ window.dispatchReportToDoctor = async function(caseId) {
       openVerifyRequiredModal(
         isEn ? "Medical Report Dispatch" : "إرسال التقرير الطبي",
         isEn ? "Medical Report Dispatch" : "إرسال التقرير الطبي",
-        "otp"
+        "email"
       );
       if (btn) {
         btn.disabled = false;

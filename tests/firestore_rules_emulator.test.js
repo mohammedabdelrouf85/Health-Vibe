@@ -401,7 +401,10 @@ async function run(name, fn) {
       const pathOk = "doctor_applications/patient-a/app_patient-a/license.pdf";
       const fileRef = ownerStorage.ref(pathOk);
 
-      await assertSucceeds(fileRef.put(Buffer.from("valid"), { contentType: "application/pdf" }));
+      await assertSucceeds(fileRef.put(Buffer.from("valid"), {
+        contentType: "application/pdf",
+        customMetadata: { appId: "app_patient-a", userId: "patient-a" }
+      }));
       await assertSucceeds(fileRef.getMetadata());
 
       const otherStorage = bucket(env, "patient-b", { email_verified: true, role: "patient", clinicId: "clinic-b" });
@@ -414,6 +417,13 @@ async function run(name, fn) {
         role: "clinic_admin",
         clinicId: "clinic-a"
       });
+      // Reviewers see the file only after the server has checked its real type.
+      await assertFails(clinicAdminStorage.ref(pathOk).getMetadata());
+      await assertFails(fileRef.updateMetadata({
+        customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" }
+      }));
+      await env.withSecurityRulesDisabled((server) => server.storage(`gs://${STORAGE_BUCKET}`).ref(pathOk)
+        .updateMetadata({ customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" } }));
       await assertSucceeds(clinicAdminStorage.ref(pathOk).getMetadata());
 
       const suspendedAdminStorage = bucket(env, "suspended-admin", {
