@@ -161,6 +161,48 @@ assert.ok(
 );
 console.log("  ✓ All 11 slide dot buttons configured with direct jump and visual progress tracking.");
 
+// TEST 6: Bilingual Content Replacement & Slide Index Consistency
+console.log("\n▶ TEST 6: Bilingual Content Replacement & Slide Index Consistency");
+assert.ok(pitchContent.includes("const deckTranslations = {"), "pitch.html must declare deckTranslations");
+assert.ok(pitchContent.includes("function renderSlideContent(slideNum, lang)"), "renderSlideContent must exist");
+assert.ok(pitchContent.includes("function renderAllSlides(lang)"), "renderAllSlides must exist");
+assert.ok(pitchContent.includes("function applyDeckLang(lang)"), "applyDeckLang must exist");
+assert.ok(pitchContent.includes("renderAllSlides(lang);"), "applyDeckLang must call renderAllSlides");
+assert.ok(pitchContent.includes("showSlide(currentSlide);") || pitchContent.includes("showSlide(preservedSlide);"), "applyDeckLang must re-render current slide index");
+
+// Verify that all 11 slides have translations defined
+for (let i = 1; i <= 11; i++) {
+  assert.ok(pitchContent.includes(`${i}: {`), `Slide ${i} must have translations defined`);
+}
+
+// Check key English phrases exist in deckTranslations.en
+const expectedEnglishKeywords = [
+  "Smart Clinical Pre-Triage",
+  "4 Critical Bottlenecks",
+  "Doctor-in-the-Loop Autonomy",
+  "World-Class Clinical & Software Architecture",
+  "Measurable Clinical and Operational Impact",
+  "Total Addressable Market",
+  "SaaS Subscription Model",
+  "Why We Win (Our Competitive Moat)",
+  "Go-to-Market & Clinic Acquisition Engine",
+  "The Platform is Live and Fully Operational Today",
+  "Vision & Strategic Investment (The Ask)"
+];
+
+for (const phrase of expectedEnglishKeywords) {
+  assert.ok(pitchContent.includes(phrase), `English translation must contain keyword: "${phrase}"`);
+}
+console.log("  ✓ All 11 slides verified with authentic English translations and strict index preservation.");
+
+// TEST 7: Spelling & Typographical Accuracy in pitch.html
+console.log("\n▶ TEST 7: Spelling & Typographical Accuracy in pitch.html");
+assert.strictEqual(pitchContent.includes("Engllsh"), false, "pitch.html must not contain typo 'Engllsh'");
+assert.ok(pitchContent.includes("English"), "pitch.html language toggle must correctly say 'English'");
+assert.strictEqual(pitchContent.includes("والتشيغل"), false, "pitch.html must not contain typo 'والتشيغل'");
+assert.ok(pitchContent.includes("والتشغيل"), "pitch.html slide 1 must correctly say 'والتشغيل'");
+console.log("  ✓ Language toggle label is 'English' and slide 1 Arabic spelling is 'والتشغيل'.");
+
 console.log("\n==================================================================");
-console.log("🎉 ALL PITCH DECK NAVIGATION TESTS PASSED WITH 100% SUCCESS!");
+console.log("🎉 ALL PITCH DECK NAVIGATION & BILINGUAL TESTS PASSED WITH 100% SUCCESS!");
 console.log("==================================================================\n");

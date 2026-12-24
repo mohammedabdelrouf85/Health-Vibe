@@ -561,6 +561,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ⚙️ USER DISPLAY PREFERENCES & RESPONSIVE STATE (/user_display_preferences/{userId})
+    // =========================================================================
+    match /user_display_preferences/{userId} {
+      allow read, write: if isOwner() || (isAuthenticated() && isSelf(userId));
+    }
+
     // =========================================================================
     // 💉 UNIFIED DISEASE RECORD AUTHORIZATION (Diabetes, Hypertension, Blood Disorders, Obesity)
     // - Suspended accounts rejected automatically via isAuthenticated()
@@ -716,7 +722,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 11. 👑 MASTER CATCH-ALL OVERRIDE
+    // 13. 👑 MASTER CATCH-ALL OVERRIDE
     // =========================================================================
     match /{document=**} {
       allow read, write: if false;

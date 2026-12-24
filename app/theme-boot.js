@@ -1,3 +1,8 @@
+/**
+ * Health Vibe AI - Immediate Pre-DOM Theme Bootstrapper
+ * Prevents light/dark flashes (FOUC) by resolving and applying saved theme before DOM render.
+ */
+
 (function() {
   try {
     var savedTheme = localStorage.getItem("hv_theme") || "dark";

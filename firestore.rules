@@ -550,6 +550,44 @@ service cloud.firestore {
                       (resource.data.patientId == request.auth.uid || isOwner() || tokenClinicAdminFor(resource.data));
     }
 
+    // Lab report metadata: visible to the patient, the doctor assigned to the case
+    // and that clinic's admin. Scan results and approval are written by the server.
+    match /lab_reports/{fileId} {
+      allow read: if isAuthenticated() &&
+                    !isNonClinicalAdminSubRole() &&
+                    (resource.data.patientId == request.auth.uid ||
+                     isAssignedDoctorForCaseId(resource.data.caseId) ||
+                     isOwner() ||
+                     tokenClinicAdminFor(resource.data));
+
+      allow create: if isAuthenticated() &&
+                      request.auth.token.role == 'patient' &&
+                      isEmailVerified() &&
+                      request.resource.data.patientId == request.auth.uid &&
+                      request.resource.data.reviewStatus == 'pending_doctor_review' &&
+                      request.resource.data.doctorApproved == false &&
+                      request.resource.data.scanStatus in ['upload_pending', 'pending', 'quarantined'] &&
+                      request.resource.data.availability == 'quarantined';
+
+      allow update: if isAuthenticated() &&
+                      !isNonClinicalAdminSubRole() &&
+                      request.resource.data.patientId == resource.data.patientId &&
+                      ((isAssignedDoctorForCaseId(resource.data.caseId) &&
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                          'reviewStatus', 'doctorApproved', 'doctorNote', 'reviewedBy', 'reviewedAt', 'updatedAt'
+                        ])) ||
+                       isOwner() ||
+                       (resource.data.patientId == request.auth.uid &&
+                        request.resource.data.availability in ['quarantined', 'deleted'] &&
+                        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                          'availability', 'uploadStatus', 'deletedAt', 'updatedAt'
+                        ])));
+
+      allow delete: if isOwner() || isPlatformAdmin() ||
+                      (isAuthenticated() && resource.data.patientId == request.auth.uid &&
+                       resource.data.doctorApproved == false);
+    }
+
     match /assessments/{assessmentId} {
       allow read: if isAuthenticated() &&
                     !isNonClinicalAdminSubRole() &&
@@ -739,6 +777,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ⚙️ USER DISPLAY PREFERENCES & RESPONSIVE STATE (/user_display_preferences/{userId})
+    // =========================================================================
+    match /user_display_preferences/{userId} {
+      allow read, write: if isOwner() || (isAuthenticated() && isSelf(userId));
+    }
+
     // =========================================================================
     // 💉 UNIFIED DISEASE RECORD AUTHORIZATION (Diabetes, Hypertension, Blood Disorders, Obesity)
     // - Suspended accounts rejected automatically via isAuthenticated()
@@ -862,8 +906,9 @@ service cloud.firestore {
 
     match /clinics/{clinicId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isOwner() || isPlatformAdmin() || tokenClinicAdminFor(resource.data);
+      allow create: if isOwner() || isPlatformAdmin();
+      allow update: if isOwner() || isPlatformAdmin() || (tokenClinicAdminFor(resource.data) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isPrimary', 'id', 'clinicId']));
+      allow delete: if (isOwner() || isPlatformAdmin()) && (!('isPrimary' in resource.data) || resource.data.isPrimary != true);
     }
 
     match /case_status_history/{historyId} {
@@ -894,7 +939,7 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // 11. 👑 MASTER CATCH-ALL OVERRIDE
+    // 13. 👑 MASTER CATCH-ALL OVERRIDE
     // =========================================================================
     match /{document=**} {
       allow read, write: if false;

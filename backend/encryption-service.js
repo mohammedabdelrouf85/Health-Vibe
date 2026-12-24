@@ -25,7 +25,7 @@ const ACTIVE_KEY_ID = 'hv-aes256-key-v1';
 function getMasterEncryptionKey() {
   const envKey = process.env.ENCRYPTION_MASTER_KEY || process.env.AES_256_MASTER_SECRET;
   if (envKey) {
-    if (envKey.length === 64) {
+    if (/^[0-9a-f]{64}$/i.test(envKey)) {
       // 64-char hex string = 32 bytes (256 bits)
       return Buffer.from(envKey, 'hex');
     }

@@ -872,7 +872,7 @@ function reviewAndApproveObesityCase({
   c.approvingDoctor = {
     uid: reviewingDoctor.uid,
     name: reviewingDoctor.name || reviewingDoctor.displayName || 'Physician',
-    licenseNumber: reviewingDoctor.licenseNumber || 'OB-LIC-VERIFIED',
+    licenseNumber: reviewingDoctor.licenseNumber || null,
     specialty: reviewingDoctor.specialty || 'Obesity Medicine / Endocrinology / Internist'
   };
   c.approvedAt = nowIso;
@@ -993,7 +993,7 @@ function prescribeObesityFollowUp({
     prescribingDoctor: {
       uid: prescribingDoctor.uid,
       name: prescribingDoctor.name || prescribingDoctor.displayName || 'Physician',
-      licenseNumber: prescribingDoctor.licenseNumber || 'LIC-VERIFIED',
+      licenseNumber: prescribingDoctor.licenseNumber || null,
       specialty: prescribingDoctor.specialty || 'Obesity Medicine'
     },
     targetFollowUpDate,

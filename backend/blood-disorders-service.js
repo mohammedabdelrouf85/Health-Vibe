@@ -852,7 +852,7 @@ async function reviewAndApproveBloodDisorderCase({
   c.approvingDoctor = {
     uid: reviewingDoctor.uid,
     name: reviewingDoctor.name || reviewingDoctor.displayName || 'Physician',
-    licenseNumber: reviewingDoctor.licenseNumber || 'HEM-LIC-VERIFIED',
+    licenseNumber: reviewingDoctor.licenseNumber || null,
     specialty: reviewingDoctor.specialty || 'Hematologist / Internist'
   };
   c.clinicalRevision = currentCaseRevision + 1;
@@ -946,7 +946,7 @@ function prescribeFollowUpProtocol({
     prescribingDoctor: {
       uid: prescribingDoctor.uid,
       name: prescribingDoctor.name || prescribingDoctor.displayName || 'Physician',
-      licenseNumber: prescribingDoctor.licenseNumber || 'LIC-VERIFIED'
+      licenseNumber: prescribingDoctor.licenseNumber || null
     },
     nextLabDate,
     monitoringFrequency,

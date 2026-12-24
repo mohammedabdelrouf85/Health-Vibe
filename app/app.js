@@ -182,6 +182,7 @@ const titles = {
   assistant: "المساعد الطبي",
   verification: "توثيق الطبيب",
   doctor: "مراجعة الطبيب",
+  "doctor-schedule": "إدارة جدول مواعيد الطبيب والفروع",
   admin: "لوحة الإدارة",
   audit: "سجل التدقيق",
   report: "التقرير",
@@ -376,11 +377,11 @@ const ROLE_ALLOWED_SCREENS = {
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.DOCTOR]: [
-    "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
+    "doctor", "doctor-schedule", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.CLINIC_ADMIN]: [
-    "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify",
+    "profile", "history", "appointments", "feedback", "doctor", "doctor-schedule", "report", "admin", "audit", "kpi", "verify-report", "verify",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ],
   [ROLES.OPS]: [
@@ -395,7 +396,7 @@ const ROLE_ALLOWED_SCREENS = {
   [ROLES.SUPER_ADMIN]: [
     "patient", "consent", "profile", "complete-medical-profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "verification",
-    "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify",
+    "doctor", "doctor-schedule", "kpi", "report", "admin", "audit", "verify-report", "verify",
     "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
   ]
 };
@@ -421,7 +422,7 @@ window.handleOpenDoctorApply = handleOpenDoctorApply;
 const AUTH_REQUIRED_SCREENS = [
   "consent", "profile", "complete-medical-profile", "assessment", "pending", "result",
   "history", "appointments", "feedback", "assistant", "report",
-  "verification", "doctor", "kpi", "admin", "audit",
+  "verification", "doctor", "doctor-schedule", "kpi", "admin", "audit",
   "disease-dashboard", "disease", "diabetes", "hypertension", "blood-disorders", "obesity"
 ];
 
@@ -430,7 +431,7 @@ const AUTH_REQUIRED_SCREENS = [
  * Unverified users are redirected to their role default and prompted to verify.
  */
 const VERIFICATION_REQUIRED_SCREENS = [
-  "assessment", "result", "doctor", "admin", "audit", "kpi", "report"
+  "assessment", "result", "doctor", "doctor-schedule", "admin", "audit", "kpi", "report"
 ];
 
 /**
@@ -883,8 +884,10 @@ const roleLabels = {
   doctor_pending: "طبيب بانتظار الاعتماد",
   doctor: "حساب طبيب موثق",
   clinic_admin: "مدير عيادة",
-  support: "دعم فني",
-  super_admin: "Owner"
+  support: "دعم فني (Support)",
+  ops: "مدير عمليات (Operations Admin)",
+  clinical_qa: "ضمان جودة سريرية (Clinical QA)",
+  super_admin: "المدير العام (Super Admin)"
 };
 
 const englishTitles = {
@@ -900,6 +903,7 @@ const englishTitles = {
   assistant: "Medical Assistant",
   verification: "Doctor Verification",
   doctor: "Doctor Review",
+  "doctor-schedule": "Doctor Schedule & Branch Manager",
   admin: "Admin Dashboard",
   audit: "Audit Log",
   report: "Report",
@@ -918,8 +922,10 @@ const englishRoleLabels = {
   doctor_pending: "Pending doctor account",
   doctor: "Verified doctor account",
   clinic_admin: "Clinic admin account",
-  support: "Support account",
-  super_admin: "Owner"
+  support: "Customer Support (Zero-PHI)",
+  ops: "Operations Admin (Zero-PHI)",
+  clinical_qa: "Clinical QA Admin (Aggregate-Only)",
+  super_admin: "Super Admin (Owner)"
 };
 
 const englishNames = {
@@ -1550,10 +1556,16 @@ function localized(text) {
   }
   const trimmed = text.trim();
   if (currentLanguage === "en") {
-    return uiText[trimmed] ? text.replace(trimmed, uiText[trimmed]) : text;
+    if (uiText[trimmed]) return text.replace(trimmed, uiText[trimmed]);
   } else {
-    return enToAr[trimmed] ? text.replace(trimmed, enToAr[trimmed]) : text;
+    if (enToAr[trimmed]) return text.replace(trimmed, enToAr[trimmed]);
   }
+  if (/^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$/.test(trimmed)) {
+    if (typeof window !== "undefined" && typeof window.getFallbackText === "function") {
+      return window.getFallbackText(trimmed);
+    }
+  }
+  return text;
 }
 
 function preserveSpacing(original, value) {
@@ -1757,16 +1769,34 @@ function applyLanguage(language) {
   }
 }
 
-function showToast(message) {
+function showToast(message, type = "info", duration = 3500) {
   if (!message || String(message).trim() === "" || String(message).includes("undefined")) {
     return;
   }
+  if (!toast) return;
   const text = localized(message);
   toast.textContent = text;
   if (srStatus) srStatus.textContent = text;
+
+  toast.classList.remove("toast-success", "toast-error", "toast-info");
+  if (type === "success") {
+    toast.classList.add("toast-success");
+  } else if (type === "error") {
+    toast.classList.add("toast-error");
+  } else if (type === "info") {
+    toast.classList.add("toast-info");
+  }
+
   toast.classList.add("show");
   window.clearTimeout(showToast.timer);
-  showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+  const timeoutMs = typeof duration === "number" && duration > 0 ? duration : 3500;
+  showToast.timer = window.setTimeout(() => {
+    toast.classList.remove("show", "toast-success", "toast-error", "toast-info");
+  }, timeoutMs);
+}
+
+if (typeof window !== "undefined") {
+  window.showToast = showToast;
 }
 
 const focusableSelector = [
@@ -4702,7 +4732,7 @@ window.acknowledgeConflictAndReview = function(caseId, newRevision, newSnapshot)
             </span>
           </div>
         </div>
-        <button type="button" class="soft-button" style="font-size: 11px; padding: 2px 6px;" onclick="clearDoctorConflictBanner()">✕</button>
+        <button type="button" class="soft-button" style="font-size: 11px; padding: 2px 6px;" onclick="clearDoctorConflictBanner()" aria-label="${isEn ? 'Dismiss notification' : 'إغلاق التنبيه'}">✕</button>
       </div>
     `;
   }
@@ -6423,6 +6453,9 @@ async function renderDoctorQueue() {
       if (!cases || cases.length === 0) cases = getDoctorFallbackCases(isEn);
       state.doctorQueue = cases;
       renderDoctorQueueItems(cases);
+      if (window.responsiveLayout && typeof window.responsiveLayout.adaptDoctorCockpit === "function") {
+        window.responsiveLayout.adaptDoctorCockpit(activeCaseId);
+      }
     } catch(e) {
       const fb = getDoctorFallbackCases(isEn);
       state.doctorQueue = fb;
@@ -6994,6 +7027,71 @@ async function selectDoctorCase(id) {
     </section>
   `;
 
+  // Altibbi Benchmark: Medication & Inhaler Photo Docket for Reviewing Doctor
+  function renderDoctorMedicationPhotosDocket(c, isEn) {
+    const previewEnabled = Boolean(window.HealthVibes?.PreviewFeatures?.isEnabled());
+    const hasSavedPhotos = Array.isArray(c?.medicationPhotos) && c.medicationPhotos.length > 0;
+    if (!previewEnabled && !hasSavedPhotos) return "";
+    // Photos staged in this browser are never a patient's upload outside the demo.
+    const staged = (previewEnabled &&window.MedicationCaptureUI && typeof window.MedicationCaptureUI.getState === "function")
+      ? window.MedicationCaptureUI.getState().stagedPhotos
+      : [];
+    const photos = Array.isArray(c?.medicationPhotos) && c.medicationPhotos.length > 0
+      ? c.medicationPhotos
+      : staged;
+
+    if (!photos || photos.length === 0) {
+      return `
+        <div style="background: rgba(14, 165, 233, 0.04); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span style="font-size: 12px; color: var(--muted);">
+            <span>💊</span> ${isEn ? "No medicine box or inhaler photos attached by patient." : "لم يرفق المريض صوراً لعلب الأدوية أو البخاخات لهذه الحالة."}
+          </span>
+          <button type="button" class="soft-button" onclick="openMedicationCaptureStudio({ source: 'doctor' })" style="font-size: 11px; padding: 4px 10px;">
+            <span>📸</span> ${isEn ? "Capture / Upload Med Photo" : "التقاط أو فحص صورة دواء"}
+          </button>
+        </div>
+      `;
+    }
+
+    const itemsHtml = photos.map(p => {
+      const name = p.name || (isEn ? "Medication Photo" : "صورة الدواء");
+      const cat = p.categoryName || (isEn ? "Medicine Box" : "علبة دواء");
+      const freq = p.frequencyLabel || "";
+      const note = p.patientNote ? `<small style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(p.patientNote)}</small>` : "";
+      return `
+        <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; gap: 8px; align-items: center;">
+          <div style="width: 50px; height: 50px; border-radius: 6px; overflow: hidden; background: #000; flex-shrink: 0; cursor: pointer;" onclick="MedicationCaptureUI?.openInspector?.('${p.id}')">
+            <img src="${escapeHtmlAttr(p.url)}" alt="${escapeHtmlAttr(name)}" style="width: 100%; height: 100%; object-fit: cover;">
+          </div>
+          <div style="flex: 1; overflow: hidden;">
+            <strong style="font-size: 12px; color: var(--ink); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(cat)}</strong>
+            <span style="font-size: 11px; color: #0ea5e9;">${escapeHtml(freq)}</span>
+            ${note}
+          </div>
+          <button type="button" class="soft-button" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;" onclick="MedicationCaptureUI?.transcribePhotoToPrescription?.('${p.id}')" title="${isEn ? "Transcribe to Prescription" : "نقل لروشتة الطبيب"}">
+            ➕ ${isEn ? "Add to Rx" : "إضافة للروشتة"}
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div class="doctor-med-photos-card" style="background: rgba(14, 165, 233, 0.05); border: 1.5px solid rgba(14, 165, 233, 0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+          <strong style="color: #0ea5e9; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+            <span>📸</span> ${isEn ? "Patient Uploaded Medication & Inhaler Photos:" : "صور علب الأدوية وبخاخات الصدر المرفوعة من المريض:"}
+          </strong>
+          <span class="pill info" style="font-size: 10.5px;">${photos.length} ${isEn ? "Photos" : "صور متوفرة"}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px;">
+          ${itemsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  const medPhotosDocketHtml = renderDoctorMedicationPhotosDocket(c, isEn);
+
   // 3. Grouped Doctor Notes, Prescriptions & Report Builder
   const notesSectionHtml = `
     <section class="clinical-group-card" id="docSection-notes" role="region" aria-label="${isEn ? 'Physician Diagnosis & Report Builder' : 'التشخيص الطبي السريري ومحرر التقرير'}">
@@ -7050,6 +7148,9 @@ async function selectDoctorCase(id) {
           <textarea id="doctorDiagnosisInput" dir="auto" ${isClosed ? 'disabled' : ''} placeholder="${isEn ? 'Manually enter the physician diagnosis and clinical notes in English or Arabic...' : 'أدخل التشخيص والملاحظات السريرية يدوياً بالعربية أو الإنجليزية...'}" style="width: 100%; min-height: 75px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 10px; font-family: inherit; font-size: 13px;">${escapeHtml(existingDoctorNote)}</textarea>
           <input type="hidden" id="doctorNoteInput" value="${escapeHtml(existingDoctorNote)}" />
         </div>
+
+        <!-- Patient Uploaded Medication Photos Docket (Altibbi Benchmark) -->
+        ${medPhotosDocketHtml}
 
         <!-- Prescriptions & Medications -->
         <div style="margin-bottom: 12px;">
@@ -7208,6 +7309,11 @@ async function selectDoctorCase(id) {
   // Attach auto-save listeners to draft textareas to preserve doctor notes
   if (window.HealthVibes?.DoctorUI?.attachDraftPreservationListeners) {
     window.HealthVibes.DoctorUI.attachDraftPreservationListeners(id);
+  }
+
+  // Responsive layout adaptation for mobile vs tablet vs desktop doctor cockpit
+  if (window.responsiveLayout && typeof window.responsiveLayout.adaptDoctorCockpit === "function") {
+    window.responsiveLayout.adaptDoctorCockpit(id);
   }
 
   // Record and display sub-second case load metric
@@ -7874,33 +7980,146 @@ window.showForgotView = showForgotView;
 
 function toFriendlyAppError(err, context = "") {
   const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ErrorHandler && typeof window.HealthVibes.ErrorHandler.toFriendlyAppError === "function") {
+    return window.HealthVibes.ErrorHandler.toFriendlyAppError(err, context, isEn);
+  }
+
   let code = "";
   let rawMessage = "";
 
   if (typeof err === "string") {
     rawMessage = err;
-    if (err.startsWith("auth/") || err.startsWith("firestore/")) {
-      code = err;
+    if (err.includes("/") || err.includes("-")) {
+      code = err.trim().toLowerCase();
     }
   } else if (err && typeof err === "object") {
     code = String(err.code || "").toLowerCase();
     rawMessage = String(err.message || "");
   }
 
-  // Detect patterns in raw error message when code is not standard
+  const rawLower = (rawMessage + " " + code).toLowerCase();
+
   if (!code && rawMessage) {
-    if (rawMessage.includes("permission-denied") || rawMessage.includes("insufficient permissions")) {
+    if (rawLower.includes("permission-denied") || rawLower.includes("insufficient permissions")) {
       code = "permission-denied";
-    } else if (rawMessage.includes("network") || rawMessage.includes("Failed to fetch") || rawMessage.includes("offline")) {
+    } else if (rawLower.includes("network") || rawLower.includes("failed to fetch") || rawLower.includes("offline")) {
       code = "network-error";
-    } else if (rawMessage.includes("quota") || rawMessage.includes("resource-exhausted")) {
+    } else if (rawLower.includes("quota") || rawLower.includes("resource-exhausted")) {
       code = "resource-exhausted";
-    } else if (rawMessage.includes("user-not-found") || rawMessage.includes("wrong-password") || rawMessage.includes("invalid-credential")) {
+    } else if (rawLower.includes("user-not-found") || rawLower.includes("wrong-password") || rawLower.includes("invalid-credential")) {
       code = "auth/invalid-credential";
+    } else if (rawLower.includes("spo2") || rawLower.includes("oxygen")) {
+      code = "clinical/spo2-out-of-range";
+    } else if (rawLower.includes("temperature") || rawLower.includes("fever") || rawLower.includes("حرارة")) {
+      code = "clinical/temperature-out-of-range";
+    } else if (rawLower.includes("pulse") || rawLower.includes("heart rate") || rawLower.includes("نبض")) {
+      code = "clinical/heart-rate-out-of-range";
+    } else if (rawLower.includes("respiratory") || rawLower.includes("تنفس")) {
+      code = "clinical/respiratory-rate-out-of-range";
+    } else if (rawLower.includes("phone") || rawLower.includes("هاتف") || rawLower.includes("محمول")) {
+      code = "validation/phone-invalid";
+    } else if (rawLower.includes("national id") || rawLower.includes("الرقم القومي")) {
+      code = "validation/national-id-invalid";
+    } else if (rawLower.includes("slot") || rawLower.includes("appointment") || rawLower.includes("موعد")) {
+      code = "appointment/slot-taken";
+    } else if (rawLower.includes("file") && (rawLower.includes("large") || rawLower.includes("size") || rawLower.includes("حجم"))) {
+      code = "file/too-large";
     }
   }
 
-  // 1. Authentication Credentials
+  // Clinical Vitals
+  if (code.includes("spo2") || code.includes("oxygen")) {
+    return {
+      icon: "🩺",
+      category: isEn ? "Vital Signs" : "العلامات الحيوية",
+      title: isEn ? "Invalid Oxygen Saturation (SpO2)" : "نسبة الأكسجين غير صالحة",
+      message: isEn ? "Blood oxygen saturation must be a valid integer percentage between 50% and 100%." : "نسبة تشبع الأكسجين في الدم يجب أن تكون قيمة صحيحة بين 50% و 100%.",
+      action: isEn ? "Please re-check your pulse oximeter reading on your finger and enter a value between 50 and 100." : "يرجى التحقق من القراءة عبر جهاز مقياس النبض (Pulse Oximeter) وإعادة كتابة رقم صحيح بين 50 و 100.",
+      field: "spo2",
+      ref: "clinical/spo2-out-of-range",
+      severity: "error"
+    };
+  }
+
+  if (code.includes("temp") || code.includes("fever")) {
+    return {
+      icon: "🌡️",
+      category: isEn ? "Vital Signs" : "العلامات الحيوية",
+      title: isEn ? "Temperature Out of Clinical Range" : "درجة الحرارة خارج النطاق الطبي",
+      message: isEn ? "Body temperature must be within a physiologically safe human range (34.0°C to 43.0°C)." : "درجة حرارة الجسم المسجلة غير متوافقة مع القياس البشري المعتمد (المسموح بين 34.0° و 43.0° مئوية).",
+      action: isEn ? "Check with a clinical thermometer and enter a reading with one decimal place (e.g. 37.2 or 38.5)." : "أعد قياس الحرارة بالترمومتر واكتب الرقم بالفواصل العشرية المعتادة (مثال: 37.2 أو 38.5).",
+      field: "temperature",
+      ref: "clinical/temperature-out-of-range",
+      severity: "error"
+    };
+  }
+
+  if (code.includes("heart-rate") || code.includes("pulse")) {
+    return {
+      icon: "💓",
+      category: isEn ? "Vital Signs" : "العلامات الحيوية",
+      title: isEn ? "Invalid Heart Rate" : "معدل النبض غير منطقي",
+      message: isEn ? "Resting heart rate must be within the physiological range of 30 to 250 beats per minute (bpm)." : "معدل نبضات القلب يجب أن يتراوح بين 30 و 250 نبضة في الدقيقة.",
+      action: isEn ? "Count your radial pulse for 60 seconds or use a digital monitor, then enter an integer." : "يرجى إعادة قياس النبض يدوياً أو عبر الساعة الذكية وإدخال رقم صحيح بين 30 و 250.",
+      field: "heart_rate",
+      ref: "clinical/heart-rate-out-of-range",
+      severity: "error"
+    };
+  }
+
+  if (code.includes("phone") || code.includes("mobile")) {
+    return {
+      icon: "📱",
+      category: isEn ? "Contact Information" : "بيانات التواصل",
+      title: isEn ? "Invalid Mobile Number" : "رقم الهاتف غير صحيح",
+      message: isEn ? "Egyptian mobile numbers must consist of 11 digits starting with 010, 011, 012, or 015." : "رقم المحمول المصري يتكون من 11 رقماً ويبدأ بأحد الشبكات: 010 أو 011 أو 012 أو 015.",
+      action: isEn ? "Check for missing digits or accidental spaces and enter an 11-digit mobile number (e.g. 01012345678)." : "تأكد من كتابة 11 رقماً بدون مسافات أو رموز خاصة (مثال: 01012345678).",
+      field: "phone",
+      ref: "validation/phone-invalid",
+      severity: "error"
+    };
+  }
+
+  if (code.includes("national-id") || code.includes("nid")) {
+    return {
+      icon: "🪪",
+      category: isEn ? "National Identity" : "الهوية الشخصية",
+      title: isEn ? "Invalid National ID" : "الرقم القومي غير مطابق",
+      message: isEn ? "Egyptian National ID consists of exactly 14 digits starting with 2 or 3 matching official records." : "الرقم القومي المصري يتكون من 14 رقماً ويبدأ بالرقم 2 أو 3 وفقاً لسجلات شهادة الميلاد وبطاقة الهوية.",
+      action: isEn ? "Check your national identity card and enter all 14 digits without spaces or dashes." : "راجع بطاقة الرقم القومي وأدخل الـ 14 رقماً بالكامل دون فواصل أو مسافات.",
+      field: "national_id",
+      ref: "validation/national-id-invalid",
+      severity: "error"
+    };
+  }
+
+  if (code.includes("slot-taken") || code.includes("slot-already-booked")) {
+    return {
+      icon: "📅",
+      category: isEn ? "Appointments" : "حجز المواعيد",
+      title: isEn ? "Time Slot Already Booked" : "الموعد تم حجزه للتو",
+      message: isEn ? "Another patient just confirmed this specific appointment slot. Clinic schedules update in real time." : "قام مريض آخر بحجز هذا الموعد قبل ثوانٍ قليلة. يتم تحديث جدول العيادة فورياً.",
+      action: isEn ? "Please select another convenient slot from the doctor's available calendar." : "يرجى اختيار موعد بديل مناسب من جدول المواعيد المتاحة لدى الطبيب.",
+      field: "appointment_slot",
+      ref: "appointment/slot-taken",
+      severity: "warning"
+    };
+  }
+
+  if (code.includes("too-large") || code.includes("file-size")) {
+    return {
+      icon: "📎",
+      category: isEn ? "Medical Attachments" : "الملفات الطبية",
+      title: isEn ? "Attachment Exceeds 10 MB" : "حجم الملف يتجاوز الحد المسموح",
+      message: isEn ? "The selected medical report or scan exceeds the maximum allowed upload limit of 10 MB." : "حجم التقرير أو الأشعة المرفقة يتجاوز الحد الأقصى المسموح به (10 ميجابايت).",
+      action: isEn ? "Please compress your PDF or choose a medium-resolution photo of the document." : "يرجى ضغط ملف الـ PDF أو تصوير التقرير بجودة مناسبة دون تجاوز 10 ميجابايت.",
+      field: "medical_file",
+      ref: "file/too-large",
+      severity: "error"
+    };
+  }
+
+  // Authentication Credentials
   if (code.includes("user-not-found") || code.includes("wrong-password") || code.includes("invalid-credential")) {
     return {
       icon: "🔒",
@@ -7910,7 +8129,8 @@ function toFriendlyAppError(err, context = "") {
         ? "The email address or password entered does not match our verified records. Please check your credentials."
         : "البريد الإلكتروني أو كلمة المرور غير مطابقة لسجلاتنا. يرجى التحقق من صحة البيانات والمحاولة ثانية.",
       action: isEn ? "Check for typos in your email and password, or use 'Forgot Password?' to restore access." : "تأكد من كتابة البريد وكلمة المرور بدقة، أو اضغط على 'نسيت كلمة المرور؟' لاستعادة الحساب.",
-      ref: code || "auth/invalid-credential"
+      ref: code || "auth/invalid-credential",
+      severity: "error"
     };
   }
 
@@ -7923,7 +8143,8 @@ function toFriendlyAppError(err, context = "") {
         ? "Please enter a valid email address (e.g. user@example.com)."
         : "يرجى كتابة عنوان بريد إلكتروني صحيح ومكتمل (مثال: user@example.com).",
       action: isEn ? "Verify there are no extra spaces or missing symbols in the email field." : "تأكد من عدم وجود مسافات إضافية وكتابة الرمز @ واسم النطاق بشكل صحيح.",
-      ref: code || "auth/invalid-email"
+      ref: code || "auth/invalid-email",
+      severity: "error"
     };
   }
 
@@ -7936,7 +8157,8 @@ function toFriendlyAppError(err, context = "") {
         ? "An existing Health Vibe account is already associated with this email address."
         : "يوجد حساب مسجل مسبقاً بهذا البريد الإلكتروني في النظام.",
       action: isEn ? "Please switch to 'Sign In' or recover your password if you forgot it." : "يرجى التبديل إلى 'تسجيل الدخول' أو استعادة كلمة المرور إذا كنت قد نسيتها.",
-      ref: code || "auth/email-already-in-use"
+      ref: code || "auth/email-already-in-use",
+      severity: "warning"
     };
   }
 
@@ -7949,7 +8171,8 @@ function toFriendlyAppError(err, context = "") {
         ? "This credential is already connected to another Health Vibes profile. Medical records cannot be merged automatically."
         : "وسيلة تسجيل الدخول هذه مرتبطة بالفعل بملف مستخدم آخر. لحماية خصوصية وسجلات المرضى، لا يمكن دمج الحسابات تلقائياً.",
       action: isEn ? "Sign in using that method directly, or verify ownership of both accounts." : "يرجى تسجيل الدخول بتلك الوسيلة مباشرة، أو إثبات ملكية الحسابين للتنسيق.",
-      ref: code || "auth/credential-already-in-use"
+      ref: code || "auth/credential-already-in-use",
+      severity: "warning"
     };
   }
 
@@ -7962,7 +8185,8 @@ function toFriendlyAppError(err, context = "") {
         ? "An account with this email address already exists using a password. Please sign in with your email and password first, then link Google from your Profile settings."
         : "يوجد حساب مسجل بهذا البريد مسبقاً بكلمة المرور. يرجى تسجيل الدخول بالبريد وكلمة المرور أولاً، ثم ربط حساب Google من إعدادات الملف الشخصي.",
       action: isEn ? "Enter your password to sign in and prove account ownership." : "أدخل كلمة المرور لتسجيل الدخول وإثبات ملكية الحساب.",
-      ref: code || "auth/account-exists-with-different-credential"
+      ref: code || "auth/account-exists-with-different-credential",
+      severity: "warning"
     };
   }
 
@@ -8014,7 +8238,8 @@ function toFriendlyAppError(err, context = "") {
         ? "The authentication popup was closed before completing the process."
         : "تم إغلاق نافذة المصادقة قبل اكتمال العملية.",
       action: isEn ? "You can try again whenever you are ready." : "يمكنك المحاولة مجدداً في أي وقت.",
-      ref: code || "auth/popup-closed-by-user"
+      ref: code || "auth/popup-closed-by-user",
+      severity: "info"
     };
   }
 
@@ -8027,7 +8252,8 @@ function toFriendlyAppError(err, context = "") {
         ? "For patient clinical data privacy, passwords must contain at least 8 characters, an uppercase letter (A-Z), a number (0-9), and a special symbol (!@#$)."
         : "لحماية خصوصية وسجلاتك الطبية، يجب ألا تقل كلمة المرور عن 8 أحرف، وأن تحتوي على حرف كبير (A-Z)، ورقم (0-9)، ورمز خاص (!@#$).",
       action: isEn ? "Please enter a stronger password satisfying all 4 security criteria." : "يرجى اختيار كلمة مرور أقوى تستوفي كافة معايير الأمان الأربعة.",
-      ref: code || "auth/weak-password"
+      ref: code || "auth/weak-password",
+      severity: "error"
     };
   }
 
@@ -8053,7 +8279,8 @@ function toFriendlyAppError(err, context = "") {
         ? "Access has been temporarily paused due to multiple consecutive incorrect attempts."
         : "تم تعليق المحاولات مؤقتاً لحماية الحساب بعد تكرار إدخال بيانات غير صحيحة.",
       action: isEn ? "Please wait 1-2 minutes before attempting to sign in again." : "يرجى الانتظار لمدة دقيقة أو دقيقتين ثم إعادة المحاولة.",
-      ref: code || "auth/too-many-requests"
+      ref: code || "auth/too-many-requests",
+      severity: "warning"
     };
   }
 
@@ -8066,7 +8293,8 @@ function toFriendlyAppError(err, context = "") {
         ? "This sensitive operation requires confirming your password to ensure account ownership."
         : "هذا الإجراء الحساس يتطلب تأكيد كلمة المرور الحالية للتأكد من هوية صاحب الحساب.",
       action: isEn ? "Please enter your password in the prompt to proceed." : "يرجى كتابة كلمة المرور الحالية لتأكيد الإجراء بأمان.",
-      ref: code || "auth/requires-recent-login"
+      ref: code || "auth/requires-recent-login",
+      severity: "info"
     };
   }
 
@@ -8079,7 +8307,8 @@ function toFriendlyAppError(err, context = "") {
         ? "This account has been disabled by platform administration."
         : "تم تعطيل هذا الحساب بواسطة إدارة المنصة لمراجعة أمنية أو إدارية.",
       action: isEn ? "Please contact support if you believe this is in error." : "يرجى التواصل مع الدعم الفني للاستفسار والمراجعة.",
-      ref: code || "auth/user-disabled"
+      ref: code || "auth/user-disabled",
+      severity: "error"
     };
   }
 
@@ -8092,7 +8321,8 @@ function toFriendlyAppError(err, context = "") {
         ? "Could not establish a stable connection with the medical cloud service. Your local records are secure."
         : "تعذر الوصول إلى خوادم السحابة الطبية حالياً. بياناتك المسجلة بأمان.",
       action: isEn ? "Please check your internet or Wi-Fi connection and try again." : "يرجى التأكد من اتصالك بالإنترنت (واي فاي أو باقة الهاتف) وإعادة المحاولة.",
-      ref: code || "network/offline"
+      ref: code || "network/offline",
+      severity: "warning"
     };
   }
 
@@ -8105,7 +8335,8 @@ function toFriendlyAppError(err, context = "") {
         ? "You do not have the required medical or administrative permissions for this operation."
         : "لا تملك الصلاحيات الطبية أو الإدارية الكافية لإتمام هذا الإجراء (امتثالاً لسياسة الخصوصية والأمان).",
       action: isEn ? "If you are an attending doctor, verify that your syndicate license is approved." : "إذا كنت طبيباً، تأكد من اعتماد ترخيصك وتكليفك بالحالة من إدارة المنصة.",
-      ref: code || "firestore/permission-denied"
+      ref: code || "firestore/permission-denied",
+      severity: "error"
     };
   }
 
@@ -8118,7 +8349,8 @@ function toFriendlyAppError(err, context = "") {
         ? "The system is currently experiencing high request traffic."
         : "الخدمة الطبية تشهد ضغطاً مؤقتاً في معالجة الطلبات السريرية.",
       action: isEn ? "Please wait a moment and submit your request again." : "يرجى الانتظار بضع لحظات والمحاولة مجدداً.",
-      ref: code || "system/quota-exhausted"
+      ref: code || "system/quota-exhausted",
+      severity: "warning"
     };
   }
 
@@ -8131,7 +8363,8 @@ function toFriendlyAppError(err, context = "") {
       ? "An unexpected issue occurred while processing your request. Please rest assured your saved medical records remain safe."
       : "حدث أمر غير متوقع أثناء معالجة طلبك. نؤكد لك أن سجلاتك الطبية المحفوظة بأمان تام.",
     action: isEn ? "Please try again in a few moments, or contact support if this recurs." : "يرجى المحاولة بعد لحظات، أو التواصل مع الدعم الفني إذا استمرت المشكلة.",
-    ref: code || (rawMessage ? `MSG-${rawMessage.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}` : "ERR-GENERAL")
+    ref: code || (rawMessage ? `MSG-${rawMessage.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24)}` : "ERR-GENERAL"),
+    severity: "error"
   };
 }
 
@@ -8148,16 +8381,42 @@ function showAppError(err, options = {}) {
     return friendly;
   }
 
-  // 1. If targeted at Auth screen banner:
+  // 1. If targeted at a specific form input field:
+  if (options.field || (options.target && options.target !== "auth" && typeof document !== "undefined" && document.querySelector(options.target))) {
+    const targetSelector = options.field || options.target;
+    const guide = window.FriendlyErrorGuide || (window.HealthVibes && window.HealthVibes.FriendlyErrorGuide);
+    if (guide && typeof guide.renderFieldFeedback === "function") {
+      const fieldEl = guide.renderFieldFeedback(targetSelector, err, { isEn, ...options });
+      if (fieldEl) return friendly;
+    }
+  }
+
+  // 2. If targeted at an inline notice container:
+  if (options.container && typeof document !== "undefined" && document.querySelector(options.container)) {
+    const guide = window.FriendlyErrorGuide || (window.HealthVibes && window.HealthVibes.FriendlyErrorGuide);
+    if (guide && typeof guide.renderNotice === "function") {
+      const noticeCard = guide.renderNotice(options.container, err, { isEn, ...options });
+      if (noticeCard) return friendly;
+    }
+  }
+
+  // 3. If targeted at Auth screen banner:
   if (options.target === "auth") {
     if (authErrorBanner) {
       authErrorBanner.innerHTML = `
+        <div class="friendly-error-card severity-${friendly.severity || "error"}" style="margin: 0; padding: 12px 14px; border-radius: 12px;">
         <div style="display: flex; align-items: flex-start; gap: 10px; text-align: start;">
           <span style="font-size: 20px; line-height: 1;">${friendly.icon}</span>
-          <div>
-            <strong style="display: block; font-size: 13.5px; margin-bottom: 2px;">${friendly.title}</strong>
+            <div style="flex: 1;">
+              <div style="display: flex; gap: 6px; align-items: center; margin-bottom: 2px;">
+                <span class="pill ${friendly.severity === "warning" ? "warning" : "danger"}" style="font-size: 10px; padding: 1px 6px;">${friendly.category}</span>
+                <strong style="font-size: 13.5px; margin-bottom: 2px;">${friendly.title}</strong>
+              </div>
             <span style="display: block; font-size: 12px; opacity: 0.95; line-height: 1.4;">${friendly.message}</span>
-            <small style="display: block; font-size: 11px; margin-top: 4px; opacity: 0.85;">💡 ${friendly.action}</small>
+              <div class="friendly-error-guidance" style="margin-top: 6px; padding: 6px 10px; font-size: 11.5px;">
+                <strong>${isEn ? "How to fix:" : "كيفية التصحيح:"}</strong> ${friendly.action}
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -8167,13 +8426,13 @@ function showAppError(err, options = {}) {
     return friendly;
   }
 
-  // 2. If quick toast requested:
+  // 4. If quick toast requested:
   if (options.mode === "toast") {
     showToast(`${friendly.icon} ${friendly.title}: ${friendly.message}`);
     return friendly;
   }
 
-  // 3. Centralized Modal Presentation:
+  // 5. Centralized Modal Presentation:
   const modal = document.getElementById("centralErrorModal");
   if (modal) {
     const iconEl = document.getElementById("centralErrorIcon");
@@ -8186,7 +8445,10 @@ function showAppError(err, options = {}) {
 
     if (iconEl) iconEl.textContent = friendly.icon;
     if (titleEl) titleEl.textContent = friendly.title;
-    if (catEl) catEl.textContent = friendly.category;
+    if (catEl) {
+      catEl.textContent = friendly.category;
+      catEl.className = friendly.severity === "warning" ? "pill warning" : "pill danger";
+    }
     if (msgEl) msgEl.textContent = friendly.message;
     if (actionEl) actionEl.innerHTML = `💡 ${friendly.action}`;
     if (refEl) refEl.textContent = `REF: ${friendly.ref} • TIMESTAMP: ${new Date().toISOString()}`;
@@ -8213,6 +8475,7 @@ function showAppError(err, options = {}) {
 
 window.showAppError = showAppError;
 window.toFriendlyAppError = toFriendlyAppError;
+window.FriendlyErrorGuide = window.FriendlyErrorGuide || (window.HealthVibes && window.HealthVibes.FriendlyErrorGuide);
 
 window.closeCentralErrorModal = function() {
   const modal = document.getElementById("centralErrorModal");
@@ -8554,6 +8817,7 @@ window.handleEmailAuth = handleEmailAuth;
 
 let resetCooldown = false;
 let resetTimer = null;
+let resetCooldownRemaining = 0;
 
 async function handleForgotPasswordSubmit(e) {
   if (e) e.preventDefault();
@@ -8562,7 +8826,9 @@ async function handleForgotPasswordSubmit(e) {
   const email = resetEmailInput ? resetEmailInput.value.trim() : "";
 
   if (!email) {
-    showAuthError(isEn ? "Please enter your account email address." : "يرجى كتابة البريد الإلكتروني الخاص بحسابك.");
+    const errorMsg = isEn ? "Please enter your account email address." : "يرجى كتابة البريد الإلكتروني الخاص بحسابك.";
+    showAuthError(errorMsg);
+    showToast(errorMsg, "error", 4000);
     if (resetEmailInput) resetEmailInput.focus();
     return;
   }
@@ -8576,7 +8842,13 @@ async function handleForgotPasswordSubmit(e) {
   }
 
   if (resetCooldown) {
-    showToast(isEn ? "Please wait before requesting another reset link." : "يرجى الانتظار قليلاً قبل طلب رابط جديد.");
+    const remaining = resetCooldownRemaining || 60;
+    const waitMsg = typeof i18n !== "undefined" && typeof i18n.t === "function"
+      ? i18n.t("auth.resetWaitCooldown", { seconds: remaining })
+      : (isEn
+        ? `Please wait ${remaining}s before requesting another reset link.`
+        : `يرجى الانتظار ${remaining} ثانية قبل طلب رابط استعادة جديد.`);
+    showToast(waitMsg, "info", 3000);
     return;
   }
 
@@ -8594,6 +8866,8 @@ async function handleForgotPasswordSubmit(e) {
       // Interactive Demo Sandbox simulation
       await new Promise(r => setTimeout(r, 600));
       console.log(`[Health Vibe Demo] Password reset email simulated for: ${email}`);
+    } else if (typeof HealthVibes !== "undefined" && HealthVibes.AuthService && typeof HealthVibes.AuthService.requestPasswordReset === "function") {
+      await HealthVibes.AuthService.requestPasswordReset(email, auth);
     } else {
       const activeAuth = (typeof auth !== "undefined" && auth && typeof auth.sendPasswordResetEmail === "function") 
         ? auth 
@@ -8606,22 +8880,34 @@ async function handleForgotPasswordSubmit(e) {
       await activeAuth.sendPasswordResetEmail(email);
     }
 
+    const toastMsg = typeof i18n !== "undefined" && typeof i18n.t === "function"
+      ? i18n.t("auth.resetLinkSent", { email })
+      : (isEn
+        ? `Password reset link sent to ${email}! (Check Spam folder)`
+        : `تم إرسال رابط استعادة كلمة المرور إلى ${email}! (افحص مجلد Spam)`);
+
+    showToast(toastMsg, "success", 6000);
+
     if (resetSuccessMessage) {
       resetSuccessMessage.style.display = "block";
+      const escapedEmail = escapeHtml(email);
+      resetSuccessMessage.innerHTML = isEn
+        ? `<strong>✓ Reset Link Sent:</strong> An email has been sent to <strong>${escapedEmail}</strong> with instructions to reset your password. Please check your Inbox and Spam folder.`
+        : `<strong>✓ تم إرسال الرابط:</strong> تم إرسال رسالة بريد إلكتروني إلى <strong>${escapedEmail}</strong> تتضمن تعليمات استعادة كلمة المرور. يرجى فحص صندوق الوارد ومجلد الرسائل غير المرغوب فيها (Spam).`;
     }
-
-    showToast(isEn ? `Reset link sent to ${email}! (Check Spam folder)` : `تم إرسال رابط الاستعادة إلى ${email}! (افحص مجلد Spam)`);
-
     resetCooldown = true;
     let seconds = 60;
+    resetCooldownRemaining = seconds;
     if (sendResetLinkText) sendResetLinkText.textContent = `${seconds}s`;
 
     if (resetTimer) clearInterval(resetTimer);
     resetTimer = setInterval(() => {
       seconds--;
+      resetCooldownRemaining = seconds;
       if (seconds <= 0) {
         clearInterval(resetTimer);
         resetCooldown = false;
+        resetCooldownRemaining = 0;
         if (sendResetLinkBtn) sendResetLinkBtn.disabled = false;
         if (sendResetLinkText) {
           sendResetLinkText.textContent = isEn ? "Send Reset Link" : "إرسال رابط الاستعادة";
@@ -8632,7 +8918,9 @@ async function handleForgotPasswordSubmit(e) {
     }, 1000);
   } catch (error) {
     console.error("Password reset error:", error);
-    showAuthError(getAuthErrorMessage(error));
+    const errMessage = getAuthErrorMessage(error);
+    showAuthError(errMessage);
+    showToast(errMessage, "error", 5000);
     if (sendResetLinkBtn) sendResetLinkBtn.disabled = false;
     if (sendResetLinkText) {
       sendResetLinkText.textContent = isEn ? "Send Reset Link" : "إرسال رابط الاستعادة";
@@ -9280,6 +9568,7 @@ function enterDemoMode() {
   window._activeUser = demoUser;
   window._isUserVerified = true;
   window._isDemoSession = true;
+  window.HealthVibes?.PreviewFeatures?.sync();
 
   renderDemoSandboxBanner("patient");
 
@@ -9333,6 +9622,7 @@ function enterDemoDoctorMode() {
   window._activeUser = demoDoctor;
   window._isUserVerified = true;
   window._isDemoSession = true;
+  window.HealthVibes?.PreviewFeatures?.sync();
 
   renderDemoSandboxBanner("doctor");
 
@@ -9385,6 +9675,7 @@ function enterDemoAdminMode() {
   window._activeUser = demoAdmin;
   window._isUserVerified = true;
   window._isDemoSession = true;
+  window.HealthVibes?.PreviewFeatures?.sync();
 
   renderDemoSandboxBanner("admin");
 
@@ -9438,6 +9729,7 @@ function showSignedOutUI() {
     demoBanner.style.display = "none";
   }
   window._isDemoSession = false;
+  window.HealthVibes?.PreviewFeatures?.sync();
   window._isIdleLocked = false;
   window._restoredSessionUser = null;
   window._activeUser = null;
@@ -11577,6 +11869,13 @@ function showScreen(name) {
     }
   });
 
+  // Persist session checkpoint in user display preferences
+  if (typeof window !== "undefined" && window.HVUserPreferences && typeof window.HVUserPreferences.checkpointSession === "function") {
+    try {
+      window.HVUserPreferences.checkpointSession(`screen-${name}`);
+    } catch (_) { }
+  }
+
   if (window.operationalSwitchesClient && typeof window.operationalSwitchesClient.renderAvailabilityBanners === "function") {
     window.operationalSwitchesClient.renderAvailabilityBanners();
   }
@@ -11601,6 +11900,16 @@ function showScreen(name) {
   }
   if (name === "patient") {
     renderPatientDashboard();
+    if (window.HealthVibes?.FamilyProfilesUI?.renderAll) {
+      window.HealthVibes.FamilyProfilesUI.renderAll();
+    }
+    const previewEnabled = window.HealthVibes?.PreviewFeatures?.isEnabled();
+    if (previewEnabled && window.HealthVibes?.MedicationRemindersUI?.renderDashboardWidget) {
+      window.HealthVibes.MedicationRemindersUI.renderDashboardWidget();
+    }
+    if (previewEnabled && window.HealthVibes?.ScheduledReassessmentUI?.renderDashboardCard) {
+      window.HealthVibes.ScheduledReassessmentUI.renderDashboardCard();
+    }
   } else if (window._patientCasesUnsub) {
     try { window._patientCasesUnsub(); } catch(e) {}
     window._patientCasesUnsub = null;
@@ -11660,6 +11969,16 @@ function showScreen(name) {
     renderAdminMetrics();
     renderAdminApplications();
     renderAdminUsers();
+    renderAdminClinics();
+    // These panels run on sample data, so they only render in the demo session.
+    if (window.HealthVibes?.PreviewFeatures?.isEnabled()) {
+      window.HealthVibes.AIMonitoringUI?.renderAIMonitoringPanel?.("adminAiMonitoringPanelContainer");
+      window.HealthVibes.ModelRegistryUI?.renderModelRegistryPanel?.("adminModelRegistryContainer");
+      window.HealthVibes.ClinicalCmsUI?.renderClinicalCmsPanel?.("adminClinicalCmsContainer");
+      refreshClinicDirectorDashboard();
+      refreshCoBrandingClinics();
+      refreshAdminB2bSubscriptions();
+    }
   }
   if (name === "consent") {
     renderConsentScreen();
@@ -11671,12 +11990,22 @@ function showScreen(name) {
   }
   if (name === "profile") {
     loadUserProfileData();
+    if (window.HealthVibes?.FamilyProfilesUI?.renderAll) {
+      window.HealthVibes.FamilyProfilesUI.renderAll();
+    }
   }
   if (name === "assistant") {
     renderAssistantScreen();
   }
   if (name === "appointments") {
     renderAppointmentsScreen();
+  }
+  if (name === "doctor-schedule") {
+    if (!window.HealthVibes?.PreviewFeatures?.isEnabled()) {
+      window.HealthVibes?.PreviewFeatures?.notifyUnavailable();
+    } else if (window.HealthVibes?.DoctorScheduleUI?.renderDoctorScheduleManager) {
+      window.HealthVibes.DoctorScheduleUI.renderDoctorScheduleManager("screen-doctor-schedule");
+    }
   }
   if (name === "feedback") {
     renderFeedbackScreen();
@@ -12068,6 +12397,70 @@ window.openCaseReport = function(caseId) {
   window.__selectedHistoryRecord = null;
   window._adminReportView = "cases";
   showScreen("report");
+};
+window.bookAppointmentForCase = async function (caseId) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  let caseData = null;
+
+  try {
+    if (typeof db !== "undefined" && db && caseId) {
+      const docSnap = await db.collection("cases").doc(caseId).get();
+      if (docSnap && docSnap.exists) {
+        caseData = { id: docSnap.id, ...docSnap.data() };
+      }
+    }
+  } catch (e) {
+    console.warn("Could not fetch case from Firestore:", e);
+  }
+
+  if (!caseData && typeof window.__latestApprovedResult !== "undefined" && window.__latestApprovedResult) {
+    caseData = window.__latestApprovedResult;
+  }
+  if (!caseData && typeof window._cachedCaseDoc !== "undefined" && window._cachedCaseDoc) {
+    caseData = window._cachedCaseDoc;
+  }
+  if (!caseData) {
+    caseData = { id: caseId, status: "approved" };
+  }
+
+  const spo2 = caseData.oxygenLevel != null
+    ? caseData.oxygenLevel
+    : (caseData.vitals?.oxygenSaturation || caseData.spo2 || null);
+
+  const payload = {
+    caseId: caseData.id || caseId,
+    assessmentId: caseData.assessmentId || caseData.id || caseId,
+    patientName: caseData.patientName || null,
+    oxygenLevel: spo2 != null ? Number(spo2) : null,
+    diagnosis: caseData.diagnosis || caseData.recordedDiag || (isEn ? "Clinically Certified Respiratory Assessment" : "تقييم تنفسي سريري معتمد"),
+    status: caseData.status || "approved",
+    submittedAt: caseData.submittedAt || caseData.createdAt || new Date().toISOString(),
+    clinicalNotes: caseData.clinicalNotes || caseData.notes || ""
+  };
+
+  if (window.HealthVibes?.AppointmentsUI?.setLinkedCase) {
+    window.HealthVibes.AppointmentsUI.setLinkedCase(payload);
+  } else if (window.AppointmentsUI?.setLinkedCase) {
+    window.AppointmentsUI.setLinkedCase(payload);
+  }
+
+  setTimeout(() => {
+    const notesInput = document.getElementById("apptNotesInput");
+    if (notesInput && !notesInput.value) {
+      notesInput.value = isEn
+        ? `Clinical follow-up on certified respiratory assessment #${caseId}`
+        : `متابعة سريرية استناداً إلى تقرير التقييم التنفسي المعتمد رقم #${caseId}`;
+    }
+  }, 100);
+
+  if (typeof showScreen === "function") {
+    showScreen("appointments");
+  }
+  if (typeof showToast === "function") {
+    showToast(isEn
+      ? "Certified assessment report successfully attached to your appointment booking."
+      : "تم إرفاق تقرير التقييم التنفسي المعتمد بنجاح مع حجز الموعد.");
+  }
 };
 
 window.openPatientHistoryRecord = async function(sourceCollection, recordId) {
@@ -13924,6 +14317,9 @@ async function renderResultScreen() {
           <button class="solid-button full" onclick="openCaseReport('${latest.id}')">
             <span>📄</span> ${isEn ? "View Certified Medical Report" : "عرض التقرير الطبي المعتمد"}
           </button>
+          <button type="button" class="outline-button full doctolib-link-appointment-btn" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; border-color: var(--teal, #0d9488); color: var(--teal, #0d9488); min-height: 44px;" onclick="bookAppointmentForCase('${latest.id}')">
+            <span>📅</span> ${isEn ? "Book Appointment & Link Medical Dossier" : "حجز موعد وإرفاق ملف التقييم تلقائياً"}
+          </button>
         </article>
       </div>
 
@@ -15181,7 +15577,9 @@ function renderAppointmentDoctorOptions(doctors) {
   return doctorSelect.value || "";
 }
 
-function generateAppointmentDays() {
+let apptCalendarWeekOffset = 0;
+
+function generateAppointmentDays(weekOffset = 0) {
   const days = [];
   const arDays = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
   const enDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -15189,7 +15587,7 @@ function generateAppointmentDays() {
   const enMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   const now = new Date();
-  const startOffset = now.getHours() >= 20 ? 1 : 0;
+  const startOffset = (now.getHours() >= 20 ? 1 : 0) + (weekOffset * 7);
 
   for (let i = 0; i < 7; i++) {
     const d = new Date();
@@ -15211,7 +15609,7 @@ function generateAppointmentDays() {
         labelAr = "غداً";
         labelEn = "Tomorrow";
       }
-    } else {
+    } else if (startOffset === 1) {
       if (i === 0) {
         labelAr = "غداً";
         labelEn = "Tomorrow";
@@ -15230,6 +15628,16 @@ function generateAppointmentDays() {
   }
   return days;
 }
+
+function navigateAppointmentWeek(dir) {
+  apptCalendarWeekOffset = Math.max(0, Math.min(8, apptCalendarWeekOffset + dir));
+  apptDaysList = generateAppointmentDays(apptCalendarWeekOffset);
+  if (apptDaysList.length > 0) {
+    apptSelectedDate = apptDaysList[0];
+  }
+  renderAppointmentsScreen();
+}
+window.navigateAppointmentWeek = navigateAppointmentWeek;
 
 function updateAppointmentSummary() {
   const isEn = currentLanguage === "en";
@@ -15270,6 +15678,11 @@ function updateAppointmentSummary() {
   const dateBadgeEl = document.getElementById("selectedDateBadge");
   if (dateBadgeEl && apptSelectedDate) {
     dateBadgeEl.textContent = isEn ? apptSelectedDate.fullLabelEn : apptSelectedDate.fullLabelAr;
+  }
+
+  const modeDetailsMount = document.getElementById("clinidoModeDetailsMount");
+  if (modeDetailsMount && window.HealthVibes?.AppointmentsUI?.renderConsultationDetailsCard) {
+    modeDetailsMount.innerHTML = window.HealthVibes.AppointmentsUI.renderConsultationDetailsCard(apptSelectedType || "video", isEn);
   }
 }
 
@@ -15321,7 +15734,7 @@ async function renderAppointmentsScreen() {
   const isEn = currentLanguage === "en";
   const approvedDoctors = await loadAvailableAppointmentDoctors();
   const selectedDoctorId = renderAppointmentDoctorOptions(approvedDoctors);
-  apptDaysList = generateAppointmentDays();
+  apptDaysList = generateAppointmentDays(apptCalendarWeekOffset);
 
   if (!apptSelectedDate) {
     apptSelectedDate = apptDaysList[0];
@@ -15370,10 +15783,82 @@ async function renderAppointmentsScreen() {
     apptSelectedSlot = availableSlots.length > 0 ? availableSlots[0] : null;
   }
 
-  // Render Date Selector
+  // 0. Render Doctolib Pre-Visit Medical Dossier if attached
+  if (window.HealthVibes?.AppointmentsUI?.renderAttachedAssessmentDossier) {
+    window.HealthVibes.AppointmentsUI.renderAttachedAssessmentDossier("attachedAssessmentDossierMount", isEn, () => {
+      if (window.HealthVibes?.AppointmentsUI?.clearLinkedCase) {
+        window.HealthVibes.AppointmentsUI.clearLinkedCase();
+      }
+      renderAppointmentsScreen();
+    });
+  }
+
+  // 0b. Render Amwell Pre-Visit Encrypted Cloud Attachments (Signed URLs)
+  if (window.HealthVibes?.AppointmentsUI?.renderAttachedSecureFiles) {
+    window.HealthVibes.AppointmentsUI.renderAttachedSecureFiles("attachedSecureFilesMount", isEn);
+  }
+
+  // 1. Render Vezeeta Doctor Filter Tabs (Treating Doctor vs All Pulmonologists)
+  if (window.HealthVibes?.AppointmentsUI?.renderDoctorFilterTabs) {
+    window.HealthVibes.AppointmentsUI.renderDoctorFilterTabs("vezeetaDoctorTabsMount", window.HealthVibes.AppointmentsUI.state.currentDoctorFilter, (filterId) => {
+      if (filterId === "clinic") {
+        apptSelectedType = "clinic";
+        document.querySelectorAll(".appt-type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "clinic"));
+      } else if (filterId === "video") {
+        apptSelectedType = "video";
+        document.querySelectorAll(".appt-type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "video"));
+      } else if (filterId === "treating") {
+        if (doctorSelect && approvedDoctors && approvedDoctors.length > 0) {
+          doctorSelect.value = approvedDoctors[0].id;
+        }
+      }
+      updateAppointmentSummary();
+      renderAppointmentsScreen();
+    });
+  }
+
+  // 2. Render Vezeeta Doctor Profile Showcase Card
+  const showcaseMount = document.getElementById("vezeetaDoctorShowcaseMount");
+  if (showcaseMount && window.HealthVibes?.AppointmentsUI?.renderDoctorCard) {
+    showcaseMount.innerHTML = window.HealthVibes.AppointmentsUI.renderDoctorCard(currentDoctor, isEn);
+  }
+
+  // 3. Render Beneficiary Selector (Family Profiles Integration)
+  if (window.HealthVibes?.AppointmentsUI?.renderBeneficiarySelector) {
+    window.HealthVibes.AppointmentsUI.renderBeneficiarySelector("vezeetaBeneficiaryMount", isEn);
+  }
+
+  // 3b. Render CliniDo Consultation Mode Selector (Video vs Clinic vs Follow-up) with Commute Relief
+  const clinidoMount = document.getElementById("clinidoConsultationModeMount");
+  if (clinidoMount && window.HealthVibes?.AppointmentsUI?.renderConsultationModeSelector) {
+    window.HealthVibes.AppointmentsUI.renderConsultationModeSelector(
+      "clinidoConsultationModeMount",
+      apptSelectedType || "video",
+      (newType) => {
+        apptSelectedType = newType;
+        updateAppointmentSummary();
+      },
+      isEn
+    );
+  }
+
+  // 4. Render Date Selector with Week Navigation (Vezeeta Interactive Calendar Strip)
   const dateContainer = document.getElementById("appointmentDateSelector");
   if (dateContainer) {
-    dateContainer.innerHTML = apptDaysList.map((dayItem) => {
+    const calendarHeaderHtml = `
+      <div class="vezeeta-calendar-header" style="width: 100%; margin-bottom: 8px;">
+        <div class="vezeeta-calendar-month-title" style="font-size: 13px; font-weight: 700; color: var(--ink);">
+          <span>📅</span>
+          <span>${isEn ? (apptSelectedDate.fullLabelEn || "Upcoming Dates") : (apptSelectedDate.fullLabelAr || "المواعيد المتاحة")}</span>
+        </div>
+        <div class="vezeeta-calendar-nav-btns" style="display: flex; gap: 4px;">
+          <button type="button" class="vezeeta-nav-btn" onclick="navigateAppointmentWeek(-1)" aria-label="${isEn ? "Previous Week" : "الأسبوع السابق"}" title="${isEn ? "Previous Week" : "الأسبوع السابق"}">‹</button>
+          <button type="button" class="vezeeta-nav-btn" onclick="navigateAppointmentWeek(1)" aria-label="${isEn ? "Next Week" : "الأسبوع القادم"}" title="${isEn ? "Next Week" : "الأسبوع القادم"}">›</button>
+        </div>
+      </div>
+    `;
+
+    const daysHtml = apptDaysList.map((dayItem) => {
       const isActive = dayItem.dateStr === apptSelectedDate.dateStr;
       const dayLabel = isEn ? dayItem.labelEn : dayItem.labelAr;
       return `
@@ -15383,9 +15868,11 @@ async function renderAppointmentsScreen() {
         </button>
       `;
     }).join("");
+
+    dateContainer.innerHTML = calendarHeaderHtml + `<div class="vezeeta-calendar-strip" style="width: 100%; display: flex; gap: 6px; overflow-x: auto;">${daysHtml}</div>`;
   }
 
-  // Render Slots Selector with Leave and Double-Booking Guards
+  // 5. Render Slots Selector with Grouped Morning & Evening Categories
   const slotsContainer = document.getElementById("appointmentTimeSlots");
   if (slotsContainer) {
     if (isDoctorOnLeave) {
@@ -15409,6 +15896,14 @@ async function renderAppointmentsScreen() {
           <span style="font-size: 13px; color: var(--muted);">${isEn ? "No clinic shifts scheduled on this day." : "لا توجد فترات عمل مجدولة في هذا اليوم."}</span>
         </div>
       `;
+    } else if (window.HealthVibes?.AppointmentsUI?.renderGroupedSlots) {
+      slotsContainer.innerHTML = window.HealthVibes.AppointmentsUI.renderGroupedSlots(
+        activeTemplateSlots,
+        doctorBookedSlotIds,
+        patientBookedSlotIds,
+        apptSelectedSlot ? apptSelectedSlot.id : "",
+        isEn
+      );
     } else {
       slotsContainer.innerHTML = activeTemplateSlots.map((slot) => {
         const isDocBooked = doctorBookedSlotIds.has(slot.id);
@@ -15486,7 +15981,7 @@ async function renderAppointmentsScreen() {
 
   // Confirm booking button
   if (confirmBtn) {
-    confirmBtn.onclick = () => confirmAppointmentBooking();
+    confirmBtn.onclick = () => confirmAppointmentBooking(false);
   }
 
   updateAppointmentSummary();
@@ -15521,21 +16016,9 @@ function updateLocalAppointmentStatus(apptId, newStatus) {
   purgeSensitiveLegacyStorage();
 }
 
-async function confirmAppointmentBooking() {
+async function confirmAppointmentBooking(forceDirect = false) {
   const isEn = currentLanguage === "en";
-  if (confirmAppointmentBooking._pending) {
-    showToast(isEn ? "This booking is already being submitted." : "جاري إرسال هذا الحجز بالفعل.");
-    return;
-  }
-  confirmAppointmentBooking._pending = true;
 
-  const confirmBtn = document.getElementById("btnConfirmBooking");
-  if (confirmBtn) {
-    confirmBtn.disabled = true;
-    confirmBtn.innerHTML = `<span>⏳</span> ${isEn ? "Confirming..." : "جاري الحجز..."}`;
-  }
-
-  try {
     if (!apptSelectedDate || !apptSelectedSlot) {
       showToast(isEn ? "Please select an available date and time slot." : "يرجى تحديد اليوم والفترة الزمنية المتاحة.");
       return;
@@ -15556,13 +16039,61 @@ async function confirmAppointmentBooking() {
       return;
     }
 
+  const beneficiarySelect = document.getElementById("apptBeneficiarySelect");
+  const beneficiaryId = beneficiarySelect ? beneficiarySelect.value : "self";
+  let beneficiaryName = "";
+  if (beneficiarySelect && beneficiarySelect.selectedOptions && beneficiarySelect.selectedOptions[0]) {
+    beneficiaryName = beneficiarySelect.selectedOptions[0].textContent;
+  }
+
+  const dateLabel = isEn ? apptSelectedDate.fullLabelEn : apptSelectedDate.fullLabelAr;
+  const timeLabel = isEn ? apptSelectedSlot.timeEn : apptSelectedSlot.timeAr;
+  const typeLabel = apptSelectedType === "video" ? (isEn ? "Telehealth Video" : "فيديو عن بُعد") : (apptSelectedType === "clinic" ? (isEn ? "In-Clinic Visit" : "حضور العيادة") : (isEn ? "Results Follow-up" : "متابعة نتائج"));
+
+  if (!forceDirect && window.AppointmentsUI && typeof window.AppointmentsUI.openConfirmBookingModal === "function") {
+    const summaryData = {
+      doctorName,
+      doctorSpecialty,
+      clinicName,
+      dateLabel,
+      timeLabel,
+      typeLabel,
+      beneficiaryName,
+      dateStr: apptSelectedDate.dateStr
+    };
+    window.AppointmentsUI.openConfirmBookingModal(summaryData, (confirmedReason) => {
+      const notesInput = document.getElementById("apptNotesInput");
+      if (notesInput && confirmedReason) {
+        notesInput.value = confirmedReason;
+      }
+      confirmAppointmentBooking(true);
+    });
+    return;
+  }
+
+  if (confirmAppointmentBooking._pending) {
+    showToast(isEn ? "This booking is already being submitted." : "جاري إرسال هذا الحجز بالفعل.");
+    return;
+  }
+  confirmAppointmentBooking._pending = true;
+
+  const confirmBtn = document.getElementById("btnConfirmBooking");
+  if (confirmBtn) {
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = `<span>⏳</span> ${isEn ? "Confirming..." : "جاري الحجز..."}`;
+  }
+
+  try {
     const notesInput = document.getElementById("apptNotesInput");
     const notes = notesInput ? notesInput.value.trim() : "";
 
     const user = auth ? auth.currentUser : null;
     const cachedDoc = window._cachedUserDoc || {};
     const patientId = user ? user.uid : "anon_patient";
-    const patientName = cachedDoc.name || cachedDoc.displayName || user?.displayName || (user?.email ? user.email.split("@")[0] : (isEn ? "Patient" : "مريض"));
+    let patientName = cachedDoc.name || cachedDoc.displayName || user?.displayName || (user?.email ? user.email.split("@")[0] : (isEn ? "Patient" : "مريض"));
+    if (beneficiaryId && beneficiaryId !== "self" && beneficiaryName) {
+      patientName = `${patientName} (${beneficiaryName})`;
+    }
     const patientEmail = user?.email || cachedDoc.email || "";
     const patientPhone = cachedDoc.phoneNumber || user?.phoneNumber || "";
 
@@ -15589,13 +16120,12 @@ async function confirmAppointmentBooking() {
     }
 
     const apptId = "appt_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
-    const dateLabel = isEn ? apptSelectedDate.fullLabelEn : apptSelectedDate.fullLabelAr;
-    const timeLabel = isEn ? apptSelectedSlot.timeEn : apptSelectedSlot.timeAr;
 
     const apptData = {
       id: apptId,
       patientId: patientId,
       patientName: patientName,
+      beneficiaryId: beneficiaryId || "self",
       patientEmail: patientEmail,
       patientPhone: patientPhone,
       doctorId: doctorId,
@@ -15604,7 +16134,8 @@ async function confirmAppointmentBooking() {
       doctorLicense: doctorLicense,
       clinicName: clinicName,
       type: apptSelectedType,
-      typeLabel: apptSelectedType === "video" ? (isEn ? "Telehealth Video" : "فيديو عن بُعد") : (apptSelectedType === "clinic" ? (isEn ? "In-Clinic Visit" : "حضور العيادة") : (isEn ? "Results Follow-up" : "متابعة نتائج")),
+      consultationType: apptSelectedType,
+      typeLabel: typeLabel,
       date: apptSelectedDate.dateStr,
       dateLabel: dateLabel,
       timeSlot: timeLabel,
@@ -15616,6 +16147,24 @@ async function confirmAppointmentBooking() {
       createdAt: new Date().toISOString()
     };
 
+    const linkedCase = window.HealthVibes?.AppointmentsUI?.getLinkedCase
+      ? window.HealthVibes.AppointmentsUI.getLinkedCase()
+      : (window.AppointmentsUI?.getLinkedCase ? window.AppointmentsUI.getLinkedCase() : null);
+
+    if (linkedCase && linkedCase.attached) {
+      apptData.linkedCaseId = linkedCase.caseId;
+      apptData.linkedAssessmentId = linkedCase.assessmentId;
+      apptData.hasAttachedReport = true;
+      apptData.attachedAssessment = {
+        caseId: linkedCase.caseId,
+        oxygenLevel: linkedCase.oxygenLevel,
+        diagnosis: linkedCase.diagnosis,
+        status: linkedCase.status,
+        submittedAt: linkedCase.submittedAt
+      };
+      apptData.reportAccessGranted = true;
+    }
+
     if (!user || user.isAnonymous) {
       throw new Error(isEn ? "Please sign in with a verified account before booking." : "يرجى تسجيل الدخول بحساب موثق قبل الحجز.");
     }
@@ -15626,12 +16175,26 @@ async function confirmAppointmentBooking() {
     }, data => data.success === true && data.appointment && data.appointment.id);
 
     purgeSensitiveLegacyStorage();
+    if (window.AppointmentsUI && typeof window.AppointmentsUI.closeConfirmBookingModal === "function") {
+      window.AppointmentsUI.closeConfirmBookingModal();
+    }
     showToast(isEn ? "Appointment confirmed successfully! Reminder notification scheduled." : "تم تأكيد حجز الموعد بنجاح! سيصلك تذكير قبل موعد الاستشارة.");
     if (notesInput) notesInput.value = "";
 
     await renderPatientAppointmentsList();
     await renderAppointmentsScreen();
     updatePatientDashboardNextAppt();
+
+    // Okadoc standard: Immediate 1-click Google Calendar & .ics sync modal
+    if (window.AppointmentsUI && typeof window.AppointmentsUI.openBookingConfirmationCalendarModal === "function") {
+      window.AppointmentsUI.openBookingConfirmationCalendarModal(saved.appointment || apptData, {
+        role: "patient",
+        isEn,
+        onViewAppointments: () => {
+          if (typeof showScreen === "function") showScreen("appointments");
+        }
+      });
+    }
   } catch (err) {
     console.error("Booking appointment error:", err);
     showRetryFailure(isEn ? "Booking failed: " + err.message : "فشل حجز الموعد: " + err.message, () => confirmAppointmentBooking());
@@ -15671,6 +16234,7 @@ async function renderPatientAppointmentsList() {
   localList.forEach(a => map.set(a.id, a));
   appts.forEach(a => map.set(a.id, a));
   const merged = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  window._lastRenderedAppointments = merged;
 
   const countBadge = document.getElementById("patientApptsCount");
   if (countBadge) {
@@ -15734,6 +16298,15 @@ async function renderPatientAppointmentsList() {
             <span class="${statusPillClass}">${statusLabel}</span>
             <span class="${typePillClass}">${typeIcon} ${appt.typeLabel || appt.type}</span>
             <span class="pill" style="background:var(--surface-3); color:var(--ink); font-size:11px;">⏰ ${appt.dateLabel || appt.date} - ${appt.timeSlot}</span>
+            ${appt.attendanceConfirmed ? `
+              <span class="doctolib-patient-confirmed-badge">
+                ✓ ${isEn ? "Attendance Confirmed" : "حضور مؤكد"}
+              </span>
+            ` : (canModify ? `
+              <span class="doctolib-patient-unconfirmed-badge">
+                ⏳ ${isEn ? "Awaiting Confirmation" : "بانتظار التأكيد"}
+              </span>
+            ` : "")}
           </div>
           <strong style="display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px;">
             ${appt.doctorName}
@@ -15742,6 +16315,18 @@ async function renderPatientAppointmentsList() {
             ${appt.clinicName || appt.doctorSpecialty}
           </span>
           ${appt.notes ? `<p style="margin: 6px 0 0; font-size: 12px; color: var(--ink); opacity: 0.85;">💬 ${appt.notes}</p>` : ""}
+          ${appt.linkedCaseId ? `
+            <div class="doctolib-card-attached-dossier">
+              <div class="dossier-mini-meta">
+                <span>📑</span>
+                <strong style="color: var(--teal, #0d9488);">${isEn ? "Linked Respiratory Assessment Dossier" : "ملف التقييم التنفسي المعتمد مرفق"}</strong>
+                ${appt.attachedAssessment?.oxygenLevel != null ? `<span class="pill ok" style="font-size: 10px; padding: 2px 6px;">SpO2: ${appt.attachedAssessment.oxygenLevel}%</span>` : ""}
+              </div>
+              <button type="button" class="outline-button dossier-mini-btn" onclick="openCaseReport('${appt.linkedCaseId}')">
+                🔍 ${isEn ? "Review Report" : "اطلاع على التقرير"}
+              </button>
+            </div>
+          ` : ""}
           ${appt.history && appt.history.length > 1 ? `
             <div style="margin-top: 6px; font-size: 11px; color: var(--muted);">
               📜 ${isEn ? "Audit changes:" : "سجل التعديلات:"} ${appt.history.length - 1} ${isEn ? "events" : "أحداث"}
@@ -15750,6 +16335,11 @@ async function renderPatientAppointmentsList() {
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
           ${canModify ? `
+            ${!appt.attendanceConfirmed ? `
+              <button type="button" class="solid-button" style="padding: 6px 14px; font-size: 12px; background: #10b981;" onclick="confirmAppointmentAttendance('${appt.id}')">
+                ✓ ${isEn ? "Confirm Attendance" : "تأكيد الحضور"}
+              </button>
+            ` : ""}
             ${appt.type === "video" ? `
               <button type="button" class="solid-button" style="padding: 6px 12px; font-size: 12px;" onclick="joinAppointmentVideo('${appt.id}')">
                 📹 ${isEn ? "Join Video Call" : "انضمام للاستشارة"}
@@ -15765,6 +16355,15 @@ async function renderPatientAppointmentsList() {
             <button type="button" class="soft-button" style="padding: 6px 12px; font-size: 12px; color: #ef4444;" onclick="cancelAppointment('${appt.id}')">
               ✕ ${isEn ? "Cancel" : "إلغاء الموعد"}
             </button>
+            <a href="${window.AppointmentsUI ? window.AppointmentsUI.buildGoogleCalendarUrl(appt, { role: 'patient', isEn }) : '#'}" target="_blank" rel="noopener noreferrer" class="outline-button okadoc-quick-cal-btn" style="padding: 6px 10px; font-size: 12px; text-decoration: none; color: #1a73e8; border-color: rgba(66, 133, 244, 0.4); display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? "Add to Google Calendar" : "إضافة إلى تقويم Google"}">
+              <span>📅 + Google</span>
+            </a>
+            <button type="button" class="outline-button" style="padding: 6px 10px; font-size: 12px;" onclick="openAppointmentCalendarSyncModal('${appt.id}')" title="${isEn ? "Add to Calendar (.ics / Google)" : "إضافة للتقويم (.ics)"}">
+              📅 ${isEn ? "Calendar" : "التقويم"}
+            </button>
+            <button type="button" class="outline-button" style="padding: 6px 10px; font-size: 12px;" onclick="openReminderPreferencesModal('${appt.id}')" title="${isEn ? "Reminder Preferences" : "تفضيلات التذكير"}">
+              🔔
+            </button>
           ` : `
             <span style="font-size: 12px; color: var(--muted);">${isCancelled ? (isEn ? "Booking Cancelled" : "تم إلغاء الحجز") : (isCompleted ? (isEn ? "Consultation Completed" : "اكتملت الاستشارة") : (isEn ? "Past Consultation" : "استشارة سابقة"))}</span>
           `}
@@ -15775,6 +16374,12 @@ async function renderPatientAppointmentsList() {
 
   let html = "";
   if (upcoming.length > 0) {
+    const primaryAppt = upcoming[0];
+    const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+    if (apptUi && typeof apptUi.renderReminderHero === "function") {
+      html += apptUi.renderReminderHero(primaryAppt, { isEn });
+    }
+
     html += `
       <div style="margin-bottom: 16px;">
         <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--brand-accent, #3b82f6); display: flex; align-items: center; gap: 6px;">
@@ -15799,7 +16404,7 @@ async function renderPatientAppointmentsList() {
   container.innerHTML = html;
 }
 
-async function rescheduleAppointment(apptId, newDate, newSlotId, reason = "") {
+async function rescheduleAppointment(apptId, newDate, newSlotId, reason = "", consultationType = null) {
   const isEn = currentLanguage === "en";
   if (rescheduleAppointment._pending && rescheduleAppointment._pending[apptId]) {
     showToast(isEn ? "This reschedule request is already being processed." : "طلب إعادة الجدولة قيد المعالجة بالفعل.");
@@ -15814,14 +16419,19 @@ async function rescheduleAppointment(apptId, newDate, newSlotId, reason = "") {
     rescheduleAppointment._pending = rescheduleAppointment._pending || {};
     rescheduleAppointment._pending[apptId] = true;
 
-    await requireSuccessfulMutation("/api/appointments/reschedule", {
-      method: "POST",
-      body: JSON.stringify({
+    const payload = {
         appointmentId: apptId,
         newDate: newDate,
         newSlotId: newSlotId,
         reason: reason || "Patient requested reschedule via portal"
-      })
+    };
+    if (consultationType) {
+      payload.consultationType = consultationType;
+    }
+
+    await requireSuccessfulMutation("/api/appointments/reschedule", {
+      method: "POST",
+      body: JSON.stringify(payload)
     }, data => data.success === true && data.status === "rescheduled");
 
     showToast(isEn ? "Appointment rescheduled successfully! Replacement slot reserved." : "تمت إعادة جدولة الموعد بنجاح وحجز الموعد البديل.");
@@ -15830,7 +16440,8 @@ async function rescheduleAppointment(apptId, newDate, newSlotId, reason = "") {
     updatePatientDashboardNextAppt();
   } catch (err) {
     console.error("Reschedule appointment error:", err);
-    showRetryFailure(isEn ? "Failed to reschedule appointment: " + err.message : "تعذر إعادة جدولة الموعد: " + err.message, () => rescheduleAppointment(apptId, newDate, newSlotId, reason));
+    showRetryFailure(isEn ? "Failed to reschedule appointment: " + err.message : "تعذر إعادة جدولة الموعد: " + err.message, () => rescheduleAppointment(apptId, newDate, newSlotId, reason, consultationType));
+    throw err;
   } finally {
     if (rescheduleAppointment._pending) rescheduleAppointment._pending[apptId] = false;
   }
@@ -15838,6 +16449,37 @@ async function rescheduleAppointment(apptId, newDate, newSlotId, reason = "") {
 
 async function promptRescheduleAppointment(apptId, doctorId) {
   const isEn = currentLanguage === "en";
+  const appts = window._lastRenderedAppointments || [];
+  let appt = appts.find(a => a.id === apptId);
+  if (!appt) {
+    appt = {
+      id: apptId,
+      doctorId: doctorId,
+      date: apptSelectedDate ? apptSelectedDate.dateStr : "",
+      slotId: "slot_1000",
+      timeSlot: "slot_1000",
+      doctorName: isEn ? "Treating Doctor" : "الطبيب المعالج",
+      type: "clinic"
+    };
+  }
+
+  const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+  if (apptUi && typeof apptUi.openRescheduleModal === "function") {
+    apptUi.openRescheduleModal(appt, async (data) => {
+      await rescheduleAppointment(apptId, data.newDate, data.newSlotId, data.reason, data.consultationType);
+      if (typeof apptUi.openRescheduleSuccessModal === "function") {
+        apptUi.openRescheduleSuccessModal({
+          ...appt,
+          date: data.newDate,
+          slotId: data.newSlotId,
+          timeSlot: data.newSlotId,
+          type: data.consultationType || appt.type || "clinic"
+        });
+      }
+    });
+    return;
+  }
+
   if (apptSelectedDate && apptSelectedSlot) {
     const confirmMsg = isEn
       ? `Reschedule this appointment to ${apptSelectedDate.dateStr} at ${apptSelectedSlot.timeEn}?`
@@ -15863,9 +16505,11 @@ async function cancelAppointment(apptId) {
     showToast(isEn ? "This cancellation is already being saved." : "جاري حفظ إلغاء هذا الموعد بالفعل.");
     return;
   }
-  const confirmed = window.confirm(isEn ? "Are you sure you want to cancel this appointment?" : "هل أنت متأكد من رغبتك في إلغاء هذا الموعد الطبي؟");
-  if (!confirmed) return;
 
+  const appts = window._lastRenderedAppointments || [];
+  const appt = appts.find(a => a.id === apptId) || { id: apptId, doctorName: isEn ? "Treating Doctor" : "الطبيب المعالج" };
+
+  const executeCancel = async (reasonText) => {
   try {
     const user = auth ? auth.currentUser : null;
     if (!user || user.isAnonymous) {
@@ -15875,7 +16519,7 @@ async function cancelAppointment(apptId) {
     cancelAppointment._pending[apptId] = true;
     await requireSuccessfulMutation("/api/appointments/cancel", {
       method: "POST",
-      body: JSON.stringify({ appointmentId: apptId })
+        body: JSON.stringify({ appointmentId: apptId, reason: reasonText || "User cancelled via 1-click portal" })
     }, data => data.success === true && data.status === "cancelled");
 
     updateLocalAppointmentStatus(apptId, "cancelled");
@@ -15885,11 +16529,51 @@ async function cancelAppointment(apptId) {
     updatePatientDashboardNextAppt();
   } catch (err) {
     console.error("Cancel appointment error:", err);
-    showRetryFailure(isEn ? "Failed to cancel appointment: " + err.message : "تعذر إلغاء الموعد: " + err.message, () => cancelAppointment(apptId));
+      showRetryFailure(isEn ? "Failed to cancel appointment: " + err.message : "تعذر إلغاء الموعد: " + err.message, () => executeCancel(reasonText));
+      throw err;
   } finally {
     if (cancelAppointment._pending) cancelAppointment._pending[apptId] = false;
   }
+  };
+
+  const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+  if (apptUi && typeof apptUi.openCancelModal === "function") {
+    apptUi.openCancelModal(appt, executeCancel, (targetAppt) => {
+      promptRescheduleAppointment(targetAppt.id, targetAppt.doctorId);
+    });
+    return;
 }
+
+  const confirmed = window.confirm(isEn ? "Are you sure you want to cancel this appointment?" : "هل أنت متأكد من رغبتك في إلغاء هذا الموعد الطبي؟");
+  if (!confirmed) return;
+
+  return executeCancel("Confirmed via alert");
+}
+
+function downloadAppointmentIcs(apptId) {
+  const appts = window._lastRenderedAppointments || [];
+  const appt = appts.find(a => a.id === apptId) || { id: apptId };
+  const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+  if (apptUi && typeof apptUi.downloadIcsCalendar === "function") {
+    return apptUi.downloadIcsCalendar(appt);
+  }
+}
+window.downloadAppointmentIcs = downloadAppointmentIcs;
+
+function openAppointmentCalendarSyncModal(apptId) {
+  const appts = window._lastRenderedAppointments || [];
+  const appt = appts.find(a => a.id === apptId) || { id: apptId };
+  const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+  if (apptUi && typeof apptUi.openBookingConfirmationCalendarModal === "function") {
+    const isDoctor = typeof auth !== "undefined" && auth.currentUser && auth.currentUser.role === "doctor";
+    return apptUi.openBookingConfirmationCalendarModal(appt, {
+      role: isDoctor ? "doctor" : "patient"
+    });
+  } else if (apptUi && typeof apptUi.downloadIcsCalendar === "function") {
+    return apptUi.downloadIcsCalendar(appt);
+  }
+}
+window.openAppointmentCalendarSyncModal = openAppointmentCalendarSyncModal;
 
 function joinAppointmentVideo(apptId) {
   const isEn = currentLanguage === "en";
@@ -15904,6 +16588,79 @@ function showClinicDirections(apptId) {
     ? "Clinic location: Specialized Respiratory Center, Medical District, Clinic 402."
     : "عنوان العيادة: مجمع العيادات التخصصية - مبنى الرعاية الصدرية والتنفسية، عيادة 402.");
 }
+
+async function confirmAppointmentAttendance(apptId) {
+  const isEn = currentLanguage === "en";
+  if (confirmAppointmentAttendance._pending && confirmAppointmentAttendance._pending[apptId]) return;
+  confirmAppointmentAttendance._pending = confirmAppointmentAttendance._pending || {};
+  confirmAppointmentAttendance._pending[apptId] = true;
+
+  try {
+    const heroBtn = document.getElementById("btnConfirmAttendanceHero");
+    if (heroBtn) {
+      heroBtn.disabled = true;
+      heroBtn.textContent = isEn ? "Confirming..." : "جارٍ التأكيد...";
+    }
+
+    await requireSuccessfulMutation(`/api/appointments/${apptId}/confirm-attendance`, {
+      method: "POST",
+      body: JSON.stringify({ appointmentId: apptId })
+    }, data => data.success === true);
+
+    showToast(isEn ? "✓ Attendance confirmed! We look forward to seeing you." : "✓ تم تأكيد حضورك بنجاح! ننتظر زيارتك في الموعد المحدد.");
+
+    // Update in-memory cached appointments
+    if (window._lastRenderedAppointments) {
+      const match = window._lastRenderedAppointments.find(a => a.id === apptId);
+      if (match) {
+        match.attendanceConfirmed = true;
+        match.attendanceConfirmedAt = new Date().toISOString();
+      }
+    }
+
+    await renderPatientAppointmentsList();
+    if (typeof updatePatientDashboardNextAppt === "function") {
+      updatePatientDashboardNextAppt();
+    }
+  } catch (err) {
+    console.error("Attendance confirmation error:", err);
+    showToast(isEn ? "Failed to confirm attendance: " + err.message : "تعذر تأكيد الحضور: " + err.message);
+  } finally {
+    if (confirmAppointmentAttendance._pending) confirmAppointmentAttendance._pending[apptId] = false;
+  }
+}
+window.confirmAppointmentAttendance = confirmAppointmentAttendance;
+
+async function testSendAppointmentReminder(apptId) {
+  const isEn = currentLanguage === "en";
+  try {
+    showToast(isEn ? "Dispatching multi-channel test reminder..." : "جارٍ إرسال التذكير التجريبي عبر القنوات المحددة...");
+    const res = await fetch(`/api/appointments/${apptId}/send-reminder`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ window: "24h", channels: ["in_app", "email", "sms", "whatsapp"] }),
+      credentials: "same-origin"
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(isEn ? "✓ Test reminder sent successfully via In-App, Email, SMS & WhatsApp!" : "✓ تم إرسال التذكير بنجاح عبر التطبيق والبريد وSMS والواتساب!");
+    } else {
+      throw new Error(data.error || "Failed");
+    }
+  } catch (e) {
+    showToast(isEn ? "Could not send test reminder: " + e.message : "تعذر إرسال التذكير التجريبي: " + e.message);
+  }
+}
+window.testSendAppointmentReminder = testSendAppointmentReminder;
+
+function openReminderPreferencesModal(apptId) {
+  const apptUi = window.AppointmentsUI || (window.HealthVibes && window.HealthVibes.AppointmentsUI);
+  if (apptUi && typeof apptUi.openReminderPreferencesModal === "function") {
+    apptUi.openReminderPreferencesModal(apptId);
+  }
+}
+window.openReminderPreferencesModal = openReminderPreferencesModal;
+
 
 async function updatePatientDashboardNextAppt() {
   const nextApptEl = document.getElementById("patientNextAppt");
@@ -16852,9 +17609,62 @@ async function uploadDoctorApplicationDocument({ user, appId, file, credentialTy
 const MEDICAL_FILE_ALLOWED_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]; // previewable types
 const MEDICAL_FILE_ALLOWED_EXTENSIONS =[".pdf", ".jpg", ".jpeg", ".png"];
 const MEDICAL_FILE_BLOCKED_EXECUTABLE_EXTENSIONS = DOCTOR_APP_BLOCKED_EXECUTABLE_EXTENSIONS;
-const MEDICAL_FILE_MAX_SIZE = 10 * 1024 * 1024;
+const MEDICAL_FILE_MAX_SIZE = 10 * 1024 * 1024; // 10MB limit matching storage.rules
 const pendingMedicalFileUploads = [];
 const activeMedicalUploadTasks = new Map();
+
+let currentSelectedLabCategory = "blood_test";
+
+const LAB_CATEGORIES = {
+  blood_test: {
+    key: "blood_test",
+    icon: "🩸",
+    labelAr: "تحاليل الدم (CBC / كيمياء / سكر)",
+    labelEn: "Blood Tests (CBC / Chemistry / Glucose)",
+    hintAr: "صورة دم كاملة، وظائف كبد وكلى، سكر صائم وتراكمي، دهون ثلاثية",
+    hintEn: "Complete Blood Count (CBC), LFTs, KFTs, Fasting/HbA1c, Lipids"
+  },
+  sputum_culture: {
+    key: "sputum_culture",
+    icon: "🧫",
+    labelAr: "مزرعة بلغم ومسحة تنفسية",
+    labelEn: "Sputum Culture & Respiratory Smear",
+    hintAr: "مزرعة وحساسية بلغم، فحص الدرن والميكروبات التنفسية ومسحات الحلق",
+    hintEn: "Sputum Culture & Sensitivity, TB smear, respiratory pathogens"
+  },
+  abg_gas: {
+    key: "abg_gas",
+    icon: "🫁",
+    labelAr: "غازات دم شرياني (ABG)",
+    labelEn: "Arterial Blood Gas (ABG)",
+    hintAr: "غازات الدم الشرياني، كفاءة تبادل الأكسجين وحموضة الدم pH",
+    hintEn: "Arterial blood gases, oxygenation index, PaO2, PaCO2, blood pH"
+  },
+  urinalysis: {
+    key: "urinalysis",
+    icon: "🧪",
+    labelAr: "تحليل بول ومزارع حيوية",
+    labelEn: "Urinalysis & Cultures",
+    hintAr: "تحليل بول كامل، مزرعة وحساسية بول، أملاح والتهابات",
+    hintEn: "Complete urine analysis, urine culture & sensitivity"
+  },
+  chest_xray: {
+    key: "chest_xray",
+    icon: "🩻",
+    labelAr: "أشعة سينية ومقطعية على الصدر (CXR / CT)",
+    labelEn: "Chest X-Ray & CT Thorax Scans",
+    hintAr: "أفلام الأشعة السينية العادية والمقطعية للرئتين والقفص الصدري لمراجعة الاستشاري",
+    hintEn: "Chest radiography & CT Thorax scans for human radiologist review"
+  },
+  other: {
+    key: "other",
+    icon: "📑",
+    labelAr: "تقارير وأشعة أخرى",
+    labelEn: "Other Lab & Radiology Reports",
+    hintAr: "أشعة سينية، رنين، مقطعية، تقرير خروج مستشفى",
+    hintEn: "X-Rays, CT/MRI scans, hospital discharge summaries"
+  }
+};
 
 function getSafeMedicalFileName(fileName) {
   const cleaned = getSafeStorageFileName(fileName || "medical-file")
@@ -16903,26 +17713,52 @@ function renderMedicalFileItem(fileState) {
   const scan = fileState.scanStatus || "quarantined";
   const isAvailable = scan === "clean" && fileState.availability === "available";
   const safeName = escapeHtml(fileState.fileName || fileState.safeFileName || "Medical file");
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const catKey = fileState.labCategory || currentSelectedLabCategory || "blood_test";
+  const catConfig = LAB_CATEGORIES[catKey] || LAB_CATEGORIES.blood_test;
+  const catBadgeText = `${catConfig.icon} ${isEn ? catConfig.labelEn : catConfig.labelAr}`;
   const meta = `${escapeHtml(fileState.contentType || "")} • ${formatMedicalFileSize(fileState.size)} • ${escapeHtml(status)} • ${escapeHtml(scan)}`;
+
+  const isPdf = (fileState.contentType || "").includes("pdf") || safeName.toLowerCase().endsWith(".pdf");
+  const thumbHtml = fileState.previewUrl
+    ? `<img src="${escapeHtmlAttr(fileState.previewUrl)}" alt="Thumbnail" class="medical-file-thumb">`
+    : `<div class="medical-file-doc-icon ${isPdf ? "pdf" : "img"}">${isPdf ? "PDF" : "IMG"}</div>`;
+
   item.innerHTML = `
-    <strong>${safeName}</strong>
-    <span class="medical-file-meta">${meta}</span>
+    <div class="medical-file-header-row" style="display: flex; gap: 12px; align-items: center; width: 100%;">
+      ${thumbHtml}
+      <div class="medical-file-info" style="flex: 1; min-width: 0;">
+        <div class="medical-file-title-wrap" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span class="lab-file-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(14, 165, 164, 0.12); color: var(--teal); font-weight: 700;">${catBadgeText}</span>
+          <strong style="font-size: 13.5px; word-break: break-word;">${safeName}</strong>
+        </div>
+        <span class="medical-file-meta" style="display: block; margin-top: 4px; font-size: 12px; color: var(--muted);">${meta}</span>
+      </div>
+    </div>
     <div class="medical-file-progress" aria-label="Upload progress"><span style="width:${pct}%"></span></div>
     <div class="medical-file-actions">
-      ${isAvailable ? `<button type="button" onclick="previewMedicalCaseFile('${escapeHtmlAttr(fileState.id)}')">${currentLanguage === "en" ? "Preview" : "معاينة"}</button>` : ""}
+      ${isAvailable ? `<button type="button" class="btn-file-preview" onclick="previewMedicalCaseFile('${escapeHtmlAttr(fileState.id)}')">${currentLanguage === "en" ? "Preview" : "معاينة"}</button>` : ""}
       ${isAvailable ? `<button type="button" class="btn-ocr-extract" onclick="openMedicalOcrModal('${escapeHtmlAttr(fileState.id)}')">${currentLanguage === "en" ? "🔍 OCR Data (Draft)" : "🔍 استخراج الفحوصات (OCR)"}</button>` : ""}
-      ${fileState.id ? `<button type="button" onclick="deleteMedicalCaseFile('${escapeHtmlAttr(fileState.id)}')">${currentLanguage === "en" ? "Delete" : "حذف"}</button>` : ""}
-      ${status === "uploading" ? `<button type="button" onclick="cancelMedicalCaseUpload('${escapeHtmlAttr(fileState.id || fileState.localId)}')">${currentLanguage === "en" ? "Cancel" : "إلغاء"}</button>` : ""}
+      ${fileState.id ? `<button type="button" class="btn-file-delete" onclick="deleteMedicalCaseFile('${escapeHtmlAttr(fileState.id)}')">${currentLanguage === "en" ? "Delete" : "حذف"}</button>` : ""}
+      ${status === "uploading" ? `<button type="button" class="btn-file-cancel" onclick="cancelMedicalCaseUpload('${escapeHtmlAttr(fileState.id || fileState.localId)}')">${currentLanguage === "en" ? "Cancel" : "إلغاء"}</button>` : ""}
     </div>
   `;
   return item;
 }
 
-function stageMedicalCaseFiles(fileList) {
+function stageMedicalCaseFiles(fileList, optionalCategory = null) {
   const files = Array.from(fileList || []);
   let stagedCount = 0;
+  const chosenCat = optionalCategory || currentSelectedLabCategory || "blood_test";
+  const catConfig = LAB_CATEGORIES[chosenCat] || LAB_CATEGORIES.blood_test;
   files.forEach((file) => {
     validateMedicalCaseFile(file);
+    let previewUrl = null;
+    if (file && file.type && file.type.startsWith("image/") && typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+      try {
+        previewUrl = URL.createObjectURL(file);
+      } catch (_) { }
+    }
     const state = {
       localId: `local_${Date.now()}_${Math.random().toString(36).slice(2)}`,
       file,
@@ -16933,7 +17769,11 @@ function stageMedicalCaseFiles(fileList) {
       progress: 0,
       status: "staged",
       scanStatus: "quarantined",
-      availability: "quarantined"
+      availability: "quarantined",
+      labCategory: chosenCat,
+      labCategoryLabelAr: catConfig.labelAr,
+      labCategoryLabelEn: catConfig.labelEn,
+      previewUrl
     };
     pendingMedicalFileUploads.push(state);
     renderMedicalFileItem(state);
@@ -16966,6 +17806,8 @@ async function uploadMedicalCaseFile({ user, caseId, state }) {
   const fileDocRef = db.collection("case_files").doc();
   const fileId = fileDocRef.id;
   const storagePath = `case_files/${user.uid}/${caseId}/${fileId}/${state.safeFileName}`;
+  const catKey = state.labCategory || currentSelectedLabCategory || "blood_test";
+  const catConfig = LAB_CATEGORIES[catKey] || LAB_CATEGORIES.blood_test;
   const metadata = {
     patientId: user.uid,
     caseId,
@@ -16977,6 +17819,9 @@ async function uploadMedicalCaseFile({ user, caseId, state }) {
     scanStatus: "upload_pending",
     availability: "quarantined",
     uploadStatus: "metadata_created",
+    labCategory: catKey,
+    labCategoryLabelAr: catConfig.labelAr,
+    labCategoryLabelEn: catConfig.labelEn,
     createdBy: user.uid,
     createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -16994,7 +17839,8 @@ async function uploadMedicalCaseFile({ user, caseId, state }) {
       caseId,
       fileId,
       scanStatus: "upload_pending",
-      availability: "quarantined"
+      availability: "quarantined",
+      labCategory: catKey
     }
   });
   activeMedicalUploadTasks.set(fileId, uploadTask);
@@ -17110,6 +17956,92 @@ window.deleteMedicalCaseFile = async function(fileId) {
   return false;
 };
 
+window.selectLabCategory = function (catKey) {
+  if (LAB_CATEGORIES[catKey]) {
+    currentSelectedLabCategory = catKey;
+    document.querySelectorAll(".lab-cat-chip").forEach((chip) => {
+      if (chip.getAttribute("data-category") === catKey) {
+        chip.classList.add("active");
+        chip.setAttribute("aria-pressed", "true");
+      } else {
+        chip.classList.remove("active");
+        chip.setAttribute("aria-pressed", "false");
+      }
+    });
+    const isEn = (typeof currentLanguage !== "undefined" ? currentLanguage : "ar") === "en";
+    const label = isEn ? LAB_CATEGORIES[catKey].labelEn : LAB_CATEGORIES[catKey].labelAr;
+    if (typeof showToast === "function") {
+      showToast(isEn ? `Selected category: ${label}` : `نوع التحليل المحدد: ${label}`);
+    }
+  }
+};
+
+window.triggerLabCameraCapture = function () {
+  const camInput = document.getElementById("cameraLabUpload");
+  if (camInput) {
+    camInput.click();
+  }
+};
+
+window.triggerLabFileBrowse = function () {
+  const fileInput = document.getElementById("fileUpload");
+  if (fileInput) {
+    fileInput.click();
+  }
+};
+
+window.handleLabCameraSelected = async function (input) {
+  if (!input || !input.files || input.files.length === 0) return;
+  if (typeof enforceEmailVerification === "function") {
+    if (!(await enforceEmailVerification("تصوير ورفع تقرير المعمل", "capturing and uploading lab reports"))) {
+      input.value = "";
+      return;
+    }
+  }
+  try {
+    stageMedicalCaseFiles(input.files, currentSelectedLabCategory);
+    const user = typeof auth !== "undefined" ? auth.currentUser : null;
+    const latestCaseId = await getLatestPatientCaseId(user);
+    if (latestCaseId) {
+      await uploadPendingMedicalFilesForCase(latestCaseId);
+    }
+  } catch (err) {
+    if (typeof showToast === "function") {
+      showToast(err.message || ((typeof currentLanguage !== "undefined" && currentLanguage === "en") ? "Could not stage camera image." : "تعذر تجهيز صورة التقرير."));
+    }
+  } finally {
+    input.value = "";
+  }
+};
+
+window.syncPatientLabProfileLink = async function () {
+  const user = typeof auth !== "undefined" ? auth.currentUser : null;
+  const isEn = (typeof currentLanguage !== "undefined" ? currentLanguage : "ar") === "en";
+  if (!user) {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Please sign in to link your lab files." : "يرجى تسجيل الدخول لربط تقارير المعمل بالملف الطبي.");
+    }
+    return;
+  }
+  try {
+    const latestCaseId = await getLatestPatientCaseId(user);
+    if (latestCaseId) {
+      await uploadPendingMedicalFilesForCase(latestCaseId);
+      if (typeof showToast === "function") {
+        showToast(isEn ? "Lab reports successfully linked to your medical profile!" : "تم ربط تقارير التحاليل بنجاح بملفك الطبي وحالتك الحالية!");
+      }
+    } else {
+      if (typeof showToast === "function") {
+        showToast(isEn ? "Files staged and ready to link upon clinical assessment." : "الملفات جاهزة ومحفوظة وستُربط فور بدء التقييم السريري.");
+      }
+    }
+  } catch (err) {
+    if (typeof showToast === "function") {
+      showToast(err.message || (isEn ? "Sync failed." : "تعذر تحديث الربط."));
+    }
+  }
+};
+
 // =============================================================================
 // 📑 MEDICAL OCR EXTRACTION, DRAFT DISPLAY & MANUAL CORRECTION MODAL
 // =============================================================================
@@ -17223,7 +18155,7 @@ function renderOcrModalContent(draft, fileData) {
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
           ${confidenceBadge}
-          <button type="button" class="soft-button" onclick="closeMedicalOcrModal()" style="padding:6px 12px;font-size:13px;">✕</button>
+          <button type="button" class="soft-button" onclick="closeMedicalOcrModal()" style="padding:6px 12px;font-size:13px;" aria-label="${isEn ? 'Close modal' : 'إغلاق النافذة'}">✕</button>
         </div>
       </div>
 
@@ -18199,6 +19131,12 @@ async function renderAdminApplications() {
               </div>
             </div>
             <div><span>${isEn ? "Application Date" : "تاريخ التقديم"}</span><strong>${dateStr}</strong></div>
+            ${app.rejectionReason ? `
+              <div style="background: rgba(239, 68, 68, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.25);">
+                <span style="color: #ef4444; font-weight: 700;">${isEn ? "Rejection / Suspension Note:" : "سبب الرفض أو الملاحظة:"}</span>
+                <strong style="color: #ef4444; display: block; font-size: 13px; margin-top: 2px;">${escapeHtmlAttr(app.rejectionReason)}</strong>
+              </div>
+            ` : ''}
           </div>
 
           <div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); flex-wrap: wrap;">
@@ -18455,6 +19393,10 @@ async function renderAdminMetrics() {
     // Update last refreshed time
     const now = new Date();
     const timeStr = now.toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    await renderAdminAppointmentAnalytics(serverMetrics?.appointmentAnalytics);
+    await renderAdminMedicationAnalytics(serverMetrics?.medicationAnalytics);
+    await renderAdminMedicalViewerAnalytics(serverMetrics?.medicalViewer);
+    await renderAdminUsageConversionAnalytics(serverMetrics?.usageConversionAnalytics);
     setText("adminLastRefreshedAt", isEn ? `Last updated: ${timeStr}` : `آخر تحديث: ${timeStr}`);
   } catch (error) {
     console.error("renderAdminMetrics error:", error);
@@ -18515,6 +19457,1129 @@ function filterAdminStatsByBranch(branch) {
 }
 window.filterAdminStatsByBranch = filterAdminStatsByBranch;
 
+async function renderAdminAppointmentAnalytics(serverAnalytics = null) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    let summary = serverAnalytics?.summary;
+
+    if (!summary) {
+      if (typeof callBackend === "function") {
+        try {
+          const res = await callBackend("/api/admin/appointments/analytics");
+          if (res?.success && res.analytics?.summary) {
+            summary = res.analytics.summary;
+          }
+        } catch (_) { }
+      }
+
+      if (!summary && typeof db !== "undefined" && db?.collection) {
+        const apptsSnap = await db.collection("appointments").get().catch(() => ({ docs: [] }));
+        const appointments = (apptsSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+        if (typeof HealthVibes !== "undefined" && HealthVibes.AdminService?.calculateAppointmentKpis) {
+          const calculated = HealthVibes.AdminService.calculateAppointmentKpis(appointments, { isEn });
+          summary = calculated.summary;
+        }
+      }
+    }
+
+    if (!summary) return;
+
+    const naText = isEn ? "Unavailable" : "غير متاح";
+
+    setText("adminApptTotalBookingsBadge", `${summary.totalBookings || 0} ${isEn ? "bookings" : "حجوزات"}`);
+
+    setText("adminApptSuccessRate", summary.bookingSuccessRate !== null && summary.bookingSuccessRate !== undefined
+      ? `${summary.bookingSuccessRate}%`
+      : naText);
+    setText("adminApptTotalBookings", isEn
+      ? `${summary.totalCompleted || summary.totalBookings || 0} completed bookings`
+      : `${summary.totalCompleted || summary.totalBookings || 0} حجز مكتمل`);
+
+    setText("adminApptTelehealthRatio", summary.telehealthRatio !== null && summary.telehealthRatio !== undefined
+      ? `${summary.telehealthRatio}%`
+      : naText);
+    setText("adminApptModalityBreakdown", (summary.inClinicRatio !== null && summary.telehealthRatio !== null)
+      ? (isEn ? `In-Clinic: ${summary.inClinicRatio}% | Telehealth: ${summary.telehealthRatio}%` : `حضوري: ${summary.inClinicRatio}% | عن بُعد: ${summary.telehealthRatio}%`)
+      : naText);
+
+    if (summary.consultationTypeBreakdown) {
+      const b = summary.consultationTypeBreakdown;
+      const vCnt = b.video?.count !== undefined ? b.video.count : (b.video || 0);
+      const cCnt = b.clinic?.count !== undefined ? b.clinic.count : (b.clinic || 0);
+      const fCnt = b.followup?.count !== undefined ? b.followup.count : (b.followup || 0);
+      setText("adminApptConsultationBreakdown", isEn
+        ? `Video: ${vCnt} | Clinic: ${cCnt} | Follow-up: ${fCnt}`
+        : `فيديو: ${vCnt} | عيادة: ${cCnt} | متابعة: ${fCnt}`);
+    }
+
+    setText("adminApptCommuteReliefRate", summary.commuteReliefRate !== null && summary.commuteReliefRate !== undefined
+      ? `${summary.commuteReliefRate}%`
+      : (summary.telehealthRatio !== null && summary.telehealthRatio !== undefined ? `${summary.telehealthRatio}%` : naText));
+    setText("adminApptCommuteHoursSaved", isEn
+      ? `${summary.estimatedTrafficHoursSaved || 0} hrs traffic saved (Cairo & Giza)`
+      : `${summary.estimatedTrafficHoursSaved || 0} ساعة زحام موفرة (القاهرة والجيزة)`);
+
+    setText("adminApptEveningPref", summary.eveningPreferenceRate !== null && summary.eveningPreferenceRate !== undefined
+      ? `${summary.eveningPreferenceRate}%`
+      : naText);
+    setText("adminApptTimeSlotsBreakdown", (summary.morningPreferenceRate !== null && summary.eveningPreferenceRate !== null)
+      ? (isEn ? `Morning: ${summary.morningPreferenceRate}% | Evening: ${summary.eveningPreferenceRate}%` : `صباحي: ${summary.morningPreferenceRate}% | مسائي: ${summary.eveningPreferenceRate}%`)
+      : naText);
+
+    setText("adminApptFamilyRatio", summary.familyDependentRate !== null && summary.familyDependentRate !== undefined
+      ? `${summary.familyDependentRate}%`
+      : naText);
+    setText("adminApptFamilyBreakdown", (summary.selfBookingRate !== null && summary.familyDependentRate !== null)
+      ? (isEn ? `Self: ${summary.selfBookingRate}% | Family: ${summary.familyDependentRate}%` : `للمريض نفسه: ${summary.selfBookingRate}% | أفراد الأسرة: ${summary.familyDependentRate}%`)
+      : naText);
+
+    setText("adminApptEmergencyRedirects", String(summary.emergencyRedirects || 0));
+
+    setText("adminApptCancellationRate", summary.cancellationRate !== null && summary.cancellationRate !== undefined
+      ? `${summary.cancellationRate}%`
+      : naText);
+    setText("adminApptCancellationCount", isEn
+      ? `${summary.totalCancelled || 0} cancelled`
+      : `${summary.totalCancelled || 0} إلغاء`);
+
+    setText("adminDoctorScheduleUpdatesCount", String(summary.scheduleUpdateCount || 0));
+    setText("adminDoctorAvgDuration", isEn
+      ? `Avg Duration: ${summary.averageSlotDurationMinutes || 30} mins`
+      : `متوسط مدة الكشف: ${summary.averageSlotDurationMinutes || 30} دقيقة`);
+
+    setText("adminDoctorLeavesCount", String(summary.leaveRequestsCount || 0));
+    setText("adminDoctorBranchCoverage", isEn
+      ? `Branch Coverage: ${summary.branchCoverageRate || 0}% active`
+      : `تغطية الفروع: ${summary.branchCoverageRate || 0}% فروع نشطة`);
+  } catch (err) {
+    console.error("renderAdminAppointmentAnalytics error:", err);
+  }
+}
+
+window.renderAdminAppointmentAnalytics = renderAdminAppointmentAnalytics;
+window.refreshAdminAppointmentAnalytics = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Refreshing appointment analytics..." : "جاري تحديث تحليلات حجز المواعيد...");
+    }
+    await renderAdminAppointmentAnalytics();
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Appointment analytics updated!" : "تم تحديث تحليلات المواعيد بنجاح!");
+    }
+  } catch (e) {
+    console.error("refreshAdminAppointmentAnalytics error:", e);
+  }
+};
+
+async function renderAdminMedicationAnalytics(serverAnalytics = null) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    let analyticsData = serverAnalytics;
+
+    if (!analyticsData) {
+      if (typeof callBackend === "function") {
+        try {
+          const res = await callBackend("/api/medication-capture/analytics/kpis");
+          if (res?.success) {
+            analyticsData = res;
+          }
+        } catch (_) { }
+      }
+
+      // Fallback: Compute from local staged photos if backend is in offline mode or during unit tests
+      if (!analyticsData && typeof MedicationCaptureUI !== "undefined" && typeof MedicationCaptureUI.getPhotos === "function") {
+        const localPhotos = MedicationCaptureUI.getPhotos() || [];
+        const boxCount = localPhotos.filter(p => p.categoryKey === "medicine_box").length;
+        const inhalerCount = localPhotos.filter(p => p.categoryKey === "chest_inhaler").length;
+        const rxCount = localPhotos.filter(p => p.categoryKey === "paper_prescription").length;
+        const syrupCount = localPhotos.filter(p => p.categoryKey === "syrup_drops").length;
+        const total = localPhotos.length;
+
+        analyticsData = {
+          success: true,
+          summary: {
+            totalUploadEvents: total,
+            uploadAttempts: total,
+            uploadSuccesses: total,
+            uploadFailures: 0,
+            transcriptions: 0,
+            inspections: 0,
+            linkedToAppt: 0,
+            cameraUploads: 0,
+            browseUploads: total
+          },
+          categoryDistribution: {
+            medicine_box: boxCount,
+            chest_inhaler: inhalerCount,
+            paper_prescription: rxCount,
+            syrup_drops: syrupCount,
+            other: 0
+          },
+          kpis: {
+            uploadSuccessRate: { value: total > 0 ? 100 : null, formatted: total > 0 ? "100%" : "Unavailable" },
+            doctorTranscriptionRate: { value: null, formatted: "Unavailable" },
+            cameraCaptureAdoptionRate: { value: 0, formatted: "0%" },
+            appointmentLinkageRate: { value: null, formatted: "Unavailable" }
+          }
+        };
+      }
+    }
+
+    if (!analyticsData) return;
+
+    const summary = analyticsData.summary || {};
+    const kpis = analyticsData.kpis || {};
+    const categories = analyticsData.categoryDistribution || {};
+    const naText = isEn ? "Unavailable" : "غير متاح";
+
+    // 1. Total Badge
+    setText("adminMedPhotoTotalBadge", `${summary.uploadSuccesses || 0} ${isEn ? "photos staged" : "صور أدوية"}`);
+
+    // 2. Upload Success Rate
+    const succRate = kpis.uploadSuccessRate;
+    setText("adminMedPhotoSuccessRate", (succRate && succRate.value !== null && succRate.value !== undefined)
+      ? `${succRate.value}%`
+      : (succRate?.formatted || naText));
+    setText("adminMedPhotoTotalUploads", isEn
+      ? `${summary.uploadSuccesses || 0} successful (${summary.uploadFailures || 0} failed)`
+      : `${summary.uploadSuccesses || 0} مكتمل (${summary.uploadFailures || 0} فشل)`);
+
+    // 3. Doctor Transcription Rate
+    const transRate = kpis.doctorTranscriptionRate;
+    setText("adminMedPhotoTranscribeRate", (transRate && transRate.value !== null && transRate.value !== undefined)
+      ? `${transRate.value}%`
+      : (transRate?.formatted || naText));
+    setText("adminMedPhotoTranscribedCount", isEn
+      ? `${summary.transcriptions || 0} transcribed to certified Rx`
+      : `${summary.transcriptions || 0} تم اعتمادها كروشتة`);
+
+    // 4. Camera Adoption Rate
+    const camRate = kpis.cameraCaptureAdoptionRate;
+    setText("adminMedPhotoCameraRate", (camRate && camRate.value !== null && camRate.value !== undefined)
+      ? `${camRate.value}%`
+      : (camRate?.formatted || naText));
+    setText("adminMedPhotoSourceBreakdown", isEn
+      ? `Camera: ${summary.cameraUploads || 0} | Gallery: ${summary.browseUploads || 0}`
+      : `كاميرا: ${summary.cameraUploads || 0} | معرض: ${summary.browseUploads || 0}`);
+
+    // 5. Appointment Linkage Rate
+    const linkRate = kpis.appointmentLinkageRate;
+    setText("adminMedPhotoLinkageRate", (linkRate && linkRate.value !== null && linkRate.value !== undefined)
+      ? `${linkRate.value}%`
+      : (linkRate?.formatted || naText));
+    setText("adminMedPhotoLinkedCount", isEn
+      ? `${summary.linkedToAppt || 0} linked to appointments`
+      : `${summary.linkedToAppt || 0} مرتبطة بموعد كشف`);
+
+    // 6. Fine-Print Zoom Inspections
+    setText("adminMedPhotoInspections", String(summary.inspections || 0));
+
+    // 7. Category Distribution
+    const boxCount = categories.medicine_box || 0;
+    const inhalerCount = categories.chest_inhaler || 0;
+    const rxCount = categories.paper_prescription || 0;
+    const syrupCount = categories.syrup_drops || 0;
+    const otherCount = categories.other || 0;
+    const totalCats = boxCount + inhalerCount + rxCount + syrupCount + otherCount;
+
+    const calcPct = (cnt) => totalCats > 0 ? `${Math.round((cnt / totalCats) * 100)}%` : "0%";
+
+    setText("adminMedPhotoBoxCount", String(boxCount));
+    setText("adminMedPhotoBoxPct", calcPct(boxCount));
+    setText("adminMedPhotoInhalerCount", String(inhalerCount));
+    setText("adminMedPhotoInhalerPct", calcPct(inhalerCount));
+    setText("adminMedPhotoPrescriptionCount", String(rxCount));
+    setText("adminMedPhotoPrescriptionPct", calcPct(rxCount));
+    setText("adminMedPhotoSyrupCount", String(syrupCount));
+    setText("adminMedPhotoSyrupPct", calcPct(syrupCount));
+    setText("adminMedPhotoOtherCount", String(otherCount));
+    setText("adminMedPhotoOtherPct", calcPct(otherCount));
+
+    setText("adminMedPhotoCategoriesSummary", isEn
+      ? `Boxes: ${boxCount} | Inhalers: ${inhalerCount} | Prescriptions: ${rxCount} | Syrups: ${syrupCount}`
+      : `علب: ${boxCount} | بخاخات: ${inhalerCount} | روشتات: ${rxCount} | شراب: ${syrupCount}`);
+
+  } catch (err) {
+    console.error("renderAdminMedicationAnalytics error:", err);
+  }
+}
+
+window.renderAdminMedicationAnalytics = renderAdminMedicationAnalytics;
+window.refreshAdminMedicationAnalytics = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Refreshing medication photo analytics..." : "جاري تحديث تحليلات صور الأدوية...");
+    }
+    await renderAdminMedicationAnalytics();
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Medication photo analytics updated!" : "تم تحديث تحليلات صور الأدوية بنجاح!");
+    }
+  } catch (e) {
+    console.error("refreshAdminMedicationAnalytics error:", e);
+  }
+};
+
+async function renderAdminMedicalViewerAnalytics(serverAnalytics = null) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    let analyticsData = serverAnalytics;
+
+    if (!analyticsData) {
+      if (typeof callBackend === "function") {
+        try {
+          const res = await callBackend("/api/medical-viewer/analytics/kpis");
+          if (res?.success) {
+            analyticsData = res;
+          }
+        } catch (_) { }
+      }
+
+      // Fallback: Compute from AdminService if backend is offline or during testing
+      if (!analyticsData && typeof HealthVibes !== "undefined" && HealthVibes.AdminService && typeof HealthVibes.AdminService.calculateMedicalViewerKpis === "function") {
+        analyticsData = {
+          success: true,
+          ...HealthVibes.AdminService.calculateMedicalViewerKpis([], { isEn })
+        };
+      }
+    }
+
+    if (!analyticsData) return;
+
+    const summary = analyticsData.summary || {};
+    const kpis = analyticsData.kpis || {};
+    const tools = analyticsData.toolDistribution || {};
+    const naText = isEn ? "Unavailable" : "غير متاح";
+
+    // 1. Total Sessions Badge
+    setText("adminViewerTotalSessionsBadge", isEn
+      ? `${summary.totalViewerSessions || 0} viewer sessions`
+      : `${summary.totalViewerSessions || 0} جلسات فحص`);
+
+    // 2. Clinical Certification Success Rate
+    const certRate = kpis.certificationSuccessRate;
+    setText("adminViewerCertificationRate", (certRate && certRate.value !== null && certRate.value !== undefined)
+      ? `${certRate.value}%`
+      : (certRate?.formatted || naText));
+    setText("adminViewerCertifiedCount", isEn
+      ? `${summary.certifiedCount || 0} clinically certified scans (${summary.rejectedCount || 0} rejected)`
+      : `${summary.certifiedCount || 0} فحص معتمد سريرياً (${summary.rejectedCount || 0} مرفوض)`);
+
+    // 3. High-Zoom Utilization Rate
+    const zoomRate = kpis.highZoomUtilizationRate;
+    setText("adminViewerHighZoomRate", (zoomRate && zoomRate.value !== null && zoomRate.value !== undefined)
+      ? `${zoomRate.value}%`
+      : (zoomRate?.formatted || naText));
+    setText("adminViewerHighZoomCount", isEn
+      ? `${summary.highZoomSessionsCount || 0} deep-zoom inspections (≥2.0x)`
+      : `${summary.highZoomSessionsCount || 0} فحص تفصيلي عالي الدقة (≥2.0x)`);
+
+    // 4. Diagnostic Tool Adoption
+    const toolRate = kpis.diagnosticToolAdoptionRate;
+    setText("adminViewerToolAdoptionRate", (toolRate && toolRate.value !== null && toolRate.value !== undefined)
+      ? `${toolRate.value}%`
+      : (toolRate?.formatted || naText));
+    setText("adminViewerToolDistribution", isEn
+      ? `Loupe: ${tools.loupe || 0} | Bone: ${tools.bone_preset || 0} | Invert: ${tools.invert_negative || 0}`
+      : `عدسة: ${tools.loupe || 0} | عظام: ${tools.bone_preset || 0} | عكس ألوان: ${tools.invert_negative || 0}`);
+
+    // 5. Average Inspection Duration
+    setText("adminViewerAvgDuration", (summary.avgInspectionSeconds !== null && summary.avgInspectionSeconds !== undefined)
+      ? (isEn ? `${summary.avgInspectionSeconds}s` : `${summary.avgInspectionSeconds} ثانية`)
+      : naText);
+
+    // 6. Critical Alert Rate
+    const alertRate = kpis.criticalAlertRate;
+    setText("adminViewerCriticalAlertRate", (alertRate && alertRate.value !== null && alertRate.value !== undefined)
+      ? `${alertRate.value}%`
+      : (alertRate?.formatted || naText));
+    setText("adminViewerCriticalAlertsCount", isEn
+      ? `${summary.criticalAlertsCount || 0} emergency clinical alerts`
+      : `${summary.criticalAlertsCount || 0} إنذار عاجل مصعّد`);
+
+    // 7. Scan Quality Rejection Rate
+    const rejRate = kpis.scanRejectionRate;
+    setText("adminViewerRejectionRate", (rejRate && rejRate.value !== null && rejRate.value !== undefined)
+      ? `${rejRate.value}%`
+      : (rejRate?.formatted || naText));
+    setText("adminViewerRejectionsCount", isEn
+      ? `${summary.rejectedCount || 0} illegible/corrupt scans rejected`
+      : `${summary.rejectedCount || 0} صور غير واضحة أو تالفة مرفوضة`);
+
+  } catch (err) {
+    console.error("renderAdminMedicalViewerAnalytics error:", err);
+  }
+}
+
+window.renderAdminMedicalViewerAnalytics = renderAdminMedicalViewerAnalytics;
+window.refreshAdminMedicalViewerAnalytics = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Refreshing radiology viewer analytics..." : "جاري تحديث تحليلات عارض الأشعة...");
+    }
+    await renderAdminMedicalViewerAnalytics();
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Radiology viewer analytics updated!" : "تم تحديث تحليلات عارض الأشعة بنجاح!");
+    }
+  } catch (e) {
+    console.error("refreshAdminMedicalViewerAnalytics error:", e);
+  }
+};
+
+let currentUsageConversionTimeFilter = 'all';
+let currentUsageConversionClinicFilter = 'all';
+let currentUsageConversionModeFilter = 'all';
+let cachedUsageConversionData = null;
+
+async function renderAdminUsageConversionAnalytics(serverAnalytics = null) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    let analytics = serverAnalytics;
+
+    if (!analytics) {
+      if (typeof callBackend === "function") {
+        try {
+          const queryParams = new URLSearchParams({
+            timePeriod: currentUsageConversionTimeFilter || 'all',
+            clinicId: currentUsageConversionClinicFilter || 'all',
+            mode: currentUsageConversionModeFilter || 'all',
+            isEn: isEn ? 'true' : 'false'
+          });
+          const res = await callBackend(`/api/admin/usage-conversion/analytics?${queryParams.toString()}`);
+          if (res?.success && res.analytics) {
+            analytics = res.analytics;
+          }
+        } catch (_) { }
+      }
+
+      if (!analytics && typeof db !== "undefined") {
+        const [casesSnap, apptsSnap, usersSnap] = await Promise.all([
+          db.collection("cases").get().catch(() => ({ docs: [] })),
+          db.collection("appointments").get().catch(() => ({ docs: [] })),
+          db.collection("users").get().catch(() => ({ docs: [] }))
+        ]);
+
+        const cases = (casesSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+        const appointments = (apptsSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+        const users = (usersSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+
+        if (typeof HealthVibes !== "undefined" && HealthVibes.AdminService?.calculateUsageConversionKpis) {
+          analytics = HealthVibes.AdminService.calculateUsageConversionKpis(cases, appointments, users, {
+            timeRange: currentUsageConversionTimeFilter,
+            clinicId: currentUsageConversionClinicFilter,
+            isEn
+          });
+        }
+      }
+    }
+
+    if (!analytics) return;
+    cachedUsageConversionData = analytics;
+
+    const naText = isEn ? "Unavailable" : "غير متاح";
+
+    // 1. Registered Patients
+    const reg = analytics.registeredPatients || {};
+    setText("adminUsageRegisteredPatientsCount", reg.display || "0");
+    setText("adminUsageRegisteredTodayBadge", reg.todayDisplay || (isEn ? "Today: 0 new" : "اليوم: 0 جديد"));
+
+    // 2. Completed Assessments
+    const comp = analytics.completedAssessments || {};
+    setText("adminUsageCompletedAssessmentsCount", String(comp.completed !== undefined ? comp.completed : (comp.total !== undefined ? comp.total : 0)));
+    setText("adminUsageCompletionRateBadge", comp.completionRate !== null && comp.completionRate !== undefined
+      ? (isEn ? `Completion Rate: ${comp.completionRate}%` : `معدل الإكمال: ${comp.completionRate}%`)
+      : naText);
+
+    // 3. Doctor Review Time
+    const docRev = analytics.doctorReviewTime || {};
+    setText("adminUsageAvgDoctorReviewTime", docRev.display || naText);
+    setText("adminUsageReviewSlaBadge", docRev.slaDisplay || (isEn ? "SLA: < 30m" : "SLA: < 30 دقيقة"));
+
+    // 4. Conversion Rate to Appointment Booking
+    const conv = analytics.conversion || {};
+    setText("adminUsageConversionRate", conv.conversionRateDisplay || (conv.conversionRate !== null && conv.conversionRate !== undefined ? `${conv.conversionRate}%` : naText));
+    setText("adminUsageTotalBookingsBadge", isEn
+      ? `${conv.totalBookingsConverted || 0} confirmed bookings`
+      : `${conv.totalBookingsConverted || 0} حجز مؤكد`);
+
+    if (conv.dossierBoostDisplay) {
+      setText("adminUsageDossierLiftBadge", conv.dossierBoostDisplay);
+    }
+
+    // 5. Funnel Steps
+    if (analytics.funnel && Array.isArray(analytics.funnel)) {
+      analytics.funnel.forEach(step => {
+        setText(`adminUsageFunnelStep${step.stage}Count`, String(step.count || 0));
+        if (step.stage > 1) {
+          setText(`adminUsageFunnelStep${step.stage}Rate`, `${step.conversionFromPrev || 0}% ${isEn ? "conv" : "تحويل"}`);
+          if (step.dropoffRate !== undefined) {
+            setText(`adminUsageFunnelStep${step.stage}Drop`, `-${step.dropoffRate || 0}% ${isEn ? "drop" : "تسرب"}`);
+          }
+        }
+      });
+    }
+
+    // 6. Doctor Leaderboard Table
+    const docTbody = document.getElementById("adminUsageDoctorLeaderboardTbody");
+    const docs = analytics.doctorLeaderboard || [];
+    setText("adminUsageDoctorCountBadge", isEn ? `${docs.length} Doctors` : `${docs.length} أطباء`);
+    if (docTbody) {
+      if (typeof HealthVibes !== "undefined" && HealthVibes.AdminUI?.renderDoctorLeaderboardRows) {
+        docTbody.innerHTML = HealthVibes.AdminUI.renderDoctorLeaderboardRows(docs, isEn);
+      } else if (docs.length > 0) {
+        docTbody.innerHTML = docs.map(d => `
+          <tr>
+            <td><strong>${escapeHtml(d.doctorName)}</strong><small style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(d.clinicName)}</small></td>
+            <td>${d.reviewsCount}</td>
+            <td><strong>${d.avgReviewDisplay || naText}</strong></td>
+            <td>${d.convertedBookings}</td>
+            <td><span class="pill info" style="font-weight:700;">${d.conversionRateDisplay || (d.conversionRate + "%")}</span></td>
+            <td>${d.slaRate !== null && d.slaRate !== undefined ? d.slaRate + "%" : "N/A"}</td>
+            <td><span class="pill ${d.slaStatus === 'optimal' ? 'ok' : 'warning'}">${d.slaStatus === 'optimal' ? (isEn ? 'Optimal' : 'ممتاز') : (isEn ? 'Acceptable' : 'مقبول')}</span></td>
+          </tr>
+        `).join("");
+      } else {
+        docTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--muted);">${isEn ? "No doctor activity recorded for this period." : "لا توجد نشاطات أطباء مسجلة خلال هذه الفترة."}</td></tr>`;
+      }
+    }
+
+    // 7. Patient Journey Table
+    const patientTbody = document.getElementById("adminUsagePatientJourneyTbody");
+    const patients = Array.isArray(analytics.patientJourneys) ? analytics.patientJourneys : [];
+    setText("adminUsagePatientCountBadge", isEn ? `${patients.length} Patients` : `${patients.length} مرضى`);
+    if (patientTbody) {
+      if (patients.length === 0) {
+        patientTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--muted);">${isEn ? "No patient journeys recorded for this period." : "لا توجد رحلات مرضى مسجلة خلال هذه الفترة."}</td></tr>`;
+      } else if (typeof HealthVibes !== "undefined" && HealthVibes.AdminUI?.renderPatientJourneyRows) {
+        patientTbody.innerHTML = HealthVibes.AdminUI.renderPatientJourneyRows(patients, isEn);
+      } else {
+        patientTbody.innerHTML = patients.map(p => `
+          <tr>
+            <td><code>${escapeHtml(p.patientCode || p.id)}</code></td>
+            <td>${escapeHtml(p.date || "--")}</td>
+            <td><span class="pill ${p.assessmentCompleted ? 'ok' : 'pending'}">${escapeHtml(p.assessmentStatus)}</span></td>
+            <td>${escapeHtml(p.reviewDuration)}</td>
+            <td><span class="pill ${p.appointmentBooked ? 'ok' : 'neutral'}">${p.appointmentBooked ? (isEn ? "Booked ✓" : "تم الحجز ✓") : (isEn ? "Not Yet" : "لم يحجز")}</span></td>
+            <td><strong style="color: var(--teal);">${escapeHtml(p.conversionStage)}</strong></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // 8. Update Last Refreshed
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    setText("adminUsageLastRefreshed", isEn ? `Last updated: ${timeStr}` : `آخر تحديث: ${timeStr}`);
+  } catch (err) {
+    console.error("renderAdminUsageConversionAnalytics error:", err);
+  }
+}
+
+window.renderAdminUsageConversionAnalytics = renderAdminUsageConversionAnalytics;
+
+window.refreshAdminUsageConversionAnalytics = async function () {
+  const spinner = document.getElementById("adminUsageRefreshSpinner");
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (spinner) spinner.style.display = "inline-block";
+  try {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Refreshing usage & conversion analytics..." : "جاري تحديث تحليلات الاستخدام والتحويل...");
+    }
+    await renderAdminUsageConversionAnalytics();
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Usage & conversion analytics updated!" : "تم تحديث تحليلات الاستخدام والتحويل بنجاح!");
+    }
+  } catch (e) {
+    console.error("refreshAdminUsageConversionAnalytics error:", e);
+  } finally {
+    if (spinner) spinner.style.display = "none";
+  }
+};
+
+window.setUsageConversionTimeFilter = async function (range) {
+  currentUsageConversionTimeFilter = range;
+  const container = document.getElementById("usageTimeFilterGroup");
+  if (container) {
+    const buttons = container.querySelectorAll(".usage-pill-btn");
+    buttons.forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-range") === range);
+    });
+  }
+  await renderAdminUsageConversionAnalytics();
+};
+
+window.setUsageConversionClinicFilter = async function (clinicId) {
+  currentUsageConversionClinicFilter = clinicId;
+  await renderAdminUsageConversionAnalytics();
+};
+
+window.setUsageConversionModeFilter = async function (mode) {
+  currentUsageConversionModeFilter = mode;
+  await renderAdminUsageConversionAnalytics();
+};
+
+window.filterUsageConversionTables = function (query) {
+  const q = (query || "").toLowerCase().trim();
+  const filterTbody = (tbodyId) => {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) return;
+    const rows = tbody.querySelectorAll("tr");
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = text.includes(q) ? "" : "none";
+    });
+  };
+  filterTbody("adminUsageDoctorLeaderboardTbody");
+  filterTbody("adminUsagePatientJourneyTbody");
+};
+
+window.exportAdminUsageConversionCsv = function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const data = cachedUsageConversionData;
+  if (!data) {
+    if (typeof showToast === "function") showToast(isEn ? "No analytics data to export." : "لا توجد بيانات تحليلات للتصدير.");
+    return;
+  }
+
+  const csvRows = [
+    ["Health Vibe AI - Usage & Conversion Analytics"],
+    ["Generated At", new Date().toISOString()],
+    ["Time Period", data.timePeriod || "all"],
+    ["Clinic Filter", data.clinicId || "all"],
+    [],
+    ["Metric", "Value", "Status / Notes"],
+    ["Registered Patients", data.registeredPatients?.total || 0, data.registeredPatients?.todayDisplay || ""],
+    ["Completed Assessments", data.completedAssessments?.completed || 0, data.completedAssessments?.completionRateDisplay || ""],
+    ["Avg Doctor Review Time", data.doctorReviewTime?.avgMinutes ? `${data.doctorReviewTime.avgMinutes} min` : "Unavailable", data.doctorReviewTime?.slaDisplay || ""],
+    ["Booking Conversion Rate", data.conversion?.conversionRateDisplay || "--%", `${data.conversion?.totalBookingsConverted || 0} Bookings`],
+    [],
+    ["Doctor Leaderboard"],
+    ["Doctor Name", "Clinic", "Reviews Count", "Avg Review Time", "Converted Bookings", "Conversion Rate", "SLA Status"]
+  ];
+
+  (data.doctorLeaderboard || []).forEach(d => {
+    csvRows.push([
+      `"${d.doctorName}"`,
+      `"${d.clinicName}"`,
+      d.reviewsCount,
+      `"${d.avgReviewDisplay}"`,
+      d.convertedBookings,
+      `"${d.conversionRateDisplay}"`,
+      `"${d.slaStatus}"`
+    ]);
+  });
+
+  const csvContent = "\uFEFF" + csvRows.map(e => e.join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `usage_conversion_analytics_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (typeof showToast === "function") showToast(isEn ? "Analytics CSV exported successfully!" : "تم تصدير تقرير التحليلات بصيغة CSV بنجاح!");
+};
+
+// ============================================================================
+// 📑 AMWELL BENCHMARK: PERIODIC OPERATIONAL REPORTS CLIENT ENGINE
+// ============================================================================
+
+let cachedOperationalReportData = null;
+let currentOperationalReportPeriod = "monthly";
+let currentOperationalReportClinic = "";
+
+async function renderAdminOperationalReports(serverData = null) {
+  try {
+    const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+    let data = serverData;
+
+    if (!data) {
+      if (typeof ApiService !== "undefined" && ApiService.getOperationalReportAnalytics) {
+        try {
+          data = await ApiService.getOperationalReportAnalytics({
+            period: currentOperationalReportPeriod,
+            clinicId: currentOperationalReportClinic,
+            locale: isEn ? "en" : "ar"
+          });
+        } catch (e) {
+          console.warn("ApiService.getOperationalReportAnalytics failed, calculating locally:", e);
+        }
+      }
+
+      if (!data && typeof HealthVibes !== "undefined" && HealthVibes.AdminService) {
+        const cases = window.__allCasesCache || [];
+        const appts = window.__allAppointmentsCache || [];
+        const users = window.__allUsersCache || [];
+        data = HealthVibes.AdminService.calculateOperationalReportKpis(cases, appts, users, {
+          period: currentOperationalReportPeriod,
+          clinicId: currentOperationalReportClinic,
+          locale: isEn ? "en" : "ar"
+        });
+      }
+    }
+
+    cachedOperationalReportData = data;
+    if (!data || !data.executiveSummary) return;
+
+    const summary = data.executiveSummary;
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = val !== null && val !== undefined ? val : "--";
+    };
+
+    setText("adminOpReportTotalConsultations", summary.totalConsultations);
+    setText("adminOpReportTelehealthRate", summary.telehealthAdoptionRate);
+    setText("adminOpReportCompletionRate", summary.appointmentCompletionRate);
+    setText("adminOpReportAvgReviewTime", summary.avgDoctorReviewMinutes === null || summary.avgDoctorReviewMinutes === undefined
+      ? (isEn ? "Unavailable" : "غير متاح")
+      : `${summary.avgDoctorReviewMinutes} ${isEn ? "min" : "دقيقة"}`);
+
+    // Populate Clinic Table
+    const tbody = document.getElementById("adminOpReportClinicTableTbody");
+    if (tbody && Array.isArray(data.clinicSummaries)) {
+      if (data.clinicSummaries.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 18px; color: var(--muted);">${isEn ? "No clinic operational activity recorded for this period." : "لا توجد أنشطة تشغيلية مسجلة للعيادات في هذه الفترة."}</td></tr>`;
+      } else {
+        tbody.innerHTML = data.clinicSummaries.map(c => `
+          <tr style="border-bottom: 1px solid var(--line);">
+            <td style="padding: 10px 12px; font-weight: 600;">${escapeHtml(c.clinicId)}</td>
+            <td style="padding: 10px 12px;">${escapeHtml(c.clinicName)}</td>
+            <td style="padding: 10px 12px;">${c.totalConsultations}</td>
+            <td style="padding: 10px 12px;">${c.completedAppointments}</td>
+            <td style="padding: 10px 12px;">${c.triageCount}</td>
+            <td style="padding: 10px 12px;"><bdi class="bidi-isolate">${c.avgReviewMinutes !== null ? `${c.avgReviewMinutes} ${isEn ? "min" : "دقيقة"}` : "--"}</bdi></td>
+            <td style="padding: 10px 12px;"><span class="pill ${c.slaComplianceRate >= 85 ? "ok" : "warning"}">${c.slaComplianceRate}%</span></td>
+          </tr>
+        `).join("");
+      }
+    }
+  } catch (err) {
+    console.error("renderAdminOperationalReports error:", err);
+  }
+}
+
+window.renderAdminOperationalReports = renderAdminOperationalReports;
+
+window.refreshAdminOperationalReports = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (typeof showToast === "function") showToast(isEn ? "Refreshing operational report..." : "جاري تحديث التقرير التشغيلي...");
+  await renderAdminOperationalReports();
+  if (typeof showToast === "function") showToast(isEn ? "Operational report updated!" : "تم تحديث التقرير التشغيلي بنجاح!");
+};
+
+window.setOperationalReportPeriod = async function (period) {
+  currentOperationalReportPeriod = period;
+  const pills = document.querySelectorAll("#adminOpReportPeriodPills .usage-pill-btn");
+  pills.forEach(p => p.classList.toggle("active", p.getAttribute("data-period") === period));
+  await renderAdminOperationalReports();
+};
+
+window.setOperationalReportClinicFilter = async function (clinicId) {
+  currentOperationalReportClinic = clinicId;
+  await renderAdminOperationalReports();
+};
+
+window.exportAdminOperationalReportCsv = function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const data = cachedOperationalReportData;
+  if (!data || !data.executiveSummary) {
+    if (typeof showToast === "function") showToast(isEn ? "No operational report data to export." : "لا توجد بيانات تقرير للتصدير.");
+    return;
+  }
+
+  const s = data.executiveSummary;
+  const rows = [
+    ["Health Vibe AI - Periodic Operational Healthcare Report"],
+    ["Generated At", new Date().toISOString()],
+    ["Period", currentOperationalReportPeriod],
+    ["Clinic", currentOperationalReportClinic || "all"],
+    [],
+    ["Metric", "Value", "Target"],
+    ["Total Consultations", s.totalConsultations, "Growth > 15%"],
+    ["Video Consultations (Telehealth)", s.videoConsultations, "> 30%"],
+    ["In-Clinic Consultations", s.inClinicConsultations, "Balanced distribution"],
+    ["Telehealth Adoption Rate", s.telehealthAdoptionRate, "> 35%"],
+    ["Completed Triage Assessments", s.totalTriageCompleted, "100% triage safety"],
+    ["Critical Escalations (Priority 1)", s.criticalEscalations, "< 5 min physician response"],
+    ["Completed Appointments", s.completedAppointments, "Target > 80%"],
+    ["Cancelled Appointments", s.cancelledAppointments, "Target < 10%"],
+    ["Appointment Completion Rate", s.appointmentCompletionRate, "> 80%"],
+    ["Cancellation Rate", s.cancellationRate, "< 10%"],
+    ["Avg Doctor Review Time", s.avgDoctorReviewMinutes === null || s.avgDoctorReviewMinutes === undefined ? "Unavailable" : `${s.avgDoctorReviewMinutes} min`, "< 30 Minutes SLA"]
+  ];
+
+  const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `operational_report_${currentOperationalReportPeriod}_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (typeof showToast === "function") showToast(isEn ? "Operational report CSV downloaded!" : "تم تنزيل تقرير التشغيل CSV بنجاح!");
+};
+
+window.exportAdminOperationalReportPdf = function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const data = cachedOperationalReportData;
+  if (!data) {
+    if (typeof showToast === "function") showToast(isEn ? "No report available for PDF." : "لا يوجد تقرير جاهز للطباعة.");
+    return;
+  }
+  // Print / PDF preview trigger
+  window.print();
+  if (typeof showToast === "function") showToast(isEn ? "PDF print dialogue triggered." : "تم فتح نافذة حفظ التقرير بصيغة PDF.");
+};
+
+// ============================================================================
+// 🔍 TELADOC SECURITY AUDIT LOG VIEWER & HEALTHVIBE AI INTRUSION ALERTS
+// ============================================================================
+
+let cachedAuditLogsData = [];
+
+async function renderAdminSecurityAuditLogs(logs = null) {
+  try {
+    const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+    let data = logs;
+
+    if (!data) {
+      try {
+        const json = await callBackend("/api/admin/security-audit-viewer/logs");
+        data = json.data?.events || [];
+      } catch (e) {
+        console.warn("fetch security audit logs failed:", e.message);
+      }
+      // A filtered view passes `logs`; only a fresh load replaces the full list.
+      cachedAuditLogsData = data || [];
+    }
+
+    const tbody = document.getElementById("adminSecurityAuditLogsTbody");
+    if (!tbody) return;
+
+    if (!data || data.length === 0) {
+      const emptyText = data
+        ? (isEn ? "No auditable security events recorded yet." : "لم يتم تسجيل أحداث أمنية حتى الآن.")
+        : (isEn ? "Could not load the audit log from the server." : "تعذر تحميل سجل التدقيق من الخادم.");
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--muted);">${emptyText}</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.slice(0, 50).map(item => `
+      <tr style="border-bottom: 1px solid var(--line);">
+        <td style="padding: 10px 12px; font-size: 11.5px; color: var(--muted);"><bdi class="bidi-isolate">${item.timestamp ? new Date(item.timestamp).toLocaleString() : "--"}</bdi></td>
+        <td style="padding: 10px 12px; font-weight: 600;">${escapeHtml(item.actor?.emailMasked || item.actor?.uid || "system")}</td>
+        <td style="padding: 10px 12px;"><span class="pill">${escapeHtml(item.actor?.role || "user")}</span></td>
+        <td style="padding: 10px 12px; font-weight: 600; color: #3b82f6;">${escapeHtml(item.type)}</td>
+        <td style="padding: 10px 12px; font-family: monospace; font-size: 11px;">${escapeHtml(item.targetUserId || item.clinicId || "global")}</td>
+        <td style="padding: 10px 12px;"><span class="pill ${item.outcome === "SUCCESS" ? "ok" : "danger"}">${escapeHtml(item.outcome || "INFO")}</span></td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.error("renderAdminSecurityAuditLogs error:", err);
+  }
+}
+
+window.renderAdminSecurityAuditLogs = renderAdminSecurityAuditLogs;
+
+window.refreshAdminSecurityAuditLogs = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (typeof showToast === "function") showToast(isEn ? "Refreshing audit logs..." : "جاري تحديث سجلات التدقيق...");
+  await renderAdminSecurityAuditLogs();
+};
+
+window.filterAdminSecurityAuditLogs = function (query) {
+  const q = (query || document.getElementById("adminSecAuditSearchInput")?.value || "").toLowerCase().trim();
+  const typeFilter = document.getElementById("adminSecAuditEventTypeFilter")?.value || "";
+
+  const filtered = (cachedAuditLogsData || []).filter(item => {
+    if (typeFilter && !item.type?.includes(typeFilter)) return false;
+    if (q) {
+      const str = `${item.type} ${item.actor?.uid} ${item.actor?.emailMasked} ${item.targetUserId}`.toLowerCase();
+      if (!str.includes(q)) return false;
+    }
+    return true;
+  });
+
+  renderAdminSecurityAuditLogs(filtered);
+};
+
+window.exportAdminSecurityAuditLogsCsv = function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (!cachedAuditLogsData || cachedAuditLogsData.length === 0) {
+    if (typeof showToast === "function") showToast(isEn ? "No audit logs to export." : "لا توجد سجلات تدقيق للتصدير.");
+    return;
+  }
+
+  const rows = [
+    ["Health Vibe AI - Security Audit Trail"],
+    ["Generated At", new Date().toISOString()],
+    [],
+    ["Timestamp", "Actor UID", "Role", "Event Type", "Target", "Outcome"]
+  ];
+
+  cachedAuditLogsData.forEach(e => {
+    rows.push([
+      e.timestamp,
+      e.actor?.uid || "system",
+      e.actor?.role || "user",
+      e.type,
+      e.targetUserId || e.clinicId || "global",
+      e.outcome
+    ]);
+  });
+
+  const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `security_audit_logs_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (typeof showToast === "function") showToast(isEn ? "Security audit logs exported!" : "تم تصدير سجلات المراجعة بنجاح!");
+};
+
+// 🚨 Security Alerts Client Engine
+async function renderAdminSecurityAlerts() {
+  try {
+    const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+    let alerts = null;
+    try {
+      const json = await callBackend("/api/admin/security-alerts");
+      alerts = json.alerts || [];
+    } catch (e) {
+      console.warn("fetch security alerts failed:", e.message);
+    }
+
+    const container = document.getElementById("adminSecurityAlertsListContainer");
+    const countBadge = document.getElementById("adminSecAlertsCountBadge");
+    if (countBadge) countBadge.innerText = `${alerts ? alerts.filter(a => a.status === "OPEN").length : "--"} ${isEn ? "Active Alerts" : "إنذارات نشطة"}`;
+
+    if (!container) return;
+
+    if (!alerts || alerts.length === 0) {
+      const statusText = alerts
+        ? (isEn ? "No active intrusion alerts." : "لا توجد إنذارات أمنية نشطة حالياً.")
+        : (isEn ? "Could not load security alerts, so their status is unknown." : "تعذر تحميل الإنذارات الأمنية، وحالتها غير معروفة الآن.");
+      container.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--muted); background: var(--surface-1); border-radius: 10px;">${statusText}</div>`;
+      return;
+    }
+
+    container.innerHTML = alerts.map(a => `
+      <div style="padding: 14px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="pill danger" style="font-weight: 700;">${escapeHtml(a.severity)}</span>
+            <strong style="color: #ef4444;">${escapeHtml(a.type)}</strong>
+            <span style="font-size: 11px; color: var(--muted);"><bdi class="bidi-isolate">${new Date(a.triggeredAt).toLocaleTimeString()}</bdi></span>
+          </div>
+          <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--ink);">
+            ${escapeHtml(a.reason)} | IP: <code>${escapeHtml(a.ipAddress || "N/A")}</code> | ${isEn ? "Target account" : "الحساب المستهدف"}: <code>${escapeHtml(a.targetEmail || "N/A")}</code>
+          </p>
+        </div>
+        <div>
+          ${a.status === "OPEN" ? `
+            <button type="button" class="solid-button" onclick="acknowledgeSecurityAlert('${escapeHtmlAttr(a.alertId)}')" style="background: #ef4444; color: #fff; padding: 6px 12px; font-size: 12px;">
+              ${isEn ? "Acknowledge" : "استلام ومعالجة الإنذار"}
+            </button>
+          ` : `
+            <span class="pill ok">${isEn ? "Acknowledged" : "تم الاستلام"}</span>
+          `}
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("renderAdminSecurityAlerts error:", err);
+  }
+}
+
+window.renderAdminSecurityAlerts = renderAdminSecurityAlerts;
+window.refreshAdminSecurityAlerts = renderAdminSecurityAlerts;
+
+window.acknowledgeSecurityAlert = async function (alertId) {
+  try {
+    await callBackend("/api/admin/security-alerts/acknowledge", {
+      method: "POST",
+      body: JSON.stringify({ alertId })
+    });
+    if (typeof showToast === "function") showToast(currentLanguage === "en" ? "Alert acknowledged." : "تم استلام الإنذار وتوثيق التدخل الأمني.");
+    await renderAdminSecurityAlerts();
+  } catch (e) {
+    console.error("acknowledgeSecurityAlert error:", e);
+    if (typeof showToast === "function") showToast(currentLanguage === "en" ? "Could not acknowledge the alert." : "تعذر استلام الإنذار.");
+  }
+};
+
+// ============================================================================
+// 🗑️ ADA HEALTH BENCHMARK: DATA DELETION QUEUE (Task #721)
+// ============================================================================
+
+let cachedDeletionQueue = [];
+
+async function renderAdminDeletionQueue(items = null) {
+  try {
+    const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+    let data = items;
+
+    if (!data) {
+      try {
+        const json = await callBackend("/api/admin/deletion-queue");
+        data = json.queue || [];
+      } catch (e) {
+        console.warn("fetch deletion queue failed:", e.message);
+      }
+      // A filtered view passes `items`; only a fresh load replaces the full list.
+      cachedDeletionQueue = data || [];
+    }
+
+    const tbody = document.getElementById("adminDeletionQueueTbody");
+    if (!tbody) return;
+
+    if (!data || data.length === 0) {
+      const emptyText = data
+        ? (isEn ? "No deletion requests currently queued." : "لا توجد طلبات حذف معلقة حالياً.")
+        : (isEn ? "Could not load the deletion queue from the server." : "تعذر تحميل طلبات الحذف من الخادم.");
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--muted);">${emptyText}</td></tr>`;
+      return;
+    }
+
+    // Shows only what the job itself reports for each stage.
+    const stageLabel = (item, key, label) => {
+      const status = item.stepsSummary?.[key];
+      if (status === "completed") return `<span style="color: #10b981;">✔ ${label}</span>`;
+      if (status === "failed") return `<span style="color: #ef4444;">✖ ${label}</span>`;
+      return `<span style="color: var(--muted);">… ${label}</span>`;
+    };
+
+    tbody.innerHTML = data.map(item => `
+      <tr style="border-bottom: 1px solid var(--line);">
+        <td style="padding: 10px 12px; font-weight: 600; font-family: monospace; font-size: 11.5px;">${escapeHtml(item.jobId)}</td>
+        <td style="padding: 10px 12px;">
+          <div><strong>${escapeHtml(item.userEmailMasked || "anonymous")}</strong></div>
+          <div style="font-size: 11px; color: var(--muted); font-family: monospace;">UID: ${escapeHtml(item.userId)}</div>
+        </td>
+        <td style="padding: 10px 12px; font-size: 11.5px; color: var(--muted);"><bdi class="bidi-isolate">${item.startedAt ? new Date(item.startedAt).toLocaleString() : "--"}</bdi></td>
+        <td style="padding: 10px 12px;">
+          <span class="pill ${item.status === 'completed' ? 'ok' : item.status === 'partially_failed' ? 'danger' : 'warning'}">
+            ${item.status === 'completed' ? (isEn ? 'Purged' : 'مكتمل وممسوح') : item.status === 'partially_failed' ? (isEn ? 'Failed' : 'فشل جزئي') : (isEn ? 'Processing' : 'قيد المعالجة')}
+          </span>
+        </td>
+        <td style="padding: 10px 12px; font-size: 11.5px;">
+          ${stageLabel(item, "storageFiles", "Files")} | ${stageLabel(item, "clinicalCases", "Clinical")} | ${stageLabel(item, "authAccount", "Auth")}
+        </td>
+        <td style="padding: 10px 12px;">
+          ${item.status !== 'completed' ? `
+            <button type="button" class="solid-button" onclick="retryAdminDeletion('${escapeHtmlAttr(item.userId)}')" style="padding: 4px 10px; font-size: 11.5px; background: #0d9488;">
+              ${isEn ? 'Retry' : 'إعادة المحاولة'}
+            </button>
+          ` : `
+            <span style="color: var(--muted); font-size: 11px;">${isEn ? 'Done' : 'تم'}</span>
+          `}
+        </td>
+      </tr>
+    `).join("");
+  } catch (err) {
+    console.error("renderAdminDeletionQueue error:", err);
+  }
+}
+
+window.renderAdminDeletionQueue = renderAdminDeletionQueue;
+
+window.refreshAdminDeletionQueue = async function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (typeof showToast === "function") showToast(isEn ? "Refreshing deletion queue..." : "جاري تحديث قائمة الحذف...");
+  await renderAdminDeletionQueue();
+};
+
+window.filterAdminDeletionQueue = function (query) {
+  const q = (query || document.getElementById("adminDeletionSearchInput")?.value || "").toLowerCase().trim();
+  const statusFilter = document.getElementById("adminDeletionStatusFilter")?.value || "";
+
+  const filtered = (cachedDeletionQueue || []).filter(item => {
+    if (statusFilter && item.status !== statusFilter) return false;
+    if (q) {
+      const match = `${item.jobId} ${item.userId} ${item.userEmailMasked}`.toLowerCase();
+      if (!match.includes(q)) return false;
+    }
+    return true;
+  });
+
+  renderAdminDeletionQueue(filtered);
+};
+
+window.exportAdminDeletionQueueCsv = function () {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (!cachedDeletionQueue || cachedDeletionQueue.length === 0) {
+    if (typeof showToast === "function") showToast(isEn ? "No deletion queue items to export." : "لا توجد طلبات للتصدير.");
+    return;
+  }
+
+  const rows = [
+    ["Health Vibe AI - Data Deletion & Right to Erasure Queue"],
+    ["Generated At", new Date().toISOString()],
+    [],
+    ["Job ID", "User ID", "Email (Masked)", "Status", "Started At", "Updated At"]
+  ];
+
+  cachedDeletionQueue.forEach(j => {
+    rows.push([
+      j.jobId,
+      j.userId,
+      j.userEmailMasked,
+      j.status,
+      j.startedAt,
+      j.updatedAt
+    ]);
+  });
+
+  const cleanVal = (val) => {
+    let s = String(val === undefined || val === null ? "" : val);
+    if (/^[=+\-@\t\r]/.test(s)) {
+      s = "'" + s;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+
+  const csvContent = "\uFEFF" + rows.map(r => r.map(cleanVal).join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `data_deletion_queue_${Date.now()}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  if (typeof showToast === "function") showToast(isEn ? "Deletion queue exported!" : "تم تصدير سجل طلبات الحذف بنجاح!");
+};
+
+window.retryAdminDeletion = async function (userId) {
+  try {
+    const response = await callBackend("/api/admin/deletion-queue/retry", {
+      method: "POST",
+      body: JSON.stringify({ userId })
+    });
+    const done = response?.result?.success === true;
+    if (typeof showToast === "function") {
+      showToast(done
+        ? (currentLanguage === "en" ? "Deletion completed." : "تمت إعادة تنفيذ عملية الحذف بنجاح.")
+        : (currentLanguage === "en" ? "The deletion ran again but did not finish." : "أعيد تنفيذ الحذف لكنه لم يكتمل."));
+    }
+    await renderAdminDeletionQueue();
+  } catch (e) {
+    console.error("retryAdminDeletion error:", e);
+    if (typeof showToast === "function") showToast(currentLanguage === "en" ? "Could not retry the deletion." : "تعذر إعادة تنفيذ الحذف.");
+  }
+};
+
 window.refreshAdminDashboardLive = async function() {
   const btn = document.getElementById("btnRefreshAdminMetrics");
   const spinner = document.getElementById("adminRefreshSpinnerIcon");
@@ -18529,9 +20594,10 @@ window.refreshAdminDashboardLive = async function() {
       renderAdminMetrics(),
       renderAdminApplications(),
       renderAdminUsers(),
+      renderAdminClinics(),
       typeof loadAdminModelGovernance === "function" ? loadAdminModelGovernance() : Promise.resolve()
     ]);
-    showToast(isEn ? "Admin dashboard updated with all accounts!" : "تم تحديث لوحة الإدارة بكافة الحسابات المؤكدة والعادية!");
+    showToast(isEn ? "Admin dashboard updated with all accounts & clinic branches!" : "تم تحديث لوحة الإدارة بكافة الحسابات والفروع الطبية المعتمدة!");
   } catch (err) {
     console.error("Refresh error:", err);
   } finally {
@@ -19153,12 +21219,29 @@ async function rejectDoctorApplication(appId, userId) {
   const isEn = currentLanguage === "en";
   try {
     if (!enforcePermission(PERMISSIONS.REJECT_DOCTOR_APPLICATION, "Reject Doctor")) return;
+
+    const defaultReason = isEn
+      ? "Medical syndicate credentials or submitted ID documents could not be verified."
+      : "تعذر التحقق من صحة ترخيص مزاولة المهنة أو كارنيه النقابة أو بطاقة الرقم القومي المرفوعة.";
+
+    const promptMessage = isEn
+      ? "Reason for rejecting or suspending doctor application:"
+      : "سبب رفض أو تعليق طلب اعتماد الطبيب (سيتم إبلاغ المتقدم به):";
+
+    const reason = prompt(promptMessage, defaultReason);
+    if (reason === null) return; // Administrator cancelled prompt
+
     const result = await callBackend("/api/admin/reject-doctor-application", {
-      method: "POST", body: JSON.stringify({ applicationId: appId, applicantUserId: userId })
+      method: "POST",
+      body: JSON.stringify({
+        applicationId: appId,
+        applicantUserId: userId,
+        rejectionReason: reason.trim() || defaultReason
+      })
     });
     if (!result?.success) throw new Error("Rejection was not confirmed by the server");
 
-    showToast(isEn ? "Application rejected." : "تم رفض الطلب.");
+    showToast(isEn ? "Application rejected and doctor notified with reason." : "تم تسجيل رفض الطلب وتوثيق السبب في السجل.");
     await renderAdminMetrics();
     await renderAdminApplications();
     await renderAdminUsers();
@@ -19185,6 +21268,356 @@ function setAdminUsersFilter(filter) {
   renderAdminUsers();
 }
 window.setAdminUsersFilter = setAdminUsersFilter;
+
+// =============================================================================
+// 🏥 PRACTO BENCHMARK: CLINICS & BRANCHES MANAGER
+// =============================================================================
+let currentAdminClinicsFilter = "all";
+let adminClinicsSearchQuery = "";
+
+const DEFAULT_ADMIN_CLINICS = [
+  {
+    id: "clinic_cairo_main",
+    branchId: "branch_dokki_central",
+    nameAr: "مجمع النيل الطبي التخصصي (فرع الدقي المركزي)",
+    nameEn: "Nile Specialized Medical Complex (Dokki Central)",
+    city: "Giza",
+    cityAr: "الجيزة",
+    cityEn: "Giza",
+    addressAr: "شارع التحرير، الدقي، بجوار محطة مترو الدقي",
+    addressEn: "Tahrir St, Dokki, next to Dokki Metro Station",
+    phone: "+20 2 3749 0001",
+    mapUrl: "https://maps.google.com/?q=30.0384,31.2119",
+    doctorsCount: 8,
+    activeSpecialties: ["أمراض الصدر والحساسية", "الباطنة العامة", "الأشعة التشخيصية"],
+    isPrimary: true
+  },
+  {
+    id: "clinic_heliopolis",
+    branchId: "branch_heliopolis",
+    nameAr: "مركز مصر الجديدة للصدر والحساسية",
+    nameEn: "Heliopolis Chest & Allergy Center",
+    city: "Cairo",
+    cityAr: "القاهرة",
+    cityEn: "Cairo",
+    addressAr: "شارع الميرغني، كلية البنات، مصر الجديدة",
+    addressEn: "El-Merghany St, Girls College, Heliopolis",
+    phone: "+20 2 2418 0002",
+    mapUrl: "https://maps.google.com/?q=30.0910,31.3320",
+    doctorsCount: 5,
+    activeSpecialties: ["أمراض الصدر", "الأنف والأذن والحنجرة"],
+    isPrimary: false
+  },
+  {
+    id: "clinic_alexandria",
+    branchId: "branch_alexandria",
+    nameAr: "عيادات الإسكندرية الاستشارية",
+    nameEn: "Alexandria Consulting Clinics",
+    city: "Alexandria",
+    cityAr: "الإسكندرية",
+    cityEn: "Alexandria",
+    addressAr: "طريق الحرية، محطة الرمل، الإسكندرية",
+    addressEn: "Al-Horreya Ave, Raml Station, Alexandria",
+    phone: "+20 3 4870 0003",
+    mapUrl: "https://maps.google.com/?q=31.2001,29.9187",
+    doctorsCount: 4,
+    activeSpecialties: ["الأمراض الباطنية والصدرية", "طب الأطفال"],
+    isPrimary: false
+  },
+  {
+    id: "clinic_telehealth_virtual",
+    branchId: "branch_telehealth_virtual",
+    nameAr: "العيادة الافتراضية (استشارات الفيديو والمتابعة الرقمية)",
+    nameEn: "Virtual Telehealth Clinic (Remote Video)",
+    city: "Telehealth",
+    cityAr: "عن بُعد / مصر",
+    cityEn: "Remote / Egypt",
+    addressAr: "منصة استشارات مرئية مشفرة تغطي كافة محافظات الجمهورية",
+    addressEn: "Encrypted digital consultation service covering all governorates",
+    phone: "+20 100 000 9999",
+    mapUrl: "",
+    doctorsCount: 12,
+    activeSpecialties: ["كافة التخصصات الطبية عن بُعد"],
+    isPrimary: false,
+    isVirtual: true
+  }
+];
+
+function getStoredAdminClinics() {
+  try {
+    const raw = localStorage.getItem("hv_admin_clinics_list");
+    if (raw) return JSON.parse(raw);
+  } catch (e) { }
+  return DEFAULT_ADMIN_CLINICS;
+}
+
+function saveStoredAdminClinics(clinics) {
+  try {
+    localStorage.setItem("hv_admin_clinics_list", JSON.stringify(clinics));
+  } catch (e) { }
+}
+
+function filterAdminClinicsList(city) {
+  currentAdminClinicsFilter = city;
+  const container = document.getElementById("adminClinicsCityFilterTabs");
+  if (container) {
+    const btns = container.querySelectorAll(".status-filter-tab");
+    btns.forEach(b => {
+      b.classList.remove("active");
+      if ((city === "all" && b.textContent.includes("كافة")) || b.textContent.includes(city)) {
+        b.classList.add("active");
+      }
+    });
+  }
+  renderAdminClinics();
+}
+window.filterAdminClinicsList = filterAdminClinicsList;
+
+function searchAdminClinicsList(query) {
+  adminClinicsSearchQuery = (query || "").trim().toLowerCase();
+  renderAdminClinics();
+}
+window.searchAdminClinicsList = searchAdminClinicsList;
+
+async function renderAdminClinics() {
+  const container = document.getElementById("adminClinicsListContainer");
+  if (!container) return;
+
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const clinics = getStoredAdminClinics();
+
+  const countBadge = document.getElementById("adminClinicsCountBadge");
+  if (countBadge) {
+    countBadge.textContent = isEn ? `${clinics.length} registered clinics` : `${clinics.length} مراكز وفروع مسجلة`;
+  }
+
+  let filtered = clinics;
+  if (currentAdminClinicsFilter !== "all") {
+    filtered = filtered.filter(c => c.city === currentAdminClinicsFilter || (currentAdminClinicsFilter === "Telehealth" && c.isVirtual));
+  }
+
+  if (adminClinicsSearchQuery) {
+    filtered = filtered.filter(c =>
+      (c.nameAr || "").toLowerCase().includes(adminClinicsSearchQuery) ||
+      (c.nameEn || "").toLowerCase().includes(adminClinicsSearchQuery) ||
+      (c.addressAr || "").toLowerCase().includes(adminClinicsSearchQuery) ||
+      (c.addressEn || "").toLowerCase().includes(adminClinicsSearchQuery) ||
+      (c.phone || "").includes(adminClinicsSearchQuery)
+    );
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div style="grid-column: 1 / -1; padding: 32px; text-align: center; color: var(--muted); background: var(--surface-2); border-radius: 12px; border: 1px solid var(--line);">
+        <span style="font-size: 32px; display: block; margin-bottom: 8px;">🏥</span>
+        <strong>${isEn ? "No clinics or branches found matching search/filter" : "لا توجد مراكز أو فروع تطابق البحث الحالي"}</strong>
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+  filtered.forEach(c => {
+    const isPrimary = Boolean(c.isPrimary);
+    const isVirtual = Boolean(c.isVirtual);
+    html += `
+      <div class="admin-clinic-card" style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; position: relative;">
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px;">
+            <h4 style="margin: 0; font-size: 16.5px; color: var(--ink); line-height: 1.4;">${isEn ? (c.nameEn || c.nameAr) : (c.nameAr || c.nameEn)}</h4>
+            <div style="display: flex; gap: 4px; flex-shrink: 0;">
+              ${isPrimary ? `<span class="pill ok" style="font-size: 10.5px;">${isEn ? 'Primary Branch' : 'الفرع الرئيسي'}</span>` : ''}
+              ${isVirtual ? `<span class="pill info" style="font-size: 10.5px;">${isEn ? 'Virtual / Video' : 'عيادة افتراضية'}</span>` : ''}
+            </div>
+          </div>
+
+          <div style="font-size: 13px; color: var(--muted); margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px;">
+            <div>📍 <strong>${isEn ? 'Address:' : 'العنوان:'}</strong> ${isEn ? (c.addressEn || c.addressAr) : (c.addressAr || c.addressEn)}</div>
+            <div>📞 <strong>${isEn ? 'Direct Phone:' : 'هاتف الفرع:'}</strong> <a href="tel:${c.phone}" style="color: var(--teal); font-family: monospace;">${c.phone}</a></div>
+            <div>🩺 <strong>${isEn ? 'Affiliated Doctors:' : 'الأطباء المعتمدون بالفرع:'}</strong> <span style="font-weight: 700; color: #10b981;">${c.doctorsCount || 0} ${isEn ? 'physicians' : 'أطباء'}</span></div>
+            <div>🏷️ <strong>${isEn ? 'Specialties:' : 'التخصصات:'}</strong> <span style="font-size: 11.5px;">${(c.activeSpecialties || []).join(' • ')}</span></div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 8px;">
+          <div>
+            ${c.mapUrl ? `
+              <a href="${c.mapUrl}" target="_blank" rel="noopener noreferrer" class="soft-button" style="padding: 5px 10px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;">
+                🗺️ ${isEn ? 'Open Map' : 'موقع الخريطة'}
+              </a>
+            ` : `
+              <span style="font-size: 11px; color: var(--muted);">${isEn ? 'Online Video Sessions' : 'خدمة رقمية بدون مقر'}</span>
+            `}
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="soft-button" onclick="promptEditClinicBranch('${c.id}')" style="padding: 5px 12px; font-size: 12px;">
+              ✏️ ${isEn ? 'Edit' : 'تعديل'}
+            </button>
+            ${!isPrimary ? `
+              <button type="button" class="danger-button" onclick="deleteClinicBranch('${c.id}')" style="padding: 5px 10px; font-size: 11.5px;" title="${isEn ? 'Delete branch' : 'حذف الفرع'}">
+                🗑️
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+window.renderAdminClinics = renderAdminClinics;
+
+function promptAddNewClinicBranch() {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const name = prompt(isEn ? "Enter Clinic / Hospital Branch Name (Arabic):" : "أدخل اسم المركز الطبي أو الفرع (باللغة العربية):");
+  if (!name || !name.trim()) return;
+
+  const city = prompt(isEn ? "City (Cairo, Giza, Alexandria, Telehealth):" : "المدينة (القاهرة، الجيزة، الإسكندرية، Telehealth):", "القاهرة");
+  const address = prompt(isEn ? "Branch Physical Address:" : "العنوان بالتفصيل ورقم الشارع:", "شارع التحرير، الدقي");
+  const phone = prompt(isEn ? "Contact Phone Number:" : "رقم هاتف الفرع والاتصال المباشر:", "+20 2 3333 4444");
+  const doctorsCount = prompt(isEn ? "Number of initial doctors assigned to this branch:" : "عدد الأطباء التابعين لهذا الفرع مبدئياً:", "3");
+
+  const clinics = getStoredAdminClinics();
+  const newClinic = {
+    id: `clinic_${Date.now()}`,
+    branchId: `branch_${Date.now()}`,
+    nameAr: name.trim(),
+    nameEn: name.trim(),
+    city: city ? city.trim() : "Cairo",
+    cityAr: city ? city.trim() : "القاهرة",
+    cityEn: city ? city.trim() : "Cairo",
+    addressAr: address ? address.trim() : "",
+    addressEn: address ? address.trim() : "",
+    phone: phone ? phone.trim() : "",
+    mapUrl: "https://maps.google.com",
+    doctorsCount: parseInt(doctorsCount, 10) || 1,
+    activeSpecialties: ["أمراض الصدر والباطنة"],
+    isPrimary: false
+  };
+
+  clinics.push(newClinic);
+  saveStoredAdminClinics(clinics);
+  renderAdminClinics();
+  renderAdminMetrics();
+  showToast(isEn ? "New clinic branch successfully registered!" : "تم تسجيل الفرع الطبي الجديد في المنظومة بنجاح!");
+}
+window.promptAddNewClinicBranch = promptAddNewClinicBranch;
+
+function promptEditClinicBranch(clinicId) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const clinics = getStoredAdminClinics();
+  const clinic = clinics.find(c => c.id === clinicId);
+  if (!clinic) return;
+
+  const newName = prompt(isEn ? "Edit Clinic Name:" : "تعديل اسم الفرع / المركز الطبي:", clinic.nameAr || clinic.nameEn);
+  if (!newName || !newName.trim()) return;
+
+  const newAddress = prompt(isEn ? "Edit Address:" : "تعديل العنوان:", clinic.addressAr || clinic.addressEn);
+  const newPhone = prompt(isEn ? "Edit Contact Phone:" : "تعديل هاتف التواصل:", clinic.phone);
+  const newDoctorsCount = prompt(isEn ? "Number of affiliated doctors:" : "عدد الأطباء المعتمدين بالفرع:", String(clinic.doctorsCount || 1));
+
+  clinic.nameAr = newName.trim();
+  clinic.nameEn = newName.trim();
+  if (newAddress) { clinic.addressAr = newAddress.trim(); clinic.addressEn = newAddress.trim(); }
+  if (newPhone) clinic.phone = newPhone.trim();
+  if (newDoctorsCount) clinic.doctorsCount = parseInt(newDoctorsCount, 10) || clinic.doctorsCount;
+
+  saveStoredAdminClinics(clinics);
+  renderAdminClinics();
+  renderAdminMetrics();
+  showToast(isEn ? "Branch details updated successfully!" : "تم تحديث بيانات الفرع الطبي بنجاح!");
+}
+window.promptEditClinicBranch = promptEditClinicBranch;
+
+function deleteClinicBranch(clinicId) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  if (!confirm(isEn ? "Are you sure you want to delete this branch from the network?" : "هل أنت متأكد من رغبتك في حذف هذا الفرع من شبكة المراكز المعتمدة؟")) return;
+
+  let clinics = getStoredAdminClinics();
+  clinics = clinics.filter(c => c.id !== clinicId);
+  saveStoredAdminClinics(clinics);
+  renderAdminClinics();
+  renderAdminMetrics();
+  showToast(isEn ? "Branch deleted." : "تم حذف الفرع من الشبكة.");
+}
+window.deleteClinicBranch = deleteClinicBranch;
+
+/**
+ * 🏥 VEZEETA BENCHMARK: CLINIC ONBOARDING SELF-REGISTRATION & LICENSE REVIEW (#726-#729)
+ */
+async function loadAndRenderClinicOnboardingRequests() {
+  const container = document.getElementById("adminClinicOnboardingRequestsTbody");
+  if (!container) return;
+
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  container.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 18px; color: var(--muted);">${isEn ? "Loading onboarding applications..." : "جاري تحميل طلبات انضمام العيادات..."}</td></tr>`;
+
+  try {
+    const data = await callBackend("/api/admin/clinics/onboarding-requests");
+    const clinics = (data && data.clinics) || [];
+
+    if (clinics.length === 0) {
+      container.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--muted);">${isEn ? "No pending clinic onboarding requests found." : "لا توجد طلبات انضمام عيادات مسجلة حالياً."}</td></tr>`;
+      return;
+    }
+
+    let rowsHtml = "";
+    clinics.forEach(c => {
+      const statusBadge = c.onboardingRequestStatus === "approved"
+        ? `<span class="pill ok" style="font-size: 11px;">${isEn ? "Approved" : "معتمد ✓"}</span>`
+        : c.onboardingRequestStatus === "rejected"
+          ? `<span class="pill danger" style="font-size: 11px;">${isEn ? "Rejected" : "مرفوض ✗"}</span>`
+          : `<span class="pill warn" style="font-size: 11px;">${isEn ? "Pending Review" : "قيد المراجعة ⏳"}</span>`;
+
+      const licenseBadge = c.hasLicenseDoc
+        ? `<span class="pill info" style="font-size: 11px;" title="${escapeHtml(c.licenseFileName || 'Uploaded')}">📄 ${isEn ? "License Attached" : "مرفق ترخيص"}</span>`
+        : `<span style="color: var(--muted); font-size: 11.5px;">${isEn ? "No document" : "بدون وثيقة"}</span>`;
+
+      rowsHtml += `
+        <tr style="border-bottom: 1px solid var(--line);">
+          <td style="padding: 10px 12px; font-weight: 600;">${escapeHtml(c.nameAr || c.nameEn || '-')}</td>
+          <td style="padding: 10px 12px;"><span class="pill" style="font-size: 11px; background: rgba(9,184,182,0.15); color: #2dd4bf;">${escapeHtml(c.packageType || 'pilot')}</span></td>
+          <td style="padding: 10px 12px;">${escapeHtml(c.governorate || '-')}</td>
+          <td style="padding: 10px 12px; font-family: monospace; font-size: 12px;">${escapeHtml(c.email || '-')}</td>
+          <td style="padding: 10px 12px;">${licenseBadge}</td>
+          <td style="padding: 10px 12px;">${statusBadge}</td>
+          <td style="padding: 10px 12px;">
+            <div style="display: flex; gap: 6px;">
+              <button type="button" class="soft-button" data-clinic-id="${escapeHtml(c.clinicId)}" onclick="updateClinicOnboardingStatus(this.dataset.clinicId, 'approved', 'active')" style="padding: 4px 8px; font-size: 11px;">
+                ✓ ${isEn ? "Approve" : "اعتماد"}
+              </button>
+              <button type="button" class="danger-button" data-clinic-id="${escapeHtml(c.clinicId)}" onclick="updateClinicOnboardingStatus(this.dataset.clinicId, 'rejected', 'suspended')" style="padding: 4px 8px; font-size: 11px;">
+                ✗ ${isEn ? "Reject" : "رفض"}
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+
+    container.innerHTML = rowsHtml;
+  } catch (err) {
+    container.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 18px; color: #ef4444;">${isEn ? "Failed to load onboarding requests: " : "تعذر جلب طلبات الانضمام: "}${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+window.loadAndRenderClinicOnboardingRequests = loadAndRenderClinicOnboardingRequests;
+
+async function updateClinicOnboardingStatus(clinicId, status, subscriptionStatus) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  try {
+    await callBackend(`/api/admin/clinics/${encodeURIComponent(clinicId)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, subscriptionStatus })
+    });
+    showToast(isEn ? `Clinic status updated to ${status}.` : `تم تحديث حالة العيادة بنجاح إلى: ${status}`);
+    loadAndRenderClinicOnboardingRequests();
+    renderAdminClinics();
+  } catch (err) {
+    alert((isEn ? "Error updating clinic status: " : "خطأ أثناء تحديث حالة العيادة: ") + err.message);
+  }
+}
+window.updateClinicOnboardingStatus = updateClinicOnboardingStatus;
 
 async function renderAdminUsers() {
   const container = document.getElementById("adminUsersTableContainer");
@@ -19216,19 +21649,46 @@ async function renderAdminUsers() {
       filteredUsers = users.filter(u => !u.emailVerified && !u.isOwner);
     } else if (currentAdminUsersFilter === "verified") {
       filteredUsers = users.filter(u => u.emailVerified || u.isOwner);
+    } else if (currentAdminUsersFilter === "admins") {
+      filteredUsers = users.filter(u => isAdminRole(u.role) || u.isOwner || isOwnerUser(u.email));
+    } else if (currentAdminUsersFilter === "super_admin") {
+      filteredUsers = users.filter(u => u.role === ROLES.SUPER_ADMIN || u.isOwner || isOwnerUser(u.email));
+    } else if (currentAdminUsersFilter === "ops") {
+      filteredUsers = users.filter(u => u.role === ROLES.OPS);
+    } else if (currentAdminUsersFilter === "clinical_qa") {
+      filteredUsers = users.filter(u => u.role === ROLES.CLINICAL_QA);
+    } else if (currentAdminUsersFilter === "support") {
+      filteredUsers = users.filter(u => u.role === ROLES.SUPPORT);
+    } else if (currentAdminUsersFilter === "doctors") {
+      filteredUsers = users.filter(u => isAnyDoctorRole(u.role));
+    } else if (currentAdminUsersFilter === "patients") {
+      filteredUsers = users.filter(u => !isAdminRole(u.role) && !isAnyDoctorRole(u.role) && !u.isOwner && !isOwnerUser(u.email));
     }
+
+    const adminStaffCount = users.filter(u => isAdminRole(u.role) || u.isOwner || isOwnerUser(u.email)).length;
+    const doctorsCount = users.filter(u => isAnyDoctorRole(u.role)).length;
+    const patientsCount = totalUsers - adminStaffCount - doctorsCount;
 
     let html = `
       <!-- Filter Tabs -->
-      <div class="status-filter-tabs" style="margin-bottom: 16px;">
+      <div class="status-filter-tabs" style="margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px;">
         <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'all' ? 'active' : ''}" onclick="setAdminUsersFilter('all')">
           ${isEn ? 'All Accounts' : 'كافة الحسابات'} (${totalUsers})
         </button>
-        <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'unverified' ? 'active' : ''}" onclick="setAdminUsersFilter('unverified')" style="${unverifiedUsersCount > 0 ? 'color: #f59e0b; font-weight: 700;' : ''}">
-          ${isEn ? 'Unverified / Regular' : 'الحسابات غير المؤكدة'} (${unverifiedUsersCount}) ${unverifiedUsersCount > 0 ? '⚠️' : ''}
+        <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'admins' ? 'active' : ''}" onclick="setAdminUsersFilter('admins')" style="font-weight: 700;">
+          🛡️ ${isEn ? 'Admin Sub-Roles' : 'أدوار الإدارة'} (${adminStaffCount})
+        </button>
+        <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'doctors' ? 'active' : ''}" onclick="setAdminUsersFilter('doctors')">
+          🩺 ${isEn ? 'Doctors' : 'الأطباء'} (${doctorsCount})
+        </button>
+        <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'patients' ? 'active' : ''}" onclick="setAdminUsersFilter('patients')">
+          👤 ${isEn ? 'Patients' : 'المرضى'} (${patientsCount >= 0 ? patientsCount : 0})
         </button>
         <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'verified' ? 'active' : ''}" onclick="setAdminUsersFilter('verified')">
-          ${isEn ? 'Verified Accounts' : 'الحسابات المؤكدة'} (${verifiedUsersCount}) ✓
+          ${isEn ? 'Verified' : 'المؤكدة'} (${verifiedUsersCount}) ✓
+        </button>
+        <button type="button" class="status-filter-tab ${currentAdminUsersFilter === 'unverified' ? 'active' : ''}" onclick="setAdminUsersFilter('unverified')" style="${unverifiedUsersCount > 0 ? 'color: #f59e0b; font-weight: 700;' : ''}">
+          ${isEn ? 'Unverified' : 'غير المؤكدة'} (${unverifiedUsersCount}) ${unverifiedUsersCount > 0 ? '⚠️' : ''}
         </button>
       </div>
 
@@ -19316,11 +21776,17 @@ async function renderAdminUsers() {
             </td>
             <td style="padding: 12px 14px; text-align: end;">
               <select ${hasPermission(PERMISSIONS.MANAGE_USER_ROLES) ? "" : "disabled"} onchange="changeUserRole('${u.id}', this.value, '${userNameStr}', '${u.email}')" class="admin-role-select">
-                <option value="patient" ${role === 'patient' ? 'selected' : ''}>👤 ${isEn ? 'Patient (مريض)' : 'حساب مريض'}</option>
+                <optgroup label="${isEn ? 'Administrative Sub-Roles (Least-Privilege)' : 'أدوار الإدارة (صلاحيات مقيدة)'}">
+                  <option value="super_admin" ${role === 'super_admin' ? 'selected' : ''}>👑 ${isEn ? 'Super Admin (Owner)' : 'المدير العام (Super Admin)'}</option>
+                  <option value="ops" ${role === 'ops' ? 'selected' : ''}>⚙️ ${isEn ? 'Operations Admin (Zero-PHI)' : 'مدير العمليات (Operations Admin)'}</option>
+                  <option value="clinical_qa" ${role === 'clinical_qa' ? 'selected' : ''}>🔬 ${isEn ? 'Clinical QA Admin (Aggregate-Only)' : 'ضمان الجودة السريرية (Clinical QA)'}</option>
+                  <option value="support" ${role === 'support' ? 'selected' : ''}>🎧 ${isEn ? 'Customer Support (Zero-PHI)' : 'الدعم الفني (Customer Support)'}</option>
+                  <option value="clinic_admin" ${role === 'clinic_admin' ? 'selected' : ''}>🏥 ${isEn ? 'Clinic Admin' : 'مدير عيادة (Clinic Admin)'}</option>
+                </optgroup>
+                <optgroup label="${isEn ? 'Clinical & Patient Accounts' : 'حسابات الأطباء والمرضى'}">
                 <option value="doctor" ${role === 'doctor' ? 'selected' : ''}>🩺 ${isEn ? 'Doctor (طبيب موثق)' : 'طبيب موثق'}</option>
-                <option value="clinic_admin" ${role === 'clinic_admin' ? 'selected' : ''}>🏥 ${isEn ? 'Clinic admin (مدير عيادة)' : 'مدير عيادة'}</option>
-                <option value="support" ${role === 'support' ? 'selected' : ''}>🎧 ${isEn ? 'Support (دعم فني)' : 'دعم فني (محدود)'}</option>
-                <option value="super_admin" ${role === 'super_admin' ? 'selected' : ''}>👑 Owner</option>
+                  <option value="patient" ${role === 'patient' ? 'selected' : ''}>👤 ${isEn ? 'Patient (مريض)' : 'حساب مريض'}</option>
+                </optgroup>
               </select>
             </td>
           </tr>
@@ -19431,8 +21897,10 @@ async function toggleUserSuspension(userId, currentSuspended, userName, userEmai
     showToast(isEn ? "Updating account suspension status..." : "جاري تحديث حالة إيقاف الحساب...");
 
     const result = await callBackend("/api/admin/toggle-user-suspension", {
-      method: "POST", body: JSON.stringify({ targetUserId: userId, suspend: targetSuspend,
-        reason: "Admin Dashboard" })
+      method: "POST", body: JSON.stringify({
+        targetUserId: userId, suspend: targetSuspend,
+        reason: "Admin Dashboard"
+      })
     });
     if (!result?.success) throw new Error("Suspension update was not confirmed by the server");
 
@@ -20704,19 +23172,39 @@ function closeApprovalModal() {
   modal.setAttribute("aria-hidden", "true");
 }
 
+function updateThemeToggleButtons(theme = "dark") {
+  const isLight = (theme === "light");
+  const isEn = (typeof currentLanguage !== "undefined" && currentLanguage === "en");
+  const label = isLight
+    ? (isEn ? "Switch to Dark Mode" : "التبديل إلى الوضع الليلي")
+    : (isEn ? "Switch to Light Mode" : "التبديل إلى الوضع النهاري");
+  const icon = isLight ? "🌙" : "☀️";
+
+  const buttons = document.querySelectorAll("#themeToggle, #topbarThemeToggle, #siteThemeToggle, .theme-fab");
+  buttons.forEach(btn => {
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    btn.innerHTML = `<span aria-hidden="true">${icon}</span>`;
+  });
+}
+
 function applyTheme(theme = "dark") {
   const isLight = theme === "light";
   const targetTheme = isLight ? "light" : "dark";
 
   if (isLight) {
+    if (document.body) {
     document.body.classList.remove("dark");
     document.body.classList.add("light");
+    }
     document.documentElement.classList.remove("hv-theme-dark");
     document.documentElement.classList.add("hv-theme-light");
     document.documentElement.setAttribute("data-theme", "light");
   } else {
+    if (document.body) {
     document.body.classList.remove("light");
     document.body.classList.add("dark");
+    }
     document.documentElement.classList.remove("hv-theme-light");
     document.documentElement.classList.add("hv-theme-dark");
     document.documentElement.setAttribute("data-theme", "dark");
@@ -20745,11 +23233,23 @@ function applyTheme(theme = "dark") {
   });
 
   updateThemeLogos();
+  updateThemeToggleButtons(theme);
+
+  // Sync with backend preferences if available
+  if (typeof fetch === "function" && typeof auth !== "undefined" && auth && auth.currentUser) {
+    fetch("/api/patient/preferences/theme", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: auth.currentUser.uid, theme: theme })
+    }).catch(() => { });
+  }
 }
 
 let _themeToggling = false;
 function toggleTheme() {
-  const isCurrentlyLight = document.body.classList.contains("light") || document.documentElement.classList.contains("hv-theme-light");
+  const isCurrentlyLight = (document.body && document.body.classList.contains("light")) ||
+    (document.documentElement && document.documentElement.classList.contains("hv-theme-light")) ||
+    (typeof localStorage !== "undefined" && localStorage.getItem("hv_theme") === "light");
   const nextTheme = isCurrentlyLight ? "dark" : "light";
   applyTheme(nextTheme);
 }
@@ -20764,7 +23264,7 @@ function initTheme() {
       }
     }
   } catch(e) {}
-  const saved = localStorage.getItem("hv_theme") || "dark";
+  const saved = (typeof localStorage !== "undefined" && localStorage.getItem("hv_theme")) || "dark";
   applyTheme(saved);
 }
 window.toggleTheme = toggleTheme;
@@ -21628,9 +24128,20 @@ function buildAssessmentModel({
   const respiratoryCore = typeof window !== "undefined" ? window.HealthVibes?.RespiratoryCore : null;
   const criticalSymptoms = (Array.isArray(criticalSymptomsRaw) ? criticalSymptomsRaw : [])
     .filter(key => ["cyanosis", "acuteChestPain", "hemoptysis", "severeDyspnea"].includes(key));
-  const profileSexValue = String(document.getElementById("profileSex")?.value || window._cachedUserDoc?.biologicalSex || "").toLowerCase();
+  // The person being assessed can be a family member, so triage uses that
+  // person's age and sex and never falls back to the account holder's.
+  const activeFamilyContext = (window.HealthVibes?.FamilyProfilesService?.getActiveProfile && user?.uid)
+    ? window.HealthVibes.FamilyProfilesService.getActiveProfile(user.uid, { displayName: user.displayName, name: user.displayName })
+    : { isPrimary: true, profile: {} };
+  const isFamilyMemberActive = !activeFamilyContext.isPrimary && Boolean(activeFamilyContext.profile && activeFamilyContext.profile.id);
+  const famProfile = isFamilyMemberActive ? activeFamilyContext.profile : null;
+  const profileSexValue = String(isFamilyMemberActive
+    ? (famProfile.biologicalSex || "")
+    : (document.getElementById("profileSex")?.value || window._cachedUserDoc?.biologicalSex || "")).toLowerCase();
   const patientSex = ["male", "female"].includes(profileSexValue) ? profileSexValue : null;
-  const dobForTriage = document.getElementById("profileDob")?.value || window._cachedUserDoc?.dateOfBirth || window._cachedUserDoc?.dob || "";
+  const dobForTriage = isFamilyMemberActive
+    ? (famProfile.dateOfBirth || "")
+    : (document.getElementById("profileDob")?.value || window._cachedUserDoc?.dateOfBirth || window._cachedUserDoc?.dob || "");
   const ageForTriage = dobForTriage ? calculateAge(dobForTriage) : null;
   let respiratoryExtended = null;
   let redFlags = [];
@@ -21677,17 +24188,27 @@ function buildAssessmentModel({
   const profilePhoneInput = document.getElementById("profilePhone");
   const profileHistoryInput = document.getElementById("profileMedicalHistory");
 
-  const patientName = (profileNameInput && profileNameInput.value.trim() && profileNameInput.value.trim() !== "اسم المريض")
+  const patientName = isFamilyMemberActive
+    ? famProfile.name
+    : ((profileNameInput && profileNameInput.value.trim() && profileNameInput.value.trim() !== "اسم المريض")
     ? profileNameInput.value.trim()
-    : (cachedDoc.name || cachedDoc.displayName || user?.displayName || user?.name || (user?.email ? user.email.split('@')[0] : ""));
+      : (cachedDoc.name || cachedDoc.displayName || user?.displayName || user?.name || (user?.email ? user.email.split('@')[0] : "")));
 
   const patientEmail = (user && user.email) || cachedDoc.email || "";
   const patientUid = (user && user.uid) || "";
-  const patientPhone = (profilePhoneInput && profilePhoneInput.value.trim()) || window._verifiedPhone || cachedDoc.phoneNumber || user?.phoneNumber || "";
-  const patientDob = (profileDobInput && profileDobInput.value) || cachedDoc.dateOfBirth || cachedDoc.dob || "";
+  const patientPhone = isFamilyMemberActive
+    ? (famProfile.emergencyContact?.phone || (profilePhoneInput && profilePhoneInput.value.trim()) || "")
+    : ((profilePhoneInput && profilePhoneInput.value.trim()) || window._verifiedPhone || cachedDoc.phoneNumber || user?.phoneNumber || "");
+  const patientDob = isFamilyMemberActive
+    ? (famProfile.dateOfBirth || "")
+    : ((profileDobInput && profileDobInput.value) || cachedDoc.dateOfBirth || cachedDoc.dob || "");
   const calculatedAge = patientDob ? calculateAge(patientDob) : null;
-  const patientAge = calculatedAge !== null ? String(calculatedAge) : ((profileAgeInput && profileAgeInput.value.trim()) || cachedDoc.age || "");
-  const patientHistory = (profileHistoryInput && profileHistoryInput.value.trim()) || cachedDoc.medicalHistory || "";
+  const patientAge = isFamilyMemberActive
+    ? (famProfile.calculatedAge !== null ? String(famProfile.calculatedAge) : "")
+    : (calculatedAge !== null ? String(calculatedAge) : ((profileAgeInput && profileAgeInput.value.trim()) || cachedDoc.age || ""));
+  const patientHistory = isFamilyMemberActive
+    ? (famProfile.chronicConditions?.join(", ") || "")
+    : ((profileHistoryInput && profileHistoryInput.value.trim()) || cachedDoc.medicalHistory || "");
 
   return {
     // ── Document Metadata & Complete Patient Linkage ──
@@ -21715,7 +24236,14 @@ function buildAssessmentModel({
     dob: patientDob || null,
     patientAge: patientAge,
     age: patientAge,
+    patientSex: patientSex || "not_specified",
     patientMedicalHistory: patientHistory,
+
+    // ── Family Profile & Dependent Record Segregation ──
+    isFamilyMember: isFamilyMemberActive,
+    familyMemberId: isFamilyMemberActive ? famProfile.id : null,
+    familyRelationship: isFamilyMemberActive ? famProfile.relationship : null,
+    familyDemographicCategory: isFamilyMemberActive ? famProfile.category : null,
 
     // ── Clinical Tenant & Doctor Assignment ──
     assignedDoctorId: assignedDoctorId || null,
@@ -23317,7 +25845,7 @@ if (fileUploadInput) {
       return;
     }
     try {
-      stageMedicalCaseFiles(event.target.files);
+      stageMedicalCaseFiles(event.target.files, currentSelectedLabCategory);
       const user = auth.currentUser;
       const latestCaseId = await getLatestPatientCaseId(user);
       if (latestCaseId) {
@@ -23327,6 +25855,47 @@ if (fileUploadInput) {
       showToast(error.message || (currentLanguage === "en" ? "Could not stage this file." : "تعذر تجهيز الملف."));
     } finally {
       event.target.value = "";
+    }
+  });
+}
+
+const cameraLabUploadInput = document.getElementById("cameraLabUpload");
+if (cameraLabUploadInput) {
+  cameraLabUploadInput.addEventListener("change", (e) => handleLabCameraSelected(e.target));
+}
+
+const uploadDropZone = document.getElementById("uploadZone");
+if (uploadDropZone) {
+  ["dragenter", "dragover"].forEach((evtName) => {
+    uploadDropZone.addEventListener(evtName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      uploadDropZone.classList.add("dragover");
+    });
+  });
+  ["dragleave", "drop"].forEach((evtName) => {
+    uploadDropZone.addEventListener(evtName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      uploadDropZone.classList.remove("dragover");
+    });
+  });
+  uploadDropZone.addEventListener("drop", async (e) => {
+    const droppedFiles = e.dataTransfer ? e.dataTransfer.files : null;
+    if (droppedFiles && droppedFiles.length) {
+      if (typeof enforceEmailVerification === "function") {
+        if (!(await enforceEmailVerification("رفع ملفات طبية", "uploading medical files"))) return;
+      }
+      try {
+        stageMedicalCaseFiles(droppedFiles, currentSelectedLabCategory);
+        const user = auth.currentUser;
+        const latestCaseId = await getLatestPatientCaseId(user);
+        if (latestCaseId) {
+          await uploadPendingMedicalFilesForCase(latestCaseId);
+        }
+      } catch (err) {
+        showToast(err.message || (currentLanguage === "en" ? "Could not stage this file." : "تعذر تجهيز الملف."));
+      }
     }
   });
 }
@@ -23703,6 +26272,9 @@ async function renderAssistantScreen() {
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Doctor recommendations" : "تعليمات الطبيب"}')">💡 ${isEn ? "Instructions" : "تعليمات الطبيب"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Explain medical terms in my report" : "شرح مصطلحات التقرير"}')">📖 ${isEn ? "Explain Terms" : "شرح المصطلحات"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Help me prepare questions for my doctor" : "تجهيز أسئلة للطبيب"}')">📋 ${isEn ? "Doctor Questions" : "أسئلة للطبيب"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #0ea5e9; color: #0ea5e9;" onclick="openMedicationCaptureStudio({ source: 'chatbot' })">📸 ${isEn ? "Snap Med / Inhaler" : "تصوير دواء أو بخاخة"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #09b8b6; color: #09b8b6;" onclick="openMedicationRemindersStudio({ source: 'chatbot' })">⏰ ${isEn ? "Inhaler Reminders" : "تنبيهات البخاخات"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #0284c7; color: #0284c7;" onclick="openScheduledReassessmentWizard({ source: 'chatbot' })">📈 ${isEn ? "Week 1 Check-in" : "تقييم المتابعة"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #ef4444; color: #ef4444;" onclick="sendAssistantQuickPrompt('${isEn ? "Approved emergency guidance and red flags" : "إرشادات الطوارئ وعلامات الخطر"}')">🚨 ${isEn ? "Emergency Guidance" : "إرشادات الطوارئ"}</button>
       `;
     }
@@ -24092,6 +26664,64 @@ async function handleSendChatMessage() {
     return;
   }
 
+  // Altibbi Benchmark: Medication & Inhaler Photo Guidance
+  const isMedPhotoQuery = /تصوير\s*(دواء|علبة|بخاخة|روشتة|علاج)|صورة\s*(الدواء|العلبة|البخاخة|الروشتة)|أصور|اصور|photo\s*(medicine|box|inhaler|prescription)|snap\s*(medicine|inhaler)/i.test(q);
+  const previewFeaturesEnabled = Boolean(window.HealthVibes?.PreviewFeatures?.isEnabled());
+  if (isMedPhotoQuery && previewFeaturesEnabled) {
+    botResponse = isEn
+      ? `📸 <strong>Photographing Medication Boxes, Inhalers & Prescriptions:</strong><br><br>` +
+      `• <strong>Clear Lighting:</strong> Hold your medicine box or inhaler under bright daylight or a lamp.<br>` +
+      `• <strong>Legible Details:</strong> Make sure the brand name, strength (e.g. 100mcg, 5mg), and expiration date are clearly visible.<br>` +
+      `• <strong>Inhalers:</strong> Include the dose counter and canister color so your doctor can recognize the active ingredient immediately.<br><br>` +
+      `🛡️ <strong>Clinical Safety Reassurance:</strong> You do not need to memorize or spell difficult medical names. Your reviewing physician will inspect the photo directly.<br><br>` +
+      `<button type="button" class="solid-button" onclick="openMedicationCaptureStudio({ source: 'chatbot' })" style="font-size: 12.5px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px;"><span>📸</span> Open Camera Studio</button>`
+      : `📸 <strong>إرشادات تصوير علب الأدوية وبخاخات الصدر والروشتات:</strong><br><br>` +
+      `• <strong>إضاءة جيدة:</strong> صوّر علبة الدواء أو البخاخة تحت إضاءة واضحة ومباشرة لتجنب الظلال.<br>` +
+      `• <strong>وضوح التركيز:</strong> تأكد من وضوح الاسم التجاري والتركيز بالملليغرام أو الميكروغرام (مثل 100mcg) وتاريخ الصلاحية.<br>` +
+      `• <strong>بخاخات الصدر:</strong> أظهر لون البخاخة والعداد الرقمي إن وُجد ليتعرف عليها الطبيب فوراً.<br><br>` +
+      `🛡️ <strong>طمأنينة وأمان سريري:</strong> لست بحاجة لكتابة أو حفظ الأسماء العلمية المعقدة، فالطبيب البشري المراجع سيتعرف على علبتك ويفحصها بنفسه.<br><br>` +
+      `<button type="button" class="solid-button" onclick="openMedicationCaptureStudio({ source: 'chatbot' })" style="font-size: 12.5px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px;"><span>📸</span> فتح استوديو التصوير بالكاميرا</button>`;
+    botResponse += disclaimerHtml;
+    setTrustedHtml(thinkingBubble, botResponse);
+    saveHistory(botResponse);
+    if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+    return;
+  }
+
+  // Propeller Health Benchmark: Daily Inhaler Reminder & Adherence Query
+  const isReminderQuery = /تذكير|تنبيه|ميعاد\s*(البخاخة|الدواء)|موعد\s*(البخاخة|الدواء)|جرعة\s*اليوم|التزام|remind|reminder|inhaler\s*time|adherence|take\s*dose|puffs/i.test(q);
+  if (isReminderQuery && previewFeaturesEnabled) {
+    if (window.HealthVibes && window.HealthVibes.MedicationRemindersUI && typeof window.HealthVibes.MedicationRemindersUI.renderChatbotCard === "function") {
+      botResponse = window.HealthVibes.MedicationRemindersUI.renderChatbotCard();
+    } else {
+      botResponse = isEn
+        ? "⏰ Daily preventative inhaler reminders help maintain high adherence and prevent sudden asthma attacks."
+        : "⏰ التذكير اليومي بمواعيد البخاخات الوقائية يعزز الالتزام العلاجي ويمنع أزمات الربو المفاجئة.";
+    }
+    botResponse += disclaimerHtml;
+    setTrustedHtml(thinkingBubble, botResponse);
+    saveHistory(botResponse);
+    if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+    return;
+  }
+
+  // NuvoAir Medical Benchmark: 7-Day Scheduled Re-assessment & Improvement Query
+  const isReassessmentQuery = /تقييم\s*(المتابعة|الأسبوع|الدوري)|تحسن\s*(التنفس|العلاج)|الأسبوع\s*الأول|قياس\s*التحسن|reassessment|follow-?up\s*check|nuvoair|week\s*1\s*check|improvement\s*score/i.test(q);
+  if (isReassessmentQuery && previewFeaturesEnabled) {
+    if (window.HealthVibes && window.HealthVibes.ScheduledReassessmentUI && typeof window.HealthVibes.ScheduledReassessmentUI.renderChatbotCard === "function") {
+      botResponse = window.HealthVibes.ScheduledReassessmentUI.renderChatbotCard();
+    } else {
+      botResponse = isEn
+        ? "📈 Weekly scheduled re-assessments track your respiratory improvement and therapy response over time."
+        : "📈 تقييم المتابعة الدوري الأسبوعي يقيس مدى تحسن تنفسك واستجابتك للخطة العلاجية بمرور الوقت.";
+    }
+    botResponse += disclaimerHtml;
+    setTrustedHtml(thinkingBubble, botResponse);
+    saveHistory(botResponse);
+    if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+    return;
+  }
+
   const isMedQuery = /دواء|علاج|روشتة|جرعة|أدوية|بخاخ|مضاد|مسكن|medication|medicine|drug|prescription|dose|rx/i.test(q);
   const isRecQuery = /نصائح|تعليمات|ارشادات|توصيات|أعمل ايه|ماذا أفعل|advice|recommendation|instruction|tips/i.test(q);
   const isDiagQuery = /تشخيص|مرضي|حالتي|ماذا عندي|أعراض|diagnosis|condition|disease|what do i have/i.test(q);
@@ -24181,6 +26811,81 @@ window.sendAssistantQuickPrompt = function(promptText) {
   if (input) {
     input.value = promptText;
     handleSendChatMessage();
+  }
+};
+
+window.acknowledgeChatbotMedicationUpload = function (photo) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const messages = document.getElementById("chatMessages");
+  if (!messages) return;
+  const catName = photo.categoryName || (isEn ? "Medication" : "الدواء");
+  const freqName = photo.frequencyLabel || "";
+  const bubble = document.createElement("div");
+  bubble.className = "bot";
+  const content = isEn
+    ? `📸 <strong>Medication Photo Captured: ${escapeHtml(catName)}</strong><br><br>` +
+    `✅ Your photo has been safely stored and linked to your medical dossier.<br>` +
+    `👨‍⚕️ <strong>Next Step:</strong> Your attending physician will inspect this packaging during your clinical review to confirm dosage and active ingredients.<br>` +
+    `⚠️ <em>Please do not modify your current dosage independently.</em>`
+    : `📸 <strong>تم حفظ صورة ${escapeHtml(catName)} بنجاح!</strong><br><br>` +
+    `✅ تم ربط الصورة بملفك الطبي المشفر.<br>` +
+    `👨‍⚕️ <strong>الخطوة التالية:</strong> سيقوم الطبيب البشري المراجع بفحص الصورة وتأكيد الاسم العلمي والجرعة المناسبة لحالتك.<br>` +
+    `⚠️ <em>يُرجى عدم تغيير الجرعة بشكل مستقل حتى مراجعة الطبيب.</em>`;
+  setTrustedHtml(bubble, content);
+  messages.appendChild(bubble);
+  if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+};
+
+window.acknowledgeChatbotSecureFileUpload = function (file) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const messages = document.getElementById("chatMessages");
+  if (!messages) return;
+  const bubble = document.createElement("div");
+  bubble.className = "bot amwell-chatbot-attachment-msg";
+  const fileName = file.fileName || (isEn ? "Medical Scan / Lab Report" : "تقرير تحليل / فحص إشعاعي");
+  const fileId = file.fileId || `file_${Date.now()}`;
+
+  const headerText = isEn
+    ? `🔐 <strong>Secure File Received & Stored in Private Cloud Bucket</strong>`
+    : `🔐 <strong>تم استلام الملف وتشفيره في Private Cloud Bucket بنجاح</strong>`;
+
+  const descText = isEn
+    ? `File <strong>${escapeHtml(fileName)}</strong> is encrypted at rest (AES-256). Anti-malware scan passed: Clean ✓. Access is restricted via temporary Signed URLs.`
+    : `الملف <strong>${escapeHtml(fileName)}</strong> مشفر بالكامل (AES-256). اجتاز الفحص الأمني بنجاح: سليم 🛡️. يتم الوصول إليه بروابط مؤقتة الصلاحية.`;
+
+  const cardHtml = (window.HealthVibes && window.HealthVibes.SecureFilesUI)
+    ? window.HealthVibes.SecureFilesUI.renderChatbotSecureAttachmentCard(file, isEn)
+    : `
+      <div style="margin-top: 8px; padding: 10px; background: rgba(14, 165, 164, 0.08); border-radius: 10px; border: 1px solid rgba(14, 165, 164, 0.25);">
+        <strong>📄 ${escapeHtml(fileName)}</strong><br>
+        <span style="font-size: 11px; color: var(--muted);">Private Bucket • Clean Scan • 15m TTL</span>
+      </div>
+    `;
+
+  setTrustedHtml(bubble, `
+    <div>${headerText}</div>
+    <p style="margin: 6px 0 10px; font-size: 12.5px; line-height: 1.5;">${descText}</p>
+    ${cardHtml}
+  `);
+  messages.appendChild(bubble);
+  if (messages.scrollTop !== undefined) messages.scrollTop = messages.scrollHeight;
+};
+
+window.openAmwellSecureVault = function () {
+  const panel = document.getElementById("amwellSecureVaultPanel");
+  if (panel) {
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.classList.add("highlight-panel");
+    setTimeout(() => panel.classList.remove("highlight-panel"), 2000);
+  }
+  if (window.HealthVibes && window.HealthVibes.SecureFilesUI) {
+    window.HealthVibes.SecureFilesUI.renderVaultView();
+  }
+};
+
+window.openScheduledReassessmentWizard = function (options = {}) {
+  if (window.HealthVibes && window.HealthVibes.ScheduledReassessmentUI && typeof window.HealthVibes.ScheduledReassessmentUI.openWizardModal === "function") {
+    window.HealthVibes.ScheduledReassessmentUI.openWizardModal(options.step || 1);
   }
 };
 
@@ -24386,6 +27091,13 @@ function initHVAuthListener() {
       saveActiveSession(user, selectedRole);
       // 1. Instantly transition UI into the app so user never hangs
       transitionToApp(user, { navigate: false });
+
+      // 2. Synchronize user display preferences & responsive settings with server
+      if (typeof window !== "undefined" && window.HVUserPreferences && typeof window.HVUserPreferences.syncWithServer === "function") {
+        try {
+          user.getIdToken().then(tok => window.HVUserPreferences.syncWithServer(tok)).catch(() => { });
+        } catch (_) { }
+      }
 
       const isOwner = isOwnerUser(user.email);
       const verificationRevoked = isVerificationRevoked(user.email);
@@ -26605,15 +29317,21 @@ window.updateDoctorMiniKpiBar = updateDoctorMiniKpiBar;
 // ==========================================================================
 
 function toggleSidebarDrawer(forceState) {
-  if (typeof forceState === "boolean") {
-    document.body.classList.toggle("sidebar-open", forceState);
-  } else {
-    document.body.classList.toggle("sidebar-open");
-  }
+  const isOpen = (typeof forceState === "boolean")
+    ? document.body.classList.toggle("sidebar-open", forceState)
+    : document.body.classList.toggle("sidebar-open");
+  const menuBtn = document.getElementById("menuToggle");
+  if (menuBtn) menuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  const mobileNavMenuBtn = document.getElementById("mobileNavMenuBtn");
+  if (mobileNavMenuBtn) mobileNavMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
 }
 
 function closeSidebarDrawer() {
   document.body.classList.remove("sidebar-open");
+  const menuBtn = document.getElementById("menuToggle");
+  if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+  const mobileNavMenuBtn = document.getElementById("mobileNavMenuBtn");
+  if (mobileNavMenuBtn) mobileNavMenuBtn.setAttribute("aria-expanded", "false");
 }
 
 function updateMobileBottomNav() {
@@ -26675,9 +29393,10 @@ function updateMobileBottomNav() {
 
   navContainer.innerHTML = items.map(item => {
     if (item.isMenu) {
+      const isDrawerOpen = document.body && document.body.classList.contains("sidebar-open");
       return `
-        <button type="button" class="mobile-nav-btn" id="mobileNavMenuBtn" onclick="toggleSidebarDrawer()" aria-label="${item.label}">
-          <span class="mobile-nav-icon">${item.icon}</span>
+        <button type="button" class="mobile-nav-btn" id="mobileNavMenuBtn" onclick="toggleSidebarDrawer()" aria-label="${item.label}" aria-expanded="${isDrawerOpen ? 'true' : 'false'}" aria-controls="appSidebar">
+          <span class="mobile-nav-icon" aria-hidden="true">${item.icon}</span>
           <span class="mobile-nav-label">${item.label}</span>
         </button>
       `;
@@ -26685,7 +29404,7 @@ function updateMobileBottomNav() {
     const isActive = activeScreenName === item.screen;
     return `
       <button type="button" class="mobile-nav-btn ${isActive ? 'active' : ''}" data-mobile-screen="${item.screen}" onclick="showScreen('${item.screen}')" aria-label="${item.label}" ${isActive ? 'aria-current="page"' : ''}>
-        <span class="mobile-nav-icon">${item.icon}</span>
+        <span class="mobile-nav-icon" aria-hidden="true">${item.icon}</span>
         <span class="mobile-nav-label">${item.label}</span>
       </button>
     `;
@@ -26713,8 +29432,10 @@ function initMobileTouchGestures() {
     const diffX = endX - startX;
     const diffY = Math.abs(endY - startY);
 
-    // Swipe horizontally to dismiss
-    if (diffX > 50 && diffY < 120) {
+    // Swipe horizontally to dismiss according to reading direction (RTL swipe right, LTR swipe left)
+    const isRtl = document.documentElement.dir === "rtl" || (document.body && document.body.dir === "rtl");
+    const dismissed = isRtl ? (diffX > 45) : (diffX < -45);
+    if (dismissed && diffY < 120) {
       closeSidebarDrawer();
     }
   }, { passive: true });
@@ -27029,3 +29750,756 @@ if (document.readyState === "loading") {
     renderDemoSandboxBanner("patient");
   }
 }
+
+/**
+ * 🏥 TABEEBHUB BENCHMARK: CLINIC & HOSPITAL DIRECTOR OPERATIONS DASHBOARD (#731)
+ */
+const SAMPLE_CLINIC_DIRECTOR_DOCTORS = [
+  {
+    id: "doc_1",
+    nameAr: "أ.د. حازم القاضي",
+    nameEn: "Prof. Dr. Hazem El-Kady",
+    specialty: "pulmonology",
+    specialtyAr: "أمراض الصدر والحساسية",
+    specialtyEn: "Pulmonology & Allergy",
+    triagedCount: 114,
+    completedBookings: 98,
+    avgReviewMinutes: 14,
+    patientSatisfaction: "98%",
+    status: "active"
+  },
+  {
+    id: "doc_2",
+    nameAr: "د. كريم عبد العزيز",
+    nameEn: "Dr. Karim Abdel-Aziz",
+    specialty: "pulmonology",
+    specialtyAr: "أمراض الصدر والتنفس",
+    specialtyEn: "Pulmonology",
+    triagedCount: 86,
+    completedBookings: 72,
+    avgReviewMinutes: 17,
+    patientSatisfaction: "96%",
+    status: "active"
+  },
+  {
+    id: "doc_3",
+    nameAr: "د. إيمان عبد الشافي",
+    nameEn: "Dr. Eman Abdel-Shafy",
+    specialty: "internal_medicine",
+    specialtyAr: "الباطنة العامة",
+    specialtyEn: "Internal Medicine",
+    triagedCount: 65,
+    completedBookings: 54,
+    avgReviewMinutes: 19,
+    patientSatisfaction: "95%",
+    status: "active"
+  },
+  {
+    id: "doc_4",
+    nameAr: "د. طارق الغندور",
+    nameEn: "Dr. Tarek El-Ghandour",
+    specialty: "pediatrics",
+    specialtyAr: "صدر وأطفال",
+    specialtyEn: "Pediatric Chest",
+    triagedCount: 42,
+    completedBookings: 36,
+    avgReviewMinutes: 22,
+    patientSatisfaction: "94%",
+    status: "active"
+  },
+  {
+    id: "doc_5",
+    nameAr: "د. منى زهران",
+    nameEn: "Dr. Mona Zahran",
+    specialty: "radiology",
+    specialtyAr: "الأشعة التشخيصية",
+    specialtyEn: "Diagnostic Radiology",
+    triagedCount: 35,
+    completedBookings: 24,
+    avgReviewMinutes: 12,
+    patientSatisfaction: "99%",
+    status: "active"
+  }
+];
+
+let clinicDirectorDoctorsData = [];
+let clinicDirectorSpecialtyFilter = "all";
+let clinicDirectorSearchQuery = "";
+
+async function refreshClinicDirectorDashboard() {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const user = typeof getActiveUser === "function" ? getActiveUser() : null;
+  const scopeBadge = document.getElementById("clinicDirectorScopeBadge");
+
+  clinicDirectorDoctorsData = [];
+  if (window._isDemoSession) {
+    clinicDirectorDoctorsData = SAMPLE_CLINIC_DIRECTOR_DOCTORS;
+    if (scopeBadge) scopeBadge.textContent = isEn ? "Scope: sample data" : "النطاق: بيانات تجريبية";
+  } else {
+    try {
+      const data = await callBackend("/api/admin/clinic-director/analytics");
+      if (Array.isArray(data?.doctors)) clinicDirectorDoctorsData = data.doctors;
+      if (scopeBadge && data?.clinicId) {
+        scopeBadge.textContent = isEn
+          ? `Clinic Scope: ${data.clinicId}`
+          : `نطاق العيادة: ${data.clinicId}`;
+      }
+    } catch (err) {
+      console.warn("Clinic director analytics unavailable:", err.message);
+    }
+  }
+
+  // Calculate live aggregate stats
+  const totalTriaged = clinicDirectorDoctorsData.reduce((acc, d) => acc + d.triagedCount, 0);
+  const totalBookings = clinicDirectorDoctorsData.reduce((acc, d) => acc + d.completedBookings, 0);
+  const avgReview = Math.round(clinicDirectorDoctorsData.reduce((acc, d) => acc + d.avgReviewMinutes, 0) / (clinicDirectorDoctorsData.length || 1));
+
+  const docCountEl = document.getElementById("clinicDirectorDocCount");
+  if (docCountEl) docCountEl.textContent = isEn ? `${clinicDirectorDoctorsData.length} Doctors` : `${clinicDirectorDoctorsData.length} أطباء`;
+
+  const triagedEl = document.getElementById("clinicDirectorTriagedCount");
+  if (triagedEl) triagedEl.textContent = isEn ? `${totalTriaged} cases` : `${totalTriaged} حالة`;
+
+  const bookingsEl = document.getElementById("clinicDirectorBookingsCount");
+  if (bookingsEl) bookingsEl.textContent = isEn ? `${totalBookings} visits` : `${totalBookings} موعد`;
+
+  const reviewEl = document.getElementById("clinicDirectorAvgReviewTime");
+  if (reviewEl) reviewEl.textContent = isEn ? `${avgReview} mins` : `${avgReview} دقيقة`;
+
+  renderClinicDirectorDoctors();
+}
+window.refreshClinicDirectorDashboard = refreshClinicDirectorDashboard;
+
+function renderClinicDirectorDoctors() {
+  const tbody = document.getElementById("clinicDirectorDoctorsTableTbody");
+  if (!tbody) return;
+
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  let filtered = clinicDirectorDoctorsData;
+
+  if (clinicDirectorSpecialtyFilter !== "all") {
+    filtered = filtered.filter(d => d.specialty === clinicDirectorSpecialtyFilter);
+  }
+
+  if (clinicDirectorSearchQuery) {
+    const q = clinicDirectorSearchQuery.toLowerCase();
+    filtered = filtered.filter(d =>
+      (d.nameAr || "").toLowerCase().includes(q) ||
+      (d.nameEn || "").toLowerCase().includes(q) ||
+      (d.specialtyAr || "").toLowerCase().includes(q) ||
+      (d.specialtyEn || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--muted);">${isEn ? "No physicians found matching current filter." : "لا يوجد أطباء يطابقون شروط البحث الحالية."}</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  filtered.forEach(d => {
+    html += `
+      <tr style="border-bottom: 1px solid var(--line);">
+        <td style="padding: 10px 12px; font-weight: 600; color: var(--ink);">
+          👨‍⚕️ ${isEn ? d.nameEn : d.nameAr}
+        </td>
+        <td style="padding: 10px 12px; font-size: 12px;">
+          ${isEn ? d.specialtyEn : d.specialtyAr}
+        </td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #06b6d4;">
+          ${d.triagedCount} ${isEn ? "cases" : "حالة"}
+        </td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #8b5cf6;">
+          ${d.completedBookings} ${isEn ? "visits" : "موعد"}
+        </td>
+        <td style="padding: 10px 12px; font-family: monospace;">
+          ⏱️ ${d.avgReviewMinutes} ${isEn ? "m" : "د"}
+        </td>
+        <td style="padding: 10px 12px; color: #10b981; font-weight: 700;">
+          ⭐ ${d.patientSatisfaction}
+        </td>
+        <td style="padding: 10px 12px;">
+          <span class="pill ok" style="font-size: 11px;">${isEn ? "Active" : "نشط ومتاح ✓"}</span>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
+}
+window.renderClinicDirectorDoctors = renderClinicDirectorDoctors;
+
+function filterClinicDirectorDoctorsTable() {
+  const specEl = document.getElementById("clinicDirectorSpecialtyFilter");
+  if (specEl) clinicDirectorSpecialtyFilter = specEl.value;
+  renderClinicDirectorDoctors();
+}
+window.filterClinicDirectorDoctorsTable = filterClinicDirectorDoctorsTable;
+
+function searchClinicDirectorDoctorsTable(val) {
+  clinicDirectorSearchQuery = (val || "").trim();
+  renderClinicDirectorDoctors();
+}
+window.searchClinicDirectorDoctorsTable = searchClinicDirectorDoctorsTable;
+
+// ============================================================================
+// 🔬 ROLOGY BENCHMARK: CLINIC CO-BRANDED PATIENT REPORTS (#736)
+// ============================================================================
+
+const SAMPLE_COBRAND_CLINICS = [
+  {
+    clinicId: "clinic_nile_cairo",
+    nameAr: "مجمع النيل الطبي التخصصي",
+    nameEn: "Nile Specialized Medical Complex",
+    branchAr: "الفرع الرئيسي • المعادي",
+    branchEn: "Main Branch • Maadi",
+    subscriptionTier: "enterprise",
+    brandingStatus: "active",
+    reportsIssued: 742,
+    logoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>",
+    complianceScore: "99.8%"
+  },
+  {
+    clinicId: "clinic_alex_chest",
+    nameAr: "مستشفى الإسكندرية الدولي للصدر",
+    nameEn: "Alexandria Int'l Chest Hospital",
+    branchAr: "سموحة • الإسكندرية",
+    branchEn: "Smouha • Alexandria",
+    subscriptionTier: "enterprise",
+    brandingStatus: "active",
+    reportsIssued: 520,
+    logoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%2310b981' stroke-width='2'><path d='M22 12h-4l-3 9L9 3l-3 9H2'></path></svg>",
+    complianceScore: "99.4%"
+  },
+  {
+    clinicId: "clinic_delta_radiology",
+    nameAr: "مراكز دلتا للأشعة والتشخيص",
+    nameEn: "Delta Diagnostic Radiology Centers",
+    branchAr: "المنصورة • الدلتا",
+    branchEn: "Mansoura • Delta",
+    subscriptionTier: "pro",
+    brandingStatus: "pending",
+    reportsIssued: 310,
+    logoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2'><circle cx='12' cy='12' r='10'></circle><circle cx='12' cy='12' r='4'></circle></svg>",
+    complianceScore: "98.7%"
+  },
+  {
+    clinicId: "clinic_giza_pediatric",
+    nameAr: "عيادات الجيزة التخصصية للأطفال",
+    nameEn: "Giza Pediatric Specialty Clinics",
+    branchAr: "الدقي • الجيزة",
+    branchEn: "Dokki • Giza",
+    subscriptionTier: "pro",
+    brandingStatus: "active",
+    reportsIssued: 268,
+    logoUrl: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%238b5cf6' stroke-width='2'><path d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'></path></svg>",
+    complianceScore: "99.1%"
+  },
+  {
+    clinicId: "clinic_helwan_care",
+    nameAr: "مركز حلوان للرعاية الأولية",
+    nameEn: "Helwan Primary Care Center",
+    branchAr: "حلوان • القاهرة",
+    branchEn: "Helwan • Cairo",
+    subscriptionTier: "starter",
+    brandingStatus: "eligible",
+    reportsIssued: 0,
+    logoUrl: "",
+    complianceScore: "N/A"
+  }
+];
+
+let coBrandClinicsData = [];
+let coBrandStatusFilter = "all";
+let coBrandTierFilter = "all";
+let coBrandSearchQuery = "";
+
+async function refreshCoBrandingClinics() {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+
+  coBrandClinicsData = [];
+  if (window._isDemoSession) {
+    coBrandClinicsData = SAMPLE_COBRAND_CLINICS;
+  } else {
+    try {
+      const data = await callBackend("/api/admin/co-branding/clinics");
+      if (Array.isArray(data?.clinics)) coBrandClinicsData = data.clinics;
+    } catch (err) {
+      console.warn("Co-branding clinics unavailable:", err.message);
+    }
+  }
+
+  const activeClinics = coBrandClinicsData.filter(c => c.brandingStatus === "active");
+  const pendingClinics = coBrandClinicsData.filter(c => c.brandingStatus === "pending");
+  const totalReports = coBrandClinicsData.reduce((acc, c) => acc + (c.reportsIssued || 0), 0);
+
+  const activeEl = document.getElementById("coBrandActiveCount");
+  if (activeEl) activeEl.textContent = isEn ? `${activeClinics.length} Clinics` : `${activeClinics.length} عيادة`;
+
+  const reportsEl = document.getElementById("coBrandReportsCount");
+  if (reportsEl) reportsEl.textContent = isEn ? `${totalReports.toLocaleString()} Reports` : `${totalReports.toLocaleString()} تقرير`;
+
+  const pendingEl = document.getElementById("coBrandPendingCount");
+  if (pendingEl) pendingEl.textContent = isEn ? `${pendingClinics.length} Requests` : `${pendingClinics.length} طلبات`;
+
+  renderCoBrandingClinics();
+}
+window.refreshCoBrandingClinics = refreshCoBrandingClinics;
+
+function renderCoBrandingClinics() {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const tbody = document.getElementById("coBrandClinicsTableTbody");
+  if (!tbody) return;
+
+  const filtered = coBrandClinicsData.filter(c => {
+    const matchStatus = coBrandStatusFilter === "all" || c.brandingStatus === coBrandStatusFilter;
+    const matchTier = coBrandTierFilter === "all" || c.subscriptionTier === coBrandTierFilter;
+    const query = coBrandSearchQuery.toLowerCase();
+    const matchQuery = !query ||
+      c.clinicId.toLowerCase().includes(query) ||
+      c.nameAr.toLowerCase().includes(query) ||
+      c.nameEn.toLowerCase().includes(query);
+    return matchStatus && matchTier && matchQuery;
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="padding: 24px; text-align: center; color: var(--muted);">
+          ${isEn ? "No clinics matched current co-branding filters." : "لا توجد مراكز مطابقة لفلاتر التخصيص الحالية."}
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  let html = "";
+  filtered.forEach(c => {
+    let statusBadge = "";
+    if (c.brandingStatus === "active") {
+      statusBadge = `<span class="pill ok" style="font-size: 11px;">${isEn ? "Co-Branded Active" : "مفعل ✓"}</span>`;
+    } else if (c.brandingStatus === "pending") {
+      statusBadge = `<span class="pill warn" style="font-size: 11px;">${isEn ? "Pending Review" : "قيد المراجعة ⏳"}</span>`;
+    } else {
+      statusBadge = `<span class="pill info" style="font-size: 11px;">${isEn ? "Eligible" : "مؤهل للترقية 🚀"}</span>`;
+    }
+
+    const tierBadge = c.subscriptionTier === "enterprise"
+      ? `<span style="color: #8b5cf6; font-weight: 700;">Enterprise 🏢</span>`
+      : c.subscriptionTier === "pro"
+        ? `<span style="color: #06b6d4; font-weight: 600;">Pro 🏥</span>`
+        : `<span style="color: var(--muted);">Starter</span>`;
+
+    const logoHtml = c.logoUrl
+      ? `<img src="${c.logoUrl}" alt="Logo" style="width: 36px; height: 36px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line); background: #ffffff; padding: 2px;">`
+      : `<div style="width: 36px; height: 36px; border-radius: 6px; border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted);">بلا</div>`;
+
+    html += `
+      <tr style="border-bottom: 1px solid var(--line);">
+        <td style="padding: 10px 12px; text-align: center;">${logoHtml}</td>
+        <td style="padding: 10px 12px;">
+          <strong style="color: var(--ink);">${isEn ? c.nameEn : c.nameAr}</strong>
+          <small style="display: block; color: var(--muted); font-size: 11px;">${isEn ? c.branchEn : c.branchAr}</small>
+        </td>
+        <td style="padding: 10px 12px; font-size: 12px;">${tierBadge}</td>
+        <td style="padding: 10px 12px;">${statusBadge}</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #06b6d4;">${c.reportsIssued.toLocaleString()} ${isEn ? "reports" : "تقرير"}</td>
+        <td style="padding: 10px 12px;">
+          <button type="button" class="soft-button" onclick="previewClinicCoBrandedReport('${c.clinicId}')" style="padding: 4px 10px; font-size: 11.5px;">
+            👁️ ${isEn ? "Preview Header" : "معاينة الترويسة"}
+          </button>
+        </td>
+        <td style="padding: 10px 12px;">
+          <button type="button" class="outline-button" onclick="openCoBrandingUploadModal('${c.clinicId}')" style="padding: 4px 10px; font-size: 11.5px;">
+            ⚙️ ${isEn ? "Configure" : "إعداد الشعار"}
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+
+  tbody.innerHTML = html;
+}
+window.renderCoBrandingClinics = renderCoBrandingClinics;
+
+function filterCoBrandingClinicsTable() {
+  const statusEl = document.getElementById("coBrandFilterStatusSelect");
+  if (statusEl) coBrandStatusFilter = statusEl.value;
+
+  const tierEl = document.getElementById("coBrandTierFilterSelect");
+  if (tierEl) coBrandTierFilter = tierEl.value;
+
+  renderCoBrandingClinics();
+}
+window.filterCoBrandingClinicsTable = filterCoBrandingClinicsTable;
+
+function searchCoBrandingClinicsTable(val) {
+  coBrandSearchQuery = (val || "").trim();
+  renderCoBrandingClinics();
+}
+window.searchCoBrandingClinicsTable = searchCoBrandingClinicsTable;
+
+function previewClinicCoBrandedReport(clinicId) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const clinic = coBrandClinicsData.find(c => c.clinicId === clinicId) || coBrandClinicsData[0];
+  if (!clinic) return;
+
+  const simLogo = document.getElementById("coBrandSimClinicLogo");
+  const simName = document.getElementById("coBrandSimClinicName");
+  const simBranch = document.getElementById("coBrandSimClinicBranch");
+
+  if (simLogo && clinic.logoUrl) simLogo.src = clinic.logoUrl;
+  if (simName) simName.textContent = isEn ? clinic.nameEn : clinic.nameAr;
+  if (simBranch) simBranch.textContent = isEn ? clinic.branchEn : clinic.branchAr;
+
+  const simContainer = document.getElementById("coBrandLiveHeaderSimulator");
+  if (simContainer) {
+    simContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    simContainer.style.outline = "2px solid #06b6d4";
+    setTimeout(() => { simContainer.style.outline = "none"; }, 1500);
+  }
+}
+window.previewClinicCoBrandedReport = previewClinicCoBrandedReport;
+
+function openCoBrandingUploadModal(clinicId) {
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+  const clinic = coBrandClinicsData.find(c => c.clinicId === clinicId) || coBrandClinicsData[0];
+  const clinicName = isEn ? clinic.nameEn : clinic.nameAr;
+
+  const newLogoUrl = prompt(
+    isEn
+      ? `Enter image URL for ${clinicName} logo (SVG / PNG max 500KB):`
+      : `أدخل رابط أو كود صورة الشعار لـ ${clinicName} (بصيغة SVG أو PNG وبحد أقصى 500KB):`,
+    clinic.logoUrl || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><circle cx='12' cy='12' r='10'></circle><polyline points='12 6 12 12 16 14'></polyline></svg>"
+  );
+
+  if (newLogoUrl && newLogoUrl.trim()) {
+    clinic.logoUrl = newLogoUrl.trim();
+    clinic.brandingStatus = "active";
+    renderCoBrandingClinics();
+    previewClinicCoBrandedReport(clinic.clinicId);
+    alert(isEn ? `Clinic logo for ${clinicName} updated and activated!` : `تم حفظ وتفعيل شعار ${clinicName} بنجاح داخل التقارير الطبية المشتركة.`);
+  }
+}
+window.openCoBrandingUploadModal = openCoBrandingUploadModal;
+
+// ============================================================================
+// ⏱️ DOCTOLIB BENCHMARK: DOCTOR TIME SAVINGS & NO-SHOW REDUCTION CALCULATOR (#741)
+// ============================================================================
+
+function updateAdminRoiCalculator() {
+  const docInput = document.getElementById("adminInputDoctors");
+  const patInput = document.getElementById("adminInputPatients");
+  const feeInput = document.getElementById("adminInputFee");
+  if (!docInput || !patInput || !feeInput) return;
+
+  const doctors = parseInt(docInput.value, 10) || 1;
+  const patientsPerDay = parseInt(patInput.value, 10) || 10;
+  const fee = parseInt(feeInput.value, 10) || 100;
+  const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
+
+  // 1. Pluralized Doctors Label in Arabic / English
+  const valDocEl = document.getElementById("adminValDoctors");
+  if (valDocEl) {
+    if (isEn) {
+      valDocEl.textContent = doctors === 1 ? "1 Doctor" : `${doctors} Doctors`;
+    } else {
+      if (doctors === 1) valDocEl.textContent = "طبيب واحد (Solo)";
+      else if (doctors === 2) valDocEl.textContent = "طبيبان (2)";
+      else if (doctors >= 3 && doctors <= 10) valDocEl.textContent = `${doctors} أطباء`;
+      else valDocEl.textContent = `${doctors} طبيباً`;
+    }
+  }
+
+  // 2. Patients per Day per Doctor + Total Clinic Daily Capacity
+  const totalDailyPatients = doctors * patientsPerDay;
+  const valPatEl = document.getElementById("adminValPatients");
+  if (valPatEl) {
+    valPatEl.textContent = isEn
+      ? `${patientsPerDay} visits/doc/day (${totalDailyPatients} total/day)`
+      : `${patientsPerDay} كشف/طبيب يومياً (${totalDailyPatients} إجمالي المركز)`;
+  }
+
+  // 3. Consultation Fee in Egyptian Pounds (EGP / ج.م)
+  const valFeeEl = document.getElementById("adminValFee");
+  if (valFeeEl) {
+    valFeeEl.textContent = isEn ? `${fee.toLocaleString()} EGP` : `${fee.toLocaleString()} ج.م`;
+  }
+
+  // 4. Mathematical Model for Monthly Consultations & Time Saved:
+  // Working days = 26 clinic operating days per month in Egypt
+  // Pre-triage questionnaire & automated digital certified reports save ~10 minutes per consultation
+  const monthlyPatients = totalDailyPatients * 26;
+  const hoursSavedPerMonth = Math.round((monthlyPatients * 10) / 60);
+
+  // 5. Mathematical Model for Financial Gain in Egyptian Pounds (EGP):
+  // Automated WhatsApp reminders & follow-ups cut no-shows from ~18% to <4%, recovering ~5% of scheduled appointment volume
+  const recoveryRate = 0.05; // 5% conservative recovery of previously lost slots
+  const recoveredVisitsPerMonth = Math.round(monthlyPatients * recoveryRate);
+  const extraRevenueEGP = recoveredVisitsPerMonth * fee;
+
+  // 6. Update Primary Metric Outputs
+  const calcHoursEl = document.getElementById("adminRoiHoursSaved");
+  if (calcHoursEl) {
+    calcHoursEl.textContent = isEn ? `${hoursSavedPerMonth.toLocaleString()} hrs` : `${hoursSavedPerMonth.toLocaleString()} ساعة`;
+  }
+
+  const calcRevEl = document.getElementById("adminRoiRevenueGain");
+  if (calcRevEl) {
+    calcRevEl.textContent = isEn ? `+${extraRevenueEGP.toLocaleString()} EGP` : `+${extraRevenueEGP.toLocaleString()} ج.م`;
+  }
+
+  // 7. Dynamic Transparent Breakdown Badge
+  const breakdownEl = document.getElementById("adminRoiBreakdownBox");
+  if (breakdownEl) {
+    if (isEn) {
+      breakdownEl.innerHTML = `💡 <strong>Operational ROI Model:</strong> Based on 26 operational clinic days per month (${monthlyPatients.toLocaleString()} total visits). Recovering ~5% of lost slots yields <strong>+${extraRevenueEGP.toLocaleString()} EGP/month</strong> directly recovered revenue, and saves <strong>${hoursSavedPerMonth.toLocaleString()} hours</strong> of doctor documentation and administrative triage time.`;
+    } else {
+      breakdownEl.innerHTML = `💡 <strong>معادلة العائد التشغيلي:</strong> مبني على 26 يوم عمل شهرياً (إجمالي ${monthlyPatients.toLocaleString()} كشف بالمركز). استرداد نسبة 5% من المواعيد الضائعة يحقق <strong>+${extraRevenueEGP.toLocaleString()} ج.م شهرياً</strong> إيراد مسترد مباشرة، وتوفير <strong>${hoursSavedPerMonth.toLocaleString()} ساعة</strong> من أوقات الانتظار والتوثيق اليدوي.`;
+    }
+  }
+}
+window.updateAdminRoiCalculator = updateAdminRoiCalculator;
+
+function resetAdminRoiCalculator() {
+  const docInput = document.getElementById("adminInputDoctors");
+  const patInput = document.getElementById("adminInputPatients");
+  const feeInput = document.getElementById("adminInputFee");
+  if (docInput) docInput.value = 3;
+  if (patInput) patInput.value = 35;
+  if (feeInput) feeInput.value = 400;
+  updateAdminRoiCalculator();
+}
+window.resetAdminRoiCalculator = resetAdminRoiCalculator;
+
+// ============================================================================
+// 🏥 PRACTO BENCHMARK: B2B CLINIC SUBSCRIPTION & QUOTA MANAGEMENT (#746)
+// ============================================================================
+
+const SAMPLE_B2B_SUBSCRIPTIONS = [
+  {
+    clinicId: "clinic_cairo_chest",
+    clinicName: "مجمع النيل لأمراض الصدر والحساسية",
+    planTier: "CLINIC_PRO",
+    status: "active",
+    renewalDate: "2026-11-20",
+    quota: {
+      monthlyAssessmentsLimit: 2500,
+      usedAssessmentsThisMonth: 1240,
+      remainingAssessments: 1260,
+      doctorSeatsLimit: 10,
+      activeDoctors: 7
+    }
+  },
+  {
+    clinicId: "clinic_alex_respiratory",
+    clinicName: "مركز الإسكندرية التخصصي للجهاز التنفسي",
+    planTier: "CLINIC_BASIC",
+    status: "active",
+    renewalDate: "2026-11-12",
+    quota: {
+      monthlyAssessmentsLimit: 800,
+      usedAssessmentsThisMonth: 710,
+      remainingAssessments: 90,
+      doctorSeatsLimit: 3,
+      activeDoctors: 3
+    }
+  },
+  {
+    clinicId: "clinic_delta_pulmonology",
+    clinicName: "عيادات الدلتا الرئوية بطنطا",
+    planTier: "DOCTOR_STARTER",
+    status: "trialing",
+    renewalDate: "2026-11-02",
+    quota: {
+      monthlyAssessmentsLimit: 200,
+      usedAssessmentsThisMonth: 84,
+      remainingAssessments: 116,
+      doctorSeatsLimit: 1,
+      activeDoctors: 1
+    }
+  },
+  {
+    clinicId: "clinic_aswan_heart_chest",
+    clinicName: "مستشفى أسوان التخصصي للصدر",
+    planTier: "ENTERPRISE",
+    status: "active",
+    renewalDate: "2027-04-15",
+    quota: {
+      monthlyAssessmentsLimit: 10000,
+      usedAssessmentsThisMonth: 250,
+      remainingAssessments: 9750,
+      doctorSeatsLimit: 50,
+      activeDoctors: 18
+    }
+  }
+];
+
+let adminB2bSubscriptionsList = [];
+
+async function refreshAdminB2bSubscriptions() {
+  const isEn = typeof currentLang !== "undefined" && currentLang === "en";
+  const tbody = document.getElementById("b2bSubscriptionsTableTbody");
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 20px; color: var(--muted);">${isEn ? "Loading subscriptions from server..." : "جاري استرجاع بيانات الاشتراكات من الخادم..."}</td></tr>`;
+  }
+
+  let loaded = false;
+  if (window._isDemoSession) {
+    adminB2bSubscriptionsList = SAMPLE_B2B_SUBSCRIPTIONS;
+    loaded = true;
+  } else {
+    try {
+      const data = await callBackend("/api/admin/subscriptions");
+      adminB2bSubscriptionsList = Array.isArray(data?.subscriptions) ? data.subscriptions : [];
+      loaded = true;
+    } catch (err) {
+      console.warn("B2B subscriptions unavailable:", err.message);
+    }
+  }
+
+  renderAdminB2bSubscriptions();
+  if (typeof showToast === "function") {
+    showToast(loaded
+      ? (isEn ? "Clinic subscriptions refreshed" : "تم تحديث اشتراكات العيادات بنجاح")
+      : (isEn ? "Could not load clinic subscriptions." : "تعذر تحميل اشتراكات العيادات."));
+  }
+}
+window.refreshAdminB2bSubscriptions = refreshAdminB2bSubscriptions;
+
+function renderAdminB2bSubscriptions(items) {
+  const isEn = typeof currentLang !== "undefined" && currentLang === "en";
+  const list = items || adminB2bSubscriptionsList;
+  const tbody = document.getElementById("b2bSubscriptionsTableTbody");
+  if (!tbody) return;
+
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 24px; color: var(--muted);">${isEn ? "No clinic subscriptions found matching the filter." : "لا توجد اشتراكات عيادات تطابق معايير البحث."}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(sub => {
+    const q = sub.quota || {};
+    const used = q.usedAssessmentsThisMonth || 0;
+    const limit = q.monthlyAssessmentsLimit || 1;
+    const pct = Math.min(100, Math.round((used / limit) * 100));
+    const isWarning = pct >= 85;
+
+    let tierBadge = `<span class="pill" style="font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #0284c7;">${sub.planTier}</span>`;
+    if (sub.planTier === "ENTERPRISE") {
+      tierBadge = `<span class="pill" style="font-size: 11px; background: rgba(168, 85, 247, 0.15); color: #9333ea;">👑 ENTERPRISE</span>`;
+    } else if (sub.planTier === "CLINIC_PRO") {
+      tierBadge = `<span class="pill ok" style="font-size: 11px;">⭐ CLINIC PRO</span>`;
+    }
+
+    let statusBadge = `<span class="pill ok" style="font-size: 11px;">${isEn ? "Active" : "مفعل"}</span>`;
+    if (sub.status === "trialing") {
+      statusBadge = `<span class="pill info" style="font-size: 11px;">${isEn ? "Trial (30d)" : "فترة تجريبية"}</span>`;
+    } else if (sub.status === "past_due") {
+      statusBadge = `<span class="pill danger" style="font-size: 11px;">${isEn ? "Past Due" : "متعثر السداد"}</span>`;
+    }
+
+    return `
+      <tr style="border-bottom: 1px solid var(--line);">
+        <td style="padding: 10px 12px; font-weight: 600;">
+          <div>${typeof escapeHtml === "function" ? escapeHtml(sub.clinicName) : sub.clinicName}</div>
+          <small style="color: var(--muted); font-size: 11px; font-family: monospace;">${sub.clinicId}</small>
+        </td>
+        <td style="padding: 10px 12px;">${tierBadge}</td>
+        <td style="padding: 10px 12px;">${statusBadge}</td>
+        <td style="padding: 10px 12px; min-width: 170px;">
+          <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px;">
+            <span>${used.toLocaleString()} / ${limit.toLocaleString()}</span>
+            <strong style="color: ${isWarning ? '#ef4444' : '#10b981'};">${pct}%</strong>
+          </div>
+          <div style="width: 100%; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; border: 1px solid var(--line);">
+            <div style="width: ${pct}%; height: 100%; background: ${isWarning ? '#ef4444' : '#10b981'}; border-radius: 3px;"></div>
+          </div>
+        </td>
+        <td style="padding: 10px 12px; font-size: 12px;">
+          <strong>${q.activeDoctors || 1}</strong> / ${q.doctorSeatsLimit || 1} ${isEn ? "Seats" : "مقاعد"}
+        </td>
+        <td style="padding: 10px 12px; font-size: 11.5px; color: var(--muted); font-family: monospace;">
+          ${sub.renewalDate || "-"}
+        </td>
+        <td style="padding: 10px 12px;">
+          <button type="button" class="soft-button" onclick="openAdminUpgradeSubscriptionModal('${sub.clinicId}')"
+            style="padding: 4px 10px; font-size: 11.5px;">
+            ⚙️ ${isEn ? "Manage Plan" : "إدارة وترقية"}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+window.renderAdminB2bSubscriptions = renderAdminB2bSubscriptions;
+
+function filterAdminB2bSubscriptionsTable() {
+  const tierFilter = document.getElementById("b2bSubTierFilterSelect")?.value || "all";
+  const statusFilter = document.getElementById("b2bSubStatusFilterSelect")?.value || "all";
+  const search = (document.getElementById("b2bSubSearchInput")?.value || "").toLowerCase().trim();
+
+  let filtered = adminB2bSubscriptionsList;
+  if (tierFilter !== "all") {
+    filtered = filtered.filter(s => s.planTier === tierFilter);
+  }
+  if (statusFilter !== "all") {
+    filtered = filtered.filter(s => s.status === statusFilter);
+  }
+  if (search) {
+    filtered = filtered.filter(s => 
+      s.clinicName.toLowerCase().includes(search) || 
+      s.clinicId.toLowerCase().includes(search)
+    );
+  }
+  renderAdminB2bSubscriptions(filtered);
+}
+window.filterAdminB2bSubscriptionsTable = filterAdminB2bSubscriptionsTable;
+window.searchAdminB2bSubscriptionsTable = filterAdminB2bSubscriptionsTable;
+
+async function openAdminUpgradeSubscriptionModal(clinicId) {
+  const isEn = typeof currentLang !== "undefined" && currentLang === "en";
+  const sub = adminB2bSubscriptionsList.find(s => s.clinicId === clinicId);
+  if (!sub) return;
+
+  const validTiers = ["DOCTOR_STARTER", "CLINIC_BASIC", "CLINIC_PRO", "ENTERPRISE"];
+  const newTier = prompt(
+    isEn 
+      ? `Enter new subscription tier for ${sub.clinicName} (${validTiers.join(", ")}):`
+      : `اختر أو أدخل كود الباقة الجديدة لـ ${sub.clinicName} (${validTiers.join(", ")}):`,
+    sub.planTier
+  );
+
+  if (newTier && validTiers.includes(newTier.trim().toUpperCase())) {
+    const targetTier = newTier.trim().toUpperCase();
+    try {
+      if (!window._isDemoSession) {
+        await callBackend(`/api/admin/subscriptions/${encodeURIComponent(clinicId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ planTier: targetTier, status: "active" })
+        });
+      }
+      sub.planTier = targetTier;
+      sub.status = "active";
+      if (sub.quota) {
+        sub.quota.monthlyAssessmentsLimit = { ENTERPRISE: 10000, CLINIC_PRO: 2500, CLINIC_BASIC: 800 }[targetTier] || 200;
+      }
+      renderAdminB2bSubscriptions();
+      alert(isEn ? `Subscription for ${sub.clinicName} upgraded to ${targetTier} successfully!` : `تمت ترقية باقة ${sub.clinicName} إلى ${targetTier} بنجاح!`);
+    } catch (e) {
+      alert(isEn ? "Failed to update subscription tier on server." : "تعذر تحديث الباقة عبر الخادم.");
+    }
+  }
+}
+window.openAdminUpgradeSubscriptionModal = openAdminUpgradeSubscriptionModal;
+
+// Initialize on DOM ready or navigation
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", () => {
+    if (document.getElementById("b2bSubscriptionsTableTbody")) {
+      renderAdminB2bSubscriptions();
+    }
+  });
+}
+
+

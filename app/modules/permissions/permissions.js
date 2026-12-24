@@ -47,7 +47,10 @@
     VIEW_SYSTEM_METRICS: "view:system_metrics",
     MANAGE_SYSTEM_SETTINGS: "manage:system_settings",
     VIEW_CLINICAL_METRICS_AGGREGATE: "view:clinical_metrics_aggregate",
-    VIEW_SUPPORT_QUEUE: "view:support_queue"
+    VIEW_SUPPORT_QUEUE: "view:support_queue",
+    VIEW_CLINICS: "view:clinics",
+    MANAGE_CLINICS: "manage:clinics",
+    MANAGE_CLINIC_DOCTORS: "manage:clinic_doctors"
   };
 
   const ROLE_PERMISSIONS_MAP = {
@@ -78,24 +81,29 @@
       PERMISSIONS.REJECT_DOCTOR_APPLICATION,
       PERMISSIONS.MANAGE_AI_MODELS,
       PERMISSIONS.MANAGE_USERS,
-      PERMISSIONS.VIEW_SYSTEM_METRICS
+      PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.VIEW_CLINICS,
+      PERMISSIONS.MANAGE_CLINIC_DOCTORS
     ],
     [ROLES.OPS]: [
       PERMISSIONS.VIEW_ADMIN_DASHBOARD,
       PERMISSIONS.VIEW_SYSTEM_METRICS,
       PERMISSIONS.MANAGE_SYSTEM_SETTINGS,
-      PERMISSIONS.VIEW_AUDIT_LOG
+      PERMISSIONS.VIEW_AUDIT_LOG,
+      PERMISSIONS.VIEW_CLINICS
     ],
     [ROLES.CLINICAL_QA]: [
       PERMISSIONS.VIEW_ADMIN_DASHBOARD,
       PERMISSIONS.VIEW_SYSTEM_METRICS,
       PERMISSIONS.MANAGE_AI_MODELS,
       PERMISSIONS.VIEW_CLINICAL_METRICS_AGGREGATE,
-      PERMISSIONS.VIEW_AUDIT_LOG
+      PERMISSIONS.VIEW_AUDIT_LOG,
+      PERMISSIONS.VIEW_CLINICS
     ],
     [ROLES.SUPPORT]: [
       PERMISSIONS.VIEW_SYSTEM_METRICS,
-      PERMISSIONS.VIEW_SUPPORT_QUEUE
+      PERMISSIONS.VIEW_SUPPORT_QUEUE,
+      PERMISSIONS.VIEW_CLINICS
     ],
     [ROLES.SUPER_ADMIN]: [
       PERMISSIONS.VIEW_ADMIN_DASHBOARD,
@@ -109,7 +117,10 @@
       PERMISSIONS.MANAGE_SYSTEM_SETTINGS,
       PERMISSIONS.VIEW_CLINICAL_METRICS_AGGREGATE,
       PERMISSIONS.VIEW_PATIENT_DASHBOARD,
-      PERMISSIONS.VIEW_OWN_CASES
+      PERMISSIONS.VIEW_OWN_CASES,
+      PERMISSIONS.VIEW_CLINICS,
+      PERMISSIONS.MANAGE_CLINICS,
+      PERMISSIONS.MANAGE_CLINIC_DOCTORS
     ]
   };
 
@@ -124,11 +135,11 @@
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.DOCTOR]: [
-      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
+      "doctor", "doctor-schedule", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report", "verify",
+      "profile", "history", "appointments", "feedback", "doctor", "doctor-schedule", "report", "admin", "audit", "kpi", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.OPS]: [
@@ -143,7 +154,7 @@
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
       "history", "appointments", "feedback", "assistant", "verification",
-      "doctor", "kpi", "report", "admin", "audit", "verify-report", "verify",
+      "doctor", "doctor-schedule", "kpi", "report", "admin", "audit", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ]
   };
@@ -151,12 +162,12 @@
   const AUTH_REQUIRED_SCREENS = [
     "consent", "profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "report",
-    "verification", "doctor", "kpi", "admin", "audit",
+    "verification", "doctor", "doctor-schedule", "kpi", "admin", "audit",
     "diabetes", "hypertension", "blood-disorders", "obesity"
   ];
 
   const VERIFICATION_REQUIRED_SCREENS = [
-    "assessment", "result", "doctor", "admin", "audit", "kpi", "report"
+    "assessment", "result", "doctor", "doctor-schedule", "admin", "audit", "kpi", "report"
   ];
 
   const CONSENT_REQUIRED_SCREENS = ["assessment"];

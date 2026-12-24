@@ -77,9 +77,20 @@ async function verifyTimelineAccess(requestingUser = {}, targetPatientId, db = n
     ['badr46694@gmail.com', 'mohammedabdelrouf85@gmail.com', 'mennamahmoudtawfik281@gmail.com', 'sondoselbehery287@gmail.com'].includes(String(requestingUser.email).toLowerCase())
   );
 
-  // 1. Patient accessing their own clinical timeline
+  // 1. Patient accessing their own clinical timeline or managing a dependent family member
   if (requesterUid === targetPatientId) {
     return { authorized: true, isClinician: false, isPatient: true };
+  }
+  if (db) {
+    try {
+      const requesterDoc = await db.collection('users').doc(requesterUid).get();
+      if (requesterDoc.exists) {
+        const family = requesterDoc.data()?.familyMembers || [];
+        if (family.some(m => m.id === targetPatientId)) {
+          return { authorized: true, isClinician: false, isPatient: true, isFamilyGuardian: true };
+        }
+      }
+    } catch (_) {}
   }
 
   // 1.1 Strict Least-Privilege Guard (PRD Page 13):
@@ -408,22 +419,45 @@ function normalizeAttachment(fileData, fileId) {
   const dateStr = String(ts).slice(0, 10);
   const fileName = fileData.fileName || fileData.name || 'ملف فحص طبي';
   const sizeFormatted = formatBytes(fileData.fileSize || fileData.size);
+  const isRadiology = Boolean(fileData.modality || fileData.category === 'chest_radiology' || fileData.isRadiology);
+  const isLab = !isRadiology && Boolean(fileData.labCategory);
+  const catAr = fileData.labCategoryLabelAr || 'تحليل معملي';
+  const catEn = fileData.labCategoryLabelEn || 'Lab Report';
+  const radAr = fileData.modalityNameAr || 'أشعة الصدر';
+  const radEn = fileData.modalityNameEn || 'Chest Radiology';
+
+  const titleAr = isRadiology
+    ? `🩻 فحص أشعة صدرية (${radAr}): ${fileName}`
+    : (isLab ? `🧪 فحص معملي (${catAr}): ${fileName}` : `مستند مرفق: ${fileName}`);
+  const titleEn = isRadiology
+    ? `🩻 Chest Radiology Study (${radEn}): ${fileName}`
+    : (isLab ? `🧪 Laboratory Test (${catEn}): ${fileName}` : `Medical Attachment: ${fileName}`);
 
   return {
     id: `attachment_${fileId}`,
     type: TIMELINE_TYPES.ATTACHMENT,
-    title: `مستند مرفق: ${fileName}`,
-    titleEn: `Medical Attachment: ${fileName}`,
+    title: titleAr,
+    titleEn: titleEn,
     timestamp: ts,
     date: dateStr,
-    status: fileData.scanStatus || 'available',
-    category: 'attachment',
-    summary: `${fileName} (${sizeFormatted}) • ${fileData.fileType || 'مستند طبي'}`,
-    summaryEn: `${fileName} (${sizeFormatted}) • ${fileData.fileType || 'Medical document'}`,
+    status: fileData.scanStatus || fileData.status || 'available',
+    category: isRadiology ? 'chest_radiology' : (isLab ? 'lab_report' : 'attachment'),
+    summary: isRadiology
+      ? `${fileName} (${sizeFormatted}) • ${radAr} • ${fileData.urgency || 'routine'}`
+      : `${fileName} (${sizeFormatted}) • ${isLab ? catAr : (fileData.fileType || 'مستند طبي')}`,
+    summaryEn: isRadiology
+      ? `${fileName} (${sizeFormatted}) • ${radEn} • ${fileData.urgency || 'routine'}`
+      : `${fileName} (${sizeFormatted}) • ${isLab ? catEn : (fileData.fileType || 'Medical document')}`,
     details: {
       fileId,
       caseId: fileData.caseId || null,
       fileName,
+      modality: fileData.modality || null,
+      loincCode: fileData.loincCode || null,
+      labCategory: fileData.labCategory || null,
+      reviewStatus: fileData.reviewStatus || fileData.status || 'pending_doctor_review',
+      doctorApproved: Boolean(fileData.doctorApproved || fileData.certifiedByDoctor),
+      isPanicValue: Boolean(fileData.isPanicValue),
       fileType: fileData.fileType || fileData.contentType || null,
       fileSize: fileData.fileSize || null,
       fileSizeFormatted: sizeFormatted,

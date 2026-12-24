@@ -730,7 +730,7 @@ async function certifyChronicHypertensionReport(arg1, arg2, arg3, arg4, arg5) {
   const doc = {
     uid: doctorIdentity?.uid || doctorIdentity?.id || 'doc_cardio',
     name: doctorIdentity?.name || 'Physician',
-    licenseNumber: doctorIdentity?.licenseNumber || 'HV-LIC-DOC',
+    licenseNumber: doctorIdentity?.licenseNumber || null,
     specialty: doctorIdentity?.specialty || 'Cardiology & Vascular Medicine',
     clinic: doctorIdentity?.clinic || 'Health Vibe Clinic',
     status: doctorIdentity?.status || 'approved',
