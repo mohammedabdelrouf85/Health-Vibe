@@ -10,16 +10,22 @@ require('firebase/compat/firestore');
   if (!process.env.FIRESTORE_EMULATOR_HOST) { console.log('SKIPPED: Firestore emulator is not running.'); return; }
   const env = await initializeTestEnvironment({ projectId: 'demo-specialty', firestore: { rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8') } });
   const now = () => firebase.firestore.FieldValue.serverTimestamp();
-  const as = (uid, claims) => env.authenticatedContext(uid, { email_verified: true, ...claims }).firestore();
+  // Every account field the shared checks look at is present, as on a real account: this is the
+  // most expensive case, and Firestore refuses a request that passes 1000 expressions.
+  const flags = { suspended: false, status: 'active', disabled: false, isSuspended: false, authzVersion: 3 };
+  const account = data => ({ ...flags, accountStatus: 'active', emailVerified: true, ...data });
+  const as = (uid, claims) => env.authenticatedContext(uid, { email: `${uid}@healthvibes.test`, email_verified: true, ...flags, ...claims }).firestore();
   const patient = as('p1', { role: 'patient' }), other = as('p2', { role: 'patient' }), unverified = as('p1', { role: 'patient', email_verified: false });
   const doctor = as('d1', { role: 'doctor' }), doctor2 = as('d2', { role: 'doctor' }), pending = as('d3', { role: 'doctor' });
   const admin = as('a1', { role: 'super_admin' }), support = as('s1', { role: 'support' });
-  const ok = { role: 'doctor', verifiedDoctor: true, doctorApplicationStatus: 'approved' };
+  const ok = account({ role: 'doctor', verifiedDoctor: true, doctorApplicationStatus: 'approved' });
   const record = (o = {}) => ({ patientId: 'p1', patientName: 'P', doctorId: 'd1', doctorName: 'D', moduleId: 'insurance', moduleVersion: '1.0.0', inputs: { a: 1 }, urgent: false, consent: true, status: 'submitted', review: null, createdAt: now(), updatedAt: now(), ...o });
   await env.withSecurityRulesDisabled(async c => {
     const d = c.firestore();
-    await d.doc('users/d1').set(ok); await d.doc('users/d2').set(ok); await d.doc('users/d3').set({ role: 'doctor', verifiedDoctor: false, doctorApplicationStatus: 'pending' });
-    await d.doc('users/p1').set({ role: 'patient' }); await d.doc('users/p2').set({ role: 'patient' });
+    await d.doc('users/d1').set(ok); await d.doc('users/d2').set(ok); await d.doc('users/d3').set(account({ role: 'doctor', verifiedDoctor: false, doctorApplicationStatus: 'pending' }));
+    await d.doc('users/p1').set(account({ role: 'patient' })); await d.doc('users/p2').set(account({ role: 'patient' }));
+    await d.doc('users/p3').set(account({ role: 'patient', status: 'suspended' }));
+    await d.doc('users/a1').set(account({ role: 'super_admin' })); await d.doc('users/s1').set(account({ role: 'support' }));
     await d.doc('appointments/v1').set({ patientId: 'p1', doctorId: 'd1', status: 'confirmed' });
     await d.doc('appointments/v2').set({ patientId: 'p1', doctorId: 'd1', status: 'cancelled' });
     await d.doc('expansion_records/done').set({ ...record(), createdAt: 1, updatedAt: 1, status: 'approved', review: { note: 'x' } });
@@ -34,6 +40,9 @@ require('firebase/compat/firestore');
 
   await yes('patient sends a request', R(patient).doc('r1').set(record()));
   await no('unconfirmed email cannot send', R(unverified).add(record()));
+  await no('suspended patient cannot send', R(as('p3', { role: 'patient' })).add(record({ patientId: 'p3' })));
+  await no('a session from before an access change cannot send', R(as('p1', { role: 'patient', authzVersion: 2 })).add(record()));
+  await no('doctor cannot send as a patient', R(doctor2).add(record({ patientId: 'd2' })));
   await no('cannot send for someone else', R(other).add(record()));
   await no('cannot send to an unverified doctor', R(patient).add(record({ doctorId: 'd3' })));
   await no('cannot send a ready-made result', R(patient).add(record({ status: 'approved', review: { note: 'ok' } })));
