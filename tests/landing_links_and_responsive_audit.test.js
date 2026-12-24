@@ -158,7 +158,9 @@ async function runBrowserTests() {
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe'
+    'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium'
   ];
   const exePath = chromeCandidates.find(c => fs.existsSync(c));
   if (!exePath) {
