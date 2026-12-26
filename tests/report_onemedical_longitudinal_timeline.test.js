@@ -121,13 +121,13 @@ runTest("ONEMED-02", "Renders HealthVibe longitudinal container with correct cla
 });
 
 // ONEMED-03: Governance Banner & Brand Header
-runTest("ONEMED-03", "Renders signature HealthVibe header banner with internal privacy checklist and HIPAA certification badges", "Governance Banner", function() {
+runTest("ONEMED-03", "Renders signature HealthVibe header banner without a certification claim", "Governance Banner", function() {
   var html = reportsUI.renderOneMedicalLongitudinalTimeline(samplePatientRecord, { language: "ar" });
   assert.ok(html.indexOf("onemedical-governance-banner") !== -1, "Must contain .onemedical-governance-banner");
   assert.ok(html.indexOf("HealthVibe") !== -1, "Must mention HealthVibe brand");
   assert.ok(html.indexOf("1Life Healthcare") !== -1, "Must reference 1Life Healthcare Integrated EHR");
-  assert.ok(html.indexOf("internal privacy checklist") !== -1, "Must include internal privacy checklist standard");
-  assert.ok(html.indexOf("HIPAA") !== -1, "Must include HIPAA accreditation");
+  assert.ok(html.indexOf("تقرير يراعي الخصوصية") !== -1 || html.indexOf("Privacy-aware report") !== -1, "Must include the privacy badge");
+  assert.ok(html.indexOf("HIPAA") === -1 && html.indexOf("FDA") === -1 && html.indexOf("CE Mark") === -1, "Must not claim HIPAA, FDA or CE approval");
 });
 
 // ONEMED-04: Summary Metadata Strip

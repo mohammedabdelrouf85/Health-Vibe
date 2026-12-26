@@ -136,12 +136,12 @@ runTest("HTAG-AL-01", "ReportsUI exports all required HealthVibe allergies layou
 });
 
 // HTAG-AL-02: Governance header banner & ISO 27001
-runTest("HTAG-AL-02", "Signature HealthVibe governance header banner, internal privacy checklist accreditation, and demographics strip", function() {
+runTest("HTAG-AL-02", "Signature HealthVibe governance header banner, no compliance claim, and demographics strip", function() {
   var html = reportsUI.renderHealthTagAllergiesSection(samplePatientWithAllergies, { isEn: false });
   assert.ok(html.indexOf("healthtag-allergies-section") !== -1, "Must contain main section container");
   assert.ok(html.indexOf("healthtag-allergy-governance-banner") !== -1, "Must contain governance banner");
   assert.ok(html.indexOf("HealthVibe") !== -1, "Must contain HealthVibe brand mark");
-  assert.ok(html.indexOf("internal privacy checklist") !== -1, "Must include internal privacy checklist security accreditation");
+  assert.ok(html.indexOf("HIPAA") === -1 && html.indexOf("Certified") === -1, "Must not claim an accreditation");
   assert.ok(html.indexOf("healthtag-allergy-patient-strip") !== -1, "Must include demographics quick-strip");
   assert.ok(html.indexOf("MRN-HTAG-88421") !== -1, "Must render patient MRN");
 });

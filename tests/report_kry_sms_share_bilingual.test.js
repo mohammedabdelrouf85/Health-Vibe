@@ -90,7 +90,7 @@ runTest("KRY-BI-01", "Arabic clinical notification terminology conforms to Healt
   assert.ok(htmlAr.indexOf("رقم هاتف المريض (SMS)") !== -1, "Must include Arabic recipient phone label");
   assert.ok(htmlAr.indexOf("الرمز المرجعي للتقرير") !== -1, "Must include Arabic report reference label");
   assert.ok(htmlAr.indexOf("تاريخ ووقت المصادقة الإكلينيكية") !== -1, "Must include Arabic approval timestamp label");
-  assert.ok(htmlAr.indexOf("معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA)") !== -1 || htmlAr.indexOf("Zero-PHI / GDPR / HIPAA") !== -1, "Must include Arabic Zero-PHI privacy text");
+  assert.ok(htmlAr.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "Must include Arabic Zero-PHI privacy text");
   assert.ok(htmlAr.indexOf("BankID") !== -1, "Must reference BankID / National eID in authentication directive");
 });
 
@@ -104,7 +104,7 @@ runTest("KRY-BI-02", "English clinical notification terminology conforms to Heal
   assert.ok(htmlEn.indexOf("Patient Mobile Phone (SMS)") !== -1, "Must include English phone label");
   assert.ok(htmlEn.indexOf("Report Reference Code") !== -1, "Must include English reference label");
   assert.ok(htmlEn.indexOf("Clinical Certification Timestamp") !== -1, "Must include English timestamp label");
-  assert.ok(htmlEn.indexOf("Zero-PHI") !== -1, "Must include Zero-PHI privacy notice");
+  assert.ok(htmlEn.indexOf("No medical details in the message:") !== -1, "Must include Zero-PHI privacy notice");
   assert.ok(htmlEn.indexOf("BankID") !== -1, "Must reference BankID in English auth notice");
 });
 

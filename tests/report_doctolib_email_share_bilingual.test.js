@@ -84,7 +84,7 @@ runTest("DOCTOLIB-BI-01", "Arabic clinical notification terminology conforms to 
   assert.ok(htmlAr.indexOf("البريد الإلكتروني للمستلم") !== -1, "Must include Arabic recipient email label");
   assert.ok(htmlAr.indexOf("الرمز المرجعي للتقرير") !== -1, "Must include Arabic report reference label");
   assert.ok(htmlAr.indexOf("تاريخ ووقت المصادقة الإكلينيكية") !== -1, "Must include Arabic approval timestamp label");
-  assert.ok(htmlAr.indexOf("حماية خصوصية بياناتك الصحية (GDPR/HIPAA)") !== -1, "Must include Arabic Zero-PHI privacy text");
+  assert.ok(htmlAr.indexOf("حماية خصوصية بياناتك الصحية") !== -1, "Must include Arabic Zero-PHI privacy text");
 });
 
 // DOCTOLIB-BI-02: English Medical Terminology

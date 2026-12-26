@@ -216,8 +216,8 @@ runTest('Support view (isSupport: true) redacts clinical directives with bilingu
   assert(htmlSupportAr.indexOf('lang="ar"') !== -1 && htmlSupportAr.indexOf('dir="rtl"') !== -1, 'Arabic support view must set lang="ar" and dir="rtl"');
   assert(htmlSupportAr.indexOf('الخطة العلاجية وتوصيات الطبيب محجوبة') !== -1, 'Arabic redaction title');
   assert(htmlSupportAr.indexOf('بيانات سريرية محجوبة') !== -1, 'Arabic redaction pill');
-  assert(htmlSupportAr.indexOf('internal privacy checklist') !== -1, 'Must reference internal privacy checklist');
-  assert(htmlSupportAr.indexOf('HIPAA') !== -1, 'Must reference HIPAA');
+  assert(htmlSupportAr.indexOf('لحماية خصوصية البيانات الصحية') !== -1, 'Must say why the data is hidden');
+  assert(htmlSupportAr.indexOf('HIPAA') === -1, 'Must not claim HIPAA compliance');
 
   var htmlSupportEn = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: 'en', isSupport: true });
   assert(htmlSupportEn.indexOf('khealth-support-redacted') !== -1, 'Must contain khealth-support-redacted class');

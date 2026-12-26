@@ -8,7 +8,7 @@
  *
  * Verifies:
  * 1. AMW-UI-01: ReportsUI module exports all required Amwell archival layout functions.
- * 2. AMW-UI-02: Governance header renders Amwell Converge™ branding, WORM archival badge, and HIPAA § 164.312 accreditation.
+ * 2. AMW-UI-02: Governance header renders Amwell Converge™ branding, WORM archival badge, without a compliance claim.
  * 3. AMW-UI-03: Anti-Accidental Deletion & Tamper-Proof Lock active banner displays prominent protection shield and legal hold explanation.
  * 4. AMW-UI-04: Multi-region geo-redundant storage metadata grid renders Primary Cloud Vault, Replica Zone, Cloud Object Key, and replication status.
  * 5. AMW-UI-05: Mandatory statutory retention policy card renders 10-year preservation window, expiration date, and immutable ledger rule.
@@ -93,8 +93,8 @@ runTest("AMW-UI-01", "ReportsUI module exports all required HealthVibe archival 
   assert.strictEqual(typeof reportsUI.simulateAmwellArchivalPlatformRendering, "function", "simulateAmwellArchivalPlatformRendering must be exported");
 });
 
-// AMW-UI-02: Governance header renders Amwell Converge branding, WORM badge, and HIPAA accreditation
-runTest("AMW-UI-02", "Governance header renders HealthVibe branding, read-only archival badge, and HIPAA § 164.312 accreditation", function () {
+// AMW-UI-02: Governance header renders Amwell Converge branding, archive badge, no compliance claim
+runTest("AMW-UI-02", "Governance header renders HealthVibe branding, read-only archival badge, without a compliance claim", function () {
   var html = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
 
   assert.ok(html.indexOf("amwell-archival-section") !== -1, "Root container amwell-archival-section must exist");
@@ -102,7 +102,7 @@ runTest("AMW-UI-02", "Governance header renders HealthVibe branding, read-only a
   assert.ok(html.indexOf("HealthVibe") !== -1, "HealthVibe brand title must be present");
   assert.ok(html.indexOf("amwell-governance-badge") !== -1, "Governance badge container must exist");
   assert.ok(html.indexOf("read-only") !== -1, "read-only standard must be specified in badge");
-  assert.ok(html.indexOf("164.312") !== -1, "HIPAA § 164.312 must be referenced in governance");
+  assert.ok(html.indexOf("164.312") === -1, "Must not claim HIPAA § 164.312 compliance");
 });
 
 // AMW-UI-03: Anti-Accidental Deletion & Tamper-Proof Lock active banner

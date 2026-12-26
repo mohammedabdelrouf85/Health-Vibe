@@ -216,7 +216,7 @@ try {
 try {
   var html = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: true });
   assert.ok(html.indexOf("onemedical-external-hospital-transfer-seal") !== -1, "Transfer seal container must exist");
-  assert.ok(html.indexOf("internal privacy checklist &amp; HIPAA Compliant Dossier") !== -1 || html.indexOf("internal privacy checklist & HIPAA Compliant Dossier") !== -1, "internal privacy checklist & HIPAA compliance must be stated");
+  assert.ok(html.indexOf("Confidential medical dossier") !== -1 && html.indexOf("HIPAA") === -1, "Dossier must be marked confidential without claiming HIPAA compliance");
 
   testsPassed++;
   console.log("  [PASS] Test 10: Certified multi-hospital transfer seal & standards");

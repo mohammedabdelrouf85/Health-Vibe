@@ -138,11 +138,11 @@ try {
   var htmlEn = ReportsUI.renderKrySmsShareSection(mockShareRecord, { isEn: true });
 
   assert.ok(htmlAr.indexOf("kry-zero-phi-notice") !== -1, "AR must include kry-zero-phi-notice");
-  assert.ok(htmlAr.indexOf("Zero-PHI") !== -1, "AR must reference Zero-PHI");
-  assert.ok(htmlAr.indexOf("GDPR") !== -1, "AR must reference GDPR");
+  assert.ok(htmlAr.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "AR must show the privacy label");
+  assert.ok(htmlAr.indexOf("GDPR") === -1, "AR must not claim GDPR compliance");
 
   assert.ok(htmlEn.indexOf("kry-zero-phi-notice") !== -1, "EN must include kry-zero-phi-notice");
-  assert.ok(htmlEn.indexOf("Zero-PHI In-Transit Standard") !== -1, "EN must state Zero-PHI In-Transit Standard");
+  assert.ok(htmlEn.indexOf("No medical details in the message:") !== -1, "EN must show the privacy label");
   assert.ok(htmlEn.indexOf("telecommunication carriers") !== -1 || htmlEn.indexOf("confidentiality") !== -1, "EN must explain carrier confidentiality");
 
   console.log("✓ Test 7 Passed: Zero-PHI in-transit compliance notice verified.");

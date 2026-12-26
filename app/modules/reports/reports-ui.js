@@ -1611,7 +1611,7 @@
         '  <div class="nuvoair-redacted-body" style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🫁</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Clinical Vitals & Symptoms Redacted" : "القياسات الحيوية والأعراض السريرية محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy in compliance with internal privacy checklist and HIPAA standards." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية طبقاً لمعايير internal privacy checklist و HIPAA.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -2422,7 +2422,7 @@
         '  <div style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🩺</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Care Directives & Next Steps Redacted" : "الخطة العلاجية وتوصيات الطبيب محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy in compliance with internal privacy checklist and HIPAA standards." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية طبقاً لمعايير internal privacy checklist و HIPAA.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -3192,7 +3192,7 @@
         '    <span class="buoy-disclaimer-badge" style="background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #b45309;">🛡️ ' + (isEn ? "[REDACTED - SUPPORT] PHI Redacted" : "[REDACTED - وضع الدعم] بيانات سريرية محجوبة") + '</span>',
         '  </div>',
         '  <div class="buoy-disclaimer-body" style="color: #78350f; font-size: 11.5px; line-height: 1.6; margin-top: 8px;">',
-        '    ' + (isEn ? "This record is accessed under Technical Support credentials. Detailed physiological measurements and clinical directives are redacted in compliance with internal privacy checklist and HIPAA standards. This administrative notice does not constitute medical advice or a substitute for hospital emergency care." : "يتم استعراض هذا السجل بصلاحية الدعم الفني والتشغيلي. تم حجب القياسات الفسيولوجية والتوجيهات السريرية التفصيلية طبقاً لمعايير internal privacy checklist و HIPAA. هذا الإشعار الإداري لا يمثل استشارة طبية ولا يُغني عن الفحص السريري المباشر أو الإسعاف الفوري.") + '',
+        '    ' + (isEn ? "This record is accessed under Technical Support credentials. Detailed physiological measurements and clinical directives are redacted. This administrative notice does not constitute medical advice or a substitute for hospital emergency care." : "يتم استعراض هذا السجل بصلاحية الدعم الفني والتشغيلي. تم حجب القياسات الفسيولوجية والتوجيهات السريرية التفصيلية. هذا الإشعار الإداري لا يمثل استشارة طبية ولا يُغني عن الفحص السريري المباشر أو الإسعاف الفوري.") + '',
         '  </div>',
         '  <div class="buoy-compliance-footer" style="margin-top: 8px; font-size: 10.5px; color: #92400e; border-top: 1px dashed rgba(245, 158, 11, 0.4); padding-top: 6px;">',
         '    <span>' + (isEn ? "This tool has no regulatory certification" : "هذه الأداة غير حاصلة على اعتماد تنظيمي") + '</span>',
@@ -5753,7 +5753,7 @@
       '      </div>',
       '    </div>',
       '    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 14px;">',
-      '      <span>' + (isEn ? "internal privacy checklist & HIPAA Certified" : "معتمد وفق internal privacy checklist و HIPAA") + '</span>',
+      '      <span>' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -6402,7 +6402,7 @@
       '      <span style="font-size: 30px;">🌀</span>',
       '      <div>',
       '        <strong style="font-size: 15.5px; display: block; letter-spacing: 0.2px;">' + (isEn ? "🌀 HealthVibe Longitudinal Biomarkers & Vitals Trajectory" : "🌀 رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — هيلث فايب") + '</strong>',
-      '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "internal Digital Health Platform • Continuous SpO2 & Dyspnea Trend Analytics • CE Mark Class IIa" : "منصة صحية رقمية معتمدة من internal • تحليلات تتبع الأكسجين SpO2 وضيق التنفس • شهادة المطابقة الأوروبية CE") + '</span>',
+      '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "Digital Health Platform • Continuous SpO2 & Dyspnea Trend Analytics" : "منصة صحية رقمية • تحليلات تتبع الأكسجين SpO2 وضيق التنفس") + '</span>',
       '      </div>',
       '    </div>',
       '    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 14px;">',
@@ -6446,7 +6446,7 @@
       '  <div class="propeller-chart-wrapper" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">',
       '    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">',
       '      <div style="font-weight: 700; font-size: 13.5px; color: #082f49;">' + (isEn ? "SpO2 & Dyspnea Longitudinal Curve" : "منحنى تطور الأكسجين وضيق التنفس عبر التقييمات") + '</div>',
-      '      <div style="font-size: 11.5px; color: #64748b;">' + (isEn ? "FDA Cleared Trend Algorithm • 300 DPI Vector Scale" : "خوارزمية تحليل الاتجاه معتمدة من FDA • مقياس متجهي 300 DPI") + '</div>',
+      '      <div style="font-size: 11.5px; color: #64748b;">' + (isEn ? "Trend chart • 300 DPI Vector Scale" : "رسم بياني للاتجاه • مقياس متجهي 300 DPI") + '</div>',
       '    </div>',
       '    ' + chartSvg,
       '  </div>',
@@ -6788,8 +6788,8 @@
       oralCount: oralCount,
       avgAdherence: avgAdherence,
       governanceBadge: isEn
-        ? "💊 HealthVibe Chronic Medication & Inhaler Reconciliation Standard • internal privacy checklist & HIPAA"
-        : "💊 معيار هيلث فايب المعتمد لمطابقة وتوفيق الأدوية المزمنة • internal privacy checklist",
+        ? "💊 HealthVibe Chronic Medication & Inhaler Reconciliation Standard"
+        : "💊 معيار هيلث فايب المعتمد لمطابقة وتوفيق الأدوية المزمنة",
       direction: isEn ? "ltr" : "rtl",
       language: isEn ? "en" : "ar"
     };
@@ -6946,7 +6946,7 @@
       '    <div class="practo-stat-card">',
       '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Standard:" : "المعيار الطبي:") + '</span>',
       '      <strong style="font-size: 13px; color: #28328c;">HealthVibe E-Rx</strong>',
-      '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "internal privacy checklist Certified" : "معتمد وفق internal privacy checklist") + '</span>',
+      '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -7351,8 +7351,8 @@
       direction: isEn ? "ltr" : "rtl",
       language: isEn ? "en" : "ar",
       governanceBadge: isEn
-        ? "🛡️ HealthVibe Digital Health Passport — Allergy Risk Governance & Patient Safety • internal privacy checklist & HIPAA"
-        : "🛡️ معيار هيلث فايب الرقمي لإدارة مخاطر الحساسية ومكافحة الأخطاء الدوائية • internal privacy checklist"
+        ? "🛡️ HealthVibe Digital Health Passport — Allergy Risk Governance & Patient Safety"
+        : "🛡️ معيار هيلث فايب الرقمي لإدارة مخاطر الحساسية ومكافحة الأخطاء الدوائية"
     };
   }
 
@@ -7506,7 +7506,7 @@
         '    <div class="healthtag-stat-card">',
         '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Safety Standard:" : "المعيار الطبي:") + '</span>',
         '      <strong style="font-size: 13px; color: #7f1d1d;">HealthVibe Passport</strong>',
-        '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "internal privacy checklist Certified" : "معتمد وفق internal privacy checklist") + '</span>',
+        '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
         '    </div>',
         '  </div>',
         '',
@@ -8208,7 +8208,7 @@
     var linkExpiryNoticeLbl = t.doctolibLinkExpiryNotice || (isEn ? "This link is valid for 72 hours only to guarantee patient data privacy" : "الرابط صالح لمدة 72 ساعة فقط للحفاظ على خصوصيتك");
     var expiryHoursLbl = t.doctolibExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var downloadBtnLbl = t.doctolibDownloadButton || (isEn ? "Download Certified Medical Report (Encrypted PDF)" : "تحميل التقرير الطبي المعتمد (PDF مشفر)");
-    var zeroPhiNotice = t.doctolibZeroPhiNotice || (isEn ? "Privacy Notice: The email body contains zero diagnostic information to protect PHI confidentiality in transit (GDPR / HIPAA)" : "إشعار أمان: لا يحتوي متن البريد الإلكتروني على تفاصيل تشخيصية لحماية خصوصية بياناتك الصحية (GDPR/HIPAA)");
+    var zeroPhiNotice = t.doctolibZeroPhiNotice || (isEn ? "Privacy Notice: The email body contains zero diagnostic information to protect PHI confidentiality in transit" : "إشعار أمان: لا يحتوي متن البريد الإلكتروني على تفاصيل تشخيصية لحماية خصوصية بياناتك الصحية");
     var pinNotice = t.doctolibSecurityPinNotice || (isEn ? "Access requires authentication code (PIN) or two-factor biometric confirmation" : "يتطلب فتح الملف إدخال رمز التحقق (PIN) أو المصادقة الثنائية");
     var verificationQrLbl = t.doctolibVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
     var phishingWarningLbl = t.doctolibPhishingWarning || (isEn ? "Security Alert: Verify that the dispatch URL strictly originates from the official healthvibes.app domain" : "تنبيه أمان: تأكد دائماً أن الرابط يبدأ بنطاق healthvibe.app الرسمي");
@@ -8528,7 +8528,7 @@
     var expiryNoticeLbl = t.vezeetaExpiryNotice || (isEn ? "Encrypted Link Validity: 72 Hours • Messaging Session Window: 24 Hours" : "صلاحية الرابط المشفر: 72 ساعة • نافذة الرسائل التفاعلية: 24 ساعة");
     var expiryHoursLbl = t.vezeetaExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var whatsappCtaBtnLbl = t.vezeetaWhatsAppCtaButton || (isEn ? "View & Download Certified Medical Report (Encrypted Link)" : "عرض وتحميل التقرير الطبي (رابط مشفر)");
-    var zeroPhiNotice = t.vezeetaZeroPhiNotice || (isEn ? "Privacy Notice: The WhatsApp message body contains zero diagnostic information to protect PHI confidentiality in transit (Zero-PHI / GDPR / HIPAA)" : "إشعار الخصوصية: لا يحتوي متن رسالة واتساب على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)");
+    var zeroPhiNotice = t.vezeetaZeroPhiNotice || (isEn ? "Privacy Notice: The WhatsApp message body contains zero diagnostic information to protect PHI confidentiality in transit" : "إشعار الخصوصية: لا يحتوي متن رسالة واتساب على تفاصيل تشخيصية لحماية البيانات الصحية");
     var pinNotice = t.vezeetaSecurityPinNotice || (isEn ? "Privacy Protection: Decrypting the report requires personal PIN verification to secure patient chat confidentiality" : "حماية إضافية: يتطلب فتح التقرير إدخال رمز التحقق الشخصي (PIN) لضمان خصوصية المحادثة");
     var verificationQrLbl = t.vezeetaVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
     var sendWhatsAppBtnLbl = t.vezeetaSendWhatsAppBtn || (isEn ? "Send via Official WhatsApp" : "إرسال التقرير عبر WhatsApp الرسمي");
@@ -8607,7 +8607,7 @@
       '    </div>',
       '  </div>',
       '  <div class="vezeeta-zero-phi-notice">',
-      '    <strong>🔒 ' + (isEn ? "Zero-PHI In-Transit Standard (HealthVibe / HIPAA / GDPR):" : "معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA):") + '</strong>',
+      '    <strong>🔒 ' + (isEn ? "No medical details in the message:" : "لا تفاصيل طبية في الرسالة:") + '</strong>',
       '    <p style="margin: 4px 0 0 0;">' + sanitizeVezeetaText(zeroPhiNotice) + '</p>',
       '  </div>',
       '  <div class="vezeeta-pin-notice">',
@@ -8867,7 +8867,7 @@
     var expiryNoticeLbl = t.kryExpiryNotice || (isEn ? "Encrypted Link Validity: 72 Hours • National eID / BankID Authentication Required" : "صلاحية الرابط المشفر: 72 ساعة • يتطلب المصادقة بالهوية الرقمية");
     var expiryHoursLbl = t.kryExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var smsCtaBtnLbl = t.krySmsCtaButton || (isEn ? "Open Secure SMS Link & Authenticate" : "فتح الرابط الآمن والمصادقة وتنزيل التقرير");
-    var zeroPhiNotice = t.kryZeroPhiNotice || (isEn ? "Privacy Notice: The SMS text contains zero diagnostic or clinical information to preserve patient confidentiality across telecommunication carriers (Zero-PHI / GDPR / HIPAA)" : "إشعار الخصوصية: لا يحتوي متن رسالة SMS على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)");
+    var zeroPhiNotice = t.kryZeroPhiNotice || (isEn ? "Privacy Notice: The SMS text contains zero diagnostic or clinical information to preserve patient confidentiality across telecommunication carriers" : "إشعار الخصوصية: لا يحتوي متن رسالة SMS على تفاصيل تشخيصية لحماية البيانات الصحية");
     var authNotice = t.krySecurityAuthNotice || (isEn ? "Multi-Factor Authentication Directive (National eID / BankID / 2FA / PIN): Accessing the certified report requires secure identity authentication to prevent unauthorized document retrieval" : "توجيه المصادقة المعتمدة (الهوية الرقمية / BankID / 2FA / PIN): يتطلب فتح التقرير الطبي المصادقة الثنائية لضمان وصول المريض المخول فقط");
     var verificationQrLbl = t.kryVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
     var resendSmsBtnLbl = t.kryResendSmsBtn || (isEn ? "Resend SMS Notification" : "إعادة إرسال رسالة SMS");
@@ -8946,7 +8946,7 @@
       '    </div>',
       '  </div>',
       '  <div class="kry-zero-phi-notice">',
-      '    <strong>🔒 ' + (isEn ? "Zero-PHI In-Transit Standard (HealthVibe / HIPAA / GDPR):" : "معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA):") + '</strong>',
+      '    <strong>🔒 ' + (isEn ? "No medical details in the message:" : "لا تفاصيل طبية في الرسالة:") + '</strong>',
       '    <p style="margin: 4px 0 0 0;">' + sanitizeKryText(zeroPhiNotice) + '</p>',
       '  </div>',
       '  <div class="kry-auth-notice">',
@@ -9418,7 +9418,7 @@
       // External transfer seal
       '<div class="onemedical-external-hospital-transfer-seal">' +
         '<span>🏛️ ' + transferSealText + '</span>' +
-        '<span>🔒 <bdi class="onemedical-bidi-token">internal privacy checklist & HIPAA Compliant Dossier</bdi></span>' +
+        '<span>🔒 <bdi class="onemedical-bidi-token">Confidential medical dossier</bdi></span>' +
       '</div>' +
 
       // Action CTAs (Download, Print, Copy)
@@ -9684,7 +9684,7 @@
 
     var title = t.amwellArchivalTitle || (isEn ? "HealthVibe Immutable Clinical Archival & Anti-Deletion Protection" : "أرشفة وحماية التقارير الطبية ضد الحذف (HealthVibe Immutable Cloud Vault)");
     var subtitle = t.amwellArchivalSubtitle || (isEn ? "Permanent read-only-compliant cloud archival with automated geo-redundant backups and indelible accidental deletion protection" : "أرشفة دائمة غير قابلة للتعديل أو الحذف العرضي في تخزين سحابي محمي بتقنية read-only مع نسخ احتياطي متعدد المناطق لضمان سلامة السجلات الطبية");
-    var governanceBadge = t.amwellArchivalGovernanceBadge || (isEn ? "🛡️ HealthVibe Cloud Vault • read-only & HIPAA § 164.312 Immutable Archival Standard" : "🛡️ معيار هيلث فايب للأرشفة السحابية الدائمة • متوافق مع read-only و HIPAA § 164.312");
+    var governanceBadge = t.amwellArchivalGovernanceBadge || (isEn ? "🛡️ HealthVibe report archive • read-only copy" : "🛡️ أرشيف تقارير هيلث فايب • نسخة للقراءة فقط");
     var antiDeletionBanner = t.amwellAntiDeletionBanner || (isEn ? "🔒 Anti-Accidental Deletion & Tamper Lock Active: This certified clinical report is preserved under immutable read-only policy and cannot be purged" : "🔒 قفل الحماية ضد الحذف والتعديل نشط: هذا التقرير السريري معتمد ومحمي بسياسة read-only القانونية ولا يمكن حذفه أو تفريغه عرضياً");
     var primaryVaultLabel = t.amwellPrimaryCloudVault || (isEn ? "Primary Cloud Vault" : "المستودع السحابي الرئيسي");
     var replicaRegionLabel = t.amwellReplicaRegion || (isEn ? "Geo-Redundant Replica Zone" : "المنطقة الاحتياطية المتكررة");

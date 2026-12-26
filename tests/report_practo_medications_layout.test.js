@@ -138,12 +138,12 @@ runTest("PRAC-UI-02", "Container (.practo-medications-section) renders with ARIA
 });
 
 // PRAC-UI-03: Governance Banner
-runTest("PRAC-UI-03", "HealthVibe governance banner renders with internal privacy checklist, HIPAA compliance, and E-Prescription standard", "Governance Banner", function() {
+runTest("PRAC-UI-03", "HealthVibe governance banner renders without a compliance claim", "Governance Banner", function() {
   var html = reportsUI.renderPractoMedicationsSection(samplePatientRecord, { language: "en", isEn: true });
   assert.ok(html.indexOf("practo-governance-banner") !== -1);
   assert.ok(html.indexOf("HealthVibe") !== -1);
-  assert.ok(html.indexOf("internal privacy checklist") !== -1);
-  assert.ok(html.indexOf("HIPAA") !== -1);
+  assert.ok(html.indexOf("Inhaler Reconciliation") !== -1 || html.indexOf("لمطابقة وتوفيق الأدوية المزمنة") !== -1);
+  assert.ok(html.indexOf("HIPAA") === -1);
 });
 
 // PRAC-UI-04: Summary Statistics Ribbon

@@ -97,7 +97,7 @@ try {
 
   assert.ok(html.indexOf("doctolib-zero-phi-notice") !== -1, "Zero-PHI notice element must exist");
   assert.ok(html.indexOf("Zero-PHI") !== -1, "Zero-PHI label must be present");
-  assert.ok(html.indexOf("GDPR") !== -1 || html.indexOf("HIPAA") !== -1, "Notice must reference GDPR/HIPAA privacy standard");
+  assert.ok(html.indexOf("GDPR") === -1 && html.indexOf("HIPAA") === -1, "Notice must not claim GDPR/HIPAA compliance");
 
   console.log("✓ Test 5 Passed: Zero-PHI in-transit compliance notice verified.");
   testsPassed++;

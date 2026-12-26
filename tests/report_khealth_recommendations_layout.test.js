@@ -203,12 +203,12 @@ runTest('Provides reassuring plain-language supportive guidance when no medicati
 });
 
 // 13. Support Mode Redaction (PHI Privacy Shield)
-runTest('Support view (isSupport: true) redacts clinical directives with HIPAA/internal privacy checklist compliant shield', function () {
+runTest('Support view (isSupport: true) redacts clinical directives without a compliance claim', function () {
   const htmlSupport = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { isSupport: true, language: 'ar' });
   assert(htmlSupport.indexOf('data-support-redacted="true"') !== -1, 'Must have data-support-redacted="true"');
   assert(htmlSupport.indexOf('khealth-support-redacted') !== -1, 'Must have .khealth-support-redacted');
   assert(htmlSupport.indexOf('Augmentin') === -1, 'Must NOT leak medication names in support mode');
-  assert(htmlSupport.indexOf('internal privacy checklist') !== -1, 'Must cite internal privacy checklist compliance');
+  assert(htmlSupport.indexOf('HIPAA') === -1, 'Must not claim HIPAA compliance');
 
   const validation = reportsUI.validateKHealthRecommendations(htmlSupport);
   assert(validation.isValid === true, 'Redacted support view must be deemed valid');

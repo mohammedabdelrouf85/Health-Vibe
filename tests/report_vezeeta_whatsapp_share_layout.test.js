@@ -119,8 +119,8 @@ try {
   var html = ReportsUI.renderVezeetaWhatsAppShareSection(mockShareRecord, { isEn: true });
 
   assert.ok(html.indexOf("vezeeta-zero-phi-notice") !== -1, "Zero-PHI notice element must exist");
-  assert.ok(html.indexOf("Zero-PHI") !== -1, "Zero-PHI label must be present");
-  assert.ok(html.indexOf("GDPR") !== -1 || html.indexOf("HIPAA") !== -1, "Notice must reference GDPR/HIPAA privacy standard");
+  assert.ok(html.indexOf("No medical details in the message:") !== -1 || html.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "Privacy label must be present");
+  assert.ok(html.indexOf("GDPR") === -1 && html.indexOf("HIPAA") === -1, "Notice must not claim GDPR/HIPAA compliance");
 
   console.log("✓ Test 6 Passed: Zero-PHI compliance notice verified.");
   testsPassed++;

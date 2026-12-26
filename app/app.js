@@ -13505,7 +13505,7 @@ async function renderReportScreen(targetCaseId = null) {
             <p style="margin: 0; font-size: 13px; color: var(--ink); line-height: 1.6; max-width: 580px; margin-inline: auto;">
               ${isEn
                 ? "Physician clinical findings, differential diagnoses, and internal clinical notes are accessible strictly to the licensed attending physician and the patient to ensure clinical confidentiality."
-                : "التشخيص الطبي والملاحظات السريرية مقتصرة حصرياً على الطبيب المعالج المعتمد والمريض وفقاً لمعايير السرية الطبية (HIPAA / GDPR)، ولا تتاح لحسابات الدعم الفني."}
+                : "التشخيص الطبي والملاحظات السريرية مقتصرة حصرياً على الطبيب المعالج المعتمد والمريض وفقاً لمعايير السرية الطبية، ولا تتاح لحسابات الدعم الفني."}
             </p>
           </div>
         ` : `
@@ -27300,7 +27300,7 @@ const LEGAL_MODAL_DATA = {
   ar: {
     privacy: `
       <h4>1. الالتزام بحماية البيانات الصحية والسريرية</h4>
-      <p>تلتزم منصة Health Vibe AI بأعلى معايير حماية الخصوصية للمرضى وممارسي الرعاية الصحية وفق مبادئ HIPAA و GDPR وتشريعات حماية السجلات الطبية الإلكترونية.</p>
+      <p>تعمل منصة Health Vibe AI على حماية خصوصية المرضى وممارسي الرعاية الصحية. لا تحمل المنصة حالياً شهادة امتثال من جهة مستقلة.</p>
       
       <h4>2. البيانات التي يتم جمعها ومعالجتها</h4>
       <ul>
@@ -27420,7 +27420,7 @@ const LEGAL_MODAL_DATA = {
   en: {
     privacy: `
       <h4>1. Commitment to Health and Clinical Data Protection</h4>
-      <p>Health Vibe AI is dedicated to the highest standards of privacy protection for patients and healthcare providers in accordance with HIPAA, GDPR, and electronic health record security regulations.</p>
+      <p>Health Vibe AI works to protect the privacy of patients and healthcare providers. The platform does not currently hold an independent compliance certification.</p>
       
       <h4>2. Collected and Processed Data</h4>
       <ul>
