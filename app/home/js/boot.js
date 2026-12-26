@@ -19,7 +19,7 @@
   var asked = /[?&]lang=(ar|en)\b/.exec(location.search);
   var lang = asked ? asked[1] : get('hv_lang') === 'en' ? 'en' : 'ar';
   var saved = get('hv_theme');
-  var mode = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  var mode = saved === 'light' ? 'light' : 'dark';
   root.lang = lang;
   root.dir = lang === 'ar' ? 'rtl' : 'ltr';
   root.dataset.mode = mode;

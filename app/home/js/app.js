@@ -202,6 +202,23 @@
     });
   }
 
+  // ---- pointer ring: follows the themed cursor and opens over anything clickable ----
+  if (fine) {
+    const ring = $('#ring'), x = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), y = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
+    let seen = false;
+    const fade = o => { seen = !!o; gsap.to(ring, { opacity: o, duration: 0.25, overwrite: 'auto' }); };
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      if (seen) { x(e.clientX); y(e.clientY); } else { x(e.clientX, e.clientX); y(e.clientY, e.clientY); fade(1); }
+      const el = e.target.closest ? e.target : root;
+      ring.classList.toggle('text', !!el.closest('input:not([type=range])'));
+      ring.classList.toggle('hot', !!el.closest('a, button:not(:disabled), summary, select, label[for], input[type=range]'));
+    }, { passive: true });
+    addEventListener('pointerdown', () => ring.classList.add('down'));
+    ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => ring.classList.remove('down')));
+    root.addEventListener('pointerleave', () => fade(0));
+  }
+
   // ---- per page ----------------------------------------------------------
   HV.after.home = () => {
     scene = HV.lungs($('#lungs'), p => { const w = $('#breathWord'); if (w) { w.textContent = p === 'in' ? L('Breathe in', 'شهيق') : L('Breathe out', 'زفير'); w.parentElement.dataset.phase = p; } });
