@@ -64,7 +64,7 @@
     b.setAttribute('aria-label', dark ? L('Switch to light mode', 'التبديل للوضع الفاتح') : L('Switch to dark mode', 'التبديل للوضع الداكن'));
   }
   $('#mode').onclick = e => {
-    const apply = () => { HV.mode = HV.mode === 'dark' ? 'light' : 'dark'; root.dataset.mode = HV.mode; HV.store.set('hvp_mode', HV.mode); drawMode(); };
+    const apply = () => { HV.mode = HV.mode === 'dark' ? 'light' : 'dark'; root.dataset.mode = HV.mode; HV.store.set('hv_theme', HV.mode); HV.store.set('hv_theme_default_version', '2026-09-25-dark-v5'); drawMode(); };
     if (HV.still || !document.startViewTransition) { apply(); return; }
     const r = e.currentTarget.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
     document.startViewTransition(apply).ready.then(() => root.animate(
@@ -84,7 +84,7 @@
     HV.lang = l;
     root.lang = l;
     root.dir = l === 'ar' ? 'rtl' : 'ltr';
-    HV.store.set('hvp_lang', l);
+    HV.store.set('hv_lang', l);
     drawNav();
     show(HV.route, true);
     movePulse(true);
@@ -168,6 +168,8 @@
     });
   }
 
+  const latin = x => x.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
   // ---- pointer effects: magnetic buttons and tilting cards ---------------
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches && !HV.still;
   function pointerFx(scope) {
@@ -212,7 +214,7 @@
     if (HV.route === 'clinics') clinics();
     if (HV.route === 'doctors') doctors();
     if (HV.route === 'login') login();
-    if (HV.route === 'report' && $('#print')) $('#print').onclick = () => print();
+    if (HV.route === 'report' && $('#sendCase')) $('#sendCase').onclick = handOver;
   }
 
   let orb = null;
@@ -238,7 +240,7 @@
       box.innerHTML = HV.stepBody();
       $$('.a-steps li').forEach((li, i) => { li.className = i === v.step ? 'on' : i < v.step ? 'done' : ''; i === v.step ? li.setAttribute('aria-current', 'step') : li.removeAttribute('aria-current'); });
       $('#prev').style.visibility = v.step ? 'visible' : 'hidden';
-      $('#next span').textContent = v.step === lastStep ? L('Make my report', 'أنشئ تقريري') : L('Continue', 'متابعة');
+      $('#next span').textContent = v.step === lastStep ? L('See my report', 'اعرض تقريري') : L('Continue', 'متابعة');
       wire();
       checkEmergency();
       if (dir && !HV.still) gsap.fromTo(box.children, { x: 70 * dir * (HV.lang === 'ar' ? -1 : 1), opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.06, clearProps: 'transform' });
@@ -254,7 +256,7 @@
         r.onchange = () => { set(); if (k === 'rr') breathe(); };
       });
       $$('[data-clear]').forEach(b => { b.onclick = () => { const k = b.dataset.clear; v[k] = null; $('#o-' + k).textContent = L('Not measured', 'لم يُقَس'); b.closest('.meas').classList.add('off'); checkEmergency(); if (k === 'rr') breathe(); }; });
-      if ($('#f-name')) { $('#f-name').oninput = e => { v.name = e.target.value; }; $('#f-age').oninput = e => { v.age = e.target.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); }; }
+      if ($('#f-name')) { $('#f-name').oninput = e => { v.name = e.target.value; }; $('#f-age').oninput = e => { v.age = latin(e.target.value).replace(/\D/g, ''); }; }
     };
     $('#prev').onclick = () => { if (v.step) { v.step--; paint(-1); } };
     $('#next').onclick = () => {
@@ -266,6 +268,35 @@
     paint(0);
     breathe();
   }
+
+  /** Hands the answers to the app's own form as a draft. That form asks for history and consent, then sends the case. */
+  function handOver() {
+    const v = HV.visit, text = x => (x === null ? '' : String(x));
+    const fields = {
+      oxygenRaw: text(v.spo2), oxygenNotMeasured: v.spo2 === null, mmrcScore: v.breath,
+      coughNature: { none: 'none', dry: 'dry', wet: 'productive' }[v.cough] || '', coughLevel: v.cough === 'none' ? 'none' : '',
+      symptomDuration: text(v.days), temperatureRaw: text(v.temp), respiratoryRateRaw: text(v.rr),
+      criticalSymptoms: v.flags.map(f => ({ blue: 'cyanosis', pain: 'acuteChestPain', blood: 'hemoptysis', speak: 'severeDyspnea' }[f])),
+      inlineConsent: false
+    };
+    try {
+      sessionStorage.setItem('hv_respiratory_assessment_session_draft', JSON.stringify({
+        schemaVersion: '2026-09-draft-v1', status: 'draft', storageEngine: 'sessionStorage', patientId: null, createdBy: null,
+        fields, updatedAtClient: new Date().toISOString(), isSubmittedToDoctor: false
+      }));
+    } catch (e) { /* the form opens empty when storage is blocked */ }
+    location.href = HV.app('screen=assessment');
+  }
+
+  /** Fills the report page with the signed-in person's last saved assessment. */
+  function savedReport() {
+    HV.data.latest().then(r => {
+      const changed = JSON.stringify(r) !== JSON.stringify(HV.record || null);
+      HV.record = r;
+      if (changed && HV.route === 'report' && !HV.visit.done) show('report', true);
+    }).catch(() => { /* signed out or offline: the page keeps its empty state */ });
+  }
+  HV.after.report = () => { if (!HV.embedded && !HV.visit.done) savedReport(); };
 
   function clinics() {
     const list = $('#queue');
@@ -290,10 +321,16 @@
     calc(true);
     $('#askForm').onsubmit = e => {
       e.preventDefault();
-      const bad = [['#q-clinic', x => x.trim().length > 1], ['#q-person', x => x.trim().length > 1], ['#q-phone', x => /^[+0-9٠-٩ ()-]{8,30}$/.test(x)]].filter(([s, ok]) => { const good = ok($(s).value); $(s).setAttribute('aria-invalid', !good); return !good; });
+      const bad = [['#q-clinic', x => x.trim().length > 1], ['#q-person', x => x.trim().length > 1], ['#q-phone', x => /^[+0-9 ()-]{8,30}$/.test(latin(x))], ['#q-mail', x => /^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(x.trim())]].filter(([s, ok]) => { const good = ok($(s).value); $(s).setAttribute('aria-invalid', !good); return !good; });
       const m = $('#askMsg');
       if (bad.length) { m.textContent = L('Complete the marked fields.', 'أكمل الحقول المحددة.'); $(bad[0][0]).focus(); return; }
-      m.innerHTML = `${L('The form works, but this prototype doesn’t send requests.', 'النموذج سليم، لكن هذه النسخة لا ترسل الطلبات.')} <a href="https://healthvibes.app/clinics.html" target="_blank" rel="noopener">${L('Send it on the current site', 'أرسله من الموقع الحالي')}</a>`;
+      const go = $('#askForm button');
+      go.disabled = true;
+      m.textContent = L('Sending…', 'جارٍ الإرسال…');
+      HV.data.askTrial({ clinic: $('#q-clinic').value.trim(), person: $('#q-person').value.trim(), email: $('#q-mail').value.trim(), phone: latin($('#q-phone').value), plan: $('#q-plan').value })
+        .then(id => { $('#askForm').reset(); m.textContent = L(`Received. Your request number is ${id}.`, `وصل طلبك. رقم الطلب: ${id}`); })
+        .catch(() => { m.textContent = L('Couldn’t send it. Check the connection and try again.', 'تعذر الإرسال. تحقق من الاتصال وحاول مرة أخرى.'); })
+        .finally(() => { go.disabled = false; });
     };
   }
 
@@ -310,7 +347,7 @@
     const m = $('#loginMsg'), mail = $('#l-mail'), pass = $('#l-pass');
     const say = (t, bad) => { m.textContent = t; m.classList.toggle('bad', !!bad); if (bad && !HV.still) gsap.fromTo('.l-card', { x: -9 }, { x: 0, duration: 0.6, ease: 'elastic.out(1.4,.3)' }); };
     const why = e => ({
-      embedded: L('Sign-in is off in this preview. It works on the hosted copy.', 'الدخول متوقف في هذه المعاينة، ويعمل في النسخة المستضافة.'),
+      embedded: L('Sign-in doesn’t work inside another page. Open healthvibes.app directly.', 'الدخول لا يعمل داخل صفحة أخرى. افتح healthvibes.app مباشرة.'),
       'auth/invalid-email': L('That email address isn’t complete.', 'عنوان البريد غير مكتمل.'),
       'auth/too-many-requests': L('Too many tries. Wait a few minutes.', 'محاولات كثيرة. انتظر بضع دقائق.'),
       'auth/popup-closed-by-user': L('The Google window was closed before finishing.', 'أُغلقت نافذة جوجل قبل الانتهاء.'),
@@ -323,7 +360,11 @@
       try { await job(); after(); } catch (e) { say(why(e), true); }
       b.disabled = false;
     };
-    const inside = () => { say(L('Signed in', 'تم الدخول')); location.hash = 'admin'; };
+    // Administrators stay here for the dashboard; everyone else continues to their own workspace in the app.
+    const inside = async () => {
+      say(L('Signed in', 'تم الدخول'));
+      if (await HV.data.isAdmin()) location.hash = 'admin'; else location.href = HV.app();
+    };
     $('#peek').onclick = e => { const on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', on); };
     $('#loginForm').onsubmit = e => {
       e.preventDefault();

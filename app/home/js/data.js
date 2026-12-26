@@ -1,5 +1,6 @@
-// Real numbers only. Reads the live Firestore project with the signed-in administrator's own access.
-// Nothing here writes, and no patient name, e-mail or note is kept: documents are reduced to counts at once.
+// Everything that touches Firebase. The dashboard shows real numbers only: it reads with the signed-in
+// administrator's own access and reduces documents to counts, so no patient name, e-mail or note is kept.
+// The only write is the clinic request form.
 HV.data = (function () {
   const SDK = 'https://www.gstatic.com/firebasejs/10.4.0/';
   // The public web configuration the live site already ships in app/config.js.
@@ -43,19 +44,64 @@ HV.data = (function () {
     return starting;
   }
 
+  /** The app ignores a stored session while this flag is set, so a new sign-in clears it. */
+  const clearLogout = () => [localStorage, sessionStorage].forEach(s => { try { s.removeItem('hv_explicit_logout'); } catch (e) { /* private mode */ } });
+
   async function signIn(email, password) {
     await start();
+    clearLogout();
     return fb.auth.signInWithEmailAndPassword(fb.a, email, password);
   }
   async function google() {
     await start();
+    clearLogout();
     return fb.auth.signInWithPopup(fb.a, new fb.auth.GoogleAuthProvider());
   }
   async function reset(email) {
     await start();
     return fb.auth.sendPasswordResetEmail(fb.a, email);
   }
+  async function isAdmin() {
+    if (!me.user) return false;
+    const { claims } = await me.user.getIdTokenResult();
+    return claims.role === 'super_admin' || claims.isOwner === true;
+  }
   const signOut = () => fb && fb.auth.signOut(fb.a);
+
+  /** Saves a clinic's trial request where the dashboard and the sales team read it. */
+  async function askTrial({ clinic, person, email, phone, plan }) {
+    await start();
+    const id = `LEAD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, '0')}`;
+    await fb.fs.setDoc(fb.fs.doc(fb.db, 'clinic_leads', id), {
+      leadId: id, clinicName: clinic, contactName: person, email, phone, packageType: plan,
+      status: 'pending_contact', source: 'clinic_landing_client', createdAt: new Date().toISOString()
+    });
+    return id;
+  }
+
+  const num = x => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
+
+  /** The signed-in person's most recent assessment, or null. The doctor's part is read only once it is approved. */
+  async function latest() {
+    await start();
+    if (!me.user) return null;
+    const { fs, db } = fb;
+    const snap = await fs.getDocs(fs.query(fs.collection(db, 'cases'), fs.where('patientId', '==', me.user.uid), fs.limit(50)));
+    const all = snap.docs.map(d => ({ id: d.id, r: d.data() })).filter(x => x.r.status !== 'draft');
+    all.sort((a, b) => ms(b.r.submittedAt || b.r.createdAt) - ms(a.r.submittedAt || a.r.createdAt));
+    if (!all.length) return null;
+    const { id, r } = all[0];
+    const approved = r.doctorApproved === true || ['approved', 'closed'].includes(r.status);
+    const cough = { none: 'none', dry: 'dry', productive: 'wet' }[r.coughNature] || null;
+    return {
+      id, approved, status: r.status, flags: Array.isArray(r.criticalSymptoms) ? r.criticalSymptoms : [],
+      spo2: num(r.oxygenLevel ?? r.o2), rr: num(r.respiratoryRate), temp: num(r.temperature), breath: num(r.mmrcGrade),
+      cough, days: num(parseInt(r.symptomDuration, 10)),
+      name: r.patientName || '', age: String(r.patientAge || ''), done: ms(r.submittedAt || r.createdAt) || null,
+      doctor: approved ? (r.approvingDoctorName || r.doctorIdentity?.name || '') : (r.assignedDoctorName || ''),
+      diagnosis: approved ? String(r.clinicalDiagnosis || r.officialDiagnosis || '') : ''
+    };
+  }
 
   const ms = v => {
     if (!v) return 0;
@@ -138,5 +184,5 @@ HV.data = (function () {
     return out;
   }
 
-  return { me, start, signIn, google, reset, signOut, load, onChange: f => listeners.push(f) };
+  return { me, start, signIn, isAdmin, google, reset, signOut, load, latest, askTrial, onChange: f => listeners.push(f) };
 })();

@@ -27220,6 +27220,12 @@ bindScreenNavigation();
 applyLanguage(currentLanguage);
 checkUrlAuthAction();
 
+// "Create an account" on the public home page opens the sign-up form directly.
+if (initialParams.get("action") === "signup") {
+  history.replaceState(null, "", window.location.pathname);
+  showAuth("signup");
+}
+
 // Independent physician landing page onboarding deep link.
 if (new URLSearchParams(window.location.search).get("doctorApply") === "1") {
   const startDoctorApplication = (user) => {

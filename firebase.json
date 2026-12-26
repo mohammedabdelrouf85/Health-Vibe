@@ -21,6 +21,13 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/home/",
+        "type": 302
+      }
+    ],
     "rewrites": [
       {
         "source": "/api/**",

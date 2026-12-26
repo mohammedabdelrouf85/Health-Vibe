@@ -63,13 +63,16 @@ window.HV = (function () {
     toastTimer = setTimeout(() => el.classList.remove('on'), 4200);
   };
 
-  /** What the visitor typed in the assessment. It stays in memory and is never sent. */
+  /** What the visitor typed in the assessment. It leaves this page only when the visitor continues to the app. */
   HV.visit = {
     step: 0, flags: [], breath: null, cough: null, days: null,
     spo2: null, rr: null, temp: null, name: '', age: '', done: null
   };
-  /** Same red lines as the live site: SpO2 below 90, or 30+ breaths a minute in an adult. */
-  HV.isEmergency = v => v.flags.length > 0 || (v.spo2 !== null && v.spo2 < 90) || (v.rr !== null && v.rr >= 30);
+  /** Address of a screen in the patient and doctor app. */
+  HV.app = query => '/index.html' + (query ? '?' + query : '');
+
+  /** Same red lines as the app: SpO2 below 92, or 30+ breaths a minute in an adult. */
+  HV.isEmergency = v => v.flags.length > 0 || (v.spo2 !== null && v.spo2 < 92) || (v.rr !== null && v.rr >= 30);
 
   return HV;
 })();

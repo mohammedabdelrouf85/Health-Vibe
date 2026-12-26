@@ -56,14 +56,14 @@
   <section class="band wrap">
     <h2 class="rise">${L('Five conditions, one place', 'خمس حالات في مكان واحد')}</h2>
     <div class="conds">${[
-      ['lungs', L('Breathing and chest', 'التنفس والصدر'), L('The full assessment: symptoms, oxygen, breathing rate and a doctor’s review.', 'التقييم الكامل: الأعراض والأكسجين ومعدل التنفس ومراجعة الطبيب.'), L('Open', 'متاح')],
-      ['heart', L('Blood pressure', 'ضغط الدم'), L('Pressure and pulse readings over time.', 'قراءات الضغط والنبض مع الوقت.'), L('Open', 'متاح')],
-      ['drop', L('Blood disorders', 'أمراض الدم'), L('Haemoglobin and pain episodes.', 'الهيموجلوبين ونوبات الألم.'), L('Open', 'متاح')],
-      ['scale', L('Weight', 'الوزن'), L('Body mass index and its trend.', 'مؤشر كتلة الجسم واتجاهه.'), L('Open', 'متاح')],
+      ['lungs', L('Breathing and chest', 'التنفس والصدر'), L('The full assessment: symptoms, oxygen, breathing rate and a doctor’s review.', 'التقييم الكامل: الأعراض والأكسجين ومعدل التنفس ومراجعة الطبيب.'), L('Open the tracker', 'افتح المتابعة')],
+      ['heart', L('Blood pressure', 'ضغط الدم'), L('Pressure and pulse readings over time.', 'قراءات الضغط والنبض مع الوقت.'), L('Open the tracker', 'افتح المتابعة')],
+      ['drop', L('Blood disorders', 'أمراض الدم'), L('Haemoglobin and pain episodes.', 'الهيموجلوبين ونوبات الألم.'), L('Open the tracker', 'افتح المتابعة')],
+      ['scale', L('Weight', 'الوزن'), L('Body mass index and its trend.', 'مؤشر كتلة الجسم واتجاهه.'), L('Open the tracker', 'افتح المتابعة')],
       ['sugar', L('Diabetes', 'السكري'), L('Fasting, random and three-month sugar.', 'السكر الصائم والعشوائي والتراكمي.'), L('Coming soon', 'قريبًا')]
     ].map((c, i) => `<article class="cond rise ${i ? '' : 'big'} ${i === 4 ? 'soon' : ''}" data-tilt>
         <span class="orb">${icon(c[0], i ? 34 : 72)}</span><h3>${c[1]}</h3><p>${c[2]}</p>
-        ${i ? `<em>${c[3]}</em>` : btn('assessment', L('Start', 'ابدأ'), 'dark')}</article>`).join('')}</div>
+        ${i ? (i === 4 ? `<em>${c[3]}</em>` : `<a class="txt stretch" href="${HV.app('screen=' + ['', 'hypertension', 'blood-disorders', 'obesity'][i])}">${c[3]}</a>`) : btn('assessment', L('Start', 'ابدأ'), 'dark')}</article>`).join('')}</div>
   </section>
 
   <section class="urgent">
@@ -127,9 +127,9 @@
       <div class="two"><div class="field"><label for="f-name">${L('Name on the report', 'الاسم في التقرير')}</label><input id="f-name" autocomplete="off" maxlength="60" value="${esc(v.name)}"></div>
       <div class="field"><label for="f-age">${L('Age', 'العمر')}</label><input id="f-age" inputmode="numeric" maxlength="3" value="${esc(v.age)}"></div></div>
       <dl class="sum">${HV.summary().map(r => `<div><dt>${r[0]}</dt><dd class="${r[1] ? '' : 'none'}">${r[1] || L('Not entered', 'لم يُدخل')}</dd></div>`).join('')}</dl>
-      <p class="note">${L('This is a prototype: nothing is sent or saved. Your answers only fill the sample report on this screen.', 'هذا نموذج أولي: لا يُرسل شيء ولا يُحفظ. إجاباتك تملأ التقرير على هذه الشاشة فقط.')}</p>`;
+      <p class="note">${L('Nothing has been sent yet. Continue to add your history, give consent and send it to the doctor. Your answers go with you.', 'لم يُرسل شيء بعد. تابع لتضيف تاريخك المرضي وتوافق ثم ترسل للطبيب، وستنتقل إجاباتك معك.')}</p>`;
   };
-  HV.summary = () => [
+  HV.summary = (v = HV.visit) => [
     [L('Breathlessness', 'ضيق النفس'), v.breath === null ? '' : HV.breathText()[v.breath]],
     [L('Cough', 'السعال'), v.cough ? HV.coughText()[v.cough] : ''],
     [L('Duration', 'المدة'), v.days === null ? '' : n(v.days) + ' ' + L(v.days === 1 ? 'day' : 'days', 'يوم')],
@@ -158,14 +158,13 @@
   const at = (deg, r) => [130 + r * Math.cos(deg * Math.PI / 180), 130 + r * Math.sin(deg * Math.PI / 180)].map(x => x.toFixed(1));
   const arc = (a, b, r) => `M${at(a, r)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${at(b, r)}`;
   const deg = x => A0 + (x - 70) / 30 * SPAN;
-  function gauge() {
-    const x = v.spo2;
-    const tone = x === null ? '' : x < 90 ? 'r' : x < 95 ? 'y' : 'g';
-    const word = x === null ? L('Not measured', 'لم يُقَس') : x < 90 ? L('Dangerously low', 'منخفض بدرجة خطرة') : x < 95 ? L('Below normal', 'أقل من الطبيعي') : L('Normal range', 'في النطاق الطبيعي');
+  function gauge(x) {
+    const tone = x === null ? '' : x < 92 ? 'r' : x < 95 ? 'y' : 'g';
+    const word = x === null ? L('Not measured', 'لم يُقَس') : x < 92 ? L('Dangerously low', 'منخفض بدرجة خطرة') : x < 95 ? L('Below normal', 'أقل من الطبيعي') : L('Normal range', 'في النطاق الطبيعي');
     return `<div class="gauge ${tone}"><svg viewBox="0 0 260 214" role="img" aria-label="${L('Blood oxygen', 'أكسجين الدم')}: ${x === null ? word : n(x) + '%, ' + word}">
-      <path class="z r" d="${arc(deg(70), deg(89.6), R + 16)}"/><path class="z y" d="${arc(deg(90.4), deg(94.6), R + 16)}"/><path class="z g" d="${arc(deg(95.4), deg(100), R + 16)}"/>
+      <path class="z r" d="${arc(deg(70), deg(91.6), R + 16)}"/><path class="z y" d="${arc(deg(92.4), deg(94.6), R + 16)}"/><path class="z g" d="${arc(deg(95.4), deg(100), R + 16)}"/>
       <path class="track" d="${arc(A0, A0 + SPAN, R)}"/>${x === null ? '' : `<path class="val" pathLength="1" style="--v:1" d="${arc(A0, Math.max(deg(x), A0 + 1), R)}"/>`}
-      <text class="tk" x="${at(deg(90), R + 32)[0]}" y="${at(deg(90), R + 32)[1]}">${n(90)}</text><text class="tk" x="${at(deg(95), R + 32)[0]}" y="${+at(deg(95), R + 32)[1] + 6}">${n(95)}</text>
+      <text class="tk" x="${at(deg(92), R + 32)[0]}" y="${at(deg(92), R + 32)[1]}">${n(92)}</text><text class="tk" x="${at(deg(95), R + 32)[0]}" y="${+at(deg(95), R + 32)[1] + 6}">${n(95)}</text>
       <text class="big" x="130" y="142">${x === null ? '—' : n(x)}</text><text class="un" x="130" y="168">${L('% oxygen', '٪ أكسجين')}</text></svg><strong>${word}</strong></div>`;
   }
   const range = (label, x, min, max, lo, hi, unit) => {
@@ -177,29 +176,32 @@
   };
 
   HV.pages.report = () => {
+    const saved = !HV.visit.done && HV.record;
+    const v = saved || HV.visit;
+    const ok = !!(saved && saved.approved);
     const any = v.done || v.spo2 !== null || v.breath !== null || v.rr !== null || v.temp !== null;
     const emer = HV.isEmergency(v);
     return `
   <section class="page wrap report">
     <div class="r-head">
       <div><h1 data-split>${L('Medical report', 'التقرير الطبي')}</h1>
-      <p class="mut" data-in>${any ? L('Filled from the answers you just gave. The doctor’s part stays locked until review.', 'ممتلئ من إجاباتك الآن. جزء الطبيب يبقى مغلقًا حتى المراجعة.') : L('No readings yet. Complete the assessment and this page fills itself.', 'لا توجد قراءات بعد. أكمل التقييم وستمتلئ هذه الصفحة.')}</p></div>
-      <div class="row" data-in>${any ? (HV.embedded ? '' : `<button type="button" class="btn line" id="print"><span>${L('Print', 'طباعة')}</span>${icon('print', 20)}</button>`) : ''}${btn('assessment', any ? L('Edit answers', 'عدّل الإجابات') : L('Start the assessment', 'ابدأ التقييم'), 'mint')}</div>
+      <p class="mut" data-in>${ok ? L('Your doctor approved this report. Open it to see the treatment plan and the signature.', 'اعتمد طبيبك هذا التقرير. افتحه لترى خطة العلاج والتوقيع.') : saved ? L('Your answers reached us. The doctor’s part opens after approval.', 'وصلت إجاباتك. يُفتح جزء الطبيب بعد الاعتماد.') : any ? L('Filled from the answers you just gave. It has not been sent to a doctor yet.', 'ممتلئ من إجاباتك الآن، ولم يُرسل إلى الطبيب بعد.') : L('No readings yet. Finish the assessment and this page fills in, or sign in to see your saved report.', 'لا توجد قراءات بعد. أكمل التقييم وستمتلئ هذه الصفحة، أو سجّل الدخول لترى تقريرك المحفوظ.')}</p></div>
+      <div class="row" data-in>${ok ? `<a class="btn mint" href="${HV.app('screen=report&caseId=' + encodeURIComponent(saved.id))}" data-mag><span>${L('Open the signed report', 'افتح التقرير الموقّع')}</span>${icon('arrow', 20)}</a>` : saved ? `<a class="btn mint" href="${HV.app('screen=pending&caseId=' + encodeURIComponent(saved.id))}" data-mag><span>${L('Follow my case', 'تابع حالتي')}</span>${icon('arrow', 20)}</a>` : any ? `${btn('assessment', L('Edit answers', 'عدّل الإجابات'), 'line')}<button type="button" class="btn mint" id="sendCase" data-mag><span>${L('Continue and send', 'تابع وأرسل للطبيب')}</span>${icon('arrow', 20)}</button>` : btn('assessment', L('Start the assessment', 'ابدأ التقييم'), 'mint')}</div>
     </div>
     <article class="sheet" data-in>
       <header><img src="img/logo-mark.webp" alt="" width="76" height="52"><div><b>${L('Health Vibe', 'هيلث فايب')}</b><span>${L('Breathing assessment report', 'تقرير تقييم التنفس')}</span></div>
-        <span class="stamp">${any ? icon('clock', 18) + L('Not reviewed by a doctor', 'لم يراجعه طبيب') : L('No readings yet', 'لا توجد قراءات')}</span></header>
+        <span class="stamp ${ok ? 'ok' : ''}">${ok ? icon('check', 18) + L('Approved by a doctor', 'اعتمده طبيب') : saved ? icon('clock', 18) + L('With the doctor', 'لدى الطبيب') : any ? icon('clock', 18) + L('Not sent yet', 'لم يُرسل بعد') : L('No readings yet', 'لا توجد قراءات')}</span></header>
       ${emer ? `<div class="s-emer">${icon('alert', 26)}<div><b>${L('These answers include a danger sign', 'الإجابات تتضمن علامة خطر')}</b><p>${L('Call 123 or go to the nearest emergency department now. Don’t wait for this report.', 'اتصل بالإسعاف ١٢٣ أو توجه لأقرب طوارئ الآن، ولا تنتظر هذا التقرير.')}</p></div></div>` : ''}
       <dl class="who"><div><dt>${L('Patient', 'المريض')}</dt><dd>${esc(v.name) || '—'}</dd></div><div><dt>${L('Age', 'العمر')}</dt><dd>${/^\d+$/.test(v.age) ? n(+v.age) : '—'}</dd></div>
-        <div><dt>${L('Date', 'التاريخ')}</dt><dd>${v.done ? HV.date(v.done, { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</dd></div><div><dt>${L('Reviewing doctor', 'الطبيب المراجع')}</dt><dd>${L('Not assigned', 'لم يُحدد')}</dd></div></dl>
+        <div><dt>${L('Date', 'التاريخ')}</dt><dd>${v.done ? HV.date(v.done, { day: 'numeric', month: 'long', year: 'numeric' }) : '—'}</dd></div><div><dt>${L('Reviewing doctor', 'الطبيب المراجع')}</dt><dd>${saved && saved.doctor ? esc(saved.doctor) : L('Not assigned', 'لم يُحدد')}</dd></div></dl>
       <div class="s-grid">
-        ${gauge()}
+        ${gauge(v.spo2)}
         <div class="s-vit">${range(L('Breaths per minute', 'الأنفاس في الدقيقة'), v.rr, 8, 45, 12, 20, '')}${range(L('Temperature', 'درجة الحرارة'), v.temp, 34, 42, 36.1, 37.2, L('°C', '°م'))}
-          <dl class="mini">${HV.summary().slice(0, 3).map(r => `<div><dt>${r[0]}</dt><dd>${r[1] || '—'}</dd></div>`).join('')}</dl></div>
+          <dl class="mini">${HV.summary(v).slice(0, 3).map(r => `<div><dt>${r[0]}</dt><dd>${r[1] || '—'}</dd></div>`).join('')}</dl></div>
       </div>
-      <div class="doc"><div class="lock">${icon('lock', 26)}</div><div><h2>${L('The doctor’s part', 'جزء الطبيب')}</h2><p>${L('Diagnosis, treatment and next steps appear here after a doctor approves. Nothing is written automatically.', 'يظهر هنا التشخيص والعلاج والخطوات التالية بعد اعتماد الطبيب. لا يُكتب شيء تلقائيًا.')}</p></div></div>
-      <div class="s-lines">${[L('Diagnosis', 'التشخيص'), L('Treatment', 'العلاج'), L('Follow-up', 'المتابعة')].map(x => `<div><span>${x}</span><i></i></div>`).join('')}</div>
-      <footer><ol class="track4">${[[L('Entered', 'أُدخل'), any], [L('Received', 'استُلم'), false], [L('Reviewed', 'رُوجع'), false], [L('Approved', 'اعتُمد'), false]].map(x => `<li class="${x[1] ? 'on' : ''}">${x[0]}</li>`).join('')}</ol>
+      ${ok ? `<div class="doc"><div class="lock">${icon('check', 28)}</div><div><h2>${L('The doctor’s diagnosis', 'تشخيص الطبيب')}</h2><p class="dx">${esc(saved.diagnosis) || L('Written in the signed report.', 'مكتوب في التقرير الموقّع.')}</p></div></div>` : `<div class="doc"><div class="lock">${icon('lock', 26)}</div><div><h2>${L('The doctor’s part', 'جزء الطبيب')}</h2><p>${L('Diagnosis, treatment and next steps appear here after a doctor approves. Nothing is written automatically.', 'يظهر هنا التشخيص والعلاج والخطوات التالية بعد اعتماد الطبيب. لا يُكتب شيء تلقائيًا.')}</p></div></div>
+      <div class="s-lines">${[L('Diagnosis', 'التشخيص'), L('Treatment', 'العلاج'), L('Follow-up', 'المتابعة')].map(x => `<div><span>${x}</span><i></i></div>`).join('')}</div>`}
+      <footer><ol class="track4">${[[L('Entered', 'أُدخل'), any], [L('Received', 'استُلم'), !!saved], [L('Reviewed', 'رُوجع'), ok], [L('Approved', 'اعتُمد'), ok]].map(x => `<li class="${x[1] ? 'on' : ''}">${x[0]}</li>`).join('')}</ol>
         <div class="seal"><span>${L('Signature and verification code after approval', 'التوقيع ورمز التحقق بعد الاعتماد')}</span></div></footer>
     </article>
   </section>`;
@@ -235,18 +237,19 @@
       ['pilot', L('Trial', 'التجربة'), L('Free', 'مجانًا'), L('for 30 days', 'لمدة ٣٠ يومًا'), [L('One clinic', 'عيادة واحدة'), L('Up to 3 doctors', 'حتى ٣ أطباء'), L('No bank card', 'بدون بطاقة بنكية')]],
       ['solo', L('One doctor', 'طبيب واحد'), n(1250), L('EGP a month', 'جنيه شهريًا'), [L('One doctor account', 'حساب طبيب واحد'), L('Up to 200 assessments a month', 'حتى ٢٠٠ تقييم شهريًا'), L('Digital reports', 'تقارير رقمية')]],
       ['center', L('Medical centre', 'مركز طبي'), n(2950), L('EGP a month', 'جنيه شهريًا'), [L('Up to 5 doctors', 'حتى ٥ أطباء'), L('Unlimited assessments', 'تقييمات بلا حد'), L('Your logo on reports', 'شعارك على التقارير'), L('Performance dashboard', 'لوحة متابعة الأداء')]],
-      ['group', L('Hospital or group', 'مستشفى أو مجموعة'), L('By branches', 'حسب الفروع'), L('agreed in the contract', 'يُحدد في العقد'), [L('Unlimited doctors and branches', 'أطباء وفروع بلا حد'), L('Links to your systems', 'ربط بأنظمتكم'), L('Account manager', 'مدير حساب')]]
-    ].map(p => `<article class="plan rise ${p[0]}" data-tilt><h3>${p[1]}</h3><div class="price ${p[0] === 'group' || p[0] === 'pilot' ? 'w' : ''}">${p[2]}</div><small>${p[3]}</small><ul>${p[4].map(f => `<li>${icon('check', 20)}${f}</li>`).join('')}</ul><a class="btn ${p[0] === 'pilot' ? 'mint' : 'line'}" href="#clinics" data-to="#ask" data-plan="${p[0]}"><span>${L('Choose', 'اختر')}</span></a></article>`).join('')}</div>
-    <p class="mut">${L('Prices are the ones on the current site.', 'الأسعار هي نفسها المعلنة على الموقع الحالي.')}</p>
+      ['enterprise', L('Hospital or group', 'مستشفى أو مجموعة'), L('By branches', 'حسب الفروع'), L('agreed in the contract', 'يُحدد في العقد'), [L('Unlimited doctors and branches', 'أطباء وفروع بلا حد'), L('Links to your systems', 'ربط بأنظمتكم'), L('Account manager', 'مدير حساب')]]
+    ].map(p => `<article class="plan rise ${p[0]}" data-tilt><h3>${p[1]}</h3><div class="price ${p[0] === 'enterprise' || p[0] === 'pilot' ? 'w' : ''}">${p[2]}</div><small>${p[3]}</small><ul>${p[4].map(f => `<li>${icon('check', 20)}${f}</li>`).join('')}</ul><a class="btn ${p[0] === 'pilot' ? 'mint' : 'line'}" href="#clinics" data-to="#ask" data-plan="${p[0]}"><span>${L('Choose', 'اختر')}</span></a></article>`).join('')}</div>
+    
   </div></section>
 
   <section class="band wrap ask" id="ask">
-    <div class="rise"><h2>${L('Request a trial', 'اطلب تجربة')}</h2><p class="mut">${L('Four answers. We call you back.', 'أربع إجابات فقط، ثم نتصل بك.')}</p></div>
+    <div class="rise"><h2>${L('Request a trial', 'اطلب تجربة')}</h2><p class="mut">${L('A few answers. We call you back.', 'إجابات قليلة، ثم نتصل بك.')}</p></div>
     <form id="askForm" class="rise" novalidate>
       <div class="field"><label for="q-clinic">${L('Clinic name', 'اسم العيادة')}</label><input id="q-clinic" autocomplete="organization"></div>
       <div class="field"><label for="q-person">${L('Your name', 'اسمك')}</label><input id="q-person" autocomplete="name"></div>
       <div class="field"><label for="q-phone">${L('Phone', 'رقم الهاتف')}</label><input id="q-phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="q-plan">${L('Plan', 'الباقة')}</label><select id="q-plan"><option value="pilot">${L('Trial', 'التجربة')}</option><option value="solo">${L('One doctor', 'طبيب واحد')}</option><option value="center">${L('Medical centre', 'مركز طبي')}</option><option value="group">${L('Hospital or group', 'مستشفى أو مجموعة')}</option></select></div>
+      <div class="field"><label for="q-mail">${L('Email', 'البريد الإلكتروني')}</label><input id="q-mail" type="email" autocomplete="email" dir="ltr"></div>
+      <div class="field wide"><label for="q-plan">${L('Plan', 'الباقة')}</label><select id="q-plan"><option value="pilot">${L('Trial', 'التجربة')}</option><option value="solo">${L('One doctor', 'طبيب واحد')}</option><option value="center">${L('Medical centre', 'مركز طبي')}</option><option value="enterprise">${L('Hospital or group', 'مستشفى أو مجموعة')}</option></select></div>
       <button class="btn mint" data-mag><span>${L('Send request', 'أرسل الطلب')}</span>${icon('arrow', 20)}</button>
       <p class="msg" id="askMsg" role="status"></p>
     </form>
@@ -257,7 +260,7 @@
   <section class="page wrap docs">
     <div class="docs-in"><div><h1 data-split>${L('You make the decision. We keep the list.', 'القرار لك، والقائمة علينا.')}</h1>
       <p class="lead" data-in>${L('Independent doctors review the cases assigned to them and sign their own reports.', 'يراجع الأطباء المستقلون الحالات المسندة إليهم ويوقّعون تقاريرهم بأنفسهم.')}</p>
-      <div class="row" data-in>${btn('login', L('Apply for verification', 'قدّم طلب التوثيق'), 'mint')}</div></div>
+      <div class="row" data-in><a class="btn mint" href="${HV.app('doctorApply=1')}" data-mag><span>${L('Apply for verification', 'قدّم طلب التوثيق')}</span>${icon('arrow', 20)}</a><a class="btn line" href="${HV.app('screen=doctor')}" data-mag><span>${L('Open my cases', 'افتح حالاتي')}</span></a></div></div>
       <div class="case" data-in data-tilt aria-label="${L('Try the decision buttons', 'جرّب أزرار القرار')}">
         <div class="case-top"><span class="pill y">${L('Urgent', 'مستعجل')}</span><small>${L('Illustration', 'مثال توضيحي')}</small></div>
         <h3>${L('Breathing assessment', 'تقييم تنفس')}</h3>
@@ -286,10 +289,10 @@
         <button type="button" class="btn line full" id="google"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.6a4.800 4.800 0 0 1-2.100 3.100v2.6h3.400c2-1.800 3.100-4.5 3.100-7.600Z"/><path fill="#34A853" d="M12 22.5c2.800 0 5.200-.9 6.900-2.6l-3.400-2.6a6.300 6.300 0 0 1-9.400-3.300H2.6v2.700a10.5 10.5 0 0 0 9.400 5.800Z"/><path fill="#FBBC05" d="M6.100 14a6.300 6.300 0 0 1 0-4V7.300H2.6a10.5 10.5 0 0 0 0 9.400Z"/><path fill="#EA4335" d="M12 5.700c1.5 0 2.900.5 4 1.600l3-3A10.5 10.5 0 0 0 2.6 7.300L6.100 10A6.300 6.300 0 0 1 12 5.700Z"/></svg><span>${L('Continue with Google', 'المتابعة بحساب جوجل')}</span></button>
         <p class="msg" id="loginMsg" role="status"></p>
       </form>
-      <p class="mut">${L('No account yet?', 'ليس لديك حساب؟')} <a href="https://healthvibes.app" target="_blank" rel="noopener">${L('Create one on the current site', 'أنشئ حسابًا على الموقع الحالي')}</a></p>
+      <p class="mut">${L('No account yet?', 'ليس لديك حساب؟')} <a href="${HV.app('action=signup')}">${L('Create an account', 'أنشئ حسابًا')}</a></p>
     </div></div>
   </section>`;
 
-  HV.footer = () => `<div class="wrap"><div class="f-top"><img src="img/logo-mark.webp" alt="${L('Health Vibe', 'هيلث فايب')}" width="110" height="75"><nav aria-label="${L('Footer', 'روابط أسفل الصفحة')}">${HV.nav().map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}<a href="#admin">${L('Admin dashboard', 'لوحة الإدارة')}</a></nav></div>
-    <p>${L('Prototype. Health Vibe doesn’t replace a doctor or an ambulance. In an emergency call 123.', 'نموذج أولي. هيلث فايب لا يغني عن الطبيب أو الإسعاف. في الطوارئ اتصل بالرقم ١٢٣.')}</p></div>`;
+  HV.footer = () => `<div class="wrap"><div class="f-top"><img src="img/logo-mark.webp" alt="${L('Health Vibe', 'هيلث فايب')}" width="110" height="75"><nav aria-label="${L('Footer', 'روابط أسفل الصفحة')}">${HV.nav().map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}<a href="${HV.app('screen=patient')}">${L('My account', 'حسابي')}</a><a href="/index.html#safety">${L('Safety and privacy', 'الأمان والخصوصية')}</a><a href="#admin">${L('Admin dashboard', 'لوحة الإدارة')}</a></nav></div>
+    <p>${L('Health Vibe doesn’t replace a doctor or an ambulance. In an emergency call 123.', 'هيلث فايب لا يغني عن الطبيب أو الإسعاف. في الطوارئ اتصل بالرقم ١٢٣.')}</p></div>`;
 })();
