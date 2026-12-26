@@ -247,7 +247,7 @@
 
     const doc = currentCase.approvingDoctor || {};
     return `
-      <div style="background: var(--surface); border: 1px solid var(--teal); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(9, 184, 182, 0.08);">
+      <div style="background: var(--surface); border: 1px solid var(--teal); border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(9, 189, 142, 0.08);">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -369,7 +369,7 @@
 
             <div style="display: flex; justify-content: flex-end;">
               <button type="submit" id="btnSubmitDiabetesReading" class="solid-button"
-                style="padding: 9px 22px; font-size: 13px; background: var(--teal); color: #07191b; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                style="padding: 9px 22px; font-size: 13px; background: var(--teal); color: #100e2a; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
                 <span>💾</span>
                 <span>${isEn ? "Save Reading" : "حفظ القراءة السريرية"}</span>
               </button>

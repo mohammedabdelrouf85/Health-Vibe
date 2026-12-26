@@ -14,7 +14,7 @@ console.log('==================================================================\
 
 const clinicsHtmlPath = path.resolve(__dirname, '../app/clinics.html');
 assert(fs.existsSync(clinicsHtmlPath), 'app/clinics.html must exist');
-const htmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const htmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 
 // -----------------------------------------------------------------------------
 // TEST 1: DOM Elements, Range Inputs & Dynamic Labels

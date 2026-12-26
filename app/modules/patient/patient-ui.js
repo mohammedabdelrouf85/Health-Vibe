@@ -303,8 +303,8 @@
     for (let val = startTick; val <= maxVal; val += step) {
       const y = valToY(val);
       gridLines.push(`
-        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--line, #1e3f42)" stroke-dasharray="3 3" stroke-width="1" />
-        <text x="${padLeft - 8}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="var(--muted, #9ac1bf)" font-family="inherit">${val} <tspan font-size="8">mmHg</tspan></text>
+        <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--line, #2e2962)" stroke-dasharray="3 3" stroke-width="1" />
+        <text x="${padLeft - 8}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="var(--muted, #b6b3d8)" font-family="inherit">${val} <tspan font-size="8">mmHg</tspan></text>
       `);
     }
 
@@ -338,8 +338,8 @@
       dataCircles.push(`
         <g class="chart-point-group" tabindex="0" role="img" aria-label="${isEn ? `Measurement ${i + 1}: ${r.systolic}/${r.diastolic} mmHg` : `قياس ${i + 1}: ${r.systolic}/${r.diastolic} مم زئبق`}">
           <title>${tooltipTitle}</title>
-          <circle cx="${x.toFixed(1)}" cy="${sysY.toFixed(1)}" r="4.5" class="chart-dot chart-dot-sys" fill="#09b8b6" stroke="var(--surface, #0d2427)" stroke-width="2" />
-          <circle cx="${x.toFixed(1)}" cy="${diaY.toFixed(1)}" r="4.5" class="chart-dot chart-dot-dia" fill="#3b82f6" stroke="var(--surface, #0d2427)" stroke-width="2" />
+          <circle cx="${x.toFixed(1)}" cy="${sysY.toFixed(1)}" r="4.5" class="chart-dot chart-dot-sys" fill="#09bd8e" stroke="var(--surface, #19163a)" stroke-width="2" />
+          <circle cx="${x.toFixed(1)}" cy="${diaY.toFixed(1)}" r="4.5" class="chart-dot chart-dot-dia" fill="#7664fc" stroke="var(--surface, #19163a)" stroke-width="2" />
         </g>
       `);
 
@@ -347,7 +347,7 @@
       if (n <= 5 || i === 0 || i === n - 1 || i === Math.floor(n / 2)) {
         const shortDt = formatShortDate(r.measuredAt || r.createdAt, isEn);
         dateLabels.push(`
-          <text x="${x.toFixed(1)}" y="${height - padBottom + 18}" text-anchor="middle" font-size="10" fill="var(--muted, #9ac1bf)" font-family="inherit">${escapeHtml(shortDt)}</text>
+          <text x="${x.toFixed(1)}" y="${height - padBottom + 18}" text-anchor="middle" font-size="10" fill="var(--muted, #b6b3d8)" font-family="inherit">${escapeHtml(shortDt)}</text>
         `);
       }
     });
@@ -361,11 +361,11 @@
         <div class="bp-chart-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
           <div class="bp-chart-legend" style="display: flex; align-items: center; gap: 14px; font-size: 12.5px;">
             <span class="legend-item" style="display: inline-flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 12px; height: 3px; background: #09b8b6; border-radius: 2px;"></span>
+              <span style="display: inline-block; width: 12px; height: 3px; background: #09bd8e; border-radius: 2px;"></span>
               <strong>${isEn ? "Systolic" : "الضغط الانقباضي"}</strong> <span style="font-size: 11px; color: var(--muted);">(mmHg)</span>
             </span>
             <span class="legend-item" style="display: inline-flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 12px; height: 3px; background: #3b82f6; border-radius: 2px;"></span>
+              <span style="display: inline-block; width: 12px; height: 3px; background: #7664fc; border-radius: 2px;"></span>
               <strong>${isEn ? "Diastolic" : "الضغط الانبساطي"}</strong> <span style="font-size: 11px; color: var(--muted);">(mmHg)</span>
             </span>
           </div>
@@ -378,12 +378,12 @@
         <div class="bp-svg-responsive-container" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
           <svg viewBox="0 0 ${width} ${height}" class="bp-trend-svg" style="width: 100%; min-width: 500px; height: auto; display: block;" role="img" aria-label="${isEn ? 'Blood pressure trend chart' : 'الرسم البياني لمسار ضغط الدم'}">
             <!-- Background Grid -->
-            <rect x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${plotHeight}" fill="rgba(14, 46, 49, 0.25)" rx="6" />
+            <rect x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${plotHeight}" fill="rgba(32, 28, 72, 0.25)" rx="6" />
             ${gridLines.join("")}
 
             <!-- Trend Lines (Only generated because readings >= 2) -->
-            <path d="${diaPathD}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="${sysPathD}" fill="none" stroke="#09b8b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${diaPathD}" fill="none" stroke="#7664fc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${sysPathD}" fill="none" stroke="#09bd8e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
             <!-- Point Dots with Tooltips -->
             ${dataCircles.join("")}
@@ -489,7 +489,7 @@
                 <span>${src.icon}</span>
                 <span>${escapeHtml(srcLabel)}</span>
               </span>
-              <span class="bp-period-badge" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 3px 7px; border-radius: 6px; background: rgba(9, 184, 182, 0.08); color: var(--teal);">
+              <span class="bp-period-badge" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 3px 7px; border-radius: 6px; background: rgba(9, 189, 142, 0.08); color: var(--teal);">
                 <span>${period.icon}</span>
                 <span>${escapeHtml(periodLabel)}</span>
               </span>
@@ -503,9 +503,9 @@
           <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
             <div class="bp-values-display" style="display: flex; align-items: baseline; gap: 6px;">
               <div class="bp-pressure-reading" style="font-size: 24px; font-weight: 700; color: var(--ink); letter-spacing: -0.5px;">
-                <span class="bp-sys-val" style="color: #09b8b6;">${sysDisplay}</span>
+                <span class="bp-sys-val" style="color: #09bd8e;">${sysDisplay}</span>
                 <span style="color: var(--muted); margin: 0 2px;">/</span>
-                <span class="bp-dia-val" style="color: #3b82f6;">${diaDisplay}</span>
+                <span class="bp-dia-val" style="color: #7664fc;">${diaDisplay}</span>
               </div>
               <span class="bp-unit-label" style="font-size: 12.5px; font-weight: 600; color: var(--muted);">${escapeHtml(unit)}</span>
             </div>
@@ -621,7 +621,7 @@
             <button type="button" class="btn btn-outline" id="btnRefreshBpReadings" style="padding: 7px 12px; font-size: 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); cursor: pointer;">
               <span>🔄</span> ${isEn ? "Refresh" : "تحديث"}
             </button>
-            <button type="button" class="btn btn-primary" id="btnOpenLogBpModal" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #07191b; font-weight: 600; border: none; cursor: pointer;">
+            <button type="button" class="btn btn-primary" id="btnOpenLogBpModal" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #100e2a; font-weight: 600; border: none; cursor: pointer;">
               <span>➕</span> ${isEn ? "Log Measurement" : "تسجيل قياس جديد"}
             </button>
           </div>
@@ -636,7 +636,7 @@
             </div>
             <div style="font-size: 18px; font-weight: 700; color: var(--ink);">
               ${latest && latest.systolic && latest.diastolic ? `
-                <span style="color: #09b8b6;">${latest.systolic}</span>/<span style="color: #3b82f6;">${latest.diastolic}</span> <span style="font-size: 11px; font-weight: normal; color: var(--muted);">mmHg</span>
+                <span style="color: #09bd8e;">${latest.systolic}</span>/<span style="color: #7664fc;">${latest.diastolic}</span> <span style="font-size: 11px; font-weight: normal; color: var(--muted);">mmHg</span>
               ` : `<span style="font-size: 13px; color: var(--muted);">${isEn ? "No readings yet" : "لا توجد قراءات"}</span>`}
             </div>
           </div>
@@ -648,7 +648,7 @@
             </div>
             <div style="font-size: 18px; font-weight: 700; color: var(--ink);">
               ${avgSys && avgDia ? `
-                <span style="color: #09b8b6;">${avgSys}</span>/<span style="color: #3b82f6;">${avgDia}</span> <span style="font-size: 11px; font-weight: normal; color: var(--muted);">mmHg</span>
+                <span style="color: #09bd8e;">${avgSys}</span>/<span style="color: #7664fc;">${avgDia}</span> <span style="font-size: 11px; font-weight: normal; color: var(--muted);">mmHg</span>
               ` : `<span style="font-size: 13px; color: var(--muted);">--</span>`}
             </div>
           </div>
@@ -675,7 +675,7 @@
         </div>
 
         <!-- Strict Clinical Boundary & Non-Diagnostic Advisory Banner -->
-        <div class="bp-clinical-disclaimer-banner" role="note" style="background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
+        <div class="bp-clinical-disclaimer-banner" role="note" style="background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
           <span style="font-size: 18px; line-height: 1;" aria-hidden="true">🛡️</span>
           <div style="font-size: 12px; line-height: 1.5; color: var(--ink);">
             <strong>${isEn ? "Observational Health Record Notice:" : "تنبيه السجل الصحي الاسترعائي:"}</strong>
@@ -709,13 +709,13 @@
           <!-- Period Filters -->
           <div class="bp-filter-group" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">${isEn ? "Period:" : "الفترة:"}</span>
-            <button type="button" class="bp-filter-pill ${currentPeriod === 'all' ? 'active' : ''}" data-filter-type="period" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'all' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'all' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentPeriod === 'all' ? 'active' : ''}" data-filter-type="period" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'all' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'all' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "All Periods" : "كل الفترات"}
             </button>
-            <button type="button" class="bp-filter-pill ${currentPeriod === 'morning' ? 'active' : ''}" data-filter-type="period" data-filter-val="morning" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'morning' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'morning' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'morning' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentPeriod === 'morning' ? 'active' : ''}" data-filter-type="period" data-filter-val="morning" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'morning' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'morning' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'morning' ? '600' : 'normal'}; cursor: pointer;">
               🌅 ${isEn ? "Morning" : "صباحاً"}
             </button>
-            <button type="button" class="bp-filter-pill ${currentPeriod === 'evening' ? 'active' : ''}" data-filter-type="period" data-filter-val="evening" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'evening' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'evening' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'evening' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentPeriod === 'evening' ? 'active' : ''}" data-filter-type="period" data-filter-val="evening" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'evening' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'evening' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'evening' ? '600' : 'normal'}; cursor: pointer;">
               🌆 ${isEn ? "Evening" : "مساءً"}
             </button>
           </div>
@@ -723,13 +723,13 @@
           <!-- Date Range Filters -->
           <div class="bp-filter-group" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">${isEn ? "Range:" : "المدى:"}</span>
-            <button type="button" class="bp-filter-pill ${currentRange === '7d' ? 'active' : ''}" data-filter-type="range" data-filter-val="7d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '7d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '7d' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === '7d' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentRange === '7d' ? 'active' : ''}" data-filter-type="range" data-filter-val="7d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '7d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '7d' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === '7d' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "7 Days" : "٧ أيام"}
             </button>
-            <button type="button" class="bp-filter-pill ${currentRange === '30d' ? 'active' : ''}" data-filter-type="range" data-filter-val="30d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '30d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '30d' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === '30d' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentRange === '30d' ? 'active' : ''}" data-filter-type="range" data-filter-val="30d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '30d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '30d' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === '30d' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "30 Days" : "٣٠ يوماً"}
             </button>
-            <button type="button" class="bp-filter-pill ${currentRange === 'all' ? 'active' : ''}" data-filter-type="range" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === 'all' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === 'all' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="bp-filter-pill ${currentRange === 'all' ? 'active' : ''}" data-filter-type="range" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === 'all' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === 'all' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "All" : "الكل"}
             </button>
           </div>

@@ -26,21 +26,21 @@
       '<svg class="report-brand-svg-logo" width="54" height="54" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-testid="report-header-logo" role="img" aria-label="HealthVibe AI Logo">',
       '  <defs>',
       '    <linearGradient id="hv-report-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">',
-      '      <stop offset="0%" stop-color="#0284c7"/>',
-      '      <stop offset="55%" stop-color="#0f766e"/>',
+      '      <stop offset="0%" stop-color="#6d66d1"/>',
+      '      <stop offset="55%" stop-color="#2a765c"/>',
       '      <stop offset="100%" stop-color="#10b981"/>',
       '    </linearGradient>',
       '    <linearGradient id="hv-report-pulse-grad" x1="0%" y1="0%" x2="100%" y2="0%">',
-      '      <stop offset="0%" stop-color="#38bdf8"/>',
+      '      <stop offset="0%" stop-color="#b49efa"/>',
       '      <stop offset="50%" stop-color="#ffffff"/>',
       '      <stop offset="100%" stop-color="#a7f3d0"/>',
       '    </linearGradient>',
       '  </defs>',
-      '  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#hv-report-logo-grad)" stroke="#0369a1" stroke-width="1.5"/>',
+      '  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#hv-report-logo-grad)" stroke="#5651a9" stroke-width="1.5"/>',
       '  <rect x="4" y="4" width="56" height="56" rx="14" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>',
       '  <!-- Neural AI Nodes -->',
-      '  <circle cx="16" cy="18" r="2.2" fill="#bae6fd"/>',
-      '  <circle cx="48" cy="18" r="2.2" fill="#bae6fd"/>',
+      '  <circle cx="16" cy="18" r="2.2" fill="#dedbf4"/>',
+      '  <circle cx="48" cy="18" r="2.2" fill="#dedbf4"/>',
       '  <circle cx="32" cy="14" r="2.5" fill="#ffffff"/>',
       '  <line x1="16" y1="18" x2="32" y2="14" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>',
       '  <line x1="48" y1="18" x2="32" y2="14" stroke="rgba(255,255,255,0.4)" stroke-width="1"/>',
@@ -63,7 +63,7 @@
   function readingStatusCell(value, low, high, isEn) {
     var n = (value === null || value === undefined || value === "") ? NaN : Number(value);
     var text = isEn ? "Not recorded" : "غير مسجل";
-    var color = "#64748b";
+    var color = "#716e8f";
     if (!isNaN(n) && low !== null) {
       var inside = n >= low && n <= high;
       text = inside ? (isEn ? "Within reference range" : "داخل المدى المرجعي") : (isEn ? "Outside reference range" : "خارج المدى المرجعي");
@@ -98,24 +98,24 @@
     }
     var bars = [];
     var x = 4;
-    bars.push('<rect x="' + x + '" y="0" width="2" height="26" fill="#0f172a" />');
+    bars.push('<rect x="' + x + '" y="0" width="2" height="26" fill="#12102d" />');
     x += 3;
-    bars.push('<rect x="' + x + '" y="0" width="1" height="26" fill="#0f172a" />');
+    bars.push('<rect x="' + x + '" y="0" width="1" height="26" fill="#12102d" />');
     x += 3;
 
     for (var j = 0; j < code.length && x < 125; j++) {
       var charCode = code.charCodeAt(j);
       var w1 = (charCode % 3) + 1;
-      bars.push('<rect x="' + x + '" y="0" width="' + w1 + '" height="24" fill="#0f172a" />');
+      bars.push('<rect x="' + x + '" y="0" width="' + w1 + '" height="24" fill="#12102d" />');
       x += w1 + 1 + ((hash >> (j % 16)) & 1);
       var w2 = ((charCode >> 1) % 2) + 1;
-      bars.push('<rect x="' + x + '" y="0" width="' + w2 + '" height="24" fill="#0f172a" />');
+      bars.push('<rect x="' + x + '" y="0" width="' + w2 + '" height="24" fill="#12102d" />');
       x += w2 + 2;
     }
 
-    bars.push('<rect x="' + x + '" y="0" width="1" height="26" fill="#0f172a" />');
+    bars.push('<rect x="' + x + '" y="0" width="1" height="26" fill="#12102d" />');
     x += 2;
-    bars.push('<rect x="' + x + '" y="0" width="2" height="26" fill="#0f172a" />');
+    bars.push('<rect x="' + x + '" y="0" width="2" height="26" fill="#12102d" />');
     x += 4;
 
     return '<svg class="report-barcode-svg" viewBox="0 0 ' + x + ' 28" width="' + x + '" height="28" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" role="img" aria-label="Barcode ' + escapeHtml(code) + '">' +
@@ -281,7 +281,7 @@
         '<span>🔒</span> <span>' + (isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)") + '</span>' +
         '</span>';
     } else if (isPreview || !isDoctorApproved) {
-      statusPillHtml = '<span class="report-status-pill preview" data-report-status="preview" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #0284c7; border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">' +
+      statusPillHtml = '<span class="report-status-pill preview" data-report-status="preview" style="background: rgba(135, 129, 247, 0.15); border: 1.5px solid #6d66d1; color: #6d66d1; border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">' +
         '<span>👁️</span> <span>' + (isEn ? "Draft Preview" : "معاينة مسودة") + '</span>' +
         '</span>';
     } else {
@@ -291,35 +291,35 @@
     }
 
     return [
-      '<header class="ada-report-header report-header-official ' + (isEn ? 'bilingual-en' : 'bilingual-ar') + '" data-testid="report-header-official" data-report-ref="' + escapeHtml(reportRef) + '" data-issued-date="' + escapeHtml(issuedTiming.dateOnly) + '" data-issued-time="' + escapeHtml(issuedTiming.timeOnly) + '" data-report-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" lang="' + (isEn ? 'en' : 'ar') + '" role="banner" style="' + (isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" : "font-family: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, sans-serif;") + '">',
+      '<header class="ada-report-header report-header-official ' + (isEn ? 'bilingual-en' : 'bilingual-ar') + '" data-testid="report-header-official" data-report-ref="' + escapeHtml(reportRef) + '" data-issued-date="' + escapeHtml(issuedTiming.dateOnly) + '" data-issued-time="' + escapeHtml(issuedTiming.timeOnly) + '" data-report-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" lang="' + (isEn ? 'en' : 'ar') + '" role="banner" style="' + (isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, sans-serif;") + '">',
       '  <!-- Brand Identity & Accreditation Ribbon Tier -->',
-      '  <div class="brand-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--line, #e2e8f0);">',
+      '  <div class="brand-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--line, #e7e6ef);">',
       '    <div class="report-brand-badge" style="display: flex; align-items: center; gap: 14px;">',
       '      ' + getHealthVibeVectorLogo(),
       '      <div>',
       '        <div style="display: flex; align-items: center; gap: 8px;">',
-      '          <h1 class="report-platform-title" style="font-size: 21px; font-weight: 800; color: var(--ink, #0f172a); margin: 0; line-height: ' + (isEn ? '1.2' : '1.3') + ';">' + (isEn ? "HealthVibe AI" : "هيلث فايب للذكاء الاصطناعي") + '</h1>',
-      '          <span class="platform-edition-tag" style="font-size: 10px; background: #0284c7; color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: 700; text-transform: uppercase;">' + (isEn ? "Clinical Suite" : "النسخة السريرية") + '</span>',
+      '          <h1 class="report-platform-title" style="font-size: 21px; font-weight: 800; color: var(--ink, #12102d); margin: 0; line-height: ' + (isEn ? '1.2' : '1.3') + ';">' + (isEn ? "HealthVibe AI" : "هيلث فايب للذكاء الاصطناعي") + '</h1>',
+      '          <span class="platform-edition-tag" style="font-size: 10px; background: #6d66d1; color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: 700; text-transform: uppercase;">' + (isEn ? "Clinical Suite" : "النسخة السريرية") + '</span>',
       '        </div>',
-      '        <span class="report-platform-tagline" style="font-size: 12px; color: var(--teal, #0d9488); font-weight: 700; display: block; margin-top: 2px;">' + (isEn ? "Next-Gen Clinical Decision Support & Respiratory Intelligence" : "منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي") + '</span>',
-      '        <span class="report-issuing-network" style="font-size: 11px; color: var(--muted, #64748b); display: flex; align-items: center; gap: 4px; margin-top: 2px;">',
+      '        <span class="report-platform-tagline" style="font-size: 12px; color: var(--teal, #069771); font-weight: 700; display: block; margin-top: 2px;">' + (isEn ? "Next-Gen Clinical Decision Support & Respiratory Intelligence" : "منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي") + '</span>',
+      '        <span class="report-issuing-network" style="font-size: 11px; color: var(--muted, #716e8f); display: flex; align-items: center; gap: 4px; margin-top: 2px;">',
       '          <span>🏥</span> ' + escapeHtml(clinicName),
       '        </span>',
       '      </div>',
       '    </div>',
       '    <div class="report-badges-cluster" style="display: flex; flex-direction: column; align-items: ' + (isEn ? 'flex-end' : 'flex-start') + '; gap: 6px;">',
       '      <!-- Interactive Bilingual Toggle (No Print) -->',
-      '      <div class="report-header-lang-switch no-print" role="group" aria-label="' + (isEn ? 'Report Language' : 'لغة التقرير') + '" style="display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2, #f1f5f9); border: 1px solid var(--line, #cbd5e1); border-radius: 20px; padding: 3px 6px; margin-bottom: 4px;">',
-      '        <span style="font-size: 11px; color: var(--muted, #64748b); margin-inline-end: 4px;">🌐</span>',
-      '        <button type="button" class="btn-lang-pill ' + (!isEn ? 'active' : '') + '" style="border: none; border-radius: 14px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: ' + (!isEn ? 'var(--teal, #0d9488)' : 'transparent') + '; color: ' + (!isEn ? '#fff' : 'var(--muted, #64748b)') + '; transition: all 0.15s ease;" onclick="HealthVibes.ReportsUI.switchReportLanguage(\'' + escapeHtml(record.id || '') + '\', \'ar\')" data-lang-btn="ar">',
+      '      <div class="report-header-lang-switch no-print" role="group" aria-label="' + (isEn ? 'Report Language' : 'لغة التقرير') + '" style="display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2, #f4f3fc); border: 1px solid var(--line, #d3d2e4); border-radius: 20px; padding: 3px 6px; margin-bottom: 4px;">',
+      '        <span style="font-size: 11px; color: var(--muted, #716e8f); margin-inline-end: 4px;">🌐</span>',
+      '        <button type="button" class="btn-lang-pill ' + (!isEn ? 'active' : '') + '" style="border: none; border-radius: 14px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: ' + (!isEn ? 'var(--teal, #069771)' : 'transparent') + '; color: ' + (!isEn ? '#fff' : 'var(--muted, #716e8f)') + '; transition: all 0.15s ease;" onclick="HealthVibes.ReportsUI.switchReportLanguage(\'' + escapeHtml(record.id || '') + '\', \'ar\')" data-lang-btn="ar">',
       '          العربية (AR)',
       '        </button>',
-      '        <button type="button" class="btn-lang-pill ' + (isEn ? 'active' : '') + '" style="border: none; border-radius: 14px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: ' + (isEn ? 'var(--teal, #0d9488)' : 'transparent') + '; color: ' + (isEn ? '#fff' : 'var(--muted, #64748b)') + '; transition: all 0.15s ease;" onclick="HealthVibes.ReportsUI.switchReportLanguage(\'' + escapeHtml(record.id || '') + '\', \'en\')" data-lang-btn="en">',
+      '        <button type="button" class="btn-lang-pill ' + (isEn ? 'active' : '') + '" style="border: none; border-radius: 14px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer; background: ' + (isEn ? 'var(--teal, #069771)' : 'transparent') + '; color: ' + (isEn ? '#fff' : 'var(--muted, #716e8f)') + '; transition: all 0.15s ease;" onclick="HealthVibes.ReportsUI.switchReportLanguage(\'' + escapeHtml(record.id || '') + '\', \'en\')" data-lang-btn="en">',
       '          English (EN)',
       '        </button>',
       '      </div>',
       '      ' + statusPillHtml,
-      '      <div class="report-governance-badge" data-testid="report-governance-badge" style="background: rgba(14, 165, 233, 0.08); border: 1.5px solid rgba(14, 165, 233, 0.35); border-radius: 8px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #0369a1; font-weight: 700;">',
+      '      <div class="report-governance-badge" data-testid="report-governance-badge" style="background: rgba(135, 129, 247, 0.08); border: 1.5px solid rgba(135, 129, 247, 0.35); border-radius: 8px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #5651a9; font-weight: 700;">',
       '        <span>🛡️</span>',
       '        <span>' + (isEn ? "HealthVibe clinical report" : "تقرير سريري من هيلث فايب") + '</span>',
       '      </div>',
@@ -327,46 +327,46 @@
       '  </div>',
       '',
       '  <!-- Report Metadata & Barcode Strip Tier -->',
-      '  <div class="meta-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; padding: 12px 16px; background: var(--surface-2, #f8fafc); border-radius: 12px; border: 1px solid var(--line, #e2e8f0);">',
+      '  <div class="meta-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px; padding: 12px 16px; background: var(--surface-2, #f8fafc); border-radius: 12px; border: 1px solid var(--line, #e7e6ef);">',
       '    <div class="report-ref-block" style="display: flex; flex-direction: column; gap: 2px;">',
-      '      <span class="report-ref-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Unique Report Reference" : "الرقم المرجعي الموحد") + '</span>',
-      '      <span class="report-ref-code"><bdi class="bidi-isolate" data-report-ref="' + escapeHtml(reportRef) + '" dir="ltr" style="font-family: \'JetBrains Mono\', \'SF Mono\', Consolas, monospace; font-size: 14px; font-weight: 800; color: var(--ink, #0f172a); letter-spacing: 0.8px; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(reportRef) + '</bdi></span>',
+      '      <span class="report-ref-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Unique Report Reference" : "الرقم المرجعي الموحد") + '</span>',
+      '      <span class="report-ref-code"><bdi class="bidi-isolate" data-report-ref="' + escapeHtml(reportRef) + '" dir="ltr" style="font-family: \'JetBrains Mono\', \'SF Mono\', Consolas, monospace; font-size: 14px; font-weight: 800; color: var(--ink, #12102d); letter-spacing: 0.8px; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(reportRef) + '</bdi></span>',
       (isSupport || isPreview || !isDoctorApproved) ? '' : '      <span class="doc-verification-seal" style="font-size: 10px; color: #16a34a; font-weight: 600;">✓ ' + (isEn ? "Approved by the attending physician" : "معتمد من الطبيب المعالج") + '</span>',
       '    </div>',
       '    <div class="report-barcode-container" data-report-checksum="' + escapeHtml(checksum) + '" style="display: flex; flex-direction: column; align-items: center; gap: 2px;">',
-      '      <div class="report-barcode-strip" style="background: #ffffff; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1;">',
+      '      <div class="report-barcode-strip" style="background: #ffffff; padding: 2px 6px; border-radius: 4px; border: 1px solid #d3d2e4;">',
       '        ' + generateSvgBarcode(reportRef),
       '      </div>',
-      '      <bdi class="report-checksum-code bidi-isolate" dir="ltr" style="font-family: monospace; font-size: 9.5px; color: var(--muted, #64748b); letter-spacing: 0.5px; unicode-bidi: isolate; display: inline-block;">' + escapeHtml(checksum) + '</bdi>',
+      '      <bdi class="report-checksum-code bidi-isolate" dir="ltr" style="font-family: monospace; font-size: 9.5px; color: var(--muted, #716e8f); letter-spacing: 0.5px; unicode-bidi: isolate; display: inline-block;">' + escapeHtml(checksum) + '</bdi>',
       '    </div>',
       '    <div class="report-timestamp-block" style="display: flex; flex-direction: column; gap: 2px; text-align: ' + (isEn ? 'right' : 'left') + ';">',
-      '      <span class="timestamp-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Issue Date & Exact Time" : "تاريخ ووقت الإصدار الدقيق") + '</span>',
-      '      <bdi class="timestamp-value bidi-isolate" data-issued-date="' + escapeHtml(issuedTiming.dateOnly) + '" data-issued-time="' + escapeHtml(issuedTiming.timeOnly) + '" dir="ltr" style="font-size: 12.5px; font-weight: 700; color: var(--ink, #0f172a); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(issuedTiming.displayString) + '</bdi>',
-      '      <small class="timestamp-sub" style="font-size: 11px; color: var(--muted, #64748b);">' + (isEn ? "Encounter Date: " : "تاريخ الفحص السريري: ") + '<bdi dir="ltr" style="unicode-bidi: isolate;">' + escapeHtml(submittedDateFormatted) + '</bdi></small>',
+      '      <span class="timestamp-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Issue Date & Exact Time" : "تاريخ ووقت الإصدار الدقيق") + '</span>',
+      '      <bdi class="timestamp-value bidi-isolate" data-issued-date="' + escapeHtml(issuedTiming.dateOnly) + '" data-issued-time="' + escapeHtml(issuedTiming.timeOnly) + '" dir="ltr" style="font-size: 12.5px; font-weight: 700; color: var(--ink, #12102d); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(issuedTiming.displayString) + '</bdi>',
+      '      <small class="timestamp-sub" style="font-size: 11px; color: var(--muted, #716e8f);">' + (isEn ? "Encounter Date: " : "تاريخ الفحص السريري: ") + '<bdi dir="ltr" style="unicode-bidi: isolate;">' + escapeHtml(submittedDateFormatted) + '</bdi></small>',
       '    </div>',
       '  </div>',
       '',
       '  <!-- Patient Demographics Quick-Strip Tier -->',
-      '  <div class="report-demographics-strip" data-testid="report-demographics-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border-radius: 10px; padding: 12px 16px; border: 1px solid var(--line, #e2e8f0); text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '  <div class="report-demographics-strip" data-testid="report-demographics-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border-radius: 10px; padding: 12px 16px; border: 1px solid var(--line, #e7e6ef); text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '    <div class="demographic-item">',
-      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Patient Name" : "اسم المريض") + '</span>',
-      '      <strong class="demo-value" data-patient-name style="font-size: 13px; color: var(--ink, #0f172a);">' + escapeHtml(patientName) + '</strong>',
+      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Patient Name" : "اسم المريض") + '</span>',
+      '      <strong class="demo-value" data-patient-name style="font-size: 13px; color: var(--ink, #12102d);">' + escapeHtml(patientName) + '</strong>',
       '    </div>',
       '    <div class="demographic-item">',
-      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Patient MRN" : "رقم الملف (MRN)") + '</span>',
-      '      <bdi class="demo-value mono bidi-isolate" data-patient-mrn dir="ltr" style="font-size: 12.5px; font-family: monospace; color: var(--ink, #0f172a); unicode-bidi: isolate; display: inline-block;">' + escapeHtml(patientMrn) + '</bdi>',
+      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Patient MRN" : "رقم الملف (MRN)") + '</span>',
+      '      <bdi class="demo-value mono bidi-isolate" data-patient-mrn dir="ltr" style="font-size: 12.5px; font-family: monospace; color: var(--ink, #12102d); unicode-bidi: isolate; display: inline-block;">' + escapeHtml(patientMrn) + '</bdi>',
       '    </div>',
       '    <div class="demographic-item">',
-      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Age / Gender" : "العمر / الجنس") + '</span>',
-      '      <strong class="demo-value" data-patient-age-gender style="font-size: 12.5px; color: var(--ink, #0f172a);">' + escapeHtml(ageGenderStr) + '</strong>',
+      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Age / Gender" : "العمر / الجنس") + '</span>',
+      '      <strong class="demo-value" data-patient-age-gender style="font-size: 12.5px; color: var(--ink, #12102d);">' + escapeHtml(ageGenderStr) + '</strong>',
       '    </div>',
       '    <div class="demographic-item">',
-      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Attending Physician" : "الطبيب المعتمد") + '</span>',
-      '      <strong class="demo-value" data-doctor-info style="font-size: 12.5px; color: var(--teal, #0d9488);">' + escapeHtml(doctorName) + ' <bdi class="bidi-isolate" dir="ltr" style="color: var(--muted, #64748b); font-size: 10.5px; font-family: monospace; unicode-bidi: isolate; display: inline-block;">(' + escapeHtml(doctorLicense) + ')</bdi></strong>',
+      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Attending Physician" : "الطبيب المعتمد") + '</span>',
+      '      <strong class="demo-value" data-doctor-info style="font-size: 12.5px; color: var(--teal, #069771);">' + escapeHtml(doctorName) + ' <bdi class="bidi-isolate" dir="ltr" style="color: var(--muted, #716e8f); font-size: 10.5px; font-family: monospace; unicode-bidi: isolate; display: inline-block;">(' + escapeHtml(doctorLicense) + ')</bdi></strong>',
       '    </div>',
       '    <div class="demographic-item">',
-      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Specialty & Clinic" : "التخصص والعيادة") + '</span>',
-      '      <strong class="demo-value" style="font-size: 12px; color: var(--ink, #0f172a);">' + escapeHtml(doctorSpecialty) + '</strong>',
+      '      <span class="demo-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Specialty & Clinic" : "التخصص والعيادة") + '</span>',
+      '      <strong class="demo-value" style="font-size: 12px; color: var(--ink, #12102d);">' + escapeHtml(doctorSpecialty) + '</strong>',
       '    </div>',
       '  </div>',
       '</header>'
@@ -603,8 +603,8 @@
     var isMale = (gLower === "male" || gLower === "m" || gLower === "ذكر");
 
     // Gradients: Rose/Violet for Female, Blue/Teal for Male, Emerald/Teal for Default
-    var colorStart = isFemale ? "#db2777" : (isMale ? "#0284c7" : "#0f766e");
-    var colorEnd = isFemale ? "#7c3aed" : (isMale ? "#0d9488" : "#1e293b");
+    var colorStart = isFemale ? "#db2777" : (isMale ? "#6d66d1" : "#2a765c");
+    var colorEnd = isFemale ? "#7c3aed" : (isMale ? "#069771" : "#201c48");
     var gradId = "ht-avatar-grad-" + Math.abs(name.split('').reduce(function(acc, c) { return ((acc << 5) - acc) + c.charCodeAt(0); }, 0)).toString(16);
 
     var monogramSvg = [
@@ -627,7 +627,7 @@
     if (customAvatarUrl && typeof customAvatarUrl === "string" && customAvatarUrl.trim() !== "") {
       return [
         '<div class="healthtag-avatar-frame" data-testid="patient-photo-frame" style="position: relative; width: 68px; height: 68px; flex-shrink: 0;">',
-        '  <img src="' + escapeHtml(customAvatarUrl) + '" alt="' + escapeHtml(name) + '" class="healthtag-avatar-photo" style="width: 68px; height: 68px; border-radius: 20px; object-fit: cover; border: 2px solid var(--line, #cbd5e1); box-shadow: 0 4px 10px rgba(0,0,0,0.08);" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';" />',
+        '  <img src="' + escapeHtml(customAvatarUrl) + '" alt="' + escapeHtml(name) + '" class="healthtag-avatar-photo" style="width: 68px; height: 68px; border-radius: 20px; object-fit: cover; border: 2px solid var(--line, #d3d2e4); box-shadow: 0 4px 10px rgba(0,0,0,0.08);" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';" />',
         '  <div class="healthtag-avatar-fallback" style="display: none;">' + monogramSvg + '</div>',
         '  <span class="healthtag-verified-badge" style="position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; background: #16a34a; border: 2px solid #fff; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.15);">✓</span>',
         '</div>'
@@ -700,9 +700,9 @@
     var isFemale = (gLower === "female" || gLower === "f" || gLower === "أنثى");
     var isMale = (gLower === "male" || gLower === "m" || gLower === "ذكر");
     var genderLabel = isFemale ? (isEn ? "Female ♀" : "أنثى ♀") : (isMale ? (isEn ? "Male ♂" : "ذكر ♂") : (isEn ? "Not recorded" : "غير مسجل"));
-    var genderPillBg = isFemale ? "rgba(219, 39, 119, 0.1)" : "rgba(2, 132, 199, 0.1)";
-    var genderPillBorder = isFemale ? "#db2777" : "#0284c7";
-    var genderPillColor = isFemale ? "#9d174d" : "#0369a1";
+    var genderPillBg = isFemale ? "rgba(219, 39, 119, 0.1)" : "rgba(109, 102, 209, 0.1)";
+    var genderPillBorder = isFemale ? "#db2777" : "#6d66d1";
+    var genderPillColor = isFemale ? "#9d174d" : "#5651a9";
 
     // Blood Type
     var rawBlood = options.bloodGroup || record.bloodGroup || record.bloodType || snap.bloodGroup || snap.bloodType || (isEn ? "Not recorded" : "غير مسجل");
@@ -734,13 +734,13 @@
     return [
       '<section class="healthtag-patient-card ' + (isEn ? 'dossier-en' : 'dossier-ar') + '" data-testid="healthtag-patient-card" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? 'Patient Identification and Demographics' : 'بيانات وهوية المريض الأساسية') + '">',
       '  <!-- HealthVibe Top Authority & Verification Bar -->',
-      '  <div class="healthtag-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
+      '  <div class="healthtag-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e7e6ef); padding-bottom: 12px; margin-bottom: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 8px;">',
       '      <span style="font-size: 15px;">🏷️</span>',
-      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">HealthVibe Clinical Dossier</span>',
+      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #069771); letter-spacing: 0.3px;">HealthVibe Clinical Dossier</span>',
       (record.identityVerified === true) ? '      <span class="healthtag-verified-pill" style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; color: #15803d; border-radius: 12px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">✓ ' + (isEn ? "Identity verified" : "تم التحقق من الهوية") + '</span>' : '',
       '    </div>',
-      '    <div style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">',
+      '    <div style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">',
       '      <span>' + (isEn ? "Clinical Record Authority" : "سلطة السجل السريري") + '</span>',
       '    </div>',
       '  </div>',
@@ -751,36 +751,36 @@
       '    </div>',
       '    <div class="healthtag-fields-grid" style="flex: 1; min-width: 280px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Full Name" : "اسم المريض") + '</div>',
-      '        <div class="field-value healthtag-patient-name" style="font-size: 14px; font-weight: 800; color: var(--ink, #0f172a);">' + escapeHtml(patientName) + '</div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Full Name" : "اسم المريض") + '</div>',
+      '        <div class="field-value healthtag-patient-name" style="font-size: 14px; font-weight: 800; color: var(--ink, #12102d);">' + escapeHtml(patientName) + '</div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Medical Record # (MRN)" : "رقم الملف الطبي (MRN)") + '</div>',
-      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--teal, #0d9488);"><bdi class="bidi-isolate" data-patient-mrn="' + escapeHtml(patientMrn) + '" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + escapeHtml(patientMrn) + '</bdi></div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Medical Record # (MRN)" : "رقم الملف الطبي (MRN)") + '</div>',
+      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--teal, #069771);"><bdi class="bidi-isolate" data-patient-mrn="' + escapeHtml(patientMrn) + '" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + escapeHtml(patientMrn) + '</bdi></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "National / Civil ID" : "رقم الهوية الوطنية / الإقامة") + '</div>',
-      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + displayNationalId + '</bdi></div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "National / Civil ID" : "رقم الهوية الوطنية / الإقامة") + '</div>',
+      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #12102d);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + displayNationalId + '</bdi></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Age & Date of Birth" : "العمر وتاريخ الميلاد") + '</div>',
-      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #0f172a);">' + ageStr + '</div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Age & Date of Birth" : "العمر وتاريخ الميلاد") + '</div>',
+      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #12102d);">' + ageStr + '</div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Gender" : "الجنس") + '</div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Gender" : "الجنس") + '</div>',
       '        <div class="field-value"><span class="gender-pill-badge" style="background: ' + genderPillBg + '; border: 1px solid ' + genderPillBorder + '; color: ' + genderPillColor + '; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700;">' + genderLabel + '</span></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Blood Group" : "فصيلة الدم") + '</div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Blood Group" : "فصيلة الدم") + '</div>',
       '        <div class="field-value"><span class="blood-type-badge" style="background: rgba(225, 29, 72, 0.1); border: 1px solid #e11d48; color: #be123c; border-radius: 12px; padding: 2px 8px; font-size: 11px; font-weight: 700;">🩸 <bdi class="bidi-isolate" dir="ltr" style="unicode-bidi: isolate;">' + bloodType + '</bdi></span></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Contact / Phone" : "هاتف التواصل المعتمد") + '</div>',
-      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace;">' + displayPhone + '</bdi></div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Contact / Phone" : "هاتف التواصل المعتمد") + '</div>',
+      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--ink, #12102d);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace;">' + displayPhone + '</bdi></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
-      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Insurance / Coverage" : "التأمين الصحي / التغطية") + '</div>',
-      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--teal, #0d9488);">' + insuranceTag + '</div>',
+      '        <div class="field-label" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Insurance / Coverage" : "التأمين الصحي / التغطية") + '</div>',
+      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--teal, #069771);">' + insuranceTag + '</div>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -939,30 +939,30 @@
       '<svg class="docus-doctor-stamp-svg" width="130" height="130" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (isEn ? "Official Medical Certification Stamp" : "ختم الاعتماد الطبي الرسمي") + '">',
       '  <defs>',
       '    <linearGradient id="docus-stamp-grad" x1="0%" y1="0%" x2="100%" y2="100%">',
-      '      <stop offset="0%" stop-color="#0f766e"/>',
-      '      <stop offset="50%" stop-color="#0d9488"/>',
-      '      <stop offset="100%" stop-color="#0284c7"/>',
+      '      <stop offset="0%" stop-color="#2a765c"/>',
+      '      <stop offset="50%" stop-color="#069771"/>',
+      '      <stop offset="100%" stop-color="#6d66d1"/>',
       '    </linearGradient>',
       '  </defs>',
       '  <!-- Outer Certification Ring -->',
       '  <circle cx="70" cy="70" r="66" stroke="url(#docus-stamp-grad)" stroke-width="2.5" stroke-dasharray="4 2"/>',
-      '  <circle cx="70" cy="70" r="60" stroke="#0d9488" stroke-width="1.2"/>',
+      '  <circle cx="70" cy="70" r="60" stroke="#069771" stroke-width="1.2"/>',
       '  <!-- Inner Seal Shield -->',
-      '  <circle cx="70" cy="70" r="54" fill="rgba(13, 148, 136, 0.04)" stroke="rgba(13, 148, 136, 0.3)" stroke-width="1"/>',
+      '  <circle cx="70" cy="70" r="54" fill="rgba(6, 151, 113, 0.04)" stroke="rgba(6, 151, 113, 0.3)" stroke-width="1"/>',
       '  <!-- Caduceus / Medical Cross Emblem -->',
-      '  <circle cx="70" cy="42" r="14" fill="#0d9488"/>',
+      '  <circle cx="70" cy="42" r="14" fill="#069771"/>',
       '  <path d="M70 33 L70 51 M61 42 L79 42" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>',
       '  <!-- Physician Designation -->',
-      '  <text x="70" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0f766e" letter-spacing="0.5">HEALTHVIBE • CLINICAL</text>',
+      '  <text x="70" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#2a765c" letter-spacing="0.5">HEALTHVIBE • CLINICAL</text>',
       '  <!-- Doctor License Code -->',
-      '  <text x="70" y="82" text-anchor="middle" font-family="Courier, monospace" font-size="9" font-weight="bold" fill="#0f172a" letter-spacing="0.8">LIC: ' + escapeHtml(lic) + '</text>',
+      '  <text x="70" y="82" text-anchor="middle" font-family="Courier, monospace" font-size="9" font-weight="bold" fill="#12102d" letter-spacing="0.8">LIC: ' + escapeHtml(lic) + '</text>',
       '  <!-- Verification Star Ribbon -->',
-      '  <text x="70" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" fill="#64748b">' + (isEn ? "VERIFIED REVIEW" : "اعتماد طبي موثق") + '</text>',
+      '  <text x="70" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" fill="#716e8f">' + (isEn ? "VERIFIED REVIEW" : "اعتماد طبي موثق") + '</text>',
       '  <!-- Approval Year/Date -->',
-      '  <text x="70" y="108" text-anchor="middle" font-family="monospace" font-size="7" fill="#0d9488">' + escapeHtml(dateStr) + '</text>',
+      '  <text x="70" y="108" text-anchor="middle" font-family="monospace" font-size="7" fill="#069771">' + escapeHtml(dateStr) + '</text>',
       '  <!-- Security Starlet Badges -->',
-      '  <polygon points="30,70 32,73 36,73 33,75 34,79 30,76 26,79 27,75 24,73 28,73" fill="#0d9488"/>',
-      '  <polygon points="110,70 112,73 116,73 113,75 114,79 110,76 106,79 107,75 104,73 108,73" fill="#0d9488"/>',
+      '  <polygon points="30,70 32,73 36,73 33,75 34,79 30,76 26,79 27,75 24,73 28,73" fill="#069771"/>',
+      '  <polygon points="110,70 112,73 116,73 113,75 114,79 110,76 106,79 107,75 104,73 108,73" fill="#069771"/>',
       '</svg>'
     ].join('\n');
   }
@@ -1055,32 +1055,32 @@
     if (doctorAvatarUrl) {
       avatarMarkup = [
         '<div class="docus-doctor-avatar-wrap" style="position: relative; width: 68px; height: 68px; flex-shrink: 0;">',
-        '  <img src="' + escapeHtml(doctorAvatarUrl) + '" alt="' + escapeHtml(doctorName) + '" class="docus-doctor-avatar-img" style="width: 68px; height: 68px; border-radius: 18px; object-fit: cover; border: 2.5px solid var(--teal, #0d9488); box-shadow: 0 4px 12px rgba(13, 148, 136, 0.18);" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />',
-        '  <div class="docus-doctor-avatar-fallback" style="display: none; width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #0d9488, #0284c7); color: #ffffff; font-weight: 800; font-size: 20px; align-items: center; justify-content: center; border: 2.5px solid #0d9488;">' + escapeHtml(doctorInitials) + '</div>',
+        '  <img src="' + escapeHtml(doctorAvatarUrl) + '" alt="' + escapeHtml(doctorName) + '" class="docus-doctor-avatar-img" style="width: 68px; height: 68px; border-radius: 18px; object-fit: cover; border: 2.5px solid var(--teal, #069771); box-shadow: 0 4px 12px rgba(6, 151, 113, 0.18);" onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />',
+        '  <div class="docus-doctor-avatar-fallback" style="display: none; width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #069771, #6d66d1); color: #ffffff; font-weight: 800; font-size: 20px; align-items: center; justify-content: center; border: 2.5px solid #069771;">' + escapeHtml(doctorInitials) + '</div>',
         '  <span class="docus-verified-tick" style="position: absolute; bottom: -3px; right: -3px; width: 22px; height: 22px; background: #16a34a; border: 2px solid #ffffff; border-radius: 50%; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">✓</span>',
         '</div>'
       ].join('\n');
     } else {
       avatarMarkup = [
         '<div class="docus-doctor-avatar-wrap" style="position: relative; width: 68px; height: 68px; flex-shrink: 0;">',
-        '  <div class="docus-doctor-monogram" style="width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #0f766e, #0284c7); color: #ffffff; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; border: 2.5px solid #0d9488; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.18); font-family: ' + (isEn ? "'Inter', sans-serif" : "'Cairo', sans-serif") + ';">' + escapeHtml(doctorInitials) + '</div>',
+        '  <div class="docus-doctor-monogram" style="width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg, #2a765c, #6d66d1); color: #ffffff; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; border: 2.5px solid #069771; box-shadow: 0 4px 12px rgba(6, 151, 113, 0.18); font-family: ' + (isEn ? "sans-serif" : "'HV Icons', Alexandria, 'Cairo', sans-serif") + ';">' + escapeHtml(doctorInitials) + '</div>',
         '  <span class="docus-verified-tick" style="position: absolute; bottom: -3px; right: -3px; width: 22px; height: 22px; background: #16a34a; border: 2px solid #ffffff; border-radius: 50%; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">✓</span>',
         '</div>'
       ].join('\n');
     }
 
     return [
-      '<section class="docus-doctor-card ' + (isEn ? 'doctor-en' : 'doctor-ar') + '" data-testid="docus-doctor-card" data-doctor-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" lang="' + (isEn ? 'en' : 'ar') + '" role="region" aria-label="' + (isEn ? 'Reviewing Physician & Clinical Authentication Dossier' : 'بيانات الطبيب المراجع وحالة التوثيق السريري') + '" style="' + (isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" : "font-family: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, sans-serif;") + '">',
+      '<section class="docus-doctor-card ' + (isEn ? 'doctor-en' : 'doctor-ar') + '" data-testid="docus-doctor-card" data-doctor-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" lang="' + (isEn ? 'en' : 'ar') + '" role="region" aria-label="' + (isEn ? 'Reviewing Physician & Clinical Authentication Dossier' : 'بيانات الطبيب المراجع وحالة التوثيق السريري') + '" style="' + (isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', -apple-system, sans-serif;") + '">',
       '  <!-- Top Authority & Verification Header -->',
-      '  <div class="docus-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
+      '  <div class="docus-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e7e6ef); padding-bottom: 12px; margin-bottom: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 8px;">',
       '      <span style="font-size: 16px;">🩺</span>',
-      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">' + (isEn ? "HealthVibe Clinical Physician Review" : "مراجعة واعتماد الطبيب السريري • HealthVibe") + '</span>',
+      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #069771); letter-spacing: 0.3px;">' + (isEn ? "HealthVibe Clinical Physician Review" : "مراجعة واعتماد الطبيب السريري • HealthVibe") + '</span>',
       '      <span class="docus-verified-badge" data-doctor-verified="' + (isVerified ? "true" : "false") + '" style="background: rgba(22, 163, 74, 0.12); border: 1.5px solid #16a34a; color: #15803d; border-radius: 14px; padding: 2px 10px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">',
       '        <span>✓</span> <span>' + (isEn ? "Verified Attending Physician" : "طبيب سريري معتمد وموثق") + '</span>',
       '      </span>',
       '    </div>',
-      '    <div class="docus-accreditation-tag" style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">',
+      '    <div class="docus-accreditation-tag" style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">',
       '      <span>🛡️</span> <span>' + (isEn ? "Doctor review" : "مراجعة الطبيب") + '</span>',
       '    </div>',
       '  </div>',
@@ -1096,44 +1096,44 @@
       '    <div class="docus-details-block" style="flex: 1; min-width: 240px;">',
       '      <div style="margin-bottom: 10px;">',
       '        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">',
-      '          <h3 class="docus-doctor-name" style="margin: 0; font-size: 18px; font-weight: 800; color: var(--ink, #0f172a); line-height: 1.3;" data-doctor-name>' + escapeHtml(doctorName) + '</h3>',
-      '          <span class="docus-doctor-role-pill" style="background: rgba(2, 132, 199, 0.1); border: 1px solid #0284c7; color: #0284c7; border-radius: 10px; padding: 1px 8px; font-size: 10.5px; font-weight: 700;">' + (isEn ? "Attending Physician" : "الطبيب المعالج المعتمد") + '</span>',
+      '          <h3 class="docus-doctor-name" style="margin: 0; font-size: 18px; font-weight: 800; color: var(--ink, #12102d); line-height: 1.3;" data-doctor-name>' + escapeHtml(doctorName) + '</h3>',
+      '          <span class="docus-doctor-role-pill" style="background: rgba(109, 102, 209, 0.1); border: 1px solid #6d66d1; color: #6d66d1; border-radius: 10px; padding: 1px 8px; font-size: 10.5px; font-weight: 700;">' + (isEn ? "Attending Physician" : "الطبيب المعالج المعتمد") + '</span>',
       '        </div>',
-      '        <span class="docus-doctor-specialty" style="font-size: 12.5px; color: var(--teal, #0d9488); font-weight: 700; display: block; margin-top: 2px;" data-doctor-specialty>' + escapeHtml(doctorSpecialty) + '</span>',
-      '        <span class="docus-doctor-clinic" style="font-size: 11px; color: var(--muted, #64748b); display: flex; align-items: center; gap: 4px; margin-top: 2px;">',
+      '        <span class="docus-doctor-specialty" style="font-size: 12.5px; color: var(--teal, #069771); font-weight: 700; display: block; margin-top: 2px;" data-doctor-specialty>' + escapeHtml(doctorSpecialty) + '</span>',
+      '        <span class="docus-doctor-clinic" style="font-size: 11px; color: var(--muted, #716e8f); display: flex; align-items: center; gap: 4px; margin-top: 2px;">',
       '          <span>🏥</span> ' + escapeHtml(clinicName),
       '        </span>',
       '      </div>',
       '',
       '      <!-- Structured Credentials Grid -->',
-      '      <div class="docus-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 12px; margin-bottom: 10px;">',
+      '      <div class="docus-fields-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e7e6ef); border-radius: 10px; padding: 12px; margin-bottom: 10px;">',
       '        <!-- Syndicate / Medical License -->',
       '        <div class="docus-field-item">',
-      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Medical License / Syndicate #" : "رقم القيد النقابي / ترخيص المهنة") + '</span>',
-      '          <strong class="field-value mono"><bdi class="bidi-isolate" data-doctor-license dir="ltr" style="font-family: \'JetBrains Mono\', Consolas, monospace; font-size: 12.5px; color: var(--teal, #0d9488); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(doctorLicense) + '</bdi></strong>',
+      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Medical License / Syndicate #" : "رقم القيد النقابي / ترخيص المهنة") + '</span>',
+      '          <strong class="field-value mono"><bdi class="bidi-isolate" data-doctor-license dir="ltr" style="font-family: \'JetBrains Mono\', Consolas, monospace; font-size: 12.5px; color: var(--teal, #069771); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(doctorLicense) + '</bdi></strong>',
       '        </div>',
       '',
       '        <!-- Approval Timestamp -->',
       '        <div class="docus-field-item">',
-      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Certification & Approval Time" : "تاريخ ووقت الاعتماد السريري") + '</span>',
-      '          <strong class="field-value"><bdi class="bidi-isolate" data-approval-time dir="ltr" style="font-size: 12px; color: var(--ink, #0f172a); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(timing.displayString) + '</bdi></strong>',
+      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Certification & Approval Time" : "تاريخ ووقت الاعتماد السريري") + '</span>',
+      '          <strong class="field-value"><bdi class="bidi-isolate" data-approval-time dir="ltr" style="font-size: 12px; color: var(--ink, #12102d); unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(timing.displayString) + '</bdi></strong>',
       '        </div>',
       '',
       '        <!-- Electronic Verification Token -->',
       '        <div class="docus-field-item">',
-      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Digital Signature Token" : "رمز التوقيع الإلكتروني المعتمد") + '</span>',
+      '          <span class="field-label" style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Digital Signature Token" : "رمز التوقيع الإلكتروني المعتمد") + '</span>',
       '          <strong class="field-value mono"><bdi class="bidi-isolate" data-signature-token dir="ltr" style="font-family: monospace; font-size: 11px; color: #16a34a; unicode-bidi: isolate; display: inline-block;">' + escapeHtml(approvalToken) + '</bdi></strong>',
       '        </div>',
       '      </div>',
       '',
       '      <!-- Governance & Clinical Compliance Statement -->',
-      '      <div class="docus-compliance-note" style="font-size: 10.5px; color: var(--muted, #64748b); line-height: 1.4; border-inline-start: 3px solid var(--teal, #0d9488); padding-inline-start: 8px;">',
+      '      <div class="docus-compliance-note" style="font-size: 10.5px; color: var(--muted, #716e8f); line-height: 1.4; border-inline-start: 3px solid var(--teal, #069771); padding-inline-start: 8px;">',
       '        ' + (isEn ? "Doctor details as recorded in this report." : "بيانات الطبيب كما هي مسجلة في هذا التقرير.") + '',
       '      </div>',
       '    </div>',
       '',
       '    <!-- Official Digital Medical Stamp & Signature Box -->',
-      '    <div class="docus-stamp-slot" style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; background: #ffffff; border: 1px dashed var(--teal, #0d9488); border-radius: 12px; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.06);">' + stampSvg + '<span style="font-size: 9.5px; color: #0f766e; font-weight: 700; text-transform: uppercase;">' + (isEn ? "Electronic Seal" : "الختم الإلكتروني") + '</span></div>',
+      '    <div class="docus-stamp-slot" style="flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; background: #ffffff; border: 1px dashed var(--teal, #069771); border-radius: 12px; box-shadow: 0 2px 8px rgba(6, 151, 113, 0.06);">' + stampSvg + '<span style="font-size: 9.5px; color: #2a765c; font-weight: 700; text-transform: uppercase;">' + (isEn ? "Electronic Seal" : "الختم الإلكتروني") + '</span></div>',
       '  </div>',
       '</section>'
     ].join('\n');
@@ -1379,7 +1379,7 @@
     var current = config[risk] || config.low;
     var langAttr = isEn ? 'en' : 'ar';
     var dirAttr = isEn ? 'ltr' : 'rtl';
-    var fontStack = isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;" : "font-family: 'Cairo', 'Tajawal', sans-serif;";
+    var fontStack = isEn ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;" : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif;";
 
     if (isCompact) {
       return [
@@ -1416,7 +1416,7 @@
         '      <span style="font-size: 14px; flex-shrink: 0; margin-top: 1px;">💡</span>',
         '      <div>',
         '        <strong style="color: ' + current.textColor + '; display: block; margin-bottom: 2px;">' + (isEn ? "Recommended Action:" : "التوجيه السريري الموصى به:") + '</strong>',
-        '        <span style="color: #334155;">' + (current.guidanceHtml || escapeHtml(current.guidance)) + '</span>',
+        '        <span style="color: #3f3c59;">' + (current.guidanceHtml || escapeHtml(current.guidance)) + '</span>',
         '      </div>',
         '    </div>'
       ].join('\n') : '',
@@ -1553,8 +1553,8 @@
       return {
         label: isEn ? "Not recorded" : "غير مسجل",
         pillClass: "severity-unrecorded",
-        color: "#64748b",
-        bg: "rgba(100, 116, 139, 0.12)"
+        color: "#716e8f",
+        bg: "rgba(113, 110, 143, 0.12)"
       };
     }
     if (s === "severe" || s === "high" || s === "حادة" || s === "شديدة" || s === "شديد" || s === "حرج") {
@@ -1577,15 +1577,15 @@
       return {
         label: isEn ? "None (Grade 0)" : "لا يوجد (درجة 0)",
         pillClass: "severity-mild",
-        color: "#0d9488",
-        bg: "rgba(13, 148, 136, 0.12)"
+        color: "#069771",
+        bg: "rgba(6, 151, 113, 0.12)"
       };
     }
     return {
       label: isEn ? "Mild (Grade 1)" : "خفيف (درجة 1)",
       pillClass: "severity-mild",
-      color: "#0d9488",
-      bg: "rgba(13, 148, 136, 0.12)"
+      color: "#069771",
+      bg: "rgba(6, 151, 113, 0.12)"
     };
   }
 
@@ -1600,18 +1600,18 @@
     if (isSupport) {
       return [
         '<section class="nuvoair-vitals-symptoms-card nuvoair-support-redacted ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" data-support-redacted="true" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "HealthVibe Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من هيلث فايب") + '">',
-        '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
+        '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--line, #e7e6ef); padding-bottom: 12px; margin-bottom: 14px;">',
         '    <div style="display: flex; align-items: center; gap: 8px;">',
         '      <span style="font-size: 20px;">🫁</span>',
-        '      <strong class="nuvoair-brand-title" style="font-size: 14px; color: var(--teal, #0d9488); font-weight: 800;">' + (isEn ? "HealthVibe Respiratory Protocol" : "بروتوكول هيلث فايب لتقييم الجهاز التنفسي") + '</strong>',
-        '      <span class="nuvoair-standard-pill" style="font-size: 10.5px; background: rgba(13, 148, 136, 0.1); color: var(--teal, #0d9488); padding: 2px 8px; border-radius: 10px; font-weight: 700;">' + (isEn ? "ATS/ERS Standards" : "معايير ATS / ERS السريرية") + '</span>',
+        '      <strong class="nuvoair-brand-title" style="font-size: 14px; color: var(--teal, #069771); font-weight: 800;">' + (isEn ? "HealthVibe Respiratory Protocol" : "بروتوكول هيلث فايب لتقييم الجهاز التنفسي") + '</strong>',
+        '      <span class="nuvoair-standard-pill" style="font-size: 10.5px; background: rgba(6, 151, 113, 0.1); color: var(--teal, #069771); padding: 2px 8px; border-radius: 10px; font-weight: 700;">' + (isEn ? "ATS/ERS Standards" : "معايير ATS / ERS السريرية") + '</span>',
         '    </div>',
         '    <span class="nuvoair-redacted-badge" style="background: rgba(245, 158, 11, 0.15); border: 1.5px solid #f59e0b; color: #b45309; border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">🔒 ' + (isEn ? "[REDACTED - SUPPORT] PHI Redacted" : "[REDACTED - وضع الدعم] بيانات سريرية محجوبة") + '</span>',
         '  </div>',
         '  <div class="nuvoair-redacted-body" style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🫁</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Clinical Vitals & Symptoms Redacted" : "القياسات الحيوية والأعراض السريرية محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #716e8f); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -1684,7 +1684,7 @@
     } else {
       spo2StatusText = isEn ? "Not Recorded" : "غير مسجل";
       spo2Class = "status-unrecorded";
-      spo2Color = "#64748b";
+      spo2Color = "#716e8f";
     }
 
     // Physiological Tiering: Respiratory Rate
@@ -1712,7 +1712,7 @@
     } else {
       rrStatusText = isEn ? "Not Recorded" : "غير مسجل";
       rrClass = "status-unrecorded";
-      rrColor = "#64748b";
+      rrColor = "#716e8f";
     }
 
     // Physiological Tiering: Temperature
@@ -1738,12 +1738,12 @@
       } else {
         tempStatusText = isEn ? "Hypothermia" : "انخفاض حرارة";
         tempClass = "status-caution";
-        tempColor = "#0284c7";
+        tempColor = "#6d66d1";
       }
     } else {
       tempStatusText = isEn ? "Not Recorded" : "غير مسجل";
       tempClass = "status-unrecorded";
-      tempColor = "#64748b";
+      tempColor = "#716e8f";
     }
 
     // 3. Extract Symptoms and Encounter Details
@@ -1775,20 +1775,20 @@
     return [
       '<section class="nuvoair-vitals-symptoms-card ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "HealthVibe Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من هيلث فايب") + '">',
       '  <!-- HealthVibe Header Strip & Evaluation Moment -->',
-      '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 16px;">',
+      '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid var(--line, #e7e6ef); padding-bottom: 12px; margin-bottom: 16px;">',
       '    <div style="display: flex; align-items: center; gap: 10px;">',
       '      <span style="font-size: 22px; line-height: 1;">🫁</span>',
       '      <div>',
       '        <div style="display: flex; align-items: center; gap: 8px;">',
-      '          <h3 class="nuvoair-section-title" style="margin: 0; font-size: 15px; font-weight: 800; color: var(--ink, #0f172a);">' + (isEn ? "Symptoms & Physiological Measurements Summary" : "ملخص الأعراض والقياسات الحيوية المسجلة") + '</h3>',
-      '          <span class="nuvoair-brand-pill" style="font-size: 10px; background: rgba(13, 148, 136, 0.12); color: var(--teal, #0d9488); border: 1px solid rgba(13, 148, 136, 0.3); border-radius: 12px; padding: 2px 7px; font-weight: 700;">HealthVibe</span>',
+      '          <h3 class="nuvoair-section-title" style="margin: 0; font-size: 15px; font-weight: 800; color: var(--ink, #12102d);">' + (isEn ? "Symptoms & Physiological Measurements Summary" : "ملخص الأعراض والقياسات الحيوية المسجلة") + '</h3>',
+      '          <span class="nuvoair-brand-pill" style="font-size: 10px; background: rgba(6, 151, 113, 0.12); color: var(--teal, #069771); border: 1px solid rgba(6, 151, 113, 0.3); border-radius: 12px; padding: 2px 7px; font-weight: 700;">HealthVibe</span>',
       '        </div>',
-      '        <span class="nuvoair-subtitle" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "ATS/ERS Respiratory Clinical Standard • Moment of Assessment" : "المعايير السريرية لجمعية الصدر الأمريكية والأوروبية ATS / ERS • لحظة التقييم") + '</span>',
+      '        <span class="nuvoair-subtitle" style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "ATS/ERS Respiratory Clinical Standard • Moment of Assessment" : "المعايير السريرية لجمعية الصدر الأمريكية والأوروبية ATS / ERS • لحظة التقييم") + '</span>',
       '      </div>',
       '    </div>',
-      '    <div class="nuvoair-timestamp-badge" style="background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #cbd5e1); border-radius: 8px; padding: 4px 10px; text-align: ' + (isEn ? 'right' : 'left') + ';">',
-      '      <span style="font-size: 10px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Evaluation Moment:" : "توقيت الفحص السريري:") + '</span>',
-      '      <bdi class="bidi-isolate" data-evaluation-moment dir="ltr" style="font-size: 11.5px; font-weight: 700; color: var(--ink, #0f172a); font-variant-numeric: tabular-nums;">' + escapeHtml(evalMomentFormatted) + '</bdi>',
+      '    <div class="nuvoair-timestamp-badge" style="background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #d3d2e4); border-radius: 8px; padding: 4px 10px; text-align: ' + (isEn ? 'right' : 'left') + ';">',
+      '      <span style="font-size: 10px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Evaluation Moment:" : "توقيت الفحص السريري:") + '</span>',
+      '      <bdi class="bidi-isolate" data-evaluation-moment dir="ltr" style="font-size: 11.5px; font-weight: 700; color: var(--ink, #12102d); font-variant-numeric: tabular-nums;">' + escapeHtml(evalMomentFormatted) + '</bdi>',
       '    </div>',
       '  </div>',
       '',
@@ -1797,162 +1797,162 @@
       '    <!-- SpO2 Hero Card -->',
       '    <div class="nuvoair-vital-card card-spo2 ' + spo2Class + '" data-vital="spo2" data-value="' + (spo2Val !== null ? spo2Val : '') + '" style="background: var(--surface, #ffffff); border: 1.5px solid ' + spo2Color + '; border-radius: 12px; padding: 14px; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">',
       '      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">',
-      '        <span style="font-size: 11px; color: var(--muted, #64748b); font-weight: 700;">' + (isEn ? "Oxygen Saturation (SpO2)" : "تشبع الأكسجين (SpO2)") + '</span>',
+      '        <span style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 700;">' + (isEn ? "Oxygen Saturation (SpO2)" : "تشبع الأكسجين (SpO2)") + '</span>',
       '        <span style="font-size: 16px;">🩸</span>',
       '      </div>',
       '      <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px;">',
       '        <strong class="vital-reading-val" style="font-size: 28px; font-weight: 800; color: ' + spo2Color + '; line-height: 1;"><bdi class="bidi-isolate" dir="ltr">' + (spo2Val !== null ? spo2Val : "--") + '</bdi></strong>',
       '        <span style="font-size: 14px; font-weight: 700; color: ' + spo2Color + ';"><bdi class="bidi-isolate" dir="ltr">%</bdi></span>',
       '      </div>',
-      '      <div class="nuvoair-gauge-track" style="height: 5px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
+      '      <div class="nuvoair-gauge-track" style="height: 5px; background: #e7e6ef; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
       '        <div class="nuvoair-gauge-fill" style="width: ' + spo2FillPct + '%; height: 100%; background: ' + spo2Color + '; transition: width 0.3s ease;"></div>',
       '      </div>',
       '      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px;">',
       '        <span class="vital-status-pill" style="font-weight: 700; color: ' + spo2Color + ';">' + escapeHtml(spo2StatusText) + '</span>',
-      '        <span style="color: var(--muted, #64748b); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">≥ 95%</bdi></span>',
+      '        <span style="color: var(--muted, #716e8f); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">≥ 95%</bdi></span>',
       '      </div>',
       '    </div>',
       '',
       '    <!-- Respiratory Rate Hero Card -->',
       '    <div class="nuvoair-vital-card card-rr ' + rrClass + '" data-vital="respiratoryRate" data-value="' + (rrVal !== null ? rrVal : '') + '" style="background: var(--surface, #ffffff); border: 1.5px solid ' + rrColor + '; border-radius: 12px; padding: 14px; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">',
       '      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">',
-      '        <span style="font-size: 11px; color: var(--muted, #64748b); font-weight: 700;">' + (isEn ? "Respiratory Rate (RR)" : "معدل التنفس (RR)") + '</span>',
+      '        <span style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 700;">' + (isEn ? "Respiratory Rate (RR)" : "معدل التنفس (RR)") + '</span>',
       '        <span style="font-size: 16px;">🫁</span>',
       '      </div>',
       '      <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px;">',
       '        <strong class="vital-reading-val" style="font-size: 28px; font-weight: 800; color: ' + rrColor + '; line-height: 1;"><bdi class="bidi-isolate" dir="ltr">' + (rrVal !== null ? rrVal : "--") + '</bdi></strong>',
-      '        <span style="font-size: 12px; font-weight: 700; color: var(--muted, #64748b);"><bdi class="bidi-isolate" dir="ltr">' + (isEn ? "bpm" : "نفس/د") + '</bdi></span>',
+      '        <span style="font-size: 12px; font-weight: 700; color: var(--muted, #716e8f);"><bdi class="bidi-isolate" dir="ltr">' + (isEn ? "bpm" : "نفس/د") + '</bdi></span>',
       '      </div>',
-      '      <div style="height: 5px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
+      '      <div style="height: 5px; background: #e7e6ef; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
       '        <div style="width: ' + (rrVal !== null ? Math.min(100, Math.round((rrVal / 40) * 100)) : 0) + '%; height: 100%; background: ' + rrColor + ';"></div>',
       '      </div>',
       '      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px;">',
       '        <span class="vital-status-pill" style="font-weight: 700; color: ' + rrColor + ';">' + escapeHtml(rrStatusText) + '</span>',
-      '        <span style="color: var(--muted, #64748b); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">12 - 20</bdi></span>',
+      '        <span style="color: var(--muted, #716e8f); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">12 - 20</bdi></span>',
       '      </div>',
       '    </div>',
       '',
       '    <!-- Body Temperature Hero Card -->',
       '    <div class="nuvoair-vital-card card-temp ' + tempClass + '" data-vital="temperature" data-value="' + (tempVal !== null ? tempVal : '') + '" style="background: var(--surface, #ffffff); border: 1.5px solid ' + tempColor + '; border-radius: 12px; padding: 14px; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">',
       '      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">',
-      '        <span style="font-size: 11px; color: var(--muted, #64748b); font-weight: 700;">' + (isEn ? "Body Temperature" : "درجة حرارة الجسم") + '</span>',
+      '        <span style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 700;">' + (isEn ? "Body Temperature" : "درجة حرارة الجسم") + '</span>',
       '        <span style="font-size: 16px;">🌡️</span>',
       '      </div>',
       '      <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px;">',
       '        <strong class="vital-reading-val" style="font-size: 28px; font-weight: 800; color: ' + tempColor + '; line-height: 1;"><bdi class="bidi-isolate" dir="ltr">' + (tempVal !== null ? tempVal.toFixed(1) : "--") + '</bdi></strong>',
       '        <span style="font-size: 14px; font-weight: 700; color: ' + tempColor + ';"><bdi class="bidi-isolate" dir="ltr">°C</bdi></span>',
-      '        ' + (tempFahrStr ? '<span style="font-size: 11px; color: var(--muted, #64748b); margin-inline-start: 4px;"><bdi class="bidi-isolate" dir="ltr">(' + escapeHtml(tempFahrStr) + ')</bdi></span>' : ''),
+      '        ' + (tempFahrStr ? '<span style="font-size: 11px; color: var(--muted, #716e8f); margin-inline-start: 4px;"><bdi class="bidi-isolate" dir="ltr">(' + escapeHtml(tempFahrStr) + ')</bdi></span>' : ''),
       '      </div>',
-      '      <div style="height: 5px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
+      '      <div style="height: 5px; background: #e7e6ef; border-radius: 4px; overflow: hidden; margin-bottom: 8px;">',
       '        <div style="width: ' + (tempVal !== null ? Math.max(0, Math.min(100, Math.round(((tempVal - 35) / 6) * 100))) : 0) + '%; height: 100%; background: ' + tempColor + ';"></div>',
       '      </div>',
       '      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px;">',
       '        <span class="vital-status-pill" style="font-weight: 700; color: ' + tempColor + ';">' + escapeHtml(tempStatusText) + '</span>',
-      '        <span style="color: var(--muted, #64748b); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">36.5 - 37.5</bdi></span>',
+      '        <span style="color: var(--muted, #716e8f); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">36.5 - 37.5</bdi></span>',
       '      </div>',
       '    </div>',
       (pulseVal !== null ? [
       '    <!-- Pulse / Heart Rate Supplementary Card -->',
-      '    <div class="nuvoair-vital-card card-pulse" data-vital="pulse" data-value="' + pulseVal + '" style="background: var(--surface, #ffffff); border: 1.5px solid #0284c7; border-radius: 12px; padding: 14px; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">',
+      '    <div class="nuvoair-vital-card card-pulse" data-vital="pulse" data-value="' + pulseVal + '" style="background: var(--surface, #ffffff); border: 1.5px solid #6d66d1; border-radius: 12px; padding: 14px; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,0.03);">',
       '      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">',
-      '        <span style="font-size: 11px; color: var(--muted, #64748b); font-weight: 700;">' + (isEn ? "Heart Rate (Pulse)" : "نبضات القلب (Pulse)") + '</span>',
+      '        <span style="font-size: 11px; color: var(--muted, #716e8f); font-weight: 700;">' + (isEn ? "Heart Rate (Pulse)" : "نبضات القلب (Pulse)") + '</span>',
       '        <span style="font-size: 16px;">💓</span>',
       '      </div>',
       '      <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 4px;">',
-      '        <strong class="vital-reading-val" style="font-size: 28px; font-weight: 800; color: #0284c7; line-height: 1;"><bdi class="bidi-isolate" dir="ltr">' + pulseVal + '</bdi></strong>',
-      '        <span style="font-size: 12px; font-weight: 700; color: var(--muted, #64748b);"><bdi class="bidi-isolate" dir="ltr">' + (isEn ? "bpm" : "ن/د") + '</bdi></span>',
+      '        <strong class="vital-reading-val" style="font-size: 28px; font-weight: 800; color: #6d66d1; line-height: 1;"><bdi class="bidi-isolate" dir="ltr">' + pulseVal + '</bdi></strong>',
+      '        <span style="font-size: 12px; font-weight: 700; color: var(--muted, #716e8f);"><bdi class="bidi-isolate" dir="ltr">' + (isEn ? "bpm" : "ن/د") + '</bdi></span>',
       '      </div>',
       '      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10.5px; margin-top: 13px;">',
-      '        <span style="font-weight: 700; color: #0284c7;">' + (pulseVal >= 60 && pulseVal <= 100 ? (isEn ? "Normal Rhythm" : "إيقاع طبيعي") : (pulseVal > 100 ? (isEn ? "Tachycardia" : "تسارع نبض") : (isEn ? "Bradycardia" : "تباطؤ نبض"))) + '</span>',
-      '        <span style="color: var(--muted, #64748b); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">60 - 100</bdi></span>',
+      '        <span style="font-weight: 700; color: #6d66d1;">' + (pulseVal >= 60 && pulseVal <= 100 ? (isEn ? "Normal Rhythm" : "إيقاع طبيعي") : (pulseVal > 100 ? (isEn ? "Tachycardia" : "تسارع نبض") : (isEn ? "Bradycardia" : "تباطؤ نبض"))) + '</span>',
+      '        <span style="color: var(--muted, #716e8f); font-family: monospace;">' + (isEn ? "Ref: " : "المرجع: Ref: ") + '<bdi class="bidi-isolate" dir="ltr">60 - 100</bdi></span>',
       '      </div>',
       '    </div>'
       ].join('\n') : ''),
       '  </div>',
       '',
       '  <!-- Clean Structured Symptoms & Encounter Inputs Table -->',
-      '  <div class="nuvoair-symptoms-table-container" style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; overflow-x: auto; margin-bottom: 16px;">',
-      '    <div class="table-header-strip" style="background: var(--surface-2, #f8fafc); border-bottom: 1px solid var(--line, #e2e8f0); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">',
-      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--ink, #0f172a); display: flex; align-items: center; gap: 6px;">',
+      '  <div class="nuvoair-symptoms-table-container" style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e7e6ef); border-radius: 12px; overflow-x: auto; margin-bottom: 16px;">',
+      '    <div class="table-header-strip" style="background: var(--surface-2, #f8fafc); border-bottom: 1px solid var(--line, #e7e6ef); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">',
+      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--ink, #12102d); display: flex; align-items: center; gap: 6px;">',
       '        <span>📋</span> ' + (isEn ? "Patient Encounter Symptoms & Reported Clinical Inputs" : "الأعراض السريرية والمدخلات المسجلة من قِبل المريض") + '',
       '      </span>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "HealthVibe Clean-Table™ Standard" : "معيار جدول هيلث فايب™") + '</span>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "HealthVibe Clean-Table™ Standard" : "معيار جدول هيلث فايب™") + '</span>',
       '    </div>',
       '    <table class="nuvoair-symptoms-table" data-testid="nuvoair-symptoms-table" style="width: 100%; border-collapse: collapse; text-align: ' + (isEn ? 'left' : 'right') + '; font-size: 12.5px;">',
       '      <thead>',
-      '        <tr style="background: var(--surface-2, #f1f5f9); color: var(--muted, #64748b); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">',
-      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #cbd5e1); font-weight: 700;">' + (isEn ? "Clinical Symptom / Focus" : "العرض السريري / الموضع") + '</th>',
-      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #cbd5e1); font-weight: 700; width: 140px;">' + (isEn ? "Reported Severity" : "درجة الشدة") + '</th>',
-      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #cbd5e1); font-weight: 700; width: 130px;">' + (isEn ? "Duration / Onset" : "المدة والظهور") + '</th>',
-      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #cbd5e1); font-weight: 700;">' + (isEn ? "Clinical Trajectory & Context" : "تطور الحالة والسياق السريري") + '</th>',
+      '        <tr style="background: var(--surface-2, #f4f3fc); color: var(--muted, #716e8f); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">',
+      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #d3d2e4); font-weight: 700;">' + (isEn ? "Clinical Symptom / Focus" : "العرض السريري / الموضع") + '</th>',
+      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #d3d2e4); font-weight: 700; width: 140px;">' + (isEn ? "Reported Severity" : "درجة الشدة") + '</th>',
+      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #d3d2e4); font-weight: 700; width: 130px;">' + (isEn ? "Duration / Onset" : "المدة والظهور") + '</th>',
+      '          <th style="padding: 10px 14px; border-bottom: 1.5px solid var(--line, #d3d2e4); font-weight: 700;">' + (isEn ? "Clinical Trajectory & Context" : "تطور الحالة والسياق السريري") + '</th>',
       '        </tr>',
       '      </thead>',
       '      <tbody>',
       '        <!-- Dyspnea Row -->',
-      '        <tr class="symptom-row row-dyspnea" data-symptom="dyspnea" style="border-bottom: 1px solid var(--line, #f1f5f9);">',
+      '        <tr class="symptom-row row-dyspnea" data-symptom="dyspnea" style="border-bottom: 1px solid var(--line, #f4f3fc);">',
       '          <td style="padding: 12px 14px;">',
-      '            <strong style="color: var(--ink, #0f172a); display: flex; align-items: center; gap: 8px;">',
+      '            <strong style="color: var(--ink, #12102d); display: flex; align-items: center; gap: 8px;">',
       '              <span>🫁</span> ' + (isEn ? "Shortness of Breath (Dyspnea)" : "ضيق وصعوبة التنفس") + '',
       '            </strong>',
-      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "Inspiratory/Expiratory Effort" : "الجهد التنفسي والشهيق/الزفير") + '</span>',
+      '            <span style="font-size: 11px; color: var(--muted, #716e8f); display: block; margin-top: 2px;">' + (isEn ? "Inspiratory/Expiratory Effort" : "الجهد التنفسي والشهيق/الزفير") + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px;">',
       '            <span class="severity-pill ' + dyspneaInfo.pillClass + '" style="background: ' + dyspneaInfo.bg + '; color: ' + dyspneaInfo.color + '; border: 1px solid ' + dyspneaInfo.color + '; border-radius: 12px; padding: 3px 9px; font-weight: 700; font-size: 11px; display: inline-block;">' + escapeHtml(dyspneaInfo.label) + '</span>',
       '          </td>',
-      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
-      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + escapeHtml(progressionVal) + '</td>',
+      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #12102d);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
+      '          <td style="padding: 12px 14px; color: var(--muted, #716e8f);">' + escapeHtml(progressionVal) + '</td>',
       '        </tr>',
       '',
       '        <!-- Cough Row -->',
-      '        <tr class="symptom-row row-cough" data-symptom="cough" style="border-bottom: 1px solid var(--line, #f1f5f9);">',
+      '        <tr class="symptom-row row-cough" data-symptom="cough" style="border-bottom: 1px solid var(--line, #f4f3fc);">',
       '          <td style="padding: 12px 14px;">',
-      '            <strong style="color: var(--ink, #0f172a); display: flex; align-items: center; gap: 8px;">',
+      '            <strong style="color: var(--ink, #12102d); display: flex; align-items: center; gap: 8px;">',
       '              <span>🗣️</span> ' + (isEn ? "Cough Severity & Character" : "السعال ودرجة الكحة") + '',
       '            </strong>',
-      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّلها المريض") + '</span>',
+      '            <span style="font-size: 11px; color: var(--muted, #716e8f); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّلها المريض") + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px;">',
       '            <span class="severity-pill ' + coughInfo.pillClass + '" style="background: ' + coughInfo.bg + '; color: ' + coughInfo.color + '; border: 1px solid ' + coughInfo.color + '; border-radius: 12px; padding: 3px 9px; font-weight: 700; font-size: 11px; display: inline-block;">' + escapeHtml(coughInfo.label) + '</span>',
       '          </td>',
-      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
-      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + escapeHtml(coughContext) + '</td>',
+      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #12102d);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
+      '          <td style="padding: 12px 14px; color: var(--muted, #716e8f);">' + escapeHtml(coughContext) + '</td>',
       '        </tr>',
       '',
       '        <!-- Chest Pain Row -->',
-      '        <tr class="symptom-row row-chest-pain" data-symptom="chestPain" style="border-bottom: 1px solid var(--line, #f1f5f9);">',
+      '        <tr class="symptom-row row-chest-pain" data-symptom="chestPain" style="border-bottom: 1px solid var(--line, #f4f3fc);">',
       '          <td style="padding: 12px 14px;">',
-      '            <strong style="color: var(--ink, #0f172a); display: flex; align-items: center; gap: 8px;">',
+      '            <strong style="color: var(--ink, #12102d); display: flex; align-items: center; gap: 8px;">',
       '              <span>🫀</span> ' + (isEn ? "Chest Pain / Tightness" : "ألم أو انقباض الصدر") + '',
       '            </strong>',
-      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّله المريض") + '</span>',
+      '            <span style="font-size: 11px; color: var(--muted, #716e8f); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّله المريض") + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px;">',
       '            <span class="severity-pill ' + chestPainInfo.pillClass + '" style="background: ' + chestPainInfo.bg + '; color: ' + chestPainInfo.color + '; border: 1px solid ' + chestPainInfo.color + '; border-radius: 12px; padding: 3px 9px; font-weight: 700; font-size: 11px; display: inline-block;">' + escapeHtml(chestPainInfo.label) + '</span>',
       '          </td>',
-      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
-      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + escapeHtml(chestPainContext) + '</td>',
+      '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #12102d);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
+      '          <td style="padding: 12px 14px; color: var(--muted, #716e8f);">' + escapeHtml(chestPainContext) + '</td>',
       '        </tr>',
       '      </tbody>',
       '    </table>',
       '  </div>',
       '',
       '  <!-- Clinical Risk Triggers & Exposure Strip -->',
-      '  <div class="nuvoair-risk-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 12px 14px; font-size: 12px;">',
+      '  <div class="nuvoair-risk-strip" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e7e6ef); border-radius: 10px; padding: 12px 14px; font-size: 12px;">',
       '    <div>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Asthma / COPD History" : "تاريخ الربو / الحساسية الصدرية") + '</span>',
-      '      <strong style="color: var(--ink, #0f172a);">' + escapeHtml(asthmaCopdVal) + '</strong>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Asthma / COPD History" : "تاريخ الربو / الحساسية الصدرية") + '</span>',
+      '      <strong style="color: var(--ink, #12102d);">' + escapeHtml(asthmaCopdVal) + '</strong>',
       '    </div>',
       '    <div>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Recent Respiratory Infection" : "عدوى تنفسية سابقة حديثة") + '</span>',
-      '      <strong style="color: var(--ink, #0f172a);">' + escapeHtml(infectionVal) + '</strong>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Recent Respiratory Infection" : "عدوى تنفسية سابقة حديثة") + '</span>',
+      '      <strong style="color: var(--ink, #12102d);">' + escapeHtml(infectionVal) + '</strong>',
       '    </div>',
       '    <div>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Current Medications / Inhalers" : "الأدوية والبخاخات الحالية") + '</span>',
-      '      <strong style="color: var(--ink, #0f172a);">' + escapeHtml(medicationsVal) + '</strong>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Current Medications / Inhalers" : "الأدوية والبخاخات الحالية") + '</span>',
+      '      <strong style="color: var(--ink, #12102d);">' + escapeHtml(medicationsVal) + '</strong>',
       '    </div>',
       '    <div>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); display: block;">' + (isEn ? "Patient Encounter Notes" : "ملاحظات المريض السريرية") + '</span>',
-      '      <span style="color: var(--muted, #64748b); font-style: italic;">' + escapeHtml(patientNotesVal) + '</span>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #716e8f); display: block;">' + (isEn ? "Patient Encounter Notes" : "ملاحظات المريض السريرية") + '</span>',
+      '      <span style="color: var(--muted, #716e8f); font-style: italic;">' + escapeHtml(patientNotesVal) + '</span>',
       '    </div>',
       '  </div>',
       '</section>'
@@ -2422,7 +2422,7 @@
         '  <div style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🩺</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Care Directives & Next Steps Redacted" : "الخطة العلاجية وتوصيات الطبيب محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #716e8f); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -2433,16 +2433,16 @@
 
     // 3. Assemble HTML Markup
     var html = [
-      '<section class="khealth-recommendations-card ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-khealth-approved="' + (plan.isApproved ? 'true' : 'false') + '" lang="' + (isEn ? 'en' : 'ar') + '" data-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" style="' + (isEn ? "font-family: 'Inter', 'Roboto', sans-serif; direction: ltr; text-align: left;" : "font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; text-align: right;") + '" role="region" aria-label="' + (isEn ? "HealthVibe Personalized Care Plan & Actionable Next Steps" : "خطة الرعاية والتوصيات السريرية المخصصة والخطوات التالية من HealthVibe") + '">',
+      '<section class="khealth-recommendations-card ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-khealth-approved="' + (plan.isApproved ? 'true' : 'false') + '" lang="' + (isEn ? 'en' : 'ar') + '" data-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" style="' + (isEn ? "font-family: 'Inter', 'Roboto', sans-serif; direction: ltr; text-align: left;" : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif; direction: rtl; text-align: right;") + '" role="region" aria-label="' + (isEn ? "HealthVibe Personalized Care Plan & Actionable Next Steps" : "خطة الرعاية والتوصيات السريرية المخصصة والخطوات التالية من HealthVibe") + '">',
       '  <!-- Header Strip with HealthVibe Branding & Clinician Approval Pill -->',
       '  <div class="khealth-header-strip">',
       '    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">',
       '      <span style="font-size: 22px;">📋</span>',
       '      <div>',
-      '        <strong style="font-size: 14.5px; color: var(--ink, #0f172a); font-weight: 800;">' + (isEn ? "Doctor's plan and general guidance" : "خطة الطبيب وإرشادات عامة") + '</strong>',
+      '        <strong style="font-size: 14.5px; color: var(--ink, #12102d); font-weight: 800;">' + (isEn ? "Doctor's plan and general guidance" : "خطة الطبيب وإرشادات عامة") + '</strong>',
       '        <div style="display: flex; align-items: center; gap: 6px; margin-top: 3px;">',
       '          <span class="khealth-brand-badge">⚡ HealthVibe</span>',
-      '          <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Medicines and follow-up are from the doctor; the rest is general guidance" : "الأدوية والمتابعة من الطبيب، والباقي إرشادات عامة") + '</span>',
+      '          <span style="font-size: 10.5px; color: var(--muted, #716e8f); font-weight: 600;">' + (isEn ? "Medicines and follow-up are from the doctor; the rest is general guidance" : "الأدوية والمتابعة من الطبيب، والباقي إرشادات عامة") + '</span>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -2490,9 +2490,9 @@
     plan.medicationPillar.items.forEach(function (item) {
       html.push(
         '        <li>',
-        '          <strong style="color: var(--ink, #0f172a); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
-        item.badge ? ' <span style="font-size: 10px; background: rgba(14, 165, 233, 0.12); color: #0284c7; padding: 1px 6px; border-radius: 8px; font-weight: 700;">' + escapeHtml(item.badge) + '</span>' : '',
-        '          <div style="font-size: 11.5px; color: var(--muted, #475569); margin-top: 2px;">' + item.detail + '</div>',
+        '          <strong style="color: var(--ink, #12102d); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
+        item.badge ? ' <span style="font-size: 10px; background: rgba(135, 129, 247, 0.12); color: #6d66d1; padding: 1px 6px; border-radius: 8px; font-weight: 700;">' + escapeHtml(item.badge) + '</span>' : '',
+        '          <div style="font-size: 11.5px; color: var(--muted, #52506d); margin-top: 2px;">' + item.detail + '</div>',
         '        </li>'
       );
     });
@@ -2514,8 +2514,8 @@
     plan.monitoringPillar.items.forEach(function (item) {
       html.push(
         '        <li>',
-        '          <strong style="color: var(--ink, #0f172a); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
-        '          <div style="font-size: 11.5px; color: var(--muted, #475569); margin-top: 2px;">' + item.detail + '</div>',
+        '          <strong style="color: var(--ink, #12102d); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
+        '          <div style="font-size: 11.5px; color: var(--muted, #52506d); margin-top: 2px;">' + item.detail + '</div>',
         '        </li>'
       );
     });
@@ -2537,8 +2537,8 @@
     plan.lifestylePillar.items.forEach(function (item) {
       html.push(
         '        <li>',
-        '          <strong style="color: var(--ink, #0f172a); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
-        '          <div style="font-size: 11.5px; color: var(--muted, #475569); margin-top: 2px;">' + item.detail + '</div>',
+        '          <strong style="color: var(--ink, #12102d); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
+        '          <div style="font-size: 11.5px; color: var(--muted, #52506d); margin-top: 2px;">' + item.detail + '</div>',
         '        </li>'
       );
     });
@@ -2560,8 +2560,8 @@
     plan.timelinePillar.items.forEach(function (item) {
       html.push(
         '        <li>',
-        '          <strong style="color: var(--ink, #0f172a); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
-        '          <div style="font-size: 11.5px; color: var(--muted, #475569); margin-top: 2px;">' + item.detail + '</div>',
+        '          <strong style="color: var(--ink, #12102d); font-size: 12.5px;">' + escapeHtml(item.title) + '</strong>',
+        '          <div style="font-size: 11.5px; color: var(--muted, #52506d); margin-top: 2px;">' + item.detail + '</div>',
         '        </li>'
       );
     });
@@ -2586,7 +2586,7 @@
         '    <div class="khealth-step-item" data-step="' + step.stepNumber + '">',
         '      <span class="khealth-step-badge"><bdi class="bidi-isolate" dir="ltr">' + step.stepNumber + '</bdi></span>',
         '      <div class="khealth-step-content">',
-        '        <div class="khealth-step-heading">' + escapeHtml(step.heading) + (step.timeframe ? ' <span style="font-size: 10px; color: var(--teal, #0d9488); font-weight: 700; margin-inline-start: 6px;">⏱️ ' + escapeHtml(step.timeframe) + '</span>' : '') + '</div>',
+        '        <div class="khealth-step-heading">' + escapeHtml(step.heading) + (step.timeframe ? ' <span style="font-size: 10px; color: var(--teal, #069771); font-weight: 700; margin-inline-start: 6px;">⏱️ ' + escapeHtml(step.timeframe) + '</span>' : '') + '</div>',
         '        <div class="khealth-step-desc">' + (step.description.indexOf('<bdi') !== -1 ? step.description : escapeHtml(step.description)) + '</div>',
         '      </div>',
         '    </div>'
@@ -2969,10 +2969,10 @@
     modal.style.display = "flex";
     modal.innerHTML = `
       <div style="background:#fff; width:100%; max-width:900px; max-height:92vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
-        <div style="background:#0f172a; color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:#12102d; color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center;">
           <strong style="font-size:15px;">📄 ${isEn ? "Certified Medical Report PDF Preview" : "معاينة التقرير الطبي المعتمد"}</strong>
           <div style="display:flex; gap:10px;">
-            <button type="button" class="solid-button" style="padding:6px 14px; font-size:13px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;" onclick="window.downloadCertifiedPdf ? window.downloadCertifiedPdf('${record.id}', '${language}') : (function(){ const f = document.getElementById('certifiedPdfIframe'); if(f && f.contentWindow) f.contentWindow.print(); else window.print(); })()">
+            <button type="button" class="solid-button" style="padding:6px 14px; font-size:13px; background:#6d66d1; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;" onclick="window.downloadCertifiedPdf ? window.downloadCertifiedPdf('${record.id}', '${language}') : (function(){ const f = document.getElementById('certifiedPdfIframe'); if(f && f.contentWindow) f.contentWindow.print(); else window.print(); })()">
               📥 ${isEn ? "Download PDF" : "تحميل PDF"}
             </button>
             <button type="button" class="solid-button" style="padding:6px 14px; font-size:13px; background:#10b981; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;" onclick="const f = document.getElementById('certifiedPdfIframe'); if(f && f.contentWindow) f.contentWindow.print(); else window.print();">
@@ -3178,7 +3178,7 @@
     var dirAttr = isEn ? 'ltr' : 'rtl';
     var typoStyle = isEn
       ? "font-family: 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; direction: ltr; text-align: left;"
-      : "font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; direction: rtl; text-align: right;";
+      : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; direction: rtl; text-align: right;";
 
     // Support Role View (PHI Protected Legal Shield)
     if (isSupport) {
@@ -3217,7 +3217,7 @@
       '',
       '  <!-- Main Legal Disclaimer Body Text -->',
       '  <div class="buoy-disclaimer-body">',
-      '    <p style="margin: 0 0 10px 0; font-size: 12px; line-height: 1.65; color: var(--ink, #1e293b); font-weight: 500;">',
+      '    <p style="margin: 0 0 10px 0; font-size: 12px; line-height: 1.65; color: var(--ink, #201c48); font-weight: 500;">',
       '      ' + escapeHtml(model.primaryLegalText),
       '    </p>',
       '  </div>',
@@ -3232,7 +3232,7 @@
       '',
       '  <!-- Physician Provenance & Regulatory Compliance Footer Strip -->',
       '  <div class="buoy-compliance-footer">',
-      '    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: var(--muted, #64748b);">' ,
+      '    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10.5px; color: var(--muted, #716e8f);">' ,
       '      <span>🩺 ' + escapeHtml(model.physicianStatement) + '</span>',
       '      <span class="buoy-iso-tag">🏛️ ' + escapeHtml(model.jurisdictionNotice) + '</span>',
       '    </div>',
@@ -3684,7 +3684,7 @@
     var matrix = res.matrix;
     var count = res.size;
     var margin = (typeof options.margin === 'number') ? options.margin : 4;
-    var color = options.color || '#0f172a';
+    var color = options.color || '#12102d';
     var bgColor = options.bgColor || '#ffffff';
     var targetSize = options.size || 140;
     var totalWidth = count + margin * 2;
@@ -3744,7 +3744,7 @@
 
     var qrCodeSvg = generateSvgQrCode(verificationUrl, {
       size: 130,
-      color: '#0f172a',
+      color: '#12102d',
       title: isEn ? ("Verification QR Code for Report " + reportRef) : ("رمز التحقق الإلكتروني للتقرير " + reportRef),
       ariaLabel: isEn ? "Scan to verify report authenticity" : "امسح للتحقق من صحة التقرير"
     });
@@ -3778,7 +3778,7 @@
     var dirAttr = isEn ? 'ltr' : 'rtl';
     var typoStyle = isEn
       ? "font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; direction: ltr; text-align: left;"
-      : "font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; direction: rtl; text-align: right;";
+      : "font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; direction: rtl; text-align: right;";
 
     var badgesHtml = dossier.complianceStandards.map(function(s) {
       return '<span class="rology-cert-tag">' + escapeHtml(s) + '</span>';
@@ -4088,7 +4088,7 @@
           </div>
 
           <!-- Mandatory Explicit Consent Checkbox -->
-          <div style="background: rgba(14, 165, 164, 0.08); border: 1.5px solid var(--teal); border-radius: 10px; padding: 12px;">
+          <div style="background: rgba(0, 170, 127, 0.08); border: 1.5px solid var(--teal); border-radius: 10px; padding: 12px;">
             <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 12.5px; color: var(--ink); cursor: pointer; user-select: none;">
               <input type="checkbox" id="shareConsentCheckbox" style="margin-top: 3px; accent-color: var(--teal); width: 16px; height: 16px;" />
               <span>
@@ -4428,7 +4428,7 @@
         </div>
 
         <!-- Recipient Doctor Card -->
-        <div style="background: rgba(14, 165, 164, 0.05); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+        <div style="background: rgba(0, 170, 127, 0.05); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
           <strong style="font-size: 12.5px; color: var(--teal); display: block; margin-bottom: 8px;">
             🩺 ${isEn ? "Recipient Attending Physician:" : "الطبيب المعالج المستلم (صندوق الوارد):"}
           </strong>
@@ -4760,7 +4760,7 @@
       '<div class="altibbi-arabic-pdf-report altibbi-rtl-layout ' + (isSupport ? 'altibbi-support-shielded ' : '') + (isEn ? 'altibbi-en' : 'altibbi-ar') + '" ' +
         'data-testid="altibbi-arabic-pdf-layout" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif") + '; direction: ' + dir + '; text-align: ' + textAlign + ';">',
+        'dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif") + '; direction: ' + dir + '; text-align: ' + textAlign + ';">',
       '  <!-- HealthVibe Governance & Top Quality Banner -->',
       '  <div class="altibbi-rtl-governance-banner" style="background: linear-gradient(135deg, #047857 0%, #065f46 100%); color: #ffffff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">',
       '    <div style="display: flex; align-items: center; gap: 10px;">',
@@ -4778,34 +4778,34 @@
       '  </div>',
       '',
       '  <!-- Demographics Summary Strip (RTL Aligned) -->',
-      '  <section class="altibbi-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">',
+      '  <section class="altibbi-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e7e6ef; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">',
       '    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px;">',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + (isEn ? "Patient Name:" : "اسم المريض:") + '</span>',
-      '        <strong class="altibbi-connected-text" style="color: #0f172a; font-size: 14px;">' + escapeHtml(d.patientName) + '</strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + (isEn ? "Patient Name:" : "اسم المريض:") + '</span>',
+      '        <strong class="altibbi-connected-text" style="color: #12102d; font-size: 14px;">' + escapeHtml(d.patientName) + '</strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + (isEn ? "MRN:" : "رقم الملف الطبي:") + '</span>',
-      '        <strong class="altibbi-bidi-ltr" style="color: #0d9488;"><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + (isEn ? "MRN:" : "رقم الملف الطبي:") + '</span>',
+      '        <strong class="altibbi-bidi-ltr" style="color: #069771;"><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + (isEn ? "National ID:" : "رقم الهوية الوطنية:") + '</span>',
-      '        <strong class="altibbi-bidi-ltr" style="color: #0f172a;"><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.nationalId) + '</bdi></strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + (isEn ? "National ID:" : "رقم الهوية الوطنية:") + '</span>',
+      '        <strong class="altibbi-bidi-ltr" style="color: #12102d;"><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.nationalId) + '</bdi></strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + (isEn ? "Attending Physician:" : "الطبيب المعتمد:") + '</span>',
-      '        <strong class="altibbi-connected-text" style="color: #0f172a;">' + escapeHtml(d.doctorName) + '</strong>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="altibbi-bidi-ltr">' + escapeHtml(d.doctorLicense) + '</bdi></span>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + (isEn ? "Attending Physician:" : "الطبيب المعتمد:") + '</span>',
+      '        <strong class="altibbi-connected-text" style="color: #12102d;">' + escapeHtml(d.doctorName) + '</strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="altibbi-bidi-ltr">' + escapeHtml(d.doctorLicense) + '</bdi></span>',
       '      </div>',
       '    </div>',
       '  </section>',
       '',
       '  <!-- Clinical Diagnosis & Treatment Plan Card -->',
-      '  <section class="altibbi-clinical-card" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">',
+      '  <section class="altibbi-clinical-card" style="background: #ffffff; border: 1.5px solid #d3d2e4; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px;">',
       '    <h4 style="margin: 0 0 8px 0; color: #047857; font-size: 14px; display: flex; align-items: center; gap: 6px;">',
       '      <span>🩺</span> ' + (isEn ? "Clinical Evaluation & Diagnosis" : "التشخيص الطبي والتقييم السريري") + '',
       '    </h4>',
-      '    <p class="altibbi-connected-text" style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.6; color: #1e293b; font-weight: 600;">',
+      '    <p class="altibbi-connected-text" style="margin: 0 0 10px 0; font-size: 13px; line-height: 1.6; color: #201c48; font-weight: 600;">',
       '      ' + escapeHtml(d.diagnosis),
       '    </p>',
       '    <div style="background: #f0fdf4; border-right: 4px solid #10b981; border-left: 4px solid #10b981; padding: 8px 12px; border-radius: 6px; font-size: 12px; color: #065f46;">',
@@ -4816,7 +4816,7 @@
       '',
       '  <!-- Physiological Vitals & Measurements RTL Table -->',
       '  <div class="altibbi-table-container" style="margin-bottom: 20px; overflow-x: auto;">',
-      '    <table class="altibbi-rtl-table" data-testid="altibbi-rtl-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden;">',
+      '    <table class="altibbi-rtl-table" data-testid="altibbi-rtl-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #d3d2e4; border-radius: 8px; overflow: hidden;">',
       '      <thead>',
       '        <tr style="background: #065f46; color: #ffffff; text-align: ' + textAlign + ';">',
       '          <th style="padding: 10px 14px; border: 1px solid #047857;">' + (isEn ? "Clinical Indicator / Symptom" : "المؤشر الحيوي / العَرَض") + '</th>',
@@ -4832,7 +4832,7 @@
       '  </div>',
       '',
       '  <!-- Footer Compliance & Ligature Guarantee -->',
-      '  <footer class="altibbi-pdf-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 8px;">',
+      '  <footer class="altibbi-pdf-footer" style="border-top: 1px dashed #d3d2e4; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #716e8f; flex-wrap: wrap; gap: 8px;">',
       '    <div>',
       '      <span>🛡️ ' + (isEn ? "Arabic version of the report" : "النسخة العربية من التقرير") + '</span>',
       '    </div>',
@@ -5104,33 +5104,33 @@
 
     var vitalsRows = [
       '        <tr>',
-      '          <td style="font-weight: 700; color: #1e1b4b;">Arterial Oxygen Saturation (SpO2)</td>',
+      '          <td style="font-weight: 700; color: #1b1840;">Arterial Oxygen Saturation (SpO2)</td>',
       '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.spo2) + (d.vitals.spo2 === null ? '' : ' %') + '</bdi></td>',
-      '          <td style="color: #475569;">95 - 100%</td>',
+      '          <td style="color: #52506d;">95 - 100%</td>',
       readingStatusCell(d.vitals.spo2, 95, 100, true),
       '        </tr>',
       '        <tr>',
-      '          <td style="font-weight: 700; color: #1e1b4b;">Respiratory Rate (RR)</td>',
+      '          <td style="font-weight: 700; color: #1b1840;">Respiratory Rate (RR)</td>',
       '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.respRate) + (d.vitals.respRate === null ? '' : ' bpm') + '</bdi></td>',
-      '          <td style="color: #475569;">12 - 20 bpm</td>',
+      '          <td style="color: #52506d;">12 - 20 bpm</td>',
       readingStatusCell(d.vitals.respRate, 12, 20, true),
       '        </tr>',
       '        <tr>',
-      '          <td style="font-weight: 700; color: #1e1b4b;">Core Body Temperature</td>',
+      '          <td style="font-weight: 700; color: #1b1840;">Core Body Temperature</td>',
       '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.temperature) + (d.vitals.temperature === null ? '' : ' °C') + '</bdi></td>',
-      '          <td style="color: #475569;">36.5 - 37.5 °C</td>',
+      '          <td style="color: #52506d;">36.5 - 37.5 °C</td>',
       readingStatusCell(d.vitals.temperature, 36.5, 37.5, true),
       '        </tr>',
       '        <tr>',
-      '          <td style="font-weight: 700; color: #1e1b4b;">Resting Heart Rate (Pulse)</td>',
+      '          <td style="font-weight: 700; color: #1b1840;">Resting Heart Rate (Pulse)</td>',
       '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.heartRate) + (d.vitals.heartRate === null ? '' : ' bpm') + '</bdi></td>',
-      '          <td style="color: #475569;">60 - 100 bpm</td>',
+      '          <td style="color: #52506d;">60 - 100 bpm</td>',
       readingStatusCell(d.vitals.heartRate, 60, 100, true),
       '        </tr>',
       '        <tr>',
-      '          <td style="font-weight: 700; color: #1e1b4b;">Arterial Blood Pressure</td>',
+      '          <td style="font-weight: 700; color: #1b1840;">Arterial Blood Pressure</td>',
       '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.bloodPressure) + (d.vitals.bloodPressure === null ? '' : ' mmHg') + '</bdi></td>',
-      '          <td style="color: #475569;">&lt; 120/80 mmHg</td>',
+      '          <td style="color: #52506d;">&lt; 120/80 mmHg</td>',
       readingStatusCell(d.vitals.bloodPressure, null, null, true),
       '        </tr>'
     ].join('\n');
@@ -5139,10 +5139,10 @@
       '<div class="docus-english-pdf-report docus-ltr-layout ' + (isSupport ? 'docus-support-shielded ' : '') + '" ' +
         'data-testid="docus-english-pdf-layout" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="ltr" lang="en" style="font-family: \'Inter\', \'Roboto\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; direction: ltr; text-align: left; background: #ffffff; color: #0f172a; padding: 24px; border: 1.5px solid #cbd5e1; border-radius: 12px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">',
+        'dir="ltr" lang="en" style="font-family: \'Inter\', \'Roboto\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; direction: ltr; text-align: left; background: #ffffff; color: #12102d; padding: 24px; border: 1.5px solid #d3d2e4; border-radius: 12px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">',
       '',
       '  <!-- HealthVibe Global Header / Governance Banner -->',
-      '  <div class="docus-ltr-governance-banner" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; padding: 14px 20px; border-radius: 10px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">',
+      '  <div class="docus-ltr-governance-banner" style="background: linear-gradient(135deg, #1b1840 0%, #312b6b 60%, #4f18d3 100%); color: #ffffff; padding: 14px 20px; border-radius: 10px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">',
       '    <div style="display: flex; align-items: center; gap: 12px;">',
       '      <span style="font-size: 26px;">🌐</span>',
       '      <div>',
@@ -5156,61 +5156,61 @@
       '  </div>',
       '',
       '  <!-- Patient Demographics & Hospital Admitting Strip (LTR Grid) -->',
-      '  <section class="docus-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
+      '  <section class="docus-demographics-strip" style="background: #f8fafc; border: 1.5px solid #e7e6ef; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
       '    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 13px;">',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Patient Full Name:</span>',
-      '        <strong class="docus-patient-name" style="color: #0f172a; font-size: 14px;">' + escapeHtml(d.patientName) + '</strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">Patient Full Name:</span>',
+      '        <strong class="docus-patient-name" style="color: #12102d; font-size: 14px;">' + escapeHtml(d.patientName) + '</strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">International MRN:</span>',
-      '        <strong class="docus-bidi-token" style="color: #4338ca;"><bdi class="docus-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">International MRN:</span>',
+      '        <strong class="docus-bidi-token" style="color: #4f18d3;"><bdi class="docus-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Passport / National ID:</span>',
-      '        <strong class="docus-bidi-token" style="color: #0f172a;"><bdi class="docus-bidi-token">' + escapeHtml(d.passportOrId) + '</bdi></strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">Passport / National ID:</span>',
+      '        <strong class="docus-bidi-token" style="color: #12102d;"><bdi class="docus-bidi-token">' + escapeHtml(d.passportOrId) + '</bdi></strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Age / Sex / Blood Group:</span>',
-      '        <strong style="color: #0f172a;">' + escapeHtml(d.patientAge) + ' Yrs • ' + escapeHtml(d.patientGender) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.bloodGroup) + '</bdi></strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">Age / Sex / Blood Group:</span>',
+      '        <strong style="color: #12102d;">' + escapeHtml(d.patientAge) + ' Yrs • ' + escapeHtml(d.patientGender) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.bloodGroup) + '</bdi></strong>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Attending / Reviewing Physician:</span>',
-      '        <strong style="color: #0f172a;">' + escapeHtml(d.doctorName) + '</strong>',
-      '        <span style="color: #64748b; font-size: 11px; display: block;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.doctorLicense) + '</bdi></span>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">Attending / Reviewing Physician:</span>',
+      '        <strong style="color: #12102d;">' + escapeHtml(d.doctorName) + '</strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.doctorLicense) + '</bdi></span>',
       '      </div>',
       '      <div>',
-      '        <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">Affiliated Hospital / Referral Facility:</span>',
-      '        <strong style="color: #0f172a;">' + escapeHtml(d.referralFacility) + '</strong>',
+      '        <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">Affiliated Hospital / Referral Facility:</span>',
+      '        <strong style="color: #12102d;">' + escapeHtml(d.referralFacility) + '</strong>',
       '      </div>',
       '    </div>',
       '  </section>',
       '',
       '  <!-- Clinical Evaluation & Diagnostic Impression (ICD-10 Standards) -->',
-      '  <section class="docus-clinical-card" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
+      '  <section class="docus-clinical-card" style="background: #ffffff; border: 1.5px solid #d3d2e4; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
       '    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">',
-      '      <h4 style="margin: 0; color: #312e81; font-size: 14.5px; display: flex; align-items: center; gap: 8px;">',
+      '      <h4 style="margin: 0; color: #312b6b; font-size: 14.5px; display: flex; align-items: center; gap: 8px;">',
       '        <span>🩺</span> Clinical Impression & Diagnostic Evaluation',
       '      </h4>',
-      '      <span style="background: #e0e7ff; color: #3730a3; padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">ICD-10-CM / SNOMED CT Standard</span>',
+      '      <span style="background: #e8e4fd; color: #401baa; padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700;">ICD-10-CM / SNOMED CT Standard</span>',
       '    </div>',
-      '    <p class="docus-diagnosis-text" style="margin: 0 0 12px 0; font-size: 13.5px; line-height: 1.6; color: #1e1b4b; font-weight: 700;">',
+      '    <p class="docus-diagnosis-text" style="margin: 0 0 12px 0; font-size: 13.5px; line-height: 1.6; color: #1b1840; font-weight: 700;">',
       '      ' + escapeHtml(d.diagnosis),
       '    </p>',
-      '    <div class="docus-narrative-box" style="background: #f8fafc; border-left: 4px solid #4f46e5; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; color: #334155; line-height: 1.6;">',
+      '    <div class="docus-narrative-box" style="background: #f8fafc; border-left: 4px solid #5c27ef; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; color: #3f3c59; line-height: 1.6;">',
       '      <strong>Clinical History & Course: </strong>' + escapeHtml(d.clinicalNarrative),
       '    </div>',
       '  </section>',
       '',
       '  <!-- Physiological Biomarkers & Vitals International Table -->',
       '  <div class="docus-table-container" style="margin-bottom: 22px; overflow-x: auto;">',
-      '    <table class="docus-ltr-table" data-testid="docus-ltr-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #cbd5e1; border-radius: 8px; overflow: hidden;">',
+      '    <table class="docus-ltr-table" data-testid="docus-ltr-table" style="width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1.5px solid #d3d2e4; border-radius: 8px; overflow: hidden;">',
       '      <thead>',
-      '        <tr style="background: #1e1b4b; color: #ffffff; text-align: left;">',
-      '          <th style="padding: 10px 14px; border: 1px solid #312e81;">Clinical Parameter / Biomarker</th>',
-      '          <th style="padding: 10px 14px; border: 1px solid #312e81;">Observed Value (Standard Units)</th>',
-      '          <th style="padding: 10px 14px; border: 1px solid #312e81;">International Reference Range</th>',
-      '          <th style="padding: 10px 14px; border: 1px solid #312e81;">Clinical Interpretation</th>',
+      '        <tr style="background: #1b1840; color: #ffffff; text-align: left;">',
+      '          <th style="padding: 10px 14px; border: 1px solid #312b6b;">Clinical Parameter / Biomarker</th>',
+      '          <th style="padding: 10px 14px; border: 1px solid #312b6b;">Observed Value (Standard Units)</th>',
+      '          <th style="padding: 10px 14px; border: 1px solid #312b6b;">International Reference Range</th>',
+      '          <th style="padding: 10px 14px; border: 1px solid #312b6b;">Clinical Interpretation</th>',
       '        </tr>',
       '      </thead>',
       '      <tbody>',
@@ -5220,11 +5220,11 @@
       '  </div>',
       '',
       '  <!-- Hospital Directives & Pharmacotherapy Protocol -->',
-      '  <section class="docus-hospital-directives" style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
-      '    <h4 style="margin: 0 0 10px 0; color: #1e1b4b; font-size: 14px; display: flex; align-items: center; gap: 8px;">',
+      '  <section class="docus-hospital-directives" style="background: #ffffff; border: 1.5px solid #d3d2e4; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px;">',
+      '    <h4 style="margin: 0 0 10px 0; color: #1b1840; font-size: 14px; display: flex; align-items: center; gap: 8px;">',
       '      <span>🏥</span> Hospital Referral Directives & Clinical Action Protocol',
       '    </h4>',
-      '    <p style="margin: 0 0 12px 0; font-size: 13px; color: #1e293b; line-height: 1.6;">',
+      '    <p style="margin: 0 0 12px 0; font-size: 13px; color: #201c48; line-height: 1.6;">',
       '      ' + escapeHtml(d.hospitalDirectives),
       '    </p>',
       '    <div class="docus-pharmacotherapy-box" style="background: #f0fdf4; border-left: 4px solid #16a34a; padding: 10px 14px; border-radius: 6px; font-size: 12.5px; color: #14532d; line-height: 1.5;">',
@@ -5234,25 +5234,25 @@
       '  </section>',
       '',
       '  <!-- Attending Physician Certification Seal & Signature Stamp -->',
-      '  <section class="docus-physician-stamp" style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
+      '  <section class="docus-physician-stamp" style="background: #f8fafc; border: 1.5px solid #e7e6ef; border-radius: 10px; padding: 14px 20px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
-      '      <div style="width: 52px; height: 52px; border-radius: 50%; background: #e0e7ff; border: 2px solid #4338ca; display: flex; align-items: center; justify-content: center; font-size: 26px;">',
+      '      <div style="width: 52px; height: 52px; border-radius: 50%; background: #e8e4fd; border: 2px solid #4f18d3; display: flex; align-items: center; justify-content: center; font-size: 26px;">',
       '        ⚕️',
       '      </div>',
       '      <div>',
-      '        <div style="font-size: 13.5px; font-weight: 700; color: #1e1b4b;">' + escapeHtml(d.doctorName) + '</div>',
-      '        <div style="font-size: 11.5px; color: #64748b;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.doctorLicense) + '</bdi></div>',
+      '        <div style="font-size: 13.5px; font-weight: 700; color: #1b1840;">' + escapeHtml(d.doctorName) + '</div>',
+      '        <div style="font-size: 11.5px; color: #716e8f;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.doctorLicense) + '</bdi></div>',
       '        <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 2px;">' + (d.isDoctorApproved ? '✅ Reviewed and approved by the attending doctor' : 'Not yet approved by a doctor') + '</div>',
       '      </div>',
       '    </div>',
-      '    <div style="text-align: right; font-size: 11.5px; color: #64748b;">',
+      '    <div style="text-align: right; font-size: 11.5px; color: #716e8f;">',
       '      <div>' + (d.isDoctorApproved ? 'Approved on: ' : 'Approval date: ') + '<strong class="docus-bidi-token"><bdi class="docus-bidi-token">' + escapeHtml(d.isDoctorApproved ? d.issuedAt.slice(0, 10) : 'Not recorded') + '</bdi></strong></div>',
-      '      <div style="margin-top: 4px; font-family: monospace; font-size: 10.5px; color: #4338ca;">' + (d.isDoctorApproved ? 'DOCTOR-APPROVED' : 'NOT-APPROVED') + '</div>',
+      '      <div style="margin-top: 4px; font-family: monospace; font-size: 10.5px; color: #4f18d3;">' + (d.isDoctorApproved ? 'DOCTOR-APPROVED' : 'NOT-APPROVED') + '</div>',
       '    </div>',
       '  </section>',
       '',
       '  <!-- Presentation Disclaimer & Acceptance Notice Footer -->',
-      '  <footer class="docus-pdf-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 10px;">',
+      '  <footer class="docus-pdf-footer" style="border-top: 1px dashed #d3d2e4; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #716e8f; flex-wrap: wrap; gap: 10px;">',
       '    <div>',
       '      <span>🛡️ HealthVibe International Clinical Record • Valid for Hospital Presentation, Medical Board Review & Cross-Border Care</span>',
       '    </div>',
@@ -5427,7 +5427,7 @@
       : "Download English LTR Report (PDF)";
     var safeId = escapeHtml(String(reportId || ""));
     return [
-      '<button type="button" class="docus-english-pdf-btn" data-testid="docus-english-pdf-download-btn" onclick="exportDocusEnglishPdf(\'' + safeId + '\')" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #312e81 0%, #4338ca 100%); color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(49, 46, 129, 0.35);">',
+      '<button type="button" class="docus-english-pdf-btn" data-testid="docus-english-pdf-download-btn" onclick="exportDocusEnglishPdf(\'' + safeId + '\')" style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #312b6b 0%, #4f18d3 100%); color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(49, 43, 107, 0.35);">',
       '  <span style="font-size: 15px;">📥</span>',
       '  <span>' + label + '</span>',
       '</button>'
@@ -5694,13 +5694,13 @@
         '        <div class="onemedical-node-pulse" style="position: absolute; top: 14px; ' + (isEn ? 'left: -8px;' : 'right: -8px;') + ' width: 18px; height: 18px; border-radius: 50%; background: #ffffff; border: 3px solid ' + m.severity.color + '; box-shadow: 0 0 0 4px ' + m.severity.bg + '; z-index: 2;"></div>',
         '',
         '        <!-- Milestone Card -->',
-        '        <div class="onemedical-milestone-card" style="background: #ffffff; border: 1.5px solid #d1fae5; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0, 71, 62, 0.05); transition: transform 0.2s ease;">',
+        '        <div class="onemedical-milestone-card" style="background: #ffffff; border: 1.5px solid #d1fae5; border-radius: 12px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(48, 43, 104, 0.05); transition: transform 0.2s ease;">',
         '          <!-- Card Header Strip -->',
         '          <div class="onemedical-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid #f0fdf4; padding-bottom: 10px;">',
         '            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">',
         '              <span style="font-size: 15px;">🗓️</span>',
-        '              <strong class="onemedical-milestone-date"><bdi class="onemedical-bidi-token" style="font-size: 13.5px; color: #00473e; font-weight: 700;">' + escapeHtml(m.timestamp) + '</bdi></strong>',
-        '              <span class="onemedical-unit-badge" style="background: rgba(2, 89, 79, 0.1); color: #02594f; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(2, 89, 79, 0.2);">' + escapeHtml(m.medicalUnit) + '</span>',
+        '              <strong class="onemedical-milestone-date"><bdi class="onemedical-bidi-token" style="font-size: 13.5px; color: #302b68; font-weight: 700;">' + escapeHtml(m.timestamp) + '</bdi></strong>',
+        '              <span class="onemedical-unit-badge" style="background: rgba(24, 89, 68, 0.1); color: #185944; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid rgba(24, 89, 68, 0.2);">' + escapeHtml(m.medicalUnit) + '</span>',
         '            </div>',
         '            <span class="onemedical-severity-badge ' + m.severity.pillClass + '" style="background: ' + m.severity.bg + '; color: ' + m.severity.color + '; border: 1px solid ' + m.severity.color + '; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">',
         '              <span>' + m.severity.icon + '</span>',
@@ -5709,17 +5709,17 @@
         '          </div>',
         '',
         '          <!-- Card Body -->',
-        '          <div class="onemedical-card-body" style="font-size: 13px; line-height: 1.6; color: #1e293b;">',
-        '            <div class="onemedical-doctor-info" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #475569; font-size: 12px;">',
+        '          <div class="onemedical-card-body" style="font-size: 13px; line-height: 1.6; color: #201c48;">',
+        '            <div class="onemedical-doctor-info" style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #52506d; font-size: 12px;">',
         '              <span style="font-size: 14px;">🩺</span>',
         '              <span>' + (isEn ? "Reviewing Physician: " : "الطبيب المراجع: ") + '</span>',
-        '              <strong style="color: #00473e;">' + escapeHtml(m.doctorName) + '</strong>',
+        '              <strong style="color: #302b68;">' + escapeHtml(m.doctorName) + '</strong>',
         '              <span style="opacity: 0.8;">(' + escapeHtml(m.doctorSpecialty) + ' • <bdi class="onemedical-bidi-token">' + escapeHtml(m.doctorLicense) + '</bdi>)</span>',
         '            </div>',
-        '            <p class="onemedical-diagnosis-text" style="margin: 0 0 10px 0; color: #0f172a; font-weight: 600;">',
+        '            <p class="onemedical-diagnosis-text" style="margin: 0 0 10px 0; color: #12102d; font-weight: 600;">',
         '              ' + escapeHtml(m.diagnosis),
         '            </p>',
-        '            <div class="onemedical-vitals-strip" style="background: #f4f8f6; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #02594f;">',
+        '            <div class="onemedical-vitals-strip" style="background: #f4f8f6; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #185944;">',
         '              <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">' + showReading(m.vitals.spO2, ' %') + '</bdi></span>',
         '              <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">' + showReading(m.vitals.pulse, ' bpm') + '</bdi></span>',
         '              <span><strong>BP:</strong> <bdi class="onemedical-bidi-token">' + m.vitals.bloodPressure + '</bdi></span>',
@@ -5727,9 +5727,9 @@
         '          </div>',
         '',
         '          <!-- Card Footer Strip -->',
-        '          <div class="onemedical-card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #64748b;">',
+        '          <div class="onemedical-card-footer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 11px; color: #716e8f;">',
         '            <span>' + (isEn ? "Certified Medical Encounter" : "تقييم سريري معتمد") + '</span>',
-        '            <span class="onemedical-ref-code" style="font-family: monospace; font-weight: 700; color: #00473e;">Ref: <bdi class="onemedical-bidi-token">' + escapeHtml(m.reportRef) + '</bdi></span>',
+        '            <span class="onemedical-ref-code" style="font-family: monospace; font-weight: 700; color: #302b68;">Ref: <bdi class="onemedical-bidi-token">' + escapeHtml(m.reportRef) + '</bdi></span>',
         '          </div>',
         '        </div>',
         '      </div>'
@@ -5741,10 +5741,10 @@
         'data-testid="onemedical-longitudinal-timeline" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Longitudinal Health Timeline' : 'الخط الزمني للسجل الطبي من هيلث فايب') + '" ' +
-        "style=\"font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #00473e; border-radius: 14px; padding: 24px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 20px rgba(0, 71, 62, 0.08); box-sizing: border-box;\">",
+        "style=\"font-family: 'HV Icons', Alexandria, 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #302b68; border-radius: 14px; padding: 24px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 20px rgba(48, 43, 104, 0.08); box-sizing: border-box;\">",
       '',
       '  <!-- HealthVibe Signature Header & Governance Banner -->',
-      '  <div class="onemedical-governance-banner" style="background: linear-gradient(135deg, #00473e 0%, #02594f 60%, #036b5e 100%); color: #ffffff; padding: 16px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
+      '  <div class="onemedical-governance-banner" style="background: linear-gradient(135deg, #302b68 0%, #185944 60%, #1e6b52 100%); color: #ffffff; padding: 16px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 12px;">',
       '      <span style="font-size: 28px;">🌲</span>',
       '      <div>',
@@ -5758,36 +5758,36 @@
       '  </div>',
       '',
       '  <!-- Summary Strip -->',
-      '  <div class="onemedical-summary-strip" style="background: #f4f8f6; border: 1.5px solid #d1fae5; border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 12.5px; color: #02594f;">',
+      '  <div class="onemedical-summary-strip" style="background: #f4f8f6; border: 1.5px solid #d1fae5; border-radius: 10px; padding: 14px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 12.5px; color: #185944;">',
       '    <div>',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Patient Name:" : "اسم المريض:") + '</span>',
-      '      <strong class="onemedical-patient-name" style="color: #00473e; font-size: 13.5px;">' + escapeHtml(d.patientName) + '</strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Patient Name:" : "اسم المريض:") + '</span>',
+      '      <strong class="onemedical-patient-name" style="color: #302b68; font-size: 13.5px;">' + escapeHtml(d.patientName) + '</strong>',
       '    </div>',
       '    <div>',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Medical Record Number (MRN):" : "الرقم الطبي (MRN):") + '</span>',
-      '      <strong style="color: #00473e;"><bdi class="onemedical-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Medical Record Number (MRN):" : "الرقم الطبي (MRN):") + '</span>',
+      '      <strong style="color: #302b68;"><bdi class="onemedical-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong>',
       '    </div>',
       '    <div>',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Assessments:" : "إجمالي التقييمات السابقة:") + '</span>',
-      '      <strong style="color: #00473e;"><bdi class="onemedical-bidi-token">' + d.totalAssessments + ' ' + (isEn ? "Encounters" : "تقييمات سريرية") + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Assessments:" : "إجمالي التقييمات السابقة:") + '</span>',
+      '      <strong style="color: #302b68;"><bdi class="onemedical-bidi-token">' + d.totalAssessments + ' ' + (isEn ? "Encounters" : "تقييمات سريرية") + '</bdi></strong>',
       '    </div>',
       '    <div>',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Longitudinal Span:" : "النطاق الزمني للسجل:") + '</span>',
-      '      <strong style="color: #00473e;"><bdi class="onemedical-bidi-token">' + escapeHtml(d.dateSpan) + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Longitudinal Span:" : "النطاق الزمني للسجل:") + '</span>',
+      '      <strong style="color: #302b68;"><bdi class="onemedical-bidi-token">' + escapeHtml(d.dateSpan) + '</bdi></strong>',
       '    </div>',
       '  </div>',
       '',
       '  <!-- Vertical Timeline Rail Container -->',
       '  <div class="onemedical-timeline-container" style="position: relative; padding-' + (isEn ? 'left' : 'right') + ': 18px; margin-bottom: 22px;">',
       '    <!-- Vertical Connecting Rail Line -->',
-      '    <div class="onemedical-timeline-rail" style="position: absolute; top: 18px; bottom: 18px; ' + (isEn ? 'left: 0;' : 'right: 0;') + ' width: 3px; background: linear-gradient(180deg, #00473e 0%, #02594f 50%, #d1fae5 100%); border-radius: 2px;"></div>',
+      '    <div class="onemedical-timeline-rail" style="position: absolute; top: 18px; bottom: 18px; ' + (isEn ? 'left: 0;' : 'right: 0;') + ' width: 3px; background: linear-gradient(180deg, #302b68 0%, #185944 50%, #d1fae5 100%); border-radius: 2px;"></div>',
       '',
       milestoneCardsHtml,
       '',
       '  </div>',
       '',
       '  <!-- Presentation Disclaimer & Acceptance Footer -->',
-      '  <footer class="onemedical-timeline-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 10px;">',
+      '  <footer class="onemedical-timeline-footer" style="border-top: 1px dashed #d3d2e4; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #716e8f; flex-wrap: wrap; gap: 10px;">',
       '    <div>',
       '      <span>🌲 HealthVibe Longitudinal Health Record • Longitudinal Primary Care & Continuous Patient Monitoring</span>',
       '    </div>',
@@ -5984,7 +5984,7 @@
     }
 
     if (g === null) {
-      return { grade: null, label: isEn ? "Not recorded" : "غير مسجل", shortLabel: isEn ? "Not recorded" : "غير مسجل", color: "#64748b" };
+      return { grade: null, label: isEn ? "Not recorded" : "غير مسجل", shortLabel: isEn ? "Not recorded" : "غير مسجل", color: "#716e8f" };
     }
     var labelsEn = [
       "Grade 0: None (Normal breathing)",
@@ -6002,7 +6002,7 @@
       "الدرجة 4: حرج / شديد جداً (ضيق تنفس أثناء الراحة)"
     ];
 
-    var colors = ["#10b981", "#0ea5e9", "#f59e0b", "#f97316", "#ef4444"];
+    var colors = ["#10b981", "#8781f7", "#f59e0b", "#f97316", "#ef4444"];
     var shortLabelsEn = ["Grade 0 (None)", "Grade 1 (Mild)", "Grade 2 (Moderate)", "Grade 3 (Severe)", "Grade 4 (Very Severe)"];
     var shortLabelsAr = ["الدرجة 0 (معدوم)", "الدرجة 1 (خفيف)", "الدرجة 2 (متوسط)", "الدرجة 3 (شديد)", "الدرجة 4 (حرج)"];
 
@@ -6110,7 +6110,7 @@
 
     if (spO2Delta === null) {
       therapeuticStatus = isEn ? "Not enough readings to compare" : "لا توجد قراءات كافية للمقارنة";
-      therapeuticColor = "#64748b";
+      therapeuticColor = "#716e8f";
       therapeuticIcon = "ℹ️";
     } else if (spO2Delta > 0 && (dyspneaDelta === null || dyspneaDelta >= 0)) {
       therapeuticStatus = isEn ? "Oxygen reading is higher than the first one" : "قراءة الأكسجين أعلى من أول قراءة";
@@ -6118,7 +6118,7 @@
       therapeuticIcon = "📈";
     } else if (spO2Delta === 0 && !dyspneaDelta) {
       therapeuticStatus = isEn ? "Readings are unchanged" : "القراءات بدون تغيير";
-      therapeuticColor = "#0284c7";
+      therapeuticColor = "#6d66d1";
       therapeuticIcon = "📊";
     } else {
       therapeuticStatus = isEn ? "Readings are lower: doctor review advised" : "القراءات أقل من السابق: يُنصح بمراجعة الطبيب";
@@ -6250,9 +6250,9 @@
       '<svg class="propeller-trend-chart-svg" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" width="100%" height="auto" role="img" aria-label="' + (isEn ? 'HealthVibe Longitudinal Vitals Trend Chart' : 'رسم بياني لتطور المؤشرات الحيوية من هيلث فايب') + '" xmlns="http://www.w3.org/2000/svg">',
       '  <defs>',
       '    <linearGradient id="propellerSpO2Gradient" x1="0" y1="0" x2="0" y2="1">',
-      '      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.32" />',
-      '      <stop offset="60%" stop-color="#0ea5e9" stop-opacity="0.12" />',
-      '      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.0" />',
+      '      <stop offset="0%" stop-color="#6d66d1" stop-opacity="0.32" />',
+      '      <stop offset="60%" stop-color="#8781f7" stop-opacity="0.12" />',
+      '      <stop offset="100%" stop-color="#dedbf4" stop-opacity="0.0" />',
       '    </linearGradient>',
       '    <linearGradient id="propellerSafeZone" x1="0" y1="0" x2="0" y2="1">',
       '      <stop offset="0%" stop-color="#10b981" stop-opacity="0.08" />',
@@ -6265,8 +6265,8 @@
       '',
       '  <!-- Horizontal Grid & Threshold Lines -->',
       '  <!-- 100% Line -->',
-      '  <line class="propeller-grid-line" x1="' + leftX + '" y1="' + topY + '" x2="' + rightX + '" y2="' + topY + '" stroke="#e2e8f0" stroke-width="1" />',
-      '  <text class="propeller-axis-label" x="' + (leftX - 8) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="11" font-weight="700" fill="#64748b">100%</text>',
+      '  <line class="propeller-grid-line" x1="' + leftX + '" y1="' + topY + '" x2="' + rightX + '" y2="' + topY + '" stroke="#e7e6ef" stroke-width="1" />',
+      '  <text class="propeller-axis-label" x="' + (leftX - 8) + '" y="' + (topY + 4) + '" text-anchor="end" font-size="11" font-weight="700" fill="#716e8f">100%</text>',
       '',
       '  <!-- 95% Target Line -->',
       '  <line class="propeller-threshold-line propeller-target-line" x1="' + leftX + '" y1="' + y95 + '" x2="' + rightX + '" y2="' + y95 + '" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" />',
@@ -6279,8 +6279,8 @@
       '  <text class="propeller-threshold-tag" x="' + (rightX - 6) + '" y="' + (y90 - 6) + '" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">' + (isEn ? "Critical Hypoxemia Threshold (<90%)" : "حد نقص الأكسجة الحرج (&lt;90%)") + '</text>',
       '',
       '  <!-- Baseline 85% Line -->',
-      '  <line class="propeller-axis-line" x1="' + leftX + '" y1="' + botY + '" x2="' + rightX + '" y2="' + botY + '" stroke="#94a3b8" stroke-width="1.5" />',
-      '  <text class="propeller-axis-label" x="' + (leftX - 8) + '" y="' + (botY + 4) + '" text-anchor="end" font-size="11" font-weight="700" fill="#64748b">85%</text>',
+      '  <line class="propeller-axis-line" x1="' + leftX + '" y1="' + botY + '" x2="' + rightX + '" y2="' + botY + '" stroke="#a09ebc" stroke-width="1.5" />',
+      '  <text class="propeller-axis-label" x="' + (leftX - 8) + '" y="' + (botY + 4) + '" text-anchor="end" font-size="11" font-weight="700" fill="#716e8f">85%</text>',
       '',
       '  <!-- Right Y-Axis: Dyspnea Scale Labels -->',
       '  <text class="propeller-axis-label" x="' + (rightX + 8) + '" y="' + (topY + 4) + '" text-anchor="start" font-size="10.5" font-weight="700" fill="#ef4444">mMRC 4 (Severe)</text>',
@@ -6294,7 +6294,7 @@
       '  <path class="propeller-dyspnea-curve" d="' + dyspPathD + '" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 4" stroke-linecap="round" />',
       '',
       '  <!-- SpO2 Trajectory Curve -->',
-      '  <path class="propeller-spo2-curve" d="' + pathD + '" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />',
+      '  <path class="propeller-spo2-curve" d="' + pathD + '" fill="none" stroke="#6d66d1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />',
       ''
     ];
 
@@ -6322,10 +6322,10 @@
       svg.push('  <!-- SpO2 Data Point ' + (n + 1) + ' -->');
       svg.push('  <circle class="propeller-node-pulse" cx="' + sc.x + '" cy="' + sc.y + '" r="10" fill="' + nodeColor + '" opacity="0.22" />');
       svg.push('  <circle class="propeller-data-node" cx="' + sc.x + '" cy="' + sc.y + '" r="6" fill="' + nodeColor + '" stroke="#ffffff" stroke-width="2.5" />');
-      svg.push('  <text class="propeller-node-label" x="' + sc.x + '" y="' + (sc.y - 12) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#082f49">' + sc.spO2 + '%</text>');
+      svg.push('  <text class="propeller-node-label" x="' + sc.x + '" y="' + (sc.y - 12) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#231f4e">' + sc.spO2 + '%</text>');
 
       // X-axis Date label
-      svg.push('  <text class="propeller-date-label" x="' + sc.x + '" y="' + (botY + 22) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">' + escapeHtml(sc.date) + '</text>');
+      svg.push('  <text class="propeller-date-label" x="' + sc.x + '" y="' + (botY + 22) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#3f3c59">' + escapeHtml(sc.date) + '</text>');
     }
 
     // SVG Legend Strip
@@ -6333,9 +6333,9 @@
     svg.push('  <!-- Chart Legend Strip -->');
     svg.push('  <g class="propeller-chart-legend" transform="translate(' + (leftX + 10) + ', 296)">');
     svg.push('    <!-- SpO2 Legend -->');
-    svg.push('    <circle cx="8" cy="0" r="5" fill="#0284c7" />');
-    svg.push('    <line x1="0" y1="0" x2="16" y2="0" stroke="#0284c7" stroke-width="2.5" />');
-    svg.push('    <text x="24" y="4" font-size="11" font-weight="700" fill="#0369a1">' + (isEn ? "SpO2 Trajectory Curve (%)" : "منحنى نسبة الأكسجين SpO2 (%)") + '</text>');
+    svg.push('    <circle cx="8" cy="0" r="5" fill="#6d66d1" />');
+    svg.push('    <line x1="0" y1="0" x2="16" y2="0" stroke="#6d66d1" stroke-width="2.5" />');
+    svg.push('    <text x="24" y="4" font-size="11" font-weight="700" fill="#5651a9">' + (isEn ? "SpO2 Trajectory Curve (%)" : "منحنى نسبة الأكسجين SpO2 (%)") + '</text>');
     svg.push('');
     svg.push('    <!-- Dyspnea Legend -->');
     svg.push('    <polygon points="210,-5 215,0 210,5 205,0" fill="#f59e0b" />');
@@ -6360,10 +6360,10 @@
 
     var rowsHtml = d.points.map(function(pt, idx) {
       return [
-        '      <tr class="propeller-encounter-row" style="border-bottom: 1px solid #e0f2fe; background: ' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">',
-        '        <td style="padding: 12px 14px; font-weight: 700; color: #0369a1;">',
+        '      <tr class="propeller-encounter-row" style="border-bottom: 1px solid #efecff; background: ' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">',
+        '        <td style="padding: 12px 14px; font-weight: 700; color: #5651a9;">',
         '          <bdi class="propeller-bidi-token">' + escapeHtml(pt.date) + '</bdi>',
-        '          <span style="display: block; font-size: 11px; font-weight: 400; color: #64748b;">' + escapeHtml(pt.timestamp) + '</span>',
+        '          <span style="display: block; font-size: 11px; font-weight: 400; color: #716e8f;">' + escapeHtml(pt.timestamp) + '</span>',
         '        </td>',
         '        <td style="padding: 12px 14px;">',
         '          <span class="propeller-spo2-badge" style="background: ' + (pt.spO2 >= 95 ? '#dcfce7' : (pt.spO2 >= 90 ? '#fef3c7' : '#fee2e2')) + '; color: ' + (pt.spO2 >= 95 ? '#15803d' : (pt.spO2 >= 90 ? '#b45309' : '#b91c1c')) + '; border: 1px solid ' + (pt.spO2 >= 95 ? '#86efac' : (pt.spO2 >= 90 ? '#fde68a' : '#fca5a5')) + '; font-weight: 800; padding: 4px 10px; border-radius: 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">',
@@ -6376,14 +6376,14 @@
         '            ' + escapeHtml(pt.dyspnea.label),
         '          </span>',
         '        </td>',
-        '        <td style="padding: 12px 14px; font-size: 12px; color: #334155;">',
+        '        <td style="padding: 12px 14px; font-size: 12px; color: #3f3c59;">',
         '          <div><strong>Pulse:</strong> <bdi class="propeller-bidi-token">' + showReading(pt.pulse, ' bpm') + '</bdi></div>',
         '          <div><strong>BP:</strong> <bdi class="propeller-bidi-token">' + escapeHtml(pt.bloodPressure) + '</bdi></div>',
         '        </td>',
-        '        <td style="padding: 12px 14px; font-size: 12px; color: #1e293b;">',
-        '          <div style="font-weight: 600; color: #0284c7;">' + escapeHtml(pt.doctorName) + '</div>',
-        '          <div style="font-size: 11px; color: #64748b;">' + escapeHtml(pt.medicalUnit) + '</div>',
-        '          <div style="font-size: 11.5px; margin-top: 4px; color: #0f172a;">' + escapeHtml(pt.clinicalDiagnosis) + '</div>',
+        '        <td style="padding: 12px 14px; font-size: 12px; color: #201c48;">',
+        '          <div style="font-weight: 600; color: #6d66d1;">' + escapeHtml(pt.doctorName) + '</div>',
+        '          <div style="font-size: 11px; color: #716e8f;">' + escapeHtml(pt.medicalUnit) + '</div>',
+        '          <div style="font-size: 11.5px; margin-top: 4px; color: #12102d;">' + escapeHtml(pt.clinicalDiagnosis) + '</div>',
         '        </td>',
         '      </tr>'
       ].join('\n');
@@ -6394,10 +6394,10 @@
         'data-testid="propeller-vitals-trend-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Longitudinal Vitals & Respiratory Trajectory' : 'رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — هيلث فايب') + '" ' +
-        "style=\"font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #0284c7; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08); box-sizing: border-box;\">",
+        "style=\"font-family: 'HV Icons', Alexandria, 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #6d66d1; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(109, 102, 209, 0.08); box-sizing: border-box;\">",
       '',
       '  <!-- HealthVibe Signature Header & Governance Banner -->',
-      '  <div class="propeller-governance-banner" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
+      '  <div class="propeller-governance-banner" style="background: linear-gradient(135deg, #6d66d1 0%, #5651a9 55%, #3c3974 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
       '      <span style="font-size: 30px;">🌀</span>',
       '      <div>',
@@ -6411,51 +6411,51 @@
       '  </div>',
       '',
       '  <!-- Patient & Encounter Identity Strip -->',
-      '  <div class="propeller-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #475569;">',
-      '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="propeller-patient-name" style="color: #0369a1;">' + escapeHtml(d.patientName) + '</strong></div>',
-      '    <div><span style="font-weight: 600;">' + (isEn ? "MRN: " : "الرقم الطبي: ") + '</span><strong style="color: #0369a1;"><bdi class="propeller-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
+      '  <div class="propeller-patient-strip" style="background: #f8fafc; border: 1px solid #e7e6ef; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #52506d;">',
+      '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="propeller-patient-name" style="color: #5651a9;">' + escapeHtml(d.patientName) + '</strong></div>',
+      '    <div><span style="font-weight: 600;">' + (isEn ? "MRN: " : "الرقم الطبي: ") + '</span><strong style="color: #5651a9;"><bdi class="propeller-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
       '  </div>',
       '',
       '  <!-- Trajectory Summary Strip (Key Metrics) -->',
-      '  <div class="propeller-summary-strip" style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px; color: #0369a1;">',
+      '  <div class="propeller-summary-strip" style="background: #f7f6fe; border: 1.5px solid #dedbf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px; color: #5651a9;">',
       '    <div class="propeller-summary-metric-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Current Oxygenation:" : "نسبة الأكسجين الحالية:") + '</span>',
-      '      <strong class="propeller-current-spo2" style="font-size: 16px; color: #0284c7;"><bdi class="propeller-bidi-token">' + showReading(d.currentSpO2, ' %') + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Current Oxygenation:" : "نسبة الأكسجين الحالية:") + '</span>',
+      '      <strong class="propeller-current-spo2" style="font-size: 16px; color: #6d66d1;"><bdi class="propeller-bidi-token">' + showReading(d.currentSpO2, ' %') + '</bdi></strong>',
       '      <span style="font-size: 11px; color: #10b981; font-weight: 700; margin-inline-start: 6px;">(<bdi class="propeller-bidi-token">' + d.spO2DeltaFormatted + '</bdi>)</span>',
       '    </div>',
       '    <div class="propeller-summary-metric-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Dyspnea Severity:" : "شدة ضيق التنفس:") + '</span>',
-      '      <strong style="font-size: 14.5px; color: #0c4a6e;">mMRC <bdi class="propeller-bidi-token">' + showReading(d.currentDyspnea) + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Dyspnea Severity:" : "شدة ضيق التنفس:") + '</span>',
+      '      <strong style="font-size: 14.5px; color: #3c3974;">mMRC <bdi class="propeller-bidi-token">' + showReading(d.currentDyspnea) + '</bdi></strong>',
       '      <span style="font-size: 11px; color: #10b981; font-weight: 700; margin-inline-start: 6px;">(<bdi class="propeller-bidi-token">' + d.dyspneaDeltaFormatted + '</bdi>)</span>',
       '    </div>',
       '    <div class="propeller-summary-metric-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Therapeutic Response:" : "الاستجابة السريرية للعلاج:") + '</span>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Therapeutic Response:" : "الاستجابة السريرية للعلاج:") + '</span>',
       '      <strong style="color: ' + d.therapeuticColor + '; font-size: 13.5px; display: flex; align-items: center; gap: 4px;">',
       '        <span>' + d.therapeuticIcon + '</span>',
       '        <span>' + escapeHtml(d.therapeuticStatus) + '</span>',
       '      </strong>',
       '    </div>',
       '    <div class="propeller-summary-metric-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Longitudinal Span:" : "النطاق الزمني للمتابعة:") + '</span>',
-      '      <strong style="color: #0369a1; font-size: 13px;"><bdi class="propeller-bidi-token">' + escapeHtml(d.dateSpan) + '</bdi></strong>',
-      '      <span style="font-size: 11px; color: #64748b; display: block;">' + d.totalAssessments + ' ' + (isEn ? "Encounters" : "تقييمات") + '</span>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Longitudinal Span:" : "النطاق الزمني للمتابعة:") + '</span>',
+      '      <strong style="color: #5651a9; font-size: 13px;"><bdi class="propeller-bidi-token">' + escapeHtml(d.dateSpan) + '</bdi></strong>',
+      '      <span style="font-size: 11px; color: #716e8f; display: block;">' + d.totalAssessments + ' ' + (isEn ? "Encounters" : "تقييمات") + '</span>',
       '    </div>',
       '  </div>',
       '',
       '  <!-- Vector SVG Trend Chart Wrapper -->',
-      '  <div class="propeller-chart-wrapper" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">',
+      '  <div class="propeller-chart-wrapper" style="background: #ffffff; border: 1.5px solid #efecff; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">',
       '    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">',
-      '      <div style="font-weight: 700; font-size: 13.5px; color: #082f49;">' + (isEn ? "SpO2 & Dyspnea Longitudinal Curve" : "منحنى تطور الأكسجين وضيق التنفس عبر التقييمات") + '</div>',
-      '      <div style="font-size: 11.5px; color: #64748b;">' + (isEn ? "Trend chart • 300 DPI Vector Scale" : "رسم بياني للاتجاه • مقياس متجهي 300 DPI") + '</div>',
+      '      <div style="font-weight: 700; font-size: 13.5px; color: #231f4e;">' + (isEn ? "SpO2 & Dyspnea Longitudinal Curve" : "منحنى تطور الأكسجين وضيق التنفس عبر التقييمات") + '</div>',
+      '      <div style="font-size: 11.5px; color: #716e8f;">' + (isEn ? "Trend chart • 300 DPI Vector Scale" : "رسم بياني للاتجاه • مقياس متجهي 300 DPI") + '</div>',
       '    </div>',
       '    ' + chartSvg,
       '  </div>',
       '',
       '  <!-- Detailed Consecutive Encounters Table -->',
-      '  <div class="propeller-encounters-container" style="overflow-x: auto; border: 1px solid #bae6fd; border-radius: 10px;">',
+      '  <div class="propeller-encounters-container" style="overflow-x: auto; border: 1px solid #dedbf4; border-radius: 10px;">',
       '    <table class="propeller-encounters-table" style="width: 100%; border-collapse: collapse; text-align: ' + (isEn ? 'left' : 'right') + '; font-size: 12.5px;">',
       '      <thead>',
-      '        <tr style="background: #e0f2fe; color: #0369a1; border-bottom: 2px solid #bae6fd;">',
+      '        <tr style="background: #efecff; color: #5651a9; border-bottom: 2px solid #dedbf4;">',
       '          <th style="padding: 10px 14px;">' + (isEn ? "Encounter Date" : "تاريخ التقييم") + '</th>',
       '          <th style="padding: 10px 14px;">' + (isEn ? "Oxygen Saturation (SpO2)" : "نسبة الأكسجين (SpO2)") + '</th>',
       '          <th style="padding: 10px 14px;">' + (isEn ? "Dyspnea Severity (mMRC)" : "شدة ضيق التنفس (mMRC)") + '</th>',
@@ -6636,9 +6636,9 @@
         label: isEn ? "Controller Inhaler (Maintenance)" : "بخاخ وقائي مستمر (Controller)",
         shortLabel: isEn ? "Controller" : "وقائي مستمر",
         pillClass: "category-controller",
-        color: "#0284c7",
-        bg: "rgba(2, 132, 199, 0.1)",
-        border: "#38bdf8"
+        color: "#6d66d1",
+        bg: "rgba(109, 102, 209, 0.1)",
+        border: "#b49efa"
       };
     } else if (cat === "rescue" || cat === "reliever" || cat.indexOf("rescue") !== -1 || cat === "prn") {
       return {
@@ -6658,9 +6658,9 @@
         label: isEn ? "Nebulizer Inhalation Solution" : "محلول استنشاق رذاذي (Nebulizer)",
         shortLabel: isEn ? "Nebulizer" : "استنشاق رذاذي",
         pillClass: "category-nebulizer",
-        color: "#0891b2",
-        bg: "rgba(8, 145, 178, 0.1)",
-        border: "#22d3ee"
+        color: "#7471c6",
+        bg: "rgba(116, 113, 198, 0.1)",
+        border: "#38dba8"
       };
     } else if (cat === "biologic" || cat === "injection") {
       return {
@@ -6807,16 +6807,16 @@
     var cardsHtml = d.medications.map(function(med, idx) {
       return [
         '    <!-- Medication Card ' + (idx + 1) + ' -->',
-        '    <div class="practo-medication-card" data-medication-id="' + med.id + '" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(40, 50, 140, 0.04); margin-bottom: 16px; transition: transform 0.2s ease;">',
+        '    <div class="practo-medication-card" data-medication-id="' + med.id + '" style="background: #ffffff; border: 1.5px solid #efecff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(56, 33, 145, 0.04); margin-bottom: 16px; transition: transform 0.2s ease;">',
         '      <!-- Card Top Header -->',
-        '      <div class="practo-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid #f0f9ff; padding-bottom: 10px;">',
+        '      <div class="practo-card-header" style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid #f7f6fe; padding-bottom: 10px;">',
         '        <div>',
         '          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">',
         '            <span class="practo-med-icon" style="font-size: 20px;">' + med.category.icon + '</span>',
-        '            <strong class="practo-med-title" style="font-size: 16px; color: #1e293b; font-weight: 800;">' + escapeHtml(med.brandName) + '</strong>',
-        '            <span class="practo-dosage-badge" style="background: #eef9fe; color: #0284c7; border: 1px solid #bae6fd; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px;"><bdi class="practo-bidi-token">' + escapeHtml(med.dosage) + '</bdi></span>',
+        '            <strong class="practo-med-title" style="font-size: 16px; color: #201c48; font-weight: 800;">' + escapeHtml(med.brandName) + '</strong>',
+        '            <span class="practo-dosage-badge" style="background: #f7f6fe; color: #6d66d1; border: 1px solid #dedbf4; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px;"><bdi class="practo-bidi-token">' + escapeHtml(med.dosage) + '</bdi></span>',
         '          </div>',
-        '          <div class="practo-generic-name" style="font-size: 12px; color: #64748b; font-weight: 500; margin-top: 3px;">' + escapeHtml(med.genericName) + '</div>',
+        '          <div class="practo-generic-name" style="font-size: 12px; color: #716e8f; font-weight: 500; margin-top: 3px;">' + escapeHtml(med.genericName) + '</div>',
         '        </div>',
         '        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">',
         '          <span class="practo-category-badge ' + med.category.pillClass + '" style="background: ' + med.category.bg + '; color: ' + med.category.color + '; border: 1px solid ' + med.category.border + '; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">',
@@ -6830,33 +6830,33 @@
         '      </div>',
         '',
         '      <!-- Card Details Grid -->',
-        '      <div class="practo-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">',
+        '      <div class="practo-details-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; font-size: 12px; background: #f8fafc; border: 1px solid #e7e6ef; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">',
         '        <div>',
-        '          <span style="color: #64748b; font-weight: 600; display: block;">' + (isEn ? "Schedule & Timing:" : "المواعيد والتكرار:") + '</span>',
-        '          <strong class="practo-schedule-badge" style="color: #0369a1; font-size: 12.5px;">' + escapeHtml(med.schedule) + '</strong>',
-        '          <span style="font-size: 11px; color: #475569; display: block;">' + escapeHtml(med.frequency) + '</span>',
+        '          <span style="color: #716e8f; font-weight: 600; display: block;">' + (isEn ? "Schedule & Timing:" : "المواعيد والتكرار:") + '</span>',
+        '          <strong class="practo-schedule-badge" style="color: #5651a9; font-size: 12.5px;">' + escapeHtml(med.schedule) + '</strong>',
+        '          <span style="font-size: 11px; color: #52506d; display: block;">' + escapeHtml(med.frequency) + '</span>',
         '        </div>',
         '        <div>',
-        '          <span style="color: #64748b; font-weight: 600; display: block;">' + (isEn ? "Route of Admin:" : "طريقة الاستخدام:") + '</span>',
-        '          <strong class="practo-route-badge" style="color: #0c4a6e;">' + escapeHtml(med.route) + '</strong>',
+        '          <span style="color: #716e8f; font-weight: 600; display: block;">' + (isEn ? "Route of Admin:" : "طريقة الاستخدام:") + '</span>',
+        '          <strong class="practo-route-badge" style="color: #3c3974;">' + escapeHtml(med.route) + '</strong>',
         '        </div>',
         '        <div>',
-        '          <span style="color: #64748b; font-weight: 600; display: block;">' + (isEn ? "Prescribed By:" : "الطبيب المعتمد:") + '</span>',
-        '          <strong style="color: #0284c7;">' + escapeHtml(med.prescribingDoctor) + '</strong>',
-        '          <span style="font-size: 11px; color: #64748b; display: block;"><bdi class="practo-bidi-token">' + escapeHtml(med.doctorLicense) + '</bdi></span>',
+        '          <span style="color: #716e8f; font-weight: 600; display: block;">' + (isEn ? "Prescribed By:" : "الطبيب المعتمد:") + '</span>',
+        '          <strong style="color: #6d66d1;">' + escapeHtml(med.prescribingDoctor) + '</strong>',
+        '          <span style="font-size: 11px; color: #716e8f; display: block;"><bdi class="practo-bidi-token">' + escapeHtml(med.doctorLicense) + '</bdi></span>',
         '        </div>',
         '        <div>',
-        '          <span style="color: #64748b; font-weight: 600; display: block;">' + (isEn ? "Refill Status:" : "حالة صرف الدواء:") + '</span>',
+        '          <span style="color: #716e8f; font-weight: 600; display: block;">' + (isEn ? "Refill Status:" : "حالة صرف الدواء:") + '</span>',
         '          <strong style="color: #10b981;">' + escapeHtml(med.refillStatus) + '</strong>',
-        '          <span style="font-size: 11px; color: #64748b; display: block;">' + (isEn ? "Next Refill: " : "الموعد القادم: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.nextRefillDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
-        '          <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 11px; color: #716e8f; display: block;">' + (isEn ? "Next Refill: " : "الموعد القادم: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.nextRefillDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
+        '          <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Started: " : "تاريخ البدء: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.startDate) + '</bdi></span>',
         '        </div>',
         '      </div>',
         '',
@@ -6875,26 +6875,26 @@
     // Table rows for print reconciliation
     var tableRowsHtml = d.medications.map(function(med, idx) {
       return [
-        '      <tr class="practo-medication-row" style="border-bottom: 1px solid #e0f2fe; background: ' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">',
-        '        <td style="padding: 10px 12px; font-weight: 700; color: #1e293b;">',
+        '      <tr class="practo-medication-row" style="border-bottom: 1px solid #efecff; background: ' + (idx % 2 === 0 ? '#ffffff' : '#f8fafc') + ';">',
+        '        <td style="padding: 10px 12px; font-weight: 700; color: #201c48;">',
         '          <div>' + escapeHtml(med.brandName) + '</div>',
-        '          <div style="font-size: 11px; font-weight: 400; color: #64748b;">' + escapeHtml(med.genericName) + '</div>',
+        '          <div style="font-size: 11px; font-weight: 400; color: #716e8f;">' + escapeHtml(med.genericName) + '</div>',
         '        </td>',
         '        <td style="padding: 10px 12px;">',
         '          <span class="practo-category-badge ' + med.category.pillClass + '" style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 8px; background: ' + med.category.bg + '; color: ' + med.category.color + ';">' + escapeHtml(med.category.shortLabel) + '</span>',
         '        </td>',
-        '        <td style="padding: 10px 12px; font-weight: 700; color: #0284c7;"><bdi class="practo-bidi-token">' + escapeHtml(med.dosage) + '</bdi></td>',
+        '        <td style="padding: 10px 12px; font-weight: 700; color: #6d66d1;"><bdi class="practo-bidi-token">' + escapeHtml(med.dosage) + '</bdi></td>',
         '        <td style="padding: 10px 12px;">',
-        '          <div class="practo-schedule-badge" style="font-weight: 600; color: #0f172a;">' + escapeHtml(med.schedule) + '</div>',
-        '          <div style="font-size: 10.5px; color: #64748b;">' + escapeHtml(med.frequency) + '</div>',
+        '          <div class="practo-schedule-badge" style="font-weight: 600; color: #12102d;">' + escapeHtml(med.schedule) + '</div>',
+        '          <div style="font-size: 10.5px; color: #716e8f;">' + escapeHtml(med.frequency) + '</div>',
         '        </td>',
-        '        <td style="padding: 10px 12px; font-size: 11px; color: #475569;">' + escapeHtml(med.route) + '</td>',
+        '        <td style="padding: 10px 12px; font-size: 11px; color: #52506d;">' + escapeHtml(med.route) + '</td>',
         '        <td style="padding: 10px 12px;">',
         '          <span class="practo-adherence-badge" style="font-weight: 700; color: ' + (med.adherenceRate >= 90 ? '#15803d' : '#b45309') + ';"><bdi class="practo-bidi-token">' + showReading(med.adherenceRate, ' %') + '</bdi></span>',
         '        </td>',
         '        <td style="padding: 10px 12px; font-size: 11px;">',
-        '          <div style="font-weight: 600; color: #0369a1;">' + escapeHtml(med.prescribingDoctor) + '</div>',
-        '          <div style="font-size: 10px; color: #64748b;">' + (isEn ? "Refill: " : "تجديد: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.nextRefillDate) + '</bdi></div>',
+        '          <div style="font-weight: 600; color: #5651a9;">' + escapeHtml(med.prescribingDoctor) + '</div>',
+        '          <div style="font-size: 10px; color: #716e8f;">' + (isEn ? "Refill: " : "تجديد: ") + '<bdi class="practo-bidi-token">' + escapeHtml(med.nextRefillDate) + '</bdi></div>',
         '        </td>',
         '      </tr>'
       ].join('\n');
@@ -6905,10 +6905,10 @@
         'data-testid="practo-medications-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Chronic Medications and Inhalers Ledger' : 'سجل الأدوية المزمنة والبخاخات — هيلث فايب') + '" ' +
-        'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid #14bef0; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(20, 190, 240, 0.08); box-sizing: border-box;">',
+        'style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid #b29cf9; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(178, 156, 249, 0.08); box-sizing: border-box;">',
       '',
       '  <!-- HealthVibe Signature Governance Header Banner -->',
-      '  <div class="practo-governance-banner" style="background: linear-gradient(135deg, #14bef0 0%, #0284c7 50%, #28328c 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
+      '  <div class="practo-governance-banner" style="background: linear-gradient(135deg, #b29cf9 0%, #6d66d1 50%, #382191 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
       '      <span style="font-size: 32px;">💊</span>',
       '      <div>',
@@ -6922,31 +6922,31 @@
       '  </div>',
       '',
       '  <!-- Patient Identity Quick Strip -->',
-      '  <div class="practo-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #475569;">',
-      '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="practo-patient-name" style="color: #28328c;">' + escapeHtml(d.patientName) + '</strong></div>',
-      '    <div><span style="font-weight: 600;">' + (isEn ? "Medical Record (MRN): " : "الرقم الطبي (MRN): ") + '</span><strong style="color: #0284c7;"><bdi class="practo-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
+      '  <div class="practo-patient-strip" style="background: #f8fafc; border: 1px solid #e7e6ef; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #52506d;">',
+      '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="practo-patient-name" style="color: #382191;">' + escapeHtml(d.patientName) + '</strong></div>',
+      '    <div><span style="font-weight: 600;">' + (isEn ? "Medical Record (MRN): " : "الرقم الطبي (MRN): ") + '</span><strong style="color: #6d66d1;"><bdi class="practo-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
       '  </div>',
       '',
       '  <!-- Summary Statistics Ribbon -->',
-      '  <div class="practo-summary-ribbon" style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; font-size: 12.5px; color: #0369a1;">',
+      '  <div class="practo-summary-ribbon" style="background: #f7f6fe; border: 1.5px solid #dedbf4; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; font-size: 12.5px; color: #5651a9;">',
       '    <div class="practo-stat-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Chronic Regimens:" : "إجمالي الأدوية المزمنة:") + '</span>',
-      '      <strong class="practo-total-count" style="font-size: 17px; color: #28328c;"><bdi class="practo-bidi-token">' + d.totalMeds + ' ' + (isEn ? "Active Meds" : "أدوية نشطة") + '</bdi></strong>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Chronic Regimens:" : "إجمالي الأدوية المزمنة:") + '</span>',
+      '      <strong class="practo-total-count" style="font-size: 17px; color: #382191;"><bdi class="practo-bidi-token">' + d.totalMeds + ' ' + (isEn ? "Active Meds" : "أدوية نشطة") + '</bdi></strong>',
       '    </div>',
       '    <div class="practo-stat-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Active Inhalers:" : "البخاخات التنفسية النشطة:") + '</span>',
-      '      <strong style="font-size: 16px; color: #0284c7;"><bdi class="practo-bidi-token">' + d.inhalersCount + ' Inhalers</bdi></strong>',
-      '      <span style="font-size: 10.5px; color: #64748b; display: block;">(' + d.controllersCount + ' ' + (isEn ? "Controller" : "وقائي") + ' • ' + d.rescueCount + ' ' + (isEn ? "Rescue" : "إسعافي") + ')</span>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Active Inhalers:" : "البخاخات التنفسية النشطة:") + '</span>',
+      '      <strong style="font-size: 16px; color: #6d66d1;"><bdi class="practo-bidi-token">' + d.inhalersCount + ' Inhalers</bdi></strong>',
+      '      <span style="font-size: 10.5px; color: #716e8f; display: block;">(' + d.controllersCount + ' ' + (isEn ? "Controller" : "وقائي") + ' • ' + d.rescueCount + ' ' + (isEn ? "Rescue" : "إسعافي") + ')</span>',
       '    </div>',
       '    <div class="practo-stat-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Overall Adherence Score:" : "معدل الالتزام الدوائي العام:") + '</span>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Overall Adherence Score:" : "معدل الالتزام الدوائي العام:") + '</span>',
       '      <strong style="font-size: 16px; color: #10b981;"><bdi class="practo-bidi-token">' + showReading(d.avgAdherence, ' %') + '</bdi></strong>',
       '      <span style="font-size: 10.5px; color: #059669; font-weight: 700; display: block;">' + (isEn ? "Optimal Clinical Compliance" : "التزام سريري ممتاز وموثق") + '</span>',
       '    </div>',
       '    <div class="practo-stat-card">',
-      '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Standard:" : "المعيار الطبي:") + '</span>',
-      '      <strong style="font-size: 13px; color: #28328c;">HealthVibe E-Rx</strong>',
-      '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
+      '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Standard:" : "المعيار الطبي:") + '</span>',
+      '      <strong style="font-size: 13px; color: #382191;">HealthVibe E-Rx</strong>',
+      '      <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -6956,10 +6956,10 @@
       '  </div>',
       '',
       '  <!-- Structured Reconciliation Table (Optimized for Laser Paper Print) -->',
-      '  <div class="practo-reconciliation-table-container" style="display: none; margin-bottom: 22px; border: 1.5px solid #bae6fd; border-radius: 10px; overflow-x: auto;">',
+      '  <div class="practo-reconciliation-table-container" style="display: none; margin-bottom: 22px; border: 1.5px solid #dedbf4; border-radius: 10px; overflow-x: auto;">',
       '    <table class="practo-reconciliation-table" style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '      <thead>',
-      '        <tr style="background: #eef9fe; color: #28328c; border-bottom: 2px solid #bae6fd;">',
+      '        <tr style="background: #f7f6fe; color: #382191; border-bottom: 2px solid #dedbf4;">',
       '          <th style="padding: 10px 12px;">' + (isEn ? "Medication & Molecule" : "الدواء والاسم العلمي") + '</th>',
       '          <th style="padding: 10px 12px;">' + (isEn ? "Category" : "التصنيف") + '</th>',
       '          <th style="padding: 10px 12px;">' + (isEn ? "Dose" : "الجرعة") + '</th>',
@@ -7225,9 +7225,9 @@
         label: isEn ? "Environmental / Contact Allergy" : "حساسية بيئية أو تلامسية (Contact Allergy)",
         shortLabel: isEn ? "Contact Allergy" : "حساسية تلامسية",
         icon: "🌿",
-        color: "#0284c7",
-        bg: "rgba(2, 132, 199, 0.08)",
-        border: "#7dd3fc"
+        color: "#6d66d1",
+        bg: "rgba(109, 102, 209, 0.08)",
+        border: "#c9bbfe"
       };
     } else {
       return {
@@ -7235,9 +7235,9 @@
         label: isEn ? "Other Adverse Sensitivity" : "حساسية أو تفاعل تحسسي عام",
         shortLabel: isEn ? "Other" : "حساسية عامة",
         icon: "⚠️",
-        color: "#64748b",
-        bg: "rgba(100, 116, 139, 0.08)",
-        border: "#cbd5e1"
+        color: "#716e8f",
+        bg: "rgba(113, 110, 143, 0.08)",
+        border: "#d3d2e4"
       };
     }
   }
@@ -7375,9 +7375,9 @@
         '        <div>',
         '          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">',
         '            <span class="healthtag-allergy-icon" style="font-size: 20px;">' + al.category.icon + '</span>',
-        '            <strong class="healthtag-allergen-title" style="font-size: 16px; color: #1e293b; font-weight: 800;">' + escapeHtml(al.allergenName) + '</strong>',
+        '            <strong class="healthtag-allergen-title" style="font-size: 16px; color: #201c48; font-weight: 800;">' + escapeHtml(al.allergenName) + '</strong>',
         '          </div>',
-        '          <div class="healthtag-category-subtitle" style="font-size: 12px; color: #64748b; font-weight: 600; margin-top: 3px;">' + escapeHtml(al.category.label) + '</div>',
+        '          <div class="healthtag-category-subtitle" style="font-size: 12px; color: #716e8f; font-weight: 600; margin-top: 3px;">' + escapeHtml(al.category.label) + '</div>',
         '        </div>',
         '        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">',
         '          <span class="healthtag-allergy-badge ' + al.severity.pillClass + '" style="background: ' + al.severity.badgeBg + '; color: ' + al.severity.badgeText + '; border: 1.5px solid ' + al.severity.border + '; font-size: 11.5px; font-weight: 800; padding: 4px 12px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px;">',
@@ -7403,9 +7403,9 @@
         '      </div>',
         '',
         '      <!-- Verification Metadata Strip -->',
-        '      <div class="healthtag-allergy-meta" style="margin-top: 10px; font-size: 11px; color: #64748b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">',
-        '        <div><span style="font-weight: 600;">' + (isEn ? "Verified By: " : "الطبيب المعتمد: ") + '</span><strong style="color: #0369a1;">' + escapeHtml(al.verifiedBy) + '</strong> (<bdi class="healthtag-bidi-token">' + escapeHtml(al.doctorLicense) + '</bdi>)</div>',
-        '        <div><span style="font-weight: 600;">' + (isEn ? "Diagnosed: " : "تاريخ التوثيق: ") + '</span><strong style="color: #475569;"><bdi class="healthtag-bidi-token">' + escapeHtml(al.diagnosedDate) + '</bdi></strong></div>',
+        '      <div class="healthtag-allergy-meta" style="margin-top: 10px; font-size: 11px; color: #716e8f; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">',
+        '        <div><span style="font-weight: 600;">' + (isEn ? "Verified By: " : "الطبيب المعتمد: ") + '</span><strong style="color: #5651a9;">' + escapeHtml(al.verifiedBy) + '</strong> (<bdi class="healthtag-bidi-token">' + escapeHtml(al.doctorLicense) + '</bdi>)</div>',
+        '        <div><span style="font-weight: 600;">' + (isEn ? "Diagnosed: " : "تاريخ التوثيق: ") + '</span><strong style="color: #52506d;"><bdi class="healthtag-bidi-token">' + escapeHtml(al.diagnosedDate) + '</bdi></strong></div>',
         '      </div>',
         '    </div>'
       ].join('\n');
@@ -7430,7 +7430,7 @@
         'data-testid="healthtag-allergies-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Verified Allergies and Adverse Reactions Alert' : 'سجل الحساسية الدوائية والغذائية — هيلث فايب') + '" ' +
-        'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid ' + (d.isNkda ? '#16a34a' : '#dc2626') + '; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.08); box-sizing: border-box;">',
+        'style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid ' + (d.isNkda ? '#16a34a' : '#dc2626') + '; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.08); box-sizing: border-box;">',
       '',
       '  <!-- HealthVibe Signature Governance Header Banner -->',
       '  <div class="healthtag-allergy-governance-banner ' + (d.isNkda ? 'safe-banner' : '') + '" style="background: ' + (d.isNkda ? 'linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)' : 'linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%)') + '; color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
@@ -7466,7 +7466,7 @@
     // Patient Identity Demographics Strip
     html.push([
       '  <!-- Patient Identity Quick Strip -->',
-      '  <div class="healthtag-allergy-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #475569;">',
+      '  <div class="healthtag-allergy-patient-strip" style="background: #f8fafc; border: 1px solid #e7e6ef; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #52506d;">',
       '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="healthtag-patient-name" style="color: #7f1d1d;">' + escapeHtml(d.patientName) + '</strong></div>',
       '    <div><span style="font-weight: 600;">' + (isEn ? "Medical Record (MRN): " : "الرقم الطبي (MRN): ") + '</span><strong style="color: #dc2626;"><bdi class="healthtag-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
       '    <div><span style="font-weight: 600;">' + (isEn ? "Allergy Safety Seal: " : "ختم الأمان الطبي: ") + '</span><strong style="color: #166534;"><bdi class="healthtag-bidi-token">HealthVibe-VERIFIED</bdi></strong></div>',
@@ -7490,23 +7490,23 @@
         '  <!-- Summary Statistics Ribbon -->',
         '  <div class="healthtag-allergy-summary-ribbon" style="background: #fff5f5; border: 1.5px solid #fecaca; border-radius: 10px; padding: 16px 20px; margin-bottom: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; font-size: 12.5px; color: #991b1b;">',
         '    <div class="healthtag-stat-card">',
-        '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Documented Allergies:" : "إجمالي الحساسيات الموثقة:") + '</span>',
+        '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Total Documented Allergies:" : "إجمالي الحساسيات الموثقة:") + '</span>',
         '      <strong class="healthtag-total-count" style="font-size: 17px; color: #b91c1c;"><bdi class="healthtag-bidi-token">' + d.totalAllergies + ' ' + (isEn ? "Allergies" : "حساسيات نشطة") + '</bdi></strong>',
         '    </div>',
         '    <div class="healthtag-stat-card">',
-        '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Critical Drug Allergies:" : "حساسيات الأدوية الحرجة:") + '</span>',
+        '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Critical Drug Allergies:" : "حساسيات الأدوية الحرجة:") + '</span>',
         '      <strong style="font-size: 16px; color: #dc2626;"><bdi class="healthtag-bidi-token">' + d.drugCount + ' ' + (isEn ? "Drug Alerts" : "دوائية") + '</bdi></strong>',
         '      <span style="font-size: 10.5px; color: #991b1b; display: block;">(' + d.severeCount + ' ' + (isEn ? "Severe / Anaphylaxis" : "شديدة / صدمة تأقية") + ')</span>',
         '    </div>',
         '    <div class="healthtag-stat-card">',
-        '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Food & Contact Allergies:" : "حساسيات الغذاء والمواد:") + '</span>',
+        '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Food & Contact Allergies:" : "حساسيات الغذاء والمواد:") + '</span>',
         '      <strong style="font-size: 16px; color: #ea580c;"><bdi class="healthtag-bidi-token">' + (d.foodCount + d.envCount) + ' ' + (isEn ? "Allergens" : "مسببات أخرى") + '</bdi></strong>',
-        '      <span style="font-size: 10.5px; color: #64748b; display: block;">(' + d.foodCount + ' ' + (isEn ? "Food" : "غذائية") + ' • ' + d.envCount + ' ' + (isEn ? "Contact" : "تلامسية") + ')</span>',
+        '      <span style="font-size: 10.5px; color: #716e8f; display: block;">(' + d.foodCount + ' ' + (isEn ? "Food" : "غذائية") + ' • ' + d.envCount + ' ' + (isEn ? "Contact" : "تلامسية") + ')</span>',
         '    </div>',
         '    <div class="healthtag-stat-card">',
-        '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Safety Standard:" : "المعيار الطبي:") + '</span>',
+        '      <span style="color: #716e8f; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Safety Standard:" : "المعيار الطبي:") + '</span>',
         '      <strong style="font-size: 13px; color: #7f1d1d;">HealthVibe Passport</strong>',
-        '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
+        '      <span style="font-size: 10.5px; color: #716e8f; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
         '    </div>',
         '  </div>',
         '',
@@ -7848,7 +7848,7 @@
         '        <div class="teladoc-regimen-box">',
         '          <strong>' + (isEn ? 'Current Regimen:' : 'البروتوكول العلاجي الحالي:') + '</strong>',
         '          <div>' + sanitizeTeladocText(c.regimen) + '</div>',
-        (c.notes ? '          <div style="font-size: 0.75rem; color: #64748b; margin-top: 4px;"><em>' + sanitizeTeladocText(c.notes) + '</em></div>' : ''),
+        (c.notes ? '          <div style="font-size: 0.75rem; color: #716e8f; margin-top: 4px;"><em>' + sanitizeTeladocText(c.notes) + '</em></div>' : ''),
         '        </div>',
         '      </div>'
       ].join('\n');
@@ -7875,7 +7875,7 @@
         '        <div class="teladoc-meta-line">',
         '          <strong>' + (isEn ? 'Implants / Devices:' : 'الغرسات والأجهزة:') + '</strong> ' + sanitizeTeladocText(s.implant),
         '        </div>',
-        '        <div style="background: #e0f2fe; border-radius: 4px; padding: 6px 10px; font-size: 0.78rem; color: #0369a1; margin-top: 6px;">',
+        '        <div style="background: #efecff; border-radius: 4px; padding: 6px 10px; font-size: 0.78rem; color: #5651a9; margin-top: 6px;">',
         '          <strong>' + (isEn ? 'Outcome & Recovery:' : 'حالة التعافي والنتيجة:') + '</strong> ' + sanitizeTeladocText(s.outcome),
         '        </div>',
         '      </div>'
@@ -7898,7 +7898,7 @@
 
     return [
       '<!-- HealthVibe Chronic Conditions & Surgical History Ledger Container -->',
-      '<section class="teladoc-history-section ' + langDirClass + '" ' + dirAttr + ' ' + langAttr + supportAttr + ' data-testid="teladoc-history-root" style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="teladoc-history-section ' + langDirClass + '" ' + dirAttr + ' ' + langAttr + supportAttr + ' data-testid="teladoc-history-root" style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <!-- HealthVibe Governance & Whole-Person Care Header Banner -->',
       '  <div class="teladoc-governance-banner">',
       '    <div>',
@@ -8230,7 +8230,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-doctolib-email="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-doctolib-email="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="doctolib-header-banner">',
       '    <div class="doctolib-governance-badge">',
       '      <span>' + sanitizeDoctolibText(governanceBadge) + '</span>',
@@ -8275,16 +8275,16 @@
       '  </div>',
       '  <div class="doctolib-qr-container">',
       '    <svg class="doctolib-qr-svg" viewBox="0 0 100 100" role="img" aria-label="Verification QR">',
-      '      <rect width="100" height="100" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>',
-      '      <rect x="10" y="10" width="24" height="24" fill="#0f172a"/>',
+      '      <rect width="100" height="100" fill="#ffffff" stroke="#d3d2e4" stroke-width="2"/>',
+      '      <rect x="10" y="10" width="24" height="24" fill="#12102d"/>',
       '      <rect x="14" y="14" width="16" height="16" fill="#ffffff"/>',
-      '      <rect x="18" y="18" width="8" height="8" fill="#0284c7"/>',
-      '      <rect x="66" y="10" width="24" height="24" fill="#0f172a"/>',
+      '      <rect x="18" y="18" width="8" height="8" fill="#6d66d1"/>',
+      '      <rect x="66" y="10" width="24" height="24" fill="#12102d"/>',
       '      <rect x="70" y="14" width="16" height="16" fill="#ffffff"/>',
-      '      <rect x="74" y="18" width="8" height="8" fill="#0284c7"/>',
-      '      <rect x="10" y="66" width="24" height="24" fill="#0f172a"/>',
+      '      <rect x="74" y="18" width="8" height="8" fill="#6d66d1"/>',
+      '      <rect x="10" y="66" width="24" height="24" fill="#12102d"/>',
       '      <rect x="14" y="70" width="16" height="16" fill="#ffffff"/>',
-      '      <rect x="18" y="74" width="8" height="8" fill="#0284c7"/>',
+      '      <rect x="18" y="74" width="8" height="8" fill="#6d66d1"/>',
       '      <circle cx="50" cy="50" r="10" fill="#16a34a"/>',
       '    </svg>',
       '    <div class="doctolib-qr-caption">',
@@ -8296,7 +8296,7 @@
       '    <button type="button" class="doctolib-action-btn-secondary doctolib-copy-btn" onclick="HealthVibes.ReportsUI.copyDoctolibLink &amp;&amp; HealthVibes.ReportsUI.copyDoctolibLink(&quot;' + sanitizeDoctolibText(data.downloadUrl) + '&quot;)">📋 ' + sanitizeDoctolibText(copyLinkBtnLbl) + '</button>',
       '    <button type="button" class="doctolib-action-btn-secondary doctolib-resend-btn" onclick="HealthVibes.ReportsUI.resendDoctolibEmail &amp;&amp; HealthVibes.ReportsUI.resendDoctolibEmail(&quot;' + sanitizeDoctolibText(data.shareId) + '&quot;)">🔄 ' + sanitizeDoctolibText(resendBtnLbl) + '</button>',
       '  </div>',
-      '  <div style="margin-top: 14px; text-align: center; font-size: 11px; color: #94a3b8;">',
+      '  <div style="margin-top: 14px; text-align: center; font-size: 11px; color: #a09ebc;">',
       '    <bdi class="doctolib-bidi-token">' + sanitizeDoctolibText(bidiTokenSeal) + ' • ' + sanitizeDoctolibText(data.clinicName) + ' • ' + sanitizeDoctolibText(auditNotice) + '</bdi>',
       '  </div>',
       '</section>'
@@ -8552,7 +8552,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-vezeeta-whatsapp="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-vezeeta-whatsapp="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="vezeeta-header-banner">',
       '    <div class="vezeeta-governance-badge">',
       '      <span>' + sanitizeVezeetaText(governanceBadge) + '</span>',
@@ -8592,13 +8592,13 @@
       '        <div class="vezeeta-sender-brand">',
       '          <span>HealthVibe Clinic</span>',
       '          <span class="vezeeta-verified-check">✓</span>',
-      '          <span style="font-size: 11px; color: #128C7E; font-weight: normal; margin-inline-start: 6px;">• Official WhatsApp Business</span>',
+      '          <span style="font-size: 11px; color: #2F8C6D; font-weight: normal; margin-inline-start: 6px;">• Official WhatsApp Business</span>',
       '        </div>',
-      '        <span style="font-size: 11px; color: #667781;"><bdi class="vezeeta-bidi-token">' + sanitizeVezeetaText(data.approvalDate) + '</bdi></span>',
+      '        <span style="font-size: 11px; color: #737286;"><bdi class="vezeeta-bidi-token">' + sanitizeVezeetaText(data.approvalDate) + '</bdi></span>',
       '      </div>',
       '      <div class="vezeeta-bubble-body">',
       '        <p style="margin: 0 0 8px 0;">' + (isEn ? ("Dear " + sanitizeVezeetaText(data.patientName) + ", your certified medical report (" + sanitizeVezeetaText(data.reportId) + ") is ready and signed by " + sanitizeVezeetaText(data.doctorName) + ".") : ("عزيزي " + sanitizeVezeetaText(data.patientName) + "، تقريرك الطبي المعتمد (" + sanitizeVezeetaText(data.reportId) + ") جاهز الآن ومصادق عليه من قبل " + sanitizeVezeetaText(data.doctorName) + ".")) + '</p>',
-      '        <p style="margin: 0 0 12px 0; color: #4b5563; font-size: 12.5px;">' + sanitizeVezeetaText(expiryNoticeLbl) + '</p>',
+      '        <p style="margin: 0 0 12px 0; color: #535266; font-size: 12.5px;">' + sanitizeVezeetaText(expiryNoticeLbl) + '</p>',
       '        ' + downloadActionHtml,
       '      </div>',
       '    </div>',
@@ -8638,7 +8638,7 @@
       '    <a href="' + sanitizeVezeetaText(data.whatsappDeepLink) + '" class="vezeeta-secondary-btn" target="_blank" rel="noopener noreferrer">💬 ' + sanitizeVezeetaText(sendWhatsAppBtnLbl) + '</a>',
       '    <button type="button" class="vezeeta-secondary-btn" id="btn-vezeeta-copy-link">📋 ' + sanitizeVezeetaText(copyLinkBtnLbl) + '</button>',
       '  </div>',
-      '  <div class="vezeeta-footer-seal" style="text-align: center; margin-top: 14px; font-size: 11.5px; color: #64748b;">',
+      '  <div class="vezeeta-footer-seal" style="text-align: center; margin-top: 14px; font-size: 11.5px; color: #716e8f;">',
       '    <span><bdi class="vezeeta-bidi-token">' + sanitizeVezeetaText(bidiTokenSeal) + ' • ' + sanitizeVezeetaText(data.clinicName) + '</bdi></span>',
       '  </div>',
       '</section>'
@@ -8890,7 +8890,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-kry-sms="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-kry-sms="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="kry-header-banner">',
       '    <div class="kry-governance-badge">',
       '      <span>' + sanitizeKryText(governanceBadge) + '</span>',
@@ -8932,12 +8932,12 @@
       '          <span class="kry-verified-check">✓</span>',
       '          <span style="font-size: 11px; color: #7c3aed; font-weight: normal; margin-inline-start: 6px;">• Secure SMS Notification</span>',
       '        </div>',
-      '        <span style="font-size: 11px; color: #64748b;"><bdi class="kry-bidi-token">' + sanitizeKryText(data.approvalDate) + '</bdi></span>',
+      '        <span style="font-size: 11px; color: #716e8f;"><bdi class="kry-bidi-token">' + sanitizeKryText(data.approvalDate) + '</bdi></span>',
       '      </div>',
       '      <div class="kry-bubble-body">',
       '        <p style="margin: 0 0 8px 0;">' + (isEn ? ("Dear " + sanitizeKryText(data.patientName) + ", your certified medical report (" + sanitizeKryText(data.reportId) + ") is ready and signed by " + sanitizeKryText(data.doctorName) + ". Open your secure link to authenticate and download:") : ("عزيزي " + sanitizeKryText(data.patientName) + "، تقريرك الطبي المعتمد (" + sanitizeKryText(data.reportId) + ") جاهز الآن ومصادق عليه من قبل " + sanitizeKryText(data.doctorName) + ". افتح الرابط الآمن للمصادقة وتنزيل التقرير:")) + '</p>',
       '        <p style="margin: 0 0 8px 0; font-weight: 700; color: #6d28d9;"><bdi class="kry-bidi-token"><a href="' + sanitizeKryText(data.shortLink) + '" style="color: #6d28d9; text-decoration: underline;">' + sanitizeKryText(data.shortLink) + '</a></bdi></p>',
-      '        <p style="margin: 0 0 12px 0; color: #475569; font-size: 12.5px;">' + sanitizeKryText(expiryNoticeLbl) + '</p>',
+      '        <p style="margin: 0 0 12px 0; color: #52506d; font-size: 12.5px;">' + sanitizeKryText(expiryNoticeLbl) + '</p>',
       '        ' + downloadActionHtml,
       '      </div>',
       '    </div>',
@@ -8977,7 +8977,7 @@
       '    <button type="button" class="kry-secondary-btn" id="btn-kry-resend-sms">📨 ' + sanitizeKryText(resendSmsBtnLbl) + '</button>',
       '    <button type="button" class="kry-secondary-btn" id="btn-kry-copy-link">📋 ' + sanitizeKryText(copyLinkBtnLbl) + '</button>',
       '  </div>',
-      '  <div class="kry-footer-seal" style="text-align: center; margin-top: 14px; font-size: 11.5px; color: #64748b;">',
+      '  <div class="kry-footer-seal" style="text-align: center; margin-top: 14px; font-size: 11.5px; color: #716e8f;">',
       '    <span><bdi class="kry-bidi-token">' + sanitizeKryText(bidiTokenSeal) + ' • ' + sanitizeKryText(data.clinicName) + '</bdi></span>',
       '  </div>',
       '</section>'
@@ -9268,8 +9268,8 @@
           '<span><bdi class="onemedical-bidi-token">' + enc.date + '</bdi> • ' + enc.specialty + ' (' + enc.doctor + ')</span>' +
           '<span class="onemedical-export-encounter-badge ' + badgeClass + '">' + badgeText + '</span>' +
         '</div>' +
-        '<div style="font-weight: 600; color: #1e293b; margin: 2px 0;">' + enc.diagnosis + '</div>' +
-        '<div style="font-size: 12px; color: #64748b;">' + enc.summary + '</div>' +
+        '<div style="font-weight: 600; color: #201c48; margin: 2px 0;">' + enc.diagnosis + '</div>' +
+        '<div style="font-size: 12px; color: #716e8f;">' + enc.summary + '</div>' +
       '</div>';
     }
 
@@ -9282,7 +9282,7 @@
     // Chronic Conditions HTML
     var chronicHtml = "";
     for (var c = 0; c < data.chronicConditions.length; c++) {
-      chronicHtml += '<li class="onemedical-export-alert-chip" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">📋 ' + sanitizeOneMedicalFullHistoryText(data.chronicConditions[c]) + '</li>';
+      chronicHtml += '<li class="onemedical-export-alert-chip" style="background: #f5f4fe; color: #5627df; border-color: #dad1fe;">📋 ' + sanitizeOneMedicalFullHistoryText(data.chronicConditions[c]) + '</li>';
     }
 
     // Medications HTML
@@ -9300,20 +9300,20 @@
     // QR SVG
     var qrSvg = '<svg class="onemedical-export-qr-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">' +
       '<rect width="100" height="100" fill="#ffffff"/>' +
-      '<rect x="10" y="10" width="28" height="28" fill="#00473e"/>' +
+      '<rect x="10" y="10" width="28" height="28" fill="#302b68"/>' +
       '<rect x="14" y="14" width="20" height="20" fill="#ffffff"/>' +
-      '<rect x="18" y="18" width="12" height="12" fill="#00473e"/>' +
-      '<rect x="62" y="10" width="28" height="28" fill="#00473e"/>' +
+      '<rect x="18" y="18" width="12" height="12" fill="#302b68"/>' +
+      '<rect x="62" y="10" width="28" height="28" fill="#302b68"/>' +
       '<rect x="66" y="14" width="20" height="20" fill="#ffffff"/>' +
-      '<rect x="70" y="18" width="12" height="12" fill="#00473e"/>' +
-      '<rect x="10" y="62" width="28" height="28" fill="#00473e"/>' +
+      '<rect x="70" y="18" width="12" height="12" fill="#302b68"/>' +
+      '<rect x="10" y="62" width="28" height="28" fill="#302b68"/>' +
       '<rect x="14" y="66" width="20" height="20" fill="#ffffff"/>' +
-      '<rect x="18" y="70" width="12" height="12" fill="#00473e"/>' +
-      '<rect x="46" y="14" width="8" height="18" fill="#00473e"/>' +
-      '<rect x="46" y="46" width="18" height="8" fill="#00473e"/>' +
-      '<rect x="72" y="52" width="14" height="14" fill="#00473e"/>' +
-      '<rect x="46" y="72" width="18" height="16" fill="#00473e"/>' +
-      '<rect x="72" y="74" width="16" height="14" fill="#00473e"/>' +
+      '<rect x="18" y="70" width="12" height="12" fill="#302b68"/>' +
+      '<rect x="46" y="14" width="8" height="18" fill="#302b68"/>' +
+      '<rect x="46" y="46" width="18" height="8" fill="#302b68"/>' +
+      '<rect x="72" y="52" width="14" height="14" fill="#302b68"/>' +
+      '<rect x="46" y="72" width="18" height="16" fill="#302b68"/>' +
+      '<rect x="72" y="74" width="16" height="14" fill="#302b68"/>' +
     '</svg>';
 
     var langClass = isEn ? "onemedical-export-en onemedical-en" : "onemedical-export-ar onemedical-ar";
@@ -9708,11 +9708,11 @@
       var snap = data.snapshots[s];
       snapshotsHtml += '<div class="amwell-snapshot-row">' +
         '<div>' +
-          '<div style="font-weight: 700; color: #003057; font-size: 0.88rem;">' +
+          '<div style="font-weight: 700; color: #252152; font-size: 0.88rem;">' +
             '<span class="amwell-snapshot-badge"><bdi class="amwell-bidi-token">' + snap.version + '</bdi></span> ' +
             '<span>' + snap.title + '</span>' +
           '</div>' +
-          '<div style="font-size: 0.76rem; color: #64748b; margin-top: 2px;">' +
+          '<div style="font-size: 0.76rem; color: #716e8f; margin-top: 2px;">' +
             '<span><bdi class="amwell-bidi-token">' + snap.timestamp + '</bdi></span> • ' +
             '<span><bdi class="amwell-bidi-token">' + snap.hash + '</bdi></span>' +
           '</div>' +
@@ -9747,7 +9747,7 @@
         '<div class="amwell-meta-card amwell-primary-vault">' +
           '<span class="amwell-meta-label">' + primaryVaultLabel + '</span>' +
           '<span class="amwell-meta-val"><bdi class="amwell-bidi-token">' + data.cloudVaultProvider + '</bdi></span>' +
-          '<span style="font-size: 0.72rem; color: #64748b;"><bdi class="amwell-bidi-token">' + data.primaryRegion + '</bdi></span>' +
+          '<span style="font-size: 0.72rem; color: #716e8f;"><bdi class="amwell-bidi-token">' + data.primaryRegion + '</bdi></span>' +
         '</div>' +
         '<div class="amwell-meta-card amwell-replica-region">' +
           '<span class="amwell-meta-label">' + replicaRegionLabel + '</span>' +
@@ -9761,7 +9761,7 @@
         '<div class="amwell-meta-card amwell-retention-card">' +
           '<span class="amwell-meta-label">' + retentionPeriodLabel + '</span>' +
           '<span class="amwell-meta-val amwell-retention-years"><bdi class="amwell-bidi-token">' + retentionYearsVal + '</bdi></span>' +
-          '<span style="font-size: 0.72rem; color: #64748b;">' + (isEn ? "Expires:" : "ينتهي في:") + ' <bdi class="amwell-bidi-token">' + data.retentionExpiresAt + '</bdi></span>' +
+          '<span style="font-size: 0.72rem; color: #716e8f;">' + (isEn ? "Expires:" : "ينتهي في:") + ' <bdi class="amwell-bidi-token">' + data.retentionExpiresAt + '</bdi></span>' +
         '</div>' +
       '</div>' +
 
@@ -10186,10 +10186,10 @@
         '<div class="healthtag-emergency-card healthtag-contact-card">' +
           '<h4 class="healthtag-card-title"><span>📞</span> <span>' + emergencyContactLabel + '</span></h4>' +
           '<div style="font-size: 0.84rem; line-height: 1.6;">' +
-            '<div><strong>' + data.emergencyContactName + '</strong> <span style="color:#64748b;">(' + data.emergencyContactRelation + ')</span></div>' +
+            '<div><strong>' + data.emergencyContactName + '</strong> <span style="color:#716e8f;">(' + data.emergencyContactRelation + ')</span></div>' +
             '<div>📱 <a href="tel:' + data.emergencyContactPhoneRaw + '" class="healthtag-phone-link"><bdi class="healthtag-bidi-token">' + data.emergencyContactPhone + '</bdi></a></div>' +
-            '<div style="margin-top: 4px; color:#475569;">🚨 <strong>' + nationalHotlineLabel + ':</strong> <a href="tel:123" class="healthtag-phone-link"><bdi class="healthtag-bidi-token">' + data.nationalEmergencyNumber + '</bdi></a></div>' +
-            '<div style="margin-top: 4px; font-size: 0.78rem; color: #64748b;">' + primaryDoctorLabel + ': <strong>' + data.primaryDoctorName + '</strong> (' + data.referenceHospital + ')</div>' +
+            '<div style="margin-top: 4px; color:#52506d;">🚨 <strong>' + nationalHotlineLabel + ':</strong> <a href="tel:123" class="healthtag-phone-link"><bdi class="healthtag-bidi-token">' + data.nationalEmergencyNumber + '</bdi></a></div>' +
+            '<div style="margin-top: 4px; font-size: 0.78rem; color: #716e8f;">' + primaryDoctorLabel + ': <strong>' + data.primaryDoctorName + '</strong> (' + data.referenceHospital + ')</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -10197,17 +10197,17 @@
       '<div class="healthtag-emergency-qr-bar">' +
         '<div class="healthtag-emergency-qr-text">' +
           '<div><strong>' + qrScanNotice + '</strong></div>' +
-          '<div style="font-size: 0.72rem; color: #64748b; margin-top: 2px;">Token: <bdi class="healthtag-bidi-token healthtag-triage-token">' + data.triageToken + '</bdi></div>' +
+          '<div style="font-size: 0.72rem; color: #716e8f; margin-top: 2px;">Token: <bdi class="healthtag-bidi-token healthtag-triage-token">' + data.triageToken + '</bdi></div>' +
         '</div>' +
         '<div class="healthtag-emergency-qr-box">' +
           '<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<rect width="56" height="56" rx="6" fill="#0f172a"/>' +
+            '<rect width="56" height="56" rx="6" fill="#12102d"/>' +
             '<rect x="6" y="6" width="16" height="16" rx="2" fill="#ffffff"/>' +
-            '<rect x="10" y="10" width="8" height="8" rx="1" fill="#0f172a"/>' +
+            '<rect x="10" y="10" width="8" height="8" rx="1" fill="#12102d"/>' +
             '<rect x="34" y="6" width="16" height="16" rx="2" fill="#ffffff"/>' +
-            '<rect x="38" y="10" width="8" height="8" rx="1" fill="#0f172a"/>' +
+            '<rect x="38" y="10" width="8" height="8" rx="1" fill="#12102d"/>' +
             '<rect x="6" y="34" width="16" height="16" rx="2" fill="#ffffff"/>' +
-            '<rect x="10" y="38" width="8" height="8" rx="1" fill="#0f172a"/>' +
+            '<rect x="10" y="38" width="8" height="8" rx="1" fill="#12102d"/>' +
             '<circle cx="28" cy="28" r="4" fill="#ef4444"/>' +
             '<rect x="34" y="34" width="6" height="6" fill="#ffffff"/>' +
             '<rect x="44" y="34" width="6" height="6" fill="#ffffff"/>' +
@@ -10438,7 +10438,7 @@
         : (isAr ? "🔒 غير مصرح بالتنزيل (طبيب معتمد أو المريض فقط)" : "🔒 Download Unauthorized (Owner/Doctor Only)");
       return [
         '<button type="button" class="healthtag-emergency-download-btn disabled" data-testid="healthtag-emergency-download-btn-disabled" disabled',
-        ' style="display: inline-flex; align-items: center; gap: 8px; background: #64748b; color: #e2e8f0; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
+        ' style="display: inline-flex; align-items: center; gap: 8px; background: #716e8f; color: #e7e6ef; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
         ' title="' + escapeHtml(check.message || disabledLabel) + '">',
         '  <span class="healthtag-download-btn-icon">🔒</span>',
         '  <span class="healthtag-download-btn-text">' + disabledLabel + '</span>',
@@ -10577,26 +10577,26 @@
     var qrSvg = [
       '<svg class="doctolib-qr-matrix" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">',
       '  <rect width="64" height="64" rx="6" fill="#ffffff"/>',
-      '  <rect x="6" y="6" width="16" height="16" rx="2" fill="#0082c3"/>',
+      '  <rect x="6" y="6" width="16" height="16" rx="2" fill="#6b64cd"/>',
       '  <rect x="9" y="9" width="10" height="10" rx="1" fill="#ffffff"/>',
-      '  <rect x="11" y="11" width="6" height="6" fill="#0082c3"/>',
-      '  <rect x="42" y="6" width="16" height="16" rx="2" fill="#0082c3"/>',
+      '  <rect x="11" y="11" width="6" height="6" fill="#6b64cd"/>',
+      '  <rect x="42" y="6" width="16" height="16" rx="2" fill="#6b64cd"/>',
       '  <rect x="45" y="9" width="10" height="10" rx="1" fill="#ffffff"/>',
-      '  <rect x="47" y="11" width="6" height="6" fill="#0082c3"/>',
-      '  <rect x="6" y="42" width="16" height="16" rx="2" fill="#0082c3"/>',
+      '  <rect x="47" y="11" width="6" height="6" fill="#6b64cd"/>',
+      '  <rect x="6" y="42" width="16" height="16" rx="2" fill="#6b64cd"/>',
       '  <rect x="9" y="45" width="10" height="10" rx="1" fill="#ffffff"/>',
-      '  <rect x="11" y="47" width="6" height="6" fill="#0082c3"/>',
-      '  <rect x="26" y="8" width="4" height="10" fill="#0596de"/>',
-      '  <rect x="34" y="14" width="4" height="8" fill="#0082c3"/>',
-      '  <rect x="8" y="26" width="10" height="4" fill="#0596de"/>',
-      '  <rect x="14" y="34" width="8" height="4" fill="#0082c3"/>',
-      '  <rect x="26" y="26" width="12" height="12" rx="2" fill="#0082c3"/>',
+      '  <rect x="11" y="47" width="6" height="6" fill="#6b64cd"/>',
+      '  <rect x="26" y="8" width="4" height="10" fill="#7c75ea"/>',
+      '  <rect x="34" y="14" width="4" height="8" fill="#6b64cd"/>',
+      '  <rect x="8" y="26" width="10" height="4" fill="#7c75ea"/>',
+      '  <rect x="14" y="34" width="8" height="4" fill="#6b64cd"/>',
+      '  <rect x="26" y="26" width="12" height="12" rx="2" fill="#6b64cd"/>',
       '  <rect x="29" y="29" width="6" height="6" fill="#ffffff"/>',
-      '  <rect x="42" y="26" width="6" height="6" fill="#0596de"/>',
-      '  <rect x="52" y="34" width="6" height="6" fill="#0082c3"/>',
-      '  <rect x="26" y="42" width="6" height="14" fill="#0082c3"/>',
-      '  <rect x="36" y="48" width="8" height="8" fill="#0596de"/>',
-      '  <rect x="48" y="46" width="10" height="10" fill="#0082c3"/>',
+      '  <rect x="42" y="26" width="6" height="6" fill="#7c75ea"/>',
+      '  <rect x="52" y="34" width="6" height="6" fill="#6b64cd"/>',
+      '  <rect x="26" y="42" width="6" height="14" fill="#6b64cd"/>',
+      '  <rect x="36" y="48" width="8" height="8" fill="#7c75ea"/>',
+      '  <rect x="48" y="46" width="10" height="10" fill="#6b64cd"/>',
       '</svg>'
     ].join("");
 
@@ -10652,7 +10652,7 @@
       '          <div class="meta-val">',
       '            <span class="meta-icon">🏥</span>',
       '            <span>' + data.clinicName + '</span>',
-      '            <div style="font-size: 0.78rem; color: #64748b; margin-top: 4px; font-weight: 500;">' + data.clinicAddress + '</div>',
+      '            <div style="font-size: 0.78rem; color: #716e8f; margin-top: 4px; font-weight: 500;">' + data.clinicAddress + '</div>',
       '          </div>',
       '        </div>',
       '        <div class="doctolib-meta-box">',
@@ -10660,16 +10660,16 @@
       '          <div class="meta-val">',
       '            <span class="meta-icon">🩺</span>',
       '            <span>' + data.doctorName + '</span>',
-      '            <div style="font-size: 0.78rem; color: #0284c7; margin-top: 2px;">' + data.doctorSpecialty + '</div>',
-      '            <div style="font-size: 0.72rem; color: #64748b; font-family: monospace;"><bdi class="doctolib-bidi-token">' + data.rppsNumber + '</bdi></div>',
+      '            <div style="font-size: 0.78rem; color: #6d66d1; margin-top: 2px;">' + data.doctorSpecialty + '</div>',
+      '            <div style="font-size: 0.72rem; color: #716e8f; font-family: monospace;"><bdi class="doctolib-bidi-token">' + data.rppsNumber + '</bdi></div>',
       '          </div>',
       '        </div>',
       '        <div class="doctolib-meta-box">',
       '          <div class="meta-label">' + (t.doctolibBookingRef || (isEn ? "Booking Reference & MRN" : "رقم الحجز المرجعي والملف")) + '</div>',
       '          <div class="meta-val">',
       '            <span class="meta-icon">🔖</span>',
-      '            <bdi class="doctolib-bidi-token" style="color: #0082c3;">' + data.bookingRef + '</bdi>',
-      '            <div style="font-size: 0.78rem; color: #64748b; margin-top: 4px;">' + (isEn ? "Patient: " : "المريض: ") + '<span>' + data.patientName + '</span> (<bdi class="doctolib-bidi-token">' + data.patientMrn + '</bdi>)</div>',
+      '            <bdi class="doctolib-bidi-token" style="color: #6b64cd;">' + data.bookingRef + '</bdi>',
+      '            <div style="font-size: 0.78rem; color: #716e8f; margin-top: 4px;">' + (isEn ? "Patient: " : "المريض: ") + '<span>' + data.patientName + '</span> (<bdi class="doctolib-bidi-token">' + data.patientMrn + '</bdi>)</div>',
       '          </div>',
       '        </div>',
       '      </div>',
@@ -10904,7 +10904,7 @@
         : (isAr ? '🔒 غير مصرح بالتحميل (صاحب الموعد والطبيب المعين فقط)' : '🔒 Download Unauthorized (Owner/Assigned Doctor Only)');
       return [
         '<button type="button" class="doctolib-appointment-download-btn disabled" data-testid="doctolib-appointment-download-btn-disabled" disabled',
-        ' style="display: inline-flex; align-items: center; gap: 8px; background: #64748b; color: #e2e8f0; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
+        ' style="display: inline-flex; align-items: center; gap: 8px; background: #716e8f; color: #e7e6ef; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
         ' title="' + escapeHtml(check.message || disabledLabel) + '">',
         '  <span class="doctolib-download-btn-icon">🔒</span>',
         '  <span class="doctolib-download-btn-text">' + disabledLabel + '</span>',
@@ -10918,7 +10918,7 @@
 
     return [
       '<button type="button" class="doctolib-appointment-download-btn active" data-testid="doctolib-appointment-download-btn" onclick="downloadDoctolibAppointmentPass(\'' + safeId + '\')"',
-      ' style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #0082c3 0%, #005a87 100%); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(0, 130, 195, 0.35);"',
+      ' style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #6b64cd 0%, #49458f 100%); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(107, 100, 205, 0.35);"',
       ' data-appointment-id="' + safeId + '">',
       '  <span class="doctolib-download-btn-icon">🎫</span>',
       '  <span class="doctolib-download-btn-text">' + label + '</span>',
@@ -11297,7 +11297,7 @@
         : (isAr ? "🔒 غير مصرح بالتحميل (صاحب التقييم والطبيب المعين فقط)" : "🔒 Download Unauthorized (Owner/Assigned Doctor Only)");
       return [
         '<button type="button" class="vezeeta-feedback-download-btn disabled" data-testid="vezeeta-feedback-download-btn-disabled" disabled',
-        ' style="display: inline-flex; align-items: center; gap: 8px; background: #64748b; color: #e2e8f0; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
+        ' style="display: inline-flex; align-items: center; gap: 8px; background: #716e8f; color: #e7e6ef; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: not-allowed; opacity: 0.75;"',
         ' title="' + escapeHtml(check.message || disabledLabel) + '">',
         '  <span class="vezeeta-download-btn-icon">🔒</span>',
         '  <span class="vezeeta-download-btn-text">' + disabledLabel + '</span>',
@@ -11311,7 +11311,7 @@
 
     return [
       '<button type="button" class="vezeeta-feedback-download-btn active" data-testid="vezeeta-feedback-download-btn" onclick="downloadVezeetaFeedbackCertificate(\'' + safeId + '\')"',
-      ' style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #0070cd 0%, #004d8c 100%); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(0, 112, 205, 0.35);"',
+      ' style="display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #6152d4 0%, #423891 100%); color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 12px rgba(97, 82, 212, 0.35);"',
       ' data-feedback-id="' + safeId + '">',
       '  <span class="vezeeta-download-btn-icon">📥</span>',
       '  <span class="vezeeta-download-btn-text">' + label + '</span>',
@@ -11479,25 +11479,25 @@
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "FEV1 % Predicted" : "كفاءة وظائف الرئة (FEV1 %)") + '</span>',
-      '        <span class="nuvoair-metric-val" style="color: #64748b;"><bdi class="nuvoair-bidi-token">' + data.baseline.fev1 + '%</bdi></span>',
+      '        <span class="nuvoair-metric-val" style="color: #716e8f;"><bdi class="nuvoair-bidi-token">' + data.baseline.fev1 + '%</bdi></span>',
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "Oxygen Saturation (SpO2)" : "تشبع الأكسجين (SpO2)") + '</span>',
-      '        <span class="nuvoair-metric-val" style="color: #64748b;"><bdi class="nuvoair-bidi-token">' + data.baseline.spO2 + '%</bdi></span>',
+      '        <span class="nuvoair-metric-val" style="color: #716e8f;"><bdi class="nuvoair-bidi-token">' + data.baseline.spO2 + '%</bdi></span>',
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "Dyspnea Severity" : "درجة ضيق التنفس") + '</span>',
       '        <span class="nuvoair-metric-val"><bdi class="nuvoair-bidi-token">' + (isEn ? "mMRC Grade " + data.baseline.dyspneaGrade : "الدرجة " + data.baseline.dyspneaGrade) + '</bdi></span>',
       '      </div>',
-      '      <div style="font-size: 11.5px; color: #475569; background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #f1f5f9;">',
+      '      <div style="font-size: 11.5px; color: #52506d; background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #f4f3fc;">',
       '        <strong>' + (isEn ? "Symptoms Baseline: " : "تقييم الأعراض: ") + '</strong>' + data.baseline.symptoms,
       '      </div>',
       '    </div>',
       '    <!-- Column 2: Current Today -->',
       '    <div class="nuvoair-comparison-column current" data-testid="nuvoair-column-current">',
       '      <div class="nuvoair-column-header">',
-      '        <h4><span style="color: #0d9488;">✨</span><span>' + currHeader + '</span></h4>',
-      '        <span class="nuvoair-report-tag" style="border-color: #0d9488; color: #0f766e;"><bdi class="nuvoair-bidi-token">' + data.current.reportRef + '</bdi></span>',
+      '        <h4><span style="color: #069771;">✨</span><span>' + currHeader + '</span></h4>',
+      '        <span class="nuvoair-report-tag" style="border-color: #069771; color: #2a765c;"><bdi class="nuvoair-bidi-token">' + data.current.reportRef + '</bdi></span>',
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "Assessment Date" : "تاريخ الفحص") + '</span>',
@@ -11509,17 +11509,17 @@
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "FEV1 % Predicted" : "كفاءة وظائف الرئة (FEV1 %)") + '</span>',
-      '        <span class="nuvoair-metric-val" style="color: #0d9488;"><bdi class="nuvoair-bidi-token">' + data.current.fev1 + '%</bdi></span>',
+      '        <span class="nuvoair-metric-val" style="color: #069771;"><bdi class="nuvoair-bidi-token">' + data.current.fev1 + '%</bdi></span>',
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "Oxygen Saturation (SpO2)" : "تشبع الأكسجين (SpO2)") + '</span>',
-      '        <span class="nuvoair-metric-val" style="color: #0d9488;"><bdi class="nuvoair-bidi-token">' + data.current.spO2 + '%</bdi></span>',
+      '        <span class="nuvoair-metric-val" style="color: #069771;"><bdi class="nuvoair-bidi-token">' + data.current.spO2 + '%</bdi></span>',
       '      </div>',
       '      <div class="nuvoair-metric-row">',
       '        <span class="nuvoair-metric-label">' + (isEn ? "Dyspnea Severity" : "درجة ضيق التنفس") + '</span>',
       '        <span class="nuvoair-metric-val"><bdi class="nuvoair-bidi-token">' + (isEn ? "mMRC Grade " + data.current.dyspneaGrade : "الدرجة " + data.current.dyspneaGrade) + '</bdi></span>',
       '      </div>',
-      '      <div style="font-size: 11.5px; color: #0f766e; background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #ccfbf1;">',
+      '      <div style="font-size: 11.5px; color: #2a765c; background: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #efedfe;">',
       '        <strong>' + (isEn ? "Current Status: " : "الوضع الحالي: ") + '</strong>' + data.current.symptoms,
       '      </div>',
       '    </div>',
@@ -11535,21 +11535,21 @@
       '        <span class="metric-name">' + (isEn ? "FEV1 Improvement" : "تحسن وظائف الرئة (FEV1)") + '</span>',
       '        <div class="metric-delta-row">',
       '          <span class="nuvoair-delta-badge ' + (data.deltas.fev1Delta >= 0 ? "positive" : "negative") + '"><bdi class="nuvoair-bidi-token">' + data.deltas.fev1DeltaFormatted + '</bdi></span>',
-      '          <span style="font-size: 11px; color: #64748b;">(<bdi class="nuvoair-bidi-token">' + data.baseline.fev1 + '%</bdi> → <bdi class="nuvoair-bidi-token">' + data.current.fev1 + '%</bdi>)</span>',
+      '          <span style="font-size: 11px; color: #716e8f;">(<bdi class="nuvoair-bidi-token">' + data.baseline.fev1 + '%</bdi> → <bdi class="nuvoair-bidi-token">' + data.current.fev1 + '%</bdi>)</span>',
       '        </div>',
       '      </div>',
       '      <div class="nuvoair-delta-card">',
       '        <span class="metric-name">' + (isEn ? "SpO2 Elevation" : "ارتفاع تشبع الأكسجين (SpO2)") + '</span>',
       '        <div class="metric-delta-row">',
       '          <span class="nuvoair-delta-badge ' + (data.deltas.spo2Delta >= 0 ? "positive" : "negative") + '"><bdi class="nuvoair-bidi-token">' + data.deltas.spo2DeltaFormatted + '</bdi></span>',
-      '          <span style="font-size: 11px; color: #64748b;">(<bdi class="nuvoair-bidi-token">' + data.baseline.spO2 + '%</bdi> → <bdi class="nuvoair-bidi-token">' + data.current.spO2 + '%</bdi>)</span>',
+      '          <span style="font-size: 11px; color: #716e8f;">(<bdi class="nuvoair-bidi-token">' + data.baseline.spO2 + '%</bdi> → <bdi class="nuvoair-bidi-token">' + data.current.spO2 + '%</bdi>)</span>',
       '        </div>',
       '      </div>',
       '      <div class="nuvoair-delta-card">',
       '        <span class="metric-name">' + (isEn ? "Dyspnea Relief" : "تراجع ضيق التنفس (mMRC)") + '</span>',
       '        <div class="metric-delta-row">',
       '          <span class="nuvoair-delta-badge ' + (data.deltas.dyspneaDelta >= 0 ? "positive" : "negative") + '"><bdi class="nuvoair-bidi-token">' + data.deltas.dyspneaDeltaFormatted + '</bdi></span>',
-      '          <span style="font-size: 11px; color: #64748b;">(<bdi class="nuvoair-bidi-token">G' + data.baseline.dyspneaGrade + '</bdi> → <bdi class="nuvoair-bidi-token">G' + data.current.dyspneaGrade + '</bdi>)</span>',
+      '          <span style="font-size: 11px; color: #716e8f;">(<bdi class="nuvoair-bidi-token">G' + data.baseline.dyspneaGrade + '</bdi> → <bdi class="nuvoair-bidi-token">G' + data.current.dyspneaGrade + '</bdi>)</span>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -11560,7 +11560,7 @@
       '      <span>🖨️</span>',
       '      <span>' + printLabel + '</span>',
       '    </button>',
-      '    <button type="button" class="nuvoair-comparison-btn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" data-testid="nuvoair-export-comparison-btn" onclick="exportNuvoAirComparisonPdf(\'' + data.comparisonId + '\')">',
+      '    <button type="button" class="nuvoair-comparison-btn" style="background: linear-gradient(135deg, #6d66d1 0%, #5651a9 100%);" data-testid="nuvoair-export-comparison-btn" onclick="exportNuvoAirComparisonPdf(\'' + data.comparisonId + '\')">',
       '      <span>📥</span>',
       '      <span>' + exportLabel + '</span>',
       '    </button>',

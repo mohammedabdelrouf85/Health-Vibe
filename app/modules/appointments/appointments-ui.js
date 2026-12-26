@@ -256,7 +256,7 @@
             </div>` : ""}
             ${feesText ? `<div class="vezeeta-meta-item">
               <span>💰</span>
-              <strong style="color:var(--teal, #0d9488);">${escapeHtml(feesText)}</strong>
+              <strong style="color:var(--teal, #069771);">${escapeHtml(feesText)}</strong>
             </div>` : ""}
           </div>
         </div>
@@ -698,7 +698,7 @@
             </div>
             <div class="vezeeta-recap-row">
               <span class="vezeeta-recap-label">${isEn ? "Appointment Time:" : "الموعد المحدد:"}</span>
-              <span class="vezeeta-recap-value" id="confirmBookingTime" style="color:var(--teal, #0d9488);">${escapeHtml(dateTime)}</span>
+              <span class="vezeeta-recap-value" id="confirmBookingTime" style="color:var(--teal, #069771);">${escapeHtml(dateTime)}</span>
             </div>
             <div class="vezeeta-recap-row">
               <span class="vezeeta-recap-label">${isEn ? "Consultation Mode:" : "نوع الاستشارة:"}</span>
@@ -707,11 +707,11 @@
               </span>
             </div>
             ${summary.type === "video" || consultationType.includes("فيديو") || consultationType.toLowerCase().includes("video") ? `
-              <div class="clinido-recap-commute-notice" style="margin-top: 6px; font-size: 11.5px; color: var(--teal, #0d9488); background: rgba(13,148,136,0.08); padding: 6px 10px; border-radius: 8px;">
+              <div class="clinido-recap-commute-notice" style="margin-top: 6px; font-size: 11.5px; color: var(--teal, #069771); background: rgba(6,151,113,0.08); padding: 6px 10px; border-radius: 8px;">
                 🚗 ${isEn ? "Remote consultation: Avoid commute traffic, secure video link sent to your phone." : "استشارة عن بُعد: توفر مشقة المواصلات، ورابط غرفة الفيديو المشفرة سيصلك لهاتفك."}
               </div>
             ` : (summary.type === "clinic" || consultationType.includes("عيادة") || consultationType.toLowerCase().includes("clinic") ? `
-              <div class="clinido-recap-commute-notice" style="margin-top: 6px; font-size: 11.5px; color: #3b82f6; background: rgba(59,130,246,0.08); padding: 6px 10px; border-radius: 8px;">
+              <div class="clinido-recap-commute-notice" style="margin-top: 6px; font-size: 11.5px; color: #7664fc; background: rgba(118,100,252,0.08); padding: 6px 10px; border-radius: 8px;">
                 🏥 ${isEn ? "Dokki Branch (Near Metro) — Please arrive 10 mins prior." : "فرع الدقي (بالقرب من المترو) — يرجى الحضور قبل الموعد بـ 10 دقائق."}
               </div>
             ` : "")}
@@ -1491,7 +1491,7 @@
 
             <!-- Prominent Reschedule Instead Button (Okadoc Best Practice) -->
             <div style="margin-bottom: 12px;">
-              <button type="button" class="solid-button" id="btnRescheduleInstead" style="width:100%; padding:12px; justify-content:center; background:var(--teal, #0d9488); font-weight:700; min-height:48px;">
+              <button type="button" class="solid-button" id="btnRescheduleInstead" style="width:100%; padding:12px; justify-content:center; background:var(--teal, #069771); font-weight:700; min-height:48px;">
                 🔄 ${isEn ? "Need a different time? Reschedule Instead" : "تحتاج توقيتاً آخر؟ إعادة الجدولة بدلاً من الإلغاء"}
               </button>
             </div>
@@ -1604,14 +1604,14 @@
               ${isEn ? "Your replacement slot is now locked, and the other party has been notified." : "تم حجز موعدك البديل بنجاح، وإرسال إشعار فوري للطرف الآخر."}
             </p>
 
-            <div class="okadoc-recap-box" style="text-align:right; border-color:var(--teal, #0d9488);">
+            <div class="okadoc-recap-box" style="text-align:right; border-color:var(--teal, #069771);">
               <div style="font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px;">
                 👨‍⚕️ ${escapeHtml(docName)}
               </div>
               <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">
                 ${escapeHtml(clinicName)}
               </div>
-              <div style="font-size:14px; color:var(--teal, #0d9488); font-weight:700;">
+              <div style="font-size:14px; color:var(--teal, #069771); font-weight:700;">
                 📅 ${newDate} — ⏰ ${newSlot}
               </div>
             </div>
@@ -1789,7 +1789,7 @@
             ⚡ ${isEn ? "Test Reminder" : "تذكير تجريبي"}
           </button>
         </div>
-        <div class="doctolib-safety-disclaimer" style="margin-top: 14px; padding: 10px 14px; background: rgba(13,148,136,0.06); border: 1px solid rgba(13,148,136,0.18); border-radius: 10px; font-size: 11.5px; color: var(--muted, #64748b); line-height: 1.5;">
+        <div class="doctolib-safety-disclaimer" style="margin-top: 14px; padding: 10px 14px; background: rgba(6,151,113,0.06); border: 1px solid rgba(6,151,113,0.18); border-radius: 10px; font-size: 11.5px; color: var(--muted, #716e8f); line-height: 1.5;">
           <span>🛡️ <strong>${isEn ? "Privacy & Clinical Safety:" : "الخصوصية والسلامة الطبية:"}</strong> ${isEn ? "Reminder notifications contain zero diagnostic PHI and are strictly administrative. In acute emergencies, call 123 immediately." : "رسائل التذكير مخصصة للتنسيق الإداري ولا تتضمن أي بيانات تشخيصية. في حالات الطوارئ اتصل بالإسعاف (123) فوراً."}</span>
         </div>
       </div>
@@ -1820,7 +1820,7 @@
           </h3>
           <button type="button" class="soft-button" id="btnCloseReminderPrefs" style="padding: 4px 8px; font-size: 14px;">✕</button>
         </div>
-        <p style="font-size: 13px; color: var(--muted, #94a3b8); margin-bottom: 16px;">
+        <p style="font-size: 13px; color: var(--muted, #a09ebc); margin-bottom: 16px;">
           ${isEn 
             ? "Configure your automated reminders (24h and 2h prior) across WhatsApp, SMS, Email, and In-App to avoid missed visits."
             : "حدد قنوات التذكير التلقائية (قبل الموعد بـ 24 ساعة وساعتين) عبر الواتساب والرسائل القصيرة والبريد والتطبيق لضمان عدم تفويت موعدك."}
@@ -1862,7 +1862,7 @@
           </label>
         </div>
 
-        <div style="background: rgba(15,23,42,0.04); border-radius: 10px; padding: 10px 12px; margin-top: 16px; font-size: 11.5px; color: var(--muted, #64748b); line-height: 1.5;">
+        <div style="background: rgba(18,16,45,0.04); border-radius: 10px; padding: 10px 12px; margin-top: 16px; font-size: 11.5px; color: var(--muted, #716e8f); line-height: 1.5;">
           <span>🌙 <strong>${isEn ? "Quiet Hours Protection:" : "مراعاة أوقات الهدوء:"}</strong> ${isEn ? "Non-urgent messages are paused between 10:00 PM and 8:00 AM. Medical disclaimers apply to all clinical communications." : "يتم تعليق الإشعارات غير العاجلة تلقائياً بين 10:00 مساءً و8:00 صباحاً. رسائل التذكير لا تحتوي على تشخيصات طبية."}</span>
         </div>
 
@@ -1870,7 +1870,7 @@
           <button type="button" class="outline-button" id="btnCancelReminderPrefs" style="min-height: 44px; padding: 10px 18px;">
             ${isEn ? "Cancel" : "إلغاء"}
           </button>
-          <button type="button" class="solid-button" id="btnSaveReminderPrefs" style="min-height: 44px; padding: 10px 22px; background: var(--teal, #0d9488);">
+          <button type="button" class="solid-button" id="btnSaveReminderPrefs" style="min-height: 44px; padding: 10px 22px; background: var(--teal, #069771);">
             💾 ${isEn ? "Save Preferences" : "حفظ التفضيلات"}
           </button>
         </div>
@@ -2111,7 +2111,7 @@
         <div class="okadoc-cal-actions">
           <a href="${googleCalUrl}" target="_blank" rel="noopener noreferrer" class="okadoc-btn-google-cal" id="btnOkadocAddToGoogleCal">
             <svg class="google-cal-svg-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path fill="#4285F4" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
+              <path fill="#7869F9" d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/>
               <path fill="#34A853" d="M7 10h5v5H7z"/>
             </svg>
             <span>${role === "doctor" ? (isEn ? "Add to Google Calendar (Doctor)" : "إضافة الموعد لتقويم Google (طبيب)") : (isEn ? "Add to Google Calendar" : "إضافة إلى تقويم Google")}</span>
@@ -2133,7 +2133,7 @@
           <button type="button" class="outline-button okadoc-btn-view-appts" id="btnOkadocViewMyAppointments" style="min-height:44px; flex:1;">
             <span>🗓️</span> ${isEn ? "View My Appointments" : "عرض مواعيدي"}
           </button>
-          <button type="button" class="solid-button okadoc-btn-done" id="btnOkadocDone" style="min-height:44px; flex:1; background:var(--teal, #0d9488);">
+          <button type="button" class="solid-button okadoc-btn-done" id="btnOkadocDone" style="min-height:44px; flex:1; background:var(--teal, #069771);">
             ✓ ${isEn ? "Done" : "تم"}
           </button>
         </div>
@@ -2163,7 +2163,7 @@
     modal.innerHTML = `
       <div class="vezeeta-modal-dialog okadoc-booking-success-dialog">
         <div class="vezeeta-modal-header" style="border-bottom:none; padding:16px 20px 0;">
-          <span style="font-size:12px; font-weight:700; color:var(--teal, #0d9488); letter-spacing:0.5px; text-transform:uppercase;">
+          <span style="font-size:12px; font-weight:700; color:var(--teal, #069771); letter-spacing:0.5px; text-transform:uppercase;">
             ${isEn ? "Calendar sync" : "ربط تقويم الزيارة"}
           </span>
           <button type="button" class="vezeeta-modal-close" id="btnCloseOkadocCalModal" aria-label="${isEn ? "Close" : "إغلاق"}">✕</button>

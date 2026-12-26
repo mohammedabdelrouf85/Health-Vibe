@@ -142,7 +142,7 @@
     // AI Prediction & Confidence
     const aiCondition = deriveAiCondition(c, isEn);
     const aiConfidence = deriveAiConfidence(c);
-    const confidenceColor = aiConfidence === null ? "#64748b" : (aiConfidence >= 88 ? "#10b981" : (aiConfidence >= 75 ? "#f59e0b" : "#ef4444"));
+    const confidenceColor = aiConfidence === null ? "#716e8f" : (aiConfidence >= 88 ? "#10b981" : (aiConfidence >= 75 ? "#f59e0b" : "#ef4444"));
 
     // Standard Protocol
     const protocol = getStandardCareProtocol(aiCondition, isEn, c);

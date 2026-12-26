@@ -81,7 +81,7 @@
   height: 72px;
   margin: 8px auto;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--teal, #0d9488) 0%, rgba(13, 148, 136, 0.1) 70%);
+  background: radial-gradient(circle, var(--teal, #069771) 0%, rgba(6, 151, 113, 0.1) 70%);
   display: grid;
   place-items: center;
   animation: pulseOrb 3.5s infinite ease-in-out;

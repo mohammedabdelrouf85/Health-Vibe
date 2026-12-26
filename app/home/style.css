@@ -254,4 +254,3 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
   a, button, summary, select, label[for], input[type=range] { cursor: var(--hot), pointer; }
   button:disabled { cursor: not-allowed; }
 }
-@media print { 

@@ -62,14 +62,14 @@
   <link rel="icon" type="image/webp" href="./logo-light-mark.webp">
   <link rel="alternate icon" type="image/png" href="./logo-light.png">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#09b8b6">
+  <meta name="theme-color" content="#09bd8e">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="HealthVibe">
   <link rel="apple-touch-icon" href="./logo-light-mark.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css?v=5.6">
   <link rel="stylesheet" href="./modules/doctor/doctor-review-cockpit.css?v=5.4">
   <link rel="stylesheet" href="./modules/auth/auth.css">
@@ -107,6 +107,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.4.0/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.4.0/firebase-storage-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.4.0/firebase-app-check-compat.js"></script>
+  <link rel="stylesheet" href="./theme.css?v=1.0">
 </head>
 
 <body class="dark">
@@ -157,7 +158,7 @@
           <button id="siteThemeToggle" type="button" class="theme-toggle" aria-label="تبديل المظهر / Toggle theme"
             title="Toggle theme"><span class="theme-icon">🌙</span></button>
           <button id="siteBackToAppBtn" type="button" class="solid-button" onclick="showAppView(event)"
-            style="display:none; align-items:center; gap:6px; background:linear-gradient(135deg, var(--teal), #00796b); font-weight:700;">
+            style="display:none; align-items:center; gap:6px; background:linear-gradient(135deg, var(--teal), #22795d); font-weight:700;">
             <span>📱</span>
             <span>لوحة التحكم (App)</span>
           </button>
@@ -346,21 +347,21 @@
 
     <!-- Clinic B2B Showcase Section -->
     <section id="clinicsTeaser" class="site-section"
-      style="background: radial-gradient(circle at center, rgba(9, 184, 182, 0.12) 0%, transparent 70%), #0c2326; border: 1px solid var(--clinic-line, rgba(9, 184, 182, 0.25)); border-radius: 24px; padding: 42px 32px; margin: 40px auto; max-width: 1100px; text-align: center;">
+      style="background: radial-gradient(circle at center, rgba(9, 189, 142, 0.12) 0%, transparent 70%), #181539; border: 1px solid var(--clinic-line, rgba(9, 189, 142, 0.25)); border-radius: 24px; padding: 42px 32px; margin: 40px auto; max-width: 1100px; text-align: center;">
       <span class="pill"
-        style="background: rgba(9, 184, 182, 0.2); color: #2dd4bf; border: 1px solid rgba(9, 184, 182, 0.4); padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+        style="background: rgba(9, 189, 142, 0.2); color: #31d7a4; border: 1px solid rgba(9, 189, 142, 0.4); padding: 4px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
         <span>🏥</span>
         <span data-i18n="nav.forClinicsFull">For Doctors & Medical Clinics</span>
       </span>
       <h2 style="font-size: 28px; font-weight: 800; color: #ffffff; margin: 16px 0 10px;">هل تدير عيادة أو مركزاً
         متخصصاً للأمراض الصدرية؟</h2>
-      <p style="font-size: 15px; color: #92b1af; max-width: 680px; margin: 0 auto 24px; line-height: 1.6;">
+      <p style="font-size: 15px; color: #a8a6c4; max-width: 680px; margin: 0 auto 24px; line-height: 1.6;">
         اكتشف منظومة Health Vibe AI المتكاملة للعيادات والمراكز: فرز سريري استباقي للمرضى، تقارير طبية معتمدة برمز QR،
         بوت واتساب للمواعيد، ومضاعفة القدرة الاستيعابية.
       </p>
       <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
         <a href="./clinics.html" class="solid-button large"
-          style="background: linear-gradient(135deg, #09b8b6 0%, #0284c7 100%); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+          style="background: linear-gradient(135deg, #09bd8e 0%, #6d66d1 100%); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
           <span>🩺</span>
           <span>استكشف حلول العيادات والمراكز الطبية</span>
         </a>
@@ -379,7 +380,7 @@
       </div>
       <div class="site-footer-links">
         <a href="./clinics.html"
-          style="color: var(--teal); font-weight: 700; text-decoration: none; padding: 4px 8px; border: 1px solid rgba(9, 184, 182, 0.3); border-radius: 6px;">🏥
+          style="color: var(--teal); font-weight: 700; text-decoration: none; padding: 4px 8px; border: 1px solid rgba(9, 189, 142, 0.3); border-radius: 6px;">🏥
           بوابة العيادات والمراكز</a>
         <button type="button" onclick="openLegalModal('privacy')">🔒 Privacy Policy</button>
         <button type="button" onclick="openLegalModal('terms')">📜 Terms of Service</button>
@@ -518,7 +519,7 @@
                 data-i18n="auth.forgotPassword">Forgot password?</button>
             </div>
             <div class="remember-security-tip"
-              style="font-size: 11.5px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.45; background: rgba(13, 148, 136, 0.06); border: 1px dashed rgba(13, 148, 136, 0.25); padding: 6px 10px; border-radius: 8px;">
+              style="font-size: 11.5px; color: var(--muted); display: flex; align-items: flex-start; gap: 6px; line-height: 1.45; background: rgba(6, 151, 113, 0.06); border: 1px dashed rgba(6, 151, 113, 0.25); padding: 6px 10px; border-radius: 8px;">
               <span style="font-size: 12px; line-height: 1;">🛡️</span>
               <span data-i18n="auth.rememberMeTip">تنبيه أمني: ألغِ التحديد إذا كنت تستخدم حاسوباً مشتركاً في العيادة أو
                 المستشفى.</span>
@@ -527,7 +528,7 @@
 
           <!-- PRD Section 10: Explicit Medical Consent Checkbox -->
           <div id="authConsentGroup" class="form-group"
-            style="display:none; margin: 12px 0 14px; padding: 12px 14px; background: rgba(9, 184, 182, 0.06); border: 1px solid rgba(9, 184, 182, 0.25); border-radius: 12px;">
+            style="display:none; margin: 12px 0 14px; padding: 12px 14px; background: rgba(9, 189, 142, 0.06); border: 1px solid rgba(9, 189, 142, 0.25); border-radius: 12px;">
             <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none;">
               <input type="checkbox" id="authMedicalConsentChk"
                 style="accent-color: var(--teal); width: 18px; height: 18px; margin-top: 2px; cursor: pointer;" />
@@ -571,13 +572,13 @@
         </button>
 
         <!-- Requirement 76: Instant Demo Sandbox Quick Trial (Visible on demo.healthvibes.app or demo mode) -->
-        <div id="demoAuthSandboxOptions" style="display:none; margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.4);">
+        <div id="demoAuthSandboxOptions" style="display:none; margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(180, 158, 250, 0.08); border: 1px dashed rgba(180, 158, 250, 0.4);">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px;">
             <span style="font-size: 11.5px; font-weight: 800; color: var(--teal); display: flex; align-items: center; gap: 4px;">
               <span>🧪</span>
               <span data-i18n="auth.instantDemoSandbox">تجربة فورية ببيانات افتراضية (Demo Sandbox)</span>
             </span>
-            <span style="font-size: 10.5px; padding: 2px 6px; border-radius: 4px; background: rgba(56, 189, 248, 0.2); color: var(--teal); font-weight: 700;">demo.healthvibes.app</span>
+            <span style="font-size: 10.5px; padding: 2px 6px; border-radius: 4px; background: rgba(180, 158, 250, 0.2); color: var(--teal); font-weight: 700;">demo.healthvibes.app</span>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
             <button type="button" class="soft-button" onclick="enterDemoMode(); if(typeof closeAuthModal==='function') closeAuthModal();" style="padding: 6px 4px; font-size: 11px; font-weight: 700; text-align: center; justify-content: center;">
@@ -821,7 +822,7 @@
             <span class="topbar-emergency-label" data-i18n="assessment.topbarEmergencyAmbulance">إسعاف 123</span>
           </a>
           <button id="topbarThemeToggle" type="button" class="theme-toggle" aria-label="Toggle theme" title="Toggle theme"><span class="theme-icon">🌙</span></button>
-          <a href="./clinics.html" target="_blank" rel="noopener" class="soft-button" style="text-decoration:none; padding:6px 12px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px; border-radius:8px; border:1px solid rgba(9, 184, 182, 0.4); color:var(--teal); background:rgba(9, 184, 182, 0.08);" data-i18n-title="nav.clinicsSales">
+          <a href="./clinics.html" target="_blank" rel="noopener" class="soft-button" style="text-decoration:none; padding:6px 12px; font-size:12px; font-weight:700; display:inline-flex; align-items:center; gap:6px; border-radius:8px; border:1px solid rgba(9, 189, 142, 0.4); color:var(--teal); background:rgba(9, 189, 142, 0.08);" data-i18n-title="nav.clinicsSales">
             <span>🏥</span>
             <span data-i18n="nav.clinicsSales">حلول العيادات (Sales) ↗</span>
           </a>
@@ -1054,11 +1055,11 @@
               <div>
                 <div class="patient-module-header">
                   <div style="display: flex; align-items: center; gap: 12px;">
-                    <div class="patient-module-icon-wrap" style="background: rgba(14, 165, 164, 0.15); color: var(--teal, #0ea5a4);">
+                    <div class="patient-module-icon-wrap" style="background: rgba(0, 170, 127, 0.15); color: var(--teal, #00aa7f);">
                       🫁
                     </div>
                     <div>
-                      <h4 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #0ea5a4);" data-i18n="patient.respiratoryModuleTitle">
+                      <h4 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #00aa7f);" data-i18n="patient.respiratoryModuleTitle">
                         وحدة الجهاز التنفسي والفرز السريري (Respiratory Module)
                       </h4>
                       <small style="color: var(--muted); font-size: 11.5px;">الوحدة الرئيسية المعتمدة للفرز الذكي وتقييم كفاءة التنفس</small>
@@ -1080,7 +1081,7 @@
               </div>
 
               <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px;">
-                <button type="button" class="solid-button" data-screen="assessment" onclick="showScreen('assessment')" style="padding: 10px 18px; font-size: 13.5px; font-weight: 700; background: var(--teal, #0ea5a4); border-color: var(--teal, #0ea5a4); color: #fff;">
+                <button type="button" class="solid-button" data-screen="assessment" onclick="showScreen('assessment')" style="padding: 10px 18px; font-size: 13.5px; font-weight: 700; background: var(--teal, #00aa7f); border-color: var(--teal, #00aa7f); color: var(--hv-onteal, #fff);">
                   🫁 <span data-i18n="patient.activeModuleBtn">بدء الفحص السريري ➔</span>
                 </button>
                 <button type="button" class="soft-button" onclick="if(window.auth && auth.currentUser) openAssessmentComparisonModal(auth.currentUser.uid); else showAuth();" style="padding: 10px 14px; font-size: 12.5px;">
@@ -1166,7 +1167,7 @@
               <div>
                 <div class="patient-module-header">
                   <div style="display: flex; align-items: center; gap: 10px;">
-                    <div class="patient-module-icon-wrap" style="background: rgba(59, 130, 246, 0.12); color: #2563eb;">
+                    <div class="patient-module-icon-wrap" style="background: rgba(118, 100, 252, 0.12); color: #6340f2;">
                       🩺
                     </div>
                     <div>
@@ -1354,13 +1355,13 @@
         aria-labelledby="cmpTitle">
         <div class="form-layout" style="max-width: 900px; margin: 0 auto;">
           <article class="panel form-panel"
-            style="grid-column: 1 / -1; border-top: 4px solid var(--teal, #0ea5a4); border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 20px;">
+            style="grid-column: 1 / -1; border-top: 4px solid var(--teal, #00aa7f); border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 20px;">
             <div class="panel-head"
               style="border-bottom: 1px solid var(--line); padding-bottom: 14px; margin-bottom: 16px;">
               <div>
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                   <span style="font-size: 26px;">🩺</span>
-                  <h3 id="cmpTitle" style="margin: 0; font-size: 20px; color: var(--teal, #0ea5a4);"
+                  <h3 id="cmpTitle" style="margin: 0; font-size: 20px; color: var(--teal, #00aa7f);"
                     data-i18n="onboarding.title">
                     استكمال الملف الطبي للمريض (Medical Profile Setup)
                   </h3>
@@ -1381,7 +1382,7 @@
             <div
               style="background: var(--surface-2, rgba(0,0,0,0.04)); border-radius: 8px; height: 8px; overflow: hidden; margin-bottom: 20px;">
               <div id="cmpProgressBar"
-                style="background: var(--teal, #0ea5a4); width: 25%; height: 100%; transition: width 0.3s ease;"></div>
+                style="background: var(--teal, #00aa7f); width: 25%; height: 100%; transition: width 0.3s ease;"></div>
             </div>
 
             <form id="cmpForm" onsubmit="event.preventDefault(); handleSaveCompleteMedicalProfile();">
@@ -1444,7 +1445,7 @@
                   style="background: var(--surface-2, rgba(0,0,0,0.02)); border: 1px solid var(--line); border-radius: 10px; padding: 14px;">
                   <div
                     style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                    <strong style="font-size: 13px; color: var(--teal, #0ea5a4);">
+                    <strong style="font-size: 13px; color: var(--teal, #00aa7f);">
                       3 & 4. القياسات البدنية وكتلة الجسم (Biometrics & BMI) <span style="color: #ef4444;">*</span>
                     </strong>
                     <span class="pill info" id="cmpBmiBadge"
@@ -1614,7 +1615,7 @@
                 <!-- Action Buttons -->
                 <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap;">
                   <button type="submit" id="btnSaveCompleteMedicalProfile" class="solid-button"
-                    style="flex: 2; min-width: 220px; padding: 14px; font-size: 15px; font-weight: 700; background: var(--teal, #0ea5a4); border-color: var(--teal, #0ea5a4); color: #fff; justify-content: center;">
+                    style="flex: 2; min-width: 220px; padding: 14px; font-size: 15px; font-weight: 700; background: var(--teal, #00aa7f); border-color: var(--teal, #00aa7f); color: var(--hv-onteal, #fff); justify-content: center;">
                     💾 حفظ وتفعيل الملف الطبي وبدء الاستخدام
                   </button>
                   <button type="button" id="btnSkipMedicalProfile" class="outline-button"
@@ -1651,7 +1652,7 @@
 
             <!-- Patient Profile & Settings Sub-Navigation Bar -->
             <div class="patient-settings-tabs" style="display: flex; gap: 8px; margin: 14px 0 16px; border-bottom: 1px solid var(--line); padding-bottom: 10px; flex-wrap: wrap;" role="tablist" aria-label="Patient Profile & Settings Tabs">
-              <button type="button" class="patient-settings-tab active" id="tabBtnClinicalProfile" onclick="switchPatientProfileTab('clinical')" role="tab" aria-selected="true" style="padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--teal); background: rgba(14, 165, 164, 0.12); color: var(--teal);">
+              <button type="button" class="patient-settings-tab active" id="tabBtnClinicalProfile" onclick="switchPatientProfileTab('clinical')" role="tab" aria-selected="true" style="padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--teal); background: rgba(0, 170, 127, 0.12); color: var(--teal);">
                 📋 <span data-i18n="profile.tabClinical">الملف الطبي السريري والقياسات</span>
               </button>
               <button type="button" class="patient-settings-tab" id="tabBtnSecuritySessions" onclick="switchPatientProfileTab('security')" role="tab" aria-selected="false" style="padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);">
@@ -1806,7 +1807,7 @@
 
               <!-- CONDITIONAL PREGNANCY SECTION: Displayed strictly when clinically relevant (Female aged 12-55) -->
               <div id="profilePregnancyContainer"
-                style="display: none; margin-top: 12px; padding: 12px; background: rgba(14, 165, 164, 0.05); border: 1px dashed var(--teal); border-radius: 10px;">
+                style="display: none; margin-top: 12px; padding: 12px; background: rgba(0, 170, 127, 0.05); border: 1px dashed var(--teal); border-radius: 10px;">
                 <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
                   <strong style="font-size: 13px; color: var(--teal);">🤰 حالة الحمل والولادة (مطلوبة سريرياً لفئة
                     المريضة)</strong>
@@ -2010,7 +2011,7 @@
 
             <!-- SECTION 8: Data Provenance & Clinical Record Corrections -->
             <div class="profile-section-card"
-              style="background: rgba(14, 165, 164, 0.03); border: 1px dashed var(--teal); border-radius: 12px; padding: 14px; margin-top: 12px;">
+              style="background: rgba(0, 170, 127, 0.03); border: 1px dashed var(--teal); border-radius: 12px; padding: 14px; margin-top: 12px;">
               <div
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
                 <h4
@@ -2139,7 +2140,7 @@
 
             <!-- Lab Upload Assistant Guidance & Clinical Link Status -->
             <div id="labLinkAssistantCard" class="lab-link-card"
-              style="margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: rgba(14, 165, 164, 0.05); border: 1px solid rgba(14, 165, 164, 0.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+              style="margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: rgba(0, 170, 127, 0.05); border: 1px solid rgba(0, 170, 127, 0.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <span style="font-size: 22px;">🩺</span>
                 <div>
@@ -2318,7 +2319,7 @@
             </div>
 
             <div
-              style="font-size: 12px; color: var(--muted); margin-bottom: 12px; background: rgba(14, 165, 164, 0.05); padding: 8px 12px; border-radius: 8px; border: 1px dashed rgba(14, 165, 164, 0.3);">
+              style="font-size: 12px; color: var(--muted); margin-bottom: 12px; background: rgba(0, 170, 127, 0.05); padding: 8px 12px; border-radius: 8px; border: 1px dashed rgba(0, 170, 127, 0.3);">
               <span data-i18n="radiologyUpload.cameraHint">💡 نصيحة تصوير: وجّه الكاميرا نحو فيلم الأشعة أمام شباك مضيء
                 بنور النهار أو شاشة بيضاء لضمان وضوح المعالم.</span>
             </div>
@@ -2357,7 +2358,7 @@
           <div id="medicationCapturePanelContainer"></div>
 
           <article class="panel" id="doctorApplyCard"
-            style="grid-column: 1 / -1; margin-top: 14px; border: 1px dashed var(--teal); background: rgba(14, 165, 164, 0.04);">
+            style="grid-column: 1 / -1; margin-top: 14px; border: 1px dashed var(--teal); background: rgba(0, 170, 127, 0.04);">
             <div
               style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
               <div>
@@ -2418,7 +2419,7 @@
                 <div>
                   <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                     <span style="font-weight: 700; color: var(--teal); font-size: 13px;">المرحلة 1: قابلية النقل والتصدير</span>
-                    <span class="pill" style="font-size: 10.5px; background: rgba(14, 165, 164, 0.12); color: var(--teal);">GDPR Art. 20</span>
+                    <span class="pill" style="font-size: 10.5px; background: rgba(0, 170, 127, 0.12); color: var(--teal);">GDPR Art. 20</span>
                   </div>
                   <p style="font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0 0 10px;">
                     قبل تنفيذ أي حذف، يحق لك استخراج نسخة رقمية شاملة وموثقة بختم مشفر SHA-256 لكافة فحوصاتك وقياساتك الحيوية ومواعيدك الطبية.
@@ -2464,7 +2465,7 @@
 
             <!-- Retention Policy Highlights Box -->
             <div style="background: var(--surface-2, rgba(0,0,0,0.03)); border: 1px solid var(--line, rgba(0,0,0,0.08)); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.65; color: var(--ink);">
-              <div style="font-weight: 700; color: var(--teal, #0ea5a4); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <div style="font-weight: 700; color: var(--teal, #00aa7f); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
                 <span style="display: flex; align-items: center; gap: 6px;">
                   <span>⚖️</span> سياسة الاحتفاظ القانونية بالسجلات الطبية (Legal Retention Policy):
                 </span>
@@ -2486,7 +2487,7 @@
                   <span style="font-size: 11.5px; color: var(--muted);">5 سنوات - تجريد هوية كامل وحفظ القياسات للمسؤولية الطبية</span>
                 </div>
                 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;">
-                  <strong style="color: #3b82f6; font-size: 12px; display: block;">🔵 سجلات التدقيق الأمني</strong>
+                  <strong style="color: #7664fc; font-size: 12px; display: block;">🔵 سجلات التدقيق الأمني</strong>
                   <span style="font-size: 11.5px; color: var(--muted);">6 سنوات - أرشفة مشفرة بدون PII</span>
                 </div>
                 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;">
@@ -2504,7 +2505,7 @@
               style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;">
               <div>
                 <strong
-                  style="color: var(--teal, #0ea5a4); font-size: 15px; display: flex; align-items: center; gap: 6px;">
+                  style="color: var(--teal, #00aa7f); font-size: 15px; display: flex; align-items: center; gap: 6px;">
                   <span>🛡️</span> أمان الحساب وإدارة الجلسات والأجهزة (Active Sessions & Security)
                 </strong>
                 <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5;">
@@ -2642,7 +2643,7 @@
 
             <div style="margin: 14px 0 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
               <span style="font-size: 13px; font-weight: 700; color: var(--text);">الأعراض والقياسات الحالية:</span>
-              <button type="button" class="soft-button" id="btnOpenSimplifiedMedicalDictionary" onclick="openSimplifiedMedicalDictionaryModal()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; background: rgba(14, 165, 164, 0.12); border: 1px solid var(--teal); color: var(--teal); border-radius: 6px; cursor: pointer;">
+              <button type="button" class="soft-button" id="btnOpenSimplifiedMedicalDictionary" onclick="openSimplifiedMedicalDictionaryModal()" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 4px 10px; background: rgba(0, 170, 127, 0.12); border: 1px solid var(--teal); color: var(--teal); border-radius: 6px; cursor: pointer;">
                 <span>📖</span> <span data-i18n="medicalDictionary.openDictionaryBtn">القاموس الطبي المبسط (شرح الأعراض للمواطن المصري)</span>
               </button>
             </div>
@@ -2955,7 +2956,7 @@
 
           <div style="margin-bottom: 12px;">
             <span class="pill pending" id="pendingReviewBadge" style="font-size: 13.5px; padding: 6px 18px; border-radius: 24px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;" data-i18n="pending.statusBadge">
-              <span class="pulse-indicator" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #0d9488;"></span>
+              <span class="pulse-indicator" style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #069771;"></span>
               🩺 قيد مراجعة الطبيب المختص (Pending Doctor Review)
             </span>
           </div>
@@ -2969,7 +2970,7 @@
           </p>
 
           <!-- ⏱️ Expected Response Time Card (الوقت المتوقع للرد) -->
-          <div id="pendingSlaCard" class="pending-sla-card" style="background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(20, 184, 166, 0.04)); border: 1.5px solid rgba(13, 148, 136, 0.28); border-radius: 20px; padding: 18px 22px; margin-bottom: 20px; text-align: center; box-shadow: 0 8px 24px -6px rgba(13, 148, 136, 0.12);">
+          <div id="pendingSlaCard" class="pending-sla-card" style="background: linear-gradient(135deg, rgba(6, 151, 113, 0.1), rgba(2, 187, 140, 0.04)); border: 1.5px solid rgba(6, 151, 113, 0.28); border-radius: 20px; padding: 18px 22px; margin-bottom: 20px; text-align: center; box-shadow: 0 8px 24px -6px rgba(6, 151, 113, 0.12);">
             <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 6px;">
               <span style="font-size: 22px;">⏱️</span>
               <span style="font-size: 13px; font-weight: 700; color: var(--teal); letter-spacing: 0.2px;" data-i18n="pending.expectedResponseBadge">الوقت المتوقع لمراجعة الطبيب (SLA)</span>
@@ -2986,10 +2987,10 @@
           <div id="pendingEmergencyAlert" class="emergency-pending-banner" hidden></div>
 
           <!-- Reassurance Notice (حماية المريض من الأرقام المقلقة) -->
-          <div id="pendingNoAlarmNotice" style="background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.25); border-radius: 14px; padding: 12px 18px; margin-bottom: 20px; text-align: start; display: flex; align-items: center; gap: 12px;">
+          <div id="pendingNoAlarmNotice" style="background: rgba(135, 129, 247, 0.06); border: 1px solid rgba(135, 129, 247, 0.25); border-radius: 14px; padding: 12px 18px; margin-bottom: 20px; text-align: start; display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 22px; flex-shrink: 0;">🛡️</span>
             <div style="font-size: 12.5px; color: var(--ink); line-height: 1.55;">
-              <strong style="color: #0284c7;" data-i18n="pending.reassuranceTitle">طمأنينة وأمان سريري</strong>:
+              <strong style="color: #6d66d1;" data-i18n="pending.reassuranceTitle">طمأنينة وأمان سريري</strong>:
               <span data-i18n="pending.reassuranceDesc">حفاظاً على راحتك، لا تعرض المنصة أي أرقام تشخيصية مقلقة أو احتمالات تلقائية، ويبقى التقرير حصراً تحت مسؤولية وتدقيق الطبيب البشري المختص.</span>
             </div>
           </div>
@@ -3010,11 +3011,11 @@
             </div>
             <div>
               <span data-i18n="pending.vitalsStatusLabel">حالة تسجيل البيانات</span>
-              <strong id="pendingCaseO2" style="color: #0d9488; font-weight: 700;">تم الحفظ والتشفير بأمان ✓</strong>
+              <strong id="pendingCaseO2" style="color: #069771; font-weight: 700;">تم الحفظ والتشفير بأمان ✓</strong>
             </div>
             <div>
               <span data-i18n="pending.reviewStatusLabel">المسار الحالي</span>
-              <strong id="pendingCasePriority" style="color: #0d9488; font-weight: 700;">قيد المراجعة السريرية</strong>
+              <strong id="pendingCasePriority" style="color: #069771; font-weight: 700;">قيد المراجعة السريرية</strong>
             </div>
             <div>
               <span data-i18n="pending.submittedAt">وقت الإرسال</span>
@@ -3142,7 +3143,7 @@
             <!-- Category / Type Filter Pills -->
             <div class="timeline-type-pills" style="display: flex; gap: 6px; flex-wrap: wrap;">
               <button type="button" class="timeline-filter-btn active" data-timeline-type="all" onclick="setTimelineTypeFilter('all')">🌐 الكل / All</button>
-              <button type="button" class="timeline-filter-btn" data-timeline-type="approved" onclick="setTimelineTypeFilter('approved')" style="font-weight: 700; border-color: #0d9488;">
+              <button type="button" class="timeline-filter-btn" data-timeline-type="approved" onclick="setTimelineTypeFilter('approved')" style="font-weight: 700; border-color: #069771;">
                 <span class="lang-ar">✅ التقييمات المعتمدة والتقارير</span>
                 <span class="lang-en">✅ Approved Reports</span>
               </button>
@@ -3256,7 +3257,7 @@
 
             <!-- Current Medications & Inhalers Quick Photo Attachment -->
             <div class="appt-med-photo-cta hv-preview-only"
-              style="margin-top: 10px; padding: 10px 14px; background: rgba(14, 165, 233, 0.06); border: 1px dashed rgba(14, 165, 233, 0.35); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              style="margin-top: 10px; padding: 10px 14px; background: rgba(135, 129, 247, 0.06); border: 1px dashed rgba(135, 129, 247, 0.35); border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
               <span style="font-size: 12.5px; color: var(--ink);">
                 <span>💊</span> <strong class="lang-ar">هل تستخدم بخاخة صدر أو أدوية حالياً؟</strong><strong
                   class="lang-en">Using chest inhalers or current medications?</strong>
@@ -3286,14 +3287,14 @@
 
             <!-- Booking Summary Box -->
             <div id="apptSummaryCard"
-              style="background: var(--surface-3, rgba(13,148,136,0.08)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px;">
+              style="background: var(--surface-3, rgba(6,151,113,0.08)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; font-size: 13px;">
               <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                 <span style="color:var(--muted);" class="lang-ar">الطبيب:</span>
                 <strong id="summaryDoctorName" style="color:var(--ink);">--</strong>
               </div>
               <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                 <span style="color:var(--muted);" class="lang-ar">الموعد المحدد:</span>
-                <strong id="summaryDateTime" style="color:var(--teal-2, #0d9488);">--</strong>
+                <strong id="summaryDateTime" style="color:var(--teal-2, #069771);">--</strong>
               </div>
               <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
                 <span style="color:var(--muted);" class="lang-ar">نوع الاستشارة:</span>
@@ -3302,7 +3303,7 @@
               <div
                 style="display:flex; justify-content:space-between; align-items:center; padding-top:6px; border-top:1px dashed var(--line);">
                 <span style="color:var(--muted); font-size:12px;">قيمة الكشف:</span>
-                <span style="font-weight:700; color:var(--teal, #0d9488);">٣٥٠ ج.م (تأمين طبي)</span>
+                <span style="font-weight:700; color:var(--teal, #069771);">٣٥٠ ج.م (تأمين طبي)</span>
               </div>
             </div>
 
@@ -3363,7 +3364,7 @@
               <div style="display: flex; gap: 8px;">
                 <button type="button" id="feedbackRoleBtnPatient" class="soft-button"
                   onclick="setFeedbackPerspective('patient')"
-                  style="flex: 1; padding: 8px 12px; border: 1.5px solid var(--teal); background: rgba(9, 184, 182, 0.12); color: var(--teal); font-weight: 700; border-radius: 10px; cursor: pointer;">
+                  style="flex: 1; padding: 8px 12px; border: 1.5px solid var(--teal); background: rgba(9, 189, 142, 0.12); color: var(--teal); font-weight: 700; border-radius: 10px; cursor: pointer;">
                   👤 <span class="lang-ar">مريض / مستفيد</span><span class="lang-en">Patient</span>
                 </button>
                 <button type="button" id="feedbackRoleBtnDoctor" class="soft-button"
@@ -3525,7 +3526,7 @@
             <!-- Feed Filter Tabs -->
             <div style="display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 4px;">
               <button type="button" class="filter-tab active" data-filter="all" onclick="filterFeedbackList('all')"
-                style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--teal); background: rgba(9, 184, 182, 0.12); color: var(--teal); font-size: 12px; font-weight: 700; cursor: pointer;">الكل</button>
+                style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--teal); background: rgba(9, 189, 142, 0.12); color: var(--teal); font-size: 12px; font-weight: 700; cursor: pointer;">الكل</button>
               <button type="button" class="filter-tab" data-filter="mine" onclick="filterFeedbackList('mine')"
                 style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;">تذاكري</button>
               <button type="button" class="filter-tab" data-filter="patient" onclick="filterFeedbackList('patient')"
@@ -3649,7 +3650,7 @@
                     style="width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);"></textarea>
                 </div>
                 <div id="accountRecoveryResultBox"
-                  style="display: none; background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 12px;">
+                  style="display: none; background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 12px;">
                 </div>
                 <button type="submit" class="solid-button full"
                   style="padding: 10px; font-size: 13px; font-weight: 700;">
@@ -3779,7 +3780,7 @@
             <div style="display: flex; gap: 16px; margin-top: 6px; flex-wrap: wrap; font-size: 12.5px;">
               <span>معدل إنجاز الحالات: <strong id="docKpiCompletionRate" style="color: #10b981;">--%</strong></span>
               <span style="color: var(--muted);">•</span>
-              <span>متوسط سرعة استجابتك: <strong id="docKpiResponseTime" style="color: #3b82f6;">--
+              <span>متوسط سرعة استجابتك: <strong id="docKpiResponseTime" style="color: #7664fc;">--
                   دقيقة</strong></span>
               <span style="color: var(--muted);">•</span>
               <span>متوسط استخراج التقارير: <strong id="docKpiTurnaroundTime" style="color: var(--teal);">--
@@ -3999,27 +4000,27 @@
             </button>
             <button type="button" class="solid-button"
               onclick="document.getElementById('adminAiMonitoringPanelContainer')?.scrollIntoView({behavior: 'smooth'})"
-              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #0d9488);">
+              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #069771);">
               <span>🤖</span> مراقبة نماذج الذكاء الاصطناعي
             </button>
             <button type="button" class="solid-button"
               onclick="document.getElementById('adminModelRegistryContainer')?.scrollIntoView({behavior: 'smooth'})"
-              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0284c7, #0ea5e9);">
+              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #6d66d1, #8781f7);">
               <span>📜</span> سجل إصدارات النماذج والتبديل الآمن
             </button>
             <button type="button" class="solid-button"
               onclick="document.getElementById('adminUsageConversionAnalyticsPanel')?.scrollIntoView({behavior: 'smooth'})"
-              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0d9488, #059669);">
+              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #069771, #059669);">
               <span>📈</span> تحليلات الاستخدام والتحويل
             </button>
             <button type="button" class="solid-button"
               onclick="document.getElementById('adminClinicalCmsContainer')?.scrollIntoView({behavior: 'smooth'})"
-              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0f766e, #0d9488);">
+              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #2a765c, #069771);">
               <span>📚</span> إدارة التوصيات الطبية (Clinical CMS)
             </button>
             <button type="button" class="solid-button"
               onclick="document.getElementById('adminClinicDirectorDashboardPanel')?.scrollIntoView({behavior: 'smooth'})"
-              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #0284c7);">
+              style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #6d66d1);">
               <span>🏥</span> لوحة مدير العيادة
             </button>
           </div>
@@ -4094,13 +4095,13 @@
             <small id="adminKpiCompletionSub" style="color: #10b981;">الهدف: <bdi class="bidi-isolate">≥
                 90%</bdi></small>
             </article>
-            <article style="border: 1px solid rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.04);">
+            <article style="border: 1px solid rgba(118, 100, 252, 0.3); background: rgba(118, 100, 252, 0.04);">
               <span data-i18n="admin.responseTime">سرعة الاستجابة (KPI)</span>
-              <strong id="adminKpiResponseTime" style="color: #3b82f6;">-- دقيقة</strong>
-            <small id="adminKpiResponseSub" style="color: #3b82f6;">SLA: <bdi class="bidi-isolate">&lt; 30
+              <strong id="adminKpiResponseTime" style="color: #7664fc;">-- دقيقة</strong>
+            <small id="adminKpiResponseSub" style="color: #7664fc;">SLA: <bdi class="bidi-isolate">&lt; 30
                 دقيقة</bdi></small>
             </article>
-            <article style="border: 1px solid rgba(9, 184, 182, 0.3); background: rgba(9, 184, 182, 0.04);">
+            <article style="border: 1px solid rgba(9, 189, 142, 0.3); background: rgba(9, 189, 142, 0.04);">
               <span data-i18n="admin.turnaroundTime">زمن استخراج التقرير (TAT)</span>
               <strong id="adminKpiTurnaroundTime" style="color: var(--teal);">-- دقيقة</strong>
             <small id="adminKpiTurnaroundSub" style="color: var(--teal);">الهدف: <bdi class="bidi-isolate">&lt; 2
@@ -4168,7 +4169,7 @@
               </div>
 
             <div
-              style="padding: 14px; background: rgba(9, 184, 182, 0.06); border: 1px solid rgba(9, 184, 182, 0.2); border-radius: 12px;">
+              style="padding: 14px; background: rgba(9, 189, 142, 0.06); border: 1px solid rgba(9, 189, 142, 0.2); border-radius: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                   <span style="font-size: 13px; font-weight: 700; color: var(--teal);">👨‍⚕️ تقارير معتمدة ومكتملة</span>
                   <strong id="adminDistApprovedCount" style="font-size: 16px; color: var(--teal);">0</strong>
@@ -4265,19 +4266,19 @@
                 <small style="color: var(--muted); font-size: 11.5px;">القدرة على اكتشاف الحالات الحرجة</small>
               </div>
 
-              <div class="admin-ai-metric-card" style="border-top: 3px solid #3b82f6;">
+              <div class="admin-ai-metric-card" style="border-top: 3px solid #7664fc;">
                 <div class="admin-ai-metric-header">
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiSpecificity">النوعية السريرية (Specificity)</span>
                   <span class="pill info" style="font-size: 10.5px;">True Neg</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiSpecificity" style="color: #3b82f6;">--</div>
+                <div class="admin-ai-metric-value" id="adminAiSpecificity" style="color: #7664fc;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">تجنب الإنذارات الكاذبة</small>
               </div>
 
               <div class="admin-ai-metric-card" style="border-top: 3px solid var(--teal);">
                 <div class="admin-ai-metric-header">
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiPrecision">الدقة السريرية (Precision)</span>
-                  <span class="pill" style="font-size: 10.5px; background: rgba(14, 165, 164, 0.15); color: var(--teal);">PPV</span>
+                  <span class="pill" style="font-size: 10.5px; background: rgba(0, 170, 127, 0.15); color: var(--teal);">PPV</span>
                 </div>
                 <div class="admin-ai-metric-value" id="adminAiPrecision" style="color: var(--teal);">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">موثوقية التشخيص الإيجابي</small>
@@ -4301,12 +4302,12 @@
                 <small style="color: var(--muted); font-size: 11.5px;">تطابق تصنيف الـ AI مع الطبيب</small>
               </div>
 
-              <div class="admin-ai-metric-card" style="border-top: 3px solid #06b6d4;">
+              <div class="admin-ai-metric-card" style="border-top: 3px solid #918ff3;">
                 <div class="admin-ai-metric-header">
                   <span style="font-size: 12.5px; color: var(--muted);" data-i18n="admin.aiLatency">متوسط زمن الاستنتاج</span>
-                  <span class="pill" style="font-size: 10.5px; background: rgba(6, 182, 212, 0.15); color: #06b6d4;">Latency</span>
+                  <span class="pill" style="font-size: 10.5px; background: rgba(145, 143, 243, 0.15); color: #918ff3;">Latency</span>
                 </div>
-                <div class="admin-ai-metric-value" id="adminAiLatency" style="color: #06b6d4;">--</div>
+                <div class="admin-ai-metric-value" id="adminAiLatency" style="color: #918ff3;">--</div>
                 <small style="color: var(--muted); font-size: 11.5px;">زمن المعالجة السريرية</small>
               </div>
             </div>
@@ -4333,8 +4334,8 @@
                     </tr>
                     <tr>
                       <td><strong>النوعية السريرية (Specificity)</strong></td>
-                      <td style="color: #3b82f6; font-weight: 700;">غير مقاس</td>
-                      <td style="color: #3b82f6; font-weight: 700;" id="adminAiStagedSpecificity">--</td>
+                      <td style="color: #7664fc; font-weight: 700;">غير مقاس</td>
+                      <td style="color: #7664fc; font-weight: 700;" id="adminAiStagedSpecificity">--</td>
                       <td>لا توجد مقارنة</td>
                     </tr>
                     <tr>
@@ -4575,7 +4576,7 @@
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span class="pill info" id="adminBackupCountBadge">جاري فحص النسخ...</span>
               <span class="pill ok" id="adminBackupScheduleBadge" style="font-size: 11px;">مجدول يومياً (24h)</span>
-              <button type="button" class="soft-button" id="btnTriggerRestoreTestDrill" onclick="triggerAutomatedRestoreTest()" style="padding: 6px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8;">
+              <button type="button" class="soft-button" id="btnTriggerRestoreTestDrill" onclick="triggerAutomatedRestoreTest()" style="padding: 6px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; background: rgba(180, 158, 250, 0.15); border: 1px solid #b49efa; color: #b49efa;">
                 <span>🛡️</span> فحص استعادة البيانات (Restore Test)
               </button>
               <button type="button" class="soft-button" id="btnTriggerDailyBackupCycle" onclick="triggerDailyBackupCycle()" style="padding: 6px 14px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
@@ -4604,7 +4605,7 @@
             <div class="kpi-mini-card"
               style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">هدف زمن الاستعادة (RTO)</div>
-              <div style="font-size: 20px; font-weight: 800; color: #38bdf8; margin-top: 4px;"><bdi
+              <div style="font-size: 20px; font-weight: 800; color: #b49efa; margin-top: 4px;"><bdi
                   class="bidi-isolate">&lt; 30 دقيقة</bdi></div>
               <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">تخزين متعدد المناطق</div>
             </div>
@@ -4953,7 +4954,7 @@
               </button>
               <button type="button" class="outline-button" onclick="exportAdminOperationalReportPdf()"
                 id="btnExportOperationalReportPdf"
-                style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; border-color: #3b82f6; color: #60a5fa;">
+                style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; border-color: #7664fc; color: #908bfe;">
                 📄 <span data-i18n="appointments.opRepExportPdf">تصدير تقرير PDF</span>
               </button>
             </div>
@@ -5105,10 +5106,10 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.telehealthRatio">نسبة الكشف عن
                 بُعد</div>
               <div id="adminApptTelehealthRatio"
-                style="font-size: 22px; font-weight: 800; color: #38bdf8; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #b49efa; margin-top: 4px;">--%</div>
               <div id="adminApptModalityBreakdown" style="font-size: 11px; color: var(--muted); margin-top: 2px;">حضوري:
                 --% | عن بُعد: --%</div>
-              <div id="adminApptConsultationBreakdown" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">
+              <div id="adminApptConsultationBreakdown" style="font-size: 10.5px; color: #a09ebc; margin-top: 2px;">
                 فيديو: --% | عيادة: --% | متابعة: --%</div>
             </div>
 
@@ -5117,7 +5118,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.commuteReliefAdoptionRate">
                 تخفيف زحام الطرق (عن بُعد)</div>
               <div id="adminApptCommuteReliefRate"
-                style="font-size: 22px; font-weight: 800; color: #06b6d4; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #918ff3; margin-top: 4px;">--%</div>
               <div id="adminApptCommuteHoursSaved" style="font-size: 11px; color: var(--muted); margin-top: 2px;">0 ساعة
                 زحام موفرة (القاهرة والجيزة)</div>
             </div>
@@ -5156,7 +5157,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.cancellationRate">معدل الإلغاء
               </div>
               <div id="adminApptCancellationRate"
-                style="font-size: 22px; font-weight: 800; color: #94a3b8; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #a09ebc; margin-top: 4px;">--%</div>
               <div id="adminApptCancellationCount" style="font-size: 11px; color: var(--muted); margin-top: 2px;">0
                 إلغاء</div>
             </div>
@@ -5225,7 +5226,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.medPhotoTranscribeRate">معدل
                 اعتماد الطبيب للروشتة</div>
               <div id="adminMedPhotoTranscribeRate"
-                style="font-size: 22px; font-weight: 800; color: #38bdf8; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #b49efa; margin-top: 4px;">--%</div>
               <div id="adminMedPhotoTranscribedCount" style="font-size: 11px; color: var(--muted); margin-top: 2px;">0
                 تم اعتمادها كروشتة</div>
             </div>
@@ -5235,7 +5236,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.medPhotoCameraRate">نسبة
                 التصوير المباشر بالكاميرا</div>
               <div id="adminMedPhotoCameraRate"
-                style="font-size: 22px; font-weight: 800; color: #06b6d4; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #918ff3; margin-top: 4px;">--%</div>
               <div id="adminMedPhotoSourceBreakdown" style="font-size: 11px; color: var(--muted); margin-top: 2px;">
                 كاميرا: 0 | معرض: 0</div>
             </div>
@@ -5277,7 +5278,7 @@
                   id="adminMedPhotoBoxCount">0</strong> (<span id="adminMedPhotoBoxPct">0%</span>)
               </span>
               <span class="pill"
-                style="background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25); font-size: 12px;">
+                style="background: rgba(180,158,250,0.12); color: #b49efa; border: 1px solid rgba(180,158,250,0.25); font-size: 12px;">
                 🫁 <span data-i18n="appointments.medPhotoInhalers">بخاخات الصدر</span>: <strong
                   id="adminMedPhotoInhalerCount">0</strong> (<span id="adminMedPhotoInhalerPct">0%</span>)
               </span>
@@ -5292,7 +5293,7 @@
                   id="adminMedPhotoSyrupCount">0</strong> (<span id="adminMedPhotoSyrupPct">0%</span>)
               </span>
               <span class="pill"
-                style="background: rgba(148,163,184,0.12); color: #94a3b8; border: 1px solid rgba(148,163,184,0.25); font-size: 12px;">
+                style="background: rgba(160,158,188,0.12); color: #a09ebc; border: 1px solid rgba(160,158,188,0.25); font-size: 12px;">
                 📑 أخرى: <strong id="adminMedPhotoOtherCount">0</strong> (<span id="adminMedPhotoOtherPct">0%</span>)
               </span>
             </div>
@@ -5342,7 +5343,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorMedicalViewer.highZoomUtilization">
                 معدل التكبير الفائق (≥2.0x)</div>
               <div id="adminViewerHighZoomRate"
-                style="font-size: 22px; font-weight: 800; color: #38bdf8; margin-top: 4px;">--%</div>
+                style="font-size: 22px; font-weight: 800; color: #b49efa; margin-top: 4px;">--%</div>
               <div id="adminViewerHighZoomCount" style="font-size: 11px; color: var(--muted); margin-top: 2px;">فحص
                 تفصيلي عالي الدقة</div>
             </div>
@@ -5353,7 +5354,7 @@
                 استخدام الأدوات المتقدمة</div>
               <div id="adminViewerToolAdoptionRate"
                 style="font-size: 22px; font-weight: 800; color: #a855f7; margin-top: 4px;">--%</div>
-              <div id="adminViewerToolDistribution" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">عدسة
+              <div id="adminViewerToolDistribution" style="font-size: 10.5px; color: #a09ebc; margin-top: 2px;">عدسة
                 مكبرة | فلاتر العظام | عكس الألوان</div>
             </div>
 
@@ -5362,7 +5363,7 @@
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorMedicalViewer.avgInspectionTime">متوسط
                 وقت قراءة الفحص</div>
               <div id="adminViewerAvgDuration"
-                style="font-size: 22px; font-weight: 800; color: var(--teal, #0d9488); margin-top: 4px;">-- ثانية</div>
+                style="font-size: 22px; font-weight: 800; color: var(--teal, #069771); margin-top: 4px;">-- ثانية</div>
               <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">زمن استعراض الأشعة لكل ملف</div>
             </div>
 
@@ -5600,8 +5601,8 @@
               style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">الحالات المفروزة بالمركز</span>
               <strong id="clinicDirectorTriagedCount"
-                style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">342 حالة</strong>
-              <small style="color: #06b6d4; font-size: 11px;">فرز سريري مكتمل</small>
+                style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">342 حالة</strong>
+              <small style="color: #918ff3; font-size: 11px;">فرز سريري مكتمل</small>
             </article>
 
             <article
@@ -5715,8 +5716,8 @@
               style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">تقارير مطبوعة بالشعار المزدوج</span>
               <strong id="coBrandReportsCount"
-                style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">1,840 تقرير</strong>
-              <small style="color: #06b6d4; font-size: 11px;">PDF سريري معتمد</small>
+                style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">1,840 تقرير</strong>
+              <small style="color: #918ff3; font-size: 11px;">PDF سريري معتمد</small>
             </article>
 
             <article
@@ -5795,39 +5796,39 @@
             </div>
 
             <div id="coBrandLiveHeaderSimulator"
-              style="background: #ffffff; color: #1e293b; padding: 18px 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #06b6d4;">
+              style="background: #ffffff; color: #201c48; padding: 18px 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #918ff3;">
               <!-- Left: Clinic Brand -->
               <div style="display: flex; align-items: center; gap: 12px;">
                 <img id="coBrandSimClinicLogo"
                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>"
                   alt="Clinic Logo"
-                  style="height: 44px; max-width: 140px; object-fit: contain; border-radius: 6px; padding: 2px; border: 1px solid #e2e8f0;">
+                  style="height: 44px; max-width: 140px; object-fit: contain; border-radius: 6px; padding: 2px; border: 1px solid #e7e6ef;">
                 <div>
-                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 700;">
+                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #12102d; font-weight: 700;">
                     مجمع النيل الطبي التخصصي</h4>
-                  <small id="coBrandSimClinicBranch" style="color: #64748b; font-size: 11.5px;">الفرع الرئيسي •
+                  <small id="coBrandSimClinicBranch" style="color: #716e8f; font-size: 11.5px;">الفرع الرئيسي •
                     القاهرة</small>
                 </div>
               </div>
 
               <!-- Center: Powered by Divider -->
               <div
-                style="text-align: center; padding: 0 16px; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
+                style="text-align: center; padding: 0 16px; border-left: 1px solid #e7e6ef; border-right: 1px solid #e7e6ef;">
                 <span
-                  style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 700;">شراكة
+                  style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #a09ebc; font-weight: 700;">شراكة
                   سريرية معتمدة</span>
-                <div style="font-size: 12px; font-weight: 600; color: #0284c7; margin-top: 2px;">Co-Branded AI Health
+                <div style="font-size: 12px; font-weight: 600; color: #6d66d1; margin-top: 2px;">Co-Branded AI Health
                   System</div>
               </div>
 
               <!-- Right: HealthVibe AI Logo -->
               <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="text-align: right;">
-                  <h4 style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 800;">HealthVibe AI</h4>
+                  <h4 style="margin: 0; font-size: 15px; color: #12102d; font-weight: 800;">HealthVibe AI</h4>
                   <small style="color: #10b981; font-weight: 600; font-size: 11px;">معتمد سريرياً • Clinical SLA</small>
                 </div>
                 <div
-                  style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #06b6d4, #3b82f6); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: bold;">
+                  style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #918ff3, #7664fc); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: bold;">
                   🩺
                 </div>
               </div>
@@ -5881,8 +5882,8 @@
                 data-i18n="appointments.roiCalcNoShowRecoveredRevenue">العائد المالي المسترد من منع غياب المرضى
                 (EGP)</span>
               <strong id="adminRoiRevenueGain"
-                style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">+54,800 ج.م</strong>
-              <small style="color: #06b6d4; font-size: 11px;">استرداد ~137 موعد مهدر شهرياً</small>
+                style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">+54,800 ج.م</strong>
+              <small style="color: #918ff3; font-size: 11px;">استرداد ~137 موعد مهدر شهرياً</small>
             </article>
 
             <article
@@ -5934,7 +5935,7 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                   <label for="adminInputPatients" style="font-size: 12.5px; font-weight: 600; color: var(--ink);">حالات
                     الكشف اليومية / طبيب:</label>
-                  <span id="adminValPatients" style="font-size: 13px; font-weight: 700; color: #06b6d4;">35
+                  <span id="adminValPatients" style="font-size: 13px; font-weight: 700; color: #918ff3;">35
                     كشف/يوم</span>
                 </div>
                 <input type="range" id="adminInputPatients" min="10" max="120" value="35" step="5"
@@ -5968,7 +5969,7 @@
 
             <!-- Egyptian Market Benchmark Formula Summary Box -->
             <div id="adminRoiBreakdownBox"
-              style="margin-top: 14px; background: rgba(9, 184, 182, 0.08); border: 1px solid rgba(9, 184, 182, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--ink); line-height: 1.6;">
+              style="margin-top: 14px; background: rgba(9, 189, 142, 0.08); border: 1px solid rgba(9, 189, 142, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--ink); line-height: 1.6;">
               💡 <strong>معادلة العائد التشغيلي:</strong> مبني على 26 يوم عمل شهرياً
               (إجمالي 2,730 كشف بالمركز). استرداد نسبة 5% من المواعيد الضائعة يحقق <strong>+54,800 ج.م شهرياً</strong>
               إيراد مسترد مباشرة، وتوفير <strong>455 ساعة</strong> من أوقات الانتظار والتوثيق اليدوي.
@@ -6011,8 +6012,8 @@
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">مراكز في الفترة التجريبية (Trial)</span>
-              <strong id="b2bSubTrialCount" style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">1 مركز</strong>
-              <small style="color: #06b6d4; font-size: 11px;">تجربة مجانية 30 يوماً</small>
+              <strong id="b2bSubTrialCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">1 مركز</strong>
+              <small style="color: #918ff3; font-size: 11px;">تجربة مجانية 30 يوماً</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
@@ -6207,7 +6208,7 @@
                 </div>
 
                 <div class="kpi-hero-number-wrap">
-                  <strong id="kpiResponseTimeValue" class="kpi-hero-number" style="color: #3b82f6;">--</strong>
+                  <strong id="kpiResponseTimeValue" class="kpi-hero-number" style="color: #7664fc;">--</strong>
                   <span class="kpi-hero-unit" id="kpiResponseTimeUnit">دقيقة</span>
                 </div>
 
@@ -6217,7 +6218,7 @@
 
                 <div class="kpi-progress-bar-container">
                   <div id="kpiResponseBar" class="kpi-progress-bar-fill"
-                    style="width: 0%; background: linear-gradient(90deg, #3b82f6, #0284c7);"></div>
+                    style="width: 0%; background: linear-gradient(90deg, #7664fc, #6d66d1);"></div>
                 </div>
               </div>
 
@@ -6232,7 +6233,7 @@
                 </div>
                 <div class="kpi-submetric-item">
                   <span class="kpi-submetric-label">ضمن المعيار</span>
-                  <strong class="kpi-submetric-value" id="kpiResponseSlaRate" style="color: #3b82f6;">--%</strong>
+                  <strong class="kpi-submetric-value" id="kpiResponseSlaRate" style="color: #7664fc;">--%</strong>
                 </div>
               </div>
             </div>
@@ -6264,7 +6265,7 @@
 
                 <div class="kpi-progress-bar-container">
                   <div id="kpiTurnaroundBar" class="kpi-progress-bar-fill"
-                    style="width: 0%; background: linear-gradient(90deg, var(--teal), #0d9488);"></div>
+                    style="width: 0%; background: linear-gradient(90deg, var(--teal), #069771);"></div>
                 </div>
               </div>
 
@@ -6417,7 +6418,7 @@
 
           <!-- IP & Device Metadata Policy Notice -->
           <div class="info-box"
-            style="margin: 14px 0; padding: 12px 16px; border-radius: 12px; background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.2); font-size: 13px; line-height: 1.6;">
+            style="margin: 14px 0; padding: 12px 16px; border-radius: 12px; background: rgba(6, 151, 113, 0.08); border: 1px solid rgba(6, 151, 113, 0.2); font-size: 13px; line-height: 1.6;">
             <strong>🛡️ سياسة الخصوصية لبيانات الشبكة والأجهزة:</strong>
             <span style="display: block; color: var(--muted); margin-top: 4px;">
               يتم إخفاء عناوين IP تلقائيًا عبر قناع الشبكة الفرعية (/24 لـ IPv4 و /48 لـ IPv6) وتجزئة HMAC مشفرة بملح
@@ -6741,7 +6742,7 @@
       <div class="verify-tabs"
         style="display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--line); padding-bottom: 8px;">
         <button type="button" id="tabOtpMethod" class="verify-tab active" onclick="switchVerifyModalTab('otp')"
-          style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--teal); background: rgba(14, 165, 233, 0.12); color: var(--teal-2); font-weight: 700; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          style="flex: 1; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--teal); background: rgba(135, 129, 247, 0.12); color: var(--teal-2); font-weight: 700; font-size: 12.5px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
           <span>🤖</span>
           <span id="tabOtpMethodLabel">بوت الواتساب الآلي</span>
         </button>
@@ -6780,7 +6781,7 @@
 
           <!-- Status notice when dispatched -->
           <div id="botStatusNotice"
-            style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(37, 211, 102, 0.15); border: 1px solid #25D366; font-size: 12.5px; color: #128C7E; text-align: center; font-weight: 600;">
+            style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(37, 211, 102, 0.15); border: 1px solid #25D366; font-size: 12.5px; color: #2F8C6D; text-align: center; font-weight: 600;">
             <span>✅ تم إرسال كود التفعيل السري عبر بوت الواتساب! يرجى إدخال الكود أدناه.</span>
           </div>
         </div>
@@ -6953,7 +6954,7 @@
       </p>
 
       <!-- Dynamic Step Progression Progress Bar & Checklist -->
-      <div class="ml-steps-container" style="text-align: start; margin-bottom: 20px; background: rgba(14, 165, 233, 0.05); border: 1px solid rgba(14, 165, 233, 0.18); border-radius: 14px; padding: 14px 16px;">
+      <div class="ml-steps-container" style="text-align: start; margin-bottom: 20px; background: rgba(135, 129, 247, 0.05); border: 1px solid rgba(135, 129, 247, 0.18); border-radius: 14px; padding: 14px 16px;">
         <div class="ml-step-item current" id="mlStep1">
           <span class="ml-step-badge done" id="mlStep1Badge"><span class="mini-spin"></span></span>
           <span class="ml-step-text" data-i18n="assessment.processingStep1">تشفير وتأمين البيانات السريرية (End-to-End Encryption)</span>
@@ -7175,8 +7176,8 @@
   </div>
 
   <!-- Model Rollback Confirmation Modal (Task #84) -->
-  <div id="modelRollbackModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modelRollbackModalTitle" aria-hidden="true" style="display: none; position: fixed; inset: 0; background: rgba(11, 19, 43, 0.85); backdrop-filter: blur(10px); z-index: 999995; align-items: center; justify-content: center; padding: 16px;">
-    <div class="confirm-card" style="max-width: 540px; width: 100%; background: var(--surface-1, #132238); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 14px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); color: var(--text);">
+  <div id="modelRollbackModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modelRollbackModalTitle" aria-hidden="true" style="display: none; position: fixed; inset: 0; background: rgba(15, 13, 40, 0.85); backdrop-filter: blur(10px); z-index: 999995; align-items: center; justify-content: center; padding: 16px;">
+    <div class="confirm-card" style="max-width: 540px; width: 100%; background: var(--surface-1, #1a173d); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 14px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); color: var(--text);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 26px;">⚠️</span>
@@ -7219,8 +7220,8 @@
   </div>
 
   <!-- Simplified Egyptian Medical Dictionary Modal (Task #85) -->
-  <div id="simplifiedMedicalDictionaryModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="simplifiedMedicalDictTitle" aria-hidden="true" style="display: none; position: fixed; inset: 0; background: rgba(11, 19, 43, 0.88); backdrop-filter: blur(12px); z-index: 999996; align-items: center; justify-content: center; padding: 16px;">
-    <div class="confirm-card" style="max-width: 680px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: var(--surface-1, #132238); border: 1px solid var(--teal); border-radius: 16px; padding: 22px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); color: var(--text);">
+  <div id="simplifiedMedicalDictionaryModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="simplifiedMedicalDictTitle" aria-hidden="true" style="display: none; position: fixed; inset: 0; background: rgba(15, 13, 40, 0.88); backdrop-filter: blur(12px); z-index: 999996; align-items: center; justify-content: center; padding: 16px;">
+    <div class="confirm-card" style="max-width: 680px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; background: var(--surface-1, #1a173d); border: 1px solid var(--teal); border-radius: 16px; padding: 22px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); color: var(--text);">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 26px;">📖</span>
@@ -7452,7 +7453,7 @@
 
       <!-- Pre-deletion Data Portability / Export Banner -->
       <div
-        style="background: rgba(14, 165, 164, 0.08); border: 1px dashed var(--teal, #0ea5a4); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+        style="background: rgba(0, 170, 127, 0.08); border: 1px dashed var(--teal, #00aa7f); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
         <div style="font-size: 12.5px; color: var(--ink);">
           💡 <strong>هل ترغب في حفظ نسخة من ملفك؟</strong> يمكنك تنزيل بياناتك الطبية قبل الحذف:
         </div>
@@ -7466,11 +7467,11 @@
       <div
         style="background: var(--surface-2, rgba(0,0,0,0.03)); border: 1px solid var(--line, rgba(0,0,0,0.08)); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-          <strong style="font-size: 13px; color: var(--teal, #0ea5a4); display: flex; align-items: center; gap: 6px;">
+          <strong style="font-size: 13px; color: var(--teal, #00aa7f); display: flex; align-items: center; gap: 6px;">
             <span>⚖️</span> سياسة الاحتفاظ القانونية بالبيانات (Retention Policy)
           </strong>
           <button type="button" class="link-button" onclick="openRetentionPolicyModal()"
-            style="font-size: 12px; text-decoration: underline; color: var(--teal, #0ea5a4); background: transparent; border: none; cursor: pointer; padding: 0;">
+            style="font-size: 12px; text-decoration: underline; color: var(--teal, #00aa7f); background: transparent; border: none; cursor: pointer; padding: 0;">
             عرض السياسة الكاملة
           </button>
         </div>
@@ -7513,7 +7514,7 @@
           <span style="font-size: 13px; font-weight: 700; color: var(--ink);" id="deleteProgressTitle">جاري تنفيذ مراحل
             الحذف والتعقيم...</span>
           <span class="pill" id="deleteProgressBadge"
-            style="font-size: 10.5px; padding: 2px 8px; background: rgba(14, 165, 164, 0.15); color: var(--teal);">قيد
+            style="font-size: 10.5px; padding: 2px 8px; background: rgba(0, 170, 127, 0.15); color: var(--teal);">قيد
             المعالجة</span>
         </div>
         <div style="font-size: 12px; color: var(--muted); line-height: 1.6;" id="deleteProgressStatus">
@@ -7608,17 +7609,17 @@
   <!-- ========================================================================= -->
   <div id="idleLockScreen" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="idleLockTitle"
     aria-describedby="idleLockDesc" aria-hidden="true"
-    style="display: none; position: fixed; inset: 0; background: rgba(11, 19, 43, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 999998; align-items: center; justify-content: center; padding: 20px;">
+    style="display: none; position: fixed; inset: 0; background: rgba(15, 13, 40, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 999998; align-items: center; justify-content: center; padding: 20px;">
     <div class="modal-content"
       style="background: var(--surface); border: 1px solid var(--line); border-radius: 24px; max-width: 460px; width: 100%; padding: 32px 28px; box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6); text-align: center; position: relative;">
       
       <div
-        style="width: 64px; height: 64px; border-radius: 20px; background: rgba(13, 148, 136, 0.14); border: 2px solid rgba(13, 148, 136, 0.3); display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px; color: var(--teal); box-shadow: 0 8px 20px -4px rgba(13, 148, 136, 0.3);">
+        style="width: 64px; height: 64px; border-radius: 20px; background: rgba(6, 151, 113, 0.14); border: 2px solid rgba(6, 151, 113, 0.3); display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 16px; color: var(--teal); box-shadow: 0 8px 20px -4px rgba(6, 151, 113, 0.3);">
         🔒
       </div>
 
       <div
-        style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background: rgba(13, 148, 136, 0.1); border: 1px solid rgba(13, 148, 136, 0.3); font-size: 11.5px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">
+        style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background: rgba(6, 151, 113, 0.1); border: 1px solid rgba(6, 151, 113, 0.3); font-size: 11.5px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">
         <span
           style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal);"></span>
         <span data-i18n="auth.lockScreenHipaaBadge">قفل تلقائي لحماية بياناتك</span>
@@ -7645,7 +7646,7 @@
       <div
         style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 22px; display: flex; align-items: center; gap: 12px; text-align: start;">
         <div id="idleLockAvatar"
-          style="width: 44px; height: 44px; border-radius: 12px; background: var(--teal); color: #fff; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);">
+          style="width: 44px; height: 44px; border-radius: 12px; background: var(--teal); color: var(--hv-onteal, #fff); font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(6, 151, 113, 0.3);">
           HV
         </div>
         <div style="flex: 1; min-width: 0;">
@@ -7691,7 +7692,7 @@
   <!-- ========================================================================= -->
   <div id="centralErrorModal" class="modal-overlay" role="alertdialog" aria-modal="true"
     aria-labelledby="centralErrorTitle" aria-describedby="centralErrorMessage centralErrorAction" aria-hidden="true"
-    style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">
+    style="display: none; position: fixed; inset: 0; background: rgba(18, 16, 45, 0.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">
     <div class="modal-content"
       style="background: var(--surface); border: 1px solid var(--line); border-radius: 20px; max-width: 480px; width: 100%; padding: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4); text-align: start; position: relative;">
       <div style="display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px;">
@@ -7755,7 +7756,7 @@
   <!-- Log Blood Pressure Measurement Modal (Persisted Storage) -->
   <div id="patientLogBpModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="logBpModalTitle"
     aria-hidden="true"
-    style="display: none; position: fixed; inset: 0; background: rgba(11, 19, 43, 0.8); backdrop-filter: blur(8px); z-index: 999990; align-items: center; justify-content: center; padding: 16px;">
+    style="display: none; position: fixed; inset: 0; background: rgba(15, 13, 40, 0.8); backdrop-filter: blur(8px); z-index: 999990; align-items: center; justify-content: center; padding: 16px;">
     <div class="confirm-card"
       style="max-width: 480px; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); text-align: start;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -7842,7 +7843,7 @@
         </div>
 
         <div
-          style="font-size: 11px; color: var(--muted); margin-bottom: 16px; background: rgba(9, 184, 182, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--teal);">
+          style="font-size: 11px; color: var(--muted); margin-bottom: 16px; background: rgba(9, 189, 142, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--teal);">
           🛡️ يتم حفظ القياس بشكل دائم وربطه بملفك الطبي السريري دون اصطناع أي بيانات.
         </div>
 
@@ -7850,7 +7851,7 @@
           <button type="button" class="outline-button" onclick="closeLogBpModal()"
             style="padding: 8px 16px; font-size: 13px;">إلغاء / Cancel</button>
           <button type="submit" id="btnSubmitBpReading" class="solid-button"
-            style="padding: 8px 20px; font-size: 13px; background: var(--teal); color: #07191b; font-weight: 600;">حفظ
+            style="padding: 8px 20px; font-size: 13px; background: var(--teal); color: #100e2a; font-weight: 600;">حفظ
             القياس / Save</button>
         </div>
       </form>
@@ -7863,7 +7864,7 @@
        ========================================================================= -->
     <div id="doctorTourModal" class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="doctorTourTitle"
       aria-describedby="doctorTourSubtitle" aria-hidden="true"
-      style="display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(3, 18, 20, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
+      style="display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(10, 9, 31, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
       <div class="confirm-card doctor-tour-card"
         style="background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; padding: 0; box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55); position: relative; display: flex; flex-direction: column;">
       
@@ -7956,7 +7957,7 @@
             </div>
           </div>
             <div
-              style="padding: 12px 16px; background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 12px; font-size: 12.5px; color: var(--ink); line-height: 1.55;">
+              style="padding: 12px 16px; background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 12px; font-size: 12.5px; color: var(--ink); line-height: 1.55;">
               <strong style="color: var(--teal-2); display: block; margin-bottom: 4px;">🔒 لماذا التقرير مقفل للمريض
                 الآن؟</strong>
             <span data-i18n="doctorTour.whyLockedDesc">
@@ -7990,7 +7991,7 @@
                   <strong style="color: var(--ink);">18%</strong>
                 </div>
                 <div style="height: 6px; background: var(--line); border-radius: 99px; overflow: hidden;">
-                  <div style="width: 18%; height: 100%; background: #38bdf8;"></div>
+                  <div style="width: 18%; height: 100%; background: #b49efa;"></div>
                 </div>
               </div>
               <div>
@@ -7999,7 +8000,7 @@
                   <strong style="color: var(--muted);">10%</strong>
                 </div>
                 <div style="height: 6px; background: var(--line); border-radius: 99px; overflow: hidden;">
-                  <div style="width: 10%; height: 100%; background: #94a3b8;"></div>
+                  <div style="width: 10%; height: 100%; background: #a09ebc;"></div>
                 </div>
               </div>
             </div>
@@ -8026,7 +8027,7 @@
               </div>
             </div>
                 <span
-                  style="padding: 3px 8px; border-radius: 6px; background: rgba(9, 184, 182, 0.15); color: var(--teal-2); font-size: 11px; font-weight: 700;">معتمد
+                  style="padding: 3px 8px; border-radius: 6px; background: rgba(9, 189, 142, 0.15); color: var(--teal-2); font-size: 11px; font-weight: 700;">معتمد
                   سريرياً</span>
               </div>
               <div
@@ -8109,7 +8110,7 @@
        ========================================================================= -->
     <div id="chestRadiologyModal" class="confirm-modal" role="dialog" aria-modal="true"
       aria-labelledby="chestRadiologyModalTitle" aria-hidden="true"
-      style="display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(3, 18, 20, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
+      style="display: none; position: fixed; inset: 0; z-index: 100000; background: rgba(10, 9, 31, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
       <div class="confirm-card"
         style="background: var(--surface); border: 1.5px solid var(--line); border-radius: 24px; width: 100%; max-width: 820px; max-height: 92vh; overflow-y: auto; padding: 0; box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6); position: relative; display: flex; flex-direction: column;">
 
@@ -8121,7 +8122,7 @@
               <span class="pill info" style="font-size: 10.5px;">🩻 أشعة</span>
               <span class="pill ok" style="font-size: 10.5px;">🔒 في انتظار الفحص</span>
               <span class="pill"
-                style="font-size: 10.5px; background: rgba(14, 165, 164, 0.15); color: var(--teal);">👨‍⚕️ Human
+                style="font-size: 10.5px; background: rgba(0, 170, 127, 0.15); color: var(--teal);">👨‍⚕️ Human
                 Radiologist Review</span>
             </div>
             <h3 id="chestRadiologyModalTitle"
@@ -8158,10 +8159,10 @@
             <div class="rad-lightbox-viewport" id="radViewport">
               <img id="radViewerImage" alt="Radiology Film" style="display: none;">
               <div id="radViewerPlaceholder"
-                style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: #64748b; text-align: center; padding: 20px;">
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; color: #716e8f; text-align: center; padding: 20px;">
                 <span style="font-size: 42px; margin-bottom: 8px;">🩻</span>
-                <strong style="font-size: 14px; color: #cbd5e1;">معاينة فيلم الأشعة الرقمي</strong>
-                <p style="margin: 4px 0 0; font-size: 12px; color: #94a3b8; max-width: 320px;">
+                <strong style="font-size: 14px; color: #d3d2e4;">معاينة فيلم الأشعة الرقمي</strong>
+                <p style="margin: 4px 0 0; font-size: 12px; color: #a09ebc; max-width: 320px;">
                   التقط صورة لفيلم الأشعة أو ارفع ملفاً لبدء الفحص والتحكم في الإضاءة والتباين.
                 </p>
               </div>
@@ -8171,19 +8172,19 @@
             <div class="rad-viewer-controls">
               <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
                 <button type="button" class="solid-button" id="btnRadInvert" onclick="toggleRadiologyInvert()"
-                  style="padding: 8px 14px; font-size: 12px; background: #1e293b; color: #f8fafc; border: 1px solid #334155;">
+                  style="padding: 8px 14px; font-size: 12px; background: #201c48; color: #f8fafc; border: 1px solid #3f3c59;">
                   <span data-i18n="radiologyUpload.btnInvert">🌓 عكس درجات الرمادي (Invert Film)</span>
                 </button>
                 <button type="button" class="outline-button" onclick="zoomRadiologyViewer(0.2)"
-                  style="padding: 8px 12px; font-size: 12px; color: #f8fafc; border-color: #334155;">
+                  style="padding: 8px 12px; font-size: 12px; color: #f8fafc; border-color: #3f3c59;">
                   <span data-i18n="radiologyUpload.btnZoomIn">🔍+ تكبير</span>
                 </button>
                 <button type="button" class="outline-button" onclick="zoomRadiologyViewer(-0.2)"
-                  style="padding: 8px 12px; font-size: 12px; color: #f8fafc; border-color: #334155;">
+                  style="padding: 8px 12px; font-size: 12px; color: #f8fafc; border-color: #3f3c59;">
                   <span data-i18n="radiologyUpload.btnZoomOut">🔍- تصغير</span>
                 </button>
                 <button type="button" class="outline-button" onclick="resetRadiologyViewer()"
-                  style="padding: 8px 12px; font-size: 12px; color: #94a3b8; border-color: #334155;">
+                  style="padding: 8px 12px; font-size: 12px; color: #a09ebc; border-color: #3f3c59;">
                   <span data-i18n="radiologyUpload.btnReset">🔄 إعادة ضبط</span>
                 </button>
               </div>
@@ -8241,7 +8242,7 @@
        ========================================================================= -->
     <div id="medicationCaptureModal" class="confirm-modal" role="dialog" aria-modal="true"
       aria-labelledby="medicationCaptureModalTitle" aria-hidden="true"
-      style="display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(3, 18, 20, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
+      style="display: none; position: fixed; inset: 0; z-index: 100001; background: rgba(10, 9, 31, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); align-items: center; justify-content: center; padding: 16px;">
       <div class="confirm-box"
         style="max-width: 620px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);">
 
@@ -8375,6 +8376,7 @@
   <script defer src="./modules/disease/disease-dashboard-ui.js?v=5.3"></script>
   <script defer src="./config.js?v=5.3"></script>
   <script defer src="./app.js?v=5.6"></script>
+  <script src="./theme.js?v=1.0"></script>
 </body>
 
 </html>

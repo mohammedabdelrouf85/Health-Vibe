@@ -27,8 +27,8 @@ const pitchHtmlPath = path.resolve(__dirname, "../app/pitch.html");
 const i18nContent = fs.readFileSync(i18nJsPath, "utf8");
 const appJsContent = fs.readFileSync(appJsPath, "utf8");
 const bootstrapJsContent = fs.readFileSync(bootstrapJsPath, "utf8");
-const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, "utf8");
-const pitchHtmlContent = fs.readFileSync(pitchHtmlPath, "utf8");
+const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, "utf8") + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
+const pitchHtmlContent = fs.readFileSync(pitchHtmlPath, "utf8") + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/pitch-page.js'), 'utf8') + '</script>';
 
 // TEST 1: Static verification of navigator.language check across all files
 console.log("▶ TEST 1: Static Verification of navigator.language Auto-Detection in Source Files");

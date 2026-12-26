@@ -15,8 +15,8 @@
 
 /* Header Banner */
 .doctor-schedule-hero {
-  background: linear-gradient(135deg, rgba(9, 184, 182, 0.16) 0%, rgba(20, 184, 166, 0.06) 100%);
-  border: 1px solid rgba(9, 184, 182, 0.3);
+  background: linear-gradient(135deg, rgba(9, 189, 142, 0.16) 0%, rgba(2, 187, 140, 0.06) 100%);
+  border: 1px solid rgba(9, 189, 142, 0.3);
   border-radius: var(--radius-lg, 16px);
   padding: 20px 24px;
   display: flex;
@@ -89,8 +89,8 @@
 
 .schedule-branch-card.active {
   border-color: var(--teal);
-  background: linear-gradient(180deg, rgba(9, 184, 182, 0.12) 0%, var(--surface) 100%);
-  box-shadow: 0 4px 16px rgba(9, 184, 182, 0.15);
+  background: linear-gradient(180deg, rgba(9, 189, 142, 0.12) 0%, var(--surface) 100%);
+  box-shadow: 0 4px 16px rgba(9, 189, 142, 0.15);
 }
 
 .schedule-branch-card-header {
@@ -215,8 +215,8 @@
 .working-day-toggle-btn.active {
   background: var(--teal);
   border-color: var(--teal);
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(9, 184, 182, 0.3);
+  color: var(--hv-onteal, #fff);
+  box-shadow: 0 3px 12px rgba(9, 189, 142, 0.3);
 }
 
 .working-day-name {
@@ -290,7 +290,7 @@
 
 .schedule-time-picker:focus {
   border-color: var(--teal);
-  box-shadow: 0 0 0 2px rgba(9, 184, 182, 0.2);
+  box-shadow: 0 0 0 2px rgba(9, 189, 142, 0.2);
 }
 
 .btn-remove-shift {
@@ -319,7 +319,7 @@
 .btn-add-shift {
   min-height: 44px;
   padding: 10px 16px;
-  background: rgba(9, 184, 182, 0.1);
+  background: rgba(9, 189, 142, 0.1);
   border: 1.5px dashed var(--teal);
   color: var(--teal);
   border-radius: 12px;
@@ -335,7 +335,7 @@
 }
 
 .btn-add-shift:hover {
-  background: rgba(9, 184, 182, 0.2);
+  background: rgba(9, 189, 142, 0.2);
 }
 
 /* Consultation Duration Selector */
@@ -368,8 +368,8 @@
 .duration-pill-btn.active {
   background: var(--teal);
   border-color: var(--teal);
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(9, 184, 182, 0.25);
+  color: var(--hv-onteal, #fff);
+  box-shadow: 0 2px 10px rgba(9, 189, 142, 0.25);
 }
 
 /* Live Booking Slots Preview Panel */
@@ -406,8 +406,8 @@
 }
 
 .preview-metrics-banner {
-  background: linear-gradient(135deg, rgba(9, 184, 182, 0.12) 0%, rgba(59, 130, 246, 0.08) 100%);
-  border: 1px solid rgba(9, 184, 182, 0.25);
+  background: linear-gradient(135deg, rgba(9, 189, 142, 0.12) 0%, rgba(118, 100, 252, 0.08) 100%);
+  border: 1px solid rgba(9, 189, 142, 0.25);
   border-radius: 12px;
   padding: 12px 14px;
   display: flex;
@@ -467,8 +467,8 @@
 }
 
 .preview-slot-chip.evening {
-  border-color: rgba(59, 130, 246, 0.3);
-  color: #3b82f6;
+  border-color: rgba(118, 100, 252, 0.3);
+  color: #7664fc;
 }
 
 /* Leaves & Vacations Card */

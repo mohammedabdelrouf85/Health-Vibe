@@ -21,7 +21,7 @@ assert(fs.existsSync(clinicsHtmlPath), 'app/clinics.html must exist');
 assert(fs.existsSync(serverJsPath), 'backend/server.js must exist');
 assert(fs.existsSync(firestoreRulesPath), 'backend/firestore.rules must exist');
 
-const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 const serverJsContent = fs.readFileSync(serverJsPath, 'utf8');
 const firestoreRulesContent = fs.readFileSync(firestoreRulesPath, 'utf8');
 

@@ -22,7 +22,7 @@ console.log('==================================================================\
 
 const clinicsHtmlPath = path.resolve(__dirname, '../app/clinics.html');
 assert.ok(fs.existsSync(clinicsHtmlPath), 'app/clinics.html must exist');
-const htmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const htmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(require('path').resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 
 // -----------------------------------------------------------------------------
 // TEST 1: Header Language Toggle & Script Bindings

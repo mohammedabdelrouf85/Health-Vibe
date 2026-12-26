@@ -166,7 +166,7 @@
     const conf = getConfidenceExplanation(caseData, { isApproved, language: isEn ? "en" : "ar", role });
 
     const doctorExtraBadge = isDoctor ? `
-      <div style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--teal); font-family: monospace; display: flex; align-items: center; gap: 6px;">
+      <div style="background: rgba(135, 129, 247, 0.1); border: 1px solid rgba(135, 129, 247, 0.3); border-radius: 8px; padding: 6px 12px; font-size: 12px; color: var(--teal); font-family: monospace; display: flex; align-items: center; gap: 6px;">
         <span>🎯</span>
         <strong>${isEn ? "Doctor CDS Confidence Metric:" : "دقة النموذج في لوحة الطبيب:"} ${conf.modelConfidenceNumeric === null || conf.modelConfidenceNumeric === undefined ? (isEn ? "Not recorded" : "غير مسجلة") : `${conf.modelConfidenceNumeric}%`}</strong>
       </div>
@@ -227,17 +227,17 @@
 
     modal.style.display = "flex";
     modal.innerHTML = `
-      <div style="background: var(--surface, #ffffff); max-width: 540px; width: 100%; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid var(--line, #e2e8f0); position: relative; text-align: ${isEn ? "left" : "right"}; direction: ${isEn ? "ltr" : "rtl"}; font-family: inherit;">
-        <button type="button" onclick="document.getElementById('adaReassuranceModal').style.display='none'" style="position: absolute; ${isEn ? "right: 16px" : "left: 16px"}; top: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted, #64748b); line-height: 1;">&times;</button>
+      <div style="background: var(--surface, #ffffff); max-width: 540px; width: 100%; border-radius: 16px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); border: 1px solid var(--line, #e7e6ef); position: relative; text-align: ${isEn ? "left" : "right"}; direction: ${isEn ? "ltr" : "rtl"}; font-family: inherit;">
+        <button type="button" onclick="document.getElementById('adaReassuranceModal').style.display='none'" style="position: absolute; ${isEn ? "right: 16px" : "left: 16px"}; top: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted, #716e8f); line-height: 1;">&times;</button>
 
         <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
           <span style="font-size: 28px;">🩺</span>
-          <h3 style="margin: 0; font-size: 17px; color: var(--ink, #0f172a);">
+          <h3 style="margin: 0; font-size: 17px; color: var(--ink, #12102d);">
             ${isEn ? "Understanding Clinical Alignment" : "ماذا يعني مؤشر التوافق السريري؟"}
           </h3>
         </div>
 
-        <div style="background: rgba(14, 165, 164, 0.08); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6; color: var(--ink, #0f172a);">
+        <div style="background: rgba(0, 170, 127, 0.08); border-radius: 12px; padding: 14px; margin-bottom: 16px; font-size: 13.5px; line-height: 1.6; color: var(--ink, #12102d);">
           <strong>${isEn ? "HealthVibe Reassurance Principle:" : "مبدأ الطمأنينة الطبية (معيار HealthVibe):"}</strong>
           <p style="margin: 6px 0 0;">
             ${isEn
@@ -251,14 +251,14 @@
             <span style="color: #10b981; font-weight: bold; font-size: 16px;">✓</span>
             <div>
               <strong>${isEn ? "Supervised Care:" : "إشراف طبي بشري كامل:"}</strong>
-              <span style="color: var(--muted, #64748b);">${isEn ? "The model does not make the final clinical decision." : "النموذج لا يتخذ القرار السريري النهائي."}</span>
+              <span style="color: var(--muted, #716e8f);">${isEn ? "The model does not make the final clinical decision." : "النموذج لا يتخذ القرار السريري النهائي."}</span>
             </div>
           </div>
           <div style="display: flex; align-items: flex-start; gap: 10px;">
-            <span style="color: #0284c7; font-weight: bold; font-size: 16px;">✓</span>
+            <span style="color: #6d66d1; font-weight: bold; font-size: 16px;">✓</span>
             <div>
               <strong>${isEn ? "Clear & Reassuring Language:" : "صياغة مبسطة وغير مقلقة:"}</strong>
-              <span style="color: var(--muted, #64748b);">${isEn ? " Raw mathematical statistics are converted to clear clinical context." : " تحويل الإحصائيات الرقمية إلى صياغة سريرية هادئة ومفهومة دون إثارة القلق."}</span>
+              <span style="color: var(--muted, #716e8f);">${isEn ? " Raw mathematical statistics are converted to clear clinical context." : " تحويل الإحصائيات الرقمية إلى صياغة سريرية هادئة ومفهومة دون إثارة القلق."}</span>
             </div>
           </div>
         </div>

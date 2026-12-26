@@ -4,26 +4,26 @@
  */
 
 :root {
-  --tailor-teal: #0d9488;
-  --tailor-teal-dark: #0f766e;
-  --tailor-teal-light: #ccfbf1;
+  --tailor-teal: #069771;
+  --tailor-teal-dark: #2a765c;
+  --tailor-teal-light: #efedfe;
   --tailor-bg-card: #ffffff;
-  --tailor-border: #e2e8f0;
-  --tailor-text-main: #0f172a;
-  --tailor-text-muted: #64748b;
+  --tailor-border: #e7e6ef;
+  --tailor-text-main: #12102d;
+  --tailor-text-muted: #716e8f;
   --vital-ok: #10b981;
   --vital-warn: #f59e0b;
   --vital-crit: #ef4444;
 }
 
 body.dark-mode, [data-theme="dark"], body.dark {
-  --tailor-teal: #14b8a6;
-  --tailor-teal-dark: #2dd4bf;
-  --tailor-teal-light: rgba(20, 184, 166, 0.15);
-  --tailor-bg-card: #1e293b;
-  --tailor-border: #334155;
+  --tailor-teal: #02bb8c;
+  --tailor-teal-dark: #31d7a4;
+  --tailor-teal-light: rgba(2, 187, 140, 0.15);
+  --tailor-bg-card: #201c48;
+  --tailor-border: #3f3c59;
   --tailor-text-main: #f8fafc;
-  --tailor-text-muted: #94a3b8;
+  --tailor-text-muted: #a09ebc;
 }
 
 /* Elevated Hero Container */
@@ -33,14 +33,14 @@ body.dark-mode, [data-theme="dark"], body.dark {
   border-radius: 18px;
   padding: 18px 22px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 18px rgba(13, 148, 136, 0.08);
+  box-shadow: 0 4px 18px rgba(6, 151, 113, 0.08);
   contain: content;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .condition-tailored-hero.respiratory-elevated {
-  border-color: #06b6d4;
-  box-shadow: 0 4px 22px rgba(6, 182, 212, 0.14);
+  border-color: #918ff3;
+  box-shadow: 0 4px 22px rgba(145, 143, 243, 0.14);
 }
 
 .condition-tailored-header {
@@ -116,14 +116,14 @@ body.dark-mode, [data-theme="dark"], body.dark {
 .condition-pill-btn:hover {
   border-color: var(--tailor-teal);
   color: var(--tailor-text-main);
-  background: rgba(13, 148, 136, 0.05);
+  background: rgba(6, 151, 113, 0.05);
 }
 
 .condition-pill-btn.active {
   background: var(--tailor-teal);
-  color: #ffffff;
+  color: var(--hv-onteal, #ffffff);
   border-color: var(--tailor-teal);
-  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+  box-shadow: 0 2px 8px rgba(6, 151, 113, 0.25);
 }
 
 .condition-pill-btn:focus-visible {
@@ -140,7 +140,7 @@ body.dark-mode, [data-theme="dark"], body.dark {
 }
 
 .tailored-vital-card {
-  background: rgba(13, 148, 136, 0.03);
+  background: rgba(6, 151, 113, 0.03);
   border: 1px solid var(--tailor-border);
   border-radius: 14px;
   padding: 14px 16px;
@@ -157,8 +157,8 @@ body.dark-mode, [data-theme="dark"], body.dark {
 }
 
 .tailored-vital-card.elevated-spo2-card {
-  border-color: #06b6d4;
-  background: rgba(6, 182, 212, 0.05);
+  border-color: #918ff3;
+  background: rgba(145, 143, 243, 0.05);
 }
 
 .tailored-vital-header {

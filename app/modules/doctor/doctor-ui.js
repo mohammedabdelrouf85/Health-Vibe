@@ -452,15 +452,15 @@
               </span>
 
               <!-- Keyboard Shortcuts Helper Button -->
-              <button type="button" class="shortcuts-helper-btn" onclick="HealthVibes?.DoctorUI?.openDoctorShortcutsModal()" title="${isEn ? 'Keyboard Shortcuts (F1)' : 'اختصارات لوحة المفاتيح (F1)'}" aria-label="${isEn ? 'Keyboard Shortcuts' : 'اختصارات لوحة المفاتيح'}" style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); color: #6366f1; border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                <span>⌨️</span> <span>${isEn ? 'Shortcuts' : 'الاختصارات'}</span> <kbd style="font-size: 9.5px; opacity: 0.8; background: rgba(99, 102, 241, 0.2); padding: 1px 4px; border-radius: 3px;">F1</kbd>
+              <button type="button" class="shortcuts-helper-btn" onclick="HealthVibes?.DoctorUI?.openDoctorShortcutsModal()" title="${isEn ? 'Keyboard Shortcuts (F1)' : 'اختصارات لوحة المفاتيح (F1)'}" aria-label="${isEn ? 'Keyboard Shortcuts' : 'اختصارات لوحة المفاتيح'}" style="background: rgba(108, 83, 249, 0.12); border: 1px solid rgba(108, 83, 249, 0.35); color: #6c53f9; border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
+                <span>⌨️</span> <span>${isEn ? 'Shortcuts' : 'الاختصارات'}</span> <kbd style="font-size: 9.5px; opacity: 0.8; background: rgba(108, 83, 249, 0.2); padding: 1px 4px; border-radius: 3px;">F1</kbd>
               </button>
               ${(c.triageOverride?.isOverridden || c.isOverridden) ? `
                 <button type="button" class="pill danger" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" style="font-size: 11px; padding: 3px 8px; font-weight: 800; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.15); color: #f87171; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? 'Clinically overridden priority. Click to view or update override.' : 'تم تعديل درجة الخطورة سريرياً. انقر للمراجعة أو التحديث.'}">
                   <span>⚡</span> <span>${isEn ? 'Overridden' : 'معدل سريرياً'}</span>
                 </button>
               ` : `
-                <button type="button" class="override-pill-trigger-btn" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}" aria-label="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}" style="background: rgba(14, 165, 233, 0.12); border: 1px solid #0284c7; color: #38bdf8; border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;">
+                <button type="button" class="override-pill-trigger-btn" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}" aria-label="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}" style="background: rgba(135, 129, 247, 0.12); border: 1px solid #6d66d1; color: #b49efa; border-radius: 6px; padding: 2px 7px; font-size: 11px; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;">
                   <span>⚖️</span> <span>${isEn ? 'Override' : 'تعديل'}</span>
                 </button>
               `}
@@ -949,7 +949,7 @@
             </div>
 
             <!-- Clinical Audit Information Notice -->
-            <div class="diff-audit-note" style="margin-top: 16px; padding: 12px 14px; background: rgba(14, 165, 164, 0.08); border-radius: 10px; font-size: 12px; color: var(--ink); border: 1px dashed var(--line); display: flex; align-items: flex-start; gap: 8px;">
+            <div class="diff-audit-note" style="margin-top: 16px; padding: 12px 14px; background: rgba(0, 170, 127, 0.08); border-radius: 10px; font-size: 12px; color: var(--ink); border: 1px dashed var(--line); display: flex; align-items: flex-start; gap: 8px;">
               <span style="font-size: 16px;">ℹ️</span>
               <div>
                 <strong>${isEn ? "Clinical Integrity Note:" : "تنبيه الأمان السريري:"}</strong>
@@ -975,7 +975,7 @@
           </div>
 
           <footer class="modal-dialog-footer">
-            <button type="button" class="btn-clinical approve locked" id="btnUnlockApprovalAction" disabled="disabled" onclick="HealthVibes.DoctorUI.acknowledgeNewRevision('${c.id}')" style="background: #64748b; opacity: 0.65; cursor: not-allowed;">
+            <button type="button" class="btn-clinical approve locked" id="btnUnlockApprovalAction" disabled="disabled" onclick="HealthVibes.DoctorUI.acknowledgeNewRevision('${c.id}')" style="background: #716e8f; opacity: 0.65; cursor: not-allowed;">
               <span>✅</span> <span>${isEn ? "Confirm Review & Unlock Approval" : "تأكيد المراجعة وإلغاء قفل الاعتماد"}</span>
             </button>
             <button type="button" class="soft-button" onclick="HealthVibes.DoctorUI.closeFieldComparisonModal()">
@@ -1002,7 +1002,7 @@
       unlockBtn.setAttribute("disabled", "disabled");
       unlockBtn.style.opacity = "0.65";
       unlockBtn.style.cursor = "not-allowed";
-      unlockBtn.style.background = "#64748b";
+      unlockBtn.style.background = "#716e8f";
       unlockBtn.classList.add("locked");
     }
   }
@@ -1544,13 +1544,13 @@
     const cat = getBloodDisorderProvenanceCategory(item);
     switch (cat) {
       case PROVENANCE_CATEGORIES.APPROVED:
-        return `<span class="pill ok bd-prov-badge bd-prov-approved" data-provenance="approved" style="background: rgba(9, 184, 182, 0.16); color: #0f766e; border: 1px solid #0d9488; font-size: 11px; padding: 2px 8px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">🏆 ${isEn ? "Approved Medical Fact" : "حقيقة طبية معتمدة"}</span>`;
+        return `<span class="pill ok bd-prov-badge bd-prov-approved" data-provenance="approved" style="background: rgba(9, 189, 142, 0.16); color: #2a765c; border: 1px solid #069771; font-size: 11px; padding: 2px 8px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">🏆 ${isEn ? "Approved Medical Fact" : "حقيقة طبية معتمدة"}</span>`;
       case PROVENANCE_CATEGORIES.DOCTOR_VERIFIED:
         return `<span class="pill ok bd-prov-badge bd-prov-verified" data-provenance="doctor_verified" style="background: rgba(16, 185, 129, 0.15); color: #059669; border: 1px solid #10b981; font-size: 11px; padding: 2px 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">🟢 ${isEn ? "Doctor-Verified" : "موثق من الطبيب"}</span>`;
       case PROVENANCE_CATEGORIES.OCR_DRAFT:
         return `<span class="pill warning bd-prov-badge bd-prov-ocr" data-provenance="ocr_draft" style="background: rgba(245, 158, 11, 0.16); color: #b45309; border: 1.5px dashed #d97706; font-size: 11px; padding: 2px 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? 'Auxiliary OCR scan draft — NOT an approved medical fact' : 'مسودة استخراج ضوئي أولية — ليست حقيقة طبية معتمدة'}">📄 ${isEn ? "OCR Draft (Unverified Scan — Not Medical Fact)" : "مسودة استخراج ضوئي OCR (غير معتمدة)"}</span>`;
       case PROVENANCE_CATEGORIES.IMPORTED:
-        return `<span class="pill info bd-prov-badge bd-prov-imported" data-provenance="imported" style="background: rgba(59, 130, 246, 0.14); color: #1d4ed8; border: 1px solid #3b82f6; font-size: 11px; padding: 2px 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">🏥 ${isEn ? "External EHR / LIS Import (Unverified)" : "مستورد من السجل / المختبر (غير موثق)"}</span>`;
+        return `<span class="pill info bd-prov-badge bd-prov-imported" data-provenance="imported" style="background: rgba(118, 100, 252, 0.14); color: #5627df; border: 1px solid #7664fc; font-size: 11px; padding: 2px 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">🏥 ${isEn ? "External EHR / LIS Import (Unverified)" : "مستورد من السجل / المختبر (غير موثق)"}</span>`;
       case PROVENANCE_CATEGORIES.PATIENT_ENTERED:
       default:
         return `<span class="pill pending bd-prov-badge bd-prov-patient" data-provenance="patient_entered" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid #f59e0b; font-size: 11px; padding: 2px 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? 'Patient-reported information — unverified until clinician review' : 'معلومات مدخلة من المريض — غير موثقة حتى مراجعة الطبيب'}">👤 ${isEn ? "Patient-Entered (Unverified Draft)" : "مدخل من المريض (مسودة غير موثقة)"}</span>`;
@@ -1609,7 +1609,7 @@
 
     // 1. Clinical Oversight & Guardrail Banner
     const guardrailBannerHtml = `
-      <div class="bd-review-guardrail-banner" role="note" style="background: rgba(9, 184, 182, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: flex-start;">
+      <div class="bd-review-guardrail-banner" role="note" style="background: rgba(9, 189, 142, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: flex-start;">
         <span style="font-size: 20px; line-height: 1;" aria-hidden="true">🛡️</span>
         <div style="font-size: 12.5px; line-height: 1.5; color: var(--ink);">
           <strong style="color: var(--teal); display: block; margin-bottom: 2px;">
@@ -1654,7 +1654,7 @@
               </div>
             </div>
           </div>
-          <button type="button" class="btn btn-sm" onclick="HealthVibes?.DoctorUI?.acknowledgeNewRevision('${escapeHtml(c.id)}')" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; background: #f59e0b; color: #07191b; font-weight: 700; border: none; cursor: pointer;">
+          <button type="button" class="btn btn-sm" onclick="HealthVibes?.DoctorUI?.acknowledgeNewRevision('${escapeHtml(c.id)}')" style="padding: 6px 12px; font-size: 12px; border-radius: 6px; background: #f59e0b; color: #100e2a; font-weight: 700; border: none; cursor: pointer;">
             ✓ ${isEn ? "Acknowledge & Mark Reviewed" : "تأكيد مراجعة النسخة الحالية"}
           </button>
         </div>
@@ -2117,7 +2117,7 @@
         </div>
 
         <!-- Mandatory Guardrail Banner -->
-        <div style="background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
+        <div style="background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px; margin-bottom: 14px;">
           <strong style="color: var(--teal); font-size: 12.5px; display: block; margin-bottom: 2px;">
             🛡️ ${isEn ? "Anthropometric Clinical Standard & Non-Diagnostic Guardrail" : "المعيار السريري وحدود القياسات الأنثروبومترية غير التشخيصية"}
           </strong>
@@ -2265,7 +2265,7 @@
             </div>
           </div>
           <div style="display: flex; gap: 8px; flex-shrink: 0; align-items: center;">
-            <button type="button" class="solid-button" onclick="HealthVibes.MedicalViewerUI.open({ caseData: window._docCurrentReviewCase, initialIndex: ${idx} })" style="padding: 6px 12px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; min-height: 38px; background: #0ea5e9; border-color: #0284c7;">
+            <button type="button" class="solid-button" onclick="HealthVibes.MedicalViewerUI.open({ caseData: window._docCurrentReviewCase, initialIndex: ${idx} })" style="padding: 6px 12px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 5px; min-height: 38px; background: #8781f7; border-color: #6d66d1;">
               <span>🔬</span> <span>${isEn ? "High-Res Zoom & Inspect" : "فحص عالي الدقة"}</span>
             </button>
             ${url && url !== "#" ? `
@@ -2836,7 +2836,7 @@
     // Display privacy reassurance notice
     const privacyNoticeHtml = currentRole === "doctor"
       ? `
-        <div style="padding: 8px 12px; background: rgba(14, 165, 164, 0.06); border-radius: 8px; border: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+        <div style="padding: 8px 12px; background: rgba(0, 170, 127, 0.06); border-radius: 8px; border: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
           <span>🔒</span>
           <span>${isEn ? "Internal Clinician Notes Isolated: Private clinical diagnosis and notes are strictly kept separate and hidden from patients." : "الملاحظات والتشخيصات الداخلية للطبيب منفصلة تماماً ومحجوبة عن المريض."}</span>
         </div>
@@ -3615,7 +3615,7 @@
                   <span>🔒</span> <span>${isEn ? 'Override Restricted (Assigned Clinician Only)' : 'التعديل مقيد بالطبيب المعين'}</span>
                 </button>
               ` : `
-                <button type="button" class="solid-button btn-override-trigger" style="background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #0284c7; padding: 9px 20px; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="HealthVibes.DoctorUI.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory triage risk level (Alt+O)' : 'تعديل درجة الخطورة السريرية (Alt+O)'}">
+                <button type="button" class="solid-button btn-override-trigger" style="background: linear-gradient(135deg, #6d66d1, #5651a9); border-color: #6d66d1; padding: 9px 20px; font-weight: 800; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;" onclick="HealthVibes.DoctorUI.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory triage risk level (Alt+O)' : 'تعديل درجة الخطورة السريرية (Alt+O)'}">
                   <span>⚖️</span> <span>${isEn ? 'Override Risk Level' : 'تعديل درجة الخطورة السريرية'}</span>
                   <kbd class="shortcut-badge shortcut-badge-pill" title="${isEn ? 'Keyboard shortcut: Alt+O' : 'اختصار لوحة المفاتيح: Alt+O'}">Alt+O</kbd>
                 </button>
@@ -5138,7 +5138,7 @@
       }
       buttons.forEach(b => {
         if (b.dataset.caseId === nextId) {
-          b.style.outline = "2px solid var(--teal, #0ea5e9)";
+          b.style.outline = "2px solid var(--teal, #8781f7)";
         } else {
           b.style.outline = "";
         }
@@ -5989,7 +5989,7 @@
       modal.style.left = "0";
       modal.style.width = "100%";
       modal.style.height = "100%";
-      modal.style.background = "rgba(15, 23, 42, 0.7)";
+      modal.style.background = "rgba(18, 16, 45, 0.7)";
       modal.style.backdropFilter = "blur(4px)";
       modal.style.zIndex = "9999";
       modal.style.display = "flex";
@@ -6003,270 +6003,270 @@
     }
     const isEn = (global.currentLanguage || (typeof window !== "undefined" ? window.currentLanguage : "ar")) === "en";
     modal.innerHTML = `
-      <div class="modal-dialog" style="max-width: 580px; width: 100%; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 16px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); text-align: ${isEn ? 'left' : 'right'}; color: var(--ink, #f8fafc);">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--line, #334155); padding-bottom: 12px;">
-          <h3 id="shortcutsModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--teal, #0ea5e9);">
+      <div class="modal-dialog" style="max-width: 580px; width: 100%; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 16px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); text-align: ${isEn ? 'left' : 'right'}; color: var(--ink, #f8fafc);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--line, #3f3c59); padding-bottom: 12px;">
+          <h3 id="shortcutsModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--teal, #8781f7);">
             <span>⌨️</span> ${isEn ? "Doctor Clinical Keyboard Shortcuts" : "اختصارات لوحة المفاتيح السريرية للطبيب"}
           </h3>
-          <button type="button" class="btn-close-modal" onclick="HealthVibes.DoctorUI.closeDoctorShortcutsModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted, #94a3b8);">&times;</button>
+          <button type="button" class="btn-close-modal" onclick="HealthVibes.DoctorUI.closeDoctorShortcutsModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted, #a09ebc);">&times;</button>
         </div>
         <div class="shortcuts-grid" style="display: grid; gap: 9px; font-size: 13px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Focus Patient Search (HealthVibe Directory)" : "البحث السريع في قائمة المرضى المعينين"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + K</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">/</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Ctrl + K</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">/</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Navigate Directory: Next / Previous Patient" : "التنقل في قائمة المرضى: المريض التالي / السابق"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">↓ / J</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">↑ / K</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">↓ / J</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">↑ / K</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Navigate Reviewed Archive: Next / Previous Case" : "التنقل في أرشيف الحالات المعتمدة: الحالة التالية / السابقة"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">↓ / J</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">↑ / K</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">↓ / J</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">↑ / K</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Quick Review & Certified Summary (HealthVibe)" : "المعاينة السريعة لملخص التقرير المعتمد"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Space</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">V</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Space</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">V</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Preview Certified PDF Document (HealthVibe)" : "استعراض ملف التقرير الطبي المعتمد بصيغة PDF"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">P</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + P</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">P</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + P</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Rapid Clinical Approval & Sign (< 1s SLA)" : "الاعتماد السريع والتوثيق الطبي (أقل من ثانية)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + Enter</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + A</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Ctrl + Enter</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + A</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Toggle Doctor Availability & Triage Reception (HealthVibe)" : "تبديل تفرغ الطبيب واستقبال الحالات العاجلة (الطبي)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Rapid Availability Handover Confirm (< 1s SLA)" : "الاعتماد السريع لتحويل التفرغ والمناوبة (أقل من ثانية)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Rapid Availability Handover Confirm (< 1s SLA)" : "الاعتماد السريع لتحويل التفرغ والمناوبة (أقل من ثانية)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Ctrl + Enter</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + R</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Toggle Doctor Availability & Triage Reception (HealthVibe)" : "تبديل تفرغ الطبيب واستقبال الحالات العاجلة (الطبي)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + A</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #10b981;">Alt + ش</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Preview Case Report" : "معاينة التقرير السريري"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + P</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + P</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Focus HealthVibe Lab & Radiology Search" : "البحث السريع في الفحوصات والأشعة"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + L</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + م</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + L</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + م</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Workup: Acute Dyspnea (CBC + CRP + CXR + D-Dimer)" : "باقة الطوارئ: ضيق تنفس حاد (صورة دم + بروتين تفاعلي + أشعة صدر + دي دايمر)"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 1</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 1</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Workup: Respiratory Infection (CBC + CRP + CXR)" : "باقة العدوى التنفسية (صورة دم + بروتين تفاعلي + أشعة صدر)"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 2</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 2</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Workup: Cardiopulmonary Congestion" : "باقة الاحتقان القلبي الرئوي"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 3</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 3</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Jump to Notes & Focus Diagnosis" : "الانتقال لمحرر التشخيص والروشتة"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + N</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + N</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Focus Doctor Private Notes (Clinical Quarantine)" : "التركيز على الملاحظات الخاصة بالطبيب (الحجب السريري)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + Q</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ض</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + Q</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ض</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Toggle Private Notes Report Inclusion / Sharing" : "تفعيل / إلغاء إدراج الملاحظات الخاصة بتقرير المريض"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + T</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ف</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + T</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ف</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Insert Confidential Tags in Private Notes (Differential / Compliance / Supervision / Sensitive)" : "إدراج توسيمات سريرية سريعة داخل الملاحظات الخاصة"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 1..4</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + 1..4</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Override Clinical Risk Score" : "تعديل درجة الخطورة السريرية"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + O</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + O</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Reject Intake & Request Re-entry" : "رفض التقييم وطلب إعادة قياس"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + R</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + R</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Focus HealthVibe Follow-up Station" : "الانتقال لمحطة موعد المتابعة (HealthVibe)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + F</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + ب</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + F</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + ب</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "1-Click Sync & Book in Calendar" : "حجز وربط الموعد بالتقويم بنقرة واحدة"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + B</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ل</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + B</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ل</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Quick Follow-up Preset (24h / 3d / 1w / 1m)" : "اختيار سريع لفترة المتابعة (24س / 3أيام / أسبوع / شهر)"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + Shift + 1..4</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Alt + Shift + 1..4</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Cycle Digital Signature Style (Calligraphy/Classic/Executive)" : "تبديل نمط التوقيع الرقمي (كاليغرافي / كلاسيكي / تنفيذي)"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + S</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + س</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + S</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + س</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Toggle Live Patient PDF Footer Preview" : "معاينة حية لتذييل تقرير الـ PDF الصادر للمريض"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + V</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ر</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + V</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ر</kbd>
             </div>
           </div>
           <!-- Vezeeta Multi-Branch Clinic Affiliations & Rapid Shortcuts -->
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px;">
-            <strong style="color: #0284c7;">🏥 ${isEn ? "Clinic & Hospital Branches (HealthVibe)" : "فروع العيادات والمستشفيات (HealthVibe)"}</strong>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(135, 129, 247, 0.12); border: 1px solid rgba(135, 129, 247, 0.3); border-radius: 8px;">
+            <strong style="color: #6d66d1;">🏥 ${isEn ? "Clinic & Hospital Branches (HealthVibe)" : "فروع العيادات والمستشفيات (HealthVibe)"}</strong>
             <span style="font-size: 11px; opacity: 0.8;">⚡ Sub-Second SLA</span>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Switch Active Branch / Cycle Facilities" : "تبديل فرع العيادة النشط / شاشة الفروع"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + B</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + B</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Instant Jump to Branch 1..5" : "التبديل الفوري للفروع من 1 إلى 5"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + 1..5</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + 1..5</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Confirm Attendance (Pending Appt)" : "تأكيد حضور المريض سريعاً"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + C</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ؤ</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + C</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ؤ</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Start Physical / Telehealth Exam" : "بدء الكشف الطبي الفوري"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + E</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ث</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + E</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ث</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Patient Clinical Directives Dialog" : "كتابة التوجيهات والتوصيات السريرية"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + D</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ي</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + D</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ي</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast WhatsApp Reminder Dispatch" : "إرسال تذكير واتساب فوري للمريض"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + W</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ص</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + W</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ص</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Save Directives & Schedules" : "حفظ التوصيات أو تحديث جدول الفرع فوراً"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + Enter</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Ctrl + Enter</kbd>
           </div>
           <!-- Vezeeta Multi-Branch Clinic Affiliations & Rapid Shortcuts -->
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(14, 165, 233, 0.3); border-radius: 8px;">
-            <strong style="color: #0284c7;">🏥 ${isEn ? "Clinic & Hospital Branches (HealthVibe)" : "فروع العيادات والمستشفيات (HealthVibe)"}</strong>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: rgba(135, 129, 247, 0.12); border: 1px solid rgba(135, 129, 247, 0.3); border-radius: 8px;">
+            <strong style="color: #6d66d1;">🏥 ${isEn ? "Clinic & Hospital Branches (HealthVibe)" : "فروع العيادات والمستشفيات (HealthVibe)"}</strong>
             <span style="font-size: 11px; opacity: 0.8;">⚡ Sub-Second SLA</span>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Switch Active Branch / Cycle Facilities" : "تبديل فرع العيادة النشط / شاشة الفروع"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + B</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + B</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Instant Jump to Branch 1..5" : "التبديل الفوري للفروع من 1 إلى 5"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + 1..5</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + 1..5</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Confirm Attendance (Pending Appt)" : "تأكيد حضور المريض سريعاً"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + C</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ؤ</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + C</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ؤ</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Start Physical / Telehealth Exam" : "بدء الكشف الطبي الفوري"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + E</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ث</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + E</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ث</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Patient Clinical Directives Dialog" : "كتابة التوجيهات والتوصيات السريرية"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + D</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ي</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + D</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ي</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast WhatsApp Reminder Dispatch" : "إرسال تذكير واتساب فوري للمريض"}</span>
             <div style="display: flex; gap: 4px;">
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + W</kbd>
-              <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Alt + ص</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + W</kbd>
+              <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Alt + ص</kbd>
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Fast Save Directives & Schedules" : "حفظ التوصيات أو تحديث جدول الفرع فوراً"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700; color: #38bdf8;">Ctrl + Enter</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700; color: #b49efa;">Ctrl + Enter</kbd>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #0f172a); border-radius: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-2, #12102d); border-radius: 8px;">
             <span>${isEn ? "Close Dialog / Modal" : "إغلاق النافذة الحالية"}</span>
-            <kbd style="padding: 2px 7px; background: var(--surface, #1e293b); border: 1px solid var(--line, #334155); border-radius: 4px; font-family: monospace; font-weight: 700;">Esc</kbd>
+            <kbd style="padding: 2px 7px; background: var(--surface, #201c48); border: 1px solid var(--line, #3f3c59); border-radius: 4px; font-family: monospace; font-weight: 700;">Esc</kbd>
           </div>
         </div>
         <div style="margin-top: 18px; text-align: center;">
-          <button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.closeDoctorShortcutsModal()" style="padding: 7px 24px; font-size: 13px; border-radius: 8px; background: var(--teal, #0ea5e9); color: #fff; border: none; cursor: pointer;">${isEn ? "Got it" : "حسناً، إغلاق"}</button>
+          <button type="button" class="solid-button" onclick="HealthVibes.DoctorUI.closeDoctorShortcutsModal()" style="padding: 7px 24px; font-size: 13px; border-radius: 8px; background: var(--teal, #8781f7); color: var(--hv-onteal, #fff); border: none; cursor: pointer;">${isEn ? "Got it" : "حسناً، إغلاق"}</button>
         </div>
       </div>
     `;
@@ -7866,8 +7866,8 @@
     const displayName = doctorName || (isEn ? "Attending Physician" : "طبيب معتمد");
     const width = options.width || 280;
     const height = options.height || 75;
-    const strokeColor = options.strokeColor || "#0f766e";
-    const inkColor = options.inkColor || "#1e293b";
+    const strokeColor = options.strokeColor || "#2a765c";
+    const inkColor = options.inkColor || "#201c48";
     const style = options.style || options.signatureStyle || "calligraphy";
     const gradId = `sigGrad_${Math.abs(displayName.split("").reduce((a, c) => a + c.charCodeAt(0), 0))}_${style}`;
 
@@ -7910,7 +7910,7 @@
           </linearGradient>
         </defs>
         <!-- Security micro-line / background guide -->
-        <line x1="12" y1="58" x2="268" y2="58" stroke="rgba(15, 118, 110, 0.18)" stroke-width="1" stroke-dasharray="3,3" />
+        <line x1="12" y1="58" x2="268" y2="58" stroke="rgba(42, 118, 92, 0.18)" stroke-width="1" stroke-dasharray="3,3" />
         <!-- Calligraphic doctor signature text -->
         <text
           x="28"
@@ -7932,7 +7932,7 @@
           font-family="monospace, 'Courier New', 'Cairo', sans-serif"
           font-size="7"
           font-weight="700"
-          fill="rgba(100, 116, 139, 0.75)"
+          fill="rgba(113, 110, 143, 0.75)"
           letter-spacing="0.8"
         >${isEn ? 'ELECTRONIC SIGNATURE' : 'توقيع إلكتروني'}</text>
       </svg>
@@ -8015,16 +8015,16 @@
     const qrSvg = c.qrSvg || `
       <svg width="68" height="68" viewBox="0 0 68 68" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
         <rect width="68" height="68" fill="#ffffff" rx="4"/>
-        <rect x="4" y="4" width="20" height="20" fill="none" stroke="#0f766e" stroke-width="4"/>
-        <rect x="9" y="9" width="10" height="10" fill="#0f766e"/>
-        <rect x="44" y="4" width="20" height="20" fill="none" stroke="#0f766e" stroke-width="4"/>
-        <rect x="49" y="9" width="10" height="10" fill="#0f766e"/>
-        <rect x="4" y="44" width="20" height="20" fill="none" stroke="#0f766e" stroke-width="4"/>
-        <rect x="9" y="49" width="10" height="10" fill="#0f766e"/>
-        <rect x="28" y="10" width="12" height="12" fill="#0f766e"/>
-        <rect x="28" y="28" width="12" height="12" fill="#0f766e"/>
-        <rect x="44" y="44" width="10" height="10" fill="#0f766e"/>
-        <rect x="56" y="56" width="8" height="8" fill="#0f766e"/>
+        <rect x="4" y="4" width="20" height="20" fill="none" stroke="#2a765c" stroke-width="4"/>
+        <rect x="9" y="9" width="10" height="10" fill="#2a765c"/>
+        <rect x="44" y="4" width="20" height="20" fill="none" stroke="#2a765c" stroke-width="4"/>
+        <rect x="49" y="9" width="10" height="10" fill="#2a765c"/>
+        <rect x="4" y="44" width="20" height="20" fill="none" stroke="#2a765c" stroke-width="4"/>
+        <rect x="9" y="49" width="10" height="10" fill="#2a765c"/>
+        <rect x="28" y="10" width="12" height="12" fill="#2a765c"/>
+        <rect x="28" y="28" width="12" height="12" fill="#2a765c"/>
+        <rect x="44" y="44" width="10" height="10" fill="#2a765c"/>
+        <rect x="56" y="56" width="8" height="8" fill="#2a765c"/>
       </svg>
     `;
 
@@ -8199,7 +8199,7 @@
             <div class="workbench-header-row">
               <strong class="col-title">
                 ✒️ ${isDoctorEn ? "Physician Signature Style" : "أسلوب التوقيع الرقمي"}
-                <kbd style="font-size: 10px; font-weight: 700; opacity: 0.85; margin-inline-start: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(14, 165, 233, 0.15); border: 1px solid rgba(14, 165, 233, 0.3); color: #38bdf8; font-family: monospace;">Alt+S</kbd>
+                <kbd style="font-size: 10px; font-weight: 700; opacity: 0.85; margin-inline-start: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(135, 129, 247, 0.15); border: 1px solid rgba(135, 129, 247, 0.3); color: #b49efa; font-family: monospace;">Alt+S</kbd>
               </strong>
               <div class="sig-style-picker" role="radiogroup" aria-label="${isDoctorEn ? 'Signature Style' : 'نمط التوقيع'}">
                 <button
@@ -8988,14 +8988,14 @@
             <div class="rology-kpi-chip">
               <span class="kpi-icon">🫁</span>
               <div>
-                <strong style="color: ${critCount > 0 ? '#ef4444' : 'var(--teal, #0ea5e9)'};">${critCount}</strong>
+                <strong style="color: ${critCount > 0 ? '#ef4444' : 'var(--teal, #8781f7)'};">${critCount}</strong>
                 <small>${i18n.kpis.criticalTriage}</small>
               </div>
             </div>
             <div class="rology-kpi-chip">
               <span class="kpi-icon">🔐</span>
               <div>
-                <strong style="color: #0ea5e9;">${allApproved.filter(c => c.signatureSeal || c.signatureHash).length}</strong>
+                <strong style="color: #8781f7;">${allApproved.filter(c => c.signatureSeal || c.signatureHash).length}</strong>
                 <small>${i18n.kpis.digitallySealed}</small>
               </div>
             </div>
@@ -9142,7 +9142,7 @@
         <header class="rology-modal-header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 20px;">📋</span>
-            <h3 id="archiveQuickModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #0ea5e9);">
+            <h3 id="archiveQuickModalTitle" style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #8781f7);">
               ${i18n.quickModal.title}
             </h3>
           </div>
@@ -10148,7 +10148,7 @@
         <header class="rology-modal-header">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 20px;">⌨️</span>
-            <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #0ea5e9);">
+            <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--teal, #8781f7);">
               ${i18n.shortcuts.modalTitle}
             </h3>
           </div>
@@ -10187,7 +10187,7 @@
             </div>
           </div>
 
-          <div style="margin-top: 16px; padding: 12px; background: rgba(14, 165, 233, 0.08); border-radius: 8px; border: 1px solid rgba(14, 165, 233, 0.2); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between;">
+          <div style="margin-top: 16px; padding: 12px; background: rgba(135, 129, 247, 0.08); border-radius: 8px; border: 1px solid rgba(135, 129, 247, 0.2); font-size: 12.5px; display: flex; align-items: center; justify-content: space-between;">
             <span>⚡ <strong>${i18n.performance.slaLabel}</strong>: ${i18n.performance.slaTooltip}</span>
             <span class="pill ok" style="font-size: 10px;">Sub-Second Active</span>
           </div>
@@ -10367,13 +10367,13 @@
       const toggleAr = document.getElementById("btnToggleAvailabilityPresetsAr");
       if (toggleEn) {
         toggleEn.classList.toggle("is-active", _activeAvailabilityPresetsLang === "en");
-        toggleEn.style.background = _activeAvailabilityPresetsLang === "en" ? "var(--teal, #0ea5e9)" : "var(--surface-2, #0f172a)";
-        toggleEn.style.color = _activeAvailabilityPresetsLang === "en" ? "#041f22" : "var(--ink, #f8fafc)";
+        toggleEn.style.background = _activeAvailabilityPresetsLang === "en" ? "var(--teal, #8781f7)" : "var(--surface-2, #12102d)";
+        toggleEn.style.color = _activeAvailabilityPresetsLang === "en" ? "#141232" : "var(--ink, #f8fafc)";
       }
       if (toggleAr) {
         toggleAr.classList.toggle("is-active", _activeAvailabilityPresetsLang === "ar");
-        toggleAr.style.background = _activeAvailabilityPresetsLang === "ar" ? "var(--teal, #0ea5e9)" : "var(--surface-2, #0f172a)";
-        toggleAr.style.color = _activeAvailabilityPresetsLang === "ar" ? "#041f22" : "var(--ink, #f8fafc)";
+        toggleAr.style.background = _activeAvailabilityPresetsLang === "ar" ? "var(--teal, #8781f7)" : "var(--surface-2, #12102d)";
+        toggleAr.style.color = _activeAvailabilityPresetsLang === "ar" ? "#141232" : "var(--ink, #f8fafc)";
       }
     }
     return _activeAvailabilityPresetsLang;
@@ -10902,7 +10902,7 @@
             <!-- Step 1: Mode Selection Cards -->
             <div class="form-step-section" style="margin-bottom: 20px;">
               <div class="step-label-title">
-                <span class="step-number" style="background: var(--teal); color: #041f22;">1</span>
+                <span class="step-number" style="background: var(--teal); color: #141232;">1</span>
                 <span>${t("doctor.availabilityModeHeading", "1. اختيار وضع التفرغ السريري الحالي", "1. Select Current Availability Mode")}</span>
               </div>
 
@@ -10976,7 +10976,7 @@
               <!-- Step 3: Estimated Duration -->
               <div class="form-step-section" style="margin-bottom: 20px;">
                 <div class="step-label-title">
-                  <span class="step-number" style="background: #0284c7; color: #fff;">3</span>
+                  <span class="step-number" style="background: #6d66d1; color: #fff;">3</span>
                   <span>${t("doctor.availabilityDurationHeading", "3. المدة المتوقعة لعدم التفرغ", "3. Estimated Duration of Unavailability")}</span>
                 </div>
                 <div class="altibbi-durations-row">
@@ -11072,7 +11072,7 @@
                         class="lang-pill-btn ${_activeAvailabilityPresetsLang === 'en' ? 'is-active' : ''}"
                         onclick="HealthVibes.DoctorUI.setAvailabilityPresetsLang('en')"
                         title="${t("doctor.availabilityPresetsToggleEn", "توجيهات بالإنجليزية (EN)", "Directives in English (EN)")}"
-                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #334155); background: ${_activeAvailabilityPresetsLang === 'en' ? 'var(--teal, #0ea5e9)' : 'var(--surface-2, #0f172a)'}; color: ${_activeAvailabilityPresetsLang === 'en' ? '#041f22' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
+                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #3f3c59); background: ${_activeAvailabilityPresetsLang === 'en' ? 'var(--teal, #8781f7)' : 'var(--surface-2, #12102d)'}; color: ${_activeAvailabilityPresetsLang === 'en' ? '#141232' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
                       >
                         EN
                       </button>
@@ -11082,7 +11082,7 @@
                         class="lang-pill-btn ${_activeAvailabilityPresetsLang === 'ar' ? 'is-active' : ''}"
                         onclick="HealthVibes.DoctorUI.setAvailabilityPresetsLang('ar')"
                         title="${t("doctor.availabilityPresetsToggleAr", "توجيهات بالعربية", "Directives in Arabic")}"
-                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #334155); background: ${_activeAvailabilityPresetsLang === 'ar' ? 'var(--teal, #0ea5e9)' : 'var(--surface-2, #0f172a)'}; color: ${_activeAvailabilityPresetsLang === 'ar' ? '#041f22' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
+                        style="padding: 2px 8px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line, #3f3c59); background: ${_activeAvailabilityPresetsLang === 'ar' ? 'var(--teal, #8781f7)' : 'var(--surface-2, #12102d)'}; color: ${_activeAvailabilityPresetsLang === 'ar' ? '#141232' : 'var(--ink, #f8fafc)'}; font-weight: 700; cursor: pointer;"
                       >
                         عربي
                       </button>
@@ -11101,7 +11101,7 @@
                     style="unicode-bidi: plaintext; text-align: start;"
                     placeholder="${escapeHtmlStr(isEn ? "Enter clinical instructions or patient directives in English or Arabic (e.g. SpO2 < 92% needs nebulizer, review CBC)..." : "اكتب أي تعليمات سريرية أو توجيهات للمريض بالعربية أو الإنجليزية (مثل: حالات SpO2 أقل من 92% تحتاج جلسة بخار، فحص صورة الدم)...")}"
                   ></textarea>
-                  <span style="font-size: 11px; color: var(--muted, #94a3b8); display: block; margin-top: 4px;">
+                  <span style="font-size: 11px; color: var(--muted, #a09ebc); display: block; margin-top: 4px;">
                     ${t("doctor.availabilityHandoverNotesHint", "يدعم تدوين التوصيات بالعربية أو الإنجليزية بسلاسة (اتجاه كتابة تلقائي).", "Supports seamless bilingual input in English or Arabic (bidirectional auto-alignment).")}
                   </span>
                 </div>
@@ -11510,7 +11510,7 @@
           </div>
 
           <div class="override-modal-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div class="shortcuts-legend" style="font-size: 11px; color: var(--muted, #94a3b8); display: flex; align-items: center; gap: 6px;">
+            <div class="shortcuts-legend" style="font-size: 11px; color: var(--muted, #a09ebc); display: flex; align-items: center; gap: 6px;">
               <span><kbd class="shortcut-badge-kbd">Ctrl+↵</kbd> ${isEn ? "Rapid Transfer" : "اعتماد التحويل"}</span>
               <span><kbd class="shortcut-badge-kbd">Esc</kbd> ${isEn ? "Cancel" : "إلغاء"}</span>
               <span class="altibbi-sla-pill" style="font-size: 9.5px; padding: 1px 5px;">⚡ &lt; 1s SLA</span>
@@ -12711,7 +12711,7 @@
     html += '<div class="form-field" style="margin-top: 14px;">';
     html += '<label for="txtBranchApptRecommendations"><strong>' + (isEn ? "Patient Clinical Directives & Recommendations" : "التوصيات والتوجيهات السريرية للمريض") + '</strong></label>';
     html += '<textarea id="txtBranchApptRecommendations" class="hv-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; min-height: 120px; font-size: 14px; line-height: 1.6;" placeholder="' + (isEn ? "Type patient instructions here (supports Arabic & English smoothly)..." : "اكتب توجيهات المريض هنا (يدعم الكتابة بالعربية أو الإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
-    html += '<p class="field-hint" style="font-size: 12px; color: var(--text-muted, #64748b); margin-top: 4px;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
+    html += '<p class="field-hint" style="font-size: 12px; color: var(--text-muted, #716e8f); margin-top: 4px;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
     html += '</div>';
     html += '</div>';
 
@@ -13010,12 +13010,12 @@
     html += '</div>';
 
     html += '<div class="modal-body">';
-    html += '<div class="recomms-patient-meta-banner" style="background: var(--bg-surface-elevated, #f8fafc); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); margin-bottom: 14px;">';
+    html += '<div class="recomms-patient-meta-banner" style="background: var(--bg-surface-elevated, #f8fafc); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color, #e7e6ef); margin-bottom: 14px;">';
     html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">';
-    html += '<div>👤 <strong>' + escapeHtmlStr(patientName) + '</strong> <span style="font-size: 12px; color: var(--text-muted, #64748b);">(' + vitalText(alert.mrn, isEn) + ' • ' + vitalText(alert.age, isEn) + ' ' + (isEn ? "yrs" : "سنة") + ')</span></div>';
+    html += '<div>👤 <strong>' + escapeHtmlStr(patientName) + '</strong> <span style="font-size: 12px; color: var(--text-muted, #716e8f);">(' + vitalText(alert.mrn, isEn) + ' • ' + vitalText(alert.age, isEn) + ' ' + (isEn ? "yrs" : "سنة") + ')</span></div>';
     html += '<span style="background: #fee2e2; color: #dc2626; font-weight: 700; font-size: 11px; padding: 2px 8px; border-radius: 12px;">SpO2 ' + vitalText(alert.vitals.spO2, isEn, '%') + ' ⚠️</span>';
     html += '</div>';
-    html += '<div style="font-size: 12.5px; color: var(--text-muted, #64748b);">🫁 ' + escapeHtmlStr(condition) + ' • 📍 ' + escapeHtmlStr(facility) + '</div>';
+    html += '<div style="font-size: 12.5px; color: var(--text-muted, #716e8f);">🫁 ' + escapeHtmlStr(condition) + ' • 📍 ' + escapeHtmlStr(facility) + '</div>';
     html += '</div>';
 
     html += '<div class="recomms-presets-section" style="margin-bottom: 12px;">';
@@ -13032,8 +13032,8 @@
 
     html += '<div class="form-field">';
     html += '<label for="txtHighRiskDirectivesModal" style="display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px;">' + (isEn ? "Emergency Directives & Instructions:" : "الأوامر والتوجيهات السريرية الطارئة:") + '</label>';
-    html += '<textarea id="txtHighRiskDirectivesModal" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 120px; font-size: 14px; line-height: 1.6; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
-    html += '<p style="font-size: 12px; color: var(--text-muted, #64748b); margin: 4px 0 0 0;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
+    html += '<textarea id="txtHighRiskDirectivesModal" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 120px; font-size: 14px; line-height: 1.6; padding: 10px; border-radius: 6px; border: 1px solid var(--border-color, #d3d2e4);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
+    html += '<p style="font-size: 12px; color: var(--text-muted, #716e8f); margin: 4px 0 0 0;">ℹ️ ' + (isEn ? "Supports bidirectional typing in English or Arabic seamlessly (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</p>';
     html += '</div>';
 
     html += '</div>';
@@ -13276,7 +13276,7 @@
 
     html += '<div class="modal-body">';
     html += '<table class="nuvoair-shortcuts-table" style="width: 100%; border-collapse: collapse; font-size: 13.5px;">';
-    html += '<thead><tr style="border-bottom: 2px solid var(--border-color, #e2e8f0); text-align: start;">';
+    html += '<thead><tr style="border-bottom: 2px solid var(--border-color, #e7e6ef); text-align: start;">';
     html += '<th style="padding: 8px 10px;">' + (isEn ? "Shortcut" : "الاختصار") + '</th>';
     html += '<th style="padding: 8px 10px;">' + (isEn ? "Action & Clinical Function" : "الإجراء السريري الفوري") + '</th>';
     html += '<th style="padding: 8px 10px;">' + (isEn ? "Response Time" : "زمن الاستجابة") + '</th>';
@@ -13297,8 +13297,8 @@
 
     for (let i = 0; i < shortcutsList.length; i++) {
       const s = shortcutsList[i];
-      html += '<tr style="border-bottom: 1px solid var(--border-color, #f1f5f9);">';
-      html += '<td style="padding: 10px;"><kbd class="shortcut-tag" style="background: #0f172a; color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">' + s.key + '</kbd></td>';
+      html += '<tr style="border-bottom: 1px solid var(--border-color, #f4f3fc);">';
+      html += '<td style="padding: 10px;"><kbd class="shortcut-tag" style="background: #12102d; color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 12px;">' + s.key + '</kbd></td>';
       html += '<td style="padding: 10px; font-weight: 600;">' + (isEn ? s.actionEn : s.actionAr) + '</td>';
       html += '<td style="padding: 10px; color: #10b981; font-weight: 700;"><span class="badge-sla-micro">⚡ ' + s.sla + '</span></td>';
       html += '</tr>';
@@ -13638,7 +13638,7 @@
     html += '<span class="status-sep">•</span>';
     html += '<button type="button" class="btn-config-prefs" onclick="HealthVibes.DoctorUI.openHighRiskNotificationPrefsModal()">⚙️ ' + (isEn ? "Alert Settings" : "إعدادات التنبيهات") + '</button>';
     html += '<span class="status-sep">•</span>';
-    html += '<button type="button" class="btn-shortcuts-modal" onclick="HealthVibes.DoctorUI.openHighRiskShortcutsModal()" style="background:none; border:none; color:#2563eb; cursor:pointer; font-size:12px; font-weight:600; text-decoration:underline; padding:0;">⚡ ' + (isEn ? "Shortcuts (Alt + H)" : "الاختصارات (Alt + H)") + '</button>';
+    html += '<button type="button" class="btn-shortcuts-modal" onclick="HealthVibes.DoctorUI.openHighRiskShortcutsModal()" style="background:none; border:none; color:#6340f2; cursor:pointer; font-size:12px; font-weight:600; text-decoration:underline; padding:0;">⚡ ' + (isEn ? "Shortcuts (Alt + H)" : "الاختصارات (Alt + H)") + '</button>';
     html += '</div></div>';
 
     html += '</div>';
@@ -13739,10 +13739,10 @@
     const activeRecommsLang = getHighRiskRecommsLang();
     const currentRecomms = alert.recommendations || '';
 
-    html += '<div class="emergency-directives-section" style="margin-top: 16px; border-top: 1px solid var(--border-color, #e2e8f0); padding-top: 14px;">';
+    html += '<div class="emergency-directives-section" style="margin-top: 16px; border-top: 1px solid var(--border-color, #e7e6ef); padding-top: 14px;">';
     html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">';
     html += '<div><h4 style="margin: 0; font-size: 14px; font-weight: 700;">📋 ' + (isEn ? "Clinical Directives & Patient Recommendations:" : "التوجيهات السريرية وتوصيات المريض الطارئة:") + '</h4>';
-    html += '<p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Write emergency directives in Arabic or English with 1-tap presets." : "كتابة التوجيهات بالعربية أو الإنجليزية مع قوالب جاهزة للتدخل السريع.") + '</p></div>';
+    html += '<p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #716e8f);">' + (isEn ? "Write emergency directives in Arabic or English with 1-tap presets." : "كتابة التوجيهات بالعربية أو الإنجليزية مع قوالب جاهزة للتدخل السريع.") + '</p></div>';
     html += '<div class="nuvoair-presets-lang-toggle" role="group" aria-label="Presets Language" style="display: flex; gap: 4px;">';
     html += '<button type="button" class="btn-preset-lang-toggle ' + (activeRecommsLang === 'en' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'en\')">🇬🇧 EN</button>';
     html += '<button type="button" class="btn-preset-lang-toggle ' + (activeRecommsLang === 'ar' ? 'is-active' : '') + '" onclick="HealthVibes.DoctorUI.toggleHighRiskRecommsPresetsLang(\'ar\')">🇪🇬 عربي</button>';
@@ -13753,9 +13753,9 @@
     html += '</div>';
 
     html += '<div class="form-field">';
-    html += '<textarea id="txtHighRiskEmergencyDirectives" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 90px; font-size: 13.5px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color, #cbd5e1);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
+    html += '<textarea id="txtHighRiskEmergencyDirectives" class="hv-textarea nuvoair-directives-textarea" dir="auto" style="unicode-bidi: plaintext; text-align: start; width: 100%; min-height: 90px; font-size: 13.5px; line-height: 1.5; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color, #d3d2e4);" placeholder="' + (isEn ? "Type emergency directives here (supports Arabic & English smoothly)..." : "اكتب التوجيهات الطارئة للمريض أو التمريض هنا (يدعم العربية والإنجليزية بسلاسة)...") + '">' + escapeHtmlStr(currentRecomms) + '</textarea>';
     html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">';
-    html += '<span style="font-size: 11.5px; color: var(--text-muted, #64748b);">ℹ️ ' + (isEn ? "Bidirectional typing enabled (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</span>';
+    html += '<span style="font-size: 11.5px; color: var(--text-muted, #716e8f);">ℹ️ ' + (isEn ? "Bidirectional typing enabled (dir=\"auto\")." : "يدعم الكتابة ثنائية الاتجاه بالعربية أو الإنجليزية بسلاسة (dir=\"auto\").") + '</span>';
     html += '<button type="button" class="soft-button btn-save-directives" style="padding: 4px 12px; font-size: 12px; font-weight: 600;" onclick="HealthVibes.DoctorUI.saveHighRiskRecommendations(\'' + alert.id + '\')">💾 ' + (isEn ? "Save Directives" : "حفظ التوجيهات") + '</button>';
     html += '</div></div></div>';
 
@@ -13816,7 +13816,7 @@
 
     let html = '<div class="vezeeta-modal-backdrop nuvoair-email-backdrop" id="doctorHighRiskEmailModalOverlay" role="dialog" aria-modal="true" aria-labelledby="emailModalTitle" dir="' + (isEn ? 'ltr' : 'rtl') + '">';
     html += '<div class="vezeeta-modal-container nuvoair-email-modal" role="document" style="max-width: 660px;">';
-    html += '<div class="modal-header" style="border-bottom: 1px solid var(--border-color, #e2e8f0);">';
+    html += '<div class="modal-header" style="border-bottom: 1px solid var(--border-color, #e7e6ef);">';
     html += '<div class="modal-title-row"><span class="modal-badge-icon">📧</span><div>';
     html += '<h3 id="emailModalTitle">' + (isEn ? "Alert E-mail Preview (not sent)" : "معاينة نص التنبيه (لم يُرسل)") + '</h3>';
     html += '<p class="modal-sub">' + (isEn ? "No mail provider is connected, so this text was not sent." : "لا توجد خدمة بريد مفعّلة، ولم يُرسل هذا النص لأحد.") + '</p>';
@@ -13836,29 +13836,29 @@
     html += '</div>';
 
     // Email message body preview
-    html += '<div class="email-body-content" style="background: #ffffff; color: #1e293b; padding: 18px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: sans-serif; line-height: 1.55;">';
+    html += '<div class="email-body-content" style="background: #ffffff; color: #201c48; padding: 18px; border-radius: 8px; border: 1px solid #d3d2e4; font-family: sans-serif; line-height: 1.55;">';
     html += '<div style="border-bottom: 2px solid #e11d48; padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">';
     html += '<span style="font-weight: 800; color: #e11d48; font-size: 16px;">🚨 HealthVibe Urgent Clinical Alert</span>';
-    html += '<span style="font-size: 12px; color: #64748b;">' + escapeHtmlStr(facility) + '</span>';
+    html += '<span style="font-size: 12px; color: #716e8f;">' + escapeHtmlStr(facility) + '</span>';
     html += '</div>';
 
     html += '<p><strong>' + (isEn ? "Dear Doctor," : "سعادة الطبيب الاستشاري المحترم،") + '</strong></p>';
     html += '<p>' + (isEn ? "A high-risk critical pulmonary patient has just arrived and requires your immediate assessment and clinical review:" : "نحيطكم علماً بوصول حالة مريض ذات خطورة تنفسية قصوى تتطلب تدخلكم وفحصكم الطبي الفوري:") + '</p>';
 
     html += '<table style="width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px;">';
-    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc; width: 35%;"><strong>' + (isEn ? "Patient Name:" : "اسم المريض:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">' + escapeHtmlStr(patientName) + ' (' + vitalText(alert.age, isEn) + ' ' + (isEn ? 'yrs' : 'سنة') + ')</td></tr>';
-    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "MRN:" : "الرقم الطبي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">' + vitalText(alert.mrn, isEn) + '</td></tr>';
-    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Condition:" : "التشخيص الأولي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0; color: #e11d48; font-weight: 600;">' + escapeHtmlStr(condition) + '</td></tr>';
-    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Oxygen Saturation:" : "نسبة الأكسجين SpO2:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0; color: #dc2626; font-weight: 700;">' + vitalText(vitals.spO2, isEn, '%') + '</td></tr>';
-    html += '<tr><td style="padding: 6px; border: 1px solid #e2e8f0; background: #f8fafc;"><strong>' + (isEn ? "Vitals:" : "المؤشرات الحيوية:") + '</strong></td><td style="padding: 6px; border: 1px solid #e2e8f0;">Pulse ' + vitalText(vitals.heartRate, isEn) + ' bpm • RR ' + vitalText(vitals.respiratoryRate, isEn) + ' /min • BP ' + vitalText(vitals.bloodPressure, isEn) + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e7e6ef; background: #f8fafc; width: 35%;"><strong>' + (isEn ? "Patient Name:" : "اسم المريض:") + '</strong></td><td style="padding: 6px; border: 1px solid #e7e6ef;">' + escapeHtmlStr(patientName) + ' (' + vitalText(alert.age, isEn) + ' ' + (isEn ? 'yrs' : 'سنة') + ')</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e7e6ef; background: #f8fafc;"><strong>' + (isEn ? "MRN:" : "الرقم الطبي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e7e6ef;">' + vitalText(alert.mrn, isEn) + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e7e6ef; background: #f8fafc;"><strong>' + (isEn ? "Condition:" : "التشخيص الأولي:") + '</strong></td><td style="padding: 6px; border: 1px solid #e7e6ef; color: #e11d48; font-weight: 600;">' + escapeHtmlStr(condition) + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e7e6ef; background: #f8fafc;"><strong>' + (isEn ? "Oxygen Saturation:" : "نسبة الأكسجين SpO2:") + '</strong></td><td style="padding: 6px; border: 1px solid #e7e6ef; color: #dc2626; font-weight: 700;">' + vitalText(vitals.spO2, isEn, '%') + '</td></tr>';
+    html += '<tr><td style="padding: 6px; border: 1px solid #e7e6ef; background: #f8fafc;"><strong>' + (isEn ? "Vitals:" : "المؤشرات الحيوية:") + '</strong></td><td style="padding: 6px; border: 1px solid #e7e6ef;">Pulse ' + vitalText(vitals.heartRate, isEn) + ' bpm • RR ' + vitalText(vitals.respiratoryRate, isEn) + ' /min • BP ' + vitalText(vitals.bloodPressure, isEn) + '</td></tr>';
     html += '</table>';
 
-    html += '<p style="font-size: 13px; color: #475569;">' + (isEn ? "Please click the direct link below to start emergency examination or issue 1-click clinical directives." : "يرجى الضغط على الرابط المباشر أدناه لفتح ملف الحالة فوراً أو إرسال بروتوكول الأكسجين للتمريض:") + '</p>';
+    html += '<p style="font-size: 13px; color: #52506d;">' + (isEn ? "Please click the direct link below to start emergency examination or issue 1-click clinical directives." : "يرجى الضغط على الرابط المباشر أدناه لفتح ملف الحالة فوراً أو إرسال بروتوكول الأكسجين للتمريض:") + '</p>';
     html += '<div style="margin: 16px 0; text-align: center;">';
     html += '<button type="button" class="solid-button" style="background: #e11d48; color: #fff; padding: 10px 24px; font-weight: 700; border-radius: 6px; cursor: pointer;" onclick="HealthVibes.DoctorUI.closeHighRiskEmailPreviewModal(); HealthVibes.DoctorUI.openHighRiskEmergencyModal();">🚨 ' + (isEn ? "Access Patient Emergency Dossier in Doctor Workspace" : "فتح ملف الحالة الطارئة في لوحة الطبيب") + '</button>';
     html += '</div>';
 
-    html += '<p style="font-size: 11px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 12px;">' + (isEn ? "Preview only." : "معاينة فقط.") + '</p>';
+    html += '<p style="font-size: 11px; color: #a09ebc; border-top: 1px solid #e7e6ef; padding-top: 8px; margin-top: 12px;">' + (isEn ? "Preview only." : "معاينة فقط.") + '</p>';
     html += '</div>';
 
     html += '</div>';
@@ -13917,20 +13917,20 @@
     html += '<div class="prefs-options-list" style="display: flex; flex-direction: column; gap: 14px;">';
 
     // Email toggle
-    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
-    html += '<div><strong>📧 ' + (isEn ? "Instant Email Alerts" : "تنبيهات البريد الإلكتروني الفورية") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Not available yet: no mail provider is connected" : "غير متاح حاليًا: لا توجد خدمة بريد مفعّلة") + '</p></div>';
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e7e6ef); cursor: pointer;">';
+    html += '<div><strong>📧 ' + (isEn ? "Instant Email Alerts" : "تنبيهات البريد الإلكتروني الفورية") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #716e8f);">' + (isEn ? "Not available yet: no mail provider is connected" : "غير متاح حاليًا: لا توجد خدمة بريد مفعّلة") + '</p></div>';
     html += '<input type="checkbox" id="chkPrefEmail" ' + (settings.emailNotifications ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
     html += '</label>';
 
     // Sound chime toggle
-    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
-    html += '<div><strong>🔔 ' + (isEn ? "Acoustic Clinical Chime" : "نغمة التنبيه الصوتي السريري") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "Play gentle synthesizer chime on critical event" : "تشغيل نغمة صوتية سريرية عند وصول الحالة") + '</p></div>';
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e7e6ef); cursor: pointer;">';
+    html += '<div><strong>🔔 ' + (isEn ? "Acoustic Clinical Chime" : "نغمة التنبيه الصوتي السريري") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #716e8f);">' + (isEn ? "Play gentle synthesizer chime on critical event" : "تشغيل نغمة صوتية سريرية عند وصول الحالة") + '</p></div>';
     html += '<input type="checkbox" id="chkPrefSound" ' + (settings.soundAlarm ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
     html += '</label>';
 
     // Visual pulse toggle
-    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e2e8f0); cursor: pointer;">';
-    html += '<div><strong>🚨 ' + (isEn ? "Pulsating Visual Emergency Ribbon" : "الوميض البصري النابض للوحة") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #64748b);">' + (isEn ? "High-visibility emergency banner animation" : "شريط طوارئ متوهج لجذب انتباه الطبيب بالعيادة") + '</p></div>';
+    html += '<label class="pref-toggle-row" style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-surface-elevated, #f8fafc); border-radius: 8px; border: 1px solid var(--border-color, #e7e6ef); cursor: pointer;">';
+    html += '<div><strong>🚨 ' + (isEn ? "Pulsating Visual Emergency Ribbon" : "الوميض البصري النابض للوحة") + '</strong><p style="margin: 2px 0 0 0; font-size: 12px; color: var(--text-muted, #716e8f);">' + (isEn ? "High-visibility emergency banner animation" : "شريط طوارئ متوهج لجذب انتباه الطبيب بالعيادة") + '</p></div>';
     html += '<input type="checkbox" id="chkPrefPulse" ' + (settings.visualPulse ? 'checked' : '') + ' style="width: 20px; height: 20px; cursor: pointer;">';
     html += '</label>';
 

@@ -10,14 +10,14 @@
  */
 
 :root {
-  --nuvoair-teal: #0ea5e9;
-  --nuvoair-teal-dark: #0284c7;
-  --nuvoair-teal-light: #e0f2fe;
+  --nuvoair-teal: #8781f7;
+  --nuvoair-teal-dark: #6d66d1;
+  --nuvoair-teal-light: #efecff;
   --nuvoair-success: #059669;
   --nuvoair-warning: #d97706;
   --nuvoair-danger: #dc2626;
   --nuvoair-radius: 16px;
-  --nuvoair-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.12), 0 8px 10px -6px rgba(14, 165, 233, 0.08);
+  --nuvoair-shadow: 0 10px 25px -5px rgba(135, 129, 247, 0.12), 0 8px 10px -6px rgba(135, 129, 247, 0.08);
 }
 
 /* ==========================================================================
@@ -30,7 +30,7 @@
 
 .nuvoair-reassessment-card {
   background: var(--surface, #ffffff);
-  border: 1.5px solid rgba(14, 165, 233, 0.35);
+  border: 1.5px solid rgba(135, 129, 247, 0.35);
   border-radius: var(--nuvoair-radius);
   padding: 22px;
   box-shadow: var(--nuvoair-shadow);
@@ -46,7 +46,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #0ea5e9, #06b6d4, #10b981);
+  background: linear-gradient(90deg, #8781f7, #918ff3, #10b981);
 }
 
 .nuvoair-card-header {
@@ -67,13 +67,13 @@
 .nuvoair-logo-icon {
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(6, 182, 212, 0.2));
+  background: linear-gradient(135deg, rgba(135, 129, 247, 0.15), rgba(145, 143, 243, 0.2));
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 24px;
-  box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(135, 129, 247, 0.25);
   flex-shrink: 0;
 }
 
@@ -107,16 +107,16 @@
 }
 
 .nuvoair-status-pill.badge-due {
-  background: rgba(14, 165, 233, 0.15);
-  color: #0284c7;
-  border: 1px solid #0ea5e9;
+  background: rgba(135, 129, 247, 0.15);
+  color: #6d66d1;
+  border: 1px solid #8781f7;
   animation: nuvoairPulse 2s infinite ease-in-out;
 }
 
 .nuvoair-status-pill.badge-scheduled {
-  background: rgba(100, 116, 139, 0.12);
-  color: #475569;
-  border: 1px solid #94a3b8;
+  background: rgba(113, 110, 143, 0.12);
+  color: #52506d;
+  border: 1px solid #a09ebc;
 }
 
 .nuvoair-status-pill.badge-snoozed {
@@ -138,31 +138,31 @@
 }
 
 @keyframes nuvoairPulse {
-  0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
-  70% { box-shadow: 0 0 0 8px rgba(14, 165, 233, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(135, 129, 247, 0.4); }
+  70% { box-shadow: 0 0 0 8px rgba(135, 129, 247, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(135, 129, 247, 0); }
 }
 
 .header-title {
   margin: 0;
   font-size: 17px;
   font-weight: 800;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .due-countdown {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
   background: var(--surface-2, #f8fafc);
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, #e7e6ef);
 }
 
 .nuvoair-card-subtitle {
   font-size: 13.5px;
-  color: var(--ink-secondary, #475569);
+  color: var(--ink-secondary, #52506d);
   line-height: 1.5;
   margin: 0 0 16px;
 }
@@ -172,7 +172,7 @@
   align-items: center;
   gap: 16px;
   background: var(--surface-2, #f8fafc);
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, #e7e6ef);
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -186,17 +186,17 @@
 
 .summary-metric .metric-label {
   font-size: 11px;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
 }
 
 .summary-metric .metric-value {
   font-size: 18px;
   font-weight: 800;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .summary-arrow {
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   font-size: 16px;
 }
 
@@ -218,7 +218,7 @@
 .btn-nuvoair-primary {
   min-height: 44px;
   padding: 10px 20px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, #8781f7, #6d66d1);
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -229,21 +229,21 @@
   align-items: center;
   gap: 8px;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+  box-shadow: 0 4px 12px rgba(135, 129, 247, 0.25);
 }
 
 .btn-nuvoair-primary:hover {
-  background: linear-gradient(135deg, #0284c7, #0369a1);
+  background: linear-gradient(135deg, #6d66d1, #5651a9);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+  box-shadow: 0 6px 16px rgba(135, 129, 247, 0.35);
 }
 
 .btn-nuvoair-secondary {
   min-height: 44px;
   padding: 10px 16px;
   background: var(--surface-2, #f8fafc);
-  color: var(--ink, #0f172a);
-  border: 1px solid var(--line, #e2e8f0);
+  color: var(--ink, #12102d);
+  border: 1px solid var(--line, #e7e6ef);
   border-radius: 10px;
   font-size: 13.5px;
   font-weight: 600;
@@ -255,8 +255,8 @@
 }
 
 .btn-nuvoair-secondary:hover {
-  background: var(--surface-3, #f1f5f9);
-  border-color: #cbd5e1;
+  background: var(--surface-3, #f4f3fc);
+  border-color: #d3d2e4;
 }
 
 /* ==========================================================================
@@ -265,7 +265,7 @@
 .nuvoair-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(18, 16, 45, 0.7);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   z-index: 9999;
@@ -292,7 +292,7 @@
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, #e7e6ef);
   animation: nuvoairModalSlide 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -303,7 +303,7 @@
 
 .nuvoair-modal-header {
   padding: 18px 24px;
-  border-bottom: 1px solid var(--line, #e2e8f0);
+  border-bottom: 1px solid var(--line, #e7e6ef);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -322,7 +322,7 @@
   margin: 4px 0 0;
   font-size: 17px;
   font-weight: 800;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .modal-close-btn {
@@ -331,7 +331,7 @@
   border-radius: 12px;
   border: none;
   background: transparent;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
   font-size: 18px;
   cursor: pointer;
   display: flex;
@@ -342,13 +342,13 @@
 
 .modal-close-btn:hover {
   background: rgba(0, 0, 0, 0.05);
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 /* WIZARD PROGRESS */
 .nuvoair-wizard-progress {
   background: var(--surface-2, #f8fafc);
-  border-bottom: 1px solid var(--line, #e2e8f0);
+  border-bottom: 1px solid var(--line, #e7e6ef);
   position: relative;
 }
 
@@ -357,7 +357,7 @@
   top: 0;
   left: 0;
   height: 3px;
-  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  background: linear-gradient(90deg, #8781f7, #10b981);
   transition: width 0.3s ease;
 }
 
@@ -378,7 +378,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   font-size: 12px;
   font-weight: 600;
   transition: all 0.2s ease;
@@ -388,8 +388,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--line, #e2e8f0);
-  color: var(--muted, #64748b);
+  background: var(--line, #e7e6ef);
+  color: var(--muted, #716e8f);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -404,7 +404,7 @@
 
 .step-nav-btn.active span {
   background: var(--nuvoair-teal);
-  color: #ffffff;
+  color: var(--hv-onteal, #ffffff);
 }
 
 .step-nav-btn.done span {
@@ -432,13 +432,13 @@
   margin: 0 0 6px;
   font-size: 16px;
   font-weight: 800;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .step-intro p {
   margin: 0 0 20px;
   font-size: 13.5px;
-  color: var(--ink-secondary, #475569);
+  color: var(--ink-secondary, #52506d);
   line-height: 1.5;
 }
 
@@ -447,7 +447,7 @@
   display: block;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
   margin-bottom: 10px;
 }
 
@@ -460,7 +460,7 @@
 .touch-radio-card {
   min-height: 52px;
   background: var(--surface-2, #f8fafc);
-  border: 1.5px solid var(--line, #e2e8f0);
+  border: 1.5px solid var(--line, #e7e6ef);
   border-radius: 12px;
   padding: 10px 14px;
   display: flex;
@@ -468,7 +468,7 @@
   gap: 10px;
   text-align: start;
   cursor: pointer;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
   font-size: 13px;
   font-weight: 600;
   transition: all 0.15s ease;
@@ -480,15 +480,15 @@
 }
 
 .touch-radio-card:hover {
-  background: var(--surface-3, #f1f5f9);
-  border-color: #cbd5e1;
+  background: var(--surface-3, #f4f3fc);
+  border-color: #d3d2e4;
 }
 
 .touch-radio-card.selected {
-  background: rgba(14, 165, 233, 0.1);
-  border-color: #0ea5e9;
-  color: #0284c7;
-  box-shadow: 0 0 0 1px #0ea5e9;
+  background: rgba(135, 129, 247, 0.1);
+  border-color: #8781f7;
+  color: #6d66d1;
+  box-shadow: 0 0 0 1px #8781f7;
 }
 
 /* BIOMETRICS CARDS */
@@ -497,7 +497,7 @@
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 14px;
   background: var(--surface-2, #f8fafc);
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, #e7e6ef);
   border-radius: 14px;
   padding: 18px;
   margin-bottom: 16px;
@@ -509,29 +509,29 @@
   gap: 6px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .biometric-field input {
   min-height: 44px;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1.5px solid var(--line, #cbd5e1);
+  border: 1.5px solid var(--line, #d3d2e4);
   background: var(--surface, #ffffff);
   font-size: 15px;
   font-weight: 700;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .biometric-field input:focus {
   outline: none;
   border-color: var(--nuvoair-teal);
-  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+  box-shadow: 0 0 0 3px rgba(135, 129, 247, 0.15);
 }
 
 .field-hint {
   font-size: 11px;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
   margin-top: 4px;
   display: block;
 }
@@ -539,26 +539,26 @@
 .nuvoair-skip-box {
   text-align: center;
   padding: 16px;
-  background: rgba(100, 116, 139, 0.06);
+  background: rgba(113, 110, 143, 0.06);
   border-radius: 12px;
-  border: 1px dashed var(--line, #cbd5e1);
+  border: 1px dashed var(--line, #d3d2e4);
 }
 
 .nuvoair-skip-box p {
   margin: 0 0 10px;
   font-size: 13px;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
 }
 
 .btn-nuvoair-skip {
   min-height: 44px;
   padding: 8px 18px;
   background: var(--surface, #ffffff);
-  border: 1px solid var(--line, #cbd5e1);
+  border: 1px solid var(--line, #d3d2e4);
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -568,7 +568,7 @@
 
 .btn-nuvoair-skip:hover {
   background: var(--surface-2, #f8fafc);
-  border-color: #94a3b8;
+  border-color: #a09ebc;
 }
 
 /* TRAJECTORY RESULT (STEP 4) */
@@ -598,7 +598,7 @@
   background: var(--surface, #ffffff);
   border-radius: 12px;
   padding: 16px;
-  border: 1px solid var(--line, #e2e8f0);
+  border: 1px solid var(--line, #e7e6ef);
   margin-bottom: 16px;
 }
 
@@ -610,25 +610,25 @@
 
 .score-col .col-label {
   font-size: 11px;
-  color: var(--muted, #64748b);
+  color: var(--muted, #716e8f);
   font-weight: 600;
 }
 
 .score-col .score-number {
   font-size: 24px;
   font-weight: 900;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
 }
 
 .score-col .score-number small {
   font-size: 13px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   font-weight: 600;
 }
 
 .score-bar-bg {
   height: 6px;
-  background: var(--line, #e2e8f0);
+  background: var(--line, #e7e6ef);
   border-radius: 3px;
   overflow: hidden;
   margin: 4px 0;
@@ -654,7 +654,7 @@
 
 .delta-arrow-col .arrow-symbol {
   font-size: 18px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
 }
 
 .delta-badge {
@@ -667,7 +667,7 @@
 
 .trajectory-advice {
   font-size: 13.5px;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
   line-height: 1.5;
   margin: 0;
 }
@@ -704,7 +704,7 @@
 /* MODAL FOOTER */
 .nuvoair-modal-footer {
   padding: 16px 24px;
-  border-top: 1px solid var(--line, #e2e8f0);
+  border-top: 1px solid var(--line, #e7e6ef);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -716,8 +716,8 @@
   min-height: 44px;
   padding: 8px 18px;
   background: transparent;
-  color: var(--ink, #0f172a);
-  border: 1px solid var(--line, #cbd5e1);
+  color: var(--ink, #12102d);
+  border: 1px solid var(--line, #d3d2e4);
   border-radius: 10px;
   font-size: 13.5px;
   font-weight: 700;
@@ -733,7 +733,7 @@
 .btn-step-submit {
   min-height: 44px;
   padding: 10px 22px;
-  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  background: linear-gradient(135deg, #8781f7, #6d66d1);
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -744,7 +744,7 @@
   align-items: center;
   gap: 8px;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+  box-shadow: 0 4px 12px rgba(135, 129, 247, 0.25);
 }
 
 .btn-step-submit {
@@ -753,7 +753,7 @@
 }
 
 .btn-step-next:hover {
-  background: linear-gradient(135deg, #0284c7, #0369a1);
+  background: linear-gradient(135deg, #6d66d1, #5651a9);
 }
 
 .btn-step-submit:hover {
@@ -831,8 +831,8 @@
 
 /* Dark mode theme token overrides */
 [data-theme="dark"] .nuvoair-reassessment-card {
-  background: #1e293b;
-  border-color: rgba(14, 165, 233, 0.4);
+  background: #201c48;
+  border-color: rgba(135, 129, 247, 0.4);
 }
 
 [data-theme="dark"] .header-title,
@@ -851,11 +851,11 @@
 [data-theme="dark"] .nuvoair-modal-header,
 [data-theme="dark"] .nuvoair-wizard-progress,
 [data-theme="dark"] .nuvoair-modal-footer {
-  background: #0f172a;
-  border-color: #334155;
+  background: #12102d;
+  border-color: #3f3c59;
 }
 
 [data-theme="dark"] .nuvoair-modal-dialog {
-  background: #1e293b;
-  border-color: #334155;
+  background: #201c48;
+  border-color: #3f3c59;
 }

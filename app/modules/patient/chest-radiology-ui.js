@@ -352,7 +352,7 @@
       const isCurrentActive = state.activeViewerFile && state.activeViewerFile.id === f.id;
       const thumb = f.previewUrl
         ? `<img src="${escapeHtmlAttr(f.previewUrl)}" alt="Scan" style="width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line);">`
-        : `<div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(14, 165, 164, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px;">🩻</div>`;
+        : `<div style="width: 48px; height: 48px; border-radius: 8px; background: rgba(0, 170, 127, 0.1); display: flex; align-items: center; justify-content: center; font-size: 22px;">🩻</div>`;
 
       return `
         <div class="rad-file-row ${isCurrentActive ? "active-inspect" : ""}" id="rad-file-${f.id}" style="display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1px solid ${isCurrentActive ? "var(--teal)" : "var(--line)"}; border-radius: 12px; background: var(--surface); margin-bottom: 8px; transition: border-color 0.2s;">

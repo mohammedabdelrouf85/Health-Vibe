@@ -81,8 +81,8 @@
       banner.id = "hvIndependentAssessmentBanner";
       banner.className = "hv-independent-banner";
       banner.style.cssText = `
-        background: rgba(14, 165, 233, 0.08);
-        border: 1.5px solid #0ea5e9;
+        background: rgba(135, 129, 247, 0.08);
+        border: 1.5px solid #8781f7;
         border-radius: 14px;
         padding: 16px 20px;
         margin: 16px auto 24px;
@@ -92,7 +92,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 12px;
-        box-shadow: 0 4px 14px rgba(14, 165, 233, 0.08);
+        box-shadow: 0 4px 14px rgba(135, 129, 247, 0.08);
       `;
       container.insertBefore(banner, container.firstChild);
     }
@@ -105,10 +105,10 @@
       <div style="display: flex; align-items: center; gap: 12px;">
         <span style="font-size: 26px;">🔄</span>
         <div>
-          <strong style="color: #0284c7; font-size: 14.5px; display: block;">
+          <strong style="color: #6d66d1; font-size: 14.5px; display: block;">
             ${isEn ? "Independent New Assessment" : "بدء تقييم سريري جديد ومستقل"}
           </strong>
-          <span style="font-size: 12.5px; color: var(--ink, #1e293b);">
+          <span style="font-size: 12.5px; color: var(--ink, #201c48);">
             ${isEn 
               ? "All historical evaluations are preserved intact. This creates an independent new record linked to your baseline."
               : "جميع التقييمات والتقارير السابقة محفوظة وموثقة بالكامل. سيتم إنشاء سجل جديد ومستقل مرتبط بالسجل التاريخي."}
@@ -148,7 +148,7 @@
       modal.setAttribute("aria-modal", "true");
       modal.style.cssText = `
         position: fixed; inset: 0; z-index: 999990;
-        background: rgba(15, 23, 42, 0.75);
+        background: rgba(18, 16, 45, 0.75);
         backdrop-filter: blur(8px);
         display: flex; align-items: center; justify-content: center;
         padding: 16px; overflow-y: auto;
@@ -159,8 +159,8 @@
     modal.innerHTML = `
       <div class="modal-content" style="
         background: var(--surface, #ffffff);
-        color: var(--ink, #0f172a);
-        border: 1px solid var(--line, #e2e8f0);
+        color: var(--ink, #12102d);
+        border: 1px solid var(--line, #e7e6ef);
         border-radius: 20px;
         max-width: 960px;
         width: 100%;
@@ -171,14 +171,14 @@
         position: relative;
         text-align: ${isEn ? 'left' : 'right'};
       ">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--line, #e2e8f0); padding-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--line, #e7e6ef); padding-bottom: 14px;">
           <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 28px;">📊</span>
             <div>
-              <h3 style="margin: 0; font-size: 18px; color: var(--teal, #0d9488);">
+              <h3 style="margin: 0; font-size: 18px; color: var(--teal, #069771);">
                 ${isEn ? "Assessment Comparison & Longitudinal Trends" : "مقارنة التقييمات السريرية والاتجاهات الزمنية"}
               </h3>
-              <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--muted, #64748b);">
+              <p style="margin: 2px 0 0; font-size: 12.5px; color: var(--muted, #716e8f);">
                 ${isEn ? "Tracking physiological changes, report updates, and missing measurements" : "تتبع التغيرات الفسيولوجية وتحديثات التقارير والقياسات المفقودة بدقة"}
               </p>
             </div>
@@ -188,7 +188,7 @@
 
         <div id="comparisonLoadingState" style="text-align: center; padding: 50px 20px;">
           <div class="spinner" style="margin: 0 auto 16px; width: 36px; height: 36px;"></div>
-          <p style="color: var(--muted, #64748b); font-size: 14px;">${isEn ? "Retrieving multi-assessment clinical comparison..." : "جاري استرجاع وتحليل المقارنة السريرية..."}</p>
+          <p style="color: var(--muted, #716e8f); font-size: 14px;">${isEn ? "Retrieving multi-assessment clinical comparison..." : "جاري استرجاع وتحليل المقارنة السريرية..."}</p>
         </div>
 
         <div id="comparisonContentState" style="display: none;"></div>
@@ -372,7 +372,7 @@
 
       if (!deltaObj || deltaObj.isCurrentMissing) {
         measurementRowsHtml += `
-          <tr style="border-bottom: 1px solid var(--line, #e2e8f0);">
+          <tr style="border-bottom: 1px solid var(--line, #e7e6ef);">
             <td style="padding: 12px 14px; font-weight: 600;">
               <div>${isEn ? meta.en : meta.ar}</div>
               <small style="color: var(--muted); font-size: 11px;">${isEn ? 'Standard Unit: ' : 'الوحدة المعيارية: '}<strong>${unit}</strong></small>
@@ -395,7 +395,7 @@
         const curVal = `${deltaObj.currentValue} ${unit}`;
         const prevVal = deltaObj.isPreviousMissing ? (isEn ? 'Unmeasured' : 'غير مسجل') : `${deltaObj.previousValue} ${unit}`;
         
-        let deltaBadge = '<span class="pill" style="background: rgba(100, 116, 139, 0.1); color: #64748b; font-size: 11px;">Stable</span>';
+        let deltaBadge = '<span class="pill" style="background: rgba(113, 110, 143, 0.1); color: #716e8f; font-size: 11px;">Stable</span>';
         if (deltaObj.delta !== null && deltaObj.delta !== 0) {
           const sign = deltaObj.delta > 0 ? "+" : "";
           const isFavorable = (key === "oxygenLevel" && deltaObj.delta > 0) || (key !== "oxygenLevel" && deltaObj.delta < 0);
@@ -410,12 +410,12 @@
         const timingFormatted = deltaObj.timing ? new Date(deltaObj.timing).toLocaleDateString(isEn ? 'en-US' : 'ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : "--";
 
         measurementRowsHtml += `
-          <tr style="border-bottom: 1px solid var(--line, #e2e8f0);">
+          <tr style="border-bottom: 1px solid var(--line, #e7e6ef);">
             <td style="padding: 12px 14px; font-weight: 600;">
               <div>${isEn ? meta.en : meta.ar}</div>
               <small style="color: var(--muted); font-size: 11px;">${isEn ? 'Unit: ' : 'الوحدة: '}<strong>${unit}</strong></small>
             </td>
-            <td style="padding: 12px 14px; font-weight: 700; color: var(--teal, #0d9488);">
+            <td style="padding: 12px 14px; font-weight: 700; color: var(--teal, #069771);">
               <bdi class="bidi-isolate">${curVal}</bdi>
             </td>
             <td style="padding: 12px 14px; color: var(--muted);">
@@ -438,7 +438,7 @@
 
     contentState.innerHTML = `
       <!-- SUMMARY TOP BANNER -->
-      <div style="background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+      <div style="background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e7e6ef); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
           <span style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;">${isEn ? "Comparison Interval" : "فترة المقارنة السريرية"}</span>
           <div style="font-weight: 700; font-size: 14.5px; margin-top: 2px;">
@@ -448,7 +448,7 @@
           </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="solid-button" style="padding: 8px 14px; font-size: 12.5px; background: #0284c7;" onclick="HealthVibes.AssessmentComparisonUI.exportMedicalSummary('${patientId}')">
+          <button type="button" class="solid-button" style="padding: 8px 14px; font-size: 12.5px; background: #6d66d1;" onclick="HealthVibes.AssessmentComparisonUI.exportMedicalSummary('${patientId}')">
             <span>📑</span> ${isEn ? "Export Medical Summary" : "تصدير الملخص السريري"}
           </button>
           <button type="button" class="outline-button" style="padding: 8px 14px; font-size: 12.5px;" onclick="HealthVibes.AssessmentComparisonUI.startIndependentNewAssessment('${latest ? latest.id : ''}')">
@@ -460,7 +460,7 @@
       <!-- SECTION 1: MEASUREMENTS COMPARISON & MISSING METRICS -->
       <div style="margin-bottom: 28px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h4 style="margin: 0; font-size: 15.5px; color: var(--teal, #0d9488); display: flex; align-items: center; gap: 8px;">
+          <h4 style="margin: 0; font-size: 15.5px; color: var(--teal, #069771); display: flex; align-items: center; gap: 8px;">
             <span>📐</span> ${isEn ? "Physiological Measurements & Changes" : "القياسات الفسيولوجية والتغيرات الموثقة"}
           </h4>
           <span style="font-size: 12px; color: var(--muted);">
@@ -468,10 +468,10 @@
           </span>
         </div>
 
-        <div style="overflow-x: auto; border: 1px solid var(--line, #e2e8f0); border-radius: 12px;">
+        <div style="overflow-x: auto; border: 1px solid var(--line, #e7e6ef); border-radius: 12px;">
           <table style="width: 100%; border-collapse: collapse; text-align: ${isEn ? 'left' : 'right'}; font-size: 13.5px;">
             <thead>
-              <tr style="background: var(--surface-2, #f8fafc); border-bottom: 1px solid var(--line, #e2e8f0); color: var(--muted); font-size: 12px;">
+              <tr style="background: var(--surface-2, #f8fafc); border-bottom: 1px solid var(--line, #e7e6ef); color: var(--muted); font-size: 12px;">
                 <th style="padding: 10px 14px;">${isEn ? "Measurement (Metric & Unit)" : "القياس (المؤشر والوحدة)"}</th>
                 <th style="padding: 10px 14px;">${isEn ? "Latest Assessment" : "التقييم الأحدث"}</th>
                 <th style="padding: 10px 14px;">${isEn ? "Previous Assessment" : "التقييم السابق"}</th>
@@ -487,14 +487,14 @@
       </div>
 
       <!-- SECTION 2: APPROVED REPORTS COMPARISON -->
-      <div style="margin-bottom: 28px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 14px; padding: 20px;">
+      <div style="margin-bottom: 28px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e7e6ef); border-radius: 14px; padding: 20px;">
         <h4 style="margin: 0 0 14px; font-size: 15.5px; color: #16a34a; display: flex; align-items: center; gap: 8px;">
           <span>🩺</span> ${isEn ? "Certified Clinical Reports Comparison" : "مقارنة التقارير الطبية المعتمدة"}
         </h4>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
           <!-- Latest Report -->
-          <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 14px;">
+          <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e7e6ef); border-radius: 10px; padding: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong style="color: var(--teal); font-size: 13.5px;">${isEn ? "Latest Approved Report" : "التقرير المعتمد الأحدث"}</strong>
               <span class="pill ${reports.hasLatestReport ? 'ok' : 'pending'}" style="font-size: 10.5px;">
@@ -512,7 +512,7 @@
           </div>
 
           <!-- Previous Report -->
-          <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 14px;">
+          <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e7e6ef); border-radius: 10px; padding: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong style="color: var(--muted); font-size: 13.5px;">${isEn ? "Previous Approved Report" : "التقرير المعتمد السابق"}</strong>
               <span class="pill ${reports.hasPreviousReport ? 'ok' : 'pending'}" style="font-size: 10.5px;">
@@ -532,7 +532,7 @@
 
         <!-- Prescriptions Delta -->
         ${reports.medicationsComparison ? `
-          <div style="margin-top: 14px; background: var(--surface, #ffffff); border: 1px dashed var(--line, #e2e8f0); border-radius: 10px; padding: 12px;">
+          <div style="margin-top: 14px; background: var(--surface, #ffffff); border: 1px dashed var(--line, #e7e6ef); border-radius: 10px; padding: 12px;">
             <div style="font-weight: 700; font-size: 12.5px; margin-bottom: 6px;">💊 ${isEn ? "Prescription & Medication Regimen Changes:" : "التغيرات في الخطة الدوائية الموصوفة:"}</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px;">
               ${reports.medicationsComparison.added?.map(m => `<span class="pill ok">+ ${m} (${isEn ? 'New' : 'جديد'})</span>`).join('') || ''}
@@ -546,7 +546,7 @@
       <!-- SECTION 3: LONGITUDINAL OBSERVATIONAL TREND CHARTS (WITH STRICT SAFETY GUARDRAIL) -->
       <div style="margin-bottom: 28px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-          <h4 style="margin: 0; font-size: 15.5px; color: #0284c7; display: flex; align-items: center; gap: 8px;">
+          <h4 style="margin: 0; font-size: 15.5px; color: #6d66d1; display: flex; align-items: center; gap: 8px;">
             <span>📈</span> ${isEn ? "Longitudinal Physiological Trends" : "المسار والاتجاهات الفسيولوجية عبر الزمن"}
           </h4>
           <span class="pill info" style="font-size: 11px;">
@@ -567,15 +567,15 @@
           </div>
         </div>
 
-        <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 14px; padding: 20px; text-align: center;">
+        <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e7e6ef); border-radius: 14px; padding: 20px; text-align: center;">
           ${chartSvg}
         </div>
       </div>
 
       <!-- SECTION 4: REASSESSMENT REMINDERS (DOCTOR-APPROVED PLAN) -->
-      <div style="margin-bottom: 24px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 14px; padding: 20px;">
+      <div style="margin-bottom: 24px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e7e6ef); border-radius: 14px; padding: 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
-          <h4 style="margin: 0; font-size: 15.5px; color: var(--teal, #0d9488); display: flex; align-items: center; gap: 8px;">
+          <h4 style="margin: 0; font-size: 15.5px; color: var(--teal, #069771); display: flex; align-items: center; gap: 8px;">
             <span>⏰</span> ${isEn ? "Reassessment Reminders & Follow-up Plan" : "تذكيرات إعادة التقييم وخطة المتابعة المعتمدة"}
           </h4>
           <span class="pill ok" style="font-size: 11px;">
@@ -592,7 +592,7 @@
         ${plans.length > 0 ? `
           <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
             ${plans.map(p => `
-              <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e7e6ef); border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>
                   <strong style="color: var(--ink); font-size: 13.5px;">${p.title || (isEn ? "Scheduled Reassessment" : "إعادة تقييم مجدولة")}</strong>
                   <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
@@ -617,7 +617,7 @@
 
         <!-- Doctor Reassessment Scheduler (Visible to Doctors) -->
         ${isDoctor ? `
-          <div style="background: var(--surface, #ffffff); border: 1.5px solid #0d9488; border-radius: 12px; padding: 16px; margin-top: 14px;">
+          <div style="background: var(--surface, #ffffff); border: 1.5px solid #069771; border-radius: 12px; padding: 16px; margin-top: 14px;">
             <strong style="display: block; margin-bottom: 10px; font-size: 13.5px; color: var(--teal);">
               ➕ ${isEn ? "Physician: Schedule New Reassessment Reminder" : "الطبيب: جدولة موعد وتذكير جديد لإعادة التقييم"}
             </strong>
@@ -646,7 +646,7 @@
               <input type="text" id="planInstructionsInput" placeholder="${isEn ? 'e.g. Recheck SpO2 resting and walking; log symptom changes.' : 'مثال: إعادة قياس الأكسجين أثناء الراحة وتدوين أي تغير في السعال.'}" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px;" />
             </div>
             <div style="text-align: ${isEn ? 'right' : 'left'};">
-              <button type="button" class="solid-button" style="padding: 8px 16px; font-size: 13px; background: #0d9488;" onclick="HealthVibes.AssessmentComparisonUI.submitDoctorReassessmentPlan('${patientId}', '${latest ? latest.id : ''}')">
+              <button type="button" class="solid-button" style="padding: 8px 16px; font-size: 13px; background: #069771;" onclick="HealthVibes.AssessmentComparisonUI.submitDoctorReassessmentPlan('${patientId}', '${latest ? latest.id : ''}')">
                 ✅ ${isEn ? "Approve & Schedule Reminder" : "اعتماد الخطة وجدولة التذكير"}
               </button>
             </div>
@@ -702,16 +702,16 @@
         o2Points.push(`${x},${y}`);
         const dateLabel = p.dateLabel || `P${index + 1}`;
         dotsHtml.push(`
-          <circle cx="${x}" cy="${y}" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
-          <text x="${x}" y="${y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">${p.oxygenLevel}%</text>
-          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${dateLabel}</text>
+          <circle cx="${x}" cy="${y}" r="5" fill="#069771" stroke="#ffffff" stroke-width="2"/>
+          <text x="${x}" y="${y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#069771">${p.oxygenLevel}%</text>
+          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#716e8f">${dateLabel}</text>
         `);
       } else {
         // Missing measurement dot
         dotsHtml.push(`
           <circle cx="${x}" cy="${height - padding.bottom}" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
           <text x="${x}" y="${height - padding.bottom - 8}" text-anchor="middle" font-size="9.5" fill="#ef4444">${isEn ? 'Missing' : 'مفقود'}</text>
-          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${p.dateLabel || ''}</text>
+          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#716e8f">${p.dateLabel || ''}</text>
         `);
       }
     });
@@ -721,27 +721,27 @@
     return `
       <svg viewBox="0 0 ${width} ${height}" style="width: 100%; max-width: 800px; height: auto; font-family: inherit;">
         <!-- Background Grid -->
-        <line x1="${padding.left}" y1="${getY(100)}" x2="${width - padding.right}" y2="${getY(100)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-        <text x="${padding.left - 10}" y="${getY(100) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">100%</text>
+        <line x1="${padding.left}" y1="${getY(100)}" x2="${width - padding.right}" y2="${getY(100)}" stroke="#e7e6ef" stroke-dasharray="3,3"/>
+        <text x="${padding.left - 10}" y="${getY(100) + 4}" text-anchor="end" font-size="10" fill="#a09ebc">100%</text>
 
-        <line x1="${padding.left}" y1="${getY(95)}" x2="${width - padding.right}" y2="${getY(95)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-        <text x="${padding.left - 10}" y="${getY(95) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">95%</text>
+        <line x1="${padding.left}" y1="${getY(95)}" x2="${width - padding.right}" y2="${getY(95)}" stroke="#e7e6ef" stroke-dasharray="3,3"/>
+        <text x="${padding.left - 10}" y="${getY(95) + 4}" text-anchor="end" font-size="10" fill="#a09ebc">95%</text>
 
         <line x1="${padding.left}" y1="${getY(90)}" x2="${width - padding.right}" y2="${getY(90)}" stroke="#fca5a5" stroke-dasharray="3,3"/>
         <text x="${padding.left - 10}" y="${getY(90) + 4}" text-anchor="end" font-size="10" fill="#ef4444">90% (Alert)</text>
 
         <!-- Base Axis -->
-        <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#d3d2e4" stroke-width="1.5"/>
 
         <!-- Trend Line -->
-        ${o2Points.length > 1 ? `<polyline fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${o2Polyline}"/>` : ''}
+        ${o2Points.length > 1 ? `<polyline fill="none" stroke="#069771" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${o2Polyline}"/>` : ''}
 
         <!-- Data Dots & Labels -->
         ${dotsHtml.join('')}
 
         <!-- Legend -->
-        <circle cx="${width - padding.right - 140}" cy="15" r="5" fill="#0d9488"/>
-        <text x="${width - padding.right - 128}" y="19" font-size="11" font-weight="600" fill="#0f172a">SpO2 Saturation (%)</text>
+        <circle cx="${width - padding.right - 140}" cy="15" r="5" fill="#069771"/>
+        <text x="${width - padding.right - 128}" y="19" font-size="11" font-weight="600" fill="#12102d">SpO2 Saturation (%)</text>
       </svg>
     `;
   }

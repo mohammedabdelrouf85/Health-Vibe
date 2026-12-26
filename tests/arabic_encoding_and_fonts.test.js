@@ -57,8 +57,8 @@ htmlFiles.forEach(file => {
   const hasGoogleFonts = content.includes('fonts.googleapis.com');
   assert(hasGoogleFonts, `${file} must link to Google Fonts`);
 
-  const hasCairoOrTajawal = /family=.*(?:Cairo|Tajawal)/i.test(content) || content.includes('styles.css');
-  assert(hasCairoOrTajawal, `${file} must reference Cairo or Tajawal Google Font`);
+  const hasCairoOrTajawal = /family=.*(?:Alexandria|Cairo|Tajawal)/i.test(content) || content.includes('styles.css');
+  assert(hasCairoOrTajawal, `${file} must reference an Arabic Google Font (Alexandria, Cairo or Tajawal)`);
 });
 console.log(`  ✓ All ${htmlFiles.length} HTML files link to Arabic-supporting Google Fonts.\n`);
 
@@ -74,12 +74,12 @@ const stylesContent = fs.readFileSync(stylesPath, 'utf8');
 assert(stylesContent.startsWith('@charset "UTF-8";'), 'styles.css must start with @charset "UTF-8";');
 
 // 3b. @import for Cairo and Tajawal
-assert(stylesContent.includes('@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap");'),
-  'styles.css must import Cairo and Tajawal fonts');
+assert(stylesContent.includes('@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap");'),
+  'styles.css must import the Alexandria font');
 
 // 3c. font-family prioritizing Cairo and Tajawal
 assert(stylesContent.includes('"Cairo", "Tajawal"'), 'styles.css :root must include Cairo and Tajawal in font-family');
-assert(stylesContent.includes('--font-sans: "Cairo", "Tajawal"'), 'styles.css --font-sans must prioritize Cairo & Tajawal');
+assert(stylesContent.includes('--font-sans: "HV Icons", Alexandria, "Cairo", "Tajawal"'), 'styles.css --font-sans must put Alexandria first, then Cairo and Tajawal');
 assert(stylesContent.includes("body.print-lang-ar"), 'styles.css must define print-lang-ar typography');
 console.log('  ✓ app/styles.css declares UTF-8 charset, imports Cairo/Tajawal, and sets fallback typography.\n');
 

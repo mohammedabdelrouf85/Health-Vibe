@@ -11,7 +11,7 @@
 
 .ai-monitoring-panel {
   margin-top: 24px;
-  background: var(--surface, #121824);
+  background: var(--surface, #12102d);
   border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
   border-radius: var(--radius-lg, 16px);
   padding: 24px;
@@ -26,7 +26,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #10b981, #06b6d4, #8b5cf6, #3b82f6);
+  background: linear-gradient(90deg, #10b981, #918ff3, #8b5cf6, #7664fc);
 }
 
 /* Header & Controls */
@@ -59,7 +59,7 @@
 .ai-mon-subtitle {
   margin: 4px 0 0;
   font-size: 13px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
 }
 
 .ai-status-pulse {
@@ -113,8 +113,8 @@
 
 .ai-mon-select:focus,
 .ai-mon-select:hover {
-  border-color: var(--primary, #09b8b6);
-  background: rgba(9, 184, 182, 0.08);
+  border-color: var(--primary, #09bd8e);
+  background: rgba(9, 189, 142, 0.08);
 }
 
 .ai-mon-search {
@@ -130,8 +130,8 @@
 }
 
 .ai-mon-search:focus {
-  border-color: var(--primary, #09b8b6);
-  box-shadow: 0 0 0 3px rgba(9, 184, 182, 0.15);
+  border-color: var(--primary, #09bd8e);
+  box-shadow: 0 0 0 3px rgba(9, 189, 142, 0.15);
 }
 
 .ai-time-pill-btn {
@@ -141,7 +141,7 @@
   border-radius: 20px;
   border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
   background: transparent;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -152,9 +152,9 @@
 }
 
 .ai-time-pill-btn.active {
-  background: rgba(9, 184, 182, 0.15);
-  border-color: #09b8b6;
-  color: #09b8b6;
+  background: rgba(9, 189, 142, 0.15);
+  border-color: #09bd8e;
+  color: #09bd8e;
   font-weight: 700;
 }
 
@@ -200,9 +200,9 @@
 }
 
 .ai-metric-icon-emerald { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-.ai-metric-icon-blue    { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.ai-metric-icon-blue    { background: rgba(118, 100, 252, 0.12); color: #7664fc; }
 .ai-metric-icon-purple  { background: rgba(139, 92, 246, 0.12); color: #8b5cf6; }
-.ai-metric-icon-teal    { background: rgba(9, 184, 182, 0.12); color: #09b8b6; }
+.ai-metric-icon-teal    { background: rgba(9, 189, 142, 0.12); color: #09bd8e; }
 .ai-metric-icon-amber   { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
 .ai-metric-icon-rose    { background: rgba(244, 63, 94, 0.12); color: #f43f5e; }
 
@@ -221,7 +221,7 @@
 .ai-metric-label {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   margin-bottom: 2px;
 }
 
@@ -240,12 +240,12 @@
 
 .ai-metric-target {
   font-size: 11px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
 }
 
 .ai-metric-subtext {
   font-size: 11.5px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   margin-top: 4px;
   line-height: 1.4;
 }
@@ -315,8 +315,8 @@
 }
 
 .cm-cell-tn {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.25);
+  background: rgba(118, 100, 252, 0.08);
+  border: 1px solid rgba(118, 100, 252, 0.25);
 }
 
 .cm-cell-fp {
@@ -336,7 +336,7 @@
 }
 
 .cm-cell-tp .cm-cell-val { color: #10b981; }
-.cm-cell-tn .cm-cell-val { color: #3b82f6; }
+.cm-cell-tn .cm-cell-val { color: #7664fc; }
 .cm-cell-fp .cm-cell-val { color: #f59e0b; }
 .cm-cell-fn .cm-cell-val { color: #ef4444; }
 
@@ -348,7 +348,7 @@
 
 .cm-cell-desc {
   font-size: 11px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   margin-top: 2px;
 }
 
@@ -371,7 +371,7 @@
   background: rgba(255, 255, 255, 0.04);
   padding: 12px 14px;
   font-weight: 700;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   white-space: nowrap;
 }
@@ -456,7 +456,7 @@
   max-width: 780px;
   max-height: 90vh;
   overflow-y: auto;
-  background: var(--surface, #121824);
+  background: var(--surface, #12102d);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 18px;
   padding: 24px;
@@ -482,7 +482,7 @@
   background: transparent;
   border: none;
   font-size: 22px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;

@@ -18,16 +18,16 @@
             <button type="button" class="solid-button" onclick="showScreen('kpi')" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
               <span>📊</span> لوحة مؤشرات الأداء (KPIs)
             </button>
-            <button type="button" class="solid-button" onclick="document.getElementById('adminAiMonitoringPanelContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #0d9488);">
+            <button type="button" class="solid-button" onclick="document.getElementById('adminAiMonitoringPanelContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #10b981, #069771);">
               <span>🤖</span> مراقبة نماذج الذكاء الاصطناعي
             </button>
-            <button type="button" class="solid-button" onclick="document.getElementById('adminModelRegistryContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0284c7, #0ea5e9);">
+            <button type="button" class="solid-button" onclick="document.getElementById('adminModelRegistryContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #6d66d1, #8781f7);">
               <span>📜</span> سجل إصدارات النماذج والتبديل الآمن
             </button>
-            <button type="button" class="solid-button" onclick="document.getElementById('adminUsageConversionAnalyticsPanel')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0d9488, #059669);">
+            <button type="button" class="solid-button" onclick="document.getElementById('adminUsageConversionAnalyticsPanel')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #069771, #059669);">
               <span>📈</span> تحليلات الاستخدام والتحويل
             </button>
-            <button type="button" class="solid-button" onclick="document.getElementById('adminClinicalCmsContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #0f766e, #0d9488);">
+            <button type="button" class="solid-button" onclick="document.getElementById('adminClinicalCmsContainer')?.scrollIntoView({behavior: 'smooth'})" style="padding: 8px 16px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(135deg, #2a765c, #069771);">
               <span>📚</span> إدارة التوصيات الطبية (Clinical CMS)
             </button>
           </div>
@@ -70,12 +70,12 @@
             <strong id="adminKpiCompletionRate" style="color: #10b981;">--%</strong>
             <small id="adminKpiCompletionSub" style="color: #10b981;">الهدف: <bdi class="bidi-isolate">≥ 90%</bdi></small>
           </article>
-          <article style="border: 1px solid rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.04);">
+          <article style="border: 1px solid rgba(118, 100, 252, 0.3); background: rgba(118, 100, 252, 0.04);">
             <span>سرعة الاستجابة (KPI)</span>
-            <strong id="adminKpiResponseTime" style="color: #3b82f6;">-- دقيقة</strong>
-            <small id="adminKpiResponseSub" style="color: #3b82f6;">SLA: <bdi class="bidi-isolate">&lt; 30 دقيقة</bdi></small>
+            <strong id="adminKpiResponseTime" style="color: #7664fc;">-- دقيقة</strong>
+            <small id="adminKpiResponseSub" style="color: #7664fc;">SLA: <bdi class="bidi-isolate">&lt; 30 دقيقة</bdi></small>
           </article>
-          <article style="border: 1px solid rgba(9, 184, 182, 0.3); background: rgba(9, 184, 182, 0.04);">
+          <article style="border: 1px solid rgba(9, 189, 142, 0.3); background: rgba(9, 189, 142, 0.04);">
             <span>زمن استخراج التقرير (TAT)</span>
             <strong id="adminKpiTurnaroundTime" style="color: var(--teal);">-- دقيقة</strong>
             <small id="adminKpiTurnaroundSub" style="color: var(--teal);">الهدف: <bdi class="bidi-isolate">&lt; 2 ساعة</bdi></small>
@@ -126,7 +126,7 @@
               <small id="adminDistNormalPct" style="font-size: 11.5px; color: var(--muted); margin-top: 4px; display: block;">0% من الحالات</small>
             </div>
 
-            <div style="padding: 14px; background: rgba(9, 184, 182, 0.06); border: 1px solid rgba(9, 184, 182, 0.2); border-radius: 12px;">
+            <div style="padding: 14px; background: rgba(9, 189, 142, 0.06); border: 1px solid rgba(9, 189, 142, 0.2); border-radius: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                 <span style="font-size: 13px; font-weight: 700; color: var(--teal);">👨‍⚕️ تقارير معتمدة ومكتملة</span>
                 <strong id="adminDistApprovedCount" style="font-size: 16px; color: var(--teal);">0</strong>
@@ -370,7 +370,7 @@
             </div>
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">هدف زمن الاستعادة (RTO)</div>
-              <div style="font-size: 20px; font-weight: 800; color: #38bdf8; margin-top: 4px;"><bdi class="bidi-isolate">&lt; 30 دقيقة</bdi></div>
+              <div style="font-size: 20px; font-weight: 800; color: #b49efa; margin-top: 4px;"><bdi class="bidi-isolate">&lt; 30 دقيقة</bdi></div>
               <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">تخزين متعدد المناطق</div>
             </div>
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
@@ -646,7 +646,7 @@
               <button type="button" class="outline-button" onclick="exportAdminOperationalReportCsv()" id="btnExportOperationalReportCsv" style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
                 📥 <span data-i18n="appointments.opRepExportCsv">تصدير تقرير CSV</span>
               </button>
-              <button type="button" class="outline-button" onclick="exportAdminOperationalReportPdf()" id="btnExportOperationalReportPdf" style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; border-color: #3b82f6; color: #60a5fa;">
+              <button type="button" class="outline-button" onclick="exportAdminOperationalReportPdf()" id="btnExportOperationalReportPdf" style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; border-color: #7664fc; color: #908bfe;">
                 📄 <span data-i18n="appointments.opRepExportPdf">تصدير تقرير PDF</span>
               </button>
             </div>
@@ -775,14 +775,14 @@
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.telehealthRatio">نسبة الكشف عن بُعد</div>
-              <div id="adminApptTelehealthRatio" style="font-size: 22px; font-weight: 800; color: #38bdf8; margin-top: 4px;">--%</div>
+              <div id="adminApptTelehealthRatio" style="font-size: 22px; font-weight: 800; color: #b49efa; margin-top: 4px;">--%</div>
               <div id="adminApptModalityBreakdown" style="font-size: 11px; color: var(--muted); margin-top: 2px;">حضوري: --% | عن بُعد: --%</div>
-              <div id="adminApptConsultationBreakdown" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">فيديو: --% | عيادة: --% | متابعة: --%</div>
+              <div id="adminApptConsultationBreakdown" style="font-size: 10.5px; color: #a09ebc; margin-top: 2px;">فيديو: --% | عيادة: --% | متابعة: --%</div>
             </div>
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.commuteReliefAdoptionRate">تخفيف زحام الطرق (عن بُعد)</div>
-              <div id="adminApptCommuteReliefRate" style="font-size: 22px; font-weight: 800; color: #06b6d4; margin-top: 4px;">--%</div>
+              <div id="adminApptCommuteReliefRate" style="font-size: 22px; font-weight: 800; color: #918ff3; margin-top: 4px;">--%</div>
               <div id="adminApptCommuteHoursSaved" style="font-size: 11px; color: var(--muted); margin-top: 2px;">0 ساعة زحام موفرة (القاهرة والجيزة)</div>
             </div>
 
@@ -806,7 +806,7 @@
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="appointments.cancellationRate">معدل الإلغاء</div>
-              <div id="adminApptCancellationRate" style="font-size: 22px; font-weight: 800; color: #94a3b8; margin-top: 4px;">--%</div>
+              <div id="adminApptCancellationRate" style="font-size: 22px; font-weight: 800; color: #a09ebc; margin-top: 4px;">--%</div>
               <div id="adminApptCancellationCount" style="font-size: 11px; color: var(--muted); margin-top: 2px;">0 إلغاء</div>
             </div>
 
@@ -854,19 +854,19 @@
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorMedicalViewer.highZoomUtilization">معدل التكبير الفائق (≥2.0x)</div>
-              <div id="adminViewerHighZoomRate" style="font-size: 22px; font-weight: 800; color: #38bdf8; margin-top: 4px;">--%</div>
+              <div id="adminViewerHighZoomRate" style="font-size: 22px; font-weight: 800; color: #b49efa; margin-top: 4px;">--%</div>
               <div id="adminViewerHighZoomCount" style="font-size: 11px; color: var(--muted); margin-top: 2px;">فحص تفصيلي عالي الدقة</div>
             </div>
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorMedicalViewer.diagnosticToolAdoption">استخدام الأدوات المتقدمة</div>
               <div id="adminViewerToolAdoptionRate" style="font-size: 22px; font-weight: 800; color: #a855f7; margin-top: 4px;">--%</div>
-              <div id="adminViewerToolDistribution" style="font-size: 10.5px; color: #94a3b8; margin-top: 2px;">عدسة مكبرة | فلاتر العظام | عكس الألوان</div>
+              <div id="adminViewerToolDistribution" style="font-size: 10.5px; color: #a09ebc; margin-top: 2px;">عدسة مكبرة | فلاتر العظام | عكس الألوان</div>
             </div>
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorMedicalViewer.avgInspectionTime">متوسط وقت قراءة الفحص</div>
-              <div id="adminViewerAvgDuration" style="font-size: 22px; font-weight: 800; color: var(--teal, #0d9488); margin-top: 4px;">-- ثانية</div>
+              <div id="adminViewerAvgDuration" style="font-size: 22px; font-weight: 800; color: var(--teal, #069771); margin-top: 4px;">-- ثانية</div>
               <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">زمن استعراض الأشعة لكل ملف</div>
             </div>
 
@@ -1049,8 +1049,8 @@
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">الحالات المفروزة بالمركز</span>
-              <strong id="clinicDirectorTriagedCount" style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">342 حالة</strong>
-              <small style="color: #06b6d4; font-size: 11px;">فرز سريري مكتمل</small>
+              <strong id="clinicDirectorTriagedCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">342 حالة</strong>
+              <small style="color: #918ff3; font-size: 11px;">فرز سريري مكتمل</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
@@ -1143,8 +1143,8 @@
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">تقارير مطبوعة بالشعار المزدوج</span>
-              <strong id="coBrandReportsCount" style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">1,840 تقرير</strong>
-              <small style="color: #06b6d4; font-size: 11px;">PDF سريري معتمد</small>
+              <strong id="coBrandReportsCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">1,840 تقرير</strong>
+              <small style="color: #918ff3; font-size: 11px;">PDF سريري معتمد</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
@@ -1211,29 +1211,29 @@
               <span class="pill info" style="font-size: 11px;">معاينة حية للمريض والطباعة</span>
             </div>
             
-            <div id="coBrandLiveHeaderSimulator" style="background: #ffffff; color: #1e293b; padding: 18px 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #06b6d4;">
+            <div id="coBrandLiveHeaderSimulator" style="background: #ffffff; color: #201c48; padding: 18px 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #918ff3;">
               <!-- Left: Clinic Brand -->
               <div style="display: flex; align-items: center; gap: 12px;">
-                <img id="coBrandSimClinicLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>" alt="Clinic Logo" style="height: 44px; max-width: 140px; object-fit: contain; border-radius: 6px; padding: 2px; border: 1px solid #e2e8f0;">
+                <img id="coBrandSimClinicLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>" alt="Clinic Logo" style="height: 44px; max-width: 140px; object-fit: contain; border-radius: 6px; padding: 2px; border: 1px solid #e7e6ef;">
                 <div>
-                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 700;">مجمع النيل الطبي التخصصي</h4>
-                  <small id="coBrandSimClinicBranch" style="color: #64748b; font-size: 11.5px;">الفرع الرئيسي • القاهرة</small>
+                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #12102d; font-weight: 700;">مجمع النيل الطبي التخصصي</h4>
+                  <small id="coBrandSimClinicBranch" style="color: #716e8f; font-size: 11.5px;">الفرع الرئيسي • القاهرة</small>
                 </div>
               </div>
 
               <!-- Center: Powered by Divider -->
-              <div style="text-align: center; padding: 0 16px; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;">
-                <span style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; font-weight: 700;">شراكة سريرية معتمدة</span>
-                <div style="font-size: 12px; font-weight: 600; color: #0284c7; margin-top: 2px;">Co-Branded AI Health System</div>
+              <div style="text-align: center; padding: 0 16px; border-left: 1px solid #e7e6ef; border-right: 1px solid #e7e6ef;">
+                <span style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #a09ebc; font-weight: 700;">شراكة سريرية معتمدة</span>
+                <div style="font-size: 12px; font-weight: 600; color: #6d66d1; margin-top: 2px;">Co-Branded AI Health System</div>
               </div>
 
               <!-- Right: HealthVibe AI Logo -->
               <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="text-align: right;">
-                  <h4 style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 800;">HealthVibe AI</h4>
+                  <h4 style="margin: 0; font-size: 15px; color: #12102d; font-weight: 800;">HealthVibe AI</h4>
                   <small style="color: #10b981; font-weight: 600; font-size: 11px;">معتمد سريرياً • Clinical SLA</small>
                 </div>
-                <div style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #06b6d4, #3b82f6); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: bold;">
+                <div style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #918ff3, #7664fc); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: bold;">
                   🩺
                 </div>
               </div>
@@ -1273,8 +1273,8 @@
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);" data-i18n="appointments.roiCalcNoShowRecoveredRevenue">العائد المالي المسترد من منع غياب المرضى (EGP)</span>
-              <strong id="adminRoiRevenueGain" style="font-size: 22px; color: #06b6d4; display: block; margin: 4px 0;">+54,800 ج.م</strong>
-              <small style="color: #06b6d4; font-size: 11px;">استرداد ~137 موعد مهدر شهرياً</small>
+              <strong id="adminRoiRevenueGain" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">+54,800 ج.م</strong>
+              <small style="color: #918ff3; font-size: 11px;">استرداد ~137 موعد مهدر شهرياً</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
@@ -1313,7 +1313,7 @@
               <div style="background: var(--surface-2); padding: 12px 14px; border-radius: 10px; border: 1px solid var(--line);">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                   <label for="adminInputPatients" style="font-size: 12.5px; font-weight: 600; color: var(--ink);">حالات الكشف اليومية / طبيب:</label>
-                  <span id="adminValPatients" style="font-size: 13px; font-weight: 700; color: #06b6d4;">35 كشف/يوم</span>
+                  <span id="adminValPatients" style="font-size: 13px; font-weight: 700; color: #918ff3;">35 كشف/يوم</span>
                 </div>
                 <input type="range" id="adminInputPatients" min="10" max="120" value="35" step="5" oninput="updateAdminRoiCalculator()" style="width: 100%; cursor: pointer;">
                 <div style="display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 4px;">
@@ -1339,7 +1339,7 @@
             </div>
 
             <!-- Egyptian Market Benchmark Formula Summary Box -->
-            <div id="adminRoiBreakdownBox" style="margin-top: 14px; background: rgba(9, 184, 182, 0.08); border: 1px solid rgba(9, 184, 182, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--ink); line-height: 1.6;">
+            <div id="adminRoiBreakdownBox" style="margin-top: 14px; background: rgba(9, 189, 142, 0.08); border: 1px solid rgba(9, 189, 142, 0.25); border-radius: 8px; padding: 10px 14px; font-size: 12px; color: var(--ink); line-height: 1.6;">
               💡 <strong>معادلة العائد التشغيلي:</strong> مبني على 26 يوم عمل شهرياً (إجمالي 2,730 كشف بالمركز). استرداد نسبة 5% من المواعيد الضائعة يحقق <strong>+54,800 ج.م شهرياً</strong> إيراد مسترد مباشرة، وتوفير <strong>455 ساعة</strong> من أوقات الانتظار والتوثيق اليدوي.
             </div>
           </div>

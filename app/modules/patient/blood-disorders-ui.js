@@ -43,10 +43,10 @@
 
   const CATEGORY_META = {
     THROMBOSIS: { icon: "🩸", labelEn: "Venous / Arterial Thrombosis", labelAr: "التخثر وتجلط الأوردة والشرايين", color: "#f06060" },
-    THROMBOPHILIA: { icon: "🧬", labelEn: "Thrombophilia & Hypercoagulability", labelAr: "أهبة التخثر وفرط التجلط", color: "#818cf8" },
-    ANTICOAGULATION: { icon: "💊", labelEn: "Anticoagulation Monitoring", labelAr: "متابعة أدوية السيولة ومضادات التخثر", color: "#09b8b6" },
+    THROMBOPHILIA: { icon: "🧬", labelEn: "Thrombophilia & Hypercoagulability", labelAr: "أهبة التخثر وفرط التجلط", color: "#867efc" },
+    ANTICOAGULATION: { icon: "💊", labelEn: "Anticoagulation Monitoring", labelAr: "متابعة أدوية السيولة ومضادات التخثر", color: "#09bd8e" },
     BLEEDING: { icon: "🩹", labelEn: "Coagulopathies & Bleeding Disorders", labelAr: "اضطرابات النزف واعتلالات التخثر", color: "#f0b429" },
-    PLATELET: { icon: "🔬", labelEn: "Platelet Disorders & Thrombocytopenia", labelAr: "اضطرابات ونقص الصفائح الدموية", color: "#38bdf8" }
+    PLATELET: { icon: "🔬", labelEn: "Platelet Disorders & Thrombocytopenia", labelAr: "اضطرابات ونقص الصفائح الدموية", color: "#b49efa" }
   };
 
   /**
@@ -131,7 +131,7 @@
 
     return `
       <div class="conditions-registry-container">
-        <div style="background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+        <div style="background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
           <h4 style="margin: 0 0 4px; font-size: 14px; color: var(--teal-2); display: flex; align-items: center; gap: 6px;">
             <span>🛡️</span> ${isEn ? "Multi-Condition Medical Foundation Notice" : "تنبيه التأسيس السريري متعدد الحالات"}
           </h4>
@@ -263,7 +263,7 @@
       } else if (obs.reviewStatus === "REJECTED") {
         statusBadge = `<span class="pill rejected" style="font-size: 11px; background: rgba(239, 68, 68, 0.15); color: #dc2626; border: 1px solid #ef4444;">❌ ${isEn ? "Rejected" : "مرفوض"}</span>`;
       } else if (obs.reviewStatus === "SUPERSEDED") {
-        statusBadge = `<span class="pill superseded" style="font-size: 11px; background: rgba(100, 116, 139, 0.15); color: #475569; border: 1px solid #64748b;">⚪ ${isEn ? "Superseded" : "مستبدل"}</span>`;
+        statusBadge = `<span class="pill superseded" style="font-size: 11px; background: rgba(113, 110, 143, 0.15); color: #52506d; border: 1px solid #716e8f;">⚪ ${isEn ? "Superseded" : "مستبدل"}</span>`;
       } else {
         // UNVERIFIED
         statusBadge = `<span class="pill pending" style="font-size: 11px; background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid #f59e0b;">⏳ ${isEn ? "Unverified" : "غير موثق (بانتظار المراجعة)"}</span>`;
@@ -364,14 +364,14 @@
             <button type="button" class="btn btn-outline" id="btnRefreshBdModule" style="padding: 7px 12px; font-size: 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); cursor: pointer;">
               🔄 ${isEn ? "Refresh" : "تحديث"}
             </button>
-            <button type="button" class="btn btn-primary" id="btnNewBdCase" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #07191b; font-weight: 600; border: none; cursor: pointer;">
+            <button type="button" class="btn btn-primary" id="btnNewBdCase" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #100e2a; font-weight: 600; border: none; cursor: pointer;">
               ➕ ${isEn ? "New Case Intake" : "تسجيل حالة جديدة"}
             </button>
           </div>
         </div>
 
         <!-- Non-Diagnostic Human Oversight Notice -->
-        <div class="bd-boundary-alert" role="note" style="background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
+        <div class="bd-boundary-alert" role="note" style="background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
           <span style="font-size: 18px; line-height: 1;" aria-hidden="true">🛡️</span>
           <div style="font-size: 12px; line-height: 1.5; color: var(--ink);">
             <strong>${isEn ? "Clinical Boundary & Non-Diagnostic Oversight:" : "إطار الأمان السريري والإشراف الطبي:"}</strong>
@@ -385,13 +385,13 @@
 
         <!-- Navigation Tabs -->
         <div class="bd-tabs" style="display: flex; gap: 8px; border-bottom: 1.5px solid var(--line); margin-bottom: 18px; padding-bottom: 6px; overflow-x: auto;">
-          <button type="button" class="bd-tab-btn ${activeTab === 'conditions' ? 'active' : ''}" data-bd-tab="conditions" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'conditions' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'conditions' ? '#07191b' : 'var(--muted)'}; cursor: pointer;">
+          <button type="button" class="bd-tab-btn ${activeTab === 'conditions' ? 'active' : ''}" data-bd-tab="conditions" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'conditions' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'conditions' ? '#100e2a' : 'var(--muted)'}; cursor: pointer;">
             📑 ${isEn ? "Supported Conditions Registry" : "المكتبة السريرية لحالات الدم"}
           </button>
-          <button type="button" class="bd-tab-btn ${activeTab === 'observations' ? 'active' : ''}" data-bd-tab="observations" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'observations' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'observations' ? '#07191b' : 'var(--muted)'}; cursor: pointer;">
+          <button type="button" class="bd-tab-btn ${activeTab === 'observations' ? 'active' : ''}" data-bd-tab="observations" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'observations' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'observations' ? '#100e2a' : 'var(--muted)'}; cursor: pointer;">
             🧪 ${isEn ? "Clinical Observations & Lab Data" : "الملاحظات والتحاليل السريرية"}
           </button>
-          <button type="button" class="bd-tab-btn ${activeTab === 'cases' ? 'active' : ''}" data-bd-tab="cases" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'cases' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'cases' ? '#07191b' : 'var(--muted)'}; cursor: pointer;">
+          <button type="button" class="bd-tab-btn ${activeTab === 'cases' ? 'active' : ''}" data-bd-tab="cases" style="padding: 8px 14px; font-size: 13px; font-weight: 600; border-radius: 8px; border: none; background: ${activeTab === 'cases' ? 'var(--teal)' : 'transparent'}; color: ${activeTab === 'cases' ? '#100e2a' : 'var(--muted)'}; cursor: pointer;">
             📋 ${isEn ? "Clinical Cases & Intake Records" : "سجلات الحالات والتقارير"}
           </button>
         </div>
@@ -458,7 +458,7 @@
           </div>
 
           ${c.clinicalDiagnosis ? `
-            <div style="font-size: 12px; color: var(--teal); margin-bottom: 10px; padding: 6px 10px; background: rgba(9,184,182,0.08); border-radius: 6px;">
+            <div style="font-size: 12px; color: var(--teal); margin-bottom: 10px; padding: 6px 10px; background: rgba(9,189,142,0.08); border-radius: 6px;">
               <strong>👨‍⚕️ ${isEn ? "Physician Diagnosis: " : "تشخيص الطبيب المعالج: "}</strong>
               <span>${escapeHtml(c.clinicalDiagnosis)}</span>
               ${c.reportRef ? `<span style="margin-inline-start: 6px; font-family: monospace;">(#${escapeHtml(c.reportRef)})</span>` : ''}

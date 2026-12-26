@@ -165,7 +165,7 @@
         </section>
 
         <!-- Quick Presets Toolbar -->
-        <section class="schedule-section-card" style="padding: 14px 18px; background: rgba(9, 184, 182, 0.05); border-color: rgba(9, 184, 182, 0.2);">
+        <section class="schedule-section-card" style="padding: 14px 18px; background: rgba(9, 189, 142, 0.05); border-color: rgba(9, 189, 142, 0.2);">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="font-size: 16px;">⚡</span>
@@ -498,7 +498,7 @@
               </div>
               <div class="preview-metrics-item">
                 <span class="preview-metrics-label">${isEn ? 'Evening Slots' : 'مسائية'}</span>
-                <span class="preview-metrics-value" id="previewEveningVal" style="color: #3b82f6;">${slotPreview.eveningCount || 0}</span>
+                <span class="preview-metrics-value" id="previewEveningVal" style="color: #7664fc;">${slotPreview.eveningCount || 0}</span>
               </div>
             </div>
 

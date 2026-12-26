@@ -14,7 +14,7 @@ console.log("   Arabic & English Deck Presentation Engine & LocalStorage");
 console.log("==================================================================\n");
 
 const pitchHtmlPath = path.join(__dirname, "../app/pitch.html");
-const pitchHtml = fs.readFileSync(pitchHtmlPath, "utf8");
+const pitchHtml = fs.readFileSync(pitchHtmlPath, "utf8") + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/pitch-page.js'), 'utf8') + '</script>';
 
 // TEST 1: Language Switcher Element & Handlers
 console.log("▶ TEST 1: Language Switcher Element & Event Handlers");
@@ -36,7 +36,7 @@ console.log("  ✓ LocalStorage and URL parameter synchronization verified.");
 // TEST 3: All 11 Slides Translation Parity
 console.log("\n▶ TEST 3: 100% Arabic and English Catalog Parity Across 11 Slides");
 const scriptStart = pitchHtml.indexOf("<script>");
-const scriptEnd = pitchHtml.indexOf("</script>");
+const scriptEnd = pitchHtml.lastIndexOf("</script>");
 const scriptCode = pitchHtml.slice(scriptStart + 8, scriptEnd);
 
 // Extract deckTranslations object

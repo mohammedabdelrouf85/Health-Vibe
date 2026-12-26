@@ -4,26 +4,26 @@
  */
 
 :root {
-  --qshare-teal: #0d9488;
-  --qshare-teal-dark: #0f766e;
-  --qshare-teal-light: #ccfbf1;
+  --qshare-teal: #069771;
+  --qshare-teal-dark: #2a765c;
+  --qshare-teal-light: #efedfe;
   --qshare-bg: #ffffff;
   --qshare-surface: #f8fafc;
-  --qshare-border: #e2e8f0;
-  --qshare-text: #0f172a;
-  --qshare-muted: #64748b;
+  --qshare-border: #e7e6ef;
+  --qshare-text: #12102d;
+  --qshare-muted: #716e8f;
   --qshare-whatsapp: #25d366;
 }
 
 body.dark-mode, [data-theme="dark"], body.dark {
-  --qshare-teal: #14b8a6;
-  --qshare-teal-dark: #2dd4bf;
-  --qshare-teal-light: rgba(20, 184, 166, 0.15);
-  --qshare-bg: #1e293b;
-  --qshare-surface: #0f172a;
-  --qshare-border: #334155;
+  --qshare-teal: #02bb8c;
+  --qshare-teal-dark: #31d7a4;
+  --qshare-teal-light: rgba(2, 187, 140, 0.15);
+  --qshare-bg: #201c48;
+  --qshare-surface: #12102d;
+  --qshare-border: #3f3c59;
   --qshare-text: #f8fafc;
-  --qshare-muted: #94a3b8;
+  --qshare-muted: #a09ebc;
   --qshare-whatsapp: #22c55e;
 }
 
@@ -61,7 +61,7 @@ body.dark-mode, [data-theme="dark"], body.dark {
 .quick-share-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(18, 16, 45, 0.65);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   display: flex;

@@ -718,14 +718,14 @@ function loadErrorHandlerInSandbox() {
     assert.ok(stylesContent.includes(".friendly-close-btn:focus-visible"), ":focus-visible on close button");
     assert.ok(stylesContent.includes(".friendly-retry-btn:focus-visible"), ":focus-visible on retry button");
     assert.ok(stylesContent.includes(".friendly-primary-action-btn:focus-visible"), ":focus-visible on primary action button");
-    assert.ok(stylesContent.includes("outline: 2px solid var(--teal, #09b8b6) !important;"), "Must declare 2px teal outline in dark theme");
+    assert.ok(stylesContent.includes("outline: 2px solid var(--teal, #09bd8e) !important;"), "Must declare 2px teal outline in dark theme");
     assert.ok(stylesContent.includes("outline-offset: 2px !important;"), "Must declare 2px outline offset");
   });
 
   await runTest("Light theme declares high-contrast focus outlines and accessible close button", () => {
     assert.ok(stylesContent.includes("html.hv-theme-light body .friendly-close-btn"), "Light theme close button style");
     assert.ok(stylesContent.includes("html.hv-theme-light body .friendly-close-btn:focus-visible"), "Light theme close button focus-visible");
-    assert.ok(stylesContent.includes("outline: 2px solid #0f766e !important;"), "Light theme must use WCAG AA compliant #0f766e teal outline");
+    assert.ok(stylesContent.includes("outline: 2px solid #2a765c !important;"), "Light theme must use WCAG AA compliant #2a765c green outline");
   });
 
   // =========================================================================

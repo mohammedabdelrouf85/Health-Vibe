@@ -50,7 +50,7 @@
 
 /* Online Success State */
 .connection-banner--online {
-  background: linear-gradient(135deg, #064e3b, var(--conn-online-bg));
+  background: linear-gradient(135deg, #0a4e3a, var(--conn-online-bg));
   border-bottom: 2px solid var(--conn-online-border);
 }
 
@@ -116,7 +116,7 @@
 }
 
 .connection-banner-btn-retry:hover {
-  background: #f1f5f9;
+  background: #f4f3fc;
 }
 
 .connection-banner-btn-dismiss {

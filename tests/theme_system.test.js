@@ -17,7 +17,7 @@ console.log('▶ TEST 1: Dark Mode Default Setup in HTML and CSS');
 assert(htmlContent.includes('<body class="dark">'), 'body must start with class="dark"');
 assert(bootstrapContent.includes('var themeDefaultVersion = "2026-09-25-dark-v5";'), 'bootstrap.js has dark-v5 version');
 assert(appJsContent.includes('const themeDefaultVersion = "2026-09-25-dark-v5";'), 'app.js has dark-v5 version');
-assert(cssContent.includes('--bg: #07191b;'), 'Dark background variable in root');
+assert(cssContent.includes('--bg: #100e2a;'), 'Dark background variable in root');
 assert(cssContent.includes('color-scheme: dark;'), 'Color scheme dark');
 console.log('  ✓ HTML and CSS default to dark mode tokens and body.dark class.\n');
 

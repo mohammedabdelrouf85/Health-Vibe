@@ -160,7 +160,7 @@
 
       if (unlockBtn) {
         unlockBtn.innerHTML = `<span>🎉</span> <span>${isEn ? "Report Officially Unlocked!" : "تم فك قفل التقرير بنجاح للمريض!"}</span>`;
-        unlockBtn.style.background = "linear-gradient(135deg, #059669, #0d9488)";
+        unlockBtn.style.background = "linear-gradient(135deg, #059669, #069771)";
       }
 
       // Small celebration pulse

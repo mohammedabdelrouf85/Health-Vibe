@@ -4,21 +4,21 @@
  */
 
 :root {
-  --onboard-teal: #0d9488;
-  --onboard-teal-dark: #0f766e;
+  --onboard-teal: #069771;
+  --onboard-teal-dark: #2a765c;
   --onboard-bg-card: #ffffff;
-  --onboard-border: #e2e8f0;
-  --onboard-text-main: #0f172a;
-  --onboard-text-muted: #64748b;
+  --onboard-border: #e7e6ef;
+  --onboard-text-main: #12102d;
+  --onboard-text-muted: #716e8f;
 }
 
 body.dark-mode, [data-theme="dark"] {
-  --onboard-teal: #14b8a6;
-  --onboard-teal-dark: #2dd4bf;
-  --onboard-bg-card: #1e293b;
-  --onboard-border: #334155;
+  --onboard-teal: #02bb8c;
+  --onboard-teal-dark: #31d7a4;
+  --onboard-bg-card: #201c48;
+  --onboard-border: #3f3c59;
   --onboard-text-main: #f8fafc;
-  --onboard-text-muted: #94a3b8;
+  --onboard-text-muted: #a09ebc;
 }
 
 /* Modal Backdrop */
@@ -26,7 +26,7 @@ body.dark-mode, [data-theme="dark"] {
   position: fixed;
   inset: 0;
   z-index: 999990;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(18, 16, 45, 0.65);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -77,7 +77,7 @@ body.dark-mode, [data-theme="dark"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(13, 148, 136, 0.12);
+  background: rgba(6, 151, 113, 0.12);
   color: var(--onboard-teal);
   font-size: 0.8rem;
   font-weight: 700;
@@ -115,12 +115,12 @@ body.dark-mode, [data-theme="dark"] {
   height: 76px;
   margin: 0 auto 16px auto;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.1), rgba(13, 148, 136, 0.2));
+  background: linear-gradient(135deg, rgba(6, 151, 113, 0.1), rgba(6, 151, 113, 0.2));
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.2rem;
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 4px 12px rgba(6, 151, 113, 0.15);
 }
 
 .onboarding-card-title {
@@ -209,7 +209,7 @@ body.dark-mode, [data-theme="dark"] {
   color: #ffffff;
   border: none;
   flex: 1;
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+  box-shadow: 0 4px 12px rgba(6, 151, 113, 0.3);
 }
 
 .onboarding-btn-next:hover {

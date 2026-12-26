@@ -111,7 +111,7 @@
             <h3>
               <span>📚</span>
               <span>نظام إدارة ومراجعة محتوى التوصيات الطبية (Clinical CMS)</span>
-              <span class="cms-chip" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">
+              <span class="cms-chip" style="background: rgba(135, 129, 247, 0.15); color: #b49efa; border: 1px solid rgba(135, 129, 247, 0.3);">
                 معيار Isabel Healthcare
               </span>
             </h3>
@@ -144,14 +144,14 @@
             <strong style="color: #fbbf24;">${metrics.inReview}</strong>
             <small style="color: #fbbf24;">بانتظار اعتماد الجودة</small>
           </div>
-          <div class="cms-metric-chip" style="border-color: rgba(14, 165, 233, 0.25);">
+          <div class="cms-metric-chip" style="border-color: rgba(135, 129, 247, 0.25);">
             <span>معتمدة جاهزة للنشر</span>
-            <strong style="color: #38bdf8;">${metrics.approved}</strong>
-            <small style="color: #38bdf8;">اجتازت المراجعة</small>
+            <strong style="color: #b49efa;">${metrics.approved}</strong>
+            <small style="color: #b49efa;">اجتازت المراجعة</small>
           </div>
           <div class="cms-metric-chip">
             <span>مسودات قيد التحرير</span>
-            <strong style="color: #d1d5db;">${metrics.draft}</strong>
+            <strong style="color: #d4d4dc;">${metrics.draft}</strong>
             <small style="color: var(--text-muted);">مسودات أولية</small>
           </div>
           <div class="cms-metric-chip" style="border-color: rgba(239, 68, 68, 0.25);">
@@ -159,10 +159,10 @@
             <strong style="color: #f87171;">${metrics.redFlagsCount}</strong>
             <small style="color: #f87171;">Red Flag Alerts</small>
           </div>
-          <div class="cms-metric-chip" style="border-color: rgba(6, 182, 212, 0.25);">
+          <div class="cms-metric-chip" style="border-color: rgba(145, 143, 243, 0.25);">
             <span>تطابق اللغتين (Parity)</span>
-            <strong style="color: #22d3ee;">${metrics.parityRatePct}%</strong>
-            <small style="color: #22d3ee;">Isabel Dual-Lang Rate</small>
+            <strong style="color: #38dba8;">${metrics.parityRatePct}%</strong>
+            <small style="color: #38dba8;">Isabel Dual-Lang Rate</small>
           </div>
         </div>
 
@@ -261,8 +261,8 @@
       return `
         <tr data-guideline-id="${g.id}">
           <td>
-            <div style="font-family: monospace; font-size: 11.5px; font-weight: 700; color: #38bdf8;">${g.id}</div>
-            <div style="display: inline-block; margin-top: 3px; font-size: 11px; padding: 1px 6px; background: rgba(255,255,255,0.06); border-radius: 4px; color: #e5e7eb;">${g.version}</div>
+            <div style="font-family: monospace; font-size: 11.5px; font-weight: 700; color: #b49efa;">${g.id}</div>
+            <div style="display: inline-block; margin-top: 3px; font-size: 11px; padding: 1px 6px; background: rgba(255,255,255,0.06); border-radius: 4px; color: #e7e6ef;">${g.version}</div>
           </td>
           <td>
             <div class="cms-guideline-title-wrap">
@@ -291,7 +291,7 @@
             </small>
           </td>
           <td>
-            <span style="font-size: 11.5px; color: #d1d5db;">${(g.updatedAt || g.createdAt || '').split('T')[0]}</span>
+            <span style="font-size: 11.5px; color: #d4d4dc;">${(g.updatedAt || g.createdAt || '').split('T')[0]}</span>
             <small style="display: block; font-size: 10px; color: var(--text-muted);">${(g.updatedAt || '').split('T')[1]?.substring(0, 5) || ''}</small>
           </td>
           <td>
@@ -688,7 +688,7 @@
 
             <div class="cms-dual-columns">
               <div class="cms-editor-column" dir="rtl">
-                <h5 style="margin:0 0 10px; color:#38bdf8;">🇸🇦 النص العربي المعتمد</h5>
+                <h5 style="margin:0 0 10px; color:#b49efa;">🇸🇦 النص العربي المعتمد</h5>
                 <p><strong>العنوان:</strong> ${g.titleAr}</p>
                 <p><strong>الملخص:</strong> ${g.summaryAr}</p>
                 <p><strong>المعايير السريرية:</strong> ${g.criteriaAr}</p>
@@ -697,7 +697,7 @@
               </div>
 
               <div class="cms-editor-column" dir="ltr">
-                <h5 style="margin:0 0 10px; color:#38bdf8;">🇬🇧 Approved English Text</h5>
+                <h5 style="margin:0 0 10px; color:#b49efa;">🇬🇧 Approved English Text</h5>
                 <p><strong>Title:</strong> ${g.titleEn}</p>
                 <p><strong>Summary:</strong> ${g.summaryEn}</p>
                 <p><strong>Criteria:</strong> ${g.criteriaEn}</p>
@@ -818,7 +818,7 @@
               ${revisions.map((r, i) => `
                 <div style="display:flex; justify-content:space-between; font-size:12px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
                   <div>
-                    <strong style="color:#38bdf8;">${r.version}</strong>
+                    <strong style="color:#b49efa;">${r.version}</strong>
                     <span style="margin:0 8px; color:var(--text-muted);">(${getStatusBadgeHtml(r.status)})</span>
                     <span>${r.changeSummary}</span>
                   </div>
@@ -839,10 +839,10 @@
                 </p>
               </div>
 
-              <div class="cms-diff-box" style="border-color: rgba(14, 165, 233, 0.3);">
+              <div class="cms-diff-box" style="border-color: rgba(135, 129, 247, 0.3);">
                 <h5>
                   <span>النسخة الحالية النشطة (${revB.version})</span>
-                  <span class="cms-chip" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;">${(revB.updatedAt || '').split('T')[0]}</span>
+                  <span class="cms-chip" style="background: rgba(135, 129, 247, 0.15); color: #b49efa;">${(revB.updatedAt || '').split('T')[0]}</span>
                 </h5>
                 <p style="font-size:12px; color:var(--text-muted);">
                   <strong>ملخص التغيير:</strong> ${revB.changeSummary}

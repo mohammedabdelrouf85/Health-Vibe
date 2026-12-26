@@ -807,7 +807,7 @@
       modal = document.createElement("div");
       modal.id = "medicationInspectorModal";
       modal.className = "confirm-modal";
-      modal.style.cssText = "display: none; position: fixed; inset: 0; z-index: 100002; background: rgba(3, 18, 20, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); align-items: center; justify-content: center; padding: 14px;";
+      modal.style.cssText = "display: none; position: fixed; inset: 0; z-index: 100002; background: rgba(10, 9, 31, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); align-items: center; justify-content: center; padding: 14px;";
       document.body.appendChild(modal);
     }
 

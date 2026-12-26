@@ -276,7 +276,7 @@
   function printReport() {
     const w = global.open("", "_blank");
     if (!w) { global.showToast?.(t("اسمح بالنوافذ المنبثقة ثم أعد المحاولة.", "Allow pop-ups and try again.")); return; }
-    w.document.write(`<!DOCTYPE html><html lang="${isEn() ? "en" : "ar"}" dir="${isEn() ? "ltr" : "rtl"}"><head><meta charset="utf-8"><title>${esc(adminData.evaluation.version)}</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#0f172a}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #cbd5e1;padding:6px}img{max-width:48%}.rw-warn{font-weight:700}</style></head><body><h1>${t("تقرير تقييم النموذج", "Model evaluation report")}</h1>${evidence(adminData)}</body></html>`);
+    w.document.write(`<!DOCTYPE html><html lang="${isEn() ? "en" : "ar"}" dir="${isEn() ? "ltr" : "rtl"}"><head><meta charset="utf-8"><title>${esc(adminData.evaluation.version)}</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#12102d}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid #d3d2e4;padding:6px}img{max-width:48%}.rw-warn{font-weight:700}</style></head><body><h1>${t("تقرير تقييم النموذج", "Model evaluation report")}</h1>${evidence(adminData)}</body></html>`);
     w.document.close();
     global.setTimeout(() => { w.focus(); w.print(); }, 400);
   }

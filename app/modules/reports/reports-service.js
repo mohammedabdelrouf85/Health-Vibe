@@ -504,8 +504,8 @@
     const recommendations = Array.isArray(clinical.recs) ? clinical.recs : [clinical.recs];
 
     // Embedded Vector Assets
-    const logoSvg = `<svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;"><rect width="48" height="48" rx="12" fill="#0d9488"/><path d="M24 10V38M10 24H38" stroke="white" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="24" r="5" fill="#38bdf8"/><path d="M14 29L20 21L26 27L33 19" stroke="#f0fdfa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const sealSvg = `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="transform: rotate(-4deg);"><circle cx="50" cy="50" r="46" fill="rgba(22, 163, 74, 0.04)" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#16a34a" stroke-width="1"/><text x="50" y="24" font-size="8" font-weight="bold" fill="#15803d" text-anchor="middle" letter-spacing="1">HEALTH VIBE AI</text><text x="50" y="38" font-size="16" text-anchor="middle">🩺</text><text x="50" y="58" font-size="7.5" font-weight="900" fill="#166534" text-anchor="middle" letter-spacing="0.5">OFFICIAL SEAL</text><text x="50" y="70" font-size="6.5" font-weight="bold" fill="#15803d" text-anchor="middle">CERTIFIED CLINICAL</text><text x="50" y="82" font-size="6" fill="#64748b" text-anchor="middle">${new Date().getFullYear()} • VERIFIED</text></svg>`;
+    const logoSvg = `<svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle;"><rect width="48" height="48" rx="12" fill="#069771"/><path d="M24 10V38M10 24H38" stroke="white" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="24" r="5" fill="#b49efa"/><path d="M14 29L20 21L26 27L33 19" stroke="#f9f9ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const sealSvg = `<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="transform: rotate(-4deg);"><circle cx="50" cy="50" r="46" fill="rgba(22, 163, 74, 0.04)" stroke="#16a34a" stroke-width="2" stroke-dasharray="4,2"/><circle cx="50" cy="50" r="41" fill="none" stroke="#16a34a" stroke-width="1"/><text x="50" y="24" font-size="8" font-weight="bold" fill="#15803d" text-anchor="middle" letter-spacing="1">HEALTH VIBE AI</text><text x="50" y="38" font-size="16" text-anchor="middle">🩺</text><text x="50" y="58" font-size="7.5" font-weight="900" fill="#166534" text-anchor="middle" letter-spacing="0.5">OFFICIAL SEAL</text><text x="50" y="70" font-size="6.5" font-weight="bold" fill="#15803d" text-anchor="middle">CERTIFIED CLINICAL</text><text x="50" y="82" font-size="6" fill="#716e8f" text-anchor="middle">${new Date().getFullYear()} • VERIFIED</text></svg>`;
     
     // Dynamic ISO/IEC 18004 Authentic QR Code pointing to https://healthvibes.app/verify/:reportId
     const verifyCanonicalUrl = buildReportVerificationUrl(approved, options.origin || "");
@@ -518,7 +518,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${isEn ? "Certified Medical Report" : "تقرير طبي معتمد"} - ${reportRef}</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap');
     
     @page {
       size: A4;
@@ -532,9 +532,9 @@
     }
     
     body {
-      font-family: ${isEn ? "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Arial', sans-serif" : "'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, 'Arial', sans-serif"};
+      font-family: ${isEn ? "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Arial', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, 'Arial', sans-serif"};
       background: #f8fafc;
-      color: #0f172a;
+      color: #12102d;
       line-height: 1.5;
       font-size: 13.5px;
       padding: 20px;
@@ -554,7 +554,7 @@
       align-items: center;
       gap: 10px;
       padding: 12px 18px;
-      background: #0f172a;
+      background: #12102d;
       color: #ffffff;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -574,14 +574,14 @@
     }
     .screen-toolbar button:hover { opacity: 0.9; }
     .btn-print { background: #10b981; color: #ffffff; }
-    .btn-lang { background: #0284c7; color: #ffffff; }
-    .btn-close { background: #334155; color: #ffffff; }
+    .btn-lang { background: #6d66d1; color: #ffffff; }
+    .btn-close { background: #3f3c59; color: #ffffff; }
     
     .report-card {
       max-width: 840px;
       margin: 0 auto;
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d3d2e4;
       border-radius: 14px;
       padding: 30px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.06);
@@ -591,7 +591,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid #e7e6ef;
       padding-bottom: 18px;
       margin-bottom: 20px;
       gap: 16px;
@@ -605,11 +605,11 @@
     .brand-title {
       font-size: 19px;
       font-weight: 800;
-      color: #0f172a;
+      color: #12102d;
     }
     .brand-sub {
       font-size: 12.5px;
-      color: #0d9488;
+      color: #069771;
       font-weight: 700;
     }
     
@@ -631,24 +631,24 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e7e6ef;
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 18px;
     }
     .meta-item { display: flex; flex-direction: column; gap: 3px; }
-    .meta-label { font-size: 11.5px; color: #64748b; font-weight: 600; }
-    .meta-val { font-size: 13.5px; color: #0f172a; font-weight: 700; }
+    .meta-label { font-size: 11.5px; color: #716e8f; font-weight: 600; }
+    .meta-val { font-size: 13.5px; color: #12102d; font-weight: 700; }
     
     .section-title {
       font-size: 15px;
       font-weight: 800;
-      color: #0f172a;
+      color: #12102d;
       display: flex;
       align-items: center;
       gap: 8px;
       margin-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e7e6ef;
       padding-bottom: 6px;
     }
     
@@ -659,8 +659,8 @@
       margin-bottom: 18px;
     }
     .vital-box {
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
+      background: #f4f3fc;
+      border: 1px solid #e7e6ef;
       border-radius: 10px;
       padding: 12px;
       text-align: center;
@@ -669,8 +669,8 @@
       border: 2px solid ${o2Color};
       background: ${o2Bg};
     }
-    .vital-label { font-size: 11px; color: #64748b; display: block; font-weight: 600; }
-    .vital-value { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .vital-label { font-size: 11px; color: #716e8f; display: block; font-weight: 600; }
+    .vital-value { font-size: 18px; font-weight: 800; color: #12102d; margin-top: 4px; }
     
     .clinical-box {
       background: rgba(22, 163, 74, 0.04);
@@ -691,20 +691,20 @@
     .diagnosis-text {
       font-size: 14px;
       line-height: 1.6;
-      color: #0f172a;
+      color: #12102d;
       font-weight: 600;
     }
     
     .rx-box {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #e7e6ef;
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 18px;
     }
     .rx-item {
       background: #ffffff;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d3d2e4;
       border-radius: 8px;
       padding: 8px 12px;
       margin-bottom: 6px;
@@ -715,8 +715,8 @@
       font-weight: 600;
     }
     .rx-badge {
-      background: rgba(13, 148, 136, 0.15);
-      color: #0d9488;
+      background: rgba(6, 151, 113, 0.15);
+      color: #069771;
       font-size: 11px;
       font-weight: 800;
       padding: 2px 6px;
@@ -735,13 +735,13 @@
       padding-inline-start: 18px;
       font-size: 13px;
       line-height: 1.5;
-      color: #1e293b;
+      color: #201c48;
     }
     .recs-list li::before {
       content: "•";
       position: absolute;
       ${dir === "rtl" ? "right: 4px;" : "left: 4px;"}
-      color: #0d9488;
+      color: #069771;
       font-size: 18px;
       line-height: 1;
     }
@@ -752,7 +752,7 @@
       align-items: center;
       gap: 16px;
       background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #d3d2e4;
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 18px;
@@ -788,13 +788,13 @@
     }
     
     .print-footer {
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #e7e6ef;
       padding-top: 10px;
       margin-top: 14px;
       display: flex;
       justify-content: space-between;
       font-size: 10.5px;
-      color: #64748b;
+      color: #716e8f;
     }
     
     @media print {
@@ -836,7 +836,7 @@
       <button type="button" class="btn-print" onclick="window.print()">
         🖨️ ${isEn ? "Print / Save PDF" : "طباعة / حفظ كملف PDF"}
       </button>
-      <button type="button" class="btn-print" style="background:#0284c7;" onclick="window.downloadCertifiedPdf ? window.downloadCertifiedPdf('${approved.id}', '${language}') : window.print()">
+      <button type="button" class="btn-print" style="background:#6d66d1;" onclick="window.downloadCertifiedPdf ? window.downloadCertifiedPdf('${approved.id}', '${language}') : window.print()">
         📥 ${isEn ? "Download PDF" : "تنزيل PDF معتمد"}
       </button>
       <button type="button" class="btn-lang" onclick="window.openCertifiedReportLang ? window.openCertifiedReportLang('${isEn ? 'ar' : 'en'}') : window.location.search = '?lang=${isEn ? 'ar' : 'en'}'">
@@ -866,7 +866,7 @@
         <span class="status-badge risk-badge-${riskTier.tier}" style="background:${riskTier.bg}; color:${riskTier.color}; border:1px solid ${riskTier.border}; margin-inline-start:6px;">
           <span>${riskTier.icon}</span> ${isEn ? riskTier.fullLabelEn : riskTier.fullLabelAr}
         </span>
-        <div style="font-size:11px; color:#64748b; font-family:monospace; margin-top:4px;">
+        <div style="font-size:11px; color:#716e8f; font-family:monospace; margin-top:4px;">
           REF: ${reportRef} • ${reportVersion}
         </div>
       </div>
@@ -911,10 +911,10 @@
     <div class="section-title">
       <span>🩺</span> ${isEn ? "Attending Physician & Licensing Authority" : "بيانات الطبيب المعالج والجهة الطبية"}
     </div>
-    <div class="meta-grid" style="background:#f0fdfa; border-color:#ccfbf1;">
+    <div class="meta-grid" style="background:#f9f9ff; border-color:#efedfe;">
       <div class="meta-item">
         <span class="meta-label">${isEn ? "Consultant Physician:" : "الطبيب الاستشاري المعتمد:"}</span>
-        <span class="meta-val" style="color:#0f766e;">${doctorName}</span>
+        <span class="meta-val" style="color:#2a765c;">${doctorName}</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">${isEn ? "Clinical Specialty:" : "التخصص الطبي:"}</span>
@@ -922,7 +922,7 @@
       </div>
       <div class="meta-item">
         <span class="meta-label">${isEn ? "Syndicate License #:" : "رقم ترخيص مزاولة المهنة:"}</span>
-        <span class="meta-val" style="color:#0d9488; font-family:monospace;">${doctorLicense}</span>
+        <span class="meta-val" style="color:#069771; font-family:monospace;">${doctorLicense}</span>
       </div>
       <div class="meta-item">
         <span class="meta-label">${isEn ? "Hospital / Clinical Facility:" : "الجهة الطبية / المستشفى:"}</span>
@@ -966,12 +966,12 @@
       <div class="vital-box">
         <span class="vital-label">${isEn ? "Respiratory Rate" : "معدل التنفس"}</span>
         <div class="vital-value">${respRate}</div>
-        <small style="font-size:10.5px; color:#64748b;">${isEn ? "breaths/min" : "نفس/دقيقة"}</small>
+        <small style="font-size:10.5px; color:#716e8f;">${isEn ? "breaths/min" : "نفس/دقيقة"}</small>
       </div>
       <div class="vital-box">
         <span class="vital-label">${isEn ? "Temperature" : "درجة الحرارة"}</span>
         <div class="vital-value">${temp}</div>
-        <small style="font-size:10.5px; color:#64748b;">°C</small>
+        <small style="font-size:10.5px; color:#716e8f;">°C</small>
       </div>
       <div class="vital-box">
         <span class="vital-label">${isEn ? "Breathing Difficulty" : "ضيق التنفس"}</span>
@@ -991,7 +991,7 @@
     <div class="clinical-box page-break-avoid">
       <h4><span>🩺</span> ${isEn ? "Confirmed Clinical Diagnosis & Medical Findings" : "التشخيص الطبي السريري المعتمد"}</h4>
       <div class="diagnosis-text">${clinicalDiagnosis}</div>
-      <div style="margin-top:8px; font-size:11.5px; color:#64748b;">
+      <div style="margin-top:8px; font-size:11.5px; color:#716e8f;">
         <span>${isEn ? "Advisory Rule Triage Score:" : "مستوى الفرز الاسترشادي بنموذج القواعد:"} <strong>${triageScore}</strong></span>
       </div>
     </div>
@@ -1011,14 +1011,14 @@
           `).join('')}
         </div>
       ` : `
-        <p style="font-size:12.5px; color:#64748b; font-style:italic;">
+        <p style="font-size:12.5px; color:#716e8f; font-style:italic;">
           ${isEn ? "No pharmaceutical prescriptions issued for this encounter." : "لم يقم الطبيب بتحديد وصفة دوائية في هذه الزيارة."}
         </p>
       `}
     </div>
 
     <!-- 7. ACTIONABLE RECOMMENDATIONS & CARE PLAN -->
-    <div class="page-break-avoid" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:18px;">
+    <div class="page-break-avoid" style="background:#ffffff; border:1px solid #e7e6ef; border-radius:12px; padding:16px; margin-bottom:18px;">
       <div class="section-title" style="border:none; margin-bottom:8px;">
         <span>📋</span> ${isEn ? "Physician's Recommendations & Clinical Directives" : "التوصيات الطبية وتعليمات الرعاية والمتابعة"}
       </div>
@@ -1033,19 +1033,19 @@
         <div style="text-align: center;">
           <a href="${verifyCanonicalUrl}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block;" title="${isEn ? 'Scan or click to verify official certificate' : 'امسح الرمز أو انقر للتحقق من صحة التقرير رسمياً'}">
             ${qrSvg}
-            <div style="font-size: 10px; color: #0d9488; font-weight: 700; margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 4px;">
+            <div style="font-size: 10px; color: #069771; font-weight: 700; margin-top: 3px; display: flex; align-items: center; justify-content: center; gap: 4px;">
               <span>🔍</span> <span>${isEn ? "Scan / Verify" : "امسح للتحقق"}</span>
             </div>
           </a>
         </div>
         <div>
-          <div style="font-size:11.5px; color:#64748b;">${isEn ? "Digitally Certified & Signed by:" : "تم الاعتماد والتوقيع السريري الإلكتروني بواسطة:"}</div>
-          <strong style="font-size:15px; color:#0f172a; display:block;">${doctorName}</strong>
-          <span style="font-size:12px; color:#0d9488; font-weight:700;">${doctorSpecialty}</span>
-          <div style="font-size:10.5px; color:#64748b; font-family:monospace; margin-top:4px;">
+          <div style="font-size:11.5px; color:#716e8f;">${isEn ? "Digitally Certified & Signed by:" : "تم الاعتماد والتوقيع السريري الإلكتروني بواسطة:"}</div>
+          <strong style="font-size:15px; color:#12102d; display:block;">${doctorName}</strong>
+          <span style="font-size:12px; color:#069771; font-weight:700;">${doctorSpecialty}</span>
+          <div style="font-size:10.5px; color:#716e8f; font-family:monospace; margin-top:4px;">
             SHA-256: ${digitalHash}
           </div>
-          <div style="font-size:10.5px; color:#64748b; font-family:monospace;">
+          <div style="font-size:10.5px; color:#716e8f; font-family:monospace;">
             REF: ${reportRef} • REV: ${revisionNumber} • DATE: ${approvedAt}
           </div>
         </div>
@@ -1383,7 +1383,7 @@
     }
     // Reliable static fallback
     const pixelSize = options.size || 84;
-    return `<svg class="hv-report-qr-code" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code: ${text}" style="background:#fff; border-radius:6px; border:1px solid #cbd5e1;"><rect width="25" height="25" fill="#ffffff"/><path d="M2,2h7v7h-7z M3,3h5v5h-5z M4,4h3v3h-3z M16,2h7v7h-7z M17,3h5v5h-5z M18,4h3v3h-3z M2,16h7v7h-7z M3,17h5v5h-5z M4,18h3v3h-3z M11,4h1v1h-1z M13,4h1v1h-1z M11,6h1v1h-1z M13,6h1v1h-1z M11,11h3v3h-3z M16,11h1v1h-1z M18,11h1v1h-1z M20,11h1v1h-1z M11,16h1v1h-1z M13,16h1v1h-1z M16,16h2v2h-2z M20,16h2v2h-2z M16,20h2v2h-2z M20,20h2v2h-2z" fill="#0f172a"/></svg>`;
+    return `<svg class="hv-report-qr-code" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 25 25" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code: ${text}" style="background:#fff; border-radius:6px; border:1px solid #d3d2e4;"><rect width="25" height="25" fill="#ffffff"/><path d="M2,2h7v7h-7z M3,3h5v5h-5z M4,4h3v3h-3z M16,2h7v7h-7z M17,3h5v5h-5z M18,4h3v3h-3z M2,16h7v7h-7z M3,17h5v5h-5z M4,18h3v3h-3z M11,4h1v1h-1z M13,4h1v1h-1z M11,6h1v1h-1z M13,6h1v1h-1z M11,11h3v3h-3z M16,11h1v1h-1z M18,11h1v1h-1z M20,11h1v1h-1z M11,16h1v1h-1z M13,16h1v1h-1z M16,16h2v2h-2z M20,16h2v2h-2z M16,20h2v2h-2z M20,20h2v2h-2z" fill="#12102d"/></svg>`;
   }
 
   function reshapeArabicText(text) {

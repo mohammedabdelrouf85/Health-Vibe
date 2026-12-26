@@ -23,7 +23,7 @@
 }
 
 .med-reminders-card:hover {
-  border-color: rgba(9, 184, 182, 0.4);
+  border-color: rgba(9, 189, 142, 0.4);
 }
 
 .med-reminders-header {
@@ -45,8 +45,8 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(9, 184, 182, 0.2), rgba(43, 125, 233, 0.2));
-  border: 1px solid rgba(9, 184, 182, 0.3);
+  background: linear-gradient(135deg, rgba(9, 189, 142, 0.2), rgba(111, 95, 239, 0.2));
+  border: 1px solid rgba(9, 189, 142, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,7 +179,7 @@
 }
 
 .med-dose-card:hover {
-  border-color: rgba(9, 184, 182, 0.5);
+  border-color: rgba(9, 189, 142, 0.5);
 }
 
 .med-dose-card.taken {
@@ -188,8 +188,8 @@
 }
 
 .med-dose-card.due {
-  border-color: rgba(9, 184, 182, 0.6);
-  box-shadow: 0 0 16px rgba(9, 184, 182, 0.2);
+  border-color: rgba(9, 189, 142, 0.6);
+  box-shadow: 0 0 16px rgba(9, 189, 142, 0.2);
 }
 
 .med-dose-card.skipped {
@@ -226,7 +226,7 @@
 }
 
 .med-dose-status-tag.due {
-  background: rgba(9, 184, 182, 0.2);
+  background: rgba(9, 189, 142, 0.2);
   color: var(--teal-2);
 }
 
@@ -306,14 +306,14 @@
 }
 
 .med-btn-take {
-  background: #09b8b6;
-  color: #07191b;
-  border-color: #09b8b6;
+  background: #09bd8e;
+  color: #100e2a;
+  border-color: #09bd8e;
   font-weight: 700;
 }
 
 .med-btn-take:hover {
-  background: #5dd6d4;
+  background: #3ddeac;
   transform: translateY(-1px);
 }
 
@@ -401,7 +401,7 @@
   border-radius: 10px;
   background: transparent;
   color: var(--teal-2);
-  border: 1px solid rgba(9, 184, 182, 0.35);
+  border: 1px solid rgba(9, 189, 142, 0.35);
   font-size: 13px;
   font-weight: 600;
   display: inline-flex;
@@ -412,7 +412,7 @@
 }
 
 .med-btn-studio-open:hover {
-  background: rgba(9, 184, 182, 0.15);
+  background: rgba(9, 189, 142, 0.15);
   border-color: var(--teal);
 }
 
@@ -420,7 +420,7 @@
 .med-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 22, 24, 0.85);
+  background: rgba(14, 12, 37, 0.85);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: none;
@@ -471,7 +471,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(9, 184, 182, 0.25), rgba(43, 125, 233, 0.25));
+  background: linear-gradient(135deg, rgba(9, 189, 142, 0.25), rgba(111, 95, 239, 0.25));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -545,9 +545,9 @@
 }
 
 .med-tab-btn.active {
-  background: rgba(9, 184, 182, 0.15);
+  background: rgba(9, 189, 142, 0.15);
   color: var(--teal-2);
-  border-color: rgba(9, 184, 182, 0.35);
+  border-color: rgba(9, 189, 142, 0.35);
   font-weight: 700;
 }
 
@@ -646,12 +646,12 @@
 
 .med-day-dot.perfect {
   background: #2cc570;
-  color: #07191b;
+  color: #100e2a;
 }
 
 .med-day-dot.partial {
   background: #f0b429;
-  color: #07191b;
+  color: #100e2a;
 }
 
 .med-day-dot.missed {
@@ -696,7 +696,7 @@
 .med-canister-gauge-fill {
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(90deg, #09b8b6, #2cc570);
+  background: linear-gradient(90deg, #09bd8e, #2cc570);
   transition: width 0.3s ease;
 }
 
@@ -707,7 +707,7 @@
 /* ── Chatbot Assistant Interactive Reminder Card ─────────────────────────── */
 .med-chatbot-reminder-card {
   background: var(--surface);
-  border: 1px solid rgba(9, 184, 182, 0.4);
+  border: 1px solid rgba(9, 189, 142, 0.4);
   border-radius: 14px;
   padding: 14px 16px;
   margin: 10px 0;
@@ -741,7 +741,7 @@
 /* ── Pre-Visit Consultation Dossier Adherence Snippet ────────────────────── */
 .med-dossier-adherence-badge {
   background: var(--surface-2);
-  border: 1px solid rgba(9, 184, 182, 0.35);
+  border: 1px solid rgba(9, 189, 142, 0.35);
   border-radius: 12px;
   padding: 12px 16px;
   margin: 12px 0;

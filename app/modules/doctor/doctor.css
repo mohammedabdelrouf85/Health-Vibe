@@ -59,9 +59,9 @@
     width: 100%;
     padding: 10px 14px;
     margin-bottom: 14px;
-    background: rgba(9, 184, 182, 0.12);
-    border: 1px solid var(--teal, #09b8b6);
-    color: var(--teal-2, #5dd6d4);
+    background: rgba(9, 189, 142, 0.12);
+    border: 1px solid var(--teal, #09bd8e);
+    color: var(--teal-2, #3ddeac);
     border-radius: 10px;
     font-weight: 700;
     font-size: 13.5px;
@@ -99,9 +99,9 @@
 }
 
 .status-filter-tab.active {
-  background: var(--teal, #0d9488);
-  color: #fff;
-  border-color: var(--teal, #0d9488);
+  background: var(--teal, #069771);
+  color: var(--hv-onteal, #fff);
+  border-color: var(--teal, #069771);
 }
 
 .queue {

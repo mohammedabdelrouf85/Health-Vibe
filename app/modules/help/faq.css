@@ -4,14 +4,14 @@
  */
 
 :root {
-  --faq-teal: #0d9488;
-  --faq-teal-dark: #0f766e;
-  --faq-teal-light: #ccfbf1;
-  --faq-border: #e2e8f0;
+  --faq-teal: #069771;
+  --faq-teal-dark: #2a765c;
+  --faq-teal-light: #efedfe;
+  --faq-border: #e7e6ef;
   --faq-bg-card: #ffffff;
   --faq-bg-surface: #f8fafc;
-  --faq-text-main: #0f172a;
-  --faq-text-muted: #64748b;
+  --faq-text-main: #12102d;
+  --faq-text-muted: #716e8f;
   --faq-urgent-bg: #fef2f2;
   --faq-urgent-border: #fecaca;
   --faq-urgent-text: #b91c1c;
@@ -19,14 +19,14 @@
 
 /* Dark mode overrides */
 body.dark-mode, [data-theme="dark"] {
-  --faq-teal: #14b8a6;
-  --faq-teal-dark: #2dd4bf;
-  --faq-teal-light: #134e4a;
-  --faq-border: #334155;
-  --faq-bg-card: #1e293b;
-  --faq-bg-surface: #0f172a;
+  --faq-teal: #02bb8c;
+  --faq-teal-dark: #31d7a4;
+  --faq-teal-light: #1f4e3d;
+  --faq-border: #3f3c59;
+  --faq-bg-card: #201c48;
+  --faq-bg-surface: #12102d;
   --faq-text-main: #f8fafc;
-  --faq-text-muted: #94a3b8;
+  --faq-text-muted: #a09ebc;
   --faq-urgent-bg: #450a0a;
   --faq-urgent-border: #7f1d1d;
   --faq-urgent-text: #fca5a5;
@@ -113,7 +113,7 @@ body.dark-mode, [data-theme="dark"] {
 .faq-search-input:focus {
   outline: none;
   border-color: var(--faq-teal);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 0 0 3px rgba(6, 151, 113, 0.15);
 }
 
 .faq-search-icon {
@@ -187,10 +187,10 @@ body.dark-mode, [data-theme="dark"] {
 
 .faq-category-chip.active {
   background: var(--faq-teal);
-  color: #ffffff;
+  color: var(--hv-onteal, #ffffff);
   border-color: var(--faq-teal);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+  box-shadow: 0 2px 6px rgba(6, 151, 113, 0.25);
 }
 
 /* Accordion List */
@@ -210,12 +210,12 @@ body.dark-mode, [data-theme="dark"] {
 }
 
 .faq-accordion-item:hover {
-  border-color: #cbd5e1;
+  border-color: #d3d2e4;
 }
 
 .faq-accordion-item.is-open {
   border-color: var(--faq-teal);
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.08);
+  box-shadow: 0 4px 12px rgba(6, 151, 113, 0.08);
 }
 
 .faq-accordion-header {
@@ -322,7 +322,7 @@ body.dark-mode, [data-theme="dark"] {
   padding: 20px;
   border-radius: 14px;
   border: 1px solid var(--faq-teal);
-  background: linear-gradient(135deg, rgba(13, 148, 136, 0.05), rgba(13, 148, 136, 0.12));
+  background: linear-gradient(135deg, rgba(6, 151, 113, 0.05), rgba(6, 151, 113, 0.12));
   display: flex;
   flex-direction: column;
   gap: 16px;

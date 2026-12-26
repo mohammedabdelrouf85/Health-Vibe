@@ -13,12 +13,15 @@
  * - Offline Fallback: Returns cached assessment form and offline status when disconnected.
  */
 
-var CACHE_NAME = "healthvibe-pwa-v1.1.0";
+var CACHE_NAME = "healthvibe-pwa-v1.2.0";
 
 var STATIC_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./theme.css",
+  "./theme.js",
+  "./fonts/hv-icons.woff2",
   "./app.js",
   "./i18n.js",
   "./manifest.json",

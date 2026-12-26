@@ -19,7 +19,7 @@ const indexHtmlPath = path.resolve(__dirname, '../app/index.html');
 const serverJsPath = path.resolve(__dirname, '../backend/server.js');
 
 assert(fs.existsSync(clinicsHtmlPath), 'app/clinics.html must exist');
-const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(require('path').resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 const indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
 const serverJsContent = fs.readFileSync(serverJsPath, 'utf8');
 

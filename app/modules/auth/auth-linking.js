@@ -662,7 +662,7 @@
         </div>
 
         <!-- Security Guarantee Notice -->
-        <div style="background: rgba(14, 165, 164, 0.06); border: 1px dashed var(--teal); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--ink); line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
+        <div style="background: rgba(0, 170, 127, 0.06); border: 1px dashed var(--teal); border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: var(--ink); line-height: 1.5; display: flex; align-items: flex-start; gap: 8px;">
           <span style="font-size: 14px; line-height: 1.2;">🛡️</span>
           <div>
             <strong>${isEn ? "Clinical Identity Security Policy:" : "سياسة أمان الهوية السريرية:"}</strong>

@@ -108,7 +108,7 @@
       case "awaiting_review":
         return `<span class="pill pending" style="font-weight:600; font-size:11px;"><span aria-hidden="true">⏳</span> ${escapeHtml(t("diabetes.statusAwaitingReview") || "Awaiting Review")}</span>`;
       case "approved":
-        return `<span class="pill" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-weight:700; font-size:11px;"><span aria-hidden="true">🛡️</span> ${escapeHtml(t("diabetes.statusDoctorApproved") || "Doctor Approved")}</span>`;
+        return `<span class="pill" style="background:#efecff; color:#5651a9; border:1px solid #c9bbfe; font-weight:700; font-size:11px;"><span aria-hidden="true">🛡️</span> ${escapeHtml(t("diabetes.statusDoctorApproved") || "Doctor Approved")}</span>`;
       default:
         return `<span class="pill info" style="font-size:11px;">${escapeHtml(t("diabetes.statusDocumented") || "Documented")}</span>`;
     }
@@ -454,7 +454,7 @@
       <div style="display: flex; flex-direction: column; gap: 20px;">
 
         <!-- 1. Patient Welcome & Identity Hero Panel -->
-        <div class="hero-panel" style="background: linear-gradient(135deg, rgba(239,68,68,0.08) 0%, rgba(13,148,136,0.08) 100%); border: 1px solid var(--line); border-radius: 16px; padding: 22px;">
+        <div class="hero-panel" style="background: linear-gradient(135deg, rgba(239,68,68,0.08) 0%, rgba(6,151,113,0.08) 100%); border: 1px solid var(--line); border-radius: 16px; padding: 22px;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px;">
             <div>
               <span class="eyebrow" style="color: var(--teal); font-weight: 700;">
@@ -1666,13 +1666,13 @@
 
           <!-- Preserved Draft Notice -->
           ${preservedDraft ? `
-            <div id="diabetesDraftNotice" style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--teal); background: rgba(14, 165, 164, 0.1); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px;">
+            <div id="diabetesDraftNotice" style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--teal); background: rgba(0, 170, 127, 0.1); padding: 8px 12px; border-radius: 8px; margin-bottom: 14px;">
               <span>💾</span> <span data-i18n="diabetes.unsavedNotesPreservedNotice">${escapeHtml(t("diabetes.unsavedNotesPreservedNotice") || "Preserved unsaved doctor notes from previous session.")}</span>
             </div>
           ` : ""}
 
           <!-- Clinical Boundaries Disclaimer -->
-          <div style="background: rgba(14, 165, 233, 0.08); border-inline-start: 4px solid var(--teal); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; color: var(--ink);">
+          <div style="background: rgba(135, 129, 247, 0.08); border-inline-start: 4px solid var(--teal); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 12.5px; color: var(--ink);">
             <strong data-i18n="diabetes.nonDiagnosticNotice">${escapeHtml(t("diabetes.nonDiagnosticNotice") || "Clinical Governance Rule:")}</strong>
             <span> ${escapeHtml(t("diabetes.clinicalDisclaimerEn") || "Any final clinical content must come from the approved doctor workflow. Autonomous diagnosis or medication titration is strictly prohibited.")}</span>
           </div>
@@ -2250,7 +2250,7 @@
         </div>
 
         <!-- Certification Checkbox -->
-        <div style="display:flex; align-items:flex-start; gap:10px; background:rgba(14,165,164,0.08); border:1px solid var(--teal); border-radius:10px; padding:12px; margin-bottom:20px;">
+        <div style="display:flex; align-items:flex-start; gap:10px; background:rgba(0,170,127,0.08); border:1px solid var(--teal); border-radius:10px; padding:12px; margin-bottom:20px;">
           <input type="checkbox" id="chkCertifyDiabetesRevision" style="margin-top:3px; cursor:pointer; width:16px; height:16px;" onchange="document.getElementById('btnConfirmUnlockReview').disabled = !this.checked">
           <label for="chkCertifyDiabetesRevision" style="font-size:12.5px; font-weight:600; color:var(--ink); cursor:pointer; line-height:1.4;" data-i18n="diabetes.certifyRevisionReviewCheckbox">
             ${escapeHtml(t("diabetes.certifyRevisionReviewCheckbox") || "I certify that I have reviewed the current clinical revision data, historical measurements, and relevant attachments.")}

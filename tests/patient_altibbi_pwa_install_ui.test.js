@@ -202,7 +202,7 @@ runTest("ALTI-PWA-12: PWA HTML meta tags registration in app/index.html: manifes
   var html = fs.readFileSync(htmlPath, "utf8");
 
   assert.ok(html.indexOf('<link rel="manifest" href="./manifest.json">') !== -1, "Must link manifest.json");
-  assert.ok(html.indexOf('<meta name="theme-color" content="#09b8b6">') !== -1, "Must define theme-color meta tag");
+  assert.ok(html.indexOf('<meta name="theme-color" content="#09bd8e">') !== -1, "Must define theme-color meta tag");
   assert.ok(html.indexOf('<meta name="apple-mobile-web-app-capable" content="yes">') !== -1, "Must define iOS standalone capability");
   assert.ok(html.indexOf('<link rel="apple-touch-icon"') !== -1, "Must define apple-touch-icon");
   assert.ok(html.indexOf('altibbi-pwa-install-ui.js') !== -1, "Must load altibbi-pwa-install-ui.js");

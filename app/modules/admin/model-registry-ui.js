@@ -235,7 +235,7 @@
                     <td>
                       <div style="font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 6px;">
                         <span>${m.name}</span>
-                        <span style="font-size: 11px; color: var(--teal); background: rgba(9, 184, 182, 0.1); padding: 1px 6px; border-radius: 4px;">${m.version}</span>
+                        <span style="font-size: 11px; color: var(--teal); background: rgba(9, 189, 142, 0.1); padding: 1px 6px; border-radius: 4px;">${m.version}</span>
                       </div>
                       <small style="font-size: 11px; color: var(--muted); display: block; margin-top: 2px;">
                         Checkpoint: <code style="font-size: 10.5px;">${m.trainingCheckpoint || '--'}</code>
@@ -324,7 +324,7 @@
       <div class="glass-modal-backdrop" id="modelCompareModal" role="dialog" aria-modal="true" aria-hidden="true">
         <div class="glass-modal-card" style="max-width: 780px;">
           <div class="glass-modal-header">
-            <h4 class="glass-modal-title" style="color: var(--teal, #09b8b6);">
+            <h4 class="glass-modal-title" style="color: var(--teal, #09bd8e);">
               <span>⚖️</span> مقارنة النسخ وتحليل الفروق السريرية (Version Diff & Lineage)
             </h4>
             <button type="button" class="glass-close-btn" id="btnCloseCompareModal" aria-label="إغلاق">&times;</button>
@@ -497,7 +497,7 @@
           <td>
             <div style="font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 6px;">
               <span>${m.name}</span>
-              <span style="font-size: 11px; color: var(--teal); background: rgba(9, 184, 182, 0.1); padding: 1px 6px; border-radius: 4px;">${m.version}</span>
+              <span style="font-size: 11px; color: var(--teal); background: rgba(9, 189, 142, 0.1); padding: 1px 6px; border-radius: 4px;">${m.version}</span>
             </div>
             <small style="font-size: 11px; color: var(--muted); display: block; margin-top: 2px;">
               Checkpoint: <code style="font-size: 10.5px;">${m.trainingCheckpoint || '--'}</code>

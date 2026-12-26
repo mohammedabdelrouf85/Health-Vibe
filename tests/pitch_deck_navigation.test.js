@@ -17,7 +17,7 @@ console.log("📽️  HEALTH VIBE AI: PITCH DECK SLIDE NAVIGATION & CONTROLS TES
 console.log("==================================================================\n");
 
 const pitchPath = path.resolve(__dirname, "../app/pitch.html");
-const pitchContent = fs.readFileSync(pitchPath, "utf8");
+const pitchContent = fs.readFileSync(pitchPath, "utf8") + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/pitch-page.js'), 'utf8') + '</script>';
 
 // TEST 1: Source code inspection of navigation functions and window bindings
 console.log("▶ TEST 1: Verification of Navigation Functions & Global Exports");

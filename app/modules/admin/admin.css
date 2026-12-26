@@ -112,7 +112,7 @@
   border-radius: 8px;
   border: none;
   background: transparent;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -123,9 +123,9 @@
 }
 
 .usage-pill-btn.active {
-  background: var(--teal, #0d9488);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.35);
+  background: var(--teal, #069771);
+  color: var(--hv-onteal, #fff);
+  box-shadow: 0 2px 8px rgba(6, 151, 113, 0.35);
 }
 
 .usage-hero-grid {
@@ -153,10 +153,10 @@
   border-inline-start: 4px solid #10b981;
 }
 .usage-kpi-card.teal {
-  border-inline-start: 4px solid var(--teal, #0d9488);
+  border-inline-start: 4px solid var(--teal, #069771);
 }
 .usage-kpi-card.blue {
-  border-inline-start: 4px solid #38bdf8;
+  border-inline-start: 4px solid #b49efa;
 }
 .usage-kpi-card.amber {
   border-inline-start: 4px solid #f59e0b;
@@ -176,7 +176,7 @@
 .usage-kpi-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
 }
 
 .usage-kpi-value {
@@ -188,7 +188,7 @@
 
 .usage-kpi-sub {
   font-size: 12px;
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   margin-top: 6px;
 }
 
@@ -228,7 +228,7 @@
 
 .funnel-step:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: var(--teal, #0d9488);
+  border-color: var(--teal, #069771);
 }
 
 .funnel-step-badge {
@@ -238,8 +238,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--teal, #0d9488);
-  color: #fff;
+  background: var(--teal, #069771);
+  color: var(--hv-onteal, #fff);
   font-size: 11px;
   font-weight: 800;
   margin-bottom: 6px;
@@ -255,7 +255,7 @@
 .funnel-step-count {
   font-size: 22px;
   font-weight: 800;
-  color: var(--teal, #0d9488);
+  color: var(--teal, #069771);
   margin-bottom: 4px;
 }
 
@@ -281,7 +281,7 @@
   inset-inline-end: -10px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--muted, #94a3b8);
+  color: var(--muted, #a09ebc);
   font-size: 16px;
   z-index: 2;
   pointer-events: none;

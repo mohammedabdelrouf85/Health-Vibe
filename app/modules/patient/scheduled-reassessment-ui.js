@@ -723,7 +723,7 @@
               <div class="score-col">
                 <span class="col-label">${isEn ? "Day 0 Baseline" : "تقييم البداية (اليوم ٠)"}</span>
                 <div class="score-number">${trajectory.baselineScore}<small>/25</small></div>
-                <div class="score-bar-bg"><div class="score-bar-fill" style="width: ${(trajectory.baselineScore/25)*100}%; background: #64748b;"></div></div>
+                <div class="score-bar-bg"><div class="score-bar-fill" style="width: ${(trajectory.baselineScore/25)*100}%; background: #716e8f;"></div></div>
                 <span class="band-tag">${trajectory.baselineBand}</span>
               </div>
 
@@ -852,11 +852,11 @@
     const baseline = state.baselineAssessment;
 
     return `
-      <div class="nuvoair-chatbot-card" style="margin-top: 10px; padding: 14px; background: rgba(14, 165, 233, 0.08); border: 1.5px solid #0ea5e9; border-radius: 12px;">
+      <div class="nuvoair-chatbot-card" style="margin-top: 10px; padding: 14px; background: rgba(135, 129, 247, 0.08); border: 1.5px solid #8781f7; border-radius: 12px;">
         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
           <span style="font-size: 20px;">🫁</span>
           <div>
-            <strong style="color: #0284c7; font-size: 13.5px;">${isEn ? "7-Day Follow-up Check-in" : "تقييم المتابعة الدوري (الأسبوع الأول)"}</strong>
+            <strong style="color: #6d66d1; font-size: 13.5px;">${isEn ? "7-Day Follow-up Check-in" : "تقييم المتابعة الدوري (الأسبوع الأول)"}</strong>
             <div style="font-size: 11px; color: var(--muted);">${isEn ? "Follow-up" : "متابعة"}</div>
           </div>
         </div>
@@ -868,7 +868,7 @@
         </p>
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="solid-button" style="padding: 6px 14px; font-size: 12px; background: #0284c7;" onclick="HealthVibes.ScheduledReassessmentUI.openWizardModal()">
+          <button type="button" class="solid-button" style="padding: 6px 14px; font-size: 12px; background: #6d66d1;" onclick="HealthVibes.ScheduledReassessmentUI.openWizardModal()">
             <span>📝</span> ${isEn ? "Start Check-in (2 mins)" : "ابدأ التقييم الآن (دقيقتان)"}
           </button>
           <button type="button" class="outline-button" style="padding: 6px 12px; font-size: 12px;" onclick="HealthVibes.ScheduledReassessmentUI.snoozeReassessment(24)">
@@ -891,7 +891,7 @@
 
     if (!latest && state.schedule.status !== "due") {
       return `
-        <div class="nuvoair-dossier-snippet empty" style="padding: 14px; background: var(--surface-2, #f8fafc); border: 1px dashed var(--line, #e2e8f0); border-radius: 10px; font-size: 12.5px; color: var(--muted);">
+        <div class="nuvoair-dossier-snippet empty" style="padding: 14px; background: var(--surface-2, #f8fafc); border: 1px dashed var(--line, #e7e6ef); border-radius: 10px; font-size: 12.5px; color: var(--muted);">
           <span>⏱️</span> ${isEn ? "Scheduled 7-day re-assessment is pending completion by the patient." : "تقييم المتابعة الدوري المجدول (بعد ٧ أيام) قيد انتظار استكمال المريض للفحص."}
         </div>
       `;
@@ -908,11 +908,11 @@
       : (isEn ? "Stable Control" : "تحكم مستقر");
 
     return `
-      <div class="nuvoair-dossier-snippet" style="background: var(--surface, #ffffff); border: 1.5px solid #0ea5e9; border-radius: 12px; padding: 16px; margin-top: 12px;">
+      <div class="nuvoair-dossier-snippet" style="background: var(--surface, #ffffff); border: 1.5px solid #8781f7; border-radius: 12px; padding: 16px; margin-top: 12px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span style="font-size: 18px;">📈</span>
-            <strong style="color: #0284c7; font-size: 13.5px;">${isEn ? "7-Day Longitudinal Improvement Dossier" : "تقرير مسار التحسن السريري الأسبوعي"}</strong>
+            <strong style="color: #6d66d1; font-size: 13.5px;">${isEn ? "7-Day Longitudinal Improvement Dossier" : "تقرير مسار التحسن السريري الأسبوعي"}</strong>
           </div>
           <span class="pill" style="background: ${statusColor}18; color: ${statusColor}; font-weight: 700; font-size: 11px;">
             ${statusLabel}
@@ -920,15 +920,15 @@
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px; text-align: center;">
-          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e2e8f0);">
+          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e7e6ef);">
             <div style="font-size: 11px; color: var(--muted);">${isEn ? "Baseline Control" : "درجة خط الأساس"}</div>
-            <strong style="font-size: 16px; color: #64748b;">${baseline.controlScore} / 25</strong>
+            <strong style="font-size: 16px; color: #716e8f;">${baseline.controlScore} / 25</strong>
           </div>
-          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e2e8f0);">
+          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e7e6ef);">
             <div style="font-size: 11px; color: var(--muted);">${isEn ? "Week 1 Check-in" : "تقييم الأسبوع الأول"}</div>
             <strong style="font-size: 16px; color: ${statusColor};">${currScore} / 25</strong>
           </div>
-          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e2e8f0);">
+          <div style="background: var(--surface-2, #f8fafc); padding: 10px; border-radius: 8px; border: 1px solid var(--line, #e7e6ef);">
             <div style="font-size: 11px; color: var(--muted);">${isEn ? "Quantified Delta" : "مقدار التغير"}</div>
             <strong style="font-size: 16px; color: ${statusColor};">${isPositive ? "+" : ""}${delta} pts</strong>
           </div>

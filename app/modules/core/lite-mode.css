@@ -6,17 +6,17 @@
 
 :root {
   --lite-surface: #ffffff;
-  --lite-text: #0f172a;
-  --lite-border: #cbd5e1;
+  --lite-text: #12102d;
+  --lite-border: #d3d2e4;
 }
 
 body.dark-mode.hv-lite-mode,
 [data-theme="dark"].hv-lite-mode,
 body.dark.hv-lite-mode,
 html.hv-lite-mode body.dark {
-  --lite-surface: #1e293b;
+  --lite-surface: #201c48;
   --lite-text: #f8fafc;
-  --lite-border: #334155;
+  --lite-border: #3f3c59;
 }
 
 /* Global Lite Mode Overrides */
@@ -58,9 +58,9 @@ body.hv-lite-mode .glow-effect {
   padding: 4px 10px;
   min-height: 44px; /* WCAG 2.5.5 */
   border-radius: 8px;
-  border: 1px solid var(--line, #cbd5e1);
+  border: 1px solid var(--line, #d3d2e4);
   background: transparent;
-  color: var(--ink, #0f172a);
+  color: var(--ink, #12102d);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -70,7 +70,7 @@ body.hv-lite-mode .glow-effect {
 
 .lite-mode-toggle-btn.active {
   background: #10b981;
-  color: #ffffff;
+  color: var(--hv-onteal, #ffffff);
   border-color: #10b981;
 }
 

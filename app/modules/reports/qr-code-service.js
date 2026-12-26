@@ -346,7 +346,7 @@
     const { size, matrix } = generateQrMatrix(text);
     const pixelSize = options.size || 110;
     const margin = options.margin !== undefined ? options.margin : 2;
-    const dark = options.darkColor || '#0f172a';
+    const dark = options.darkColor || '#12102d';
     const light = options.lightColor || '#ffffff';
 
     const totalGrid = size + margin * 2;
@@ -362,7 +362,7 @@
       }
     }
 
-    return `<svg class="hv-report-qr-code" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${totalGrid} ${totalGrid}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code: ${text}" style="background:${light}; border-radius:6px; border:1px solid #cbd5e1; shape-rendering:crispEdges; display:inline-block;"><rect width="${totalGrid}" height="${totalGrid}" fill="${light}"/><path d="${pathD.join('')}" fill="${dark}"/></svg>`;
+    return `<svg class="hv-report-qr-code" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${totalGrid} ${totalGrid}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code: ${text}" style="background:${light}; border-radius:6px; border:1px solid #d3d2e4; shape-rendering:crispEdges; display:inline-block;"><rect width="${totalGrid}" height="${totalGrid}" fill="${light}"/><path d="${pathD.join('')}" fill="${dark}"/></svg>`;
   }
 
   /**

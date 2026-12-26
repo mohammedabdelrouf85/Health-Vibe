@@ -13,7 +13,7 @@
  * - Quick-Launch Triage Strip: Lightweight entry points into symptom assessments without heavy asset penalties.
  * - W3C WCAG 2.5.5 Touch Targets: Minimum 48x48px on all interactive controls (.vezeeta-touch-target).
  * - BiDi Isolation (<bdi class="vezeeta-bidi">): Shields metrics (e.g. 1.4s, 85%, 3G/4G, 120ms) from RTL distortion.
- * - Vezeeta Clinical Palette: Signature clinical blue (#0070cd), cyan accent (#00c2cb), emerald (#10b981), and dark medical slate (#081d22).
+ * - Vezeeta Clinical Palette: Signature clinical blue (#6152d4), cyan accent (#0ec897), emerald (#10b981), and dark medical slate (#131130).
  * 
  * Compatible with Node.js v8.11.1 and modern browsers.
  */
@@ -80,7 +80,7 @@
       id: "3g",
       nameAr: "3G شبكات المحمول في مصر",
       nameEn: "3G Egypt Cellular (Vodafone/Orange/Etisalat/WE)",
-      badgeColor: "#00c2cb",
+      badgeColor: "#0ec897",
       avgRttMs: 140,
       avgDownlinkMbps: 4.2,
       estLoadTimeSec: 1.4,
@@ -102,7 +102,7 @@
       id: "offline",
       nameAr: "دون اتصال (Offline)",
       nameEn: "Offline Mode",
-      badgeColor: "#94a3b8",
+      badgeColor: "#a09ebc",
       avgRttMs: 0,
       avgDownlinkMbps: 0,
       estLoadTimeSec: 0.2,

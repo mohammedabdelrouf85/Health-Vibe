@@ -28,7 +28,7 @@ const themeBootPath = path.resolve(__dirname, '../app/theme-boot.js');
 const cssContent = fs.readFileSync(cssPath, 'utf8');
 const appJsContent = fs.readFileSync(appJsPath, 'utf8');
 const htmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
-const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const clinicsHtmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 const themeBootContent = fs.readFileSync(themeBootPath, 'utf8');
 
 // Helper to calculate relative luminance according to WCAG 2.1
@@ -56,14 +56,16 @@ function getContrastRatio(hex1, hex2) {
 // TEST 1: Comprehensive CSS Variables in Light Mode
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 1: Comprehensive CSS Variables in Light Mode');
-assert.ok(cssContent.includes('--bg: #f8fafc;'), 'Light background variable defined');
-assert.ok(cssContent.includes('--surface: #ffffff;'), 'Light surface variable defined');
-assert.ok(cssContent.includes('--surface-2: #f8fafc;'), 'Light surface-2 variable defined');
-assert.ok(cssContent.includes('--line: #cbd5e1;'), 'Light border line variable defined');
-assert.ok(cssContent.includes('--line-strong: #94a3b8;'), 'Light strong line variable defined');
-assert.ok(cssContent.includes('--ink: #0f172a;'), 'Light high contrast ink variable defined');
-assert.ok(cssContent.includes('--muted: #334155;'), 'Light high contrast muted variable defined');
-assert.ok(cssContent.includes('--teal: #0f766e;'), 'Light high contrast teal accent variable defined');
+// theme.css loads last, so its tokens are the ones people see.
+const themeContent = fs.readFileSync(path.resolve(__dirname, '../app/theme.css'), 'utf8');
+assert.ok(themeContent.includes('--bg: #efedfa;'), 'Light background variable defined');
+assert.ok(themeContent.includes('--surface: #fff;'), 'Light surface variable defined');
+assert.ok(themeContent.includes('--surface-2: #f5f4fd;'), 'Light surface-2 variable defined');
+assert.ok(themeContent.includes('--line: #d9d6ef;'), 'Light border line variable defined');
+assert.ok(themeContent.includes('--line-strong: #b9b3df;'), 'Light strong line variable defined');
+assert.ok(themeContent.includes('--ink: #110c40;'), 'Light high contrast ink variable defined');
+assert.ok(themeContent.includes('--muted: #575280;'), 'Light high contrast muted variable defined');
+assert.ok(themeContent.includes('--teal: #4f35e8;'), 'Light high contrast teal accent variable defined');
 assert.ok(cssContent.includes('color-scheme: light;'), 'color-scheme: light specified');
 console.log('  ✓ Comprehensive light mode CSS variables fully defined.\n');
 
@@ -71,20 +73,20 @@ console.log('  ✓ Comprehensive light mode CSS variables fully defined.\n');
 // TEST 2: WCAG AA / AAA Contrast Verification
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 2: WCAG AA / AAA Contrast Verification for Light Mode');
-const inkOnWhite = getContrastRatio('#0f172a', '#ffffff');
-console.log(`  - Ink (#0f172a) on White (#ffffff): ${inkOnWhite.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
+const inkOnWhite = getContrastRatio('#110c40', '#ffffff');
+console.log(`  - Ink (#110c40) on White (#ffffff): ${inkOnWhite.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
 assert.ok(inkOnWhite >= 7.0, 'Ink on White must meet WCAG AAA (>= 7.0:1)');
 
-const mutedOnWhite = getContrastRatio('#334155', '#ffffff');
-console.log(`  - Muted (#334155) on White (#ffffff): ${mutedOnWhite.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
+const mutedOnWhite = getContrastRatio('#575280', '#ffffff');
+console.log(`  - Muted (#575280) on White (#ffffff): ${mutedOnWhite.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
 assert.ok(mutedOnWhite >= 7.0, 'Muted on White must meet WCAG AAA (>= 7.0:1)');
 
-const tealOnWhite = getContrastRatio('#0f766e', '#ffffff');
-console.log(`  - Teal (#0f766e) on White (#ffffff): ${tealOnWhite.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
+const tealOnWhite = getContrastRatio('#4f35e8', '#ffffff');
+console.log(`  - Teal (#4f35e8) on White (#ffffff): ${tealOnWhite.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
 assert.ok(tealOnWhite >= 4.5, 'Teal on White must meet WCAG AA (>= 4.5:1)');
 
-const inkOnBg = getContrastRatio('#0f172a', '#f8fafc');
-console.log(`  - Ink (#0f172a) on Bg (#f8fafc): ${inkOnBg.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
+const inkOnBg = getContrastRatio('#110c40', '#efedfa');
+console.log(`  - Ink (#110c40) on Bg (#efedfa): ${inkOnBg.toFixed(2)}:1 (WCAG AAA requires 7.0:1)`);
 assert.ok(inkOnBg >= 7.0, 'Ink on Background must meet WCAG AAA (>= 7.0:1)');
 console.log('  ✓ All light mode color pairs exceed WCAG AA (and meet AAA for body text).\n');
 

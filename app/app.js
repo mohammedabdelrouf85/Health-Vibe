@@ -2730,7 +2730,7 @@ async function updateAdminErrorMonitoringUI() {
       <tr style="border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.06));">
         <td style="padding: 10px; font-size: 12px; font-family: monospace;">${new Date(err.timestamp).toLocaleTimeString()}</td>
         <td style="padding: 10px;"><span class="pill ${err.severity === 'CRITICAL' ? 'danger' : err.severity === 'WARN' ? 'warning' : 'danger'}" style="font-size: 11px;">${err.severity || 'ERROR'}</span></td>
-        <td style="padding: 10px; font-size: 11px; font-family: monospace; color: var(--accent-light, #38bdf8);">${err.traceId ? err.traceId.slice(0, 14) + '...' : '-'}</td>
+        <td style="padding: 10px; font-size: 11px; font-family: monospace; color: var(--accent-light, #b49efa);">${err.traceId ? err.traceId.slice(0, 14) + '...' : '-'}</td>
         <td style="padding: 10px; font-size: 12px; font-weight: 600;">${typeof escapeHtml === 'function' ? escapeHtml(err.message || '') : (err.message || '')}</td>
         <td style="padding: 10px; font-size: 11px; color: var(--muted);"><span class="badge" style="font-size: 10px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">${err.category || 'javascript'}</span> ${err.type || ''}</td>
         <td style="padding: 10px; font-size: 11px; color: var(--muted);">${err.userRole || 'anon'}</td>
@@ -2955,7 +2955,7 @@ async function renderAdminBackupUI() {
         <td style="padding: 10px;"><span class="pill ok" style="font-size: 11px;">${s.status || 'READY'}</span></td>
         <td style="padding: 10px; display: flex; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="soft-button" onclick="verifyBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}')" style="padding: 4px 8px; font-size: 11px;">فحص SHA-256</button>
-          <button type="button" class="soft-button" onclick="triggerAutomatedRestoreTest('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}')" style="padding: 4px 8px; font-size: 11px; color: #38bdf8; border-color: #38bdf8;">فحص استعادة</button>
+          <button type="button" class="soft-button" onclick="triggerAutomatedRestoreTest('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}')" style="padding: 4px 8px; font-size: 11px; color: #b49efa; border-color: #b49efa;">فحص استعادة</button>
           <button type="button" class="outline-button" onclick="restoreBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', 'CONFIRM_RESTORE_${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', true)" style="padding: 4px 8px; font-size: 11px;">محاكاة استعادة</button>
         </td>
       </tr>
@@ -3010,7 +3010,7 @@ function renderDevEnvironmentBadge() {
   const badge = document.createElement("div");
   badge.id = "hvDevEnvBadge";
   badge.setAttribute("title", `Health Vibe AI - Development Mode\nAPI: ${API_BASE_URL || 'Local'}\nProject: ${firebaseConfig.projectId}`);
-  badge.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;letter-spacing:0.5px;";
+  badge.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99999;background:#12102d;color:#b49efa;border:1px solid #b49efa;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;letter-spacing:0.5px;";
   badge.innerHTML = `<span>🛠️ DEV</span><span style="opacity:0.75;font-weight:normal;font-size:10px;">(تطوير)</span>`;
   badge.onclick = () => {
     const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
@@ -4097,16 +4097,16 @@ const CaseStatusMeta = {
     ar: 'مسودة',
     en: 'Draft',
     pillClass: 'draft',
-    color: '#64748b',
-    border: '#94a3b8',
+    color: '#716e8f',
+    border: '#a09ebc',
     icon: '📝'
   },
   [CASE_STATUS.SUBMITTED]: {
     ar: 'تم الإرسال',
     en: 'Submitted',
     pillClass: 'submitted',
-    color: '#0284c7',
-    border: '#38bdf8',
+    color: '#6d66d1',
+    border: '#b49efa',
     icon: '📨'
   },
   [CASE_STATUS.TRIAGED]: {
@@ -4121,8 +4121,8 @@ const CaseStatusMeta = {
     ar: 'بانتظار الطبيب',
     en: 'Assigned to Doctor',
     pillClass: 'assigned',
-    color: '#4f46e5',
-    border: '#818cf8',
+    color: '#5c27ef',
+    border: '#867efc',
     icon: '🩺'
   },
   [CASE_STATUS.PENDING]: {
@@ -4177,8 +4177,8 @@ const CaseStatusMeta = {
     ar: 'مكتمل ومغلق',
     en: 'Closed',
     pillClass: 'closed',
-    color: '#475569',
-    border: '#64748b',
+    color: '#52506d',
+    border: '#716e8f',
     icon: '🔒'
   }
 };
@@ -4188,8 +4188,8 @@ function getCaseStatusMeta(status) {
     ar: status || 'غير محدد',
     en: status || 'Unknown',
     pillClass: 'info',
-    color: '#0284c7',
-    border: '#38bdf8',
+    color: '#6d66d1',
+    border: '#b49efa',
     icon: '📋'
   };
 }
@@ -4626,7 +4626,7 @@ function handleDoctorApprovalConflict(caseId, conflictData) {
       ` : ''}
       ${newReply ? `
         <div style="font-size: 12.5px; margin-bottom: 3px;">
-          📩 <strong>${isEn ? 'Patient Follow-up Response:' : 'رد المريض الوارد:'}</strong> <span style="font-weight: 600; color: var(--ink); background: rgba(14, 165, 164, 0.1); padding: 1px 6px; border-radius: 4px;">"${escapeHtml(newReply)}"</span>
+          📩 <strong>${isEn ? 'Patient Follow-up Response:' : 'رد المريض الوارد:'}</strong> <span style="font-weight: 600; color: var(--ink); background: rgba(0, 170, 127, 0.1); padding: 1px 6px; border-radius: 4px;">"${escapeHtml(newReply)}"</span>
         </div>
       ` : ''}
     </div>
@@ -6617,7 +6617,7 @@ async function selectDoctorCase(id) {
 
   const approveButtonHtml = isStale
     ? `
-      <button type="button" class="btn-clinical approve locked" disabled="disabled" onclick="generateAndApproveReport('${c.id}')" title="${isEn ? 'Approval locked: Review new information before approval' : 'الاعتماد مقفل: يجب مراجعة المعلومات السريرية الجديدة أولاً'}" style="opacity: 0.65; cursor: not-allowed; background: #64748b;">
+      <button type="button" class="btn-clinical approve locked" disabled="disabled" onclick="generateAndApproveReport('${c.id}')" title="${isEn ? 'Approval locked: Review new information before approval' : 'الاعتماد مقفل: يجب مراجعة المعلومات السريرية الجديدة أولاً'}" style="opacity: 0.65; cursor: not-allowed; background: #716e8f;">
         <span>🔒</span> ${isEn ? 'Approval Locked (Review Required)' : 'الاعتماد مقفل (مطلوب المراجعة)'}
       </button>
     `
@@ -6639,7 +6639,7 @@ async function selectDoctorCase(id) {
     actionToolbarHtml = `
       <div class="doctor-actions-toolbar">
         ${approveButtonHtml}
-        <button type="button" class="btn-clinical" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #38bdf8;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
+        <button type="button" class="btn-clinical" style="background: rgba(135, 129, 247, 0.15); border: 1.5px solid #6d66d1; color: #b49efa;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
           <span>⚖️</span> ${isEn ? 'Override Risk' : 'تعديل الخطورة'}
         </button>
         <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval (Alt+P)' : 'معاينة شكل التقرير الطبي قبل الاعتماد (Alt+P)'}">
@@ -6673,7 +6673,7 @@ async function selectDoctorCase(id) {
           <strong>${isEn ? 'Doctor Request: ' : 'الطلب الموجه للمريض: '}</strong>${c.moreInfoNote || c.doctorNote || ''}
         </p>
         ${c.patientResponse ? `
-          <div style="background: rgba(14, 165, 164, 0.12); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
+          <div style="background: rgba(0, 170, 127, 0.12); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
             <strong style="color: var(--teal); display: block; margin-bottom: 4px; font-size: 13px;">📩 ${isEn ? 'Patient Response Received:' : 'رد وإفادة المريض الواردة:'}</strong>
             <p style="margin: 0; font-size: 13px; color: var(--ink); font-weight: 600;">${c.patientResponse}</p>
           </div>
@@ -6813,7 +6813,7 @@ async function selectDoctorCase(id) {
       <ul style="list-style: none; margin: 0; padding: 0;">
         ${triggeredRulesListHtml}
       </ul>
-      <div style="margin-top: 10px; padding: 6px 10px; background: rgba(14, 165, 233, 0.08); border-radius: 6px; font-size: 11px; color: var(--muted); line-height: 1.4;">
+      <div style="margin-top: 10px; padding: 6px 10px; background: rgba(135, 129, 247, 0.08); border-radius: 6px; font-size: 11px; color: var(--muted); line-height: 1.4;">
         ℹ️ ${isEn
           ? "Notice: This score is generated by deterministic triage rules pending qualified clinical and regulatory review (unvalidated model score). It is purely advisory to assist doctor triage and does not replace medical judgment."
           : "تنبيه: هذا المؤشر ناتج عن قواعد فرز ثابتة معلقة لحين مراجعة طبية وتنظيمية مؤهلة (مؤشر غير مُتحقق منه سريرياً كنموذج إحصائي). يُستخدم كدليل استرشادي لتسهيل الفرز ولا يحل محل التشخيص الطبي."}
@@ -6898,7 +6898,7 @@ async function selectDoctorCase(id) {
       <button type="button" class="btn-clinical reject-reentry-top-btn" style="background: rgba(234, 88, 12, 0.15); border: 1.5px solid #ea580c; color: #fb923c; font-weight: 700;" onclick="HealthVibes?.DoctorUI?.openRejectReentryModal('${c.id}', 'reentry')" title="${isEn ? 'Reject invalid intake & request patient re-entry (Alt+R)' : 'رفض التقييم المبدئي وطلب إعادة إدخال القياسات (Alt+R)'}">
         <span>⚠️</span> ${isEn ? 'Reject / Re-entry' : 'رفض وطلب إعادة قياس'} <kbd class="toolbar-shortcut-tag" style="font-size: 10px; opacity: 0.85; margin-inline-start: 4px; padding: 1px 4px; background: rgba(234, 88, 12, 0.25); border: 1px solid rgba(234, 88, 12, 0.4); border-radius: 4px;">Alt+R</kbd>
       </button>
-      <button type="button" class="btn-clinical" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #38bdf8;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
+      <button type="button" class="btn-clinical" style="background: rgba(135, 129, 247, 0.15); border: 1.5px solid #6d66d1; color: #b49efa;" onclick="HealthVibes?.DoctorUI?.openOverrideRiskModal('${c.id}')" title="${isEn ? 'Override advisory risk level' : 'تعديل درجة الخطورة السريرية'}">
         <span>⚖️</span> ${isEn ? 'Override Risk' : 'تعديل الخطورة'}
       </button>
       <button type="button" class="btn-clinical resume" onclick="previewCaseReport('${c.id}')" title="${isEn ? 'Preview report before final approval (Alt+P)' : 'معاينة شكل التقرير الطبي قبل الاعتماد (Alt+P)'}">
@@ -7009,7 +7009,7 @@ async function selectDoctorCase(id) {
 
     if (!photos || photos.length === 0) {
       return `
-        <div style="background: rgba(14, 165, 233, 0.04); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div style="background: rgba(135, 129, 247, 0.04); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
           <span style="font-size: 12px; color: var(--muted);">
             <span>💊</span> ${isEn ? "No medicine box or inhaler photos attached by patient." : "لم يرفق المريض صوراً لعلب الأدوية أو البخاخات لهذه الحالة."}
           </span>
@@ -7032,7 +7032,7 @@ async function selectDoctorCase(id) {
           </div>
           <div style="flex: 1; overflow: hidden;">
             <strong style="font-size: 12px; color: var(--ink); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(cat)}</strong>
-            <span style="font-size: 11px; color: #0ea5e9;">${escapeHtml(freq)}</span>
+            <span style="font-size: 11px; color: #8781f7;">${escapeHtml(freq)}</span>
             ${note}
           </div>
           <button type="button" class="soft-button" style="font-size: 11px; padding: 4px 8px; white-space: nowrap;" onclick="MedicationCaptureUI?.transcribePhotoToPrescription?.('${p.id}')" title="${isEn ? "Transcribe to Prescription" : "نقل لروشتة الطبيب"}">
@@ -7043,9 +7043,9 @@ async function selectDoctorCase(id) {
     }).join("");
 
     return `
-      <div class="doctor-med-photos-card" style="background: rgba(14, 165, 233, 0.05); border: 1.5px solid rgba(14, 165, 233, 0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
+      <div class="doctor-med-photos-card" style="background: rgba(135, 129, 247, 0.05); border: 1.5px solid rgba(135, 129, 247, 0.3); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
-          <strong style="color: #0ea5e9; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+          <strong style="color: #8781f7; font-size: 13px; display: flex; align-items: center; gap: 6px;">
             <span>📸</span> ${isEn ? "Patient Uploaded Medication & Inhaler Photos:" : "صور علب الأدوية وبخاخات الصدر المرفوعة من المريض:"}
           </strong>
           <span class="pill info" style="font-size: 10.5px;">${photos.length} ${isEn ? "Photos" : "صور متوفرة"}</span>
@@ -9072,6 +9072,10 @@ if (typeof document !== "undefined") {
 }
 
 function showPublicLandingPage() {
+  if (isProductionHosting()) {
+    window.location.assign("/home/");
+    return;
+  }
   if (publicSite) {
     publicSite.hidden = false;
     publicSite.removeAttribute("hidden");
@@ -9471,25 +9475,25 @@ function renderDemoSandboxBanner(activePersona = "patient") {
   if (!demoBanner) {
     demoBanner = document.createElement("div");
     demoBanner.id = "hvDemoModeBanner";
-    demoBanner.style.cssText = "grid-column:1/-1;position:sticky;top:0;z-index:9999;background:linear-gradient(90deg, #0f766e 0%, #0369a1 100%);color:#f8fafc;font-weight:700;font-size:12px;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,0.3);gap:8px;";
+    demoBanner.style.cssText = "grid-column:1/-1;position:sticky;top:0;z-index:9999;background:linear-gradient(90deg, #2a765c 0%, #5651a9 100%);color:#f8fafc;font-weight:700;font-size:12px;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;box-shadow:0 3px 12px rgba(0,0,0,0.3);gap:8px;";
     if (app) app.insertBefore(demoBanner, app.firstChild);
   }
   
   demoBanner.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <span style="font-size:16px;">🧪</span>
-      <span style="font-weight:800;letter-spacing:0.5px;color:#38bdf8;">demo.healthvibes.app</span>
+      <span style="font-weight:800;letter-spacing:0.5px;color:#b49efa;">demo.healthvibes.app</span>
       <span style="opacity:0.85;">|</span>
       <span>${isEn ? "Interactive Demo Sandbox (100% Virtual Data)" : "بيئة العرض التجريبية (بيانات افتراضية 100% للتجربة الفورية)"}</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-      <button type="button" onclick="enterDemoMode()" style="background:${activePersona === 'patient' ? '#38bdf8' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'patient' ? '#0f172a' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
+      <button type="button" onclick="enterDemoMode()" style="background:${activePersona === 'patient' ? '#b49efa' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'patient' ? '#12102d' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
         👤 ${isEn ? "Patient" : "مريض"}
       </button>
-      <button type="button" onclick="enterDemoDoctorMode()" style="background:${activePersona === 'doctor' ? '#38bdf8' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'doctor' ? '#0f172a' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
+      <button type="button" onclick="enterDemoDoctorMode()" style="background:${activePersona === 'doctor' ? '#b49efa' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'doctor' ? '#12102d' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
         🩺 ${isEn ? "Doctor" : "طبيب"}
       </button>
-      <button type="button" onclick="enterDemoAdminMode()" style="background:${activePersona === 'admin' ? '#38bdf8' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'admin' ? '#0f172a' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
+      <button type="button" onclick="enterDemoAdminMode()" style="background:${activePersona === 'admin' ? '#b49efa' : 'rgba(255,255,255,0.15)'};color:${activePersona === 'admin' ? '#12102d' : '#ffffff'};border:none;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">
         🛡️ ${isEn ? "Admin" : "مسؤول"}
       </button>
       <button type="button" onclick="resetDemoSandbox()" style="background:rgba(255,255,255,0.15);color:#ffffff;border:1px solid rgba(255,255,255,0.3);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;" title="${isEn ? 'Reset Virtual Data' : 'إعادة تعيين البيانات'}">
@@ -9753,6 +9757,7 @@ async function leaveApp(event, options = {}) {
   if (countdownBanner) countdownBanner.style.display = "none";
 
   window._isSigningOut = true;
+  window._leftApp = true;
   window._restoredSessionUser = null;
   window._activeUser = null;
   window._isIdleLocked = false;
@@ -10081,7 +10086,7 @@ function switchVerifyModalTab(tabName) {
     if (tabOtp) {
       tabOtp.classList.add("active");
       tabOtp.style.borderColor = "var(--teal)";
-      tabOtp.style.background = "rgba(14, 165, 233, 0.12)";
+      tabOtp.style.background = "rgba(135, 129, 247, 0.12)";
       tabOtp.style.color = "var(--teal-2)";
     }
     if (tabEmail) {
@@ -10096,7 +10101,7 @@ function switchVerifyModalTab(tabName) {
     if (tabEmail) {
       tabEmail.classList.add("active");
       tabEmail.style.borderColor = "var(--teal)";
-      tabEmail.style.background = "rgba(14, 165, 233, 0.12)";
+      tabEmail.style.background = "rgba(135, 129, 247, 0.12)";
       tabEmail.style.color = "var(--teal-2)";
     }
     if (tabOtp) {
@@ -12866,7 +12871,7 @@ async function renderReportScreen(targetCaseId = null) {
           </p>
 
           ${caseData.patientResponse ? `
-            <div style="background: rgba(14, 165, 164, 0.1); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
+            <div style="background: rgba(0, 170, 127, 0.1); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;">
               <small style="color: var(--teal); font-weight: 700; display: block; margin-bottom: 4px;">✅ ${isEn ? 'Your response sent to doctor:' : 'ردك المرسل للطبيب:'}</small>
               <div style="font-size: 13px; color: var(--ink);">${caseData.patientResponse}</div>
             </div>
@@ -13025,7 +13030,7 @@ async function renderReportScreen(targetCaseId = null) {
       : null;
 
     const o2Val = caseData.oxygenLevel ?? caseData.o2 ?? null;
-    const o2Color = isSupport || o2Val === null || o2Val === "" ? "#64748b" : (o2Val < 90 ? "#ef4444" : (o2Val < 95 ? "#f59e0b" : "#16a34a"));
+    const o2Color = isSupport || o2Val === null || o2Val === "" ? "#716e8f" : (o2Val < 90 ? "#ef4444" : (o2Val < 95 ? "#f59e0b" : "#16a34a"));
     const o2StatusText = isSupport ? (isEn ? "Concealed" : "محجوب") : (isEn ? "Recorded measurement" : "القياس المسجل");
     const o2Display = isSupport ? "**%" : (o2Val === null || o2Val === "" ? missing : `${escapeHtml(String(o2Val))}%`);
 
@@ -13165,42 +13170,42 @@ async function renderReportScreen(targetCaseId = null) {
       <svg width="84" height="84" viewBox="0 0 84 84" xmlns="http://www.w3.org/2000/svg" style="background:#fff; border-radius:8px; padding:4px; box-shadow: 0 2px 6px rgba(0,0,0,0.08);">
         <rect width="84" height="84" fill="#ffffff"/>
         <!-- Corner 1 -->
-        <rect x="4" y="4" width="24" height="24" fill="#0f172a" rx="3"/>
+        <rect x="4" y="4" width="24" height="24" fill="#12102d" rx="3"/>
         <rect x="8" y="8" width="16" height="16" fill="#ffffff" rx="2"/>
-        <rect x="12" y="12" width="8" height="8" fill="#0f172a"/>
+        <rect x="12" y="12" width="8" height="8" fill="#12102d"/>
         <!-- Corner 2 -->
-        <rect x="56" y="4" width="24" height="24" fill="#0f172a" rx="3"/>
+        <rect x="56" y="4" width="24" height="24" fill="#12102d" rx="3"/>
         <rect x="60" y="8" width="16" height="16" fill="#ffffff" rx="2"/>
-        <rect x="64" y="12" width="8" height="8" fill="#0f172a"/>
+        <rect x="64" y="12" width="8" height="8" fill="#12102d"/>
         <!-- Corner 3 -->
-        <rect x="4" y="56" width="24" height="24" fill="#0f172a" rx="3"/>
+        <rect x="4" y="56" width="24" height="24" fill="#12102d" rx="3"/>
         <rect x="8" y="60" width="16" height="16" fill="#ffffff" rx="2"/>
-        <rect x="12" y="64" width="8" height="8" fill="#0f172a"/>
+        <rect x="12" y="64" width="8" height="8" fill="#12102d"/>
         <!-- Data Dots -->
-        <rect x="34" y="8" width="6" height="6" fill="#0f172a"/>
-        <rect x="44" y="8" width="6" height="6" fill="#0f172a"/>
-        <rect x="34" y="20" width="6" height="6" fill="#0f172a"/>
-        <rect x="44" y="20" width="6" height="6" fill="#0f172a"/>
-        <rect x="34" y="34" width="16" height="16" fill="#0f172a" rx="2"/>
-        <circle cx="42" cy="42" r="3" fill="#14b8a6"/>
-        <rect x="8" y="34" width="6" height="6" fill="#0f172a"/>
-        <rect x="20" y="34" width="6" height="6" fill="#0f172a"/>
-        <rect x="8" y="44" width="6" height="6" fill="#0f172a"/>
-        <rect x="56" y="34" width="6" height="6" fill="#0f172a"/>
-        <rect x="68" y="34" width="6" height="6" fill="#0f172a"/>
-        <rect x="62" y="44" width="6" height="6" fill="#0f172a"/>
-        <rect x="34" y="56" width="6" height="6" fill="#0f172a"/>
-        <rect x="44" y="56" width="6" height="6" fill="#0f172a"/>
-        <rect x="34" y="68" width="6" height="6" fill="#0f172a"/>
-        <rect x="44" y="68" width="6" height="6" fill="#0f172a"/>
-        <rect x="56" y="56" width="6" height="6" fill="#0f172a"/>
-        <rect x="68" y="68" width="6" height="6" fill="#0f172a"/>
-        <rect x="68" y="56" width="6" height="6" fill="#0f172a"/>
+        <rect x="34" y="8" width="6" height="6" fill="#12102d"/>
+        <rect x="44" y="8" width="6" height="6" fill="#12102d"/>
+        <rect x="34" y="20" width="6" height="6" fill="#12102d"/>
+        <rect x="44" y="20" width="6" height="6" fill="#12102d"/>
+        <rect x="34" y="34" width="16" height="16" fill="#12102d" rx="2"/>
+        <circle cx="42" cy="42" r="3" fill="#02bb8c"/>
+        <rect x="8" y="34" width="6" height="6" fill="#12102d"/>
+        <rect x="20" y="34" width="6" height="6" fill="#12102d"/>
+        <rect x="8" y="44" width="6" height="6" fill="#12102d"/>
+        <rect x="56" y="34" width="6" height="6" fill="#12102d"/>
+        <rect x="68" y="34" width="6" height="6" fill="#12102d"/>
+        <rect x="62" y="44" width="6" height="6" fill="#12102d"/>
+        <rect x="34" y="56" width="6" height="6" fill="#12102d"/>
+        <rect x="44" y="56" width="6" height="6" fill="#12102d"/>
+        <rect x="34" y="68" width="6" height="6" fill="#12102d"/>
+        <rect x="44" y="68" width="6" height="6" fill="#12102d"/>
+        <rect x="56" y="56" width="6" height="6" fill="#12102d"/>
+        <rect x="68" y="68" width="6" height="6" fill="#12102d"/>
+        <rect x="68" y="56" width="6" height="6" fill="#12102d"/>
       </svg>
     `;
 
     const krySecurityBannerHtml = signedToken ? `
-      <div class="kry-security-banner no-print" style="background: rgba(14, 165, 164, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; color: var(--teal);">
+      <div class="kry-security-banner no-print" style="background: rgba(0, 170, 127, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; color: var(--teal);">
         <span style="font-size: 20px;">🛡️</span>
         <div style="font-size: 13px; line-height: 1.5; color: var(--ink);">
           <strong style="color: var(--teal);">${isEn ? "Secure report link:" : "رابط آمن للتقرير:"}</strong>
@@ -13487,7 +13492,7 @@ async function renderReportScreen(targetCaseId = null) {
           </div>
 
           <!-- CLINICAL RULES TRIAGE BADGE IN REPORT -->
-          <div class="report-rules-badge-strip" style="display: flex; justify-content: space-between; align-items: center; background: rgba(14, 165, 233, 0.06); border: 1px solid rgba(14, 165, 233, 0.2); border-radius: 10px; padding: 8px 14px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
+          <div class="report-rules-badge-strip" style="display: flex; justify-content: space-between; align-items: center; background: rgba(135, 129, 247, 0.06); border: 1px solid rgba(135, 129, 247, 0.2); border-radius: 10px; padding: 8px 14px; font-size: 12px; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
               <span>📐</span>
               <span style="color: var(--muted);">${isEn ? "Clinical Triage & ML Model:" : "محرك الفرز ونموذج الذكاء الاصطناعي:"}</span>
@@ -13555,7 +13560,7 @@ async function renderReportScreen(targetCaseId = null) {
             <div class="prescriptions-list" style="display: flex; flex-direction: column; gap: 8px;">
               ${medItems.map(item => `
                 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
-                  <span style="background: rgba(20, 184, 166, 0.15); color: var(--teal); font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 6px;">Rx</span>
+                  <span style="background: rgba(2, 187, 140, 0.15); color: var(--teal); font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 6px;">Rx</span>
                   <span style="font-size: 13.5px; color: var(--ink); font-weight: 500;">${item}</span>
                 </div>
               `).join('')}
@@ -13600,7 +13605,7 @@ async function renderReportScreen(targetCaseId = null) {
 
         <!-- INCLUDED DOCTOR CLINICAL OBSERVATIONS (IF EXPLICITLY INCLUDED BY PHYSICIAN) -->
         ${(caseData.includePrivateNotesInReport && (caseData.privateDoctorNotes || caseData.privateNotes)) ? `
-          <div class="report-private-notes-section" style="background: rgba(14, 165, 233, 0.05); border: 1.5px solid rgba(14, 165, 233, 0.35); border-radius: 14px; padding: 18px; margin-bottom: 22px;">
+          <div class="report-private-notes-section" style="background: rgba(135, 129, 247, 0.05); border: 1.5px solid rgba(135, 129, 247, 0.35); border-radius: 14px; padding: 18px; margin-bottom: 22px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
               <h3 style="margin: 0; font-size: 15.5px; color: var(--teal); display: flex; align-items: center; gap: 8px;">
                 <span>📝</span> ${isEn ? "Physician's Additional Clinical Observations" : "ملاحظات وتوجيهات سريرية إضافية مصرح بها من الطبيب"}
@@ -13627,7 +13632,7 @@ async function renderReportScreen(targetCaseId = null) {
           const radTests = orderedList.filter(i => String(i.category).toUpperCase() === 'RADIOLOGY');
 
           return `
-            <div class="report-investigations-section" style="background: var(--surface); border: 1.5px solid rgba(20, 184, 166, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
+            <div class="report-investigations-section" style="background: var(--surface); border: 1.5px solid rgba(2, 187, 140, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
                 <h3 style="font-size: 15.5px; margin: 0; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
                   <span>🔬</span> ${isEn ? "Complementary Diagnostic Tests & Radiology Requisition" : "الفحوصات الطبية والأشعة التكميلية المطلوبة"}
@@ -13754,7 +13759,7 @@ async function renderReportScreen(targetCaseId = null) {
           const modeDisplay = modeLabels[followUp.mode] || (isEn ? "In-Clinic Visit 🏥" : "زيارة بالعيادة 🏥");
 
           return `
-            <div class="report-followup-section" style="background: var(--surface); border: 1.5px solid rgba(14, 165, 233, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
+            <div class="report-followup-section" style="background: var(--surface); border: 1.5px solid rgba(135, 129, 247, 0.4); border-radius: 14px; padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.03);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <h3 style="font-size: 15.5px; margin: 0; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
                   <span>📅</span> ${isEn ? "Recommended Follow-up Window" : "توصية بموعد متابعة محدد"}
@@ -13904,7 +13909,7 @@ async function renderReportScreen(targetCaseId = null) {
               isPreview: isPreview
             })
           : `
-        <div class="safety-note buoy-disclaimer-box ${isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar'}" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 16px 20px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : '#0284c7'}; border-radius: 8px;">
+        <div class="safety-note buoy-disclaimer-box ${isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar'}" style="font-size: 12px; line-height: 1.5; margin-bottom: 24px; padding: 16px 20px; background: var(--surface-2); border-left: 4px solid ${isSupport ? '#f59e0b' : '#6d66d1'}; border-radius: 8px;">
           ${isSupport ? (isEn
             ? "Support Security Notice: This record is accessed under technical support privileges. Full physiological measurements, clinical diagnoses, and Rx prescriptions remain redacted in compliance with medical confidentiality standards."
             : "تنبيه أمان الدعم الفني: يتم استعراض هذا السجل بصلاحية الدعم الفني واللوجستي، وتظل كافة العلامات الفسيولوجية والتشخيصات والوصفات محجوبة ومحمية وفقاً للتشريعات الطبية.")
@@ -13950,13 +13955,13 @@ async function renderReportScreen(targetCaseId = null) {
           <button type="button" class="solid-button large print-report-btn" style="background: #10b981;" onclick="exportAltibbiArabicPdf('${caseData.id}')">
             <span>⚡</span> ${isEn ? "Arabic PDF" : "نسخة عربية PDF"}
           </button>
-          <button type="button" class="solid-button large print-report-btn" style="background: #0284c7;" onclick="exportReportToPdf('${caseData.id}', 'en')">
+          <button type="button" class="solid-button large print-report-btn" style="background: #6d66d1;" onclick="exportReportToPdf('${caseData.id}', 'en')">
             <span>📄</span> ${isEn ? "Export PDF (English)" : "تصدير PDF (إنجليزي)"}
           </button>
-          <button type="button" class="solid-button large" style="background: #0d9488;" onclick="openAssessmentComparisonModal('${caseData.patientId || caseData.patientUid || user.uid}', '${caseData.id}')">
+          <button type="button" class="solid-button large" style="background: #069771;" onclick="openAssessmentComparisonModal('${caseData.patientId || caseData.patientUid || user.uid}', '${caseData.id}')">
             <span>📊</span> ${isEn ? "Compare Assessments & Trends" : "مقارنة التقييمات والاتجاهات"}
           </button>
-          <button type="button" class="solid-button large" style="background: #0369a1;" onclick="startIndependentNewAssessment('${caseData.id}')">
+          <button type="button" class="solid-button large" style="background: #5651a9;" onclick="startIndependentNewAssessment('${caseData.id}')">
             <span>🔄</span> ${isEn ? "New Assessment" : "تقييم جديد مستقل"}
           </button>
           <button type="button" class="outline-button large" onclick="exportMedicalSummary('${caseData.patientId || caseData.patientUid || user.uid}')">
@@ -14066,7 +14071,7 @@ function fillReportPrintWindow(printWindow, html, lang, title) {
   doc.documentElement.lang = lang;
   doc.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   doc.title = title;
-  doc.body.style.cssText = `padding:20px;background:#fff;font-family:${lang === "ar" ? "'Cairo','Tajawal'" : "'Inter','Roboto'"},sans-serif;`;
+  doc.body.style.cssText = `padding:20px;background:#fff;font-family:${lang === "ar" ? "'HV Icons', Alexandria, 'Cairo','Tajawal'" : "'Roboto'"},sans-serif;`;
   doc.body.innerHTML = html;
   let printed = false;
   const print = () => {
@@ -14295,7 +14300,7 @@ async function renderResultScreen() {
           <button class="solid-button full" onclick="openCaseReport('${latest.id}')">
             <span>📄</span> ${isEn ? "View Certified Medical Report" : "عرض التقرير الطبي المعتمد"}
           </button>
-          <button type="button" class="outline-button full doctolib-link-appointment-btn" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; border-color: var(--teal, #0d9488); color: var(--teal, #0d9488); min-height: 44px;" onclick="bookAppointmentForCase('${latest.id}')">
+          <button type="button" class="outline-button full doctolib-link-appointment-btn" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; border-color: var(--teal, #069771); color: var(--teal, #069771); min-height: 44px;" onclick="bookAppointmentForCase('${latest.id}')">
             <span>📅</span> ${isEn ? "Book Appointment & Link Medical Dossier" : "حجز موعد وإرفاق ملف التقييم تلقائياً"}
           </button>
         </article>
@@ -14504,7 +14509,7 @@ function renderPatientHistoryItems(container, countBadge, timelineItems, isEn) {
     let linkActionHtml = '';
     if (item.type === 'report' || (item.type === 'doctor_note' && !item.isInternal)) {
       linkActionHtml = `
-        <button type="button" class="solid-button download-pdf-btn" data-download-pdf="true" onclick="exportReportToPdf('${recordKey}', '${isEn ? 'en' : 'ar'}')" style="font-size: 12.5px; padding: 6px 14px; background: #0284c7; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" class="solid-button download-pdf-btn" data-download-pdf="true" onclick="exportReportToPdf('${recordKey}', '${isEn ? 'en' : 'ar'}')" style="font-size: 12.5px; padding: 6px 14px; background: #6d66d1; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
           <span>📥</span> ${isEn ? "Download PDF" : "تحميل تقرير الـ PDF"}
         </button>
         <button type="button" class="outline-button view-report-btn" onclick="openPatientHistoryRecord('clinical_reports', '${recordKey}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
@@ -14514,7 +14519,7 @@ function renderPatientHistoryItems(container, countBadge, timelineItems, isEn) {
     } else if (item.type === 'assessment') {
       if (isApprovedRecord) {
         linkActionHtml = `
-          <button type="button" class="solid-button download-pdf-btn" data-download-pdf="true" onclick="exportReportToPdf('${recordKey}', '${isEn ? 'en' : 'ar'}')" style="font-size: 12.5px; padding: 6px 14px; background: #0284c7; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
+          <button type="button" class="solid-button download-pdf-btn" data-download-pdf="true" onclick="exportReportToPdf('${recordKey}', '${isEn ? 'en' : 'ar'}')" style="font-size: 12.5px; padding: 6px 14px; background: #6d66d1; color: #fff; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
             <span>📥</span> ${isEn ? "Download PDF" : "تحميل تقرير الـ PDF"}
           </button>
           <button type="button" class="outline-button view-report-btn" onclick="openPatientHistoryRecord('cases', '${recordKey}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;">
@@ -16297,7 +16302,7 @@ async function renderPatientAppointmentsList() {
             <div class="doctolib-card-attached-dossier">
               <div class="dossier-mini-meta">
                 <span>📑</span>
-                <strong style="color: var(--teal, #0d9488);">${isEn ? "Linked Respiratory Assessment Dossier" : "ملف التقييم التنفسي المعتمد مرفق"}</strong>
+                <strong style="color: var(--teal, #069771);">${isEn ? "Linked Respiratory Assessment Dossier" : "ملف التقييم التنفسي المعتمد مرفق"}</strong>
                 ${appt.attachedAssessment?.oxygenLevel != null ? `<span class="pill ok" style="font-size: 10px; padding: 2px 6px;">SpO2: ${appt.attachedAssessment.oxygenLevel}%</span>` : ""}
               </div>
               <button type="button" class="outline-button dossier-mini-btn" onclick="openCaseReport('${appt.linkedCaseId}')">
@@ -16333,7 +16338,7 @@ async function renderPatientAppointmentsList() {
             <button type="button" class="soft-button" style="padding: 6px 12px; font-size: 12px; color: #ef4444;" onclick="cancelAppointment('${appt.id}')">
               ✕ ${isEn ? "Cancel" : "إلغاء الموعد"}
             </button>
-            <a href="${window.AppointmentsUI ? window.AppointmentsUI.buildGoogleCalendarUrl(appt, { role: 'patient', isEn }) : '#'}" target="_blank" rel="noopener noreferrer" class="outline-button okadoc-quick-cal-btn" style="padding: 6px 10px; font-size: 12px; text-decoration: none; color: #1a73e8; border-color: rgba(66, 133, 244, 0.4); display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? "Add to Google Calendar" : "إضافة إلى تقويم Google"}">
+            <a href="${window.AppointmentsUI ? window.AppointmentsUI.buildGoogleCalendarUrl(appt, { role: 'patient', isEn }) : '#'}" target="_blank" rel="noopener noreferrer" class="outline-button okadoc-quick-cal-btn" style="padding: 6px 10px; font-size: 12px; text-decoration: none; color: #6952ef; border-color: rgba(120, 105, 249, 0.4); display: inline-flex; align-items: center; gap: 4px;" title="${isEn ? "Add to Google Calendar" : "إضافة إلى تقويم Google"}">
               <span>📅 + Google</span>
             </a>
             <button type="button" class="outline-button" style="padding: 6px 10px; font-size: 12px;" onclick="openAppointmentCalendarSyncModal('${appt.id}')" title="${isEn ? "Add to Calendar (.ics / Google)" : "إضافة للتقويم (.ics)"}">
@@ -16360,7 +16365,7 @@ async function renderPatientAppointmentsList() {
 
     html += `
       <div style="margin-bottom: 16px;">
-        <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--brand-accent, #3b82f6); display: flex; align-items: center; gap: 6px;">
+        <h4 style="font-size: 14px; margin-bottom: 10px; color: var(--brand-accent, #7664fc); display: flex; align-items: center; gap: 6px;">
           <span>🗓️</span> ${isEn ? `Upcoming Appointments (${upcoming.length})` : `المواعيد القادمة (${upcoming.length})`}
         </h4>
         ${upcoming.map(renderCard).join("")}
@@ -16810,14 +16815,14 @@ function setFeedbackPerspective(role) {
   if (btnPatient && btnDoctor) {
     if (currentFeedbackPerspective === "doctor") {
       btnDoctor.style.border = "1.5px solid var(--teal)";
-      btnDoctor.style.background = "rgba(9, 184, 182, 0.12)";
+      btnDoctor.style.background = "rgba(9, 189, 142, 0.12)";
       btnDoctor.style.color = "var(--teal)";
       btnPatient.style.border = "1px solid var(--line)";
       btnPatient.style.background = "var(--surface-2)";
       btnPatient.style.color = "var(--muted)";
     } else {
       btnPatient.style.border = "1.5px solid var(--teal)";
-      btnPatient.style.background = "rgba(9, 184, 182, 0.12)";
+      btnPatient.style.background = "rgba(9, 189, 142, 0.12)";
       btnPatient.style.color = "var(--teal)";
       btnDoctor.style.border = "1px solid var(--line)";
       btnDoctor.style.background = "var(--surface-2)";
@@ -17239,7 +17244,7 @@ async function renderFeedbackHistory() {
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <strong style="font-size: 14px; color: var(--ink);">${f.subject || f.userName || "Ticket"}</strong>
             <span class="${roleBadgeClass}">${roleIcon} ${roleLabel}</span>
-            <span class="pill" style="font-size:10.5px; background:rgba(9,184,182,0.1); color:var(--teal); font-weight:700;">${isEn ? typeInfo.en : typeInfo.ar}</span>
+            <span class="pill" style="font-size:10.5px; background:rgba(9,189,142,0.1); color:var(--teal); font-weight:700;">${isEn ? typeInfo.en : typeInfo.ar}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             ${priorityPill}
@@ -17254,7 +17259,7 @@ async function renderFeedbackHistory() {
         </p>
 
         ${f.hasSensitiveMedicalContent ? `
-          <div style="background: rgba(13, 148, 136, 0.08); border-left: 3px solid var(--teal); padding: 6px 10px; border-radius: 6px; font-size: 11.5px; color: var(--teal); margin-bottom: 8px;">
+          <div style="background: rgba(6, 151, 113, 0.08); border-left: 3px solid var(--teal); padding: 6px 10px; border-radius: 6px; font-size: 11.5px; color: var(--teal); margin-bottom: 8px;">
             🔒 ${isEn ? "Contains Protected Clinical Content (Restricted Access)" : "يتضمن محتوى سريري محمي (صلاحيات مقيدة)"}
           </div>
         ` : ""}
@@ -17329,7 +17334,7 @@ async function renderFaqHelpCenter(category = "all", searchQuery = "") {
       <details class="faq-item" style="margin-bottom:8px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--surface-2); cursor:pointer;">
         <summary style="font-weight:700; font-size:13px; color:var(--ink);">${isEn ? item.questionEn : item.questionAr}</summary>
         <p style="margin:8px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5;">${isEn ? item.answerEn : item.answerAr}</p>
-        <span class="pill" style="font-size:10px; margin-top:6px; display:inline-block; background:rgba(9,184,182,0.1); color:var(--teal);">${isEn ? item.categoryNameEn : item.categoryNameAr}</span>
+        <span class="pill" style="font-size:10px; margin-top:6px; display:inline-block; background:rgba(9,189,142,0.1); color:var(--teal);">${isEn ? item.categoryNameEn : item.categoryNameAr}</span>
       </details>
     `).join("");
   } catch (e) {
@@ -17416,7 +17421,7 @@ function filterFeedbackList(filter) {
     const isActive = t.dataset.filter === filter;
     t.classList.toggle("active", isActive);
     t.style.border = isActive ? "1px solid var(--teal)" : "1px solid var(--line)";
-    t.style.background = isActive ? "rgba(9, 184, 182, 0.12)" : "var(--surface-2)";
+    t.style.background = isActive ? "rgba(9, 189, 142, 0.12)" : "var(--surface-2)";
     t.style.color = isActive ? "var(--teal)" : "var(--muted)";
     t.style.fontWeight = isActive ? "700" : "600";
   });
@@ -17707,7 +17712,7 @@ function renderMedicalFileItem(fileState) {
       ${thumbHtml}
       <div class="medical-file-info" style="flex: 1; min-width: 0;">
         <div class="medical-file-title-wrap" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-          <span class="lab-file-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(14, 165, 164, 0.12); color: var(--teal); font-weight: 700;">${catBadgeText}</span>
+          <span class="lab-file-badge" style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(0, 170, 127, 0.12); color: var(--teal); font-weight: 700;">${catBadgeText}</span>
           <strong style="font-size: 13.5px; word-break: break-word;">${safeName}</strong>
         </div>
         <span class="medical-file-meta" style="display: block; margin-top: 4px; font-size: 12px; color: var(--muted);">${meta}</span>
@@ -18251,7 +18256,7 @@ function renderOcrModalContent(draft, fileData) {
           <!-- Bottom Action Buttons: Doctor Approval & Close -->
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:6px;">
             ${isDoctor && !isApproved ? `
-              <button type="button" class="solid-button" onclick="approveOcrDraft('${escapeHtmlAttr(draft.draftId)}')" style="font-size:13px;padding:8px 18px;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:6px;">
+              <button type="button" class="solid-button" onclick="approveOcrDraft('${escapeHtmlAttr(draft.draftId)}')" style="font-size:13px;padding:8px 18px;background:var(--teal);color: var(--hv-onteal, #fff);display:inline-flex;align-items:center;gap:6px;">
                 <span>🩺</span> ${isEn ? 'Approve as Certified EHR Clinical Fact' : 'اعتماد رسمي كحقيقة سريرية في سجل المريض'}
               </button>
             ` : (isApproved ? `
@@ -20255,7 +20260,7 @@ async function renderAdminSecurityAuditLogs(logs = null) {
         <td style="padding: 10px 12px; font-size: 11.5px; color: var(--muted);"><bdi class="bidi-isolate">${item.timestamp ? new Date(item.timestamp).toLocaleString() : "--"}</bdi></td>
         <td style="padding: 10px 12px; font-weight: 600;">${escapeHtml(item.actor?.emailMasked || item.actor?.uid || "system")}</td>
         <td style="padding: 10px 12px;"><span class="pill">${escapeHtml(item.actor?.role || "user")}</span></td>
-        <td style="padding: 10px 12px; font-weight: 600; color: #3b82f6;">${escapeHtml(item.type)}</td>
+        <td style="padding: 10px 12px; font-weight: 600; color: #7664fc;">${escapeHtml(item.type)}</td>
         <td style="padding: 10px 12px; font-family: monospace; font-size: 11px;">${escapeHtml(item.targetUserId || item.clinicId || "global")}</td>
         <td style="padding: 10px 12px;"><span class="pill ${item.outcome === "SUCCESS" ? "ok" : "danger"}">${escapeHtml(item.outcome || "INFO")}</span></td>
       </tr>
@@ -20457,7 +20462,7 @@ async function renderAdminDeletionQueue(items = null) {
         </td>
         <td style="padding: 10px 12px;">
           ${item.status !== 'completed' ? `
-            <button type="button" class="solid-button" onclick="retryAdminDeletion('${escapeHtmlAttr(item.userId)}')" style="padding: 4px 10px; font-size: 11.5px; background: #0d9488;">
+            <button type="button" class="solid-button" onclick="retryAdminDeletion('${escapeHtmlAttr(item.userId)}')" style="padding: 4px 10px; font-size: 11.5px; background: #069771;">
               ${isEn ? 'Retry' : 'إعادة المحاولة'}
             </button>
           ` : `
@@ -21130,7 +21135,7 @@ function renderMedicalDictionaryItems() {
     const isEmergency = item.category === 'emergency';
     const borderStyle = isEmergency ? 'border-right: 4px solid #ef4444;' : 'border-right: 4px solid var(--teal);';
     const synonymsHtml = Array.isArray(item.egyptianSynonyms)
-      ? item.egyptianSynonyms.map(s => `<span class="pill" style="font-size: 11px; background: rgba(14, 165, 164, 0.12); color: var(--teal); padding: 2px 7px;">${s}</span>`).join(' ')
+      ? item.egyptianSynonyms.map(s => `<span class="pill" style="font-size: 11px; background: rgba(0, 170, 127, 0.12); color: var(--teal); padding: 2px 7px;">${s}</span>`).join(' ')
       : '';
     const redFlagsHtml = Array.isArray(item.redFlagsAr)
       ? item.redFlagsAr.map(rf => `<li style="margin-bottom: 2px;">⚠️ ${rf}</li>`).join('')
@@ -21557,7 +21562,7 @@ async function loadAndRenderClinicOnboardingRequests() {
       rowsHtml += `
         <tr style="border-bottom: 1px solid var(--line);">
           <td style="padding: 10px 12px; font-weight: 600;">${escapeHtml(c.nameAr || c.nameEn || '-')}</td>
-          <td style="padding: 10px 12px;"><span class="pill" style="font-size: 11px; background: rgba(9,184,182,0.15); color: #2dd4bf;">${escapeHtml(c.packageType || 'pilot')}</span></td>
+          <td style="padding: 10px 12px;"><span class="pill" style="font-size: 11px; background: rgba(9,189,142,0.15); color: #31d7a4;">${escapeHtml(c.packageType || 'pilot')}</span></td>
           <td style="padding: 10px 12px;">${escapeHtml(c.governorate || '-')}</td>
           <td style="padding: 10px 12px; font-family: monospace; font-size: 12px;">${escapeHtml(c.email || '-')}</td>
           <td style="padding: 10px 12px;">${licenseBadge}</td>
@@ -23032,7 +23037,7 @@ window.openRulesGovernanceModal = function(selectedVersion = null) {
         </div>
       </div>
 
-      <div style="padding: 8px 12px; background: rgba(14, 165, 233, 0.08); border-radius: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5;">
+      <div style="padding: 8px 12px; background: rgba(135, 129, 247, 0.08); border-radius: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5;">
         🔒 ${isEn
           ? "Immutability Notice: All cases are permanently stamped with the active rule version at evaluation time. New versions never retroactively change historical case points or triage status."
           : "ضمان عدم التغيير الرجعي (Immutability): كل حالة يتم تثبيت إصدار القواعد المستخدم وقت إدخالها. لا تؤثر الإصدارات الجديدة رجعياً على تصنيف الحالات السابقة."}
@@ -26137,7 +26142,7 @@ function checkInformationAbsentFromReport(query, report, isEn) {
 
 function buildReportSourceLink(reportId, sectionEn, sectionAr, isEn) {
   const rId = reportId ? String(reportId).slice(-6).toUpperCase() : "";
-  return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
+  return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(118, 100, 252, 0.08); border-inline-start: 3px solid #7664fc; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #6d66d1; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
 }
 
 function getClinicalGuardrailDisclaimer(isEn) {
@@ -26248,9 +26253,9 @@ async function renderAssistantScreen() {
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Doctor recommendations" : "تعليمات الطبيب"}')">💡 ${isEn ? "Instructions" : "تعليمات الطبيب"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Explain medical terms in my report" : "شرح مصطلحات التقرير"}')">📖 ${isEn ? "Explain Terms" : "شرح المصطلحات"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px;" onclick="sendAssistantQuickPrompt('${isEn ? "Help me prepare questions for my doctor" : "تجهيز أسئلة للطبيب"}')">📋 ${isEn ? "Doctor Questions" : "أسئلة للطبيب"}</button>
-        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #0ea5e9; color: #0ea5e9;" onclick="openMedicationCaptureStudio({ source: 'chatbot' })">📸 ${isEn ? "Snap Med / Inhaler" : "تصوير دواء أو بخاخة"}</button>
-        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #09b8b6; color: #09b8b6;" onclick="openMedicationRemindersStudio({ source: 'chatbot' })">⏰ ${isEn ? "Inhaler Reminders" : "تنبيهات البخاخات"}</button>
-        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #0284c7; color: #0284c7;" onclick="openScheduledReassessmentWizard({ source: 'chatbot' })">📈 ${isEn ? "Week 1 Check-in" : "تقييم المتابعة"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #8781f7; color: #8781f7;" onclick="openMedicationCaptureStudio({ source: 'chatbot' })">📸 ${isEn ? "Snap Med / Inhaler" : "تصوير دواء أو بخاخة"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #09bd8e; color: #09bd8e;" onclick="openMedicationRemindersStudio({ source: 'chatbot' })">⏰ ${isEn ? "Inhaler Reminders" : "تنبيهات البخاخات"}</button>
+        <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #6d66d1; color: #6d66d1;" onclick="openScheduledReassessmentWizard({ source: 'chatbot' })">📈 ${isEn ? "Week 1 Check-in" : "تقييم المتابعة"}</button>
         <button type="button" class="outline-button" style="font-size: 12px; padding: 4px 10px; border-radius: 20px; border-color: #ef4444; color: #ef4444;" onclick="sendAssistantQuickPrompt('${isEn ? "Approved emergency guidance and red flags" : "إرشادات الطوارئ وعلامات الخطر"}')">🚨 ${isEn ? "Emergency Guidance" : "إرشادات الطوارئ"}</button>
       `;
     }
@@ -26294,7 +26299,7 @@ async function renderAssistantScreen() {
     // Pending / Under review
     const rId = caseStatusInfo.report?.id ? caseStatusInfo.report.id.slice(-6).toUpperCase() : "";
     messagesEl.innerHTML = `
-      <div class="bot" style="border-inline-start: 4px solid #0284c7;">
+      <div class="bot" style="border-inline-start: 4px solid #6d66d1;">
         ${isEn
           ? `🔒 <strong>Clinical Review in Progress ${rId ? `(#${rId})` : ""}:</strong><br><br>Your assessment is currently being reviewed and verified by the attending physician.<br><br>🛡️ <em>Safety Policy:</em> To protect patient safety, the AI Assistant cannot provide diagnosis, guess scores, or recommend treatments prior to official doctor approval.<br><br>Full certified report guidance will unlock here immediately once approved.`
           : `🔒 <strong>الحالة قيد المراجعة السريرية ${rId ? `(#${rId})` : ""}:</strong><br><br>بيانات فحصك قيد التدقيق والمراجعة حالياً من قِبل الطبيب المختص ولم يتم اعتمادها بعد.<br><br>🛡️ <em>بروتوكول الأمان الطبي:</em> لحمايتك الطبية، يُحظر على المساعد الذكي تقديم تشخيصات افتراضية أو شرح نتائج غير معتمدة أو اقتراح أدوية قبل اعتماد الطبيب رسمياً.<br><br>سيتاح الشرح الكامل والتفصيلي هنا فور اعتماد الدكتور للتقرير.`
@@ -26354,7 +26359,7 @@ async function handleSendChatMessage() {
   // Helper for source badges inside handleSendChatMessage
   const makeSourceLink = (sectionEn, sectionAr) => {
     if (typeof buildReportSourceLink === "function") return buildReportSourceLink(r?.id, sectionEn, sectionAr, isEn);
-    return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
+    return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(118, 100, 252, 0.08); border-inline-start: 3px solid #7664fc; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #6d66d1; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
   };
 
   const saveHistory = (content) => {
@@ -26741,7 +26746,7 @@ async function handleSendChatMessage() {
         if (gwResult && gwResult.text) {
           botResponse = gwResult.text.replace(/\n/g, '<br>');
           if (gwResult.fallbackExecuted) {
-            botResponse += `<div style="margin-top: 8px; font-size: 11px; opacity: 0.8; color: #0284c7;">ℹ️ ${isEn ? "Resilient Fallback Mode Active (Req 57 Rate Limit Protection)" : "وضع الأمان البديل مفعّل (حماية حدود الاستخدام Req 57)"}</div>`;
+            botResponse += `<div style="margin-top: 8px; font-size: 11px; opacity: 0.8; color: #6d66d1;">ℹ️ ${isEn ? "Resilient Fallback Mode Active (Req 57 Rate Limit Protection)" : "وضع الأمان البديل مفعّل (حماية حدود الاستخدام Req 57)"}</div>`;
           }
           gatewayProcessed = true;
         }
@@ -26832,7 +26837,7 @@ window.acknowledgeChatbotSecureFileUpload = function (file) {
   const cardHtml = (window.HealthVibes && window.HealthVibes.SecureFilesUI)
     ? window.HealthVibes.SecureFilesUI.renderChatbotSecureAttachmentCard(file, isEn)
     : `
-      <div style="margin-top: 8px; padding: 10px; background: rgba(14, 165, 164, 0.08); border-radius: 10px; border: 1px solid rgba(14, 165, 164, 0.25);">
+      <div style="margin-top: 8px; padding: 10px; background: rgba(0, 170, 127, 0.08); border-radius: 10px; border: 1px solid rgba(0, 170, 127, 0.25);">
         <strong>📄 ${escapeHtml(fileName)}</strong><br>
         <span style="font-size: 11px; color: var(--muted);">Private Bucket • Clean Scan • 15m TTL</span>
       </div>
@@ -27183,6 +27188,10 @@ function initHVAuthListener() {
 
       showSignedOutUI();
       dismissLoader(true);
+      // The front page now lives at /home/, so a signed-out visit without a link of its own goes there.
+      if (isProductionHosting() && navigator.onLine && !window._leftApp && !initialParams.toString() && !initialHash && !isVerifyPath) {
+        window.location.replace("/home/");
+      }
     }
   });
 }
@@ -27223,6 +27232,8 @@ function checkUrlAuthAction() {
 }
 
 const initialParams = new URLSearchParams(window.location.search);
+// Kept because the hash router clears the address bar before the session is known.
+const initialHash = window.location.hash;
 const initialScreen = initialParams.get("screen");
 let bootSavedScreen = "";
 try {
@@ -28010,7 +28021,7 @@ window.openRetentionPolicyModal = async function() {
       </table>
     </div>
 
-    <div style="background: rgba(14, 165, 164, 0.08); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--ink); line-height: 1.6;">
+    <div style="background: rgba(0, 170, 127, 0.08); border: 1px solid var(--teal); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: var(--ink); line-height: 1.6;">
       <strong>🛡️ ${isEn ? "Patient Rights & Safeguards" : "ضمانات وحقوق المريض"}:</strong>
       ${isEn
         ? " You can export your full medical records in JSON format at any time before deletion. Certified clinical records are de-identified so no personal identity remains associated with your medical triage metrics."
@@ -28043,11 +28054,11 @@ window.switchPatientProfileTab = function(tabName = "clinical") {
         t.style.borderColor = "#ef4444";
         t.style.color = "#ef4444";
       } else if (tabName === "security") {
-        t.style.background = "rgba(14, 165, 164, 0.15)";
+        t.style.background = "rgba(0, 170, 127, 0.15)";
         t.style.borderColor = "var(--teal)";
         t.style.color = "var(--teal)";
       } else {
-        t.style.background = "rgba(14, 165, 164, 0.15)";
+        t.style.background = "rgba(0, 170, 127, 0.15)";
         t.style.borderColor = "var(--teal)";
         t.style.color = "var(--teal)";
       }
@@ -29175,7 +29186,7 @@ async function renderKpiDashboard(options = {}) {
           </td>
           <td><strong>${doc.total}</strong></td>
           <td style="color: #10b981; font-weight: 700;">${doc.completionRate}%</td>
-          <td style="color: #3b82f6;">${doc.avgResponseMinutes} ${isEn ? 'min' : 'دقيقة'}</td>
+          <td style="color: #7664fc;">${doc.avgResponseMinutes} ${isEn ? 'min' : 'دقيقة'}</td>
           <td style="color: var(--teal); font-weight: 600;">${doc.avgTurnaroundMinutes} ${isEn ? 'min' : 'دقيقة'}</td>
           <td><span style="color: #f59e0b; font-weight: 800;">${doc.rating}</span></td>
         </tr>
@@ -29901,7 +29912,7 @@ function renderClinicDirectorDoctors() {
         <td style="padding: 10px 12px; font-size: 12px;">
           ${isEn ? d.specialtyEn : d.specialtyAr}
         </td>
-        <td style="padding: 10px 12px; font-weight: 700; color: #06b6d4;">
+        <td style="padding: 10px 12px; font-weight: 700; color: #918ff3;">
           ${d.triagedCount} ${isEn ? "cases" : "حالة"}
         </td>
         <td style="padding: 10px 12px; font-weight: 700; color: #8b5cf6;">
@@ -30082,7 +30093,7 @@ function renderCoBrandingClinics() {
     const tierBadge = c.subscriptionTier === "enterprise"
       ? `<span style="color: #8b5cf6; font-weight: 700;">Enterprise 🏢</span>`
       : c.subscriptionTier === "pro"
-        ? `<span style="color: #06b6d4; font-weight: 600;">Pro 🏥</span>`
+        ? `<span style="color: #918ff3; font-weight: 600;">Pro 🏥</span>`
         : `<span style="color: var(--muted);">Starter</span>`;
 
     const logoHtml = c.logoUrl
@@ -30098,7 +30109,7 @@ function renderCoBrandingClinics() {
         </td>
         <td style="padding: 10px 12px; font-size: 12px;">${tierBadge}</td>
         <td style="padding: 10px 12px;">${statusBadge}</td>
-        <td style="padding: 10px 12px; font-weight: 700; color: #06b6d4;">${c.reportsIssued.toLocaleString()} ${isEn ? "reports" : "تقرير"}</td>
+        <td style="padding: 10px 12px; font-weight: 700; color: #918ff3;">${c.reportsIssued.toLocaleString()} ${isEn ? "reports" : "تقرير"}</td>
         <td style="padding: 10px 12px;">
           <button type="button" class="soft-button" onclick="previewClinicCoBrandedReport('${c.clinicId}')" style="padding: 4px 10px; font-size: 11.5px;">
             👁️ ${isEn ? "Preview Header" : "معاينة الترويسة"}
@@ -30150,7 +30161,7 @@ function previewClinicCoBrandedReport(clinicId) {
   const simContainer = document.getElementById("coBrandLiveHeaderSimulator");
   if (simContainer) {
     simContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    simContainer.style.outline = "2px solid #06b6d4";
+    simContainer.style.outline = "2px solid #918ff3";
     setTimeout(() => { simContainer.style.outline = "none"; }, 1500);
   }
 }
@@ -30380,7 +30391,7 @@ function renderAdminB2bSubscriptions(items) {
     const pct = Math.min(100, Math.round((used / limit) * 100));
     const isWarning = pct >= 85;
 
-    let tierBadge = `<span class="pill" style="font-size: 11px; background: rgba(56, 189, 248, 0.15); color: #0284c7;">${sub.planTier}</span>`;
+    let tierBadge = `<span class="pill" style="font-size: 11px; background: rgba(180, 158, 250, 0.15); color: #6d66d1;">${sub.planTier}</span>`;
     if (sub.planTier === "ENTERPRISE") {
       tierBadge = `<span class="pill" style="font-size: 11px; background: rgba(168, 85, 247, 0.15); color: #9333ea;">👑 ENTERPRISE</span>`;
     } else if (sub.planTier === "CLINIC_PRO") {

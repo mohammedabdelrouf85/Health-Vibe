@@ -25,7 +25,7 @@ const caseWorkflowServicePath = path.resolve(__dirname, '../backend/case-workflo
 const adminViewHtmlPath = path.resolve(__dirname, '../app/modules/admin/admin-view.html');
 const appJsPath = path.resolve(__dirname, '../app/app.js');
 
-const clinicsHtml = fs.readFileSync(clinicsHtmlPath, 'utf8');
+const clinicsHtml = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs.readFileSync(path.resolve(__dirname, '../app/clinics-page.js'), 'utf8') + '</script>';
 const serverJs = fs.readFileSync(serverJsPath, 'utf8');
 const auditServiceContent = fs.readFileSync(auditServicePath, 'utf8');
 const caseWorkflowContent = fs.readFileSync(caseWorkflowServicePath, 'utf8');

@@ -698,7 +698,7 @@
             <div class="med-reminders-title-group">
               <h3>
                 <span>${isEn ? "Inhaler & Medication Reminders" : "تنبيهات البخاخات الوقائية والالتزام العلاجي"}</span>
-                <span style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(9, 184, 182, 0.15); color: var(--teal-2); font-weight: 600;">Demo / عرض</span>
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(9, 189, 142, 0.15); color: var(--teal-2); font-weight: 600;">Demo / عرض</span>
               </h3>
               <p>${isEn ? "Daily preventative controller doses to prevent acute asthma & COPD exacerbations." : "التذكير اليومي بمواعيد البخاخات الوقائية لمنع نوبات الربو والسعال الحادة."}</p>
             </div>
@@ -948,7 +948,7 @@
 
           <div class="med-stat-card">
             <span class="med-stat-label">${isEn ? "Rescue Puffs (7d)" : "جرعات الفنتولين (٧ أيام)"}</span>
-            <span class="med-stat-value" style="color: ${adherenceData.rescuePast7Days > 4 ? '#f06060' : '#5dd6d4'};">
+            <span class="med-stat-value" style="color: ${adherenceData.rescuePast7Days > 4 ? '#f06060' : '#3ddeac'};">
               ${adherenceData.rescuePast7Days}
             </span>
             <span class="med-stat-sub">${isEn ? "< 2/wk indicates control" : "أقل من مرتين أسبوعياً = تحكم جيد"}</span>
@@ -1001,7 +1001,7 @@
           <div class="med-canister-card ${isLow ? 'low' : ''}">
             <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
               <div>
-                <span style="font-size: 11px; padding: 2px 8px; border-radius: 8px; background: ${isController ? 'rgba(9, 184, 182, 0.2)' : 'rgba(240, 96, 96, 0.2)'}; color: ${isController ? 'var(--teal-2)' : '#ff7b7b'}; font-weight: 700;">
+                <span style="font-size: 11px; padding: 2px 8px; border-radius: 8px; background: ${isController ? 'rgba(9, 189, 142, 0.2)' : 'rgba(240, 96, 96, 0.2)'}; color: ${isController ? 'var(--teal-2)' : '#ff7b7b'}; font-weight: 700;">
                   ${isController ? (isEn ? "Controller (Preventative)" : "بخاخة وقائية (صيانة)") : (isEn ? "Rescue (Reliever)" : "بخاخة إسعافية (إغاثة)")}
                 </span>
                 <h4 style="margin: 6px 0 2px; font-size: 15px; color: var(--ink);">${escapeHtml(medName)}</h4>

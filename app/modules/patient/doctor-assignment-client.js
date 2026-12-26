@@ -190,9 +190,9 @@
         : (isEn ? "⭐ Patient Selected" : "⭐ اختيار المريض");
 
       container.innerHTML = `
-        <div style="background: rgba(13, 148, 136, 0.08); border: 1px solid rgba(13, 148, 136, 0.3); border-radius: 12px; padding: 14px 16px; margin: 12px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="background: rgba(6, 151, 113, 0.08); border: 1px solid rgba(6, 151, 113, 0.3); border-radius: 12px; padding: 14px 16px; margin: 12px 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--teal); color: var(--hv-onteal, #fff); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold;">
               🩺
             </div>
             <div>
@@ -208,7 +208,7 @@
             </div>
           </div>
           <div>
-            <span style="font-size: 11px; font-weight: 600; background: rgba(13, 148, 136, 0.15); color: var(--teal); padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
+            <span style="font-size: 11px; font-weight: 600; background: rgba(6, 151, 113, 0.15); color: var(--teal); padding: 4px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px;">
               ${modeBadge}
             </span>
           </div>

@@ -178,7 +178,7 @@
    */
   function renderClinicalGuardrailBanner(isEn = false) {
     return `
-      <div class="clinical-guardrail-banner" style="background: rgba(9, 184, 182, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
+      <div class="clinical-guardrail-banner" style="background: rgba(9, 189, 142, 0.08); border: 1.5px solid var(--teal); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
         <div style="display: flex; align-items: flex-start; gap: 12px;">
           <span style="font-size: 24px; line-height: 1;">🛡️</span>
           <div>
@@ -449,7 +449,7 @@
 
         <!-- Approved Follow-Up Plan -->
         ${followUp && (followUp.targetFollowUpDate || followUp.intervalWeeks) ? `
-          <div class="followup-box" style="background: rgba(9, 184, 182, 0.06); border: 1px solid var(--teal); border-radius: 10px; padding: 12px; margin-top: 12px;">
+          <div class="followup-box" style="background: rgba(9, 189, 142, 0.06); border: 1px solid var(--teal); border-radius: 10px; padding: 12px; margin-top: 12px;">
             <strong style="color: var(--teal); font-size: 13px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
               <span>📅</span> ${isEn ? "Approved Follow-Up Protocol" : "بروتوكول المتابعة المعتمد"}
             </strong>
@@ -574,8 +574,8 @@
     for (let val = startTick; val <= maxVal; val += step) {
       const y = valToY(val);
       gridLines.push(`
-        <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(width - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line, #1e3f42)" stroke-dasharray="3 3" stroke-width="1" />
-        <text x="${padLeft - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted, #9ac1bf)" font-family="inherit">${val} <tspan font-size="8">kg</tspan></text>
+        <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${(width - padRight).toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line, #2e2962)" stroke-dasharray="3 3" stroke-width="1" />
+        <text x="${padLeft - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted, #b6b3d8)" font-family="inherit">${val} <tspan font-size="8">kg</tspan></text>
       `);
     }
 
@@ -610,14 +610,14 @@
       dataCircles.push(`
         <g class="chart-point-group" tabindex="0" role="img" aria-label="${isEn ? `Measurement ${i + 1}: ${rawW} ${rawUnit}` : `قياس ${i + 1}: ${rawW} ${rawUnit}`}">
           <title>${tooltipTitle}</title>
-          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" class="chart-dot" fill="#09b8b6" stroke="var(--surface, #0d2427)" stroke-width="2" />
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" class="chart-dot" fill="#09bd8e" stroke="var(--surface, #19163a)" stroke-width="2" />
         </g>
       `);
 
       if (n <= 6 || i === 0 || i === n - 1 || i === Math.floor(n / 2)) {
         const shortDt = formatShortDate(m.measurementTimestamp || m.measuredAt || m.createdAt, isEn);
         dateLabels.push(`
-          <text x="${x.toFixed(1)}" y="${height - padBottom + 18}" text-anchor="middle" font-size="10" fill="var(--muted, #9ac1bf)" font-family="inherit">${escapeHtml(shortDt)}</text>
+          <text x="${x.toFixed(1)}" y="${height - padBottom + 18}" text-anchor="middle" font-size="10" fill="var(--muted, #b6b3d8)" font-family="inherit">${escapeHtml(shortDt)}</text>
         `);
       }
     });
@@ -630,7 +630,7 @@
         <div class="ob-chart-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
           <div class="ob-chart-legend" style="display: flex; align-items: center; gap: 14px; font-size: 12.5px;">
             <span class="legend-item" style="display: inline-flex; align-items: center; gap: 6px;">
-              <span style="display: inline-block; width: 12px; height: 3px; background: #09b8b6; border-radius: 2px;"></span>
+              <span style="display: inline-block; width: 12px; height: 3px; background: #09bd8e; border-radius: 2px;"></span>
               <strong>${isEn ? "Measured Weight" : "الوزن المقاس"}</strong> <span style="font-size: 11px; color: var(--muted);">(kg)</span>
             </span>
           </div>
@@ -643,11 +643,11 @@
         <div class="ob-svg-responsive-container" style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
           <svg viewBox="0 0 ${width} ${height}" class="ob-trend-svg" style="width: 100%; min-width: 500px; height: auto; display: block;" role="img" aria-label="${isEn ? 'Weight trend progression chart' : 'الرسم البياني لمسار تغير الوزن'}">
             <!-- Background Grid -->
-            <rect x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${plotHeight}" fill="rgba(14, 46, 49, 0.25)" rx="6" />
+            <rect x="${padLeft}" y="${padTop}" width="${plotWidth}" height="${plotHeight}" fill="rgba(32, 28, 72, 0.25)" rx="6" />
             ${gridLines.join("")}
 
             <!-- Trend Line (Only generated because readings >= 2) -->
-            <path d="${weightPathD}" fill="none" stroke="#09b8b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="${weightPathD}" fill="none" stroke="#09bd8e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
 
             <!-- Point Dots with Tooltips -->
             ${dataCircles.join("")}
@@ -783,7 +783,7 @@
                 <span>${src.icon}</span>
                 <span>${escapeHtml(srcLabel)}</span>
               </span>
-              <span class="ob-period-badge" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(9, 184, 182, 0.08); color: var(--teal);">
+              <span class="ob-period-badge" style="display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(9, 189, 142, 0.08); color: var(--teal);">
                 <span>${period.icon}</span>
                 <span>${escapeHtml(periodLabel)}</span>
               </span>
@@ -803,7 +803,7 @@
                 <span>${isEn ? "Measured Weight" : "الوزن المقاس"}</span>
               </div>
               <div class="ob-weight-reading" style="font-size: 22px; font-weight: 700; color: var(--ink);">
-                <span class="ob-weight-val" style="color: #09b8b6;">${weightDisplay}</span>
+                <span class="ob-weight-val" style="color: #09bd8e;">${weightDisplay}</span>
                 ${hasW ? `<span class="ob-unit-label" style="font-size: 12px; font-weight: 600; color: var(--muted); margin-inline-start: 4px;">${escapeHtml(wUnit)}</span>` : ""}
               </div>
             </div>
@@ -937,7 +937,7 @@
             <button type="button" class="btn btn-outline" id="btnRefreshObMeasurements" style="padding: 7px 12px; font-size: 12px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); cursor: pointer;">
               <span>🔄</span> ${isEn ? "Refresh" : "تحديث"}
             </button>
-            <button type="button" class="btn btn-primary" id="btnOpenLogObModal" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #07191b; font-weight: 600; border: none; cursor: pointer;">
+            <button type="button" class="btn btn-primary" id="btnOpenLogObModal" style="padding: 7px 14px; font-size: 12px; border-radius: 8px; background: var(--teal); color: #100e2a; font-weight: 600; border: none; cursor: pointer;">
               <span>➕</span> ${isEn ? "Log Measurement" : "تسجيل قياس جديد"}
             </button>
           </div>
@@ -952,7 +952,7 @@
             </div>
             <div style="font-size: 18px; font-weight: 700; color: var(--ink);">
               ${latestWeight !== null ? `
-                <span style="color: #09b8b6;">${latestWeight}</span> <span style="font-size: 12px; font-weight: normal; color: var(--muted);">${escapeHtml(latestWeightUnit)}</span>
+                <span style="color: #09bd8e;">${latestWeight}</span> <span style="font-size: 12px; font-weight: normal; color: var(--muted);">${escapeHtml(latestWeightUnit)}</span>
               ` : `<span style="font-size: 13px; color: var(--muted);">${isEn ? "No readings yet" : "لا توجد قراءات"}</span>`}
             </div>
           </div>
@@ -964,7 +964,7 @@
             </div>
             <div style="font-size: 18px; font-weight: 700; color: var(--ink);">
               ${avgWeight !== null ? `
-                <span style="color: #09b8b6;">${avgWeight}</span> <span style="font-size: 12px; font-weight: normal; color: var(--muted);">kg</span>
+                <span style="color: #09bd8e;">${avgWeight}</span> <span style="font-size: 12px; font-weight: normal; color: var(--muted);">kg</span>
               ` : `<span style="font-size: 13px; color: var(--muted);">--</span>`}
             </div>
           </div>
@@ -1003,7 +1003,7 @@
         </div>
 
         <!-- Strict Clinical Boundary & Non-Diagnostic Advisory Banner -->
-        <div class="ob-clinical-disclaimer-banner" role="note" style="background: rgba(9, 184, 182, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
+        <div class="ob-clinical-disclaimer-banner" role="note" style="background: rgba(9, 189, 142, 0.08); border: 1px solid var(--teal); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start;">
           <span style="font-size: 18px; line-height: 1;" aria-hidden="true">🛡️</span>
           <div style="font-size: 12px; line-height: 1.5; color: var(--ink);">
             <strong>${isEn ? "Observational Anthropometric Record Notice:" : "تنبيه السجل الأنثروبومتري الاسترعائي:"}</strong>
@@ -1037,13 +1037,13 @@
           <!-- Period Filters -->
           <div class="ob-filter-group" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">${isEn ? "Period:" : "الفترة:"}</span>
-            <button type="button" class="ob-filter-pill ${currentPeriod === 'all' ? 'active' : ''}" data-filter-type="period" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'all' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'all' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentPeriod === 'all' ? 'active' : ''}" data-filter-type="period" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'all' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'all' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "All Periods" : "كل الفترات"}
             </button>
-            <button type="button" class="ob-filter-pill ${currentPeriod === 'morning' ? 'active' : ''}" data-filter-type="period" data-filter-val="morning" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'morning' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'morning' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'morning' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentPeriod === 'morning' ? 'active' : ''}" data-filter-type="period" data-filter-val="morning" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'morning' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'morning' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'morning' ? '600' : 'normal'}; cursor: pointer;">
               🌅 ${isEn ? "Morning" : "صباحاً"}
             </button>
-            <button type="button" class="ob-filter-pill ${currentPeriod === 'evening' ? 'active' : ''}" data-filter-type="period" data-filter-val="evening" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'evening' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'evening' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentPeriod === 'evening' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentPeriod === 'evening' ? 'active' : ''}" data-filter-type="period" data-filter-val="evening" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentPeriod === 'evening' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentPeriod === 'evening' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentPeriod === 'evening' ? '600' : 'normal'}; cursor: pointer;">
               🌆 ${isEn ? "Evening" : "مساءً"}
             </button>
           </div>
@@ -1051,13 +1051,13 @@
           <!-- Date Range Filters -->
           <div class="ob-filter-group" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             <span style="font-size: 11.5px; color: var(--muted); font-weight: 600;">${isEn ? "Range:" : "المدى:"}</span>
-            <button type="button" class="ob-filter-pill ${currentRange === '30d' ? 'active' : ''}" data-filter-type="range" data-filter-val="30d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '30d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '30d' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === '30d' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentRange === '30d' ? 'active' : ''}" data-filter-type="range" data-filter-val="30d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '30d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '30d' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === '30d' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "30 Days" : "٣٠ يوماً"}
             </button>
-            <button type="button" class="ob-filter-pill ${currentRange === '90d' ? 'active' : ''}" data-filter-type="range" data-filter-val="90d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '90d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '90d' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === '90d' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentRange === '90d' ? 'active' : ''}" data-filter-type="range" data-filter-val="90d" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === '90d' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === '90d' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === '90d' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "90 Days" : "٩٠ يوماً"}
             </button>
-            <button type="button" class="ob-filter-pill ${currentRange === 'all' ? 'active' : ''}" data-filter-type="range" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === 'all' ? '#07191b' : 'var(--ink)'}; font-weight: ${currentRange === 'all' ? '600' : 'normal'}; cursor: pointer;">
+            <button type="button" class="ob-filter-pill ${currentRange === 'all' ? 'active' : ''}" data-filter-type="range" data-filter-val="all" style="padding: 4px 10px; font-size: 11px; border-radius: 12px; border: 1px solid var(--line); background: ${currentRange === 'all' ? 'var(--teal)' : 'var(--surface)'}; color: ${currentRange === 'all' ? '#100e2a' : 'var(--ink)'}; font-weight: ${currentRange === 'all' ? '600' : 'normal'}; cursor: pointer;">
               ${isEn ? "All" : "الكل"}
             </button>
           </div>
@@ -1268,7 +1268,7 @@
               </div>
 
               <div style="display: flex; justify-content: flex-end; gap: 8px;">
-                <button type="submit" id="obBtnSaveMeasurement" class="solid-button" style="padding: 9px 20px; font-size: 13px; font-weight: 600; background: var(--teal); color: #07191b;">
+                <button type="submit" id="obBtnSaveMeasurement" class="solid-button" style="padding: 9px 20px; font-size: 13px; font-weight: 600; background: var(--teal); color: #100e2a;">
                   <span>💾</span> ${isEn ? "Save Measurement to History" : "حفظ القياس في السجل الطبي"}
                 </button>
               </div>

@@ -165,14 +165,14 @@
             </div>
             <div class="ai-metric-label">النوعية (Specificity / TNR)</div>
             <div class="ai-metric-value-wrap">
-              <span class="ai-metric-value" style="color: #3b82f6;" id="aiMetricSpecValue">${agg.avgSpecificityPct}</span>
+              <span class="ai-metric-value" style="color: #7664fc;" id="aiMetricSpecValue">${agg.avgSpecificityPct}</span>
               <span class="ai-metric-target">تجنب الإنذار الكاذب</span>
             </div>
             <div class="ai-metric-subtext">
               منع التحويل غير الضروري للطوارئ (${focusMetrics.specificityCI ? `CI95: ${safePct(focusMetrics.specificityCI.lower)} - ${safePct(focusMetrics.specificityCI.upper)}` : 'Optimal TNR'})
             </div>
             <div class="ai-metric-progress">
-              <div class="ai-metric-progress-bar" style="width: ${agg.avgSpecificity * 100}%; background: linear-gradient(90deg, #3b82f6, #0284c7);"></div>
+              <div class="ai-metric-progress-bar" style="width: ${agg.avgSpecificity * 100}%; background: linear-gradient(90deg, #7664fc, #6d66d1);"></div>
             </div>
           </div>
 
@@ -184,14 +184,14 @@
             </div>
             <div class="ai-metric-label">الدقة الإيجابية (Precision / PPV)</div>
             <div class="ai-metric-value-wrap">
-              <span class="ai-metric-value" style="color: var(--teal, #09b8b6);" id="aiMetricPrecValue">${agg.avgPrecisionPct}</span>
+              <span class="ai-metric-value" style="color: var(--teal, #09bd8e);" id="aiMetricPrecValue">${agg.avgPrecisionPct}</span>
               <span class="ai-metric-target">ثقة التنبؤ</span>
             </div>
             <div class="ai-metric-subtext">
               صحة توقعات النموذج عند تصنيف الحالة كإيجابية
             </div>
             <div class="ai-metric-progress">
-              <div class="ai-metric-progress-bar" style="width: ${agg.avgPrecision * 100}%; background: linear-gradient(90deg, var(--teal, #09b8b6), #0d9488);"></div>
+              <div class="ai-metric-progress-bar" style="width: ${agg.avgPrecision * 100}%; background: linear-gradient(90deg, var(--teal, #09bd8e), #069771);"></div>
             </div>
           </div>
 
@@ -336,8 +336,8 @@
                 </span>
               </div>
 
-              <div style="padding: 12px; background: rgba(9, 184, 182, 0.05); border: 1px solid rgba(9, 184, 182, 0.2); border-radius: 10px;">
-                <div style="font-size: 12.5px; font-weight: 700; color: var(--teal, #09b8b6); margin-bottom: 4px;">
+              <div style="padding: 12px; background: rgba(9, 189, 142, 0.05); border: 1px solid rgba(9, 189, 142, 0.2); border-radius: 10px;">
+                <div style="font-size: 12.5px; font-weight: 700; color: var(--teal, #09bd8e); margin-bottom: 4px;">
                   💡 خلاصة التقييم السريري (Infermedica Validation Summary):
                 </div>
                 <p style="margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5;">
@@ -609,12 +609,12 @@
           </div>
           <div style="padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;">
             <small style="color: var(--muted); font-size: 11px;">النوعية (Specificity)</small>
-            <div style="font-size: 18px; font-weight: 800; color: #3b82f6;">${met.specificityPct}</div>
+            <div style="font-size: 18px; font-weight: 800; color: #7664fc;">${met.specificityPct}</div>
             <small style="font-size: 10px; color: var(--muted);">CI95: ${safePct(met.specificityCI.lower)} - ${safePct(met.specificityCI.upper)}</small>
           </div>
           <div style="padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;">
             <small style="color: var(--muted); font-size: 11px;">الدقة (PPV)</small>
-            <div style="font-size: 18px; font-weight: 800; color: var(--teal, #09b8b6);">${met.precisionPct}</div>
+            <div style="font-size: 18px; font-weight: 800; color: var(--teal, #09bd8e);">${met.precisionPct}</div>
             <small style="font-size: 10px; color: var(--muted);">CI95: ${safePct(met.precisionCI.lower)} - ${safePct(met.precisionCI.upper)}</small>
           </div>
           <div style="padding: 10px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px;">
@@ -665,7 +665,7 @@
                 </div>
                 <div style="font-size: 12px; display: flex; justify-content: space-between;">
                   <span>حساسية: <strong style="color: #10b981;">${safePct(cData.sensitivity)}</strong></span>
-                  <span>نوعية: <strong style="color: #3b82f6;">${safePct(cData.specificity)}</strong></span>
+                  <span>نوعية: <strong style="color: #7664fc;">${safePct(cData.specificity)}</strong></span>
                   <span>توافق: <strong style="color: #f43f5e;">${safePct(cData.concordance)}</strong></span>
                 </div>
               </div>
