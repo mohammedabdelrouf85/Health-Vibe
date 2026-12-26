@@ -5,7 +5,7 @@
  * Features:
  * 1. Gentle visual connection banner (offline, reconnecting, online).
  * 2. Form submission guard: prevents partial submission & data loss when offline.
- * 3. Client-side draft persistence (localStorage['healthvibe_offline_drafts']).
+ * 3. Client-side draft persistence (sessionStorage['healthvibe_offline_drafts']).
  * 4. Active ping probe against backend /api/connection/ping to detect captive portals.
  * 5. Screen reader accessible announcements (role="status", aria-live="polite").
  * 6. Responsive touch targets (>= 44px) and zero CPU polling when online.
@@ -75,12 +75,12 @@
   }
 
   /**
-   * Saves form inputs into localStorage draft.
+   * Saves form inputs into sessionStorage draft.
    * @param {HTMLFormElement} form
    * @returns {Object} saved draft
    */
   function saveFormDraft(form) {
-    if (!form || typeof localStorage === "undefined") return null;
+    if (!form || typeof sessionStorage === "undefined") return null;
     const formId = form.id || form.getAttribute("name") || "default_form";
     const formData = {};
 
@@ -103,7 +103,7 @@
     };
 
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(allDrafts));
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(allDrafts));
     } catch (e) {
       console.warn("[ConnectionBanner] Failed to save offline draft:", e);
     }
@@ -115,9 +115,9 @@
    * @returns {Object}
    */
   function getSavedDrafts() {
-    if (typeof localStorage === "undefined") return {};
+    if (typeof sessionStorage === "undefined") return {};
     try {
-      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch (e) {
       return {};
@@ -129,11 +129,11 @@
    * @param {string} formId
    */
   function clearFormDraft(formId) {
-    if (typeof localStorage === "undefined") return;
+    if (typeof sessionStorage === "undefined") return;
     const drafts = getSavedDrafts();
     delete drafts[formId];
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(drafts));
     } catch (e) {}
   }
 

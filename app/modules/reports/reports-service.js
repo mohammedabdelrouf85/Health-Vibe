@@ -247,13 +247,12 @@
   function buildQrPayload(record, origin = "", options = {}) {
     if (!record || !record.id) return "";
     const reportRef = record.reportRef || `HV-REP-${record.id.slice(-8).toUpperCase()}`;
-    const hash = record.reportHash || `SHA256-${record.id.slice(0, 16).toUpperCase()}`;
     if (options.canonicalUrl || options.directPath) {
       return buildReportVerificationUrl(record, origin);
     }
     // Construct the public authenticity verification link
     const base = origin || (typeof window !== "undefined" && window.location ? window.location.origin : "");
-    return `${base}/app/index.html?screen=verify&ref=${encodeURIComponent(reportRef)}&hash=${encodeURIComponent(hash)}`;
+    return `${base}/app/index.html?screen=verify&ref=${encodeURIComponent(reportRef)}${record.reportHash ? `&hash=${encodeURIComponent(record.reportHash)}` : ""}`;
   }
 
   /**
@@ -443,7 +442,7 @@
     const reportRef = escapeHtml(approved.reportRef || `HV-REP-${approved.id ? approved.id.slice(-8).toUpperCase() : "RECORD"}`);
     const reportVersion = escapeHtml(approved.reportVersion || "1.2.0");
     const revisionNumber = escapeHtml(String(approved.reportRevisionNumber || 1));
-    const digitalHash = escapeHtml(approved.reportHash || ("SHA256-" + (approved.id ? approved.id.slice(0, 16).toUpperCase() : "CERTIFIED")));
+    const digitalHash = escapeHtml(approved.reportHash || (isEn ? "Not recorded" : "غير مسجلة"));
 
     const formatRecordedDate = value => {
       if (!value) return recordedClinicalText(null, isEn);

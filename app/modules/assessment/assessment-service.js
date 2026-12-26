@@ -11,12 +11,12 @@
   const DRAFT_STORAGE_KEY = "hv_assessment_draft";
 
   /**
-   * Persists an assessment draft to local storage.
+   * Persists an assessment draft to session storage.
    * @param {object} draft
    */
   function saveLocalDraft(draft) {
     try {
-      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
         ...draft,
         savedAt: Date.now()
       }));
@@ -26,12 +26,12 @@
   }
 
   /**
-   * Retrieves any cached assessment draft from local storage.
+   * Retrieves any cached assessment draft from session storage.
    * @returns {object|null}
    */
   function loadLocalDraft() {
     try {
-      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (e) {
       return null;
@@ -39,11 +39,11 @@
   }
 
   /**
-   * Clears saved assessment draft from local storage.
+   * Clears saved assessment draft from session storage.
    */
   function clearLocalDraft() {
     try {
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
     } catch (e) {}
   }
 
@@ -93,7 +93,7 @@
     ];
 
     try {
-      const store = typeof localStorage !== "undefined" ? localStorage : null;
+      const store = typeof sessionStorage !== "undefined" ? sessionStorage : null;
       if (!store) return [];
 
       for (const k of storageKeys) {
@@ -132,7 +132,7 @@
   function saveHistoricalAssessment(assessment) {
     if (!assessment || typeof assessment !== "object") return;
     try {
-      const store = typeof localStorage !== "undefined" ? localStorage : null;
+      const store = typeof sessionStorage !== "undefined" ? sessionStorage : null;
       if (!store) return;
       const key = "hv_assessment_history";
       const existing = getHistoricalAssessments();

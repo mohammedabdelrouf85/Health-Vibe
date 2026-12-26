@@ -332,7 +332,6 @@
     };
     const serialized = JSON.stringify(payload);
     safeSessionSet(`${DRAFT_PREFIX}${safeFormId}`, serialized);
-    safeStorageSet(`${DRAFT_PREFIX}${safeFormId}`, serialized);
 
     if (options.syncServer !== false) {
       try {
@@ -362,10 +361,6 @@
     const rawSession = safeSessionGet(`${DRAFT_PREFIX}${safeFormId}`);
     if (rawSession) {
       try { return JSON.parse(rawSession); } catch (_) {}
-    }
-    const rawLocal = safeStorageGet(`${DRAFT_PREFIX}${safeFormId}`);
-    if (rawLocal) {
-      try { return JSON.parse(rawLocal); } catch (_) {}
     }
     return null;
   }

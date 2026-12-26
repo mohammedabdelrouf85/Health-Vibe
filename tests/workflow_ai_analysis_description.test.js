@@ -2,7 +2,7 @@
  * Health Vibe AI - Test Suite: Workflow Step 2 AI Analysis Description Alignment (PRD Section 7.1)
  *
  * Verifies that the workflow section on the public landing page (Step 2: AI Analysis)
- * properly communicates the integration of a Validated Machine Learning Model + Clinical Rules
+ * describes clinical rules assisted by a model that is not clinically validated (see MODEL_CARD),
  * instead of the deprecated "Rule-based preliminary triage", fully aligning with PRD Section 7.1.
  */
 
@@ -38,11 +38,9 @@ assert(
   'index.html Step 2 must no longer contain deprecated "Rule-based triage classification with unvalidated clinical indicators flagged"'
 );
 
-// Verify new validated ML + clinical rules text is present
-assert(
-  indexHtml.includes('Validated Machine Learning Model + Clinical Rules'),
-  'index.html Step 2 must describe Validated Machine Learning Model + Clinical Rules'
-);
+// The page must say what the model card says, and never call the model validated
+assert(!/Validated Machine Learning/i.test(indexHtml), 'index.html must not call the model validated');
+assert(indexHtml.includes('Not clinically validated'), 'index.html Step 2 must say the model is not clinically validated');
 assert(
   indexHtml.includes('PRD 7.1'),
   'index.html Step 2 must explicitly reference PRD 7.1 compliance'
@@ -67,8 +65,8 @@ assert(translations.en.workflow, 'translations.en must have a workflow namespace
 
 assert.strictEqual(translations.en.workflow.step2Title, 'AI Analysis');
 assert(
-  translations.en.workflow.step2Desc.includes('Validated Machine Learning Model + Clinical Rules'),
-  'English workflow.step2Desc must include "Validated Machine Learning Model + Clinical Rules"'
+  translations.en.workflow.step2Desc.includes('Not clinically validated'),
+  'English workflow.step2Desc must say the model is not clinically validated'
 );
 assert(
   translations.en.workflow.step2Desc.includes('PRD 7.1'),
@@ -77,10 +75,8 @@ assert(
 
 assert.strictEqual(translations.ar.workflow.step2Title, 'تحليل الذكاء الاصطناعي');
 assert(
-  translations.ar.workflow.step2Desc.includes('Validated Machine Learning Model + Clinical Rules') ||
-  translations.ar.workflow.step2Desc.includes('تعلم آلي مدقق') ||
-  translations.ar.workflow.step2Desc.includes('نماذج تعلم آلي'),
-  'Arabic workflow.step2Desc must communicate validated machine learning models'
+  translations.ar.workflow.step2Desc.includes('غير معتمد سريرياً'),
+  'Arabic workflow.step2Desc must say the model is not clinically validated'
 );
 assert(
   translations.ar.workflow.step2Desc.includes('السريري') || translations.ar.workflow.step2Desc.includes('سريرية'),
@@ -105,11 +101,11 @@ console.log('▶ TEST 3: I18nEngine Translation & Switching Test');
 const engine = new I18nEngine({ defaultLanguage: 'en' });
 
 assert.strictEqual(engine.t('workflow.step2Title'), 'AI Analysis');
-assert(engine.t('workflow.step2Desc').includes('Validated Machine Learning Model + Clinical Rules'));
+assert(engine.t('workflow.step2Desc').includes('Not clinically validated'));
 
 engine.setLanguage('ar');
 assert.strictEqual(engine.t('workflow.step2Title'), 'تحليل الذكاء الاصطناعي');
-assert(engine.t('workflow.step2Desc').includes('Validated Machine Learning Model + Clinical Rules'));
+assert(engine.t('workflow.step2Desc').includes('غير معتمد سريرياً'));
 assert(engine.t('workflow.step2Desc').includes('7.1'));
 
 console.log('  ✓ I18nEngine dynamically translates workflow.step2 keys in both EN and AR.\n');
@@ -119,12 +115,12 @@ console.log('  ✓ I18nEngine dynamically translates workflow.step2 keys in both
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 4: app.js Translation Dictionary Coverage');
 assert(
-  appJs.includes('Validated Machine Learning Model + Clinical Rules'),
-  'app.js must register the new validated ML model description in uiText'
+  !appJs.includes('Validated Machine Learning Model') && appJs.includes('Not clinically validated.'),
+  'app.js must register the honest model description in uiText'
 );
 assert(
-  appJs.includes('PRD (القسم 7.1)'),
-  'app.js must reference PRD (القسم 7.1)'
+  appJs.includes('PRD القسم 7.1'),
+  'app.js must reference PRD القسم 7.1'
 );
 
 console.log('  ✓ app.js translation dictionary reflects the new clinical description.\n');

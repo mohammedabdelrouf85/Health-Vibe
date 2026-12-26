@@ -9237,7 +9237,9 @@
     const diag = preloadedPdfData?.clinicalReview?.diagnosis || c.clinicalDiagnosis || c.doctorDiagnosis || c.doctorNote || c.diagnosis || "--";
     const rx = preloadedPdfData?.clinicalReview?.medications ? preloadedPdfData.clinicalReview.medications.join("\n") : (Array.isArray(c.medications) ? c.medications.join("\n") : (c.medications || "--"));
     const recs = preloadedPdfData?.clinicalReview?.recommendations ? preloadedPdfData.clinicalReview.recommendations.join("\n") : (Array.isArray(c.recommendations) ? c.recommendations.join("\n") : (c.recommendations || c.recommendation || "--"));
-    const seal = preloadedPdfData?.certification?.professionalStamp?.sealNumber || c.signatureSeal || `HV-SEAL-${caseId.slice(-6).toUpperCase()}`;
+    const seal = preloadedPdfData?.certification?.professionalStamp?.sealNumber || c.signatureSeal || (isEn ? "No seal on record" : "لا يوجد ختم مسجل");
+    // Show only a signature that was really stored, never one made up from the case number.
+    const signatureHash = preloadedPdfData?.certification?.digitalSignature?.hash || c.signatureHash || c.reportHash || (isEn ? "No signature on record" : "لا يوجد توقيع مسجل");
     const docName = preloadedPdfData?.certification?.doctor?.name || c.doctorName || c.approvingDoctorName || (isEn ? "Treating Physician" : "الطبيب المعالج");
     const approvedAt = preloadedPdfData?.certification?.approvedAt || c.approvedAt || c.reportGeneratedAt || c.updatedAt || new Date().toISOString();
     const approvedFormatted = new Date(approvedAt).toLocaleString(isEn ? "en-US" : "ar-EG", { dateStyle: "long", timeStyle: "short" });
@@ -9310,7 +9312,7 @@
               <small style="display: block; margin-bottom: 4px;">${i18n.pdfModal.certifiedByLabel}</small>
               <div class="signature-display">
                 <span class="doctor-title">🩺 ${escapeHtml(docName)}</span>
-                <span class="hash-tag">SIG-SHA256-${caseId.slice(-8).toUpperCase()}</span>
+                <span class="hash-tag">${escapeHtml(signatureHash)}</span>
               </div>
             </div>
           </div>

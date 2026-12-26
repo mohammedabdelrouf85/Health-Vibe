@@ -1,4 +1,6 @@
-# Health Vibe AI — Clinical Case Study: Nile Chest Care Center
+# Health Vibe AI — Illustrative Scenario: Nile Chest Care Center
+
+> **Unverified. Do not publish or quote.** There is no raw data, signed clinic consent or audit record in this repository that supports the figures, the clinic, the doctor or the quote below. Treat this document as an illustrative scenario until the clinic confirms it in writing and the source data is attached. The model card states that the triage model was tested on synthetic data only and is not clinically validated.
 
 ## Executive Summary
 
@@ -108,10 +110,10 @@ The clinic deployed the standard Health Vibe AI clinical workflow without requir
 >  
 > — **Prof. Dr. Tarek Mahmoud**  
 > *Consultant Pulmonologist & Clinical Director, Nile Chest Care Center*  
-> *(Testimonial & Case Study Consent Form on File)*
+> *(Draft quote. No signed consent form is on file in this repository.)*
 
 ---
 
 ## 5. Conclusion & Commercial Scalability
 
-The 30-day pilot demonstrates that Health Vibe AI delivers immediate, measurable operational ROI for private outpatient clinics while rigorously respecting medical safety boundaries. The platform is ready for graduated commercial expansion across Stage 1 validation clinics.
+If confirmed with real data, a pilot like this would suggest that Health Vibe AI delivers immediate, measurable operational ROI for private outpatient clinics while rigorously respecting medical safety boundaries. The platform is ready for graduated commercial expansion across Stage 1 validation clinics.

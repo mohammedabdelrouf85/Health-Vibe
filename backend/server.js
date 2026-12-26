@@ -443,7 +443,13 @@ app.use((req, res, next) => {
 // =============================================================================
 // 📦 REQUEST BODY PARSING & SIZE LIMITS (DoS Exhaustion Defense)
 // =============================================================================
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({
+  limit: '1mb',
+  verify: (req, res, buffer) => {
+    // Meta signs the exact bytes it sends, so its webhook keeps them for the signature check.
+    if ((req.originalUrl || req.url || '').split('?')[0] === '/api/bot/webhook') req.rawBody = buffer;
+  }
+}));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Catch Body-Parser syntax and payload size errors before hitting routes
@@ -815,29 +821,28 @@ app.get('/api/auth/lockout-status', (req, res) => {
 
 /**
  * POST /api/auth/record-attempt
- * Records login attempt outcome. On 5 consecutive failures, activates 15-minute lockout
- * and registers an entry in the Security Monitoring Log.
+ * A failure reported here is unproven, so it counts only against the caller's own address.
+ * It never touches the account behind the email, otherwise anyone could lock anyone out.
  */
-app.post('/api/auth/record-attempt', async (req, res) => {
+app.post('/api/auth/record-attempt', async (req, res, next) => {
+  if (req.body?.success) return requireAuth(req, res, next);
+  return next();
+}, async (req, res) => {
   try {
-    const { email, success, reason, userAgent } = req.body || {};
+    const { success, reason, userAgent } = req.body || {};
     const clientIp = getClientIp(req);
-    const effectiveAgent = userAgent || req.headers['user-agent'] || 'unknown';
 
     if (success) {
-      const resetResult = authLockoutService.recordSuccessfulLogin({
-        email,
-        ip: clientIp,
-        req
-      });
-      return res.json({ success: true, ...resetResult });
+      // Only the signed-in owner of an email can clear its counter.
+      authLockoutService.recordSuccessfulLogin({ email: req.user.email, ip: clientIp, req });
+      return res.json({ success: true, cleared: true });
     }
 
     const result = await authLockoutService.recordFailedAttempt({
-      email,
+      email: null,
       ip: clientIp,
-      reason: reason || 'invalid_credentials',
-      userAgent: effectiveAgent,
+      reason: String(reason || 'invalid_credentials').slice(0, 100),
+      userAgent: String(userAgent || req.headers['user-agent'] || 'unknown').slice(0, 300),
       req,
       db
     });
@@ -846,12 +851,11 @@ app.post('/api/auth/record-attempt', async (req, res) => {
       res.setHeader('Retry-After', result.waitSec);
       return res.status(429).json({
         success: false,
-        error: 'ACCOUNT_LOCKED',
-        message: `تم قفل الحساب مؤقتاً بسبب تكرار 5 محاولات تسجيل دخول خاطئة متتالية. يرجى الانتظار ${result.waitSec} ثانية قبل إعادة المحاولة.`,
+        error: 'TOO_MANY_ATTEMPTS',
+        message: `تم إيقاف المحاولات من هذا الاتصال مؤقتاً بسبب تكرار محاولات الدخول الخاطئة. يرجى الانتظار ${result.waitSec} ثانية قبل إعادة المحاولة.`,
         retryAfterSeconds: result.waitSec,
         consecutiveAttempts: result.attempts,
-        lockedUntil: new Date(result.lockedUntil).toISOString(),
-        logEventId: result.logEntry?.eventId
+        lockedUntil: new Date(result.lockedUntil).toISOString()
       });
     }
 
@@ -870,15 +874,15 @@ app.post('/api/auth/record-attempt', async (req, res) => {
 
 /**
  * POST /api/auth/admin/unlock
- * Administrative endpoint allowing Super Admin to release temporary account locks.
+ * Lets the owner release a temporary account lock.
  */
-app.post('/api/auth/admin/unlock', async (req, res) => {
+app.post('/api/auth/admin/unlock', requireAuth, requireSuperAdmin, async (req, res) => {
   try {
-    const { target, adminUid } = req.body || {};
-    if (!target) {
+    const { target } = req.body || {};
+    if (!target || typeof target !== 'string') {
       return res.status(400).json({ error: 'MISSING_TARGET', message: 'Target email or IP is required.' });
     }
-    const result = await authLockoutService.clearLockout(target, adminUid || 'super_admin', db);
+    const result = await authLockoutService.clearLockout(target, req.user.uid, db);
     res.json({ success: true, ...result });
   } catch (err) {
     res.status(500).json({ error: 'ADMIN_UNLOCK_FAILED', message: err.message });
@@ -889,14 +893,14 @@ app.post('/api/auth/admin/unlock', async (req, res) => {
  * GET /api/auth/security-monitoring-logs
  * Retrieves security monitoring log entries for audits and SIEM review.
  */
-app.get('/api/auth/security-monitoring-logs', (req, res) => {
+app.get('/api/auth/security-monitoring-logs', requireAuth, requireSuperAdmin, (req, res) => {
   try {
     const { type, severity, emailMasked, limit } = req.query;
     const logs = authLockoutService.getSecurityMonitoringLogs({
       type,
       severity,
       emailMasked,
-      limit: limit ? parseInt(limit, 10) : 50
+      limit: Math.min(Math.max(parseInt(limit, 10) || 50, 1), 500)
     });
     res.json({
       success: true,
@@ -918,10 +922,9 @@ const APP_CHECK_PUBLIC_API_PATHS = new Set([
   '/api/clinical/rules/versions',
   '/api/bot/status',
   '/api/bot/webhook',
+  '/api/notifications/delivery-webhook',
   '/api/auth/lockout-status',
   '/api/auth/record-attempt',
-  '/api/auth/admin/unlock',
-  '/api/auth/security-monitoring-logs',
   '/api/demo/status',
   '/api/demo/cases',
   '/api/demo/reset'
@@ -1272,78 +1275,83 @@ app.get('/api/external-gateway/status', (req, res) => {
   }
 });
 
+const gatewayChatLimiter = createRateLimiter({
+  windowMs: 60000,
+  maxRequests: 15,
+  message: 'Too many assistant messages. Please wait a minute.',
+  keyGenerator: req => `gateway_chat:${req.user.uid}`
+});
+
+const gatewayEmailLimiter = createRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  maxRequests: 30,
+  message: 'Too many emails sent. Please try again later.',
+  keyGenerator: req => `gateway_email:${req.user.uid}`
+});
+
+function sendGatewayResult(res, result) {
+  res.json({
+    success: true,
+    data: result.data,
+    providerId: result.providerId,
+    tier: result.tier,
+    fallbackExecuted: result.fallbackExecuted,
+    fallbackReason: result.fallbackReason || null,
+    executionTrace: result.executionTrace
+  });
+}
+
 // Chatbot / AI Assistant Dispatch with Upstream Rate-Limit & Fallback
-app.post('/api/external-gateway/chat', async (req, res) => {
-  const { query, message, language, certifiedReport, simulateError, simulate429, simulateSecondaryError } = req.body || {};
-  if (!query && !message) {
+app.post('/api/external-gateway/chat', requireAuth, gatewayChatLimiter, async (req, res) => {
+  const { query, message, language, certifiedReport } = req.body || {};
+  const text = query || message;
+  if (!text || typeof text !== 'string') {
     return res.status(400).json({ error: 'QUERY_REQUIRED', message: 'Query or message is required.' });
+  }
+  if (text.length > 2000) {
+    return res.status(400).json({ error: 'QUERY_TOO_LONG', message: 'The message must be 2000 characters or fewer.' });
   }
 
   try {
     const result = await externalApiGateway.sendChatMessage({
-      query: query || message,
-      language: language || 'ar',
-      certifiedReport,
-      simulateError,
-      simulate429,
-      simulateSecondaryError
+      query: text,
+      language: language === 'en' ? 'en' : 'ar',
+      certifiedReport
     });
-
-    res.json({
-      success: true,
-      data: result.data,
-      providerId: result.providerId,
-      tier: result.tier,
-      fallbackExecuted: result.fallbackExecuted,
-      fallbackReason: result.fallbackReason || null,
-      executionTrace: result.executionTrace
-    });
+    sendGatewayResult(res, result);
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
+    console.error('[GATEWAY CHAT ERROR]:', err);
+    res.status(500).json({ success: false, error: 'CHAT_DISPATCH_FAILED' });
   }
 });
 
 // Transactional & Clinical Email Dispatch with Fallback & Offline Outbox
-app.post('/api/external-gateway/email', async (req, res) => {
-  const { to, subject, html, text, category, simulateEmail429, simulateEmailError, simulateSecondaryEmailError } = req.body || {};
+app.post('/api/external-gateway/email', requireAuth, requireAdmin, gatewayEmailLimiter, async (req, res) => {
+  const { to, subject, html, text, category } = req.body || {};
   if (!to || !subject) {
     return res.status(400).json({ error: 'EMAIL_FIELDS_REQUIRED', message: 'Recipient (to) and subject are required.' });
   }
+  // One plain address and a one-line subject: no recipient lists and no injected headers.
+  if (typeof to !== 'string' || to.length > 254 || !/^[^\s@,;<>"]+@[^\s@,;<>"]+$/.test(to)) {
+    return res.status(400).json({ error: 'INVALID_RECIPIENT', message: 'A single valid recipient address is required.' });
+  }
+  const content = html || text;
+  if (typeof subject !== 'string' || subject.length > 200 || /[\r\n]/.test(subject) ||
+      typeof content !== 'string' || content.length > 100000) {
+    return res.status(400).json({ error: 'INVALID_EMAIL_CONTENT', message: 'The subject or the body is missing or too long.' });
+  }
 
   try {
-    const result = await externalApiGateway.sendEmail({
-      to,
-      subject,
-      html: html || text,
-      text: text || html,
-      category,
-      simulateEmail429,
-      simulateEmailError,
-      simulateSecondaryEmailError
-    });
-
-    res.json({
-      success: true,
-      data: result.data,
-      providerId: result.providerId,
-      tier: result.tier,
-      fallbackExecuted: result.fallbackExecuted,
-      fallbackReason: result.fallbackReason || null,
-      executionTrace: result.executionTrace
-    });
+    const result = await externalApiGateway.sendEmail({ to, subject, html: content, text: text || content, category });
+    sendGatewayResult(res, result);
   } catch (err) {
-    res.status(500).json({
-      success: false,
-      error: err.message
-    });
+    console.error('[GATEWAY EMAIL ERROR]:', err);
+    res.status(500).json({ success: false, error: 'EMAIL_DISPATCH_FAILED' });
   }
 });
 
 // Circuit Breaker Reset for Maintenance / Diagnostic Probing
-app.post('/api/external-gateway/circuit-reset', (req, res) => {
+app.post('/api/external-gateway/circuit-reset', requireAuth, requireSuperAdmin, (req, res) => {
   const { domain, providerId } = req.body || {};
   if (!domain || !providerId) {
     return res.status(400).json({ error: 'MISSING_FIELDS', message: 'domain and providerId are required.' });
@@ -14253,7 +14261,8 @@ app.get('/api/reports/verify/:reportRefOrId', async (req, res) => {
     const withdrawal = caseData.reportWithdrawal || snapshot.withdrawal;
     const isWithdrawn = withdrawal && withdrawal.status === 'withdrawn';
     const reportRef = caseData.reportRef || `HV-REP-${caseData.id.slice(-8).toUpperCase()}`;
-    const digitalHash = caseData.reportHash || `SHA256-${caseData.id.slice(0, 16).toUpperCase()}`;
+    // Never invent a hash: a report without a stored one has no signature to show.
+    const digitalSignature = caseData.reportHash ? { algorithm: 'SHA-256', hash: caseData.reportHash } : null;
 
     const publicDoctor = {
       name: doctorId.name || caseData.approvingDoctorName || null,
@@ -14274,12 +14283,9 @@ app.get('/api/reports/verify/:reportRefOrId', async (req, res) => {
         withdrawalReason: withdrawal.reason,
         doctor: publicDoctor,
         clinic: publicDoctor.clinic,
-        digitalSignature: {
-          algorithm: 'SHA-256',
-          hash: digitalHash
-        },
+        digitalSignature,
         statusDescription: 'Report Formally Withdrawn by Physician',
-        medicalPrivacyNotice: 'Confidential clinical content (diagnosis, medications, vitals) is protected under HIPAA/GDPR and excluded from public authenticity verification.'
+        medicalPrivacyNotice: 'Confidential clinical content (diagnosis, medications, vitals) is excluded from public authenticity verification.'
       });
     }
 
@@ -14293,6 +14299,19 @@ app.get('/api/reports/verify/:reportRefOrId', async (req, res) => {
       });
     }
 
+    if (!digitalSignature) {
+      return res.json({
+        valid: false,
+        status: 'unsigned',
+        reportRef,
+        doctor: publicDoctor,
+        clinic: publicDoctor.clinic,
+        digitalSignature: null,
+        statusDescription: 'Approved, but No Digital Signature Is on Record',
+        medicalPrivacyNotice: 'Confidential clinical content is excluded.'
+      });
+    }
+
     return res.json({
       valid: true,
       status: 'certified',
@@ -14302,13 +14321,10 @@ app.get('/api/reports/verify/:reportRefOrId', async (req, res) => {
       issuedAt: snapshot.dates?.approvedAt || caseData.approvedAt || null,
       doctor: publicDoctor,
       clinic: publicDoctor.clinic,
-      digitalSignature: {
-        algorithm: 'SHA-256',
-        hash: digitalHash
-      },
+      digitalSignature,
       statusDescription: 'Digitally Certified & Authenticated by Attending Physician',
       authenticityStatement: 'This digital certificate confirms that the clinical report was officially reviewed, approved, and digitally signed by a verified licensed physician on the Health Vibe platform.',
-      medicalPrivacyNotice: 'Confidential clinical content (diagnosis, medications, vitals) is protected under HIPAA/GDPR and excluded from public authenticity verification.'
+      medicalPrivacyNotice: 'Confidential clinical content (diagnosis, medications, vitals) is excluded from public authenticity verification.'
     });
   } catch (err) {
     return res.status(500).json({ valid: false, error: 'VERIFICATION_ERROR', message: err.message });
@@ -20345,8 +20361,8 @@ app.get('/api/notifications/queue-status', requireAuth, async (req, res) => {
 app.post('/api/notifications/delivery-webhook', async (req, res) => {
   const { messageId, notificationId, recipient, deliveredAt, providerMetadata, secret } = req.body || {};
 
-  // Optional webhook secret guard
-  if (process.env.WEBHOOK_SECRET && secret !== process.env.WEBHOOK_SECRET) {
+  // The provider must prove who it is. Without a configured secret nothing is accepted.
+  if (!matchesSharedSecret(req.headers['x-webhook-secret'] || secret, process.env.WEBHOOK_SECRET)) {
     return res.status(401).json({ error: 'UNAUTHORIZED_WEBHOOK', message: 'Invalid webhook credentials.' });
   }
 
@@ -21398,20 +21414,31 @@ app.get('/api/bot/webhook', (req, res) => {
   const mode = req.query['hub.mode'];
   const token = req.query['hub.verify_token'];
   const challenge = req.query['hub.challenge'];
-  const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || 'health_vibe_bot_verify_token';
 
-  if (mode === 'subscribe' && token === verifyToken) {
+  if (mode === 'subscribe' && matchesSharedSecret(token, process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN)) {
     console.log('[WHATSAPP BOT] Webhook challenge verified.');
-    return res.status(200).send(challenge);
+    // Plain text, so an echoed challenge can never run as a page.
+    return res.status(200).type('text/plain').send(String(challenge || ''));
   }
   return res.sendStatus(403);
 });
 
+/** Checks Meta's X-Hub-Signature-256 over the exact bytes received. Refuses when no app secret is set. */
+function hasValidMetaSignature(req) {
+  const appSecret = process.env.WHATSAPP_APP_SECRET;
+  if (!appSecret || !Buffer.isBuffer(req.rawBody)) return false;
+  const expected = `sha256=${crypto.createHmac('sha256', appSecret).update(req.rawBody).digest('hex')}`;
+  return matchesSharedSecret(req.headers['x-hub-signature-256'], expected);
+}
+
 /**
  * POST /api/bot/webhook
- * Handles incoming WhatsApp webhook events
+ * Handles incoming WhatsApp webhook events signed by Meta
  */
 app.post('/api/bot/webhook', (req, res) => {
+  if (!hasValidMetaSignature(req)) {
+    return res.status(401).json({ error: 'UNAUTHORIZED_WEBHOOK', message: 'A valid X-Hub-Signature-256 is required.' });
+  }
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body) || Object.keys(req.body).length === 0) {
     return res.status(400).json({ error: 'INVALID_PAYLOAD', message: 'Webhook payload must be a non-empty JSON object.' });
   }
@@ -23358,6 +23385,24 @@ function requireUserOrPartner(requiredScope, { allowAnonymous = false } = {}) {
   };
 }
 
+/** Partners are vouched for by their key; a signed-in account must have a verified email. */
+function requireVerifiedAccountOrPartner(req, res, next) {
+  return req.isPartner ? next() : requireVerifiedEmail(req, res, next);
+}
+
+/** Lock ids for a v1 booking. Slot ids share the main flow's locks; free-text times are hashed. */
+function getV1BookingLockIds({ doctorId, patientId, date, slotId, timeSlot }) {
+  const slot = slotId || `time_${crypto.createHash('sha256').update(String(timeSlot)).digest('hex').slice(0, 24)}`;
+  return [
+    schedulingService.getDoctorLockDocId(doctorId, date, slot),
+    schedulingService.getPatientLockDocId(patientId, date, slot)
+  ];
+}
+
+function bookingConflict(code, message) {
+  return Object.assign(new Error(message), { code, statusCode: 409 });
+}
+
 /**
  * Webhook notification dispatcher for organization events
  */
@@ -23567,10 +23612,12 @@ app.post('/api/admin/revoke-doctor-verification', requireAuth, requireVerifiedEm
 // -----------------------------------------------------------------------------
 
 /**
- * POST /api/v1/appointments/book (also /api/appointments/book)
- * Book a clinical consultation with anti-double-booking concurrency lock
+ * POST /api/v1/appointments/book
+ * Partner (and v1 account) booking. The slot check and the save happen in one transaction,
+ * so two requests at the same moment cannot both take the slot.
+ * /api/appointments/book is a separate route, registered once, further up.
  */
-app.post(['/api/v1/appointments/book', '/api/appointments/book'], requireUserOrPartner('appointments:write'), async (req, res) => {
+app.post('/api/v1/appointments/book', requireUserOrPartner('appointments:write'), requireVerifiedAccountOrPartner, async (req, res) => {
   const { doctorId, doctorName, date, timeSlot, slotId, type = 'video', patientName, notes, clinicId } = req.body;
 
   if (!doctorId || !date || (!timeSlot && !slotId)) {
@@ -23581,45 +23628,20 @@ app.post(['/api/v1/appointments/book', '/api/appointments/book'], requireUserOrP
   }
 
   const patientId = req.isPartner ? (req.body.patientId || `pat_${Date.now()}`) : req.user.uid;
+  const badText = value => typeof value !== 'string' || value.length > 128;
+  if (badText(doctorId) || badText(patientId) || badText(slotId || timeSlot) || /\//.test(`${doctorId}${patientId}${slotId || ''}`) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: 'INVALID_BOOKING_REQUEST', message: 'doctorId, patientId, date (YYYY-MM-DD) or the slot is not valid.' });
+  }
+  if (!db || typeof db.runTransaction !== 'function') {
+    return res.status(503).json({ error: 'APPOINTMENT_STORAGE_UNAVAILABLE', message: 'Appointment storage is unavailable. Please retry shortly.' });
+  }
+
   const effectivePatientName = String(patientName || (req.user?.name || 'Patient')).trim();
   const effectiveOrgId = req.partnerOrgId || req.body.orgId || 'org-main';
   const effectiveClinicId = clinicId || req.body.clinic || 'clinic-main';
 
   try {
-    if (db) {
-      // Concurrency Lock: Anti-Double Booking Guard for Doctor
-      const doctorBookingsSnap = await db.collection('appointments').where('doctorId', '==', doctorId).get();
-      const doctorConflict = doctorBookingsSnap.docs.some(d => {
-        const a = d.data();
-        return a.status === 'confirmed' &&
-          a.date === date &&
-          ((timeSlot && a.timeSlot === timeSlot) || (slotId && a.slotId === slotId));
-      });
-
-      if (doctorConflict) {
-        return res.status(409).json({
-          error: 'DOCTOR_SLOT_UNAVAILABLE',
-          message: 'The selected doctor already has a confirmed appointment at this date and time slot.'
-        });
-      }
-
-      // Concurrency Lock: Anti-Double Booking Guard for Patient Self-Overlap
-      const patientBookingsSnap = await db.collection('appointments').where('patientId', '==', patientId).get();
-      const patientConflict = patientBookingsSnap.docs.some(d => {
-        const a = d.data();
-        return a.status === 'confirmed' &&
-          a.date === date &&
-          ((timeSlot && a.timeSlot === timeSlot) || (slotId && a.slotId === slotId));
-      });
-
-      if (patientConflict) {
-        return res.status(409).json({
-          error: 'PATIENT_SCHEDULE_CONFLICT',
-          message: 'Patient already has a confirmed appointment booked for this time slot.'
-        });
-      }
-    }
-
     const apptId = `appt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
     const appointmentRecord = {
       id: apptId,
@@ -23637,22 +23659,48 @@ app.post(['/api/v1/appointments/book', '/api/appointments/book'], requireUserOrP
       status: 'confirmed',
       notes: String(notes || '').trim(),
       bookedBy: req.isPartner ? `partner:${req.partnerKey.keyId}` : patientId,
-      createdAt: Date.now()
+      createdAt: Date.now(),
+      lockIds: getV1BookingLockIds({ doctorId, patientId, date, slotId, timeSlot })
     };
 
-    if (db) {
-      await db.collection('appointments').doc(apptId).set(appointmentRecord);
+    const appointments = db.collection('appointments');
+    const lockRefs = appointmentRecord.lockIds.map(id => db.collection('appointment_locks').doc(id));
 
-      await db.collection('audit_events').add({
-        type: 'APPOINTMENT_BOOKED',
-        appointmentId: apptId,
-        patientId,
-        doctorId,
-        orgId: effectiveOrgId,
-        bookedBy: appointmentRecord.bookedBy,
-        timestamp: admin.firestore.FieldValue.serverTimestamp()
-      });
-    }
+    await db.runTransaction(async (transaction) => {
+      const [doctorLock, patientLock, doctorBookings, patientBookings] = await Promise.all([
+        transaction.get(lockRefs[0]),
+        transaction.get(lockRefs[1]),
+        transaction.get(appointments.where('doctorId', '==', doctorId)),
+        transaction.get(appointments.where('patientId', '==', patientId))
+      ]);
+      const isTaken = lock => lock.exists && lock.data()?.status === 'active';
+      const holdsSlot = doc => {
+        const a = doc.data();
+        return a.status === 'confirmed' && a.date === date &&
+          ((timeSlot && a.timeSlot === timeSlot) || (slotId && a.slotId === slotId));
+      };
+
+      if (isTaken(doctorLock) || doctorBookings.docs.some(holdsSlot)) {
+        throw bookingConflict('DOCTOR_SLOT_UNAVAILABLE', 'The selected doctor already has a confirmed appointment at this date and time slot.');
+      }
+      if (isTaken(patientLock) || patientBookings.docs.some(holdsSlot)) {
+        throw bookingConflict('PATIENT_SCHEDULE_CONFLICT', 'Patient already has a confirmed appointment booked for this time slot.');
+      }
+
+      const lock = { status: 'active', appointmentId: apptId, doctorId, patientId, date, createdAt: new Date().toISOString() };
+      lockRefs.forEach(ref => transaction.set(ref, lock));
+      transaction.set(appointments.doc(apptId), appointmentRecord);
+    });
+
+    await db.collection('audit_events').add({
+      type: 'APPOINTMENT_BOOKED',
+      appointmentId: apptId,
+      patientId,
+      doctorId,
+      orgId: effectiveOrgId,
+      bookedBy: appointmentRecord.bookedBy,
+      timestamp: admin.firestore.FieldValue.serverTimestamp()
+    });
 
     // Trigger signed webhook for organization
     await notifyOrgWebhooks(effectiveOrgId, 'appointment.booked', appointmentRecord);
@@ -23663,6 +23711,9 @@ app.post(['/api/v1/appointments/book', '/api/appointments/book'], requireUserOrP
       appointment: appointmentRecord
     });
   } catch (err) {
+    if (err.statusCode === 409) {
+      return res.status(409).json({ error: err.code, message: err.message });
+    }
     console.error('[APPOINTMENT BOOKING ERROR]:', err);
     res.status(500).json({ error: 'SERVER_ERROR', message: 'Failed to create appointment booking.' });
   }
@@ -23974,6 +24025,11 @@ app.post(['/api/v1/appointments/:id/cancel', '/api/appointments/:id/cancel'], re
       });
     }
 
+    // A signed-in account can cancel only its own appointments, unless it is an admin.
+    if (!req.isPartner && ![appt.patientId, appt.doctorId, appt.doctorUid].includes(req.user.uid) && !hasTrustedAdminClaim(req.user)) {
+      return res.status(403).json({ error: 'ACCESS_DENIED', message: 'You cannot cancel this appointment.' });
+    }
+
     // Non-repeat cancellation guard
     if (appt.status === 'cancelled') {
       return res.status(400).json({
@@ -23985,12 +24041,16 @@ app.post(['/api/v1/appointments/:id/cancel', '/api/appointments/:id/cancel'], re
     const cancelledAt = Date.now();
     const cancelledBy = req.isPartner ? `partner:${req.partnerKey.keyId}` : req.user.uid;
 
-    await db.collection('appointments').doc(apptId).update({
-      status: 'cancelled',
-      cancelledAt,
-      cancelledBy,
-      cancellationReason
-    });
+    // Cancel and free the slot together, or the slot would stay locked for everyone.
+    const lockIds = Array.isArray(appt.lockIds) ? appt.lockIds : (appt.slotId ? getV1BookingLockIds(appt) : []);
+    const batch = db.batch();
+    batch.update(db.collection('appointments').doc(apptId), { status: 'cancelled', cancelledAt, cancelledBy, cancellationReason });
+    lockIds.forEach(id => batch.set(
+      db.collection('appointment_locks').doc(id),
+      { status: 'released', releasedAt: new Date(cancelledAt).toISOString(), reason: 'cancelled' },
+      { merge: true }
+    ));
+    await batch.commit();
 
     await db.collection('audit_events').add({
       type: 'APPOINTMENT_CANCELLED',
@@ -25195,22 +25255,35 @@ app.get('/api/reports/:reportId/download-decrypted', requireAuth, (req, res) => 
  * Generates an A4 clinical PDF report from HTML using Headless Chromium
  * with embedded Arabic typography and HarfBuzz OpenType shaping.
  */
-app.post('/api/reports/html-to-pdf', async (req, res) => {
+const htmlToPdfLimiter = createRateLimiter({
+  windowMs: 60000,
+  maxRequests: 10,
+  message: 'Too many PDF requests. Please wait a minute.',
+  keyGenerator: req => `html_pdf:${req.user.uid}`
+});
+
+app.post('/api/reports/html-to-pdf', requireAuth, htmlToPdfLimiter, async (req, res) => {
   try {
     const { html, reportId, language } = req.body || {};
-    if (!html) {
+    if (!html || typeof html !== 'string') {
       return res.status(400).json({ error: 'VALIDATION_ERROR', message: 'html content is required.' });
     }
+    if (html.length > 700000) {
+      return res.status(413).json({ error: 'HTML_TOO_LARGE', message: 'The report is too large to convert.' });
+    }
+    const fileRef = String(reportId || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80) || 'certified';
+    const fileLanguage = language === 'en' ? 'en' : 'ar';
 
     const chromiumPdfService = require('./chromium-pdf-service');
     const pdfBuffer = await chromiumPdfService.generatePdfFromHtml(html);
 
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="healthvibe_report_${reportId || 'certified'}_${language || 'ar'}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="healthvibe_report_${fileRef}_${fileLanguage}.pdf"`);
     res.setHeader('Content-Length', pdfBuffer.length);
     res.send(pdfBuffer);
   } catch (err) {
-    res.status(500).json({ error: 'PDF_GENERATION_FAILED', message: err.message });
+    console.error('[HTML TO PDF ERROR]:', err);
+    res.status(500).json({ error: 'PDF_GENERATION_FAILED', message: 'Could not create the PDF.' });
   }
 });
 
@@ -25584,16 +25657,12 @@ app.get('/api/expansion/metrics', requireAuth, requireAdmin, async (req, res) =>
  * 100% de-identified; zero Patient Health Information (PHI).
  */
 app.get('/api/expansion/case-study', (req, res) => {
-  try {
-    res.json({
-      success: true,
-      caseStudy: expansionAnalyticsService.PILOT_CASE_STUDY,
-      deidentified: true,
-      phiExposed: false
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
+  const caseStudy = expansionAnalyticsService.PILOT_CASE_STUDY;
+  // Published only once the clinic's data and signed consent are on file.
+  if (caseStudy.evidenceStatus !== 'VERIFIED') {
+    return res.status(404).json({ error: 'CASE_STUDY_NOT_PUBLISHED', message: 'No verified case study is available yet.' });
   }
+  return res.json({ success: true, caseStudy, deidentified: true, phiExposed: false });
 });
 
 /**
@@ -29243,42 +29312,6 @@ app.get('/api/medical-catalog/simplified-dictionary/search', (req, res) => {
   res.status(200).json({ success: true, count: results.length, query, results });
 });
 
-
-/**
- * POST /api/appointments/book
- * Books an appointment using atomic transaction semantics on doctor slotId.
- */
-app.post('/api/appointments/book', requireAuth, async (req, res) => {
-  try {
-    const result = await caseWorkflowService.bookAppointment({
-      user: req.user,
-      body: req.body || {},
-      db
-    });
-    res.status(201).json(result);
-  } catch (err) {
-    res.status(400).json({ error: 'APPOINTMENT_BOOKING_FAILED', message: err.message });
-  }
-});
-
-/**
- * POST /api/appointments/:appointmentId/cancel
- * Cancels appointment and releases slot.
- */
-app.post('/api/appointments/:appointmentId/cancel', requireAuth, async (req, res) => {
-  try {
-    const { appointmentId } = req.params;
-    const result = await caseWorkflowService.cancelAppointment({
-      user: req.user,
-      appointmentId,
-      reason: req.body?.reason,
-      db
-    });
-    res.status(200).json(result);
-  } catch (err) {
-    res.status(400).json({ error: 'APPOINTMENT_CANCELLATION_FAILED', message: err.message });
-  }
-});
 
 /**
  * POST /api/clinics/onboard

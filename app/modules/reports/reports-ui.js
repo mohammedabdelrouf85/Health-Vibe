@@ -4581,7 +4581,8 @@
     const html = reportService.generateCertifiedReportPdfHtml(record, language);
     if (typeof fetch === "function") {
       try {
-        const resp = await fetch("/api/reports/html-to-pdf", {
+        const send = typeof authenticatedFetch === "function" ? authenticatedFetch : fetch;
+        const resp = await send("/api/reports/html-to-pdf", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ html, reportId: record.id || record.caseId, language })
@@ -9177,7 +9178,7 @@
       bmi: vitals.bmi || (isEn ? "Not recorded" : "غير مسجل")
     };
 
-    var dossierToken = src.dossierToken || src.securityToken || ("HV-ONEMED-SHA256-" + (src.tokenHash || null));
+    var dossierToken = src.dossierToken || src.securityToken || (src.tokenHash ? "HV-ONEMED-SHA256-" + src.tokenHash : (isEn ? "Not recorded" : "غير مسجل"));
     var intakeUrl = src.intakeUrl || ("https://onemedical.care/intake/dossier/" + encodeURIComponent(patientMrn));
     if (typeof intakeUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(intakeUrl)) {
       intakeUrl = "#";

@@ -438,7 +438,9 @@ function calculateFeatureAdoption(clinicsList = [], usageEvents = []) {
 // 5. SANITIZED PILOT CASE STUDY & AGGREGATE RESULTS SUMMARY
 // =============================================================================
 
+// Unverified: there is no raw data or signed consent behind this scenario, so it must not be published.
 const PILOT_CASE_STUDY = {
+  evidenceStatus: 'UNVERIFIED',
   id: 'CASE_STUDY_NILE_CHEST_2026',
   title: 'Transforming Respiratory Outpatient Intake at Nile Chest Care Center',
   titleAr: 'تحسين كفاءة فحص المرضى والفرز السريري في مركز النيل لأمراض الصدر',
@@ -475,7 +477,7 @@ const PILOT_CASE_STUDY = {
     text: 'Health Vibe AI transformed our daily outpatient flow. The structured pre-triage gives me verified vitals and symptom duration before the patient enters my examination room. Our consultation starts focused on the treatment plan rather than routine note-taking.',
     textAr: 'غيّرت منظومة هيلث فايب إيه آي أسلوب العمل اليومي في العيادة. أصبح ملخص الفرز المسبق يوفر العلامات الحيوية وفترة الأعراض بدقة قبل دخول المريض، مما يسمح ببدء الكشف الطبي بالتركيز المباشر على التشخيص والخطة العلاجية بدلاً من استهلاك الوقت في تدوين الملاحظات الروتينية.',
     attribution: 'Prof. Dr. Tarek Mahmoud, Lead Pulmonologist',
-    consentStatus: 'SIGNED_BILATERAL_CONSENT_ON_FILE'
+    consentStatus: 'NO_SIGNED_CONSENT_ON_FILE'
   },
   privacyGuarantee: '100% de-identified aggregate metrics. Zero Patient Health Information (PHI) or personal identifiable data.'
 };

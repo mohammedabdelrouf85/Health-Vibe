@@ -118,7 +118,9 @@
       },
       appCheck: {
         provider: "recaptcha-v3",
-        siteKey: "6LcHealthVibesProductionSiteKeyConfigured",
+        // Empty until a real reCAPTCHA v3 key is registered in Firebase App Check for this domain.
+        // App Check stays off while it is empty; a made-up key would only fail on every request.
+        siteKey: "",
         isTokenAutoRefreshEnabled: true
       },
       firebase: PROD_FIREBASE
@@ -135,7 +137,9 @@
       },
       appCheck: {
         provider: "recaptcha-v3",
-        siteKey: "6LcHealthVibesProductionSiteKeyConfigured",
+        // Empty until a real reCAPTCHA v3 key is registered in Firebase App Check for this domain.
+        // App Check stays off while it is empty; a made-up key would only fail on every request.
+        siteKey: "",
         isTokenAutoRefreshEnabled: true
       },
       firebase: PROD_FIREBASE
@@ -203,8 +207,13 @@
         throw new Error("[Health Vibe AI] Development App Check requires the debug provider and a configured debug token.");
       }
     } else {
-      if (appCheckProvider !== "recaptcha-v3" || !appCheckSiteKey) {
-        throw new Error(`[Health Vibe AI] ${env} App Check requires the recaptcha-v3 provider and a configured site key.`);
+      if (appCheckProvider !== "recaptcha-v3") {
+        throw new Error(`[Health Vibe AI] ${env} App Check requires the recaptcha-v3 provider.`);
+      }
+      if (!appCheckSiteKey) {
+        console.warn(`[Health Vibe AI] App Check is off in ${env}: no reCAPTCHA v3 site key is configured.`);
+      } else if (env === "production" && !/^6L[A-Za-z0-9_-]{38}$/.test(appCheckSiteKey)) {
+        throw new Error("[Health Vibe AI] The production App Check site key is not a valid reCAPTCHA key.");
       }
     }
     if (env === "development" && projectId === PROD_PROJECT_ID && !usingEmulators) {
@@ -234,18 +243,6 @@
 
   validateEnvironmentConfig(activeConfig);
 
-  const ADMIN_ACCESS = {
-    revokedVerificationEmails: [
-      "devilunderurwater@gmail.com"
-    ],
-    ownerEmails: [
-      "mennamahmoudtawfik281@gmail.com",
-      "mohammedabdelrouf85@gmail.com",
-      "sondoselbehery287@gmail.com",
-      "badr46694@gmail.com"
-    ]
-  };
-
   // Check emulator toggle via URL param or localStorage in dev only.
   if (typeof window !== "undefined" && activeEnvName === "development") {
     try {
@@ -270,7 +267,6 @@
     debug: activeConfig.debug,
     emulators: activeConfig.emulators,
     appCheck: activeConfig.appCheck,
-    adminAccess: ADMIN_ACCESS,
     firebase: activeConfig.firebase,
     expectedFirebaseProjectId: activeConfig.expectedFirebaseProjectId,
 

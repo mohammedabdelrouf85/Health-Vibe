@@ -52,7 +52,7 @@
     { id: "over_1_week", labelAr: "أكثر من أسبوع", labelEn: "Over 1 week", badgeAr: "مزمن/ممتد", badgeEn: "Extended" }
   ];
 
-  // In-memory fallback if localStorage is disabled or running in Node.js
+  // In-memory fallback if sessionStorage is disabled or running in Node.js
   var _memoryStorage = {};
 
   // =========================================================================
@@ -189,11 +189,11 @@
   function getStorageEngine(storageOverride) {
     if (storageOverride) return storageOverride;
     try {
-      if (typeof window !== "undefined" && window.localStorage) {
+      if (typeof window !== "undefined" && window.sessionStorage) {
         var testKey = "__doc_test__";
-        window.localStorage.setItem(testKey, "1");
-        window.localStorage.removeItem(testKey);
-        return window.localStorage;
+        window.sessionStorage.setItem(testKey, "1");
+        window.sessionStorage.removeItem(testKey);
+        return window.sessionStorage;
       }
     } catch (e) {
       // Fallback

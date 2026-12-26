@@ -176,7 +176,7 @@
         sessionLockedDesc: "تم تأمين الشاشة لحماية خصوصية بيانات المرضى وسجلاتهم الطبية وفقاً لمعايير الأمان السريري.",
         resumeSession: "استئناف الجلسة",
         lockedUserLabel: "الحساب المفتوح",
-        lockScreenHipaaBadge: "أمان سريري • HIPAA",
+        lockScreenHipaaBadge: "قفل تلقائي لحماية بياناتك",
         workstationPersonal: "حاسوب موثوق (دائم)",
         workstationShared: "محطة مشتركة (مؤقت)",
         sessionTimeoutTitle: "انتهت صلاحية الجلسة لعدم النشاط",
@@ -274,7 +274,7 @@
         recentAlerts: "تنبيهات المتابعة الطبية",
         settingsCardTitle: "إعدادات المريض والخصوصية وحذف البيانات",
         settingsCardSubtitle: "إدارة سرية البيانات، تصدير السجلات، سياسة الاحتفاظ القانونية، وطلب الحذف النهائي",
-        settingsCardDesc: "تلتزم المنصة بأعلى معايير حماية البيانات والخصوصية الطبية (GDPR & HIPAA). يمكنك الاطلاع على سياسة الاحتفاظ القانونية بالسجلات الطبية (5 سنوات للسجلات المعتمدة)، تنزيل نسخة موثقة من بياناتك، أو طلب حذف حسابك وبياناتك.",
+        settingsCardDesc: "يمكنك الاطلاع على سياسة الاحتفاظ القانونية بالسجلات الطبية (5 سنوات للسجلات المعتمدة)، تنزيل نسخة موثقة من بياناتك، أو طلب حذف حسابك وبياناتك.",
         openSettingsBtn: "فتح مسار الإعدادات وحذف البيانات",
         privacyGuaranteed: "خصوصية مشفرة",
         modulesTitle: "الوحدات السريرية المتاحة",
@@ -2286,11 +2286,11 @@
         step1Title: "بيانات المريض",
         step1Desc: "أعراض، قياسات حيوية، سجل طبي، وموافقة خصوصية واضحة ومستنيرة.",
         step2Title: "تحليل الذكاء الاصطناعي",
-        step2Desc: "نموذج يدمج Validated Machine Learning Model + Clinical Rules (تعلم آلي مدقق ومختبر مدمج مع قواعد الفرز السريري) لتصنيف موضوعي للمخاطر وتحديد أولوية الفرز السريري وفق متطلبات PRD (القسم 7.1).",
+        step2Desc: "قواعد فرز سريري يساعدها نموذج تعلم آلي مختبَر على بيانات صناعية فقط، لترتيب أولوية الفرز السريري (PRD القسم 7.1). النموذج غير معتمد سريرياً بعد.",
         step3Title: "مراجعة الطبيب",
         step3Desc: "طبيب مرخص يعتمد الحالة، يرفضها، أو يطلب متابعة سريرية إضافية.",
         step4Title: "تقرير معتمد",
-        step4Desc: "نتائج مدققة وتوصيات طبية وتنبيهات أمان مسجلة وموثقة بأمان."
+        step4Desc: "نتائج راجعها الطبيب وتوصيات طبية وتنبيهات أمان مسجلة وموثقة بأمان."
       },
       admin: {
         tabStats: "إحصائيات المنظومة والفروع",
@@ -3394,7 +3394,7 @@
         sessionLockedDesc: "Screen locked due to clinical inactivity to safeguard patient medical records and Protected Health Information (PHI).",
         resumeSession: "Resume Session",
         lockedUserLabel: "Active Account",
-        lockScreenHipaaBadge: "Clinical Security • HIPAA",
+        lockScreenHipaaBadge: "Automatic lock to protect your data",
         workstationPersonal: "Trusted Device (Persistent)",
         workstationShared: "Shared Station (Session-only)",
         sessionTimeoutTitle: "Session Timed Out Due to Inactivity",
@@ -3492,7 +3492,7 @@
         recentAlerts: "Clinical Follow-up Alerts",
         settingsCardTitle: "Patient Settings, Privacy & Data Deletion",
         settingsCardSubtitle: "Manage data privacy, export records, legal retention policy, and permanent deletion request",
-        settingsCardDesc: "Compliant with highest medical privacy standards (GDPR & HIPAA). Review statutory retention policies (5 years for certified clinical records), export certified clinical records, or initiate account and data deletion.",
+        settingsCardDesc: "Review statutory retention policies (5 years for certified clinical records), export certified clinical records, or initiate account and data deletion.",
         openSettingsBtn: "Open Settings & Deletion Pathway",
         privacyGuaranteed: "Encrypted Privacy",
         modulesTitle: "Available Clinical Modules",
@@ -5504,11 +5504,11 @@
         step1Title: "Patient Data",
         step1Desc: "Symptoms, vitals, medical history, and transparent privacy consent.",
         step2Title: "AI Analysis",
-        step2Desc: "Validated Machine Learning Model + Clinical Rules for objective risk classification and triage prioritization (PRD 7.1).",
+        step2Desc: "Rule-based checks assisted by a machine learning model tested on synthetic data only, to help prioritize cases (PRD 7.1). Not clinically validated.",
         step3Title: "Doctor Review",
         step3Desc: "Licensed physician approves, rejects, or requests supplementary follow-up.",
         step4Title: "Certified Report",
-        step4Desc: "Validated results, medical recommendations, and safety alerts recorded securely."
+        step4Desc: "Physician-reviewed results, medical recommendations, and safety alerts recorded securely."
       },
       admin: {
         tabStats: "System & Branch Statistics",

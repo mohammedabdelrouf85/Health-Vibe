@@ -2045,7 +2045,7 @@ function generateReport(caseData, authContext, options) {
     krySmsShare: reportRecord.krySmsShare,
     oneMedicalFullHistoryExportSnapshot: {
       exportId: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.exportId : ('OM-EXP-' + reportRecord.id),
-      dossierToken: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.dossierToken : ('HV-ONEMED-SHA256-' + reportRecord.id),
+      dossierToken: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.dossierToken : null,
       patientMrn: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.patientMrn : reportRecord.patientMrn,
       patientName: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.patientName : reportRecord.patientName,
       intakeUrl: reportRecord.oneMedicalFullHistoryExport ? reportRecord.oneMedicalFullHistoryExport.intakeUrl : ('https://onemedical.care/intake/dossier/' + reportRecord.patientMrn),

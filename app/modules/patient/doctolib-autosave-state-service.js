@@ -6,7 +6,7 @@
  *          and symptom evaluation drafts across database & browser storage with HIPAA security.
  * 
  * Standards & Capabilities:
- * - Dual-Layer Persistence: Synchronizes drafts in Backend Database & Browser LocalStorage.
+ * - Dual-Layer Persistence: Synchronizes drafts in Backend Database & browser session storage.
  * - Anti-Loss Recovery: Restores patient symptom progress seamlessly after accidental tab closure.
  * - Cryptographic Tamper-Evidence: Computes and validates SHA-256 checksums (HV-DOCTOLIB-...).
  * - HIPAA § 164.312 Access Controls: 401 unauthenticated, 403 cross-patient boundary defenses.
@@ -200,6 +200,14 @@
   // 5. STORAGE KEYS & PREFERENCES MANAGEMENT
   // =========================================================================
 
+  /** Symptom drafts are health data: they stay in this tab and are never kept on the device. */
+  function getDraftStorage() {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      return window.sessionStorage;
+    }
+    return mockLocalStorage;
+  }
+
   function getDraftStorageKey(patientId) {
     return "HV_DOCTOLIB_DRAFT_" + patientId;
   }
@@ -283,7 +291,7 @@
   }
 
   /**
-   * Saves or updates a patient's symptom draft to both the Database and Browser LocalStorage.
+   * Saves or updates a patient's symptom draft to both the Database and browser session storage.
    */
   function saveDraftState(patientId, formData, caller) {
     var auth = verifyCallerAuthorization(caller, patientId);
@@ -332,7 +340,7 @@
     dbDrafts[patientId] = draftRecord;
 
     // Layer 2: Persist in Browser Storage Cache
-    var storage = getBrowserStorage();
+    var storage = getDraftStorage();
     try {
       storage.setItem(getDraftStorageKey(patientId), JSON.stringify(draftRecord));
     } catch (e) {
@@ -365,7 +373,7 @@
 
     // If not in DB, attempt recovery from browser storage cache
     if (!draft) {
-      var storage = getBrowserStorage();
+      var storage = getDraftStorage();
       try {
         var cached = storage.getItem(getDraftStorageKey(patientId));
         if (cached) {
@@ -415,7 +423,7 @@
   }
 
   /**
-   * Clears draft from both Database and Browser LocalStorage.
+   * Clears draft from both Database and browser session storage.
    */
   function clearDraftState(patientId, caller) {
     var auth = verifyCallerAuthorization(caller, patientId);
@@ -430,7 +438,7 @@
 
     delete dbDrafts[patientId];
 
-    var storage = getBrowserStorage();
+    var storage = getDraftStorage();
     try {
       storage.removeItem(getDraftStorageKey(patientId));
     } catch (e) {

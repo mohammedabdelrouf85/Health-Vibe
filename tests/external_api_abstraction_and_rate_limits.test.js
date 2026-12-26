@@ -277,7 +277,7 @@ console.log("\n▶ TEST 4: Chatbot Cascade (Primary Free -> Secondary Paid -> Cl
   // Route 2: POST /api/external-gateway/chat
   const chatRoutes = serverApp._router.stack
     .filter(r => r.route && r.route.path === "/api/external-gateway/chat")
-    .map(r => r.route.stack[0].handle);
+    .map(r => r.route.stack.at(-1).handle);
   assert.ok(chatRoutes.length > 0, "/api/external-gateway/chat route must exist");
 
   let chatResult = null;
@@ -293,7 +293,7 @@ console.log("\n▶ TEST 4: Chatbot Cascade (Primary Free -> Secondary Paid -> Cl
   // Route 3: POST /api/external-gateway/circuit-reset
   const resetRoutes = serverApp._router.stack
     .filter(r => r.route && r.route.path === "/api/external-gateway/circuit-reset")
-    .map(r => r.route.stack[0].handle);
+    .map(r => r.route.stack.at(-1).handle);
   assert.ok(resetRoutes.length > 0, "/api/external-gateway/circuit-reset route must exist");
 
   let resetResult = null;

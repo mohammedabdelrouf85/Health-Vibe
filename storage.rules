@@ -2,11 +2,26 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+    // A Storage rule may read at most two Firestore documents per request, so every
+    // rule below uses the account document plus one other document at most.
+    function accountData() {
+      return firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) ?
+             userDoc(request.auth.uid).data : {};
+    }
+
+    function flagsSuspended(data) {
+      return data.get('suspended', false) == true ||
+             data.get('isSuspended', false) == true ||
+             data.get('disabled', false) == true ||
+             data.get('status', '') == 'suspended' ||
+             data.get('accountStatus', '') == 'suspended';
+    }
+
     function isAuthenticated() {
+      let account = request.auth != null ? accountData() : {};
       return request.auth != null &&
-        (!firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) ||
-         !('authzVersion' in userDoc(request.auth.uid).data) ||
-         ('authzVersion' in request.auth.token && request.auth.token.authzVersion == userDoc(request.auth.uid).data.authzVersion));
+        (!('authzVersion' in account) ||
+         request.auth.token.get('authzVersion', null) == account.authzVersion);
     }
 
     function isOwner(userId) {
@@ -48,17 +63,8 @@ service firebase.storage {
     }
 
     function isSuspended() {
-      return isAuthenticated() && (
-        ('suspended' in request.auth.token && request.auth.token.suspended == true) ||
-        ('isSuspended' in request.auth.token && request.auth.token.isSuspended == true) ||
-        ('status' in request.auth.token && request.auth.token.status == 'suspended') ||
-        ('disabled' in request.auth.token && request.auth.token.disabled == true) ||
-        ('suspended' in userDoc(request.auth.uid).data && userDoc(request.auth.uid).data.suspended == true) ||
-        ('isSuspended' in userDoc(request.auth.uid).data && userDoc(request.auth.uid).data.isSuspended == true) ||
-        ('status' in userDoc(request.auth.uid).data && userDoc(request.auth.uid).data.status == 'suspended') ||
-        ('accountStatus' in userDoc(request.auth.uid).data && userDoc(request.auth.uid).data.accountStatus == 'suspended') ||
-        ('disabled' in userDoc(request.auth.uid).data && userDoc(request.auth.uid).data.disabled == true)
-      );
+      return isAuthenticated() &&
+             (flagsSuspended(request.auth.token) || flagsSuspended(accountData()));
     }
 
     function authClinicId() {
@@ -131,15 +137,15 @@ service firebase.storage {
 
     function isAssignedDoctorForCase(caseId) {
       return isAuthenticated() &&
-             request.auth.token.role == 'doctor' &&
-             request.auth.token.verifiedDoctor == true &&
+             request.auth.token.get('role', '') == 'doctor' &&
+             request.auth.token.get('verifiedDoctor', false) == true &&
              caseExists(caseId) &&
-             (
-               caseDoc(caseId).data.assignedDoctorId == request.auth.uid ||
-               caseDoc(caseId).data.doctorId == request.auth.uid ||
-               caseDoc(caseId).data.doctorUid == request.auth.uid ||
-               caseDoc(caseId).data.approvingDoctorId == request.auth.uid
-             );
+             request.auth.uid in [
+               caseDoc(caseId).data.get('assignedDoctorId', null),
+               caseDoc(caseId).data.get('doctorId', null),
+               caseDoc(caseId).data.get('doctorUid', null),
+               caseDoc(caseId).data.get('approvingDoctorId', null)
+             ];
     }
 
     function hasAllowedCaseFileExtension(fileName) {
@@ -159,27 +165,46 @@ service firebase.storage {
              !hasBlockedExecutableExtension(fileName);
     }
 
-    function canReadCleanCaseFile(patientId, caseId, fileId) {
-      return fileExists(fileId) &&
-             fileDoc(fileId).data.patientId == patientId &&
-             fileDoc(fileId).data.caseId == caseId &&
-             fileDoc(fileId).data.scanStatus == 'clean' &&
-             fileDoc(fileId).data.availability == 'available' &&
-             (isOwner(patientId) || isAssignedDoctorForCase(caseId) || isPlatformAdmin());
+    // Only the server can write these two metadata keys, after it has inspected the
+    // uploaded bytes. Uploads that already carry them are refused.
+    function passedServerInspection() {
+      return resource.metadata.keys().hasAll(['actualMimeValidated', 'detectedMimeType']) &&
+             resource.metadata.actualMimeValidated == 'true' &&
+             resource.metadata.detectedMimeType in ['application/pdf', 'image/jpeg', 'image/png'];
     }
 
+    function canReadCleanCaseFile(patientId, caseId) {
+      return passedServerInspection() &&
+             (isOwner(patientId) || isPlatformAdmin() || isAssignedDoctorForCase(caseId));
+    }
+
+    // Firestore rules already checked that the case belongs to this patient when the
+    // case_files record was created, so the record is enough here.
     function canCreateCaseFile(patientId, caseId, fileId, fileName) {
       return isOwner(patientId) &&
              !isSuspended() &&
-             caseExists(caseId) &&
-             caseDoc(caseId).data.patientId == patientId &&
+             isAllowedCaseFile(fileName) &&
              fileExists(fileId) &&
              fileDoc(fileId).data.patientId == patientId &&
              fileDoc(fileId).data.caseId == caseId &&
              fileDoc(fileId).data.storagePath == 'case_files/' + patientId + '/' + caseId + '/' + fileId + '/' + fileName &&
              fileDoc(fileId).data.scanStatus in ['upload_pending', 'pending', 'quarantined'] &&
-             fileDoc(fileId).data.availability == 'quarantined' &&
-             isAllowedCaseFile(fileName);
+             fileDoc(fileId).data.availability == 'quarantined';
+    }
+
+    function reportDoc(reportId) {
+      return firestore.get(/databases/(default)/documents/reports/$(reportId));
+    }
+
+    // A report opens for its patient, the doctor who issued it and the platform admin.
+    function canReadReport(reportId) {
+      return isPlatformAdmin() ||
+             (firestore.exists(/databases/(default)/documents/reports/$(reportId)) &&
+              reportDoc(reportId).data.get('status', 'approved') == 'approved' &&
+              (reportDoc(reportId).data.get('patientId', null) == request.auth.uid ||
+               (request.auth.token.get('role', '') == 'doctor' &&
+                request.auth.uid in [reportDoc(reportId).data.get('doctorId', null),
+                                     reportDoc(reportId).data.get('approvingDoctorId', null)])));
     }
 
     match /doctor_applications/{userId}/{appId}/{fileName} {
@@ -194,7 +219,7 @@ service firebase.storage {
     }
 
     match /case_files/{patientId}/{caseId}/{fileId}/{fileName} {
-      allow read: if !isSuspended() && canReadCleanCaseFile(patientId, caseId, fileId);
+      allow read: if !isSuspended() && canReadCleanCaseFile(patientId, caseId);
       allow create, update: if canCreateCaseFile(patientId, caseId, fileId, fileName);
       allow delete: if !isSuspended() &&
                     fileExists(fileId) &&
@@ -210,7 +235,7 @@ service firebase.storage {
     }
 
     match /reports/{reportId}/{fileName} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated() && !isSuspended() && canReadReport(reportId);
       allow write: if isPlatformAdmin();
     }
 

@@ -158,22 +158,15 @@ exports.onStorageFileFinalized = functions.storage.object().onFinalize(async (ob
     return null;
   }
 
-  const validatedAt = new Date().toISOString();
-  await file.setMetadata({
-    contentType: validation.mimeType,
-    metadata: {
-      ...customMetadata,
-      actualMimeValidated: 'true',
-      detectedMimeType: validation.mimeType,
-      validatedAt
-    }
-  });
-
+  // The record goes first. The metadata below is what marks this object as done, so if the record
+  // fails to save, a retry repeats both steps instead of leaving the file waiting forever.
   if (isCaseDocument) {
     await admin.firestore().collection('case_files').doc(parts[3]).set({
       actualMimeValidated: true,
       detectedContentType: validation.mimeType,
       actualFileSize: validation.size,
+      scanStatus: 'clean',
+      availability: 'available',
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   }
@@ -185,5 +178,16 @@ exports.onStorageFileFinalized = functions.storage.object().onFinalize(async (ob
       updatedAt: admin.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
   }
+
+  const validatedAt = new Date().toISOString();
+  await file.setMetadata({
+    contentType: validation.mimeType,
+    metadata: {
+      ...customMetadata,
+      actualMimeValidated: 'true',
+      detectedMimeType: validation.mimeType,
+      validatedAt
+    }
+  });
   return null;
 });

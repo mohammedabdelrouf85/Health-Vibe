@@ -1260,7 +1260,6 @@
     try {
       const payload = { data, savedAt: new Date().toISOString() };
       if (typeof sessionStorage !== "undefined") sessionStorage.setItem(`hv_form_draft_${formId}`, JSON.stringify(payload));
-      if (typeof localStorage !== "undefined") localStorage.setItem(`hv_form_draft_${formId}`, JSON.stringify(payload));
       return payload;
     } catch (_) {}
     return null;
@@ -1278,10 +1277,6 @@
     try {
       if (typeof sessionStorage !== "undefined") {
         const raw = sessionStorage.getItem(`hv_form_draft_${formId}`);
-        if (raw) return JSON.parse(raw);
-      }
-      if (typeof localStorage !== "undefined") {
-        const raw = localStorage.getItem(`hv_form_draft_${formId}`);
         if (raw) return JSON.parse(raw);
       }
     } catch (_) {}

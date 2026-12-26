@@ -100,6 +100,21 @@ function prepareHtmlForChromiumPdf(rawHtml) {
   return enriched;
 }
 
+/** Only the blank start page, inline data and Google web fonts may load while rendering. */
+function isAllowedRenderRequest(request) {
+  const url = request.url();
+  if (request.isNavigationRequest()) return url === 'about:blank' && request.redirectChain().length === 0;
+  if (url.startsWith('data:')) return true;
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch (e) {
+    return false;
+  }
+  return parsed.protocol === 'https:' && ['fonts.googleapis.com', 'fonts.gstatic.com'].includes(parsed.hostname) &&
+    ['stylesheet', 'font'].includes(request.resourceType());
+}
+
 /**
  * Generates an A4 PDF Buffer from HTML using Headless Chromium.
  * 
@@ -133,6 +148,16 @@ async function generatePdfFromHtml(htmlContent, options = {}) {
     });
 
     const page = await browser.newPage();
+
+    // The HTML comes from a client: it may draw a report, but not run code or reach any address
+    // beyond the web fonts. Otherwise the renderer could be used to read the server's own network.
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on('request', request => {
+      if (isAllowedRenderRequest(request)) request.continue().catch(() => {});
+      else request.abort('blockedbyclient').catch(() => {});
+    });
+
     await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 2 });
 
     // Emulate print media for accurate CSS pagination

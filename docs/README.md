@@ -82,7 +82,7 @@ docs/
 - [BACKUP_AND_RESTORE_PLAN.md](file:///docs/operations/BACKUP_AND_RESTORE_PLAN.md) — Automated daily backups, RPO < 1 hour, RTO < 4 hours, and disaster recovery drills.
 - [INCIDENT_RESPONSE_AND_ADVERSE_EVENTS.md](file:///docs/operations/INCIDENT_RESPONSE_AND_ADVERSE_EVENTS.md) — Clinical safety incident protocols and severity tiers.
 - [PILOT_PLAN_AND_CLINICAL_ONBOARDING.md](file:///docs/operations/PILOT_PLAN_AND_CLINICAL_ONBOARDING.md) — Step-by-step hospital and clinic onboarding playbook.
-- [PILOT_CASE_STUDY_NILE_CHEST.md](file:///docs/operations/PILOT_CASE_STUDY_NILE_CHEST.md) — Real-world pilot results and doctor efficiency metrics at Nile Chest Center.
+- [PILOT_CASE_STUDY_NILE_CHEST.md](file:///docs/operations/PILOT_CASE_STUDY_NILE_CHEST.md) — Illustrative scenario with unverified figures. Not for publication.
 - [GRADUAL_EXPANSION_PLAN.md](file:///docs/operations/GRADUAL_EXPANSION_PLAN.md) — Tiered rollout roadmap across Governorates in Egypt and MENA.
 - [COMMERCIAL_VALIDATION_AND_RELEASE_PLAN.md](file:///docs/operations/COMMERCIAL_VALIDATION_AND_RELEASE_PLAN.md) — B2B clinic subscription tiers, feature flags, and billing ledgers.
 - [PLANS_AND_SUBSCRIPTION_MODEL.md](file:///docs/operations/PLANS_AND_SUBSCRIPTION_MODEL.md) — Pricing tiers for Individual Patients, Private Clinics, and Hospital Networks.

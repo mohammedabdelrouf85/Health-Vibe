@@ -827,56 +827,45 @@ function handleServerPermissionDenied(err, actionContext = "") {
   return false;
 }
 
-const DEFAULT_REVOKED_VERIFICATION_EMAILS = [
-  "devilunderurwater@gmail.com"
-];
+/**
+ * Owner and revoked status come from the signed-in account's ID token claims,
+ * so no account addresses are published in the client code. The security rules
+ * and the server make the real decision; this only chooses which screens to show.
+ */
+let signedInTokenClaims = { email: "", isOwner: false, verificationRevoked: false };
 
-const DEFAULT_OWNER_EMAILS = [
-  "mennamahmoudtawfik281@gmail.com",
-  "mohammedabdelrouf85@gmail.com",
-  "sondoselbehery287@gmail.com",
-  "badr46694@gmail.com"
-];
-
-function getConfiguredEmailList(configKey, fallback) {
-  const config = typeof window !== "undefined" ? window.HEALTH_VIBE_CONFIG : null;
-  const values = config && config.adminAccess && Array.isArray(config.adminAccess[configKey])
-    ? config.adminAccess[configKey]
-    : fallback;
-  return values
-    .map(email => String(email || "").trim().toLowerCase())
-    .filter(Boolean);
+function rememberSignedInClaims(user, claims) {
+  signedInTokenClaims = {
+    email: String((user && user.email) || "").trim().toLowerCase(),
+    isOwner: Boolean(claims && (claims.isOwner === true || claims.role === "super_admin")),
+    verificationRevoked: Boolean(claims && claims.verificationRevoked === true)
+  };
 }
 
-function getRevokedVerificationEmails() {
-  return getConfiguredEmailList("revokedVerificationEmails", DEFAULT_REVOKED_VERIFICATION_EMAILS);
+async function loadSignedInClaims(user) {
+  if (!user || typeof user.getIdTokenResult !== "function") return;
+  try {
+    const tokenResult = await user.getIdTokenResult(false);
+    rememberSignedInClaims(user, tokenResult && tokenResult.claims);
+  } catch (err) {
+    console.warn("[Health Vibe] Could not read account claims:", err.message);
+  }
 }
 
-function getTrustedOwnerEmails() {
-  return getConfiguredEmailList("ownerEmails", DEFAULT_OWNER_EMAILS);
+function claimsBelongTo(userOrEmail) {
+  const email = String(typeof userOrEmail === "string" ? userOrEmail : (userOrEmail.email || "")).trim().toLowerCase();
+  return Boolean(email) && email === signedInTokenClaims.email;
 }
 
 function isOwnerUser(userOrEmail) {
   if (!userOrEmail) return false;
-  const trustedList = getTrustedOwnerEmails();
-  if (typeof userOrEmail === "string") {
-    return trustedList.includes(userOrEmail.trim().toLowerCase());
-  }
-  if (typeof userOrEmail === "object") {
-    const email = (userOrEmail.email || "").trim().toLowerCase();
-    return Boolean(
-      userOrEmail.isOwner === true ||
-      userOrEmail.role === "super_admin" ||
-      (email && trustedList.includes(email))
-    );
-  }
-  return false;
+  if (typeof userOrEmail === "object" && (userOrEmail.isOwner === true || userOrEmail.role === "super_admin")) return true;
+  return claimsBelongTo(userOrEmail) && signedInTokenClaims.isOwner;
 }
 
 function isVerificationRevoked(userOrEmail) {
   if (!userOrEmail) return false;
-  const email = (typeof userOrEmail === "string" ? userOrEmail : (userOrEmail.email || "")).trim().toLowerCase();
-  return getRevokedVerificationEmails().includes(email);
+  return claimsBelongTo(userOrEmail) && signedInTokenClaims.verificationRevoked;
 }
 
 const roleLabels = {
@@ -974,7 +963,7 @@ const uiText = {
   "بيانات المريض": "Patient data",
   "أعراض، قياسات، ملف طبي، وموافقة خصوصية واضحة.": "Symptoms, measurements, medical file, and clear privacy consent.",
   "تحليل الذكاء الاصطناعي": "AI Analysis",
-  "نموذج يدمج Validated Machine Learning Model + Clinical Rules (تعلم آلي مدقق ومختبر مدمج مع قواعد الفرز السريري) لتصنيف موضوعي للمخاطر وتحديد أولوية الفرز السريري وفق متطلبات PRD (القسم 7.1).": "Validated Machine Learning Model + Clinical Rules for objective risk classification and triage prioritization (PRD 7.1).",
+  "قواعد فرز سريري يساعدها نموذج تعلم آلي مختبَر على بيانات صناعية فقط، لترتيب أولوية الفرز السريري (PRD القسم 7.1). النموذج غير معتمد سريرياً بعد.": "Rule-based checks assisted by a machine learning model tested on synthetic data only, to help prioritize cases (PRD 7.1). Not clinically validated.",
   "تصنيف خطورة بقواعد واضحة، والمؤشر غير مُتحقق سريرياً.": "Rule-based risk classification with a clearly unvalidated score and traceable version.",
   "الطبيب يعتمد أو يرفض أو يطلب متابعة إضافية.": "The doctor approves, rejects, or requests extra follow-up.",
   "تقرير معتمد": "Approved report",
@@ -2152,6 +2141,28 @@ function purgeSensitiveLegacyStorage() {
 
 purgeSensitiveLegacyStorage();
 
+// Unsent answers may stay in sessionStorage until the tab closes or the user signs out.
+// Older versions also left them in localStorage, so those copies are removed on start.
+const HEALTH_DRAFT_KEY_PREFIXES = [
+  "hv_assessment_draft",
+  "hv_respiratory_assessment_session_draft",
+  "hv_form_draft_",
+  "healthvibe_offline_drafts",
+  "HV_DOCTOLIB_DRAFT_",
+  "healthvibe_doctolib_symptom_draft"
+];
+
+function removeHealthDrafts(storageName) {
+  try {
+    const store = window[storageName];
+    Object.keys(store)
+      .filter((key) => HEALTH_DRAFT_KEY_PREFIXES.some((prefix) => key.startsWith(prefix)))
+      .forEach((key) => store.removeItem(key));
+  } catch (e) {}
+}
+
+removeHealthDrafts("localStorage");
+
 // ── Session Persistence Manager ─────────────────────────────
 function getActiveSession() {
   return null;
@@ -2216,6 +2227,8 @@ function saveActiveSession(user, role) {
 function clearActiveSession() {
   try {
     purgeSensitiveLegacyStorage();
+    removeHealthDrafts("localStorage");
+    removeHealthDrafts("sessionStorage");
     localStorage.removeItem("hv_active_screen");
     localStorage.removeItem("hv_remember_me");
     sessionStorage.removeItem("hv_active_screen");
@@ -2392,9 +2405,7 @@ function initAppCheck() {
       console.log("[APP CHECK] Initialized in Development mode (Debug Provider active).");
     } else {
       const siteKey = appCheckCfg.siteKey || (typeof window !== "undefined" && window.HV_RECAPTCHA_KEY);
-      if (!siteKey) {
-        throw new Error("Missing App Check reCAPTCHA v3 site key.");
-      }
+      if (!siteKey) return null; // Off until a real key is configured (see config.js).
       appCheckInstance = firebase.appCheck();
       if (firebase.appCheck.ReCaptchaV3Provider) {
         appCheckInstance.activate(
@@ -2418,11 +2429,6 @@ try {
 } catch (e) {}
 
 async function getAppCheckToken(forceRefresh = false) {
-  if (!appCheckInstance && typeof firebase !== "undefined" && firebase.appCheck) {
-    try {
-      appCheckInstance = firebase.appCheck();
-    } catch (e) {}
-  }
   if (!appCheckInstance) return null;
   try {
     const result = await appCheckInstance.getToken(Boolean(forceRefresh));
@@ -3483,8 +3489,8 @@ async function getAllKnownAccounts() {
   if (auth && auth.currentUser) {
     const cur = auth.currentUser;
     if (cur.email) {
-      const isOwner = isOwnerUser(cur.email);
-      const verificationRevoked = isVerificationRevoked(cur.email);
+      const isOwner = isOwnerUser(cur);
+      const verificationRevoked = isVerificationRevoked(cur);
       const curRec = {
         id: cur.uid,
         name: cur.displayName || cur.email.split('@')[0],
@@ -3501,50 +3507,11 @@ async function getAllKnownAccounts() {
     }
   }
 
-  // 1.5. Ensure all designated system owner profiles are registered & visible
-  const KNOWN_OWNER_PROFILES = [
-    { email: "mohammedabdelrouf85@gmail.com", name: "Mohammed Abdelrouf" },
-    { email: "mennamahmoudtawfik281@gmail.com", name: "Menna Mahmoud Tawfik" },
-    { email: "sondoselbehery287@gmail.com", name: "Sondos Elbehery" },
-    { email: "badr46694@gmail.com", name: "Badr Ahmed" }
-  ];
-
-  KNOWN_OWNER_PROFILES.forEach(profile => {
-    const e = profile.email.toLowerCase();
-    if (!accountMap.has(e)) {
-      const ownerRec = {
-        id: `owner_${e.replace(/[^a-zA-Z0-9]/g, '_')}`,
-        name: profile.name,
-        displayName: profile.name,
-        email: profile.email,
-        role: ROLES.SUPER_ADMIN,
-        emailVerified: true,
-        isOwner: true,
-        accountStatus: "active",
-        status: "active",
-        createdAt: 1710000000000,
-        lastSeen: Date.now()
-      };
-      accountMap.set(e, ownerRec);
-      saveToAccountsRegistry(ownerRec);
-    } else {
-      const existing = accountMap.get(e);
-      existing.isOwner = true;
-      existing.emailVerified = true;
-      if (!existing.role || existing.role === ROLES.PATIENT) {
-        existing.role = ROLES.SUPER_ADMIN;
-      }
-      if (!existing.name || existing.name === e.split('@')[0]) {
-        existing.name = profile.name;
-        existing.displayName = profile.name;
-      }
-    }
-  });
-
   // 2. Local accounts registry (all verified & regular accounts that ever entered)
   const localList = getLocalAccountsRegistry();
   localList.forEach(u => {
-    if (u && u.email) {
+    // Older versions stored made-up "owner_" profiles here; real owners come from the database.
+    if (u && u.email && !String(u.id || "").startsWith("owner_")) {
       const email = u.email.toLowerCase();
       if (!accountMap.has(email)) {
         accountMap.set(email, u);
@@ -8789,6 +8756,7 @@ async function handleEmailAuth(e) {
         if (userDoc && userDoc.exists) {
           const udata = userDoc.data();
           window._cachedUserDoc = udata;
+          await loadSignedInClaims(user);
           const isOwner = isOwnerUser(user.email);
           if (udata.role && VALID_ROLES.includes(udata.role)) {
             selectedRole = udata.role;
@@ -9332,6 +9300,7 @@ async function enterApp(source = "google") {
         throw new Error(currentLanguage === "en" ? "No user credentials returned." : "لم يتم استلام بيانات الحساب.");
       }
 
+      await loadSignedInClaims(user);
       const isOwner = isOwnerUser(user.email);
       const verificationRevoked = isVerificationRevoked(user.email);
       let isNewGoogleSignup = false;
@@ -17855,14 +17824,16 @@ async function uploadMedicalCaseFile({ user, caseId, state }) {
 
   activeMedicalUploadTasks.delete(fileId);
   await waitForServerMimeValidation(storage.ref().child(storagePath), state.contentType);
+  // The server has inspected the file by now and recorded the result. Only it may change the scan
+  // state, so this shows that state and never writes over it.
+  const inspected = (await fileDocRef.get()).data() || {};
   state.progress = 100;
-  state.status = "uploaded_quarantined";
-  state.scanStatus = "pending";
+  state.scanStatus = inspected.scanStatus || "pending";
+  state.availability = inspected.availability || "quarantined";
+  state.status = state.scanStatus === "clean" ? "uploaded" : "uploaded_quarantined";
   await fileDocRef.update({
     uploadStatus: "uploaded",
     progress: 100,
-    scanStatus: "pending",
-    availability: "quarantined",
     uploadedAt: firebase.firestore.FieldValue.serverTimestamp(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   });
@@ -24759,7 +24730,7 @@ function buildAssessmentDraftPayload(user = getActiveUser()) {
   return {
     schemaVersion: ASSESSMENT_DRAFT_VERSION,
     status: "draft",
-    storageEngine: "sessionStorage+localStorage",
+    storageEngine: "sessionStorage",
     patientId: user?.uid || null,
     createdBy: user?.uid || null,
     patientEmail: user?.email || null,
@@ -24794,8 +24765,9 @@ function updateAssessmentProgress() {
 }
 
 /**
- * Kry Benchmark (Task #82): Synchronous immediate write to sessionStorage & localStorage
- * Ensures zero data loss if mobile network drops or page reloads mid-assessment.
+ * Writes the draft to sessionStorage straight away, so a dropped network or a page
+ * reload does not lose it. The answers are health data, so they never go to
+ * localStorage, where the next person on a shared computer could read them.
  */
 function saveAssessmentToSessionStorageSync(user = getActiveUser()) {
   const payload = buildAssessmentDraftPayload(user);
@@ -24805,11 +24777,6 @@ function saveAssessmentToSessionStorageSync(user = getActiveUser()) {
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.setItem(userDraftKey, serialized);
       sessionStorage.setItem(ASSESSMENT_SESSION_DRAFT_KEY, serialized);
-    }
-  } catch (e) {}
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.setItem(userDraftKey, serialized);
     }
   } catch (e) {}
   return payload;
@@ -24873,7 +24840,6 @@ async function loadAssessmentDraft() {
   const user = getActiveUser();
   const userDraftKey = getAssessmentDraftKey(user);
   let sessionDraft = null;
-  let localDraft = null;
   let cloudDraft = null;
 
   // 1. Read from sessionStorage first (highest priority for interrupted active mobile session - Task #82)
@@ -24891,16 +24857,7 @@ async function loadAssessmentDraft() {
     sessionDraft = null;
   }
 
-  // 2. Read from localStorage fallback
-  try {
-    if (typeof localStorage !== "undefined") {
-      localDraft = JSON.parse(localStorage.getItem(userDraftKey) || "null");
-    }
-  } catch (e) {
-    localDraft = null;
-  }
-
-  // 3. Read from Firestore cloud if online
+  // 2. Read from Firestore cloud if online
   if (user?.uid && typeof db !== "undefined" && db && !(typeof isOfflineNow === "function" && isOfflineNow())) {
     try {
       const snap = await db.collection(ASSESSMENT_DRAFT_COLLECTION).doc(getAssessmentDraftDocId(user)).get();
@@ -24911,7 +24868,7 @@ async function loadAssessmentDraft() {
   }
 
   // Pick the freshest valid unsubmitted draft (prioritizing sessionStorage if newer or offline)
-  const candidates = [sessionDraft, localDraft, cloudDraft].filter(
+  const candidates = [sessionDraft, cloudDraft].filter(
     d => d && d.status === "draft" && !d.isSubmittedToDoctor && d.fields
   );
   candidates.sort((a, b) => {
@@ -24942,11 +24899,6 @@ async function clearAssessmentDraft() {
     if (typeof sessionStorage !== "undefined") {
       sessionStorage.removeItem(userDraftKey);
       sessionStorage.removeItem(ASSESSMENT_SESSION_DRAFT_KEY);
-    }
-  } catch (e) {}
-  try {
-    if (typeof localStorage !== "undefined") {
-      localStorage.removeItem(userDraftKey);
     }
   } catch (e) {}
   if (user?.uid && typeof db !== "undefined" && db) {
@@ -26950,6 +26902,7 @@ function initHVAuthListener() {
           sessionStorage.removeItem("hv_explicit_logout");
         } catch (e) {}
         const user = result.user;
+        await loadSignedInClaims(user);
         const isOwner = isOwnerUser(user.email);
         let userRole = isOwner ? ROLES.SUPER_ADMIN : ROLES.PATIENT;
         try {
@@ -27088,6 +27041,7 @@ function initHVAuthListener() {
         });
       }
       window._restoredSessionUser = user;
+      await loadSignedInClaims(user);
       saveActiveSession(user, selectedRole);
       // 1. Instantly transition UI into the app so user never hangs
       transitionToApp(user, { navigate: false });

@@ -2,6 +2,8 @@
 
 ## Executive Summary
 
+> **Unverified figures.** The pilot numbers in this plan have no raw data behind them in this repository. Do not quote them until they are confirmed.
+
 Following the successful completion of the **30-Day Controlled Clinical Pilot** at Nile Chest Care Center (1 Clinic, 3 Doctors, 320 assessments), Health Vibe AI is transitioning into a structured, four-stage commercial scaling strategy.
 
 To protect clinical safety and patient outcomes while scaling, progression between stages is governed by **strict, quantifiable gatekeeping criteria** across four dimensions:

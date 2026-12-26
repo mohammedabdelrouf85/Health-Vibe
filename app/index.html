@@ -152,7 +152,6 @@
             <span>🏥</span>
             <span id="siteHeaderClinicsLink" data-i18n="nav.forClinics">For Clinics</span>
           </a>
-          <a href="./pitch.html" target="_blank" rel="noopener" class="pitch-link">📽️ Pitch Deck</a>
         </nav>
         <div class="nav-actions">
           <button id="siteThemeToggle" type="button" class="theme-toggle" aria-label="تبديل المظهر / Toggle theme"
@@ -201,11 +200,6 @@
           <a href="./clinics.html" onclick="closeSiteNavMenu()" style="color: var(--teal); font-weight: 700;">
             <span class="drawer-icon">🏥</span>
             <span id="siteDrawerClinicsLink" data-i18n="nav.forClinics">For Clinics</span>
-          </a>
-          <a href="./pitch.html" target="_blank" rel="noopener" onclick="closeSiteNavMenu()"
-            style="color: #38bdf8; font-weight: 700;">
-            <span class="drawer-icon">📽️</span>
-            <span>Pitch Deck</span>
           </a>
         </nav>
 
@@ -308,8 +302,8 @@
         </article>
         <article><b>2</b>
           <h3 data-i18n="workflow.step2Title">AI Analysis</h3>
-          <p data-i18n="workflow.step2Desc">Validated Machine Learning Model + Clinical Rules for objective risk
-            classification and triage prioritization (PRD 7.1).</p>
+          <p data-i18n="workflow.step2Desc">Rule-based checks assisted by a machine learning model tested on
+            synthetic data only, to help prioritize cases (PRD 7.1). Not clinically validated.</p>
         </article>
         <article><b>3</b>
           <h3 data-i18n="workflow.step3Title">Doctor Review</h3>
@@ -318,7 +312,7 @@
         </article>
         <article><b>4</b>
           <h3 data-i18n="workflow.step4Title">Certified Report</h3>
-          <p data-i18n="workflow.step4Desc">Validated results, medical recommendations, and safety alerts recorded
+          <p data-i18n="workflow.step4Desc">Physician-reviewed results, medical recommendations, and safety alerts recorded
             securely.</p>
         </article>
       </div>
@@ -387,9 +381,6 @@
         <a href="./clinics.html"
           style="color: var(--teal); font-weight: 700; text-decoration: none; padding: 4px 8px; border: 1px solid rgba(9, 184, 182, 0.3); border-radius: 6px;">🏥
           بوابة العيادات والمراكز</a>
-        <a href="./pitch.html" target="_blank" rel="noopener"
-          style="color: #38bdf8; font-weight: 700; text-decoration: none; padding: 4px 8px; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px;">📽️
-          Pitch Deck</a>
         <button type="button" onclick="openLegalModal('privacy')">🔒 Privacy Policy</button>
         <button type="button" onclick="openLegalModal('terms')">📜 Terms of Service</button>
         <button type="button" onclick="openLegalModal('disclaimer')" style="color: #f87171;">🚨 Medical
@@ -1228,8 +1219,8 @@
           </div>
           <ol>
             <li><strong>1. Share</strong><span>Enter oxygen, symptoms, history, and consent.</span></li>
-            <li><strong>2. Triage</strong><span>Validated Machine Learning Model + Clinical Rules prioritize physician
-                review (PRD 7.1).</span></li>
+            <li><strong>2. Triage</strong><span>Rule-based checks and an assistive model help order the cases for
+                physician review (PRD 7.1).</span></li>
             <li><strong>3. Review</strong><span>A doctor approves, asks follow-up, or escalates.</span></li>
             <li><strong>4. Receive</strong><span>Your certified report appears only after approval.</span></li>
           </ol>
@@ -1252,7 +1243,7 @@
             <span class="pill info" data-i18n="patient.privacyGuaranteed">خصوصية مشفرة</span>
           </div>
           <p class="muted-copy" style="margin: 10px 0 14px; font-size: 13px; line-height: 1.6;" data-i18n="patient.settingsCardDesc">
-            تلتزم المنصة بأعلى معايير حماية البيانات والخصوصية الطبية (GDPR & HIPAA). يمكنك الاطلاع على سياسة الاحتفاظ القانونية بالسجلات الطبية (5 سنوات للسجلات المعتمدة)، تنزيل نسخة موثقة من بياناتك، أو طلب حذف حسابك وبياناتك.
+            يمكنك الاطلاع على سياسة الاحتفاظ القانونية بالسجلات الطبية (5 سنوات للسجلات المعتمدة)، تنزيل نسخة موثقة من بياناتك، أو طلب حذف حسابك وبياناتك.
           </p>
           <div style="display: flex; gap: 10px; flex-wrap: wrap;">
             <button type="button" class="solid-button" onclick="openPatientSettingsPathway('deletion')" style="padding: 9px 16px; font-size: 13px; font-weight: 700;">
@@ -2477,12 +2468,12 @@
                 <span style="display: flex; align-items: center; gap: 6px;">
                   <span>⚖️</span> سياسة الاحتفاظ القانونية بالسجلات الطبية (Legal Retention Policy):
                 </span>
-                <span class="pill" style="font-size: 10.5px;">GDPR Art. 17(3)(b) & HIPAA § 164.316</span>
+                <span class="pill" style="font-size: 10.5px;">GDPR Art. 17(3)(b)</span>
               </div>
               <ul style="margin: 0 0 10px; padding-inline-start: 18px; color: var(--muted);">
                 <li><strong>حذف فوري (0 أيام):</strong> البيانات الشخصية المباشرة (PII)، بيانات الاعتماد، المسودات غير المعتمدة، وسجلات الجلسة المحلية.</li>
                 <li><strong>حفظ مشروط مع حجب الهوية (5 سنوات):</strong> السجلات والتقارير الطبية المعتمدة سريرياً تُجرّد من الهوية بالكامل (Anonymization) وتُحفظ لمدة 5 سنوات لأغراض المسؤولية والتدقيق السريري الطبي (GDPR Art. 17(3)(b) وقوانين آداب المهنة الطبية).</li>
-                <li><strong>سجلات التدقيق الأمني (6 سنوات):</strong> أرشفة غير قابلة للتعديل وبدون PII امتثالاً لمعيار HIPAA § 164.316.</li>
+                <li><strong>سجلات التدقيق الأمني (6 سنوات):</strong> أرشفة غير قابلة للتعديل وبدون PII.</li>
                 <li><strong>النسخ الاحتياطية (30 يوماً):</strong> تدوير وتطهير سحابي آلي مع شواهد حظر الاسترجاع (Tombstones).</li>
               </ul>
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px dashed var(--line);">
@@ -2496,7 +2487,7 @@
                 </div>
                 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;">
                   <strong style="color: #3b82f6; font-size: 12px; display: block;">🔵 سجلات التدقيق الأمني</strong>
-                  <span style="font-size: 11.5px; color: var(--muted);">6 سنوات - أرشفة مشفرة بدون PII امتثالاً لـ HIPAA</span>
+                  <span style="font-size: 11.5px; color: var(--muted);">6 سنوات - أرشفة مشفرة بدون PII</span>
                 </div>
                 <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px;">
                   <strong style="color: #8b5cf6; font-size: 12px; display: block;">🟣 النسخ الاحتياطية السحابية</strong>
@@ -4621,7 +4612,7 @@
               style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">تشفير النسخ المخزنة</div>
               <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">AES-256 / SHA-256</div>
-              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">FIPS 140-2 Validated</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">تشفير Google Cloud الافتراضي</div>
             </div>
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">النسخ التلقائي واختبار الاستعادة</div>
@@ -5740,7 +5731,7 @@
               style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">معدل الامتثال</span>
               <strong id="coBrandComplianceScore"
-                style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">99.4%</strong>
+                style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">—</strong>
               <small style="color: #8b5cf6; font-size: 11px;">نسبة نقاء وتطابق الرؤوس (Header)</small>
             </article>
           </div>
@@ -7313,8 +7304,8 @@
         <!-- 1. Privacy Policy -->
         <div id="legal-section-privacy" class="legal-tab-content" style="display: block;">
           <h4>1. الالتزام بحماية البيانات الصحية والسريرية</h4>
-          <p>تلتزم منصة Health Vibe AI بأعلى معايير حماية الخصوصية للمرضى وممارسي الرعاية الصحية وفق مبادئ HIPAA و GDPR
-            وتشريعات حماية السجلات الطبية الإلكترونية.</p>
+          <p>نجمع البيانات التي يحتاجها الفرز والمتابعة، ونقصر الوصول إليها على من يشارك في رعايتك وعلى إدارة المنصة. لا
+            تحمل المنصة حالياً شهادة أو اعتماد امتثال من جهة مستقلة لمعايير مثل HIPAA أو GDPR أو ISO 27001.</p>
           
           <h4>2. البيانات التي يتم جمعها ومعالجتها</h4>
           <ul>
@@ -7332,6 +7323,10 @@
           <p>تُنقل جميع البيانات مشفرة بالكامل عبر بروتوكول <code>HTTPS / TLS 1.3</code> وتُخزن في خوادم Google Cloud
             بمعيار تشفير <code>AES-256</code> المعتمد، مع تطبيق مبدأ انعدام الثقة (Zero-Trust) لعزل بيانات كل مريض عن
             الآخرين.</p>
+
+          <p id="legalProcessingLocation"><strong>مكان التخزين والمعالجة:</strong> بياناتك، ومنها البيانات الصحية، تُخزن وتُعالج على
+            خدمات Google Cloud وFirebase في مراكز بيانات خارج جمهورية مصر العربية. الخدمات الخلفية للمنصة مُعدّة للعمل في
+            منطقة <span dir="ltr">us-central1</span> بالولايات المتحدة الأمريكية.</p>
 
           <h4>4. الوصول والاحتفاظ وسحب الموافقة</h4>
           <p>يقتصر الوصول على المريض، الطبيب أو العيادة المرتبطة بالحالة، وأدوار الإدارة والدعم وفق صلاحيات مقيدة وسجلات
@@ -7486,8 +7481,7 @@
           <li><strong>السجلات الطبية المعتمدة سريرياً:</strong> فك الارتباط وحجب الهوية بالكامل (Anonymization) مع
             الاحتفاظ بالقيم السريرية لمدة <strong>5 سنوات</strong> التزاماً بالقوانين الطبية والمسؤولية والتدقيق السريري
             (GDPR Art. 17(3)(b)).</li>
-          <li><strong>سجلات التدقيق الأمني:</strong> أرشفة مشفرة لمدة <strong>6 سنوات</strong> امتثالاً للائحة HIPAA §
-            164.316.</li>
+          <li><strong>سجلات التدقيق الأمني:</strong> أرشفة مشفرة لمدة <strong>6 سنوات</strong>.</li>
           <li><strong>النسخ الاحتياطية:</strong> تدوير وتطهير سحابي آلي كل <strong>30 يوماً</strong> مع حظر الاسترجاع
             (Tombstone).</li>
         </ul>
@@ -7627,7 +7621,7 @@
         style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; background: rgba(13, 148, 136, 0.1); border: 1px solid rgba(13, 148, 136, 0.3); font-size: 11.5px; font-weight: 600; color: var(--teal); margin-bottom: 12px;">
         <span
           style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--teal);"></span>
-        <span data-i18n="auth.lockScreenHipaaBadge">أمان سريري • HIPAA</span>
+        <span data-i18n="auth.lockScreenHipaaBadge">قفل تلقائي لحماية بياناتك</span>
       </div>
 
       <h3 id="idleLockTitle" style="margin: 0 0 8px; font-size: 20px; font-weight: 800; color: var(--ink);"

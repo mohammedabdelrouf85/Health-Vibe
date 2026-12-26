@@ -132,7 +132,7 @@ console.log("  ✓ Server fingerprinting suppressed and defense-in-depth OWASP s
 // TEST 4: Request Body Size & DoS Protection
 // -----------------------------------------------------------------------------
 console.log("\n▶ TEST 4: Request Body Size & DoS Protection");
-assert.ok(/express\.json\(\s*\{\s*limit:\s*['"]1mb['"]\s*\}\s*\)/.test(serverCode), "express.json must specify explicit body limit (e.g. 1mb) to mitigate DoS heap exhaustion.");
+assert.ok(/express\.json\(\s*\{\s*limit:\s*['"]1mb['"]\s*[,}]/.test(serverCode), "express.json must specify explicit body limit (e.g. 1mb) to mitigate DoS heap exhaustion.");
 console.log("  ✓ Body parser limit strictly restricted to 1MB to prevent memory exhaustion attacks.");
 
 // -----------------------------------------------------------------------------

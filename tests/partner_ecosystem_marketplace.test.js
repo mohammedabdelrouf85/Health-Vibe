@@ -159,7 +159,33 @@ function collection(name) {
   };
 }
 
-const firestore = () => ({ collection });
+// Transactions run one at a time and their writes land together at the end, as on Firestore.
+let transactionQueue = Promise.resolve();
+function runTransaction(work) {
+  const run = transactionQueue.then(async () => {
+    const writes = [];
+    const result = await work({
+      get: ref => ref.get(),
+      set: (ref, data, options) => { writes.push(() => ref.set(data, options)); },
+      update: (ref, data) => { writes.push(() => ref.update(data)); }
+    });
+    for (const write of writes) await write();
+    return result;
+  });
+  transactionQueue = run.catch(() => {});
+  return run;
+}
+
+function batch() {
+  const writes = [];
+  return {
+    set: (ref, data, options) => { writes.push(() => ref.set(data, options)); },
+    update: (ref, data) => { writes.push(() => ref.update(data)); },
+    commit: async () => { for (const write of writes) await write(); }
+  };
+}
+
+const firestore = () => ({ collection, runTransaction, batch });
 firestore.FieldValue = {
   serverTimestamp: () => 'server-time',
   arrayUnion: value => [value]
@@ -423,6 +449,12 @@ vm.runInNewContext(fs.readFileSync(serverPath, 'utf8'), sandbox, { filename: ser
     const bookResConflictPat = await request('POST', '/api/v1/appointments/book', { apiKey: partnerKeyAlpha }, conflictPatientPayload);
     assert.strictEqual(bookResConflictPat.status, 409, 'Must reject patient schedule conflict with 409');
     assert.strictEqual(bookResConflictPat.body.error, 'PATIENT_SCHEDULE_CONFLICT');
+
+    // Two patients press "book" at the same moment: exactly one may get the slot
+    const race = await Promise.all(['patient-race-01', 'patient-race-02'].map(patientId =>
+      request('POST', '/api/v1/appointments/book', { apiKey: partnerKeyAlpha }, { ...bookingPayload, timeSlot: '11:30 صباحًا', patientId })
+    ));
+    assert.deepStrictEqual(race.map(r => r.status).sort(), [201, 409], 'Simultaneous bookings must not both succeed');
 
     console.log('  ✓ Clinical booking created with verified organization association.');
     console.log('  ✓ Concurrency lock blocked simultaneous doctor double-booking (409 DOCTOR_SLOT_UNAVAILABLE).');
