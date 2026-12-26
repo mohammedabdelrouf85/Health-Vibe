@@ -49,7 +49,7 @@ runTest(2, "Vector SVG Logo Badge meets 300 DPI print standards with gradients a
   assert.ok(logoSvg.indexOf('data-testid="report-header-logo"') !== -1, "Logo should have report-header-logo test ID");
   assert.ok(logoSvg.indexOf('viewBox="0 0 64 64"') !== -1, "Logo should specify 64x64 vector viewBox");
   assert.ok(logoSvg.indexOf('linearGradient') !== -1, "Logo must use clinical gradient definition");
-  assert.ok(logoSvg.indexOf('#0284c7') !== -1 || logoSvg.indexOf('#0f766e') !== -1, "Logo should contain medical teal/cyan colors");
+  assert.ok(logoSvg.indexOf('#6d66d1') !== -1 || logoSvg.indexOf('#2a765c') !== -1, "Logo should contain medical teal/cyan colors");
   assert.ok(logoSvg.indexOf('role="img"') !== -1, "Logo should have accessible image role");
 });
 

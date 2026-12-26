@@ -213,11 +213,11 @@ runTest("VEZ-UQA-10: Smartphone viewport responsiveness rules exist in app/style
 // TEST 11: VEZ-UQA-11
 // ---------------------------------------------------------------------------
 runTest("VEZ-UQA-11: High contrast palette, tactile press feedback (:active), and focus-visible outline", function () {
-  assert.ok(stylesCss.indexOf("#081d22") !== -1, "Dark medical slate background #081d22 must exist");
+  assert.ok(stylesCss.indexOf("#131130") !== -1, "Dark medical slate background #131130 must exist");
   assert.ok(stylesCss.indexOf(".vezeeta-touch-target:active") !== -1, ":active tactile rule must exist");
   assert.ok(stylesCss.indexOf("transform: scale(0.98);") !== -1, "Press feedback scale(0.98) must exist");
   assert.ok(stylesCss.indexOf(".vezeeta-touch-target:focus-visible") !== -1, ":focus-visible rule must exist");
-  assert.ok(stylesCss.indexOf("outline: 3px solid #0070cd;") !== -1, "WCAG focus outline must use 3px solid #0070cd");
+  assert.ok(stylesCss.indexOf("outline: 3px solid #6152d4;") !== -1, "WCAG focus outline must use 3px solid #6152d4");
   assert.ok(stylesCss.indexOf("outline-offset: 2px;") !== -1, "Focus outline offset must be 2px");
 });
 

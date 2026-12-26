@@ -19,7 +19,7 @@
  * 10. AMW-QA-10: BiDi isolation integrity (<bdi class="amwell-bidi-token">) across object IDs, SHA-256 hashes, timestamps, regions, and retention years.
  * 11. AMW-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States [Normal vs Support Redacted] x 2 Languages [AR vs EN]).
  * 12. AMW-QA-12: Zero-PHI leakage audit for technical support role enforcing [REDACTED - TECHNICAL SUPPORT] across all identifiers.
- * 13. AMW-QA-13: High-contrast WCAG AA / AAA accessibility verification for Amwell brand colors (#003057, #0284c7, #10b981), governance ribbons, and alert banners.
+ * 13. AMW-QA-13: High-contrast WCAG AA / AAA accessibility verification for Amwell brand colors (#252152, #6d66d1, #10b981), governance ribbons, and alert banners.
  * 14. AMW-QA-14: Full system parity across reports-ui.js, report-generation-service.js, styles.css, i18n.js, and mobile Flutter files.
  *
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -323,7 +323,7 @@ runTest("AMW-QA-13", "High-contrast WCAG AA / AAA accessibility verification for
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".amwell-archival-section") !== -1, "Styles must define .amwell-archival-section");
-  assert.ok(cssContent.indexOf("#003057") !== -1, "Primary HealthVibe blue #003057 must be present for AAA contrast on light backgrounds");
+  assert.ok(cssContent.indexOf("#252152") !== -1, "Primary HealthVibe blue #252152 must be present for AAA contrast on light backgrounds");
   assert.ok(cssContent.indexOf(".amwell-anti-deletion-banner") !== -1, "Anti-deletion banner styling must be present");
   assert.ok(cssContent.indexOf(".amwell-meta-card") !== -1, "Metadata card styling must be present");
   assert.ok(cssContent.indexOf(".amwell-cta-btn") !== -1, "CTA buttons styling must be present");

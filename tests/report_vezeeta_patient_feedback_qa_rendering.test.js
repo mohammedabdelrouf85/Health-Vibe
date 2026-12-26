@@ -20,7 +20,7 @@
  * 10. VZT-QA-10: BiDi isolation integrity (<bdi class="vezeeta-bidi-token">) across rating score (5 / 5), feedback ID (VZT-FB-8842), CSAT index (98.4%), and dates.
  * 11. VZT-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States x 2 Languages) achieves 100% PASS rate.
  * 12. VZT-QA-12: Zero-PHI leakage audit for technical support role enforcing [REDACTED - TECHNICAL SUPPORT] across patient name and MRN.
- * 13. VZT-QA-13: High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#0070cd), star ratings, and print styles.
+ * 13. VZT-QA-13: High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#6152d4), star ratings, and print styles.
  * 14. VZT-QA-14: Full system parity across reports-ui.js, report-generation-service.js, styles.css, i18n.js, and mobile Flutter files.
  *
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -308,13 +308,13 @@ runTest("VZT-QA-12", "Zero-PHI leakage audit for technical support role enforcin
   assert.strictEqual(htmlSupport.indexOf("HV-VZT-101-ALPHA"), -1, "Real patient MRN must never leak in support view");
 });
 
-// VZT-QA-13: High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#0070cd), star ratings, and print styles
-runTest("VZT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#0070cd), star ratings, and print styles", function () {
+// VZT-QA-13: High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#6152d4), star ratings, and print styles
+runTest("VZT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#6152d4), star ratings, and print styles", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".vezeeta-feedback-section") !== -1, "Styles must define .vezeeta-feedback-section");
-  assert.ok(cssContent.indexOf("#0070cd") !== -1, "HealthVibe blue primary #0070cd must be present");
+  assert.ok(cssContent.indexOf("#6152d4") !== -1, "HealthVibe blue primary #6152d4 must be present");
   assert.ok(cssContent.indexOf(".vezeeta-stars-widget") !== -1, "Stars widget styling must be present");
   assert.ok(cssContent.indexOf(".vezeeta-star-btn") !== -1, "Star button styling must be present");
   assert.ok(cssContent.indexOf(".vezeeta-dimension-chip") !== -1, "Dimension chip styling must be present");

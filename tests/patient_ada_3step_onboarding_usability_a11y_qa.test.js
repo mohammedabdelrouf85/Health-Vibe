@@ -14,7 +14,7 @@
  * 7.  ADA-QA-07: Android Chrome smartphone simulation (412x915px, 420 DPI) with stacked touch layout.
  * 8.  ADA-QA-08: iOS Mobile Safari iPhone 15 Pro simulation (393x852px, 460 DPI) with WebKit typography.
  * 9.  ADA-QA-09: Windows 11 Desktop simulation (1920x1080px, 96 DPI) with centered frame.
- * 10. ADA-QA-10: Color contrast & WCAG AA compliance for teal branding (#0d9488) and error alerts.
+ * 10. ADA-QA-10: Color contrast & WCAG AA compliance for teal branding (#069771) and error alerts.
  * 11. ADA-QA-11: Form autocomplete attributes (name, username, new-password) to assist non-technical users.
  * 12. ADA-QA-12: Keyboard accessibility (tabindex="0" on chips, accessible focus rings).
  * 13. ADA-QA-13: BiDi isolation (<bdi>) preservation preventing punctuation reversal for non-technical Arabic patients.
@@ -189,12 +189,12 @@ runTest("ADA-QA-09: Windows 11 Desktop simulation (1920x1080px, 96 DPI) with cen
 // -----------------------------------------------------------------------------
 // Test 10: Color Contrast & WCAG AA Compliance
 // -----------------------------------------------------------------------------
-runTest("ADA-QA-10: Color contrast & WCAG AA compliance for teal branding (#0d9488) and error alerts", function () {
+runTest("ADA-QA-10: Color contrast & WCAG AA compliance for teal branding (#069771) and error alerts", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
-  // Primary action button color #0d9488 / #0f766e has > 4.5:1 contrast against white background
-  assert.ok(css.indexOf("#0d9488") !== -1 || css.indexOf("#0f766e") !== -1, "High contrast primary brand color");
+  // Primary action button color #069771 / #2a765c has > 4.5:1 contrast against white background
+  assert.ok(css.indexOf("#069771") !== -1 || css.indexOf("#2a765c") !== -1, "High contrast primary brand color");
   // Error message color #ef4444 on light red / white background
   assert.ok(css.indexOf(".ada-error-msg") !== -1 && css.indexOf("#ef4444") !== -1, "High contrast error text");
 });

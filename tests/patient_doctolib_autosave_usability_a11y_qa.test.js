@@ -17,7 +17,7 @@
  * 8.  DOC-UQA-08: iOS smartphone simulation (Mobile Safari on iPhone 15 Pro & iPhone SE: 375x667px & 393x852px).
  * 9.  DOC-UQA-09: Windows Desktop & Tablet simulation (Microsoft Edge / Chrome: 768x1024px & 1920x1080px).
  * 10. DOC-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance for Doctolib blue, SafeSync green, and light ink.
- * 11. DOC-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #0055ff outline).
+ * 11. DOC-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #6227ff outline).
  * 12. DOC-UQA-12: Anti-XSS payload neutralization: malicious scripts safely escaped without breaking ARIA tree.
  * 13. DOC-UQA-13: BiDi isolation (<bdi>) preservation preventing punctuation and timestamp reversal.
  * 14. DOC-UQA-14: Comprehensive 12-scenario simulation matrix (3 Platforms x 2 Languages x 2 Draft States).
@@ -204,23 +204,23 @@ runTest("DOC-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance for HealthVibe 
   var stylesPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(stylesPath, "utf8");
 
-  // Verify Doctolib brand blue #0055ff and SafeSync emerald #10b981
-  assert.ok(css.indexOf("#0055ff") !== -1, "CSS must declare HealthVibe primary blue #0055ff");
+  // Verify Doctolib brand blue #6227ff and SafeSync emerald #10b981
+  assert.ok(css.indexOf("#6227ff") !== -1, "CSS must declare HealthVibe primary blue #6227ff");
   assert.ok(css.indexOf("#10b981") !== -1, "CSS must declare SafeSync emerald green #10b981");
-  assert.ok(css.indexOf("#e2f0ee") !== -1 || css.indexOf("#ffffff") !== -1, "Must declare accessible high-contrast text color");
+  assert.ok(css.indexOf("#ecebf6") !== -1 || css.indexOf("#ffffff") !== -1, "Must declare accessible high-contrast text color");
 });
 
 // ---------------------------------------------------------------------------
 // TEST 11: DOC-UQA-11
 // ---------------------------------------------------------------------------
-runTest("DOC-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #0055ff outline)", function () {
+runTest("DOC-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #6227ff outline)", function () {
   var stylesPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(stylesPath, "utf8");
 
   assert.ok(css.indexOf(".doctolib-touch-target:active") !== -1, "Must have active tactile pseudo-class");
   assert.ok(css.indexOf("transform: scale(0.98)") !== -1, "Must provide tactile press scale(0.98)");
   assert.ok(css.indexOf(".doctolib-touch-target:focus-visible") !== -1, "Must have accessible focus-visible outline");
-  assert.ok(css.indexOf("outline: 3px solid #0055ff") !== -1, "Focus outline must be 3px solid HealthVibe blue");
+  assert.ok(css.indexOf("outline: 3px solid #6227ff") !== -1, "Focus outline must be 3px solid HealthVibe blue");
 });
 
 // ---------------------------------------------------------------------------

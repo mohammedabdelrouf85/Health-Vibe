@@ -197,7 +197,7 @@ runTest("DOC-APT-09", "Renders actionable interactive CTA buttons for View Pass,
 runTest("DOC-APT-10", "BiDi isolation integrity strictly prevents numeric and sign flipping across dates, times, booking refs, and MRN", function () {
   var html = reportsUI.renderDoctolibLinkedAppointmentsSection(mockCertifiedAppointmentData, { isEn: false });
 
-  assert.ok(html.indexOf('<bdi class="doctolib-bidi-token" style="color: #0082c3;">' + mockCertifiedAppointmentData.bookingRef + '</bdi>') !== -1, "Booking ref must be in <bdi>");
+  assert.ok(html.indexOf('<bdi class="doctolib-bidi-token" style="color: #6b64cd;">' + mockCertifiedAppointmentData.bookingRef + '</bdi>') !== -1, "Booking ref must be in <bdi>");
   assert.ok(html.indexOf('<bdi class="doctolib-bidi-token">' + mockCertifiedAppointmentData.patientMrn + '</bdi>') !== -1, "Patient MRN must be in <bdi>");
 });
 

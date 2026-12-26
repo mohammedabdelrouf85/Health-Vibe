@@ -108,7 +108,7 @@ runTest("ONEMED-BI-03", "Arabic mode applies dir='rtl', lang='ar', .onemedical-a
 
   var css = fs.readFileSync("app/styles.css", "utf8");
   assert.ok(css.indexOf(".one-medical-longitudinal-timeline.onemedical-ar") !== -1, "CSS must target .onemedical-ar");
-  assert.ok(css.indexOf("font-family: 'Cairo'") !== -1, "CSS must apply Cairo font for Arabic");
+  assert.ok(css.indexOf("Alexandria, 'Cairo'") !== -1, "CSS must apply Cairo font for Arabic");
   assert.ok(css.indexOf("direction: rtl") !== -1, "CSS must declare direction: rtl");
 });
 
@@ -139,7 +139,7 @@ runTest("ONEMED-BI-05", "Continuous vertical timeline rail alternates position s
 // ONEMED-BI-06: BiDi Isolation for Assessment Dates & Timestamps
 runTest("ONEMED-BI-06", "BiDi isolation (<bdi class='onemedical-bidi-token'>) isolates assessment dates preventing numeric flipping", "BiDi Dates", function() {
   var htmlAr = reportsUI.renderOneMedicalLongitudinalTimeline(sampleCase, { language: "ar", isEn: false });
-  assert.ok(htmlAr.indexOf('<bdi class="onemedical-bidi-token" style="font-size: 13.5px; color: #00473e; font-weight: 700;">2026-10-30') !== -1, "Date must be wrapped in BiDi token");
+  assert.ok(htmlAr.indexOf('<bdi class="onemedical-bidi-token" style="font-size: 13.5px; color: #302b68; font-weight: 700;">2026-10-30') !== -1, "Date must be wrapped in BiDi token");
   assert.ok(htmlAr.indexOf('2026-10-30</bdi>') !== -1, "Date span must be wrapped in BiDi token");
 });
 

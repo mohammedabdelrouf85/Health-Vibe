@@ -125,7 +125,7 @@ runTest("DOC-BI-03", "BiDi isolation strictly isolates Appointment Date (2026-11
 runTest("DOC-BI-04", "BiDi isolation strictly isolates Booking Reference (DOC-REF-8842) in LTR container", function () {
   var htmlAr = reportsUI.renderDoctolibLinkedAppointmentsSection(mockBilingualAppointmentData, { isEn: false });
 
-  assert.ok(htmlAr.indexOf('<bdi class="doctolib-bidi-token" style="color: #0082c3;">' + mockBilingualAppointmentData.bookingRef + '</bdi>') !== -1, "Booking reference must be strictly isolated");
+  assert.ok(htmlAr.indexOf('<bdi class="doctolib-bidi-token" style="color: #6b64cd;">' + mockBilingualAppointmentData.bookingRef + '</bdi>') !== -1, "Booking reference must be strictly isolated");
 });
 
 // DOC-BI-05: BiDi isolation strictly isolates Patient MRN and RPPS License Number

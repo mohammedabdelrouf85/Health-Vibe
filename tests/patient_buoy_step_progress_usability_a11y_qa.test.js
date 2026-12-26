@@ -17,7 +17,7 @@
  * 8.  BUOY-UQA-08: iOS smartphone simulation (Mobile Safari on iPhone 15 Pro & iPhone SE: 375x667px & 393x852px, 460 DPI).
  * 9.  BUOY-UQA-09: Windows Desktop & Tablet simulation (Microsoft Edge: 768x1024px & 1920x1080px) with responsive card container.
  * 10. BUOY-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance verification for primary teal/cyan and dark ink text.
- * 11. BUOY-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #0d9488 focus-visible outline).
+ * 11. BUOY-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #069771 focus-visible outline).
  * 12. BUOY-UQA-12: Anti-XSS payload neutralization: malicious scripts safely escaped without corrupting ARIA tree.
  * 13. BUOY-UQA-13: BiDi isolation (<bdi>) preservation preventing punctuation and number reversal for Arabic seniors.
  * 14. BUOY-UQA-14: Full 12-scenario simulation matrix (3 Platforms x 2 Languages x 2 Step States = 12 scenarios) with 100% PASS rate.
@@ -208,30 +208,30 @@ runTest("BUOY-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance verification f
     return (brightest + 0.05) / (darkest + 0.05);
   }
 
-  // Dark Teal (#0f766e) text on white background
-  var darkTealRatio = getContrastRatio("#0f766e", "#ffffff");
+  // Dark Teal (#2a765c) text on white background
+  var darkTealRatio = getContrastRatio("#2a765c", "#ffffff");
   assert.ok(darkTealRatio >= 4.5, "Dark teal text on white must satisfy WCAG AA (>= 4.5:1), got: " + darkTealRatio.toFixed(2));
 
-  // Ink dark (#0f172a) on white
-  var inkRatio = getContrastRatio("#0f172a", "#ffffff");
+  // Ink dark (#12102d) on white
+  var inkRatio = getContrastRatio("#12102d", "#ffffff");
   assert.ok(inkRatio >= 7.0, "Dark ink on white must satisfy WCAG AAA (>= 7.0:1), got: " + inkRatio.toFixed(2));
 
-  // Primary button white text on #0d9488
-  var btnRatio = getContrastRatio("#ffffff", "#0d9488");
+  // Primary button white text on #069771
+  var btnRatio = getContrastRatio("#ffffff", "#069771");
   assert.ok(btnRatio >= 3.0, "White on teal button must satisfy WCAG Non-text / Large target contrast (>= 3.0:1), got: " + btnRatio.toFixed(2));
 });
 
 // ---------------------------------------------------------------------------
 // TEST 11: BUOY-UQA-11
 // ---------------------------------------------------------------------------
-runTest("BUOY-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #0d9488 focus-visible outline)", function () {
+runTest("BUOY-UQA-11: Tactile active feedback & accessible focus outline (:active scale 0.98, 3px solid #069771 focus-visible outline)", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(css.indexOf(".buoy-nav-btn:active") !== -1, "Must define :active state for navigation buttons");
   assert.ok(css.indexOf("transform: scale(0.98)") !== -1, "Active state must use tactile scale(0.98)");
   assert.ok(css.indexOf(".buoy-nav-btn:focus-visible") !== -1, "Must define :focus-visible outline");
-  assert.ok(css.indexOf("outline: 3px solid #0d9488") !== -1, "Focus outline must be 3px solid #0d9488");
+  assert.ok(css.indexOf("outline: 3px solid #069771") !== -1, "Focus outline must be 3px solid #069771");
 });
 
 // ---------------------------------------------------------------------------

@@ -8592,7 +8592,7 @@
       '        <div class="vezeeta-sender-brand">',
       '          <span>HealthVibe Clinic</span>',
       '          <span class="vezeeta-verified-check">✓</span>',
-      '          <span style="font-size: 11px; color: #2F8C6D; font-weight: normal; margin-inline-start: 6px;">• Official WhatsApp Business</span>',
+      '          <span style="font-size: 11px; color: #128C7E; font-weight: normal; margin-inline-start: 6px;">• Official WhatsApp Business</span>',
       '        </div>',
       '        <span style="font-size: 11px; color: #737286;"><bdi class="vezeeta-bidi-token">' + sanitizeVezeetaText(data.approvalDate) + '</bdi></span>',
       '      </div>',

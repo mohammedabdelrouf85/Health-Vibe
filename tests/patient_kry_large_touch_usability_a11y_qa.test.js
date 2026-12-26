@@ -18,7 +18,7 @@
  * 8.  KRY-UQA-08: iOS smartphone simulation (Mobile Safari on iPhone 15 Pro & iPhone SE: 375x667px & 393x852px, 460 DPI) with WebKit touch manipulation.
  * 9.  KRY-UQA-09: Windows Desktop & Tablet simulation (Microsoft Edge: 768x1024px & 1920x1080px) with responsive grid and touch bounds.
  * 10. KRY-UQA-10: High-contrast WCAG 2.1 AA & AAA compliance verification for emergency red, primary teal, and ink contrast.
- * 11. KRY-UQA-11: Tactile active feedback & focus outline (:active scale feedback, 3px solid #0d9488 focus-visible outline).
+ * 11. KRY-UQA-11: Tactile active feedback & focus outline (:active scale feedback, 3px solid #069771 focus-visible outline).
  * 12. KRY-UQA-12: Anti-XSS payload neutralization: malicious scripts in custom contacts safely escaped without breaking ARIA tree.
  * 13. KRY-UQA-13: BiDi isolation (<bdi>) on emergency phone numbers and time badges preventing reversed digits for Arabic seniors.
  * 14. KRY-UQA-14: Comprehensive Cross-Platform Matrix (3 Platforms x 2 Languages x 2 Severity States = 12 scenarios) with 100% PASS rate.
@@ -320,27 +320,27 @@ runTest("KRY-UQA-10: High-contrast WCAG 2.1 AA & AAA compliance verification for
   var emergencyRatio = getContrastRatio("#ffffff", "#dc2626");
   assert.ok(emergencyRatio >= 4.5, "White on red emergency (#dc2626) must satisfy WCAG AA (>= 4.5:1), got: " + emergencyRatio.toFixed(2));
 
-  // Primary dark teal (#0f766e) text/brand contrast
-  var darkTealRatio = getContrastRatio("#ffffff", "#0f766e");
-  assert.ok(darkTealRatio >= 4.5, "White on dark teal (#0f766e) must satisfy WCAG AA (>= 4.5:1), got: " + darkTealRatio.toFixed(2));
+  // Primary dark teal (#2a765c) text/brand contrast
+  var darkTealRatio = getContrastRatio("#ffffff", "#2a765c");
+  assert.ok(darkTealRatio >= 4.5, "White on dark teal (#2a765c) must satisfy WCAG AA (>= 4.5:1), got: " + darkTealRatio.toFixed(2));
 
-  // Primary teal (#0d9488) meets WCAG 2.1 SC 1.4.11 UI component & SC 1.4.3 large button text standard (>= 3.0:1)
-  var tealRatio = getContrastRatio("#ffffff", "#0d9488");
-  assert.ok(tealRatio >= 3.0, "White on teal (#0d9488) must satisfy WCAG Non-text / Large target contrast (>= 3.0:1), got: " + tealRatio.toFixed(2));
+  // Primary teal (#069771) meets WCAG 2.1 SC 1.4.11 UI component & SC 1.4.3 large button text standard (>= 3.0:1)
+  var tealRatio = getContrastRatio("#ffffff", "#069771");
+  assert.ok(tealRatio >= 3.0, "White on teal (#069771) must satisfy WCAG Non-text / Large target contrast (>= 3.0:1), got: " + tealRatio.toFixed(2));
 
-  // Text ink (#0f172a) on white background (#ffffff)
-  var inkRatio = getContrastRatio("#0f172a", "#ffffff");
+  // Text ink (#12102d) on white background (#ffffff)
+  var inkRatio = getContrastRatio("#12102d", "#ffffff");
   assert.ok(inkRatio >= 7.0, "Dark ink on white must satisfy WCAG AAA (>= 7.0:1), got: " + inkRatio.toFixed(2));
 
-  // Muted text (#475569) on white background (#ffffff)
-  var mutedRatio = getContrastRatio("#475569", "#ffffff");
+  // Muted text (#52506d) on white background (#ffffff)
+  var mutedRatio = getContrastRatio("#52506d", "#ffffff");
   assert.ok(mutedRatio >= 4.5, "Muted text on white must satisfy WCAG AA (>= 4.5:1), got: " + mutedRatio.toFixed(2));
 });
 
 // ---------------------------------------------------------------------------
 // TEST 11: KRY-UQA-11
 // ---------------------------------------------------------------------------
-runTest("KRY-UQA-11: Tactile active feedback & focus outline (:active scale feedback, 3px solid #0d9488 focus-visible outline)", function () {
+runTest("KRY-UQA-11: Tactile active feedback & focus outline (:active scale feedback, 3px solid #069771 focus-visible outline)", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
@@ -350,7 +350,7 @@ runTest("KRY-UQA-11: Tactile active feedback & focus outline (:active scale feed
 
   // Focus visible ring for switch devices, motor keyboards, and assistive technology
   assert.ok(css.indexOf(".kry-touch-btn:focus-visible") !== -1, "CSS must style :focus-visible state");
-  assert.ok(css.indexOf("outline: 3px solid #0d9488") !== -1, "Focus outline must be at least 3px prominent solid #0d9488");
+  assert.ok(css.indexOf("outline: 3px solid #069771") !== -1, "Focus outline must be at least 3px prominent solid #069771");
   assert.ok(css.indexOf("outline-offset: 3px") !== -1, "Focus outline must include 3px offset for contrast separation");
 });
 

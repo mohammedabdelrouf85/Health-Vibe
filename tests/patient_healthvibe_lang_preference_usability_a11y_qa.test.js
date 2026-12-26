@@ -80,10 +80,10 @@ runTest("HV-LNG-UQA-05: Smartphone viewport CSS stacks cards in 1 column and exp
 });
 
 runTest("HV-LNG-UQA-06: High contrast palette and focus-visible outline", function () {
-  assert.ok(stylesCss.indexOf("#0b1620") !== -1);
-  assert.ok(stylesCss.indexOf("#14b8a6") !== -1);
+  assert.ok(stylesCss.indexOf("#0f0d28") !== -1);
+  assert.ok(stylesCss.indexOf("#02bb8c") !== -1);
   assert.ok(stylesCss.indexOf(".hv-lang-touch-target:focus-visible") !== -1);
-  assert.ok(stylesCss.indexOf("outline: 3px solid #14b8a6;") !== -1);
+  assert.ok(stylesCss.indexOf("outline: 3px solid #02bb8c;") !== -1);
 });
 
 runTest("HV-LNG-UQA-07: BiDi isolation protects locale codes and native labels in RTL", function () {

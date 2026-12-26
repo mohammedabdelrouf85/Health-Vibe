@@ -57,18 +57,18 @@ function getContrast(hex1, hex2) {
 console.log('▶ TEST 1: Medical Identity Palette Tokens (Dark & Light Modes)');
 
 // Dark mode tokens
-assert.ok(css.includes('--bg: #07191b;'), 'Dark mode background (#07191b)');
-assert.ok(css.includes('--surface: #0d2427;'), 'Dark mode primary surface (#0d2427)');
-assert.ok(css.includes('--surface-2: #112d30;'), 'Dark mode elevated surface-2 (#112d30)');
-assert.ok(css.includes('--teal: #09b8b6;'), 'Dark mode clinical teal accent (#09b8b6)');
-assert.ok(css.includes('--ink: #e2f0ee;'), 'Dark mode high-contrast text (#e2f0ee)');
+assert.ok(css.includes('--bg: #100e2a;'), 'Dark mode background (#100e2a)');
+assert.ok(css.includes('--surface: #19163a;'), 'Dark mode primary surface (#19163a)');
+assert.ok(css.includes('--surface-2: #1f1c47;'), 'Dark mode elevated surface-2 (#1f1c47)');
+assert.ok(css.includes('--teal: #09bd8e;'), 'Dark mode clinical teal accent (#09bd8e)');
+assert.ok(css.includes('--ink: #ecebf6;'), 'Dark mode high-contrast text (#ecebf6)');
 
 // Light mode tokens
 assert.ok(css.includes('--bg: #f8fafc;'), 'Light mode alabaster background (#f8fafc)');
 assert.ok(css.includes('--surface: #ffffff;'), 'Light mode pure clinical white surface (#ffffff)');
-assert.ok(css.includes('--teal: #0f766e;'), 'Light mode deep clinical teal (#0f766e)');
-assert.ok(css.includes('--ink: #0f172a;'), 'Light mode high-contrast text (#0f172a)');
-assert.ok(css.includes('--muted: #334155;'), 'Light mode muted text (#334155)');
+assert.ok(css.includes('--teal: #2a765c;'), 'Light mode deep clinical teal (#2a765c)');
+assert.ok(css.includes('--ink: #12102d;'), 'Light mode high-contrast text (#12102d)');
+assert.ok(css.includes('--muted: #3f3c59;'), 'Light mode muted text (#3f3c59)');
 
 console.log('  ✓ Medical palette tokens for both dark and light modes verified.\n');
 
@@ -78,8 +78,8 @@ console.log('  ✓ Medical palette tokens for both dark and light modes verified
 console.log('▶ TEST 2: Tri-Color Warning Visibility in Dark Mode');
 
 // Dark Mode Triage Colors
-const darkBg = '#07191b';
-const darkSurface = '#0d2427';
+const darkBg = '#100e2a';
+const darkSurface = '#19163a';
 const darkGreen = '#4ade80';
 const darkAmber = '#fbbf24';
 const darkRed = '#f87171';
@@ -88,9 +88,9 @@ const darkGreenContrast = getContrast(darkGreen, darkSurface);
 const darkAmberContrast = getContrast(darkAmber, darkSurface);
 const darkRedContrast = getContrast(darkRed, darkSurface);
 
-console.log(`  • Green (#4ade80) on Dark Surface (#0d2427): ${darkGreenContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
-console.log(`  • Amber (#fbbf24) on Dark Surface (#0d2427): ${darkAmberContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
-console.log(`  • Red   (#f87171) on Dark Surface (#0d2427): ${darkRedContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
+console.log(`  • Green (#4ade80) on Dark Surface (#19163a): ${darkGreenContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
+console.log(`  • Amber (#fbbf24) on Dark Surface (#19163a): ${darkAmberContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
+console.log(`  • Red   (#f87171) on Dark Surface (#19163a): ${darkRedContrast.toFixed(2)}:1 (WCAG AA requires 4.5:1)`);
 
 assert.ok(darkGreenContrast >= 4.5, 'Dark mode green must meet WCAG AA (>= 4.5:1)');
 assert.ok(darkAmberContrast >= 4.5, 'Dark mode amber must meet WCAG AA (>= 4.5:1)');

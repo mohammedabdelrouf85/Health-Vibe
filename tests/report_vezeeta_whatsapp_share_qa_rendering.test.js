@@ -19,7 +19,7 @@
  * 10. VEZEETA-QA-10: BiDi isolation integrity (<bdi class="vezeeta-bidi-token">) across mixed phone numbers, URLs, dates, and report IDs.
  * 11. VEZEETA-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States x 2 Languages).
  * 12. VEZEETA-QA-12: Zero-PHI compliance and Second-Factor (PIN / 2FA) validation ensuring no medical diagnoses leak in WhatsApp transport.
- * 13. VEZEETA-QA-13: High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), Vezeeta blue (#0070cd), expiry badges, and Zero-PHI alerts.
+ * 13. VEZEETA-QA-13: High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), Vezeeta blue (#6152d4), expiry badges, and Zero-PHI alerts.
  * 14. VEZEETA-QA-14: Full system parity across reports-ui.js, report-generation-service.js, styles.css, i18n.js, and mobile Flutter files.
  *
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -338,7 +338,7 @@ runTest("VEZEETA-QA-12", "Zero-PHI compliance and Second-Factor (PIN / 2FA) vali
 });
 
 // VEZEETA-QA-13: High-contrast WCAG AA accessibility verification for action colors
-runTest("VEZEETA-QA-13", "High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), HealthVibe blue (#0070cd), expiry badges, and Zero-PHI alerts", function () {
+runTest("VEZEETA-QA-13", "High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), HealthVibe blue (#6152d4), expiry badges, and Zero-PHI alerts", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 

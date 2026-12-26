@@ -19,8 +19,8 @@
  * 9.  ALTI-UQA-09: Android smartphone viewport simulation (Google Chrome on Android: 360x800px & 412x915px): verified full-width stacking, touch targets, and zero horizontal clipping.
  * 10. ALTI-UQA-10: iOS smartphone viewport simulation (Mobile Safari on iPhone SE & iPhone 15 Pro: 375x667px & 393x852px): responsive layout and iOS guide visibility verification.
  * 11. ALTI-UQA-11: Tablet & Desktop viewport simulation (Surface Pro & FHD: 768x1024px & 1920x1080px): multi-column benefit cards and horizontal action buttons verification.
- * 12. ALTI-UQA-12: High contrast ratio & WCAG 2.1 AA/AAA compliance: dark medical slate background (#081d22), vibrant teal primary (#09b8b6), emerald success (#10b981), and high-legibility text (#e2f0ee).
- * 13. ALTI-UQA-13: Tactile touch press feedback & focus outline (:active scale 0.98, :focus-visible 3px solid #09b8b6 outline with 2px offset).
+ * 12. ALTI-UQA-12: High contrast ratio & WCAG 2.1 AA/AAA compliance: dark medical slate background (#131130), vibrant teal primary (#09bd8e), emerald success (#10b981), and high-legibility text (#ecebf6).
+ * 13. ALTI-UQA-13: Tactile touch press feedback & focus outline (:active scale 0.98, :focus-visible 3px solid #09bd8e outline with 2px offset).
  * 14. ALTI-UQA-14: Comprehensive 16-scenario simulation matrix (4 Viewports x 2 Languages x 2 Install States [Banner Prompt vs Installed State]).
  * 
  * Compatible with Node.js v8.11.1 (ES5/ES6 safe).
@@ -304,23 +304,23 @@ runTest("ALTI-UQA-11: Tablet & Desktop viewport simulation (Surface Pro & FHD: 7
 // ---------------------------------------------------------------------------
 // TEST 12: ALTI-UQA-12
 // ---------------------------------------------------------------------------
-runTest("ALTI-UQA-12: High contrast ratio & WCAG 2.1 AA/AAA compliance: dark medical slate background (#081d22), vibrant teal primary (#09b8b6), emerald success (#10b981), and high-legibility text (#e2f0ee)", function () {
+runTest("ALTI-UQA-12: High contrast ratio & WCAG 2.1 AA/AAA compliance: dark medical slate background (#131130), vibrant teal primary (#09bd8e), emerald success (#10b981), and high-legibility text (#ecebf6)", function () {
   // Contrast checks in styles.css
-  assert.ok(stylesCss.indexOf("background: #081d22;") !== -1, "High contrast dark slate canvas #081d22 must be used");
-  assert.ok(stylesCss.indexOf("color: #e2f0ee;") !== -1, "High contrast light text #e2f0ee must be used");
-  assert.ok(stylesCss.indexOf("#09b8b6") !== -1, "Vibrant medical teal #09b8b6 must be used for primary elements");
+  assert.ok(stylesCss.indexOf("background: #131130;") !== -1, "High contrast dark slate canvas #131130 must be used");
+  assert.ok(stylesCss.indexOf("color: #ecebf6;") !== -1, "High contrast light text #ecebf6 must be used");
+  assert.ok(stylesCss.indexOf("#09bd8e") !== -1, "Vibrant medical teal #09bd8e must be used for primary elements");
   assert.ok(stylesCss.indexOf("#10b981") !== -1, "Emerald green #10b981 must be used for success/installed state");
-  assert.ok(stylesCss.indexOf("border: 1px solid #143e44;") !== -1, "Subtle contrast border #143e44 must frame container");
+  assert.ok(stylesCss.indexOf("border: 1px solid #2c2860;") !== -1, "Subtle contrast border #2c2860 must frame container");
 });
 
 // ---------------------------------------------------------------------------
 // TEST 13: ALTI-UQA-13
 // ---------------------------------------------------------------------------
-runTest("ALTI-UQA-13: Tactile touch press feedback & focus outline (:active scale 0.98, :focus-visible 3px solid #09b8b6 outline with 2px offset)", function () {
+runTest("ALTI-UQA-13: Tactile touch press feedback & focus outline (:active scale 0.98, :focus-visible 3px solid #09bd8e outline with 2px offset)", function () {
   assert.ok(stylesCss.indexOf(".altibbi-touch-target:active") !== -1, "Must define :active tactile feedback on touch targets");
   assert.ok(stylesCss.indexOf("transform: scale(0.98);") !== -1, "Active state must scale slightly down for tactile feedback");
   assert.ok(stylesCss.indexOf(".altibbi-touch-target:focus-visible") !== -1, "Must define :focus-visible for keyboard and screen reader focus");
-  assert.ok(stylesCss.indexOf("outline: 3px solid #09b8b6;") !== -1, "Focus outline must be 3px solid teal");
+  assert.ok(stylesCss.indexOf("outline: 3px solid #09bd8e;") !== -1, "Focus outline must be 3px solid teal");
   assert.ok(stylesCss.indexOf("outline-offset: 2px;") !== -1, "Focus outline must have 2px offset for high visibility");
 });
 

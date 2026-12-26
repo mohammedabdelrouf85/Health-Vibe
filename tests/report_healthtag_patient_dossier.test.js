@@ -59,7 +59,7 @@ runTest('Generates deterministic SVG avatar with gender-thematic medical gradien
   assert(maleAvatar.indexOf('ط.ع') !== -1, 'Male avatar should contain initials');
   assert(femaleAvatar.indexOf('س.ا') !== -1, 'Female avatar should contain initials');
   assert(femaleAvatar.indexOf('#db2777') !== -1 || femaleAvatar.indexOf('#7c3aed') !== -1, 'Female avatar should use rose/violet gradient');
-  assert(maleAvatar.indexOf('#0284c7') !== -1 || maleAvatar.indexOf('#0f766e') !== -1, 'Male avatar should use sky/teal gradient');
+  assert(maleAvatar.indexOf('#6d66d1') !== -1 || maleAvatar.indexOf('#2a765c') !== -1, 'Male avatar should use sky/teal gradient');
   assert(maleAvatar.indexOf('circle cx="54" cy="54" r="10"') !== -1, 'Must include verified checkmark badge');
 });
 

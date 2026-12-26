@@ -91,10 +91,10 @@ runTest("PRACTO-NTF-UQA-06: Smartphone viewport CSS stacks header/actions and ex
 });
 
 runTest("PRACTO-NTF-UQA-07: High contrast palette and focus-visible outline", function () {
-  assert.ok(stylesCss.indexOf("#0c1d2b") !== -1);
-  assert.ok(stylesCss.indexOf("#14bef0") !== -1);
+  assert.ok(stylesCss.indexOf("#151233") !== -1);
+  assert.ok(stylesCss.indexOf("#b29cf9") !== -1);
   assert.ok(stylesCss.indexOf(".practo-notif-touch-target:focus-visible") !== -1);
-  assert.ok(stylesCss.indexOf("outline: 3px solid #14bef0;") !== -1);
+  assert.ok(stylesCss.indexOf("outline: 3px solid #b29cf9;") !== -1);
 });
 
 runTest("PRACTO-NTF-UQA-08: Empty state messaging is clear and friendly in AR & EN", function () {

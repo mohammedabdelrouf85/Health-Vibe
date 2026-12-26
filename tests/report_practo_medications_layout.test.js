@@ -134,7 +134,7 @@ runTest("PRAC-UI-02", "Container (.practo-medications-section) renders with ARIA
   assert.ok(html.indexOf('data-testid="practo-medications-section"') !== -1);
   assert.ok(html.indexOf('role="region"') !== -1);
   assert.ok(html.indexOf('aria-label="') !== -1);
-  assert.ok(html.indexOf('border: 1.5px solid #14bef0') !== -1);
+  assert.ok(html.indexOf('border: 1.5px solid #b29cf9') !== -1);
 });
 
 // PRAC-UI-03: Governance Banner
@@ -182,7 +182,7 @@ runTest("PRAC-UI-06", "Inhaler categorization distinguishes controller vs rescue
   var ctrl = reportsUI.formatPractoMedicationCategory("controller", true);
   assert.strictEqual(ctrl.key, "controller");
   assert.strictEqual(ctrl.pillClass, "category-controller");
-  assert.strictEqual(ctrl.color, "#0284c7");
+  assert.strictEqual(ctrl.color, "#6d66d1");
 
   var rescue = reportsUI.formatPractoMedicationCategory("rescue", true);
   assert.strictEqual(rescue.key, "rescue");

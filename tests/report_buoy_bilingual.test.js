@@ -143,9 +143,9 @@ runTest("Dynamic language switcher toggles disclaimer from Arabic to English pre
 runTest("Stylesheet confirms .buoy-disclaimer-ar (border-right), .buoy-disclaimer-en (border-left), and @media print rules", function() {
   var css = fs.readFileSync(__dirname + '/../app/styles.css', 'utf8');
   assert.ok(css.indexOf(".buoy-disclaimer-box.buoy-disclaimer-ar") !== -1, "Must define .buoy-disclaimer-ar");
-  assert.ok(css.indexOf("border-right: 6px solid #0284c7") !== -1, "Arabic box must have prominent border-right");
+  assert.ok(css.indexOf("border-right: 6px solid #6d66d1") !== -1, "Arabic box must have prominent border-right");
   assert.ok(css.indexOf(".buoy-disclaimer-box.buoy-disclaimer-en") !== -1, "Must define .buoy-disclaimer-en");
-  assert.ok(css.indexOf("border-left: 6px solid #0284c7") !== -1, "English box must have prominent border-left");
+  assert.ok(css.indexOf("border-left: 6px solid #6d66d1") !== -1, "English box must have prominent border-left");
   assert.ok(css.indexOf("page-break-inside: avoid !important") !== -1, "Must enforce page-break-inside: avoid for printing");
 });
 

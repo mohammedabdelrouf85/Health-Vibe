@@ -135,8 +135,8 @@ chronicHypertensionService.resetHypertensionStoreForTesting();
     // Now that >= 2 readings exist, SVG curves must be rendered
     assert.ok(chartEn.includes('<svg viewBox="0 0 640 240"'), "Contains responsive SVG viewBox");
     assert.ok(chartEn.includes('<path d="M'), "Contains SVG line path for systolic and diastolic curves");
-    assert.ok(chartEn.includes('stroke="#09b8b6"'), "Contains systolic path stroke color");
-    assert.ok(chartEn.includes('stroke="#3b82f6"'), "Contains diastolic path stroke color");
+    assert.ok(chartEn.includes('stroke="#09bd8e"'), "Contains systolic path stroke color");
+    assert.ok(chartEn.includes('stroke="#7664fc"'), "Contains diastolic path stroke color");
 
     // X-axis and Y-axis units
     assert.ok(chartEn.includes("mmHg"), "Chart includes mmHg axis units");

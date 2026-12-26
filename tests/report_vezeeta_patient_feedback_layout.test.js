@@ -254,7 +254,7 @@ runTest("VZT-FB-14", "Complete system parity across reports-ui.js, styles.css, i
   assert.ok(cssContent.indexOf(".vezeeta-feedback-section") !== -1, "Styles must define .vezeeta-feedback-section");
   assert.ok(cssContent.indexOf(".vezeeta-stars-widget") !== -1, "Styles must define .vezeeta-stars-widget");
   assert.ok(cssContent.indexOf(".vezeeta-star-btn") !== -1, "Styles must define .vezeeta-star-btn");
-  assert.ok(cssContent.indexOf("#0070cd") !== -1, "Styles must use HealthVibe blue #0070cd");
+  assert.ok(cssContent.indexOf("#6152d4") !== -1, "Styles must use HealthVibe blue #6152d4");
 
   // Check i18n catalog
   assert.ok(i18n.translations.ar.report.vezeetaFeedbackTitle, "Arabic translation for vezeetaFeedbackTitle must exist");

@@ -98,11 +98,11 @@ runTest("KH-VOI-UQA-06: Smartphone viewport CSS stacks controls and expands butt
 });
 
 runTest("KH-VOI-UQA-07: High contrast palette, pulsing recording cue, and focus-visible outline", function () {
-  assert.ok(stylesCss.indexOf("#0c1f2c") !== -1);
-  assert.ok(stylesCss.indexOf("#38bdf8") !== -1);
+  assert.ok(stylesCss.indexOf("#161335") !== -1);
+  assert.ok(stylesCss.indexOf("#b49efa") !== -1);
   assert.ok(stylesCss.indexOf("@keyframes khealthVoicePulse") !== -1);
   assert.ok(stylesCss.indexOf(".khealth-voice-touch-target:focus-visible") !== -1);
-  assert.ok(stylesCss.indexOf("outline: 3px solid #38bdf8;") !== -1);
+  assert.ok(stylesCss.indexOf("outline: 3px solid #b49efa;") !== -1);
 });
 
 runTest("KH-VOI-UQA-08: Selected symptom chips clearly show visual checkmark and aria-pressed='true'", function () {

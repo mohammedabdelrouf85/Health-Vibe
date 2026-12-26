@@ -116,7 +116,7 @@ runTest("PROP-UI-02", "Longitudinal vitals trend container (.propeller-vitals-tr
   assert.ok(html.indexOf('data-testid="propeller-vitals-trend-section"') !== -1, "Must attach data-testid");
   assert.ok(html.indexOf('role="region"') !== -1, "Must declare role='region'");
   assert.ok(html.indexOf('aria-label=') !== -1, "Must declare accessible aria-label");
-  assert.ok(html.indexOf('border: 1.5px solid #0284c7') !== -1, "Must apply Propeller cyan brand border");
+  assert.ok(html.indexOf('border: 1.5px solid #6d66d1') !== -1, "Must apply Propeller cyan brand border");
 });
 
 // PROP-UI-03: Governance Banner & FDA Standard

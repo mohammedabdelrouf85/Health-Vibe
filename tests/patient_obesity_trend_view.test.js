@@ -130,7 +130,7 @@ obesityService.resetObesityStoreForTesting();
     // Now that >= 2 measurements exist, SVG curve must be rendered
     assert.ok(chartEn.includes('<svg viewBox="0 0 640 240"'), "Contains responsive SVG viewBox");
     assert.ok(chartEn.includes('<path d="M'), "Contains SVG line path for weight progression curve");
-    assert.ok(chartEn.includes('stroke="#09b8b6"'), "Contains stroke color for weight line");
+    assert.ok(chartEn.includes('stroke="#09bd8e"'), "Contains stroke color for weight line");
 
     // X-axis and Y-axis units
     assert.ok(chartEn.includes("kg"), "Chart includes kg axis units");

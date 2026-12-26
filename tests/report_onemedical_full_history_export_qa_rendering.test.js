@@ -19,7 +19,7 @@
  * 10. ONEMED-EXP-QA-10: BiDi isolation integrity (<bdi class="onemedical-bidi-token"> or <bdi>) across mixed MRN, vitals (BP 118/76 mmHg, SpO2 99%, HR 72 bpm), dates, dosages, and tokens.
  * 11. ONEMED-EXP-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States [Normal vs Support Redacted] x 2 Languages [AR vs EN]).
  * 12. ONEMED-EXP-QA-12: Zero-PHI leakage audit for technical support role enforcing [REDACTED - TECHNICAL SUPPORT] across all identifiers and intake tokens.
- * 13. ONEMED-EXP-QA-13: High-contrast WCAG AA / AAA accessibility verification for One Medical brand colors (#0f766e, #115e59), alerts, intake badges, and transfer seals.
+ * 13. ONEMED-EXP-QA-13: High-contrast WCAG AA / AAA accessibility verification for One Medical brand colors (#2a765c, #235e49), alerts, intake badges, and transfer seals.
  * 14. ONEMED-EXP-QA-14: Full system parity across reports-ui.js, report-generation-service.js, styles.css, i18n.js, and mobile Flutter files.
  *
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -456,12 +456,12 @@ runTest("ONEMED-EXP-QA-12", "Zero-PHI leakage audit for technical support role e
 });
 
 // ONEMED-EXP-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("ONEMED-EXP-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe brand colors (#0f766e, #115e59), alerts, intake badges, and transfer seals", function () {
+runTest("ONEMED-EXP-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe brand colors (#2a765c, #235e49), alerts, intake badges, and transfer seals", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
-  // One Medical brand colors (#0f766e, #115e59) in styles.css
-  assert.ok(cssContent.indexOf("#0f766e") !== -1 || cssContent.indexOf("#00473e") !== -1, "CSS must define HealthVibe emerald teal brand colors");
+  // One Medical brand colors (#2a765c, #235e49) in styles.css
+  assert.ok(cssContent.indexOf("#2a765c") !== -1 || cssContent.indexOf("#302b68") !== -1, "CSS must define HealthVibe emerald teal brand colors");
   assert.ok(cssContent.indexOf(".onemedical-full-history-export") !== -1, "CSS must define .onemedical-full-history-export");
   assert.ok(cssContent.indexOf(".onemedical-export-cta-btn") !== -1, "CSS must define .onemedical-export-cta-btn");
   assert.ok(cssContent.indexOf(".onemedical-hospital-transfer-notice") !== -1, "CSS must define .onemedical-hospital-transfer-notice");

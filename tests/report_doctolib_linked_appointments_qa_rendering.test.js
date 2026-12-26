@@ -19,7 +19,7 @@
  * 10. DOC-QA-10: BiDi isolation integrity (<bdi class="doctolib-bidi-token">) across appointment date, time, booking reference, patient MRN, QR token, and RPPS license.
  * 11. DOC-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States x 2 Languages) with 100% PASS rate.
  * 12. DOC-QA-12: Zero-PHI leakage audit for technical support role enforcing [REDACTED - TECHNICAL SUPPORT] across patient name, MRN, and doctor name.
- * 13. DOC-QA-13: High-contrast WCAG AA / AAA accessibility verification for Doctolib blue (#0082c3), healthcare cyan, and print styles.
+ * 13. DOC-QA-13: High-contrast WCAG AA / AAA accessibility verification for Doctolib blue (#6b64cd), healthcare cyan, and print styles.
  * 14. DOC-QA-14: Full system parity across reports-ui.js, report-generation-service.js, styles.css, i18n.js, and mobile Flutter files.
  *
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -320,12 +320,12 @@ runTest("DOC-QA-12", "Zero-PHI leakage audit for technical support role enforcin
 });
 
 // DOC-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("DOC-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#0082c3), healthcare cyan, and print styles", function () {
+runTest("DOC-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#6b64cd), healthcare cyan, and print styles", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".doctolib-appointments-section") !== -1, "Styles must define .doctolib-appointments-section");
-  assert.ok(cssContent.indexOf("#0082c3") !== -1, "HealthVibe blue primary #0082c3 must be present");
+  assert.ok(cssContent.indexOf("#6b64cd") !== -1, "HealthVibe blue primary #6b64cd must be present");
   assert.ok(cssContent.indexOf(".doctolib-appointments-hero") !== -1, "Hero styling must be present");
   assert.ok(cssContent.indexOf(".doctolib-journey-stepper") !== -1, "Care journey stepper styling must be present");
   assert.ok(cssContent.indexOf(".doctolib-appointment-card") !== -1, "Appointment card styling must be present");

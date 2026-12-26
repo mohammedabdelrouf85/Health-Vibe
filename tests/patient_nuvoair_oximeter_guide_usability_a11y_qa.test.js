@@ -19,8 +19,8 @@
  * 9.  NUVO-UQA-09: Android smartphone simulation (Google Chrome on Android: 360x800px & 412x915px) responsive layout verification with full touch targets.
  * 10. NUVO-UQA-10: iOS smartphone simulation (Mobile Safari on iPhone SE & iPhone 15 Pro: 375x667px & 393x852px) responsive layout verification.
  * 11. NUVO-UQA-11: Windows Desktop & Tablet simulation (Surface Pro & FHD Monitor: 768x1024px & 1920x1080px) responsive layout verification.
- * 12. NUVO-UQA-12: Color contrast & WCAG 2.1 AA/AAA compliance: high-contrast dark medical slate background (#081d22), emerald (#10b981), and text (#e2f0ee, #38bdf8).
- * 13. NUVO-UQA-13: Tactile active press feedback & accessible focus outline (:active scale 0.98, :focus-visible 3px solid #09b8b6 outline).
+ * 12. NUVO-UQA-12: Color contrast & WCAG 2.1 AA/AAA compliance: high-contrast dark medical slate background (#131130), emerald (#10b981), and text (#ecebf6, #b49efa).
+ * 13. NUVO-UQA-13: Tactile active press feedback & accessible focus outline (:active scale 0.98, :focus-visible 3px solid #09bd8e outline).
  * 14. NUVO-UQA-14: Comprehensive 16-scenario simulation matrix (4 Viewports x 2 Languages x 2 Placement Views).
  * 
  * Environment: Node.js (Compatible with Node v8.11.1 ES5/ES6, no optional chaining or nullish coalescing)
@@ -245,27 +245,27 @@ runTest("NUVO-UQA-11: Windows Desktop & Tablet simulation (Surface Pro & FHD Mon
 // ---------------------------------------------------------------------------
 // TEST 12: NUVO-UQA-12
 // ---------------------------------------------------------------------------
-runTest("NUVO-UQA-12: Color contrast & WCAG 2.1 AA/AAA compliance: high-contrast dark medical slate background (#081d22), emerald (#10b981), and text (#e2f0ee, #38bdf8)", function () {
+runTest("NUVO-UQA-12: Color contrast & WCAG 2.1 AA/AAA compliance: high-contrast dark medical slate background (#131130), emerald (#10b981), and text (#ecebf6, #b49efa)", function () {
   var stylesPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(stylesPath, "utf8");
 
-  assert.ok(css.indexOf("#081d22") !== -1, "Must declare dark medical slate container background #081d22");
+  assert.ok(css.indexOf("#131130") !== -1, "Must declare dark medical slate container background #131130");
   assert.ok(css.indexOf("#10b981") !== -1, "Must declare emerald green #10b981");
-  assert.ok(css.indexOf("#38bdf8") !== -1, "Must declare accessible vital cyan #38bdf8");
-  assert.ok(css.indexOf("#e2f0ee") !== -1, "Must declare high-contrast primary text #e2f0ee");
+  assert.ok(css.indexOf("#b49efa") !== -1, "Must declare accessible vital cyan #b49efa");
+  assert.ok(css.indexOf("#ecebf6") !== -1, "Must declare high-contrast primary text #ecebf6");
 });
 
 // ---------------------------------------------------------------------------
 // TEST 13: NUVO-UQA-13
 // ---------------------------------------------------------------------------
-runTest("NUVO-UQA-13: Tactile active press feedback & accessible focus outline (:active scale 0.98, :focus-visible 3px solid #09b8b6 outline)", function () {
+runTest("NUVO-UQA-13: Tactile active press feedback & accessible focus outline (:active scale 0.98, :focus-visible 3px solid #09bd8e outline)", function () {
   var stylesPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(stylesPath, "utf8");
 
   assert.ok(css.indexOf(".nuvoair-touch-target:active") !== -1, "Must define :active state for touch targets");
   assert.ok(css.indexOf("transform: scale(0.98)") !== -1, "Must apply tactile scale(0.98) on click/tap");
   assert.ok(css.indexOf(".nuvoair-touch-target:focus-visible") !== -1, "Must define :focus-visible state");
-  assert.ok(css.indexOf("outline: 3px solid #09b8b6") !== -1, "Must apply 3px solid #09b8b6 focus ring");
+  assert.ok(css.indexOf("outline: 3px solid #09bd8e") !== -1, "Must apply 3px solid #09bd8e focus ring");
   assert.ok(css.indexOf("outline-offset: 2px") !== -1, "Must apply 2px outline offset");
 });
 

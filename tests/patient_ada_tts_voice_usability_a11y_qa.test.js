@@ -112,11 +112,11 @@ runTest("ADA-TTS-UQA-07: Smartphone viewport responsive CSS stacks cards and exp
 });
 
 runTest("ADA-TTS-UQA-08: High-contrast palette, focus-visible outline, and tactile press feedback", function () {
-  assert.ok(stylesCss.indexOf("#0b1f24") !== -1);
-  assert.ok(stylesCss.indexOf("#0fb9b1") !== -1);
+  assert.ok(stylesCss.indexOf("#151333") !== -1);
+  assert.ok(stylesCss.indexOf("#0bbd8e") !== -1);
   assert.ok(stylesCss.indexOf(".ada-tts-touch-target:active") !== -1);
   assert.ok(stylesCss.indexOf(".ada-tts-touch-target:focus-visible") !== -1);
-  assert.ok(stylesCss.indexOf("outline: 3px solid #0fb9b1;") !== -1);
+  assert.ok(stylesCss.indexOf("outline: 3px solid #0bbd8e;") !== -1);
   assert.ok(stylesCss.indexOf("outline-offset: 2px;") !== -1);
 });
 

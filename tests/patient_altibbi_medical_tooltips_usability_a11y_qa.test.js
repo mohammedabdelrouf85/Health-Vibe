@@ -81,7 +81,7 @@ runTest("ALTI-TIP-UQA-05: Smartphone viewport CSS stacks cards in 1 column and e
 });
 
 runTest("ALTI-TIP-UQA-06: High contrast palette and focus-visible outline", function () {
-  assert.ok(stylesCss.indexOf("#071f1b") !== -1);
+  assert.ok(stylesCss.indexOf("#141131") !== -1);
   assert.ok(stylesCss.indexOf("#10b981") !== -1);
   assert.ok(stylesCss.indexOf(".altibbi-tip-touch-target:focus-visible") !== -1);
   assert.ok(stylesCss.indexOf("outline: 3px solid #10b981;") !== -1);
