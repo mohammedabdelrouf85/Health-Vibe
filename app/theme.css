@@ -212,12 +212,17 @@ body .sidebar { padding-bottom: 74px; }
 }
 
 @media (max-width: 400px) { .clinic-nav .brand-group strong { font-size: 13px; } .clinic-nav #navBookDemo { padding: 8px 9px; } }
-@media (min-width: 1025px) {
+@media (min-width: 561px) {
   .clinic-nav { gap: 14px; }
   .clinic-nav .brand-group { flex: none; }
   .clinic-nav .nav-links { gap: 14px; }
   .clinic-nav .nav-links a { font-size: 12.5px; white-space: nowrap; }
   .clinic-nav #navBookDemo { white-space: nowrap; font-size: 13px; padding-inline: 14px; }
 }
-@media (min-width: 1025px) and (max-width: 1300px) { .clinic-nav #navFaq, .clinic-nav #navWorkflow { display: none; } }
-@media (min-width: 1025px) and (max-width: 1200px) { .clinic-nav #navPricing { display: none; } }
+@media (max-width: 1300px) { .clinic-nav #navFaq, .clinic-nav #navWorkflow { display: none; } }
+
+@media (max-width: 1200px) { .clinic-nav #navPricing, .clinic-nav #navPatientApp { display: none; } }
+@media (max-width: 1060px) { .clinic-nav #navFeatures { display: none; } }
+#leadWhatsAppBtn[hidden] { display: none !important; }
+#authClose { z-index: 3; }
+#authClose + div { padding-right: 48px; }

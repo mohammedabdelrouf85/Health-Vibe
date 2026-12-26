@@ -802,7 +802,7 @@
       const notes = (document.getElementById("leadNotes") ? document.getElementById("leadNotes").value : "").trim();
 
       // Pre-generate unique LEAD tracking reference
-      const refId = `LEAD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+      const refId = `LEAD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase().padEnd(4, "0")}`;
 
       const payload = {
         leadId: refId,
@@ -822,20 +822,23 @@
       // The licence scan goes only to the server. It is never put in Firestore or kept on this device.
       const { licenseFileBase64, ...leadSummary } = payload;
 
-      // 1. Direct client-side Firestore record creation if SDK available
+      // 1. Save the request in Firestore, where the admin dashboard reads it
+      let saved = false;
+      let licenseReceived = false;
       try {
         const firestore = getClinicFirestore();
         if (firestore) {
-          firestore.collection("clinic_leads").doc(refId).set({
+          const write = firestore.collection("clinic_leads").doc(refId).set({
             ...leadSummary,
             licenseFileName: String(currentLicenseFileName || "").slice(0, 200),
             notes: notes.slice(0, 1000),
             status: "pending_contact",
             source: "clinic_landing_client",
             createdAt: new Date().toISOString()
-          }).catch(function(fsErr) {
-            console.warn("[FIRESTORE CLIENT WRITE WARNING]:", fsErr.message);
           });
+          // Offline, Firestore waits for a connection instead of failing, so the wait has a limit.
+          await Promise.race([write, new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000))]);
+          saved = true;
         }
       } catch (fsInitErr) {
         console.warn("[FIRESTORE LEAD SAVE ATTEMPT]:", fsInitErr.message);
@@ -883,6 +886,8 @@
 
         if (response.ok) {
           const data = await response.json();
+          saved = true;
+          licenseReceived = true;
           if (data && (data.leadId || data.clinicId)) {
             serverLeadId = data.leadId || data.clinicId;
           }
@@ -890,6 +895,19 @@
       } catch (apiErr) {
         console.warn("[API CLINIC LEAD DEMO REQUEST OFFLINE/FALLBACK]:", apiErr.message);
       }
+
+      // Never confirm a request that reached neither Firestore nor the server.
+      const errorBox = document.getElementById("leadErrorAlert");
+      if (!saved) {
+        errorBox.textContent = currentClinicLang === "ar"
+          ? "لم يصل طلبك. تأكد من اتصالك بالإنترنت ثم أرسله مرة أخرى؛ بياناتك ما زالت في النموذج."
+          : "Your request was not sent. Check your connection and send it again; your details are still in the form.";
+        errorBox.style.display = "block";
+        submitBtn.disabled = false;
+        submitText.textContent = prevText;
+        return;
+      }
+      errorBox.style.display = "none";
 
       // 4. Populate confirmation card details & tracking number
       const refEl = document.getElementById("leadSuccessRef");
@@ -902,7 +920,7 @@
       const licBox = document.getElementById("summaryLicenseContainer");
       const licText = document.getElementById("summaryLicense");
       if (licBox && licText) {
-        if (currentLicenseFileName) {
+        if (currentLicenseFileName && licenseReceived) {
           licText.textContent = `✓ ${currentLicenseFileName}`;
           licBox.style.display = "block";
         } else {
@@ -910,13 +928,6 @@
         }
       }
 
-      const waBtn = document.getElementById("leadWhatsAppBtn");
-      if (waBtn) {
-        const waMsg = currentClinicLang === "ar"
-          ? `السلام عليكم، بخصوص طلب انضمام مركز ${clinicName} لمنظومة Health Vibe AI (رقم المرجع: ${serverLeadId}) - مسؤول التواصل: د. ${contactName}`
-          : `Hello, regarding clinic onboarding request for ${clinicName} (Reference: ${serverLeadId}) - Contact: ${contactName}`;
-        waBtn.href = `https://wa.me/201009876543?text=${encodeURIComponent(waMsg)}`;
-      }
 
       // 5. Hide form and display rich confirmation alert
       document.getElementById("clinicLeadForm").style.display = "none";

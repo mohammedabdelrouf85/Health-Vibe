@@ -1527,6 +1527,7 @@
             </div>
 
             <div class="form-field full-span" style="margin-top: 8px;">
+              <p id="leadErrorAlert" role="alert" style="display: none; margin: 0 0 12px; padding: 12px 16px; border: 1px solid var(--hv-bad); border-radius: 12px; color: var(--hv-bad); font-weight: 600;"></p>
               <button type="submit" id="btnSubmitClinicLead" class="cta-btn-primary" style="width: 100%; justify-content: center; padding: 14px 24px; font-size: 15px;">
                 <span>🚀</span>
                 <span id="btnSubmitLeadText">إرسال طلب العرض التجريبي وبدء الـ 30 يوماً مجاناً</span>
@@ -1573,7 +1574,8 @@
 
           <!-- Quick Action Buttons -->
           <div style="display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;">
-            <a id="leadWhatsAppBtn" href="https://wa.me/201009876543" target="_blank" rel="noopener" class="cta-btn-primary" style="background: #25d366; border-color: #25d366; color: #ffffff; text-decoration: none; padding: 12px 22px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
+            <!-- Hidden until the team's real WhatsApp number is set. -->
+            <a id="leadWhatsAppBtn" hidden target="_blank" rel="noopener" class="cta-btn-primary" style="background: #25d366; border-color: #25d366; color: #ffffff; text-decoration: none; padding: 12px 22px; font-weight: 700; border-radius: 10px; display: inline-flex; align-items: center; gap: 8px;">
               <span>💬</span>
               <span id="leadWhatsAppBtnText">متابعة فورية مع الإدارة عبر الواتساب</span>
             </a>
