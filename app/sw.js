@@ -92,6 +92,12 @@ self.addEventListener("fetch", function (event) {
           return networkResponse;
         })
         .catch(function () {
+          // The front page has its own files, so the app shell cannot stand in for it.
+          if (url.pathname === "/home/") {
+            return caches.match("/home/", { ignoreSearch: true }).then(function (cached) {
+              return cached || Response.redirect("/index.html");
+            });
+          }
           return caches.match("./index.html");
         })
     );

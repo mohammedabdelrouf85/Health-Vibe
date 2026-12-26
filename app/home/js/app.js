@@ -297,7 +297,7 @@
       inlineConsent: false
     };
     try {
-      sessionStorage.setItem('hv_respiratory_assessment_session_draft', JSON.stringify({
+      sessionStorage.setItem('hv_respiratory_assessment_session_draft_home', JSON.stringify({
         schemaVersion: '2026-09-draft-v1', status: 'draft', storageEngine: 'sessionStorage', patientId: null, createdBy: null,
         fields, updatedAtClient: new Date().toISOString(), isSubmittedToDoctor: false
       }));

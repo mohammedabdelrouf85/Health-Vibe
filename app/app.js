@@ -535,7 +535,7 @@ function applyRouteGuards(targetScreen) {
 
   // ── GUARD 3: Account Verification ─────────────────────────────────────────
   if (VERIFICATION_REQUIRED_SCREENS.includes(targetScreen)) {
-    const isVerified = Boolean(window._isUserVerified);
+    const isVerified = Boolean(window._isUserVerified) || (typeof isUserVerified === "function" && isUserVerified(user));
     const isOwner = user && (typeof isOwnerUser === "function") && isOwnerUser(user.email || user);
     if (!isVerified && !isOwner) {
       console.warn(`[RouteGuard] ⚠️ Verification required for '${targetScreen}'.`);
@@ -24499,6 +24499,7 @@ window.MODEL_VERSION = MODEL_VERSION;
 const ASSESSMENT_DRAFT_COLLECTION = "assessmentDrafts";
 const ASSESSMENT_DRAFT_VERSION = "2026-09-draft-v1";
 const ASSESSMENT_SESSION_DRAFT_KEY = "hv_respiratory_assessment_session_draft";
+const ASSESSMENT_HANDOVER_KEY = "hv_respiratory_assessment_session_draft_home";
 let _assessmentDraftSaveTimer = null;
 let _assessmentLoadedDraft = null;
 let _assessmentNetworkMonitorBound = false;
@@ -24838,6 +24839,20 @@ function scheduleAssessmentDraftSave() {
 
 async function loadAssessmentDraft() {
   const user = getActiveUser();
+
+  // Answers given on the front page (app/home) arrive once, under their own key. They are applied
+  // before anything else, because an autosave of the still-empty form would replace them.
+  try {
+    const handedOver = JSON.parse(sessionStorage.getItem(ASSESSMENT_HANDOVER_KEY) || "null");
+    sessionStorage.removeItem(ASSESSMENT_HANDOVER_KEY);
+    if (handedOver && handedOver.fields) {
+      applyAssessmentDraftFields(handedOver.fields);
+      saveAssessmentToSessionStorageSync(user);
+    }
+  } catch (e) {
+    console.warn("Front page answers could not be read:", e);
+  }
+
   const userDraftKey = getAssessmentDraftKey(user);
   let sessionDraft = null;
   let cloudDraft = null;
@@ -27222,8 +27237,19 @@ checkUrlAuthAction();
 
 // "Create an account" on the public home page opens the sign-up form directly.
 if (initialParams.get("action") === "signup") {
-  history.replaceState(null, "", window.location.pathname);
-  showAuth("signup");
+  // A signed-in visitor goes to their own workspace, so wait for the session first.
+  const openSignup = (user) => {
+    history.replaceState(null, "", window.location.pathname);
+    if (!user) showAuth("signup");
+  };
+  if (auth && typeof auth.onAuthStateChanged === "function") {
+    const unsubscribeSignup = auth.onAuthStateChanged((user) => {
+      unsubscribeSignup();
+      openSignup(user);
+    });
+  } else {
+    openSignup(null);
+  }
 }
 
 // Independent physician landing page onboarding deep link.
