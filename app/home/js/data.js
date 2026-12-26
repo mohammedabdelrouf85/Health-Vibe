@@ -30,8 +30,9 @@ HV.data = (function () {
           me.admin = false;
           if (user) {
             try {
-              const { claims } = await user.getIdTokenResult();
-              me.admin = claims.role === 'super_admin' || claims.isOwner === true;
+              const isOwner = async fresh => { const { claims } = await user.getIdTokenResult(fresh); return claims.role === 'super_admin' || claims.isOwner === true; };
+              // Rights given after the last sign-in only show in a fresh token.
+              me.admin = await isOwner(false) || (HV.route === 'admin' && await isOwner(true));
             } catch (e) { /* offline: treated as not an administrator */ }
           }
           me.ready = true;
@@ -61,9 +62,10 @@ HV.data = (function () {
     await start();
     return fb.auth.sendPasswordResetEmail(fb.a, email);
   }
+  const whoIsIn = async () => { await start(); return me.user; };
   async function isAdmin() {
     if (!me.user) return false;
-    const { claims } = await me.user.getIdTokenResult();
+    const { claims } = await me.user.getIdTokenResult(!me.admin);
     return claims.role === 'super_admin' || claims.isOwner === true;
   }
   const signOut = () => fb && fb.auth.signOut(fb.a);
@@ -184,5 +186,5 @@ HV.data = (function () {
     return out;
   }
 
-  return { me, start, signIn, isAdmin, google, reset, signOut, load, latest, askTrial, onChange: f => listeners.push(f) };
+  return { me, start, signIn, whoIsIn, isAdmin, google, reset, signOut, load, latest, askTrial, onChange: f => listeners.push(f) };
 })();

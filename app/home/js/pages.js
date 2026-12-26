@@ -11,7 +11,7 @@
     ['report', L('Medical report', 'التقرير الطبي')],
     ['clinics', L('Clinics', 'العيادات')],
     ['doctors', L('Doctors', 'الأطباء')]
-  ];
+  ].concat(HV.data.me.admin ? [['admin', L('Admin', 'الإدارة')]] : []);
 
   // ------------------------------------------------------------------ home --
   HV.pages.home = () => `

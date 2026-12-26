@@ -9814,6 +9814,15 @@ async function leaveApp(event, options = {}) {
 
   showToast(toastMsg);
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  // Someone who pressed sign out goes back to the front page. After a timeout or a revoked session
+  // they stay here to read why the session ended.
+  if (event && isProductionHosting()) window.location.replace("/home/");
+}
+
+// The front page is a hosting page of its own; local test servers only serve the app.
+function isProductionHosting() {
+  return typeof runtimeConfig !== "undefined" && runtimeConfig && runtimeConfig.environment === "production";
 }
 
 window.leaveApp = leaveApp;

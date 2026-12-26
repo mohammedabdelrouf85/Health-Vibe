@@ -96,6 +96,7 @@
       <div class="ad-tools"><div class="chips" role="group" aria-label="${L('Period', 'الفترة')}">${[7, 30, 90, 0].map(x => `<button type="button" data-days="${x}" aria-pressed="${S.days === x}">${x ? L(`${x} days`, `${n(x)} ${x < 11 ? 'أيام' : 'يومًا'}`) : L('All', 'الكل')}</button>`).join('')}</div>
         <button type="button" class="round" id="adRefresh" aria-label="${L('Refresh', 'تحديث')}" ${me.admin ? '' : 'disabled'}>${icon('refresh')}</button>
         <button type="button" class="round" id="adExport" aria-label="${L('Export as a table', 'تصدير كجدول')}" ${d && !HV.embedded ? '' : 'disabled'}>${icon('down')}</button>
+        ${me.admin ? `<a class="btn mint sm" href="${HV.app('screen=admin')}"><span>${L('Manage users and requests', 'إدارة المستخدمين والطلبات')}</span></a>` : ''}
         ${me.user ? `<button type="button" class="btn line" id="adOut"><span>${L('Sign out', 'خروج')}</span></button>` : ''}</div></div>
     ${banner}
     ${S.error ? `<p class="note bad">${S.error}</p>` : ''}

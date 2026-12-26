@@ -20,13 +20,13 @@
 
   // ---- navigation --------------------------------------------------------
   function drawNav() {
-    const other = HV.lang === 'ar' ? 'English' : 'العربية';
+    const other = HV.lang === 'ar' ? 'English' : 'العربية', me = HV.data.me;
     $('#skip').textContent = L('Skip to content', 'انتقل إلى المحتوى');
     $('#nav').innerHTML = `<a class="logo" href="#home" aria-label="${L('Health Vibe, home', 'هيلث فايب، الرئيسية')}"><img src="img/logo-mark.webp" alt="" width="62" height="42"></a>
       <nav aria-label="${L('Main', 'القائمة الرئيسية')}">${HV.nav().map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}<svg class="pulse" viewBox="0 0 90 18" aria-hidden="true"><path pathLength="1" d="M0 12h28l5-7 6 12 8-16 6 13 4-2h33"/></svg></nav>
-      <div class="nav-end"><button type="button" id="lang" lang="${HV.lang === 'ar' ? 'en' : 'ar'}">${other}</button><a class="btn mint sm" href="#login" data-mag><span>${L('Sign in', 'دخول')}</span></a>
+      <div class="nav-end"><button type="button" id="lang" lang="${HV.lang === 'ar' ? 'en' : 'ar'}">${other}</button>${me.user ? `<a class="btn mint sm" href="${HV.app('screen=patient')}" data-mag><span>${L('My account', 'حسابي')}</span></a>` : `<a class="btn mint sm" href="#login" data-mag><span>${L('Sign in', 'دخول')}</span></a>`}
       <button type="button" class="round" id="burger" aria-expanded="false" aria-controls="menu" aria-label="${L('Menu', 'القائمة')}">${icon('menu')}</button></div>`;
-    $('#menu').innerHTML = `<nav aria-label="${L('Main', 'القائمة الرئيسية')}">${HV.nav().concat([['login', L('Sign in', 'تسجيل الدخول')], ['admin', L('Admin dashboard', 'لوحة الإدارة')]]).map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}</nav>`;
+    $('#menu').innerHTML = `<nav aria-label="${L('Main', 'القائمة الرئيسية')}">${HV.nav().concat(me.user ? [] : [['login', L('Sign in', 'تسجيل الدخول')]], me.admin ? [] : [['admin', L('Admin dashboard', 'لوحة الإدارة')]]).map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}</nav>`;
     $('#lang').onclick = () => setLang(HV.lang === 'ar' ? 'en' : 'ar');
     $('#burger').onclick = () => menu($('#menu').hidden);
     $('#foot').innerHTML = HV.footer();
@@ -102,6 +102,7 @@
     scene && scene.stop();
     scene = null;
     HV.route = route;
+    if (route !== 'login') next = '';
     root.dataset.page = route;
     document.title = title();
     $('#main').innerHTML = HV.pages[route]();
@@ -202,23 +203,6 @@
     });
   }
 
-  // ---- pointer ring: follows the themed cursor and opens over anything clickable ----
-  if (fine) {
-    const ring = $('#ring'), x = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), y = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
-    let seen = false;
-    const fade = o => { seen = !!o; gsap.to(ring, { opacity: o, duration: 0.25, overwrite: 'auto' }); };
-    addEventListener('pointermove', e => {
-      if (e.pointerType === 'touch') return;
-      if (seen) { x(e.clientX); y(e.clientY); } else { x(e.clientX, e.clientX); y(e.clientY, e.clientY); fade(1); }
-      const el = e.target.closest ? e.target : root;
-      ring.classList.toggle('text', !!el.closest('input:not([type=range])'));
-      ring.classList.toggle('hot', !!el.closest('a, button:not(:disabled), summary, select, label[for], input[type=range]'));
-    }, { passive: true });
-    addEventListener('pointerdown', () => ring.classList.add('down'));
-    ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, () => ring.classList.remove('down')));
-    root.addEventListener('pointerleave', () => fade(0));
-  }
-
   // ---- per page ----------------------------------------------------------
   HV.after.home = () => {
     scene = HV.lungs($('#lungs'), p => { const w = $('#breathWord'); if (w) { w.textContent = p === 'in' ? L('Breathe in', 'شهيق') : L('Breathe out', 'زفير'); w.parentElement.dataset.phase = p; } });
@@ -234,7 +218,7 @@
     if (HV.route === 'report' && $('#sendCase')) $('#sendCase').onclick = handOver;
   }
 
-  let orb = null;
+  let orb = null, next = ''; // next: the app screen to open after signing in
   function assessment() {
     const v = HV.visit, box = $('#stepBody');
     const lastStep = 3;
@@ -302,8 +286,23 @@
         fields, updatedAtClient: new Date().toISOString(), isSubmittedToDoctor: false
       }));
     } catch (e) { /* the form opens empty when storage is blocked */ }
-    location.href = HV.app('screen=assessment');
+    enter('screen=assessment');
   }
+
+  /** Opens a screen of the app. The app shows its screens only to signed-in people, so others sign in here first. */
+  async function enter(query) {
+    let user = null;
+    try { user = await HV.data.whoIsIn(); } catch (e) { location.href = HV.app(query); return; }
+    if (user) { location.href = HV.app(query); return; }
+    next = query;
+    location.hash = 'login';
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="/index.html?screen="]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    enter(a.getAttribute('href').split('?')[1]);
+  });
 
   /** Fills the report page with the signed-in person's last saved assessment. */
   function savedReport() {
@@ -380,8 +379,9 @@
     // Administrators stay here for the dashboard; everyone else continues to their own workspace in the app.
     const inside = async () => {
       say(L('Signed in', 'تم الدخول'));
-      if (await HV.data.isAdmin()) location.hash = 'admin'; else location.href = HV.app();
+      if (next) location.href = HV.app(next); else if (await HV.data.isAdmin()) location.hash = 'admin'; else location.href = HV.app();
     };
+    if (next) say(next === 'screen=assessment' ? L('Sign in to continue. Your answers are kept.', 'سجّل الدخول لتكمل، وإجاباتك محفوظة.') : L('Sign in to continue.', 'سجّل الدخول لتكمل.'));
     $('#peek').onclick = e => { const on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', on); };
     $('#loginForm').onsubmit = e => {
       e.preventDefault();
@@ -393,6 +393,21 @@
       if (!/^\S+@\S+\.\S+$/.test(mail.value)) { say(L('Write your email first.', 'اكتب بريدك أولًا.'), true); mail.focus(); return; }
       run(() => HV.data.reset(mail.value.trim()), () => say(L('If this email has an account, a reset link is on its way.', 'إن كان لهذا البريد حساب فسيصله رابط إعادة التعيين.')));
     };
+  }
+
+  // Someone who signed in earlier gets their account button, and an administrator the dashboard entry.
+  // The Firebase files load for them only, so other visitors' first page stays light.
+  let who = '';
+  HV.data.onChange(m => {
+    const now = (m.user ? 'u' : '') + (m.admin ? 'a' : '');
+    if (now === who) return;
+    who = now;
+    menu(false);
+    drawNav();
+    movePulse(true);
+  });
+  if (!HV.embedded && window.indexedDB && indexedDB.databases) {
+    indexedDB.databases().then(d => d.some(x => x.name === 'firebaseLocalStorageDb') && HV.data.start()).catch(() => { /* the sign-in page still works */ });
   }
 
   // ---- start -------------------------------------------------------------
