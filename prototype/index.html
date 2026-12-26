@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health Vibe prototype</title>
+<meta name="claude:search" content="A clickable prototype of a bilingual (Arabic and English) health website: home page with moving particle lungs, breathing assessment, medical report, clinic solutions, doctors page, sign in and an admin dashboard. Deep indigo and mint look with light and dark modes and smooth scroll motion.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo-mark.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="js/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" id="skip"></a>
+<header id="nav"></header>
+<div id="menu" hidden></div>
+<main id="main" tabindex="-1"></main>
+<footer id="foot"></footer>
+<button id="mode" type="button"></button>
+<div id="net"></div>
+<div id="wipe" aria-hidden="true"><svg viewBox="0 0 600 120"><path pathLength="1" d="M0 60H190l18-26 22 62 34-92 30 78 16-22H600"/></svg></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/lungs.js"></script>
+<script src="js/data.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
