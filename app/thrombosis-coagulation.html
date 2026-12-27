@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>وحدة مخاطر التجلط والسيولة (Wells Criteria &amp; Caprini Score) | Health Vibe AI Egypt</title>
+  <meta name="description" content="تقييم عوامل خطر الجلطات الوريدية (Wells DVT) والانصمام الرئوي (Wells PE + PERC) ومقياس كابريني (Caprini Score) وسلامة السيولة (INR, D-Dimer, HIT, الحمل) مع فرز طوارئ 123 ومراجعة طبية عاجلة وفق قانون 151 لسنة 2020.">
+  <link rel="canonical" href="https://healthvibe.ai/app/thrombosis-coagulation.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/thrombosis-coagulation/thrombosis-coagulation.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "وحدة مخاطر التجلط والسيولة (Wells & Caprini) — Health Vibe AI Egypt",
+    "inLanguage": "ar-EG",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background:#0b1120;color:#f8fafc;margin:0;padding:0;">
+  <div class="hv-thb-container">
+
+    <!-- Executive Header -->
+    <header class="hv-thb-header-card">
+      <div>
+        <div class="hv-thb-badge-row">
+          <span class="hv-thb-chip hv-thb-chip-crimson">وحدة مخاطر التجلط والسيولة (Thrombosis &amp; Coagulation)</span>
+          <span class="hv-thb-chip hv-thb-chip-amber">Wells DVT/PE • PERC • Caprini • ESC 2019</span>
+          <span class="hv-thb-chip hv-thb-chip-indigo">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:1.58rem;font-weight:800;">🩸 وحدة تقييم مخاطر الجلطات الوريدية والرئوية والسيولة (Wells / Caprini)</h1>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.65;max-width:780px;">
+          فرز سريري معياري للجلطة الوريدية العميقة (Wells DVT) والانصمام الرئوي (Wells PE + PERC) ومقياس كابريني (Caprini Score) مع ضبط D-Dimer بالعمر وفحص سلامة مسيلات الدم (INR / HIT / الحمل / الكلى) ومراجعة استشارية عاجلة موثّقة بـ HMAC-SHA256.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <a href="anticoagulation-inr.html" class="hv-thb-btn-secondary" style="text-decoration:none;">💉 متابعة INR / D-Dimer</a>
+        <a href="cardiovascular-risk.html" class="hv-thb-btn-secondary" style="text-decoration:none;">🫀 الخطر القلبي</a>
+        <a href="lipid-dyslipidemia.html" class="hv-thb-btn-secondary" style="text-decoration:none;">🧬 الدهون والكوليسترول</a>
+        <a href="index.html" class="hv-thb-btn-secondary" style="text-decoration:none;">🏠 الرئيسية</a>
+      </div>
+    </header>
+
+    <!-- Emergency 123 Banner -->
+    <div class="hv-thb-emergency-bar" role="alert">
+      <span>🚨 تنبيه طوارئ حرج: عند ضيق التنفس المفاجئ أو ألم الصدر الحاد أو الإغماء أو السعال الدموي أو النزيف النشط الشديد — اتصل بالإسعاف المصري <strong>123</strong> فوراً ولا تنتظر نتائج التقييم.</span>
+      <span style="background:#ffffff;color:#7f1d1d;padding:4px 12px;border-radius:999px;font-weight:900;">خط الطوارئ: 123</span>
+    </div>
+
+    <!-- 3-Screen Executive Tabs -->
+    <nav class="hv-thb-tabs" role="tablist" aria-label="شاشات وحدة مخاطر التجلط والسيولة">
+      <button id="tab-btn-input" class="hv-thb-tab-btn" role="tab" data-tab="input" aria-selected="true" aria-controls="screen-input">
+        🧪 الشاشة 1: إدخال معايير Wells / Caprini وتحاليل السيولة
+      </button>
+      <button id="tab-btn-review" class="hv-thb-tab-btn" role="tab" data-tab="review" aria-selected="false" aria-controls="screen-review">
+        🩺 الشاشة 2: المراجعة الطبية العاجلة وقرار الدوبلكس/CTPA والسيولة
+      </button>
+      <button id="tab-btn-report" class="hv-thb-tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="screen-report">
+        📄 الشاشة 3: التقرير السريري المعتمد والطباعة والتحقق
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: WELLS DVT/PE, CAPRINI, COAGULATION LABS & LIVE PREVIEW      -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-thb-screen active" role="tabpanel" aria-labelledby="tab-btn-input">
+      <div class="hv-thb-grid-2">
+        <form id="thb-input-form" class="hv-thb-card" onsubmit="return false;">
+          <h2>1. البيانات الأساسية والعلامات الحيوية وتحاليل السيولة</h2>
+          <div class="hv-thb-form-grid">
+            <div class="hv-thb-field"><label for="thb-patient-id">معرّف المريض</label><input id="thb-patient-id" type="text" value="PAT-THB-DEMO-01"></div>
+            <div class="hv-thb-field"><label for="thb-age">السن (سنوات)</label><input id="thb-age" type="number" value="58" min="1" max="110"></div>
+            <div class="hv-thb-field"><label for="thb-bmi">مؤشر كتلة الجسم BMI</label><input id="thb-bmi" type="number" step="0.1" value="28.5"></div>
+            <div class="hv-thb-field"><label for="thb-hr">نبض القلب (bpm)</label><input id="thb-hr" type="number" value="94"></div>
+            <div class="hv-thb-field"><label for="thb-spo2">تشبع الأكسجين SpO2 (%)</label><input id="thb-spo2" type="number" value="97"></div>
+            <div class="hv-thb-field"><label for="thb-sbp">الضغط الانقباضي (mmHg)</label><input id="thb-sbp" type="number" value="124"></div>
+            <div class="hv-thb-field"><label for="thb-calf-diff">فرق محيط السمانة (سم — &gt;=3 سم = +1)</label><input id="thb-calf-diff" type="number" step="0.1" value="3.5"></div>
+            <div class="hv-thb-field"><label for="thb-ddimer">تحليل D-Dimer (ng/mL FEU)</label><input id="thb-ddimer" type="number" placeholder="اختياري"></div>
+            <div class="hv-thb-field"><label for="thb-inr">مؤشر السيولة INR</label><input id="thb-inr" type="number" step="0.1" placeholder="اختياري"></div>
+            <div class="hv-thb-field"><label for="thb-platelets">الصفائح الدموية (ألف/ميكرولتر)</label><input id="thb-platelets" type="number" placeholder="اختياري"></div>
+            <div class="hv-thb-field"><label for="thb-hb">الهيموجلوبين Hb (g/dL)</label><input id="thb-hb" type="number" step="0.1" placeholder="اختياري"></div>
+            <div class="hv-thb-field"><label for="thb-egfr">وظائف الكلى eGFR</label><input id="thb-egfr" type="number" placeholder="اختياري"></div>
+            <div class="hv-thb-field">
+              <label for="thb-anticoag">مضاد التجلط الحالي</label>
+              <select id="thb-anticoag">
+                <option value="none">لا يوجد</option>
+                <option value="warfarin">وارفارين (Warfarin / Marevan)</option>
+                <option value="doac_apixaban_rivaroxaban">مسيلات فموية مباشرة (Apixaban / Rivaroxaban)</option>
+                <option value="lmwh_enoxaparin">حقن LMWH (Enoxaparin / Clexane)</option>
+                <option value="unfractionated_heparin">هيبارين غير مجزأ (UFH)</option>
+                <option value="antiplatelet_aspirin_clopidogrel">مضادات صفائح (Aspirin / Clopidogrel)</option>
+              </select>
+            </div>
+          </div>
+
+          <h2 style="margin-top:16px;">2. أعراض الطوارئ والانصمام الرئوي (Wells PE + 123)</h2>
+          <div class="hv-thb-check-grid">
+            <label class="hv-thb-check-item"><input id="chk-thb-dyspnea" type="checkbox"> ضيق تنفس مفاجئ أو ألم حاد بالصدر</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-syncope" type="checkbox"> إغماء أو هبوط حاد</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-hemoptysis" type="checkbox"> سعال مصحوب بدم (+1 PE)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-bleeding" type="checkbox"> نزيف نشط شديد (طوارئ 123)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-dvt-signs" type="checkbox"> علامات سريرية لجلطة ساق (+3 PE)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-pe-likely" type="checkbox"> الانصمام الرئوي هو التشخيص الأرجح (+3 PE)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-surg-4w" type="checkbox"> جراحة أو رقود خلال 4 أسابيع (+1.5 PE)</label>
+          </div>
+
+          <h2 style="margin-top:16px;">3. معايير Wells DVT ومقياس Caprini والفئات الخاصة</h2>
+          <div class="hv-thb-check-grid">
+            <label class="hv-thb-check-item"><input id="chk-thb-cancer" type="checkbox"> سرطان نشط (+1 DVT / +2 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-plaster" type="checkbox"> شلل أو جبيرة جبس بالطرف السفلي</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-bedridden" type="checkbox"> رقود &gt;3 أيام أو جراحة كبرى &lt;=12 أسبوعاً</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-tenderness" type="checkbox" checked> ألم موضعي على مسار الأوردة العميقة</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-leg-swollen" type="checkbox" checked> تورم كامل الساق المصابة</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-pitting" type="checkbox"> تورم انطباعي Pitting Edema بالساق</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-collateral" type="checkbox"> أوردة سطحية جانبية غير دوالية</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-prior-vte" type="checkbox"> جلطة وريدية/رئوية سابقة (+3 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-alt-dx" type="checkbox"> تشخيص بديل مرجّح بنفس الدرجة (-2 DVT)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-major-surg" type="checkbox"> جراحة كبرى &gt;45 دقيقة (+2 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-fam-vte" type="checkbox"> تاريخ عائلي للجلطات (+3 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-thrombophilia" type="checkbox"> قابلية تجلط وراثية / APS (+3 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-fracture" type="checkbox"> كسر حوض/فخذ أو تغيير مفصل (+5 Caprini)</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-pregnant" type="checkbox"> حمل أو نفاس &lt;= 6 أسابيع</label>
+            <label class="hv-thb-check-item"><input id="chk-thb-heparin-14d" type="checkbox"> تعرّض للهيبارين خلال آخر 14 يوماً (فرز HIT)</label>
+          </div>
+
+          <label class="hv-thb-check-item" style="margin-top:14px;border-color:rgba(244,63,94,0.5);">
+            <input id="chk-thb-consent" type="checkbox" checked>
+            <span>أوافق على معالجة بيانات تقييم مخاطر التجلط والسيولة وفق القانون المصري رقم 151 لسنة 2020 (HealthVibe-Thrombosis-Coagulation-Consent-v1.0).</span>
+          </label>
+
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-thb-submit" type="button" class="hv-thb-btn-primary">🩸 حساب Wells وCaprini وتحويل للمراجعة الطبية العاجلة</button>
+            <span id="thb-submit-status" style="font-size:0.86rem;color:#fcd34d;"></span>
+          </div>
+        </form>
+
+        <!-- Live Tri-Score Preview Column -->
+        <div>
+          <div class="hv-thb-card">
+            <h2>📊 المعاينة الحية لمقاييس Wells DVT / Wells PE / Caprini</h2>
+            <div id="thb-live-kpis" class="hv-thb-kpi-grid"></div>
+            <div id="thb-live-urgency" style="padding:12px 14px;border-radius:12px;border-right:5px solid #10b981;margin-bottom:14px;"></div>
+          </div>
+          <div class="hv-thb-card" style="background:#ffffff;color:#0f172a;">
+            <h3 style="color:#0f172a;">📈 المخطط المقارن لمقاييس التجلط (SVG)</h3>
+            <div id="thb-live-svg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: URGENT SPECIALIST REVIEW & ANTICOAGULATION WORKSPACE        -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-thb-screen" role="tabpanel" aria-labelledby="tab-btn-review">
+      <div class="hv-thb-grid-2">
+        <div class="hv-thb-card">
+          <h2>🩺 المراجعة الطبية العاجلة — اعتماد خطة الأشعة والسيولة</h2>
+          <div class="hv-thb-form-grid">
+            <div class="hv-thb-field"><label for="rev-thb-id">معرّف التقييم</label><input id="rev-thb-id" type="text" placeholder="THB-..."></div>
+            <div class="hv-thb-field"><label for="rev-thb-doctor-name">اسم الاستشاري</label><input id="rev-thb-doctor-name" type="text" value="د. شريف عبد العزيز — استشاري أمراض الدم والتجلط"></div>
+            <div class="hv-thb-field">
+              <label for="rev-thb-role">التخصص المرخص (RBAC)</label>
+              <select id="rev-thb-role">
+                <option value="hematologist">استشاري أمراض الدم والتجلط (Hematologist)</option>
+                <option value="vascular_surgeon">استشاري جراحة الأوعية (Vascular Surgeon)</option>
+                <option value="cardiologist">استشاري أمراض القلب (Cardiologist)</option>
+                <option value="pulmonologist">استشاري أمراض الصدر (Pulmonologist)</option>
+                <option value="emergency_medicine_physician">استشاري طب الطوارئ (Emergency Medicine)</option>
+                <option value="internal_medicine_physician">استشاري الباطنة (Internal Medicine)</option>
+                <option value="obstetrician_gynecologist">استشاري النساء والتوليد (OB/GYN)</option>
+              </select>
+            </div>
+            <div class="hv-thb-field"><label for="rev-thb-license">رقم قيد نقابة الأطباء</label><input id="rev-thb-license" type="text" value="EMS-HEM-66201"></div>
+            <div class="hv-thb-field">
+              <label for="rev-thb-disposition">التصرف السريري العاجل المعتمد</label>
+              <select id="rev-thb-disposition">
+                <option value="ROUTINE_LOW_RISK">خطر منخفض — متابعة روتينية</option>
+                <option value="MODERATE_PROPHYLAXIS_REVIEW">وقاية دوائية/ميكانيكية متوسطة</option>
+                <option value="HIGH_PRIORITY_SAME_DAY_WORKUP">فحص دوبلكس/معمل عاجل بنفس اليوم</option>
+                <option value="URGENT_SPECIALIST_REVIEW_HOURS">تقييم عاجل خلال ساعات + CTPA</option>
+                <option value="EMERGENCY_123_IMMEDIATE_ER">تحويل طوارئ فوري (123)</option>
+              </select>
+            </div>
+            <div class="hv-thb-field"><label for="rev-thb-imaging">الفحص المطلوب (Duplex / CTPA)</label><input id="rev-thb-imaging" type="text" value="Same-day Bilateral Lower Limb Venous Duplex"></div>
+          </div>
+          <div class="hv-thb-field" style="margin-top:12px;">
+            <label for="rev-thb-plan">خطة السيولة والوقاية المعتمدة</label>
+            <textarea id="rev-thb-plan" rows="3">إجراء دوبلكس فوري اليوم وتقييم بدء Enoxaparin العلاجي بعد مراجعة الصفائح ووظائف الكلى.</textarea>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-thb-approve" type="button" class="hv-thb-btn-primary">✍️ اعتماد وتوقيع المراجعة العاجلة بـ HMAC-SHA256</button>
+            <span id="rev-thb-status" style="font-size:0.86rem;color:#6ee7b7;"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hv-thb-card">
+            <h3>🤖 الاحتمالات السريرية المعايرة (VTE / Bleeding / 123)</h3>
+            <div id="thb-ml-probs-svg"></div>
+          </div>
+          <div class="hv-thb-card">
+            <h3>🔍 العوامل المؤثرة في التقييم (XAI Feature Attributions)</h3>
+            <div id="thb-xai-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: CERTIFIED PRINTABLE REPORT & CRYPTOGRAPHIC VERIFICATION     -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-thb-screen" role="tabpanel" aria-labelledby="tab-btn-report">
+      <div class="hv-thb-card hv-thb-no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;">📄 التقرير الطبي المعتمد لمخاطر التجلط والسيولة</h2>
+          <span id="thb-verify-result" style="font-size:0.86rem;color:#6ee7b7;">جاهز للطباعة والتحقق من التوقيع الرقمي HMAC-SHA256</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btn-thb-verify-report" type="button" class="hv-thb-btn-secondary">🔐 التحقق من سلامة التوقيع (Anti-Tamper)</button>
+          <button id="btn-thb-print-report" type="button" class="hv-thb-btn-primary">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+
+      <div id="thb-certified-report-container">
+        <div class="hv-thb-card">لم يُصدر تقرير معتمد بعد — أكمل الشاشة 1 واعتماد الطبيب في الشاشة 2.</div>
+      </div>
+
+      <div class="hv-thb-card hv-thb-no-print" style="margin-top:16px;border-color:rgba(220,38,38,0.4);">
+        <h3>🛡️ حقوق صاحب البيانات (قانون حماية البيانات الشخصية المصري 151 لسنة 2020 — ROPA-18)</h3>
+        <p style="font-size:0.84rem;color:#cbd5e1;margin:0 0 12px;">
+          تقييمات التجلط والسيولة مشفرة محلياً داخل مصر بخوارزمية AES-256-GCM دون نقل عبر الحدود، ويمكنك سحب موافقتك ومحو سجلاتك فوراً وفق المادتين 13 و14.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button id="btn-thb-revoke-erase" type="button" class="hv-thb-btn-secondary" style="border-color:rgba(220,38,38,0.6);color:#fca5a5;">🗑️ سحب الموافقة ومحو بيانات التجلط والسيولة (المادة 13)</button>
+          <span id="thb-privacy-status" style="font-size:0.84rem;color:#94a3b8;"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="modules/thrombosis-coagulation/thrombosis-coagulation-client.js"></script>
+  <script src="modules/thrombosis-coagulation/thrombosis-coagulation-ui.js"></script>
+  <script src="modules/thrombosis-coagulation/thrombosis-coagulation-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var controller = new ThrombosisCoagulationUIController();
+      controller.init();
+      window.__thbController = controller;
+    });
+  </script>
+</body>
+</html>

@@ -95,11 +95,11 @@
           </div>
           <div style="display: flex; gap: 12px;">
             <div style="background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1; text-align: center;">
-              <span style="font-size: 11px; color: #64748b; display: block;">متوسط الجلوكوز (eAG):</span>
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">متوسط الجلوكوز (eAG):</span>
               <strong id="calc-eag" style="font-size: 14px; color: #0284c7;">-- mg/dL</strong>
             </div>
             <div style="background: #f8fafc; padding: 8px 12px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1; text-align: center;">
-              <span style="font-size: 11px; color: #64748b; display: block;">التذبذب السكري (Gap):</span>
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">التذبذب السكري (Gap):</span>
               <strong id="calc-gap" style="font-size: 14px; color: #8b5cf6;">-- mg/dL</strong>
             </div>
           </div>
@@ -306,7 +306,7 @@
         </div>
 
         <!-- Statutory Non-Diagnostic AI Disclaimer -->
-        <div style="margin-top: 14px; font-size: 11.5px; color: #64748b; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+        <div style="margin-top: 14px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
           ⚖️ <strong>إخلاء المسؤولية القانونية:</strong> هذا النظام يقدم فرزاً سريرياً استرشادياً داعماً للقرار الطبي، ولا يعد تشخيصاً نهائياً أو وصفة دوائية ملزمة دون فحص واعتماد استشاري الباطنة والغدد المقيد بنقابة الأطباء المصرية.
         </div>
       </div>
@@ -338,19 +338,19 @@
           <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 8px; padding: 12px;">
             <div style="font-size: 12px; font-weight: 700; color: #7c3aed;">اعتلال الأعصاب الطرفية (Neuropathy)</div>
             <strong id="res-neuro-score" style="font-size: 18px; color: #6b21a8; display: block; margin: 4px 0;">-- / 10</strong>
-            <span id="res-neuro-desc" style="font-size: 11.5px; color: #475569;">--</span>
+            <span id="res-neuro-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
           </div>
 
           <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px;">
             <div style="font-size: 12px; font-weight: 700; color: #0284c7;">اعتلال الكلى (Nephropathy)</div>
             <strong id="res-neph-risk" style="font-size: 18px; color: #0369a1; display: block; margin: 4px 0;">LOW</strong>
-            <span id="res-neph-desc" style="font-size: 11.5px; color: #475569;">--</span>
+            <span id="res-neph-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
           </div>
 
           <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px;">
             <div style="font-size: 12px; font-weight: 700; color: #dc2626;">خطورة القدم السكرية (IWGDF)</div>
             <strong id="res-foot-cat" style="font-size: 18px; color: #991b1b; display: block; margin: 4px 0;">الفئة 0</strong>
-            <span id="res-foot-desc" style="font-size: 11.5px; color: #475569;">--</span>
+            <span id="res-foot-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
           </div>
         </div>
 
@@ -449,17 +449,17 @@
             <div style="font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px;">العوامل الأيضية والدوائية المصاحبة (اختياري لرفع دقة التنبؤ):</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
               <div>
-                <label for="daily-insulin" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">جرعة الإنسولين (وحدات):</label>
+                <label for="daily-insulin" style="font-size: var(--font-size-label, 12px); color: #64748b; display: block; margin-bottom: 4px;">جرعة الإنسولين (وحدات):</label>
                 <input type="number" id="daily-insulin" min="0" max="100" step="0.5" placeholder="0" class="hv-dbt-input" style="padding: 6px 10px; font-size: 13px;" />
               </div>
               <div>
-                <label for="daily-carbs" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">كربوهيدرات الوجبة (جم):</label>
+                <label for="daily-carbs" style="font-size: var(--font-size-label, 12px); color: #64748b; display: block; margin-bottom: 4px;">كربوهيدرات الوجبة (جم):</label>
                 <input type="number" id="daily-carbs" min="0" max="300" step="5" placeholder="0" class="hv-dbt-input" style="padding: 6px 10px; font-size: 13px;" />
               </div>
             </div>
 
             <div style="margin-top: 10px;">
-              <label for="daily-activity" style="font-size: 11px; color: #64748b; display: block; margin-bottom: 4px;">مستوى النشاط البدني الحالي:</label>
+              <label for="daily-activity" style="font-size: var(--font-size-label, 12px); color: #64748b; display: block; margin-bottom: 4px;">مستوى النشاط البدني الحالي:</label>
               <select id="daily-activity" class="hv-dbt-input" style="padding: 6px 10px; font-size: 12px;">
                 <option value="sedentary_rest">خمول / راحة تامة</option>
                 <option value="light_walk_15_30m">مشي خفيف 15 - 30 دقيقة</option>
@@ -503,11 +503,11 @@
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
               <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
-                <span style="font-size: 11.5px; color: #9ac1bf; display: block;">سرعة التغير اللحظي (ROC):</span>
+                <span style="font-size: var(--font-size-label, 12px); color: #9ac1bf; display: block;">سرعة التغير اللحظي (ROC):</span>
                 <strong id="daily-roc-val" style="font-size: 18px; color: #38bdf8;">0.0 mg/dL/hr</strong>
               </div>
               <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1);">
-                <span style="font-size: 11.5px; color: #9ac1bf; display: block;">اتجاه المسار:</span>
+                <span style="font-size: var(--font-size-label, 12px); color: #9ac1bf; display: block;">اتجاه المسار:</span>
                 <strong id="daily-trend-dir-ar" style="font-size: 14px; color: #34d399;">مستقر وثابت</strong>
               </div>
             </div>
@@ -515,11 +515,11 @@
             <!-- Projected Points -->
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
               <div style="background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px;">
-                <span style="font-size: 11px; color: #9ac1bf; display: block;">التوقع بعد ساعتين (2-hr):</span>
+                <span style="font-size: var(--font-size-label, 12px); color: #9ac1bf; display: block;">التوقع بعد ساعتين (2-hr):</span>
                 <strong id="daily-pred-2hr" style="font-size: 22px; color: #ffffff;">-- mg/dL</strong>
               </div>
               <div style="background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 10px;">
-                <span style="font-size: 11px; color: #9ac1bf; display: block;">التوقع بعد 4 ساعات (4-hr):</span>
+                <span style="font-size: var(--font-size-label, 12px); color: #9ac1bf; display: block;">التوقع بعد 4 ساعات (4-hr):</span>
                 <strong id="daily-pred-4hr" style="font-size: 22px; color: #ffffff;">-- mg/dL</strong>
               </div>
             </div>
@@ -635,7 +635,7 @@
             <div id="tir-bar-high" class="hv-dbt-tir-seg-high" style="width: 0%;" title="ارتفاع 181 - 250 mg/dL"></div>
             <div id="tir-bar-very-high" class="hv-dbt-tir-seg-very-high" style="width: 0%;" title="ارتفاع حاد > 250 mg/dL"></div>
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748b;">
+          <div style="display: flex; justify-content: space-between; font-size: var(--font-size-label, 12px); color: #64748b;">
             <span style="color: #991b1b;">■ هبوط حاد (&lt;54)</span>
             <span style="color: #ef4444;">■ هبوط (54-69)</span>
             <span style="color: #10b981; font-weight: 700;">■ النطاق المستهدف (70-180)</span>
@@ -648,7 +648,7 @@
         <div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <span style="font-size: 13px; font-weight: 700; color: #334155;">المنحنى البياني الزمني لقراءات السكر (AGP 24-Hour Profile):</span>
-            <span style="font-size: 11px; color: #64748b;">الممر الأخضر = النطاق المستهدف 70 - 180 mg/dL</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b;">الممر الأخضر = النطاق المستهدف 70 - 180 mg/dL</span>
           </div>
           <div id="daily-agp-chart-container" class="hv-dbt-agp-svg-container">
             <svg id="daily-agp-svg" width="100%" height="100%" viewBox="0 0 800 280" preserveAspectRatio="none">
@@ -863,24 +863,24 @@
             <h4 style="font-size: 14px; font-weight: 800; color: #0f766e; margin: 0;">
               📊 نتائج منحنى الانضباط السكري المتنقل (AGP Curve & Time In Range):
             </h4>
-            <span id="cert-agp-tier" style="background: #ccfbf1; color: #115e59; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px;">--</span>
+            <span id="cert-agp-tier" style="background: #ccfbf1; color: #115e59; font-size: var(--font-size-label, 12px); font-weight: 700; padding: 2px 8px; border-radius: 6px;">--</span>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; font-size: 12px;">
             <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
-              <span style="color: #64748b; font-size: 11px; display: block;">الوقت في النطاق (TIR):</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">الوقت في النطاق (TIR):</span>
               <strong id="cert-tir" style="font-size: 15px; color: #059669;">-- %</strong>
             </div>
             <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
-              <span style="color: #64748b; font-size: 11px; display: block;">الوقت تحت النطاق (TBR):</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">الوقت تحت النطاق (TBR):</span>
               <strong id="cert-tbr" style="font-size: 15px; color: #dc2626;">-- %</strong>
             </div>
             <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
-              <span style="color: #64748b; font-size: 11px; display: block;">معامل التباين (%CV):</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">معامل التباين (%CV):</span>
               <strong id="cert-cv" style="font-size: 15px; color: #7c3aed;">-- %</strong>
             </div>
             <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
-              <span style="color: #64748b; font-size: 11px; display: block;">مؤشر التراكمي (GMI):</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">مؤشر التراكمي (GMI):</span>
               <strong id="cert-gmi" style="font-size: 15px; color: #0284c7;">-- %</strong>
             </div>
           </div>
@@ -892,7 +892,7 @@
             </svg>
           </div>
 
-          <div style="font-size: 11.5px; color: #134e4a; line-height: 1.5;" id="cert-agp-summary-text">
+          <div style="font-size: var(--font-size-label, 12px); color: #134e4a; line-height: 1.5;" id="cert-agp-summary-text">
             يظهر المنحنى التوزيع الزمني للقراءات المنزلية اليومية ومعدل ثبات الجلوكوز داخل الممر الآمن 70 - 180 mg/dL.
           </div>
         </div>
@@ -901,15 +901,15 @@
         <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 20px 0 8px 0;">نتائج مسح المضاعفات والأعضاء المستهدفة:</h4>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-            <span style="font-size: 11.5px; color: #64748b; display: block;">اعتلال الأعصاب الطرفية:</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">اعتلال الأعصاب الطرفية:</span>
             <strong id="cert-neuro" style="font-size: 13px; color: #1e293b;">--</strong>
           </div>
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-            <span style="font-size: 11.5px; color: #64748b; display: block;">اعتلال الكلى وزلال البول:</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">اعتلال الكلى وزلال البول:</span>
             <strong id="cert-neph" style="font-size: 13px; color: #1e293b;">--</strong>
           </div>
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
-            <span style="font-size: 11.5px; color: #64748b; display: block;">تصنيف خطورة القدم السكرية:</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">تصنيف خطورة القدم السكرية:</span>
             <strong id="cert-foot" style="font-size: 13px; color: #1e293b;">--</strong>
           </div>
         </div>
@@ -925,22 +925,22 @@
           <div>
             <div style="font-size: 13px; font-weight: 800; color: #0f172a;">الطبيب المعتمِد: <span id="cert-doc-name">--</span></div>
             <div style="font-size: 12px; color: #475569;">رقم القيد بنقابة الأطباء: <code id="cert-doc-license" style="font-weight: 700;">--</code></div>
-            <div style="font-size: 11px; color: #64748b; margin-top: 4px;">التوقيع الرقمي المشفر: <code id="cert-digital-sig" style="font-size: 10px; color: #0284c7;">--</code></div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">التوقيع الرقمي المشفر: <code id="cert-digital-sig" style="font-size: var(--font-size-label, 12px); color: #0284c7;">--</code></div>
           </div>
 
           <div style="display: flex; gap: 16px; align-items: center;">
             <div class="hv-dbt-stamp">
               ختم الاعتماد السريري الرقمي<br>
-              <span style="font-size: 10px; font-weight: normal;">وزارة الصحة ونقابة الأطباء</span>
+              <span style="font-size: var(--font-size-label, 12px); font-weight: normal;">وزارة الصحة ونقابة الأطباء</span>
             </div>
             <!-- QR Verification Placeholder -->
             <div style="width: 72px; height: 72px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #ffffff;">
-              <span style="font-size: 10px; color: #64748b; text-align: center;">رمز QR للتحقق الرسمي</span>
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b; text-align: center;">رمز QR للتحقق الرسمي</span>
             </div>
           </div>
         </div>
 
-        <div style="margin-top: 18px; text-align: center; font-size: 11px; color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+        <div style="margin-top: 18px; text-align: center; font-size: var(--font-size-label, 12px); color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
           هذا التقرير صادر عن منظومة Health Vibe AI مصر وموثق رقمياً وفقاً لأحكام قانون المسؤولية الطبية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020.
         </div>
 

@@ -78,6 +78,22 @@ const medicalOcrService = require('./medical-ocr-service');
 const unusualAccessService = require('./unusual-access-service');
 const prescriptionService = require('./prescription-service');
 const chronicHypertensionService = require('./chronic-hypertension-service');
+const cardiovascularRiskService = require('./cardiovascular-risk-service');
+const { createHypertensionAndCardioRouter } = require('./routes/hypertension-and-cardio-routes');
+const obesityMetabolicService = require('./obesity-metabolic-service');
+const { createObesityMetabolicRouter } = require('./routes/obesity-metabolic-routes');
+const nutritionActivityService = require('./nutrition-activity-service');
+const { createNutritionActivityRouter } = require('./routes/nutrition-activity-routes');
+const lipidDyslipidemiaService = require('./lipid-dyslipidemia-service');
+const { createLipidDyslipidemiaRouter } = require('./routes/lipid-dyslipidemia-routes');
+const lipidVisualInterpreterService = require('./lipid-visual-interpreter-service');
+const { createLipidVisualInterpreterRouter } = require('./routes/lipid-visual-interpreter-routes');
+const thrombosisCoagulationService = require('./thrombosis-coagulation-service');
+const { createThrombosisCoagulationRouter } = require('./routes/thrombosis-coagulation-routes');
+const anticoagulationInrService = require('./anticoagulation-inr-monitoring-service');
+const { createAnticoagulationInrMonitoringRouter } = require('./routes/anticoagulation-inr-monitoring-routes');
+const pulmonaryFibrosisService = require('./pulmonary-fibrosis-service');
+const { createPulmonaryFibrosisRouter } = require('./routes/pulmonary-fibrosis-routes');
 const { diabetesService } = require('./diabetes-service');
 const wearableIntegrationService = require('./wearable-integration-service');
 const caseFollowupService = require('./case-followup-service');
@@ -13007,6 +13023,22 @@ app.get('/api/prescriptions/patient/:patientId/reminders', requireAuth, (req, re
 });
 
 app.chronicHypertensionService = chronicHypertensionService;
+app.cardiovascularRiskService = cardiovascularRiskService;
+app.use('/api/chronic', createHypertensionAndCardioRouter({ chronicHypertensionService, cardiovascularRiskService, egyptianComplianceService, requireAuth }));
+app.obesityMetabolicService = obesityMetabolicService;
+app.use('/api/chronic', createObesityMetabolicRouter({ obesityMetabolicService }));
+app.nutritionActivityService = nutritionActivityService;
+app.use('/api/chronic', createNutritionActivityRouter({ nutritionActivityService }));
+app.lipidDyslipidemiaService = lipidDyslipidemiaService;
+app.use('/api/chronic', createLipidDyslipidemiaRouter({ lipidDyslipidemiaService }));
+app.lipidVisualInterpreterService = lipidVisualInterpreterService;
+app.use('/api/chronic', createLipidVisualInterpreterRouter({ lipidVisualInterpreterService }));
+app.thrombosisCoagulationService = thrombosisCoagulationService;
+app.use('/api/chronic', createThrombosisCoagulationRouter({ thrombosisCoagulationService }));
+app.anticoagulationInrService = anticoagulationInrService;
+app.use('/api/chronic', createAnticoagulationInrMonitoringRouter({ anticoagulationInrService }));
+app.pulmonaryFibrosisService = pulmonaryFibrosisService;
+app.use('/api/chronic', createPulmonaryFibrosisRouter({ pulmonaryFibrosisService }));
 
 // =============================================================================
 // 🫀 CHRONIC HYPERTENSION & BLOOD PRESSURE MANAGEMENT ROUTES
@@ -17228,7 +17260,7 @@ app.get('/api/compliance/logging/status', (req, res) => {
       statutoryFramework: [
         'Egyptian Personal Data Protection Law No. 151 of 2020 (Articles 3, 5, 12, 13)',
         'HIPAA § 164.312(b) Audit Controls & Security Rule',
-        'Docus AI Medical Platform Benchmark'
+        'Health Vibe AI Clinical Governance Standard'
       ]
     });
   } catch (err) {

@@ -22,10 +22,26 @@
    */
   function exportReportToPdf(record, language = "ar") {
     if (typeof window === "undefined" || !record) return;
+    language = language === "ar" ? "ar" : "en";
     const isEn = language === "en";
     const reportService = global.HealthVibes?.ReportsService;
     const reportData = reportService ? reportService.applyApprovedReportSnapshot(record) : record;
-    const previousLanguage = global.currentLanguage;
+    const rawPreviousLanguage =
+      global.currentLanguage ||
+      (global.i18n && typeof global.i18n.getLanguage === "function" ? global.i18n.getLanguage() : "") ||
+      (typeof document !== "undefined" && document.documentElement ? document.documentElement.lang : "");
+    const previousLanguage = rawPreviousLanguage === "ar" ? "ar" : "en";
+    const restoreLanguageAndDirection = () => {
+      document.body.classList.remove("printing-pdf-mode", "print-lang-en", "print-lang-ar");
+      document.title = originalTitle;
+      global.currentLanguage = previousLanguage;
+      if (typeof global.syncDocumentLanguageDirection === "function") {
+        global.syncDocumentLanguageDirection(previousLanguage);
+      } else if (typeof document !== "undefined" && document.documentElement) {
+        document.documentElement.lang = previousLanguage;
+        document.documentElement.dir = previousLanguage === "ar" ? "rtl" : "ltr";
+      }
+    };
 
     // Apply language and direction for print rendering
     document.documentElement.lang = language;
@@ -63,14 +79,10 @@
     // Ensure report view is rendered in the target language
     if (typeof global.renderReportScreen === "function") {
       global.currentLanguage = language;
-      global.renderReportScreen(record.id).then(() => {
+      Promise.resolve(global.renderReportScreen(record.id)).then(() => {
         window.print();
         setTimeout(() => {
-          document.body.classList.remove("printing-pdf-mode", "print-lang-en", "print-lang-ar");
-          document.title = originalTitle;
-          global.currentLanguage = previousLanguage;
-          document.documentElement.lang = previousLanguage;
-          document.documentElement.dir = previousLanguage === "en" ? "ltr" : "rtl";
+          restoreLanguageAndDirection();
           if (typeof global.renderReportScreen === "function") {
             global.renderReportScreen(record.id);
           }
@@ -78,8 +90,7 @@
       });
     } else {
       window.print();
-      document.body.classList.remove("printing-pdf-mode", "print-lang-en", "print-lang-ar");
-      document.title = originalTitle;
+      restoreLanguageAndDirection();
     }
   }
 
@@ -138,9 +149,9 @@
         </div>
 
         <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;">
-          ${isEn 
-            ? `Generate a time-limited, revocable link to share report <strong>${reportRef}</strong> with a consulting physician, clinic, or specialist.`
-            : `توليد رابط مشفر محدد الصلاحية وقابل للإلغاء في أي وقت لمشاركة التقرير <strong>${reportRef}</strong> مع طبيب استشاري أو عيادة خارجية.`}
+          ${isEn
+        ? `Generate a time-limited, revocable link to share report <strong>${reportRef}</strong> with a consulting physician, clinic, or specialist.`
+        : `توليد رابط مشفر محدد الصلاحية وقابل للإلغاء في أي وقت لمشاركة التقرير <strong>${reportRef}</strong> مع طبيب استشاري أو عيادة خارجية.`}
         </p>
 
         <!-- Form fields -->
@@ -180,8 +191,8 @@
               <span>
                 <strong>${isEn ? "Explicit Patient Consent Required:" : "الموافقة الصريحة المطلوبة:"}</strong>
                 ${isEn
-                  ? "I hereby explicitly authorize Health Vibe to generate a temporary, revocable access link to my certified medical assessment record. I understand this link can be revoked at any time."
-                  : "أقر بموافقتي الصريحة والتامة على قيام Health Vibe بإنشاء رابط مؤقت وقابل للإلغاء لمشاركة تقريري الطبي المعتمد، وأعلم أنه يمكنني إلغاء الرابط فوراً في أي وقت."}
+        ? "I hereby explicitly authorize Health Vibe to generate a temporary, revocable access link to my certified medical assessment record. I understand this link can be revoked at any time."
+        : "أقر بموافقتي الصريحة والتامة على قيام Health Vibe بإنشاء رابط مؤقت وقابل للإلغاء لمشاركة تقريري الطبي المعتمد، وأعلم أنه يمكنني إلغاء الرابط فوراً في أي وقت."}
               </span>
             </label>
           </div>
@@ -196,9 +207,9 @@
                 ${isEn ? "Copy" : "نسخ"}
               </button>
             </div>
-            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted);">
+            <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: var(--font-size-label, 12px); color: var(--muted);">
               <span id="shareExpiryNotice"></span>
-              <button type="button" class="soft-button" id="revokeShareLinkBtn" style="color: #ef4444; border-color: rgba(239,68,68,0.3); padding: 4px 8px; font-size: 11px;">
+              <button type="button" class="soft-button" id="revokeShareLinkBtn" style="color: #ef4444; border-color: rgba(239,68,68,0.3); padding: 4px 8px; font-size: var(--font-size-label, 12px);">
                 ${isEn ? "Revoke Link Now" : "إبطال الرابط الآن"}
               </button>
             </div>
@@ -324,7 +335,7 @@
 
   /**
    * Renders public authenticity verification view without exposing medical content.
-   * Benchmarked to Docus AI, HIPAA § 164.312(b), and Egyptian Law 151/2020.
+   * Benchmarked to Clinical Report Verification Standards, HIPAA § 164.312(b), and Egyptian Law 151/2020.
    * 
    * @param {HTMLElement} container DOM element to render the verification view into.
    * @param {string} reportRef The unique report reference (e.g. "HV-REP-9921").
@@ -349,8 +360,8 @@
           <h2 style="color: var(--teal); margin: 0 0 10px;">${isEn ? "Public Report Verification Portal" : "بوابة التحقق العام من التقارير الطبية"}</h2>
           <p style="font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 24px;">
             ${isEn
-              ? "Scan the QR code on the certified medical report or enter the reference number below to verify authenticity and digital signatures."
-              : "امسح كود الـ QR المطبوع على التقرير الطبي المعتمد أو أدخل الرقم المرجعي للتحقق من صحة التوقيع الرقمي والاعتماد الرسمي."}
+          ? "Scan the QR code on the certified medical report or enter the reference number below to verify authenticity and digital signatures."
+          : "امسح كود الـ QR المطبوع على التقرير الطبي المعتمد أو أدخل الرقم المرجعي للتحقق من صحة التوقيع الرقمي والاعتماد الرسمي."}
           </p>
 
           <form id="verifySearchForm" style="display: flex; flex-direction: column; gap: 14px; max-width: 420px; margin: 0 auto; text-align: ${isEn ? 'left' : 'right'};">
@@ -373,8 +384,8 @@
 
           <div style="margin-top: 24px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); line-height: 1.5;">
             ⚖️ ${isEn
-              ? "In compliance with Egyptian Law 151/2020 & HIPAA, clinical diagnosis and personal health information (PHI) are strictly isolated and not publicly exposed."
-              : "التزاماً بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، يتم حجب التشخيص السريري والبيانات الطبية الحساسة ولا تُعرض في البوابة العامة."}
+          ? "In compliance with Egyptian Law 151/2020 & HIPAA, clinical diagnosis and personal health information (PHI) are strictly isolated and not publicly exposed."
+          : "التزاماً بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، يتم حجب التشخيص السريري والبيانات الطبية الحساسة ولا تُعرض في البوابة العامة."}
           </div>
         </div>
       `;
@@ -481,8 +492,8 @@
             <h2 style="color: #b91c1c; margin: 0 0 12px;">${isEn ? "Digital Cryptographic Signature Mismatch" : "فشل التحقق الرقمي من صحة التقرير الطبي"}</h2>
             <p id="verifyTamperedMsg" style="font-size: 14px; color: var(--ink); line-height: 1.6; margin-bottom: 20px;">
               ${safeEscapeHtml(isEn
-                ? (data.reason || "The cryptographic signature does not match the official certified document. This document may have been altered or forged after doctor certification.")
-                : (data.reasonAr || data.reason || "التوقيع الرقمي المشفر لهذا التقرير غير مطابق للوثيقة الأصلية المعتمدة الصادرة من الطبيب المعالج والمركز الطبي. يُرجى الحذر من الاعتماد على هذا التقرير لاحتمال تعرضه للتعديل أو التزوير بعد الاعتماد."))}
+          ? (data.reason || "The cryptographic signature does not match the official certified document. This document may have been altered or forged after doctor certification.")
+          : (data.reasonAr || data.reason || "التوقيع الرقمي المشفر لهذا التقرير غير مطابق للوثيقة الأصلية المعتمدة الصادرة من الطبيب المعالج والمركز الطبي. يُرجى الحذر من الاعتماد على هذا التقرير لاحتمال تعرضه للتعديل أو التزوير بعد الاعتماد."))}
             </p>
 
             <div style="background: var(--surface); border: 1px solid #f87171; border-radius: 12px; padding: 16px; text-align: ${isEn ? 'left' : 'right'}; font-size: 13px; margin-bottom: 20px;">
@@ -496,8 +507,8 @@
               </div>
               <div style="font-size: 12px; color: var(--muted); line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px;">
                 ⚖️ ${isEn
-                  ? "Warning: Under Egyptian Medical Practice Law 51/1981 and the Penal Code, forging or tampering with certified medical documentation is a serious criminal offense."
-                  : "تنبيه قانوني: تعديل أو تزوير التقارير والشهادات الطبية يُعد جريمة جنائية يعاقب عليها القانون بموجب قانون تنظيم مهنة الطب رقم 51 لسنة 1981 وقانون العقوبات المصري."}
+            ? "Warning: Under Egyptian Medical Practice Law 51/1981 and the Penal Code, forging or tampering with certified medical documentation is a serious criminal offense."
+            : "تنبيه قانوني: تعديل أو تزوير التقارير والشهادات الطبية يُعد جريمة جنائية يعاقب عليها القانون بموجب قانون تنظيم مهنة الطب رقم 51 لسنة 1981 وقانون العقوبات المصري."}
               </div>
             </div>
 
@@ -529,8 +540,8 @@
             <h2 style="color: #dc2626; margin: 0 0 10px;">${isEn ? "Report Reference Not Found" : "لم يتم العثور على التقرير"}</h2>
             <p id="verifyNotFoundMsg" style="font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 24px;">
               ${isEn
-                ? `No certified clinical record was found matching reference <strong style="font-family: monospace;">${safeEscapeHtml(cleanRef)}</strong> in the official Health Vibe AI registry.`
-                : `لم يتم العثور على أي تقرير سريري معتمد يحمل الرقم المرجعي <strong style="font-family: monospace;">${safeEscapeHtml(cleanRef)}</strong> في سجل الاعتماد الرسمي لمنظومة Health Vibe AI.`}
+            ? `No certified clinical record was found matching reference <strong style="font-family: monospace;">${safeEscapeHtml(cleanRef)}</strong> in the official Health Vibe AI registry.`
+            : `لم يتم العثور على أي تقرير سريري معتمد يحمل الرقم المرجعي <strong style="font-family: monospace;">${safeEscapeHtml(cleanRef)}</strong> في سجل الاعتماد الرسمي لمنظومة Health Vibe AI.`}
             </p>
             <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
               <button type="button" id="btnSearchAnotherReport" class="solid-button" style="justify-content: center;">
@@ -567,8 +578,8 @@
             <h2 style="color: #1d4ed8; margin: 0 0 10px;">${isEn ? "A Newer Certified Revision Exists" : "يوجد إصدار طبي أحدث ومعتمد لهذا التقرير"}</h2>
             <p id="verifySupersededMsg" style="font-size: 14px; color: var(--ink); line-height: 1.6; margin-bottom: 20px;">
               ${safeEscapeHtml(isEn
-                ? (data.supersededNotice || "This version was certified previously, but a newer approved clinical revision has been issued by the attending physician.")
-                : (data.supersededNoticeAr || data.supersededNotice || `تم استبدال هذه النسخة (الإصدار #${data.revisionNumber || 1}) بإصدار طبي سريري أحدث ومعتمد من قِبل الطبيب المعالج.`))}
+          ? (data.supersededNotice || "This version was certified previously, but a newer approved clinical revision has been issued by the attending physician.")
+          : (data.supersededNoticeAr || data.supersededNotice || `تم استبدال هذه النسخة (الإصدار #${data.revisionNumber || 1}) بإصدار طبي سريري أحدث ومعتمد من قِبل الطبيب المعالج.`))}
             </p>
 
             <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: ${isEn ? 'left' : 'right'}; font-size: 13px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;">
@@ -627,8 +638,8 @@
             <h2 style="color: #dc2626; margin: 0 0 10px;">${isEn ? "Official Report Has Been Withdrawn" : "تم سحب هذا التقرير الطبي رسمياً"}</h2>
             <p id="verifyWithdrawnMsg" style="font-size: 14px; color: var(--ink); line-height: 1.6; margin-bottom: 16px;">
               ${isEn
-                ? "This medical assessment was previously certified, but has been formally retracted and invalidated by the attending physician. It is medically void and non-actionable."
-                : "هذا التقرير تم اعتماده سابقاً، ولكن قام الطبيب المعالج بسحبه رسمياً وإلغاء صلاحيته السريرية. هذا التقرير لاغٍ طبياً ولا يجوز صرف أدوية أو اتخاذ قرارات سريرية بناءً عليه."}
+            ? "This medical assessment was previously certified, but has been formally retracted and invalidated by the attending physician. It is medically void and non-actionable."
+            : "هذا التقرير تم اعتماده سابقاً، ولكن قام الطبيب المعالج بسحبه رسمياً وإلغاء صلاحيته السريرية. هذا التقرير لاغٍ طبياً ولا يجوز صرف أدوية أو اتخاذ قرارات سريرية بناءً عليه."}
             </p>
 
             <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: ${isEn ? 'left' : 'right'}; font-size: 13px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 8px;">
@@ -654,7 +665,7 @@
               </div>
             </div>
 
-            <div id="verifyPrivacyNotice" style="font-size: 11.5px; color: var(--muted); line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 14px;">
+            <div id="verifyPrivacyNotice" style="font-size: var(--font-size-label, 12px); color: var(--muted); line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 14px;">
               🛡️ ${safeEscapeHtml(data.medicalPrivacyNotice || (isEn ? "In accordance with Egyptian Law 151/2020, sensitive medical details are omitted from public verification." : "التزاماً بقانون حماية البيانات الشخصية رقم 151 لسنة 2020، يتم حجب البيانات الطبية والسريرية من العرض العام."))}
             </div>
           </div>
@@ -699,7 +710,7 @@
               <span style="color: var(--muted);">${isEn ? "Approval Timestamp:" : "تاريخ وتوقيت الاعتماد:"}</span>
               <strong id="verifyIssueDateVal" style="margin-inline-start: 6px;">${data.issuedAt ? new Date(data.issuedAt).toLocaleString(isEn ? "en-US" : "ar-EG") : "N/A"}</strong>
             </div>
-            <div style="font-family: monospace; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; word-break: break-all;">
+            <div style="font-family: monospace; font-size: var(--font-size-label, 12px); color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; word-break: break-all;">
               <span style="font-weight: 700; color: var(--ink);">${isEn ? "Digital Signature (HMAC-SHA256):" : "البصمة الرقمية المشفرة (HMAC-SHA256):"}</span>
               <div id="verifySignatureHashVal" style="margin-top: 3px; color: var(--teal);">${safeEscapeHtml(data.digitalSignature?.hash || "")}</div>
             </div>
@@ -709,7 +720,7 @@
             </div>
           </div>
 
-          <div id="verifyPrivacyNotice" style="font-size: 11.5px; color: var(--muted); line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 14px;">
+          <div id="verifyPrivacyNotice" style="font-size: var(--font-size-label, 12px); color: var(--muted); line-height: 1.5; border-top: 1px dashed var(--line); padding-top: 14px;">
             🛡️ ${safeEscapeHtml(data.medicalPrivacyNotice || (isEn ? "In accordance with Egyptian Law 151/2020, clinical diagnosis and PHI are protected and omitted from public verification." : "التزاماً بقانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020، يتم حجب التشخيص السريري والأعراض وقيم العلامات الحيوية من العرض العام حفاظاً على الخصوصية والسرية الطبية للمريض."))}
           </div>
         </div>

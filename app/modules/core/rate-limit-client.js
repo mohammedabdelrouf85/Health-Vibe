@@ -1,6 +1,6 @@
 /**
  * Health Vibe AI - API Rate Limiting & Throttling Client SDK
- * Benchmarked to Docus AI Medical Platform & Global Healthcare Standards
+ * Benchmarked to Clinical AI API Protection & Global Healthcare Standards
  *
  * Implements client-side controls for:
  * 1. Live rate limit header inspection (X-RateLimit-Limit, Remaining, Reset, Policy).

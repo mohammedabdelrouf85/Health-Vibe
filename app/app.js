@@ -1674,22 +1674,29 @@ function setDialogAccessibility(dialog, isOpen) {
   if (!dialog.hasAttribute("aria-modal")) dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-hidden", isOpen ? "false" : "true");
   if (isOpen) {
+    dialog.removeAttribute("inert");
+    dialog.inert = false;
     lastFocusedBeforeDialog = document.activeElement;
     dialog.setAttribute("tabindex", "-1");
     dialog.addEventListener("keydown", trapDialogFocus);
     focusFirstInteractiveElement(dialog);
   } else {
+    dialog.setAttribute("inert", "");
+    dialog.inert = true;
     dialog.removeEventListener("keydown", trapDialogFocus);
     if (lastFocusedBeforeDialog && typeof lastFocusedBeforeDialog.focus === "function" && document.contains(lastFocusedBeforeDialog)) {
-      window.setTimeout(() => lastFocusedBeforeDialog.focus({ preventScroll: true }), 0);
+      const targetToFocus = lastFocusedBeforeDialog;
+      lastFocusedBeforeDialog = null;
+      window.setTimeout(() => targetToFocus.focus({ preventScroll: true }), 0);
     }
   }
 }
 
 function initializeDialogAccessibility() {
-  const dialogs = document.querySelectorAll(".confirm-modal, .modal-overlay, .auth-screen");
+  const dialogs = document.querySelectorAll(".confirm-modal, .modal-overlay, .modal-backdrop, .auth-screen, [role='dialog']");
   dialogs.forEach((dialog) => {
-    setDialogAccessibility(dialog, dialog.classList.contains("open") || dialog.style.display === "grid" || dialog.style.display === "flex");
+    const isInitiallyOpen = dialog.classList.contains("open") || dialog.style.display === "grid" || dialog.style.display === "flex";
+    setDialogAccessibility(dialog, isInitiallyOpen);
     const observer = new MutationObserver(() => {
       const isOpen = dialog.classList.contains("open") || dialog.style.display === "grid" || dialog.style.display === "flex";
       setDialogAccessibility(dialog, isOpen);
@@ -2316,11 +2323,11 @@ async function updateAdminErrorMonitoringUI() {
     tableBody.innerHTML = errors.slice(0, 15).map(err => `
       <tr style="border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.06));">
         <td style="padding: 10px; font-size: 12px; font-family: monospace;">${new Date(err.timestamp).toLocaleTimeString()}</td>
-        <td style="padding: 10px;"><span class="pill ${err.severity === 'CRITICAL' ? 'danger' : err.severity === 'WARN' ? 'warning' : 'danger'}" style="font-size: 11px;">${err.severity || 'ERROR'}</span></td>
-        <td style="padding: 10px; font-size: 11px; font-family: monospace; color: var(--accent-light, #38bdf8);">${err.traceId ? err.traceId.slice(0, 14) + '...' : '-'}</td>
+        <td style="padding: 10px;"><span class="pill ${err.severity === 'CRITICAL' ? 'danger' : err.severity === 'WARN' ? 'warning' : 'danger'}" style="font-size: var(--font-size-label, 12px);">${err.severity || 'ERROR'}</span></td>
+        <td style="padding: 10px; font-size: var(--font-size-label, 12px); font-family: monospace; color: var(--accent-light, #38bdf8);">${err.traceId ? err.traceId.slice(0, 14) + '...' : '-'}</td>
         <td style="padding: 10px; font-size: 12px; font-weight: 600;">${typeof escapeHtml === 'function' ? escapeHtml(err.message || '') : (err.message || '')}</td>
-        <td style="padding: 10px; font-size: 11px; color: var(--muted);"><span class="badge" style="font-size: 10px; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">${err.category || 'javascript'}</span> ${err.type || ''}</td>
-        <td style="padding: 10px; font-size: 11px; color: var(--muted);">${err.userRole || 'anon'}</td>
+        <td style="padding: 10px; font-size: var(--font-size-label, 12px); color: var(--muted);"><span class="badge" style="font-size: var(--font-size-label, 12px); background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;">${err.category || 'javascript'}</span> ${err.type || ''}</td>
+        <td style="padding: 10px; font-size: var(--font-size-label, 12px); color: var(--muted);">${err.userRole || 'anon'}</td>
       </tr>
     `).join("");
   }
@@ -2427,10 +2434,10 @@ async function renderAdminBackupUI() {
         <td style="padding: 10px; font-size: 12px; font-family: monospace;">${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}</td>
         <td style="padding: 10px; font-size: 12px;">${new Date(s.timestamp).toLocaleString()}</td>
         <td style="padding: 10px; font-size: 12px;">${s.totalRecords || 0} سجل</td>
-        <td style="padding: 10px;"><span class="pill ok" style="font-size: 11px;">${s.status || 'READY'}</span></td>
+        <td style="padding: 10px;"><span class="pill ok" style="font-size: var(--font-size-label, 12px);">${s.status || 'READY'}</span></td>
         <td style="padding: 10px; display: flex; gap: 6px;">
-          <button type="button" class="soft-button" onclick="verifyBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}')" style="padding: 4px 8px; font-size: 11px;">فحص SHA-256</button>
-          <button type="button" class="outline-button" onclick="restoreBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', 'CONFIRM_RESTORE_${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', true)" style="padding: 4px 8px; font-size: 11px;">محاكاة استعادة</button>
+          <button type="button" class="soft-button" onclick="verifyBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}')" style="padding: 4px 8px; font-size: var(--font-size-label, 12px);">فحص SHA-256</button>
+          <button type="button" class="outline-button" onclick="restoreBackupSnapshot('${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', 'CONFIRM_RESTORE_${typeof escapeHtml === 'function' ? escapeHtml(s.backupId) : s.backupId}', true)" style="padding: 4px 8px; font-size: var(--font-size-label, 12px);">محاكاة استعادة</button>
         </td>
       </tr>
     `).join("");
@@ -2484,8 +2491,8 @@ function renderDevEnvironmentBadge() {
   const badge = document.createElement("div");
   badge.id = "hvDevEnvBadge";
   badge.setAttribute("title", `Health Vibe AI - Development Mode\nAPI: ${API_BASE_URL || 'Local'}\nProject: ${firebaseConfig.projectId}`);
-  badge.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;letter-spacing:0.5px;";
-  badge.innerHTML = `<span>🛠️ DEV</span><span style="opacity:0.75;font-weight:normal;font-size:10px;">(تطوير)</span>`;
+  badge.style.cssText = "position:fixed;bottom:14px;right:14px;z-index:99999;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:20px;padding:4px 12px;font-size:var(--font-size-label, 12px);font-weight:700;font-family:inherit;box-shadow:0 4px 12px rgba(0,0,0,0.3);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;letter-spacing:0.5px;";
+  badge.innerHTML = `<span>🛠️ DEV</span><span style="opacity:0.75;font-weight:normal;font-size:var(--font-size-label, 12px);">(تطوير)</span>`;
   badge.onclick = () => {
     const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
     const change = window.confirm(
@@ -3350,13 +3357,16 @@ async function getPatientDatabaseHistoryRecords(user) {
   const collections = ["cases", "assessments", "reports", "medical_reports", "clinical_reports"];
   const recordsByKey = new Map();
 
-  for (const collectionName of collections) {
-    const records = await queryPatientCollection(collectionName, user);
-    records.forEach((record) => {
+  const settled = await Promise.allSettled(
+    collections.map((collectionName) => queryPatientCollection(collectionName, user))
+  );
+  settled.forEach((result) => {
+    if (result.status !== "fulfilled" || !Array.isArray(result.value)) return;
+    result.value.forEach((record) => {
       const key = `${record.sourceCollection}:${record.id}`;
       if (!recordsByKey.has(key)) recordsByKey.set(key, record);
     });
-  }
+  });
 
   return Array.from(recordsByKey.values())
     .filter(isRealProductionRecord)
@@ -4254,10 +4264,10 @@ function renderDoctorQueueItems(allCases) {
       ? `<em class="doctor-emergency-pill">${isEn ? 'Critical O2 ' + o2Value + '%' : 'أكسجين حرج ' + o2Value + '%'}</em>`
       : `<em>${isEn ? c.riskEn : c.risk}</em>`;
 
-    const statusPillHtml = `<span class="pill ${meta.pillClass} case-status-badge" style="font-size: 11px; margin-inline-end: 6px;">${meta.icon} ${isEn ? meta.en : meta.ar}</span>`;
+    const statusPillHtml = `<span class="pill ${meta.pillClass} case-status-badge" style="font-size: var(--font-size-label, 12px); margin-inline-end: 6px;">${meta.icon} ${isEn ? meta.en : meta.ar}</span>`;
 
     const isDemoCase = isTestOrDemoRecord(c);
-    const demoTag = isDemoCase ? `<span class="pill demo-pill" style="font-size: 10px; background: rgba(245, 158, 11, 0.18); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); padding: 1px 6px; margin-inline-end: 4px; font-weight: bold;">🧪 ${isEn ? 'Demo Data' : 'بيانات تجريبية'}</span>` : '';
+    const demoTag = isDemoCase ? `<span class="pill demo-pill" style="font-size: var(--font-size-label, 12px); background: rgba(245, 158, 11, 0.18); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4); padding: 1px 6px; margin-inline-end: 4px; font-weight: bold;">🧪 ${isEn ? 'Demo Data' : 'بيانات تجريبية'}</span>` : '';
     const o2Text = isEn
       ? `O2 ${o2Value || '--'}%${isDemoCase ? ' (Demo Data)' : ''} - ${(c.symptomsEn || c.symptoms || '')}`
       : `نسبة الأكسجين ${o2Value || '--'}%${isDemoCase ? ' (بيانات تجريبية)' : ''} - ${(c.symptoms || c.symptomsEn || '')}`;
@@ -4272,8 +4282,8 @@ function renderDoctorQueueItems(allCases) {
       </div>
       <span>${o2Text}</span>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
-        <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:10.5px;">${priorityMeta.label}</em>
-        <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:10.5px;">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}</em>
+        <em class="pill ${priorityMeta.pill}" style="font-style:normal; font-size:var(--font-size-label, 12px);">${priorityMeta.label}</em>
+        <em class="pill ${sla.met ? 'ok' : 'danger'}" style="font-style:normal; font-size:var(--font-size-label, 12px);">${isEn ? 'Waiting ' : 'انتظار '}${formatElapsedMinutes(sla.elapsed, isEn)}</em>
       </div>
       ${riskBadge || ''}
     `;
@@ -4561,7 +4571,7 @@ async function selectDoctorCase(id) {
         <h4 style="margin: 0; font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 6px;">
           <span>🕒</span> ${isEn ? 'Clinical Status Lifecycle & Audit Trail' : 'سجل دورة حياة الحالة والتدقيق السريري'}
         </h4>
-        <span class="pill info" style="font-size: 11px; padding: 2px 8px;">${historyList.length} ${isEn ? 'events' : 'أحداث'}</span>
+        <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 2px 8px;">${historyList.length} ${isEn ? 'events' : 'أحداث'}</span>
       </div>
       <div class="status-timeline">
         ${historyList.map(item => {
@@ -4649,7 +4659,7 @@ async function selectDoctorCase(id) {
           <strong style="color: #c2410c; display: flex; align-items: center; gap: 6px; font-size: 14px;">
             <span>❓</span> ${isEn ? 'Awaiting Additional Patient Information' : 'بانتظار إفادة المريض بالبيانات الإضافية'}
           </strong>
-          <span class="pill pending" style="font-size: 11px;">${isEn ? 'Awaiting Patient' : 'بانتظار المريض'}</span>
+          <span class="pill pending" style="font-size: var(--font-size-label, 12px);">${isEn ? 'Awaiting Patient' : 'بانتظار المريض'}</span>
         </div>
         <p style="margin: 0 0 10px; font-size: 13px; color: var(--ink); line-height: 1.5; background: var(--surface); padding: 8px 12px; border-radius: 8px; border: 1px dashed rgba(251, 146, 60, 0.4);">
           <strong>${isEn ? 'Doctor Request: ' : 'الطلب الموجه للمريض: '}</strong>${c.moreInfoNote || c.doctorNote || ''}
@@ -4771,8 +4781,8 @@ async function selectDoctorCase(id) {
             ${isEn ? (r.en || r.ar || '') : (r.ar || r.en || '')}
           </span>
           <div style="display: flex; gap: 6px; align-items: center;">
-            <span class="pill info" style="font-size: 10px; padding: 1px 6px;">${r.version || caseRuleVersion}</span>
-            <span class="pill danger" style="font-size: 10.5px; padding: 2px 7px; font-weight: 700;">+${r.points || 0} ${isEn ? 'pts' : 'ن'}</span>
+            <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 1px 6px;">${r.version || caseRuleVersion}</span>
+            <span class="pill danger" style="font-size: var(--font-size-label, 12px); padding: 2px 7px; font-weight: 700;">+${r.points || 0} ${isEn ? 'pts' : 'ن'}</span>
           </div>
         </li>
       `).join('')
@@ -4785,15 +4795,15 @@ async function selectDoctorCase(id) {
           <strong style="font-size: 13.5px; display: flex; align-items: center; gap: 6px;">
             <span>📐</span> ${isEn ? 'Rules-Based Risk Evaluation' : 'تقييم مؤشر القواعد السريرية'}
           </strong>
-          <span class="pill info" style="font-size: 11px; padding: 2px 8px; font-family: monospace;">${caseRuleVersion}</span>
-          <span class="pill pending" style="font-size: 10.5px; padding: 2px 8px;">${isEn ? 'Pending Review' : 'المراجعة معلقة'}</span>
+          <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 2px 8px; font-family: monospace;">${caseRuleVersion}</span>
+          <span class="pill pending" style="font-size: var(--font-size-label, 12px); padding: 2px 8px;">${isEn ? 'Pending Review' : 'المراجعة معلقة'}</span>
         </div>
         <div style="display: flex; align-items: center; gap: 6px;">
           <span style="font-size: 12px; color: var(--muted);">${isEn ? 'Total Points:' : 'مجموع النقاط:'}</span>
           <span class="pill ${c.o2 < 90 || caseRulePoints >= 6 ? 'danger' : (c.o2 < 93 || caseRulePoints >= 3 ? 'pending' : 'ok')}" style="font-size: 12px; font-weight: 800; padding: 2px 10px;">
             ${caseRulePoints} ${isEn ? 'Points' : 'نقطة'}
           </span>
-          <button type="button" class="soft-button" style="font-size: 11px; padding: 2px 8px;" onclick="openRulesGovernanceModal('${caseRuleVersion}')" title="${isEn ? 'Inspect Rule Definitions' : 'استعراض مواصفات هذه النسخة من القواعد'}">
+          <button type="button" class="soft-button" style="font-size: var(--font-size-label, 12px); padding: 2px 8px;" onclick="openRulesGovernanceModal('${caseRuleVersion}')" title="${isEn ? 'Inspect Rule Definitions' : 'استعراض مواصفات هذه النسخة من القواعد'}">
             🔍 ${isEn ? 'View Spec' : 'المواصفات'}
           </button>
         </div>
@@ -4801,7 +4811,7 @@ async function selectDoctorCase(id) {
       <ul style="list-style: none; margin: 0; padding: 0;">
         ${triggeredRulesListHtml}
       </ul>
-      <div style="margin-top: 10px; padding: 6px 10px; background: rgba(14, 165, 233, 0.08); border-radius: 6px; font-size: 11px; color: var(--muted); line-height: 1.4;">
+      <div style="margin-top: 10px; padding: 6px 10px; background: rgba(14, 165, 233, 0.08); border-radius: 6px; font-size: var(--font-size-label, 12px); color: var(--muted); line-height: 1.4;">
         ℹ️ ${isEn
           ? "Notice: This score is generated by deterministic triage rules pending qualified clinical and regulatory review (unvalidated model score). It is purely advisory to assist doctor triage and does not replace medical judgment."
           : "تنبيه: هذا المؤشر ناتج عن قواعد فرز ثابتة معلقة لحين مراجعة طبية وتنظيمية مؤهلة (مؤشر غير مُتحقق منه سريرياً كنموذج إحصائي). يُستخدم كدليل استرشادي لتسهيل الفرز ولا يحل محل التشخيص الطبي."}
@@ -4819,7 +4829,7 @@ async function selectDoctorCase(id) {
           <span style="display: block; font-size: 12px; margin-top: 2px;">${isEn ? 'All recorded vitals (SpO2, Duration, AI score) in this case are simulated demo values.' : 'كافة الأرقام والمؤشرات الحيوية (نسبة الأكسجين، المدة، تقييم الذكاء الاصطناعي) هي أرقام تجريبية للمحاكاة فقط.'}</span>
         </div>
       </div>
-      <span class="pill warning" style="font-size: 11px; font-weight: bold;">Demo Data</span>
+      <span class="pill warning" style="font-size: var(--font-size-label, 12px); font-weight: bold;">Demo Data</span>
     </div>
   ` : '';
 
@@ -4881,7 +4891,7 @@ async function selectDoctorCase(id) {
         <h4 style="margin: 0; font-size: 14.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: var(--teal);">
           <span>🩺</span> ${isEn ? 'Dynamic Medical Report Builder' : 'محرر وتوليد التقرير الطبي السريري'}
         </h4>
-        <span class="pill ok" style="font-size: 11px;">${isEn ? 'Official Physician Signature' : 'الاعتماد السريري والتوقيع'}</span>
+        <span class="pill ok" style="font-size: var(--font-size-label, 12px);">${isEn ? 'Official Physician Signature' : 'الاعتماد السريري والتوقيع'}</span>
       </div>
 
       <!-- Quick Diagnostic Presets -->
@@ -4890,10 +4900,10 @@ async function selectDoctorCase(id) {
           ${isEn ? 'Manual diagnosis shortcuts:' : 'اختصارات إدخال التشخيص اليدوي:'}
         </label>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('asthma')">🫁 ${isEn ? 'Asthma Flare' : 'حساسية صدرية وربو'}</button>
-          <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('bronchitis')">🌡️ ${isEn ? 'Acute Bronchitis' : 'التهاب شعبي حاد'}</button>
-          <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('uri')">🤧 ${isEn ? 'Upper Respiratory' : 'عدوى تنفسية علوية'}</button>
-          <button type="button" class="soft-button" style="font-size: 11.5px; padding: 4px 10px;" onclick="applyDiagPreset('stable')">✔️ ${isEn ? 'Stable Assessment' : 'أعراض مستقرة للمتابعة'}</button>
+          <button type="button" class="soft-button" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;" onclick="applyDiagPreset('asthma')">🫁 ${isEn ? 'Asthma Flare' : 'حساسية صدرية وربو'}</button>
+          <button type="button" class="soft-button" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;" onclick="applyDiagPreset('bronchitis')">🌡️ ${isEn ? 'Acute Bronchitis' : 'التهاب شعبي حاد'}</button>
+          <button type="button" class="soft-button" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;" onclick="applyDiagPreset('uri')">🤧 ${isEn ? 'Upper Respiratory' : 'عدوى تنفسية علوية'}</button>
+          <button type="button" class="soft-button" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;" onclick="applyDiagPreset('stable')">✔️ ${isEn ? 'Stable Assessment' : 'أعراض مستقرة للمتابعة'}</button>
         </div>
       </div>
 
@@ -4914,14 +4924,14 @@ async function selectDoctorCase(id) {
           </label>
           ${!isClosed ? `
             <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-              <select id="doctorFormularySelect" onchange="addFormularyMedicationToDoctorInput(this.value)" style="font-size: 11.5px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
+              <select id="doctorFormularySelect" onchange="addFormularyMedicationToDoctorInput(this.value)" style="font-size: var(--font-size-label, 12px); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);">
                 <option value="">${isEn ? "➕ Insert from Verified Formulary..." : "➕ إضافة من قائمة الأدوية المعتمدة..."}</option>
                 ${CLIENT_VERIFIED_MEDICATION_CATALOG.map(m => `<option value="${m.id}">${isEn ? m.name : (m.nameAr || m.name)}</option>`).join('')}
               </select>
-              <button type="button" class="solid-button" style="font-size: 11px; padding: 4px 10px; background: #059669;" onclick="openDoctorPrescriptionStudio('${caseData.id}')" title="${isEn ? 'Open full prescription studio with delivery settings' : 'فتح محرر الروشتة المعتمدة وتوصيل الدواء'}">
+              <button type="button" class="solid-button" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; background: #059669;" onclick="openDoctorPrescriptionStudio('${caseData.id}')" title="${isEn ? 'Open full prescription studio with delivery settings' : 'فتح محرر الروشتة المعتمدة وتوصيل الدواء'}">
                 <span>💊</span> ${isEn ? "Rx Studio (Home Delivery)" : "محرر الروشتة والتوصيل"}
               </button>
-              <button type="button" class="outline-button" style="font-size: 11px; padding: 4px 8px;" onclick="document.getElementById('doctorRxImageFileInput').click()">
+              <button type="button" class="outline-button" style="font-size: var(--font-size-label, 12px); padding: 4px 8px;" onclick="document.getElementById('doctorRxImageFileInput').click()">
                 📷 ${isEn ? "Attach Rx Photo" : "إرفاق صورة الروشتة"}
               </button>
               <input type="file" id="doctorRxImageFileInput" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleDoctorPrescriptionImageUpload(event, '${caseData.id}')" />
@@ -4947,19 +4957,19 @@ async function selectDoctorCase(id) {
         </span>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px;">
           <div>
-            <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Doctor Name' : 'اسم الطبيب'}</label>
+            <label style="font-size: var(--font-size-label, 12px); color: var(--muted);">${isEn ? 'Doctor Name' : 'اسم الطبيب'}</label>
             <input type="text" id="doctorNameInput" readonly value="${escapeHtml(currentDocName)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
           </div>
           <div>
-            <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Specialty' : 'التخصص'}</label>
+            <label style="font-size: var(--font-size-label, 12px); color: var(--muted);">${isEn ? 'Specialty' : 'التخصص'}</label>
             <input type="text" id="doctorSpecialtyInput" readonly value="${escapeHtml(currentDocSpec)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
           </div>
           <div>
-            <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Syndicate License #' : 'ترخيص النقابة'}</label>
+            <label style="font-size: var(--font-size-label, 12px); color: var(--muted);">${isEn ? 'Syndicate License #' : 'ترخيص النقابة'}</label>
             <input type="text" id="doctorLicenseInput" readonly value="${escapeHtml(currentDocLic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
           </div>
           <div>
-            <label style="font-size: 11px; color: var(--muted);">${isEn ? 'Clinic / Hospital' : 'العيادة / المستشفى'}</label>
+            <label style="font-size: var(--font-size-label, 12px); color: var(--muted);">${isEn ? 'Clinic / Hospital' : 'العيادة / المستشفى'}</label>
             <input type="text" id="doctorClinicInput" readonly value="${escapeHtml(currentDocClinic)}" style="width: 100%; padding: 6px 10px; font-size: 12.5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);" />
           </div>
         </div>
@@ -5062,6 +5072,8 @@ function setAuthMode(mode) {
   if (authTabSignIn && authTabSignUp) {
     authTabSignIn.classList.toggle("active", mode === "signin");
     authTabSignUp.classList.toggle("active", mode === "signup");
+    authTabSignIn.setAttribute("aria-selected", mode === "signin" ? "true" : "false");
+    authTabSignUp.setAttribute("aria-selected", mode === "signup" ? "true" : "false");
   }
   if (authNameGroup) {
     authNameGroup.style.display = mode === "signup" ? "block" : "none";
@@ -5284,7 +5296,7 @@ function showAppError(err, options = {}) {
           <div>
             <strong style="display: block; font-size: 13.5px; margin-bottom: 2px;">${friendly.title}</strong>
             <span style="display: block; font-size: 12px; opacity: 0.95; line-height: 1.4;">${friendly.message}</span>
-            <small style="display: block; font-size: 11px; margin-top: 4px; opacity: 0.85;">💡 ${friendly.action}</small>
+            <small style="display: block; font-size: var(--font-size-label, 12px); margin-top: 4px; opacity: 0.85;">💡 ${friendly.action}</small>
           </div>
         </div>
       `;
@@ -6498,6 +6510,16 @@ function updateNavVisibility() {
   if (docApplyCard) {
     docApplyCard.style.display = (selectedRole === ROLES.PATIENT) ? "block" : "none";
   }
+
+  // Hide clinic sales / B2B links inside the authenticated app for patients and non-admin roles.
+  const isOwnerForSales = Boolean(auth && auth.currentUser && typeof isOwnerUser === "function" && isOwnerUser(auth.currentUser.email));
+  const roleForSales = typeof normalizeRole === "function" ? normalizeRole(selectedRole, isOwnerForSales) : selectedRole;
+  const canSeeClinicSales = isOwnerForSales || roleForSales === ROLES.CLINIC_ADMIN || roleForSales === ROLES.SUPER_ADMIN;
+  document.querySelectorAll("[data-clinic-sales-link]").forEach((el) => {
+    el.style.display = canSeeClinicSales
+      ? (el.classList.contains("nav-item") ? "flex" : "inline-flex")
+      : "none";
+  });
   const siteBackBtn = document.getElementById("siteBackToAppBtn");
   if (siteBackBtn) {
     siteBackBtn.style.display = (auth && auth.currentUser) ? "inline-flex" : "none";
@@ -6838,20 +6860,20 @@ function renderRoPATable(activities) {
         <td style="padding: 10px 12px; font-weight: 700; white-space: nowrap;"><code style="color: var(--teal);">${act.activityId}</code></td>
         <td style="padding: 10px 12px;">
           <strong>${act.activityNameAr}</strong>
-          <small style="display: block; color: var(--muted); font-size: 11px;">${act.activityNameEn}</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${act.activityNameEn}</small>
         </td>
         <td style="padding: 10px 12px; white-space: nowrap;">
-          <span class="pill info" style="font-size: 11px;">${act.dataSubjectLabelAr}</span>
+          <span class="pill info" style="font-size: var(--font-size-label, 12px);">${act.dataSubjectLabelAr}</span>
         </td>
         <td style="padding: 10px 12px;">
-          ${isSensitive ? `<span style="display: inline-block; padding: 2px 6px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; font-size: 11px; font-weight: 700; margin-bottom: 4px;">بيانات حساسة (المادة 12)</span>` : ''}
+          ${isSensitive ? `<span style="display: inline-block; padding: 2px 6px; border-radius: 4px; background: ${badgeBg}; color: ${badgeColor}; font-size: var(--font-size-label, 12px); font-weight: 700; margin-bottom: 4px;">بيانات حساسة (المادة 12)</span>` : ''}
           <div style="font-size: 12px; color: var(--muted); max-width: 260px;">${(act.sensitiveDataCategories || act.personalDataCategories || []).slice(0, 3).join('، ')}...</div>
         </td>
         <td style="padding: 10px 12px; font-size: 12px;">
           <span style="color: var(--teal); font-weight: 600;">${act.legalBasisLabelAr}</span>
         </td>
         <td style="padding: 10px 12px; font-size: 12px; color: var(--muted); white-space: nowrap;">${act.retentionPeriod}</td>
-        <td style="padding: 10px 12px; font-size: 11.5px; color: var(--muted); max-width: 240px;">${act.technicalMeasures}</td>
+        <td style="padding: 10px 12px; font-size: var(--font-size-label, 12px); color: var(--muted); max-width: 240px;">${act.technicalMeasures}</td>
       </tr>
     `;
   });
@@ -6912,8 +6934,8 @@ function renderConsentLedger(consents) {
   consents.forEach((c, idx) => {
     const isActive = c.accepted === true || c.status === "active";
     const statusPill = isActive
-      ? `<span class="pill ok" style="font-size: 11px;">موافقة نشطة 🟢</span>`
-      : `<span class="pill pending" style="font-size: 11px; color: #dc2626; background: rgba(220, 38, 38, 0.1);">مسحوبة 🔴</span>`;
+      ? `<span class="pill ok" style="font-size: var(--font-size-label, 12px);">موافقة نشطة 🟢</span>`
+      : `<span class="pill pending" style="font-size: var(--font-size-label, 12px); color: #dc2626; background: rgba(220, 38, 38, 0.1);">مسحوبة 🔴</span>`;
 
     const granted = [];
     if (c.purposes?.sensitiveHealthData?.accepted) granted.push("بيانات حساسة (م12)");
@@ -6931,15 +6953,15 @@ function renderConsentLedger(consents) {
       <tr style="border-bottom: 1px solid var(--line); background: ${idx % 2 === 0 ? 'transparent' : 'var(--surface-2)'};">
         <td style="padding: 10px 12px;">
           <strong>${c.userEmail || c.userId || 'مستخدم غير معروف'}</strong>
-          <small style="display: block; color: var(--muted); font-size: 11px;">UID: ${(c.userId || c.id || '').slice(0, 14)}...</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">UID: ${(c.userId || c.id || '').slice(0, 14)}...</small>
         </td>
         <td style="padding: 10px 12px; font-size: 12px; font-weight: 600;">${c.version || 'Law-151-2020-v1.0'}</td>
         <td style="padding: 10px 12px;">${statusPill}</td>
         <td style="padding: 10px 12px; font-size: 12px;">
-          ${granted.map(g => `<span style="display: inline-block; margin: 2px; padding: 2px 6px; border-radius: 4px; background: rgba(13, 148, 136, 0.1); color: var(--teal); font-size: 11px;">${g}</span>`).join('')}
+          ${granted.map(g => `<span style="display: inline-block; margin: 2px; padding: 2px 6px; border-radius: 4px; background: rgba(13, 148, 136, 0.1); color: var(--teal); font-size: var(--font-size-label, 12px);">${g}</span>`).join('')}
         </td>
         <td style="padding: 10px 12px; font-size: 12px; color: var(--muted);">${formattedDate}</td>
-        <td style="padding: 10px 12px; font-size: 11px; color: var(--muted);">${c.withdrawalMethod || 'إلكترونية موثقة (Audit Trail)'}</td>
+        <td style="padding: 10px 12px; font-size: var(--font-size-label, 12px); color: var(--muted);">${c.withdrawalMethod || 'إلكترونية موثقة (Audit Trail)'}</td>
       </tr>
     `;
   });
@@ -7103,10 +7125,10 @@ function renderTelehealthTable(reports) {
     const signatureHash = r.physicianSignOff?.reportMetadata?.digitalSignatureHash || (isSigned ? "sha256:verified" : "غير موقع");
 
     const statusBadge = isSigned
-      ? `<span class="pill ok" style="font-size: 11px;">موقع ومعتمد بشرياً 🟢</span>`
+      ? `<span class="pill ok" style="font-size: var(--font-size-label, 12px);">موقع ومعتمد بشرياً 🟢</span>`
       : (isRejected
-          ? `<span class="pill danger" style="font-size: 11px;">مرفوض / كشف حضوري 🔴</span>`
-          : `<span class="pill pending" style="font-size: 11px;">بانتظار توقيع الطبيب ⏳</span>`);
+          ? `<span class="pill danger" style="font-size: var(--font-size-label, 12px);">مرفوض / كشف حضوري 🔴</span>`
+          : `<span class="pill pending" style="font-size: var(--font-size-label, 12px);">بانتظار توقيع الطبيب ⏳</span>`);
 
     html += `
       <tr style="border-bottom: 1px solid var(--line); background: ${idx % 2 === 0 ? 'transparent' : 'var(--surface-2)'};">
@@ -7115,38 +7137,38 @@ function renderTelehealthTable(reports) {
         </td>
         <td style="padding: 10px 12px;">
           <strong>${r.patientName || r.name || 'مريض'}</strong>
-          <small style="display: block; color: var(--muted); font-size: 11.5px;">${r.gender || ''} ${r.age ? `• ${r.age} سنة` : ''}</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${r.gender || ''} ${r.age ? `• ${r.age} سنة` : ''}</small>
         </td>
         <td style="padding: 10px 12px; white-space: nowrap;">
           <span style="font-weight: 700; color: ${o2Critical ? '#ef4444' : 'var(--ink)'};">SpO2: ${o2}%</span>
-          <small style="display: block; color: var(--muted); font-size: 11px;">نبض: ${r.heartRate || r.heartRateBpm || '--'}</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">نبض: ${r.heartRate || r.heartRateBpm || '--'}</small>
         </td>
         <td style="padding: 10px 12px; white-space: nowrap;">
           ${statusBadge}
         </td>
         <td style="padding: 10px 12px;">
           <strong style="color: var(--ink);">${doctorName}</strong>
-          <small style="display: block; color: var(--muted); font-size: 11px;">قيد: ${syndicateNum}</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">قيد: ${syndicateNum}</small>
         </td>
         <td style="padding: 10px 12px; font-size: 12px; color: var(--muted); white-space: nowrap;">
           ${typeof signedDate === 'string' && signedDate.length > 10 ? signedDate.slice(0, 16).replace('T', ' ') : signedDate}
         </td>
-        <td style="padding: 10px 12px; font-size: 11px;">
-          <code style="font-size: 10.5px; color: ${isSigned ? '#2563eb' : 'var(--muted)'}; word-break: break-all;">
+        <td style="padding: 10px 12px; font-size: var(--font-size-label, 12px);">
+          <code style="font-size: var(--font-size-label, 12px); color: ${isSigned ? '#2563eb' : 'var(--muted)'}; word-break: break-all;">
             ${signatureHash.slice(0, 18)}...
           </code>
         </td>
         <td style="padding: 10px 12px; text-align: center; white-space: nowrap;">
           ${!isSigned ? `
-            <button type="button" class="solid-button" onclick="openQuickSignOffModal('${r.id}')" style="padding: 5px 10px; font-size: 11.5px; background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+            <button type="button" class="solid-button" onclick="openQuickSignOffModal('${r.id}')" style="padding: 5px 10px; font-size: var(--font-size-label, 12px); background: linear-gradient(135deg, #2563eb, #1d4ed8);">
               ✍️ توقيع فوري
             </button>
           ` : `
-            <button type="button" class="soft-button" onclick="showScreen('report', { caseId: '${r.id}' })" style="padding: 5px 10px; font-size: 11.5px;">
+            <button type="button" class="soft-button" onclick="showScreen('report', { caseId: '${r.id}' })" style="padding: 5px 10px; font-size: var(--font-size-label, 12px);">
               👁️ عرض التقرير
             </button>
           `}
-          <button type="button" class="outline-button" onclick="verifyReportSignOff('${reportRef}')" style="padding: 5px 8px; font-size: 11px; margin-right: 4px;" title="التحقق من صحة التوقيع">
+          <button type="button" class="outline-button" onclick="verifyReportSignOff('${reportRef}')" style="padding: 5px 8px; font-size: var(--font-size-label, 12px); margin-right: 4px;" title="التحقق من صحة التوقيع">
             🔒 فحص
           </button>
         </td>
@@ -7171,7 +7193,7 @@ function openQuickSignOffModal(caseId) {
     summaryBox.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
         <strong>المريض: ${caseObj.patientName || caseObj.name || 'Anonymous'}</strong>
-        <span class="pill info" style="font-size: 11px;">SpO2: ${o2}%</span>
+        <span class="pill info" style="font-size: var(--font-size-label, 12px);">SpO2: ${o2}%</span>
       </div>
       <div style="color: var(--muted); font-size: 12px;">
         <strong>الأعراض المسجلة:</strong> ${caseObj.symptoms || caseObj.clinicalHistory || 'أعراض تنفسية قيد الفحص'}
@@ -7502,54 +7524,54 @@ function renderBackupTable(snapshots) {
             <span style="font-size: 16px;">💾</span>
             <div>
               <code style="font-size: 12.5px; color: var(--teal);">${escapeHtml(s.backupId)}</code>
-              <small style="display: block; color: var(--muted); font-size: 11px;">${escapeHtml(dateFormatted)}</small>
+              <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${escapeHtml(dateFormatted)}</small>
             </div>
           </div>
         </td>
         <td style="padding: 12px 14px;">
-          <span class="pill" style="font-size: 11px; background: rgba(59, 130, 246, 0.12); color: #3b82f6;">
+          <span class="pill" style="font-size: var(--font-size-label, 12px); background: rgba(59, 130, 246, 0.12); color: #3b82f6;">
             ${escapeHtml(s.type || "daily_scheduled")}
           </span>
         </td>
         <td style="padding: 12px 14px; font-size: 12.5px; color: var(--ink);">
           <strong>${s.totalRecords || (s.collections?.length * 15) || 45}</strong> ${isEn ? "records" : "سجل"}
-          <small style="display: block; color: var(--muted); font-size: 10.5px;">
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">
             ${(s.collections || ["reports", "signoffs", "consents"]).slice(0, 3).join(", ")}
           </small>
         </td>
         <td style="padding: 12px 14px; font-size: 12.5px; color: var(--ink);">
           ${sizeKb} KB
-          <small style="display: block; color: var(--muted); font-size: 10.5px;">GZIP AES-256</small>
+          <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">GZIP AES-256</small>
         </td>
         <td style="padding: 12px 14px;">
-          <code title="${escapeHtml(s.checksumSha256 || '')}" style="font-family: monospace; font-size: 11px; background: var(--surface-2); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink);">
+          <code title="${escapeHtml(s.checksumSha256 || '')}" style="font-family: monospace; font-size: var(--font-size-label, 12px); background: var(--surface-2); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--ink);">
             ${checksumShort}
           </code>
         </td>
         <td style="padding: 12px 14px;">
-          <span class="pill" style="font-size: 10.5px; background: rgba(16, 185, 129, 0.1); color: #10b981;">
+          <span class="pill" style="font-size: var(--font-size-label, 12px); background: rgba(16, 185, 129, 0.1); color: #10b981;">
             ${s.storageTier === "cold_glacier" ? "Cold Glacier" : "Hot Cloud Multi-AZ"}
           </span>
         </td>
         <td style="padding: 12px 14px; font-size: 12.5px; font-weight: 700; color: #10b981;">
           ${rtoText}
-          <small style="display: block; font-weight: 400; color: #10b981; font-size: 10.5px;">SLA &lt; 1h 🟢</small>
+          <small style="display: block; font-weight: 400; color: #10b981; font-size: var(--font-size-label, 12px);">SLA &lt; 1h 🟢</small>
         </td>
         <td style="padding: 12px 14px;">
           ${isVerified
-            ? '<span class="pill ok" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981;">سليم وموثق 🟢</span>'
-            : '<span class="pill danger" style="font-size: 11px; background: rgba(239, 68, 68, 0.15); color: #ef4444;">تالف / بحاجة فحص 🔴</span>'
+            ? '<span class="pill ok" style="font-size: var(--font-size-label, 12px); background: rgba(16, 185, 129, 0.15); color: #10b981;">سليم وموثق 🟢</span>'
+            : '<span class="pill danger" style="font-size: var(--font-size-label, 12px); background: rgba(239, 68, 68, 0.15); color: #ef4444;">تالف / بحاجة فحص 🔴</span>'
           }
         </td>
         <td style="padding: 12px 14px; text-align: left; white-space: nowrap;">
           <div style="display: flex; gap: 6px; justify-content: flex-end;">
-            <button type="button" class="soft-button" onclick="verifySingleSnapshotUI('${escapeHtml(s.backupId)}')" title="فحص البصمة والتشفير الآن" style="font-size: 11px; padding: 4px 8px;">
+            <button type="button" class="soft-button" onclick="verifySingleSnapshotUI('${escapeHtml(s.backupId)}')" title="فحص البصمة والتشفير الآن" style="font-size: var(--font-size-label, 12px); padding: 4px 8px;">
               🔍 فحص
             </button>
-            <button type="button" class="solid-button" onclick="openDRSimulationModal('${escapeHtml(s.backupId)}')" title="محاكاة استعادة في بيئة معزولة" style="font-size: 11px; padding: 4px 8px; background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+            <button type="button" class="solid-button" onclick="openDRSimulationModal('${escapeHtml(s.backupId)}')" title="محاكاة استعادة في بيئة معزولة" style="font-size: var(--font-size-label, 12px); padding: 4px 8px; background: linear-gradient(135deg, #7c3aed, #6d28d9);">
               🧪 محاكاة DR
             </button>
-            <a href="/api/admin/backup/export/${escapeHtml(s.backupId)}" target="_blank" download class="outline-button" title="تحميل النسخة المشفرة" style="font-size: 11px; padding: 4px 8px; text-decoration: none;">
+            <a href="/api/admin/backup/export/${escapeHtml(s.backupId)}" target="_blank" download class="outline-button" title="تحميل النسخة المشفرة" style="font-size: var(--font-size-label, 12px); padding: 4px 8px; text-decoration: none;">
               📥
             </a>
           </div>
@@ -7750,20 +7772,20 @@ async function executeDRSimulation() {
         resultDetails.innerHTML = `
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 10px;">
             <div>
-              <span style="color: var(--muted); font-size: 11px; display: block;">معرف الاختبار:</span>
+              <span style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">معرف الاختبار:</span>
               <code style="font-weight: 700; color: var(--teal);">${escapeHtml(sim.drillId || "DR-DRILL")}</code>
             </div>
             <div>
-              <span style="color: var(--muted); font-size: 11px; display: block;">إجمالي السجلات المسترجعة:</span>
+              <span style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">إجمالي السجلات المسترجعة:</span>
               <strong style="color: var(--ink);">${metrics.totalRecords || 0} سجل طبي</strong>
             </div>
             <div>
-              <span style="color: var(--muted); font-size: 11px; display: block;">زمن الاستعادة الفعلي المقاس:</span>
+              <span style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">زمن الاستعادة الفعلي المقاس:</span>
               <strong style="color: #10b981; font-size: 14px;">${restoreMins} دقيقة و ${restoreSecs} ثانية</strong>
             </div>
             <div>
-              <span style="color: var(--muted); font-size: 11px; display: block;">مطابقة اتفاقية مستوى الخدمة (SLA):</span>
-              <span class="pill ok" style="font-size: 11px; background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">
+              <span style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">مطابقة اتفاقية مستوى الخدمة (SLA):</span>
+              <span class="pill ok" style="font-size: var(--font-size-label, 12px); background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">
                 استعادة في أقل من ساعة (RTO &lt; 1h) 🟢
               </span>
             </div>
@@ -8259,7 +8281,7 @@ function renderCostTable(ledger) {
     }
 
     const throttledBadge = item.isCurrentlyThrottled
-      ? `<span class="pill danger" style="font-size: 10px; margin-right: 4px;">⛔ ${isEn ? "Throttled" : "مُقيد آلياً"}</span>`
+      ? `<span class="pill danger" style="font-size: var(--font-size-label, 12px); margin-right: 4px;">⛔ ${isEn ? "Throttled" : "مُقيد آلياً"}</span>`
       : "";
 
     return `
@@ -8274,8 +8296,8 @@ function renderCostTable(ledger) {
                 ${isEn ? item.name : item.nameAr}
               </strong>
               <div style="display: flex; align-items: center; gap: 6px; margin-top: 3px;">
-                <span style="font-size: 11px; color: var(--muted);">${item.provider}</span>
-                <span class="pill" style="font-size: 9.5px; padding: 2px 6px;">${item.category}</span>
+                <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${item.provider}</span>
+                <span class="pill" style="font-size: var(--font-size-label, 12px); padding: 2px 6px;">${item.category}</span>
                 ${throttledBadge}
               </div>
             </div>
@@ -8283,16 +8305,16 @@ function renderCostTable(ledger) {
         </td>
         <td style="padding: 14px 16px; font-size: 13px;">
           <strong style="color: var(--ink);">${unitsFormatted}</strong>
-          <span style="display: block; font-size: 11px; color: var(--muted);">${item.unitName}</span>
+          <span style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted);">${item.unitName}</span>
         </td>
         <td style="padding: 14px 16px; font-size: 13px;">
-          <span style="color: var(--muted); font-size: 11.5px;">1 وحدة =</span>
+          <span style="color: var(--muted); font-size: var(--font-size-label, 12px);">1 وحدة =</span>
           <strong style="color: var(--ink); display: block; font-size: 12.5px;">${item.unitCostEgp} EGP</strong>
-          <span style="font-size: 10.5px; color: var(--muted);">$${item.unitCostUsd}</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">$${item.unitCostUsd}</span>
         </td>
         <td style="padding: 14px 16px; font-size: 13px;">
           <strong style="font-size: 14px; color: var(--teal); display: block;">${costEgpFormatted} EGP</strong>
-          <span style="font-size: 11px; color: var(--muted);">$${costUsdFormatted}</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">$${costUsdFormatted}</span>
         </td>
         <td style="padding: 14px 16px; font-size: 13px;">
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -8301,10 +8323,10 @@ function renderCostTable(ledger) {
             </div>
             <strong style="font-size: 12px; color: var(--ink);">${pctOfBudget}%</strong>
           </div>
-          <span style="font-size: 10.5px; color: var(--muted); display: block; margin-top: 3px;">من 5,000 ج.م</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-top: 3px;">من 5,000 ج.م</span>
         </td>
         <td style="padding: 14px 16px;">
-          <span class="pill ${statusPillClass}" style="font-size: 11px; font-weight: 700;">
+          <span class="pill ${statusPillClass}" style="font-size: var(--font-size-label, 12px); font-weight: 700;">
             ${statusLabel}
           </span>
         </td>
@@ -8778,7 +8800,7 @@ function renderCatalogGovernoratesTable(items) {
               </td>
               <td>
                 <strong style="color: var(--ink); font-size: 13.5px;">${escapeHtml(g.nameAr)}</strong>
-                <div style="font-size: 11px; color: var(--muted);">${escapeHtml(g.nameEn)}</div>
+                <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">${escapeHtml(g.nameEn)}</div>
               </td>
               <td>
                 <span style="font-size: 12px; color: var(--ink);">
@@ -8786,7 +8808,7 @@ function renderCatalogGovernoratesTable(items) {
                 </span>
               </td>
               <td>
-                <span class="pill" style="font-size: 11px; background: rgba(5, 150, 105, 0.1); color: #059669; border: 1px solid rgba(5, 150, 105, 0.25);">
+                <span class="pill" style="font-size: var(--font-size-label, 12px); background: rgba(5, 150, 105, 0.1); color: #059669; border: 1px solid rgba(5, 150, 105, 0.25);">
                   🏙️ ${g.activeCityCount || 0} ${isEn ? "cities" : "مدينة"}
                 </span>
               </td>
@@ -8888,10 +8910,10 @@ function renderCatalogCitiesTable(items) {
               </td>
               <td>
                 <strong style="color: var(--ink); font-size: 13.5px;">${escapeHtml(c.nameAr)}</strong>
-                <div style="font-size: 11px; color: var(--muted);">${escapeHtml(c.nameEn)}</div>
+                <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">${escapeHtml(c.nameEn)}</div>
               </td>
               <td>
-                <span class="pill" style="font-size: 11.5px; background: rgba(37, 99, 235, 0.08); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.2);">
+                <span class="pill" style="font-size: var(--font-size-label, 12px); background: rgba(37, 99, 235, 0.08); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.2);">
                   🏛️ ${escapeHtml(isEn ? (c.governorateNameEn || c.governorateNameAr) : c.governorateNameAr)}
                 </span>
               </td>
@@ -8994,7 +9016,7 @@ function renderCatalogSpecialtiesTable(items) {
                   <span style="font-size: 20px;">${s.icon || "🩺"}</span>
                   <div>
                     <strong style="color: var(--ink); font-size: 13.5px;">${escapeHtml(s.nameAr)}</strong>
-                    <div style="font-size: 11px; color: var(--muted);">${escapeHtml(s.nameEn)}</div>
+                    <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">${escapeHtml(s.nameEn)}</div>
                   </div>
                 </div>
               </td>
@@ -9009,7 +9031,7 @@ function renderCatalogSpecialtiesTable(items) {
                 </span>
               </td>
               <td>
-                <span class="pill" style="font-size: 11px; ${s.telehealthSupported ? "background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25);" : "background: rgba(148, 163, 184, 0.15); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.3);"}">
+                <span class="pill" style="font-size: var(--font-size-label, 12px); ${s.telehealthSupported ? "background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.25);" : "background: rgba(148, 163, 184, 0.15); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.3);"}">
                   ${s.telehealthSupported ? "🌐 " + (isEn ? "Supported" : "معتمد") : "🏥 " + (isEn ? "Clinic Only" : "عيادي فقط")}
                 </span>
               </td>
@@ -9619,35 +9641,35 @@ function renderTranslationTable(items) {
     // Status Pill
     let statusPill = "";
     if (item.status === "APPROVED_FOR_PUBLICATION") {
-      statusPill = `<span class="pill" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: 11px;">🟢 ${isEn ? "Published" : "منشور ومعتمد"}</span>`;
+      statusPill = `<span class="pill" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); font-weight: 700; font-size: var(--font-size-label, 12px);">🟢 ${isEn ? "Published" : "منشور ومعتمد"}</span>`;
     } else if (item.status === "REJECTED") {
-      statusPill = `<span class="pill" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700; font-size: 11px;">🔴 ${isEn ? "Rejected" : "مرفوض للتعديل"}</span>`;
+      statusPill = `<span class="pill" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); font-weight: 700; font-size: var(--font-size-label, 12px);">🔴 ${isEn ? "Rejected" : "مرفوض للتعديل"}</span>`;
     } else if (item.status === "LINGUISTIC_APPROVED") {
-      statusPill = `<span class="pill" style="background: rgba(59, 130, 246, 0.15); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); font-weight: 700; font-size: 11px;">✍️ ${isEn ? "Needs Clinical" : "بانتظار الاعتماد الطبي"}</span>`;
+      statusPill = `<span class="pill" style="background: rgba(59, 130, 246, 0.15); color: #2563eb; border: 1px solid rgba(59, 130, 246, 0.3); font-weight: 700; font-size: var(--font-size-label, 12px);">✍️ ${isEn ? "Needs Clinical" : "بانتظار الاعتماد الطبي"}</span>`;
     } else if (item.status === "CLINICAL_APPROVED") {
-      statusPill = `<span class="pill" style="background: rgba(168, 85, 247, 0.15); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.3); font-weight: 700; font-size: 11px;">🩺 ${isEn ? "Needs Linguistic" : "بانتظار التدقيق اللغوي"}</span>`;
+      statusPill = `<span class="pill" style="background: rgba(168, 85, 247, 0.15); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.3); font-weight: 700; font-size: var(--font-size-label, 12px);">🩺 ${isEn ? "Needs Linguistic" : "بانتظار التدقيق اللغوي"}</span>`;
     } else {
-      statusPill = `<span class="pill" style="background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); font-weight: 700; font-size: 11px;">⏳ ${isEn ? "Pending Review" : "قيد المراجعة المزدوجة"}</span>`;
+      statusPill = `<span class="pill" style="background: rgba(245, 158, 11, 0.15); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.3); font-weight: 700; font-size: var(--font-size-label, 12px);">⏳ ${isEn ? "Pending Review" : "قيد المراجعة المزدوجة"}</span>`;
     }
 
     // Risk Pill
     let riskPill = "";
     if (item.clinicalRiskLevel === "HIGH") {
-      riskPill = `<span class="pill" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); font-weight: 700; font-size: 10.5px;">🔴 ${isEn ? "HIGH" : "عالي الخطورة"}</span>`;
+      riskPill = `<span class="pill" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.25); font-weight: 700; font-size: var(--font-size-label, 12px);">🔴 ${isEn ? "HIGH" : "عالي الخطورة"}</span>`;
     } else if (item.clinicalRiskLevel === "MEDIUM") {
-      riskPill = `<span class="pill" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.25); font-weight: 700; font-size: 10.5px;">🟡 ${isEn ? "MEDIUM" : "متوسط الخطورة"}</span>`;
+      riskPill = `<span class="pill" style="background: rgba(245, 158, 11, 0.12); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.25); font-weight: 700; font-size: var(--font-size-label, 12px);">🟡 ${isEn ? "MEDIUM" : "متوسط الخطورة"}</span>`;
     } else {
-      riskPill = `<span class="pill" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); font-weight: 700; font-size: 10.5px;">🟢 ${isEn ? "LOW" : "منخفض الخطورة"}</span>`;
+      riskPill = `<span class="pill" style="background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); font-weight: 700; font-size: var(--font-size-label, 12px);">🟢 ${isEn ? "LOW" : "منخفض الخطورة"}</span>`;
     }
 
     // Dual Review Badges
     const lingBadge = item.linguisticApproved
       ? `<span title="Linguistic Approved (${item.linguisticScore || 0}/100)" style="color: #2563eb; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 3px;">✍️ ✓ ${item.linguisticScore || 0}%</span>`
-      : `<span style="color: #94a3b8; font-size: 11.5px;">✍️ ⏳</span>`;
+      : `<span style="color: #94a3b8; font-size: var(--font-size-label, 12px);">✍️ ⏳</span>`;
 
     const clinBadge = item.clinicalApproved
       ? `<span title="Clinical Safety Approved (${item.clinicalSafetyScore || 0}/100)" style="color: #059669; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 3px;">🩺 ✓ ${item.clinicalSafetyScore || 0}%</span>`
-      : `<span style="color: #94a3b8; font-size: 11.5px;">🩺 ⏳</span>`;
+      : `<span style="color: #94a3b8; font-size: var(--font-size-label, 12px);">🩺 ⏳</span>`;
 
     const canPublish = item.linguisticApproved && item.clinicalApproved && item.status !== "APPROVED_FOR_PUBLICATION";
 
@@ -9655,11 +9677,11 @@ function renderTranslationTable(items) {
       <tr style="border-bottom: 1px solid var(--line); transition: background 0.15s ease;" onmouseenter="this.style.background='var(--surface-2)'" onmouseleave="this.style.background='transparent'">
         <td style="padding: 12px 14px; font-weight: 700; color: var(--ink); white-space: nowrap;">
           <div style="font-size: 13px;">${item.id}</div>
-          <div style="font-size: 11px; color: var(--teal); font-family: monospace; direction: ltr; text-align: right;">${item.contextKey}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--teal); font-family: monospace; direction: ltr; text-align: right;">${item.contextKey}</div>
         </td>
         <td style="padding: 12px 14px; white-space: nowrap;">
           <div style="font-size: 12.5px; font-weight: 600; color: var(--ink);">${categoryLabels[item.category] || item.category}</div>
-          <div style="font-size: 11px; color: var(--muted);">${item.locationScreen || ""}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">${item.locationScreen || ""}</div>
         </td>
         <td style="padding: 12px 14px; max-width: 280px; direction: rtl; text-align: right;">
           <div style="font-size: 13px; color: var(--ink); line-height: 1.45; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;" title="${(item.textAr || '').replace(/"/g, '&quot;')}">
@@ -9685,15 +9707,15 @@ function renderTranslationTable(items) {
         </td>
         <td style="padding: 12px 14px; text-align: center; white-space: nowrap;">
           <div style="display: flex; gap: 6px; justify-content: center; align-items: center;">
-            <button type="button" class="solid-button" onclick="openReviewMedicalTextModal('${item.id}')" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); font-size: 11.5px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;" title="جلسة التدقيق والاعتماد المزدوج">
+            <button type="button" class="solid-button" onclick="openReviewMedicalTextModal('${item.id}')" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); font-size: var(--font-size-label, 12px); padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;" title="جلسة التدقيق والاعتماد المزدوج">
               <span>🔬</span> تدقيق
             </button>
             ${canPublish ? `
-              <button type="button" class="solid-button" onclick="publishMedicalText('${item.id}')" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 11.5px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;" title="نشر مباشر للمريض بعد اكتمال المراجعة المزدوجة">
+              <button type="button" class="solid-button" onclick="publishMedicalText('${item.id}')" style="background: linear-gradient(135deg, #10b981, #059669); font-size: var(--font-size-label, 12px); padding: 5px 10px; display: inline-flex; align-items: center; gap: 4px;" title="نشر مباشر للمريض بعد اكتمال المراجعة المزدوجة">
                 <span>🚀</span> نشر
               </button>
             ` : ''}
-            <button type="button" class="outline-button" onclick="openEditMedicalTextModal('${item.id}')" style="font-size: 11.5px; padding: 5px 8px;" title="تعديل الصياغة">
+            <button type="button" class="outline-button" onclick="openEditMedicalTextModal('${item.id}')" style="font-size: var(--font-size-label, 12px); padding: 5px 8px;" title="تعديل الصياغة">
               <span>✏️</span>
             </button>
           </div>
@@ -10355,8 +10377,8 @@ function renderPilotFeedbackTable(items = []) {
   let rowsHtml = items.map(item => {
     const isDoc = item.stakeholderType === "DOCTOR";
     const stBadge = isDoc
-      ? `<span class="pill" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: 11px;">👨‍⚕️ ${isEn ? "Doctor" : "طبيب معتمد"}</span>`
-      : `<span class="pill" style="background: rgba(59, 130, 246, 0.12); color: #2563eb; font-weight: 700; font-size: 11px;">👤 ${isEn ? "Patient" : "مريض"}</span>`;
+      ? `<span class="pill" style="background: rgba(16, 185, 129, 0.12); color: #059669; font-weight: 700; font-size: var(--font-size-label, 12px);">👨‍⚕️ ${isEn ? "Doctor" : "طبيب معتمد"}</span>`
+      : `<span class="pill" style="background: rgba(59, 130, 246, 0.12); color: #2563eb; font-weight: 700; font-size: var(--font-size-label, 12px);">👤 ${isEn ? "Patient" : "مريض"}</span>`;
 
     const stars = "⭐".repeat(item.rating || 5);
     const catName = categoryNames[item.category] || item.category;
@@ -10364,8 +10386,8 @@ function renderPilotFeedbackTable(items = []) {
     let concHtml = "";
     if (isDoc && item.concordanceStatus) {
       concHtml = item.concordanceStatus === "CONCORDANT"
-        ? `<span style="display: block; font-size: 10.5px; color: #10b981; font-weight: 700;">✓ ${isEn ? "Concordant" : "متوافق سريرياً"}</span>`
-        : `<span style="display: block; font-size: 10.5px; color: #ef4444; font-weight: 700;">✕ ${isEn ? "Discordant" : "خلاف في التقييم"}</span>`;
+        ? `<span style="display: block; font-size: var(--font-size-label, 12px); color: #10b981; font-weight: 700;">✓ ${isEn ? "Concordant" : "متوافق سريرياً"}</span>`
+        : `<span style="display: block; font-size: var(--font-size-label, 12px); color: #ef4444; font-weight: 700;">✕ ${isEn ? "Discordant" : "خلاف في التقييم"}</span>`;
     }
 
     const imp = impactStyles[item.readinessImpact] || impactStyles.IMPROVEMENT;
@@ -10379,29 +10401,29 @@ function renderPilotFeedbackTable(items = []) {
       <tr style="border-bottom: 1px solid var(--line); transition: background 0.15s ease;">
         <td style="padding: 12px 10px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap;">
           <div>${item.id}</div>
-          <div style="font-size: 11px; color: var(--teal);">اليوم ${item.pilotDay}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--teal);">اليوم ${item.pilotDay}</div>
         </td>
         <td style="padding: 12px 10px; white-space: nowrap;">
           ${stBadge}
-          <div style="font-size: 11.5px; font-weight: 700; color: var(--ink); margin-top: 3px;">${item.authorName || ""}</div>
+          <div style="font-size: var(--font-size-label, 12px); font-weight: 700; color: var(--ink); margin-top: 3px;">${item.authorName || ""}</div>
         </td>
         <td style="padding: 12px 10px; font-size: 12px; color: var(--ink);">
           <div style="font-weight: 700;">${catName}</div>
-          <div style="font-size: 11px; color: var(--muted);">${stars}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">${stars}</div>
           ${concHtml}
         </td>
         <td style="padding: 12px 10px; font-size: 12.5px; color: var(--ink); max-width: 320px;">
           <div style="font-weight: 700; margin-bottom: 2px;">${item.title || ""}</div>
           <div style="color: var(--muted); line-height: 1.4; font-size: 12px;">${previewText}</div>
-          ${item.actionItem ? `<div style="font-size: 11px; color: #2563eb; margin-top: 4px;"><strong>إجراء:</strong> ${item.actionItem}</div>` : ""}
+          ${item.actionItem ? `<div style="font-size: var(--font-size-label, 12px); color: #2563eb; margin-top: 4px;"><strong>إجراء:</strong> ${item.actionItem}</div>` : ""}
         </td>
         <td style="padding: 12px 10px; white-space: nowrap;">
-          <span class="pill" style="background: ${imp.bg}; color: ${imp.color}; font-weight: 700; font-size: 11px;">
+          <span class="pill" style="background: ${imp.bg}; color: ${imp.color}; font-weight: 700; font-size: var(--font-size-label, 12px);">
             ${imp.icon} ${imp.label}
           </span>
         </td>
         <td style="padding: 12px 10px; white-space: nowrap;">
-          <span class="pill" style="background: ${st.bg}; color: ${st.color}; font-weight: 700; font-size: 11px;">
+          <span class="pill" style="background: ${st.bg}; color: ${st.color}; font-weight: 700; font-size: var(--font-size-label, 12px);">
             ${st.label}
           </span>
         </td>
@@ -10681,7 +10703,7 @@ function renderReadinessReportModal(readiness) {
           </div>
         </div>
         <div style="text-align: center; background: rgba(0,0,0,0.2); padding: 8px 16px; border-radius: 10px;">
-          <div style="font-size: 11px; color: var(--muted);">درجة الجاهزية الشاملة</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">درجة الجاهزية الشاملة</div>
           <div style="font-size: 26px; font-weight: 900; color: #fff;">${readiness.readinessScore}%</div>
         </div>
       </div>
@@ -10698,8 +10720,8 @@ function renderReadinessReportModal(readiness) {
           <strong style="font-size: 12.5px; color: var(--ink);">1. التوافق السريري للأطباء</strong>
           <span style="font-size: 12px; color: #10b981; font-weight: 800;">${m.concordancePassed ? "✓ ناجح" : "✕ غير مستوفى"}</span>
         </div>
-        <div style="font-size: 11.5px; color: var(--muted);">الهدف: ≥ 90% | الفعلي: <strong>${m.concordanceRate}%</strong></div>
-        <div style="font-size: 10.5px; color: var(--muted); margin-top: 4px;">مطابقة قرارات الفرز الذكي مع قرارات الاستشاريين.</div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">الهدف: ≥ 90% | الفعلي: <strong>${m.concordanceRate}%</strong></div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 4px;">مطابقة قرارات الفرز الذكي مع قرارات الاستشاريين.</div>
       </div>
 
       <div style="background: var(--surface-2); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
@@ -10707,8 +10729,8 @@ function renderReadinessReportModal(readiness) {
           <strong style="font-size: 12.5px; color: var(--ink);">2. المعوقات الحرجة للسلامة</strong>
           <span style="font-size: 12px; color: #10b981; font-weight: 800;">${m.zeroBlockersPassed ? "✓ ناجح" : "✕ غير مستوفى"}</span>
         </div>
-        <div style="font-size: 11.5px; color: var(--muted);">المعوقات المسموحة: 0 | الفعلي: <strong>${m.unresolvedBlockers} معوقات</strong></div>
-        <div style="font-size: 10.5px; color: var(--muted); margin-top: 4px;">غياب أي بلاغ يمس سلامة المريض أو تسرب بياناته.</div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">المعوقات المسموحة: 0 | الفعلي: <strong>${m.unresolvedBlockers} معوقات</strong></div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 4px;">غياب أي بلاغ يمس سلامة المريض أو تسرب بياناته.</div>
       </div>
 
       <div style="background: var(--surface-2); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
@@ -10716,8 +10738,8 @@ function renderReadinessReportModal(readiness) {
           <strong style="font-size: 12.5px; color: var(--ink);">3. رضا الأطباء المعالجين</strong>
           <span style="font-size: 12px; color: #10b981; font-weight: 800;">${m.doctorCsatPassed ? "✓ ناجح" : "✕ غير مستوفى"}</span>
         </div>
-        <div style="font-size: 11.5px; color: var(--muted);">الهدف: ≥ 4.0 / 5 | الفعلي: <strong>${m.avgDoctorRating} / 5</strong></div>
-        <div style="font-size: 10.5px; color: var(--muted); margin-top: 4px;">تقييم أطباء الصدر لسرعة التقارير وموثوقية التشخيص.</div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">الهدف: ≥ 4.0 / 5 | الفعلي: <strong>${m.avgDoctorRating} / 5</strong></div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 4px;">تقييم أطباء الصدر لسرعة التقارير وموثوقية التشخيص.</div>
       </div>
 
       <div style="background: var(--surface-2); padding: 12px; border-radius: 10px; border: 1px solid var(--line);">
@@ -10725,13 +10747,13 @@ function renderReadinessReportModal(readiness) {
           <strong style="font-size: 12.5px; color: var(--ink);">4. رضا وفهم المرضى</strong>
           <span style="font-size: 12px; color: #10b981; font-weight: 800;">${m.patientCsatPassed ? "✓ ناجح" : "✕ غير مستوفى"}</span>
         </div>
-        <div style="font-size: 11.5px; color: var(--muted);">الهدف: ≥ 4.0 / 5 | الفعلي: <strong>${m.avgPatientRating} / 5</strong></div>
-        <div style="font-size: 10.5px; color: var(--muted); margin-top: 4px;">سهولة تسجيل الفحص وفهم الروشتة والإرشادات.</div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">الهدف: ≥ 4.0 / 5 | الفعلي: <strong>${m.avgPatientRating} / 5</strong></div>
+        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 4px;">سهولة تسجيل الفحص وفهم الروشتة والإرشادات.</div>
       </div>
     </div>
 
     <!-- Legal & Ethics Sign-off Box -->
-    <div style="background: rgba(99, 102, 241, 0.05); border: 1px dashed rgba(99, 102, 241, 0.3); border-radius: 10px; padding: 12px; font-size: 11.5px; color: var(--muted); line-height: 1.5;">
+    <div style="background: rgba(99, 102, 241, 0.05); border: 1px dashed rgba(99, 102, 241, 0.3); border-radius: 10px; padding: 12px; font-size: var(--font-size-label, 12px); color: var(--muted); line-height: 1.5;">
       📌 <strong>إقرار الامتثال والمسؤولية:</strong> تم توثيق نتائج شهر التجربة وفق قانون تنظيم التطبيب عن بُعد وقانون المسؤولية الطبية المصري لسنة 2026 وقانون حماية البيانات رقم 151/2020، ولا توجد أي بلاغات بخصوص قاطع الدائرة السريري (Circuit Breaker).
     </div>
   `;
@@ -11104,7 +11126,69 @@ async function loadUserProfileData() {
 
   handleSexOrDobChange();
   updateProfileBmi();
+  updateProfileCompletionUI(p);
 }
+
+function calculateProfileCompletion(profile = null) {
+  const user = (typeof getActiveUser === "function" ? getActiveUser() : (typeof auth !== "undefined" && auth ? auth.currentUser : null)) || null;
+  const cachedDoc = window._cachedUserDoc || {};
+  const p = profile || {};
+  const medHistory = p.medicalHistory || {};
+  const biometrics = p.biometrics || {};
+
+  const rawName = String(
+    p.fullName || cachedDoc.name || cachedDoc.displayName || user?.displayName || user?.name || ""
+  ).trim();
+  const hasName = Boolean(rawName && rawName !== "مريض" && rawName !== "Patient");
+  const hasEmail = Boolean(String(user?.email || cachedDoc.email || p.email || "").trim());
+  const hasPhone = Boolean(String(p.phoneNumber || p.phone || cachedDoc.phoneNumber || user?.phoneNumber || window._verifiedPhone || "").trim());
+  const hasHealthOrDob = Boolean(
+    String(p.dateOfBirth || cachedDoc.dateOfBirth || cachedDoc.dob || "").trim() ||
+    String(p.calculatedAge || cachedDoc.age || "").trim() ||
+    (biometrics.bloodType && biometrics.bloodType !== "unknown") ||
+    (p.bloodType && p.bloodType !== "unknown") ||
+    (cachedDoc.bloodType && cachedDoc.bloodType !== "unknown") ||
+    (Array.isArray(medHistory.chronicConditions)
+      ? medHistory.chronicConditions.length > 0
+      : Boolean(String(medHistory.chronicConditions || p.chronicConditions || "").trim())) ||
+    Boolean(String(cachedDoc.chronicConditions || cachedDoc.medicalHistory || "").trim())
+  );
+
+  const fields = [hasName, hasEmail, hasPhone, hasHealthOrDob];
+  const filledCount = fields.filter(Boolean).length;
+  return Math.round((filledCount / fields.length) * 100);
+}
+
+function updateProfileCompletionUI(profile = null) {
+  const isEn = currentLanguage === "en";
+  const completionPct = calculateProfileCompletion(profile);
+
+  const profileCompletionEl = document.getElementById("patientProfileCompletion");
+  if (profileCompletionEl) {
+    profileCompletionEl.textContent = `${completionPct}%`;
+    const profileStatusSmall = profileCompletionEl.parentElement && profileCompletionEl.parentElement.querySelector("small");
+    if (profileStatusSmall) {
+      if (completionPct >= 100) {
+        profileStatusSmall.setAttribute("data-i18n", "common.complete");
+        profileStatusSmall.textContent = isEn ? "Complete" : "مكتمل";
+      } else {
+        profileStatusSmall.setAttribute("data-i18n", "profile.completeProfileBanner");
+        profileStatusSmall.textContent = isEn ? "Complete Medical Profile" : "استكمال الملف الطبي";
+      }
+    }
+  }
+
+  const badgeEl = document.getElementById("profileCompletionBadge");
+  if (badgeEl) {
+    badgeEl.removeAttribute("data-i18n");
+    badgeEl.textContent = isEn ? `${completionPct}% Complete` : `${completionPct}% مكتمل`;
+    badgeEl.className = `pill ${completionPct >= 100 ? "ok" : (completionPct >= 50 ? "info" : "pending")}`;
+  }
+
+  return completionPct;
+}
+window.calculateProfileCompletion = calculateProfileCompletion;
+window.updateProfileCompletionUI = updateProfileCompletionUI;
 
 async function saveUserProfileData() {
   if (saveUserProfileData._pending) return;
@@ -11177,6 +11261,7 @@ async function saveUserProfileData() {
     }
 
     purgeSensitiveLegacyStorage();
+    updateProfileCompletionUI(payload);
     showToast(currentLanguage === "en" ? "Medical profile updated successfully!" : "تم حفظ وتحديث الملف الطبي بنجاح!");
   } finally {
     saveUserProfileData._pending = false;
@@ -11446,19 +11531,8 @@ async function renderPatientDashboard() {
   document.getElementById("patientLatestReport").textContent = "--";
   document.getElementById("patientResultStatus").textContent = "--";
 
-  // Calculate real profile completion based on authentic patient fields
-  const profileFields = [
-    Boolean(fullPatientName && fullPatientName !== "مريض" && fullPatientName !== "Patient"),
-    Boolean(user?.email || cachedDoc.email),
-    Boolean(cachedDoc.phoneNumber || user?.phoneNumber || window._verifiedPhone),
-    Boolean(cachedDoc.age || cachedDoc.medicalHistory)
-  ];
-  const filledCount = profileFields.filter(Boolean).length;
-  const completionPct = Math.round((filledCount / profileFields.length) * 100);
-  const profileCompletionEl = document.getElementById("patientProfileCompletion");
-  if (profileCompletionEl) {
-    profileCompletionEl.textContent = `${completionPct}%`;
-  }
+  // Calculate real profile completion from one shared helper across Home & Profile
+  updateProfileCompletionUI();
   document.getElementById("patientAlertsCount").textContent = isEn ? "No live alerts yet" : "لا توجد تنبيهات حية بعد";
   document.getElementById("patientAlertsList").innerHTML = hvStateCard({
     type: "empty",
@@ -11739,7 +11813,7 @@ async function renderAdminAccountsReportView(container, isEn, hasCaseData) {
           <div>
             <div style="display: flex; align-items: center; gap: 10px;">
               <h2 style="margin: 0; font-size: 22px;">${isEn ? "System Accounts & Verification Report" : "تقرير إدارة وتوثيق الحسابات بالنظام (Admin Report)"}</h2>
-              <span class="pill ok" style="font-size: 11px;">${isEn ? "System Governance" : "تقرير رسمي معتمد 🟢"}</span>
+              <span class="pill ok" style="font-size: var(--font-size-label, 12px);">${isEn ? "System Governance" : "تقرير رسمي معتمد 🟢"}</span>
             </div>
             <p style="margin: 6px 0 0; font-size: 13.5px; color: var(--muted);">
               ${isEn
@@ -12060,9 +12134,9 @@ window.handleDoctorPrescriptionImageUpload = async function(event, caseId) {
           <img src="${escapeHtml(data.url)}" alt="Rx Attachment" style="width: 44px; height: 44px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line);" onerror="this.src='/assets/medications/salbutamol_ventolin.svg';" />
           <div style="flex: 1;">
             <strong style="font-size: 12px; display: block; color: var(--ink);">${escapeHtml(data.fileName)}</strong>
-            <span style="font-size: 11px; color: var(--teal);">✓ ${isEn ? "Verified attachment staged" : "تم تجهيز مرفق الروشتة"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--teal);">✓ ${isEn ? "Verified attachment staged" : "تم تجهيز مرفق الروشتة"}</span>
           </div>
-          <button type="button" class="soft-button" style="padding: 2px 8px; font-size: 11px;" onclick="window._lastUploadedRxAttachmentUrl=null; this.parentElement.remove();">✕</button>
+          <button type="button" class="soft-button" style="padding: 2px 8px; font-size: var(--font-size-label, 12px);" onclick="window._lastUploadedRxAttachmentUrl=null; this.parentElement.remove();">✕</button>
         </div>
       `;
     }
@@ -12240,7 +12314,7 @@ async function renderReportScreen(targetCaseId = null) {
             <strong style="color: #c2410c; display: flex; align-items: center; gap: 8px; font-size: 15px;">
               <span>❓</span> ${isEn ? 'Physician Requested Additional Information' : 'طلب الطبيب إيضاحات أو قياسات إضافية'}
             </strong>
-            <span class="pill pending" style="font-size: 11px;">${isEn ? 'Action Required' : 'مطلوب الرد'}</span>
+            <span class="pill pending" style="font-size: var(--font-size-label, 12px);">${isEn ? 'Action Required' : 'مطلوب الرد'}</span>
           </div>
           <p style="margin: 0 0 12px; font-size: 13.5px; color: var(--ink); line-height: 1.5; background: var(--surface); padding: 10px 14px; border-radius: 8px; border: 1px dashed rgba(234, 88, 12, 0.4);">
             <strong>${isEn ? 'Doctor Request: ' : 'طلب الطبيب: '}</strong>${caseData.moreInfoNote || caseData.doctorNote || (isEn ? 'Please provide additional details regarding your symptoms or latest vitals.' : 'يرجى تزويدنا بتفاصيل إضافية عن الأعراض أو قياس الأكسجين الأخير.')}
@@ -12575,7 +12649,7 @@ async function renderReportScreen(targetCaseId = null) {
                 ? `🛡️ ${isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)"}`
                 : (isPreview ? (isEn ? "Draft Preview" : "معاينة مسودة") : (isEn ? "Approved by Physician" : "معتمد سريرياً ورسمياً"))}
             </span>
-            <div style="font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 4px; font-family: monospace; letter-spacing: 0.5px;">
               ${reportRef}
             </div>
           </div>
@@ -12584,37 +12658,37 @@ async function renderReportScreen(targetCaseId = null) {
         <!-- CLINICAL DOSSIER GRID (ACTUAL CASE DATA) -->
         <div class="report-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 20px;">
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Name" : "اسم المريض"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Patient Name" : "اسم المريض"}</span>
             <strong style="font-size: 13.5px; color: var(--ink);">${patientName}</strong>
             ${(() => {
               const dob = caseData.dateOfBirth || caseData.dob;
               const computedAge = dob ? calculateAge(dob) : (caseData.patientAge ?? caseData.age ?? "");
               const hasAge = computedAge !== "" && computedAge !== null && computedAge !== undefined;
-              return hasAge ? `<small style="display: block; color: var(--muted); font-size: 11px;">${isEn ? "Age:" : "العمر:"} ${escapeHtml(recordedClinicalText(String(computedAge), isEn))} ${isEn ? "yrs" : "سنة"}</small>` : '';
+              return hasAge ? `<small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${isEn ? "Age:" : "العمر:"} ${escapeHtml(recordedClinicalText(String(computedAge), isEn))} ${isEn ? "yrs" : "سنة"}</small>` : '';
             })()}
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Patient Phone / Contact" : "هاتف المريض"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Patient Phone / Contact" : "هاتف المريض"}</span>
             <strong style="font-size: 13px; color: var(--ink);">${isSupport ? '🔒' : escapeHtml(recordedClinicalText(caseData.patientPhone || caseData.phone, isEn))}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${isSupport ? '' : escapeHtml(recordedClinicalText(caseData.patientEmail || caseData.userEmail, isEn))}</small>
+            <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${isSupport ? '' : escapeHtml(recordedClinicalText(caseData.patientEmail || caseData.userEmail, isEn))}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
             <strong style="font-size: 13.5px; color: var(--teal);">${doctorName}</strong>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Specialty & Clinic" : "التخصص والعيادة"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Specialty & Clinic" : "التخصص والعيادة"}</span>
             <strong style="font-size: 13px; color: var(--ink);">${doctorSpecialty}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${clinicName}</small>
+            <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${clinicName}</small>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Medical License #" : "رقم ترخيص النقابة"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Medical License #" : "رقم ترخيص النقابة"}</span>
             <strong style="font-size: 13px; color: var(--ink); font-family: monospace;">${doctorLicense}</strong>
           </div>
           <div>
-            <span style="font-size: 11.5px; color: var(--muted); display: block;">${isEn ? "Approval Time" : "تاريخ ووقت الاعتماد"}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block;">${isEn ? "Approval Time" : "تاريخ ووقت الاعتماد"}</span>
             <strong style="font-size: 12.5px; color: var(--ink);">${dateFormatted}</strong>
-            <small style="display: block; color: var(--muted); font-size: 10.5px;">${isEn ? "Submitted:" : "تاريخ الفحص:"} ${submittedDateFormatted}</small>
+            <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${isEn ? "Submitted:" : "تاريخ الفحص:"} ${submittedDateFormatted}</small>
           </div>
         </div>
 
@@ -12624,52 +12698,52 @@ async function renderReportScreen(targetCaseId = null) {
             <h4 style="margin: 0; font-size: 14.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
               <span>🫁</span> ${isEn ? "Recorded Vital Signs & Physiological Metrics" : "العلامات الحيوية والمؤشرات الفسيولوجية"}
             </h4>
-            <span class="pill info" style="font-size: 11px;">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
+            <span class="pill info" style="font-size: var(--font-size-label, 12px);">${isSupport ? (isEn ? "Redacted Vitals" : "مؤشرات محجوبة") : (isEn ? "Clinical Vitals" : "بيانات سريرية موثقة")}</span>
           </div>
 
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 14px;">
             <!-- OXYGEN SATURATION HERO GAUGE -->
             <div style="background: var(--surface-2); border: 1.5px solid ${o2Color}; border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Oxygen Saturation (SpO2)" : "نسبة تشبع الأكسجين"}</span>
               <strong style="font-size: 26px; color: ${o2Color}; line-height: 1;">${o2Display}</strong>
-              <small style="display: block; margin-top: 4px; font-weight: 700; font-size: 11px; color: ${o2Color};">${o2StatusText}</small>
+              <small style="display: block; margin-top: 4px; font-weight: 700; font-size: var(--font-size-label, 12px); color: ${o2Color};">${o2StatusText}</small>
             </div>
 
             <!-- BREATHING DIFFICULTY -->
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Shortness of Breath" : "ضيق التنفس"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${breathingDifficultyDisplay}</strong>
             </div>
 
             <!-- COUGH SEVERITY -->
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Cough Severity" : "درجة الكحة"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${coughLevelDisplay}</strong>
             </div>
 
             <!-- SYMPTOM DURATION -->
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Duration" : "مدة الأعراض"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Duration" : "مدة الأعراض"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${durationDisplay}</strong>
             </div>
 
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Temperature" : "درجة الحرارة"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Temperature" : "درجة الحرارة"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${temperatureDisplay}</strong>
             </div>
 
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Respiratory Rate" : "معدل التنفس"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Respiratory Rate" : "معدل التنفس"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${respiratoryRateDisplay}</strong>
             </div>
 
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Chest Pain" : "ألم الصدر"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Chest Pain" : "ألم الصدر"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${chestPainDisplay}</strong>
             </div>
 
             <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center;">
-              <span style="font-size: 11.5px; color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Progression" : "تطور الأعراض"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; margin-bottom: 4px;">${isEn ? "Progression" : "تطور الأعراض"}</span>
               <strong style="font-size: 15px; color: var(--ink); display: block; margin-top: 6px;">${progressionDisplay}</strong>
             </div>
           </div>
@@ -12711,7 +12785,7 @@ async function renderReportScreen(targetCaseId = null) {
               <span>📐</span>
               <span style="color: var(--muted);">${isEn ? "Clinical Triage Rule Engine:" : "محرك قواعد الفرز السريري:"}</span>
               <strong style="color: var(--teal); font-family: monospace;">${ruleEngineVersion}</strong>
-              <span class="pill pending" style="font-size: 10px; padding: 1px 6px;">${isEn ? "Pending Review" : "المراجعة معلقة"}</span>
+              <span class="pill pending" style="font-size: var(--font-size-label, 12px); padding: 1px 6px;">${isEn ? "Pending Review" : "المراجعة معلقة"}</span>
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Rule Score Points:" : "نقاط المؤشر:"}</span>
@@ -12739,7 +12813,7 @@ async function renderReportScreen(targetCaseId = null) {
               <h3 style="margin: 0; font-size: 16px; color: #15803d; display: flex; align-items: center; gap: 8px;">
                 <span>🩺</span> ${isEn ? "Physician's Clinical Diagnosis & Findings" : "التشخيص والملاحظات السريرية للطبيب المعالج"}
               </h3>
-              <span class="pill ok" style="font-size: 11px;">${isEn ? "Clinically Verified" : "موثق سريرياً"}</span>
+              <span class="pill ok" style="font-size: var(--font-size-label, 12px);">${isEn ? "Clinically Verified" : "موثق سريرياً"}</span>
             </div>
             <p style="margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--ink); font-weight: 500;">
               ${clinicalDiagnosis}
@@ -12766,7 +12840,7 @@ async function renderReportScreen(targetCaseId = null) {
               <h3 style="margin: 0; font-size: 15.5px; color: var(--teal-2); display: flex; align-items: center; gap: 8px;">
                 <span>💊</span> ${isEn ? "Prescription & Medication Regimen (Rx)" : "الخطة العلاجية والروشتة الدوائية الموصوفة (Rx)"}
               </h3>
-              <span class="pill info" style="font-size: 11px;">Rx Regimen</span>
+              <span class="pill info" style="font-size: var(--font-size-label, 12px);">Rx Regimen</span>
             </div>
             <div class="prescriptions-list" style="display: flex; flex-direction: column; gap: 10px;">
               ${medItems.map(item => {
@@ -12779,12 +12853,12 @@ async function renderReportScreen(targetCaseId = null) {
                         <img src="${escapeHtml(matched.imageUrl)}" alt="${escapeHtml(matched.name)}" style="width: 100%; height: 100%; object-fit: contain; padding: 4px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                         <div class="med-thumb-fallback" style="display: none; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column; font-size: 18px; color: var(--muted); text-align: center;">
                           <span>💊</span>
-                          <span style="font-size: 8.5px; line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
+                          <span style="font-size: var(--font-size-label, 12px); line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
                         </div>
                       ` : `
                         <div class="med-thumb-fallback" style="display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; flex-direction: column; font-size: 18px; color: var(--muted); text-align: center;">
                           <span>💊</span>
-                          <span style="font-size: 8.5px; line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
+                          <span style="font-size: var(--font-size-label, 12px); line-height: 1; margin-top: 2px;">${isEn ? 'No image' : 'بدون صورة'}</span>
                         </div>
                       `}
                     </div>
@@ -12794,15 +12868,15 @@ async function renderReportScreen(targetCaseId = null) {
                           ${matched ? (isEn ? matched.name : (matched.nameAr || matched.name)) : item}
                         </strong>
                         ${matched ? `
-                          <span class="pill ok" style="font-size: 10px; padding: 2px 6px;">
+                          <span class="pill ok" style="font-size: var(--font-size-label, 12px); padding: 2px 6px;">
                             ✓ ${isEn ? "Verified Formulary" : "دواء معتمد"}
                           </span>
                         ` : `
-                          <span class="pill info" style="font-size: 10px; padding: 2px 6px;">Rx</span>
+                          <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 2px 6px;">Rx</span>
                         `}
                       </div>
                       ${matched ? `
-                        <div style="font-size: 11.5px; color: var(--teal); font-weight: 600; margin-top: 2px;">
+                        <div style="font-size: var(--font-size-label, 12px); color: var(--teal); font-weight: 600; margin-top: 2px;">
                           ${escapeHtml(matched.genericName)} • ${escapeHtml(isEn ? matched.category : (matched.categoryAr || matched.category))}
                         </div>
                       ` : ''}
@@ -12831,7 +12905,7 @@ async function renderReportScreen(targetCaseId = null) {
                   <strong style="font-size: 13.5px; color: #047857; display: block;">
                     ${isEn ? "Certified Electronic Rx & Accredited Pharmacy Delivery" : "الروشتة الإلكترونية المعتمدة وطلب التوصيل من الصيدليات"}
                   </strong>
-                  <span style="font-size: 11.5px; color: var(--muted);">
+                  <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">
                     ${isEn ? "Physician-certified prescription with direct doorstep delivery option" : "روشتة موثقة رسمياً بتوقيع الطبيب مع خيار صرف وتوصيل الدواء لباب المنزل"}
                   </span>
                 </div>
@@ -12876,7 +12950,7 @@ async function renderReportScreen(targetCaseId = null) {
             <div class="qr-verify-box" style="text-align: center;">
               <a href="./index.html?screen=verify-report&ref=${encodeURIComponent(reportRef)}" target="_blank" rel="noopener" title="${isEn ? 'Verify Report Authenticity' : 'التحقق من صحة التقرير والاعتماد الرسمي'}" style="text-decoration: none; color: inherit; display: inline-block;">
                 ${qrSvg}
-                <small style="display: block; font-size: 9.5px; color: var(--teal); margin-top: 4px; font-family: monospace; font-weight: 700;">SCAN TO VERIFY</small>
+                <small style="display: block; font-size: var(--font-size-label, 12px); color: var(--teal); margin-top: 4px; font-family: monospace; font-weight: 700;">SCAN TO VERIFY</small>
               </a>
             </div>
 
@@ -12884,10 +12958,10 @@ async function renderReportScreen(targetCaseId = null) {
               <div style="font-size: 12.5px; color: var(--muted);">${isEn ? "Electronically Certified & Signed by:" : "تم الاعتماد والتوقيع الإلكتروني السريري بواسطة:"}</div>
               <strong style="font-size: 16px; color: var(--ink); display: block; margin-top: 2px;">${doctorName}</strong>
               <span style="font-size: 12px; color: var(--teal); font-weight: 600;">${doctorSpecialty} • ${doctorLicense}</span>
-              <div style="font-size: 11px; color: var(--muted); margin-top: 6px; font-family: monospace;">
+              <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 6px; font-family: monospace;">
                 Digital Hash: SHA256-${caseData.id.slice(0, 14).toUpperCase()}
               </div>
-              <div style="font-size: 11px; color: var(--muted); font-family: monospace;">
+              <div style="font-size: var(--font-size-label, 12px); color: var(--muted); font-family: monospace;">
                 Audit Ref: ${reportRef} | Ver: ${reportVersion} | Revision: ${reportRevisionLabel} | Rules: ${ruleEngineVersion}
               </div>
             </div>
@@ -12896,9 +12970,9 @@ async function renderReportScreen(targetCaseId = null) {
           <!-- OFFICIAL CLINICAL SEAL -->
           <div class="official-clinical-seal" style="text-align: center; border: 2.5px dashed #16a34a; border-radius: 50%; width: 105px; height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; background: rgba(22, 163, 74, 0.05); transform: rotate(-5deg); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);">
             <span style="font-size: 22px;">🩺</span>
-            <strong style="font-size: 9px; color: #16a34a; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">Health Vibe AI</strong>
-            <span style="font-size: 8px; color: #15803d; font-weight: 800; margin-top: 2px;">CERTIFIED REPORT</span>
-            <span style="font-size: 7px; color: var(--muted);">${new Date().getFullYear()} OFFICIAL</span>
+            <strong style="font-size: var(--font-size-label, 12px); color: #16a34a; text-transform: uppercase; letter-spacing: 0.6px; line-height: 1.1;">Health Vibe AI</strong>
+            <span style="font-size: var(--font-size-label, 12px); color: #15803d; font-weight: 800; margin-top: 2px;">CERTIFIED REPORT</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${new Date().getFullYear()} OFFICIAL</span>
           </div>
         </div>
 
@@ -13299,6 +13373,230 @@ function clearTimelineFilters() {
   renderPatientHistory();
 }
 
+function filterTimelineItems(items) {
+  let result = Array.isArray(items) ? items.slice() : [];
+  if (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') {
+    result = result.filter(i => i.type === timelineActiveFilter.type);
+  }
+  if (timelineActiveFilter.startDate) {
+    result = result.filter(i => (i.date || '') >= timelineActiveFilter.startDate);
+  }
+  if (timelineActiveFilter.endDate) {
+    result = result.filter(i => (i.date || '') <= timelineActiveFilter.endDate);
+  }
+  if (timelineActiveFilter.search) {
+    const q = timelineActiveFilter.search.toLowerCase();
+    result = result.filter(i => `${i.title || ''} ${i.titleEn || ''} ${i.summary || ''} ${i.summaryEn || ''}`.toLowerCase().includes(q));
+  }
+  return result;
+}
+
+function normalizeLocalTimelineRecords(rawRecords, isEn) {
+  if (!Array.isArray(rawRecords)) return [];
+  return rawRecords.map(c => {
+    const isReport = c.historyType === 'report' || c.status === 'approved';
+    const ts = toMillis(c.approvedAt || c.reportGeneratedAt || c.submittedAt || c.createdAt || c.updatedAt) || Date.now();
+    const dateStr = new Date(ts).toISOString().slice(0, 10);
+    return {
+      id: c.id,
+      type: isReport ? 'report' : 'assessment',
+      title: isReport ? 'تقرير طبي معتمد' : 'تقييم سريري للجهاز التنفسي',
+      titleEn: isReport ? 'Certified Diagnostic Report' : 'Breathing Assessment',
+      timestamp: new Date(ts).toISOString(),
+      date: dateStr,
+      status: c.status || 'pending',
+      category: isReport ? 'diagnostic' : 'clinical',
+      summary: isReport
+        ? `${c.clinicalDiagnosis || 'تشخيص معتمد'} • ${c.reportRef || c.id}`
+        : `فرز سريري: ${c.triageLevel || 'عادي'} • SpO2: ${c.oxygenLevel || c.o2 || '--'}%`,
+      summaryEn: isReport
+        ? `${c.clinicalDiagnosis || 'Verified Diagnosis'} • ${c.reportRef || c.id}`
+        : `Respiratory triage: ${c.triageLevel || 'Routine'} • SpO2: ${c.oxygenLevel || c.o2 || '--'}%`,
+      details: { ...c, caseId: c.id },
+      link: isReport ? `/app/index.html?screen=report&caseId=${encodeURIComponent(c.id)}` : `/app/index.html?screen=pending&caseId=${encodeURIComponent(c.id)}`,
+      recordId: c.id,
+      source: c.sourceCollection || 'cases',
+      author: c.approvingDoctorName || c.patientName || (isEn ? 'Attending Physician' : 'الطبيب المعالج'),
+      isInternal: false
+    };
+  });
+}
+
+function withTimelineTimeout(promise, ms = 5000) {
+  let timer = null;
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error('TIMELINE_TIMEOUT');
+      err.code = 'TIMELINE_TIMEOUT';
+      reject(err);
+    }, ms);
+  });
+  return Promise.race([promise, timeoutPromise]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+function buildTimelineNoticeHtml(noticeType, isEn) {
+  if (!noticeType) return '';
+  if (noticeType === 'syncing') {
+    return `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; margin-bottom:12px; border-radius:10px; background:rgba(9,184,182,0.08); border:1px solid rgba(9,184,182,0.28); font-size:12.5px; color:var(--teal);">
+        <span>⏳ ${isEn ? "Showing cached/local records — syncing with server..." : "يتم عرض السجلات المحلية مؤقتاً — جاري التحديث من الخادم..."}</span>
+      </div>
+    `;
+  }
+  const isTimeout = noticeType === 'timeout';
+  return `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 14px; margin-bottom:12px; border-radius:10px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.35); font-size:12.5px; color:var(--amber-text);">
+      <span>⚠️ ${isTimeout
+        ? (isEn ? "Server did not respond within 5 seconds. Showing available local records." : "انتهت مهلة انتظار الخادم (5 ثوانٍ). تم عرض البيانات المحلية المتاحة.")
+        : (isEn ? "Could not reach server. Showing available local records." : "تعذر الاتصال بالخادم. تم عرض البيانات المحلية المتاحة.")}</span>
+      <button type="button" class="soft-button" onclick="renderPatientHistory()" style="padding:6px 12px; font-size:12px; min-height:36px;">
+        🔄 ${isEn ? "Retry" : "إعادة المحاولة"}
+      </button>
+    </div>
+  `;
+}
+
+function renderTimelineContent(container, countBadge, timelineItems, isEn, noticeType = null) {
+  if (countBadge) {
+    countBadge.textContent = isEn
+      ? `${timelineItems.length} records found`
+      : `${timelineItems.length} سجل سريري`;
+  }
+
+  const noticeHtml = buildTimelineNoticeHtml(noticeType, isEn);
+
+  if (timelineItems.length === 0) {
+    const hasActiveFilters = Boolean(
+      (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') ||
+      timelineActiveFilter.search ||
+      timelineActiveFilter.startDate ||
+      timelineActiveFilter.endDate
+    );
+
+    container.innerHTML = `${noticeHtml}
+      <div class="hv-state-card" style="margin: 24px 0; padding: 40px 20px; text-align: center;">
+        <span class="state-icon" style="font-size: 40px;">📂</span>
+        <h4 style="margin: 12px 0 6px; font-size: 17px; font-weight: 700; color: var(--ink);">
+          ${hasActiveFilters ? (isEn ? "No Matching Timeline Records" : "لا توجد سجلات مطابقة للبحث والفلترة") : (isEn ? "Your Medical Timeline is Empty" : "سجلك الطبي خالٍ حتى الآن")}
+        </h4>
+        <p style="font-size: 13.5px; color: var(--muted); max-width: 520px; margin: 0 auto 18px; line-height: 1.6;">
+          ${hasActiveFilters
+            ? (isEn ? "No clinical assessments, certified reports, appointments, files, or medications match your active filter." : "لم يتم العثور على أي فحوصات، تقارير، مواعيد، مرفقات أو أدوية تطابق معايير الفلترة المحددة. جرب تغيير كلمات البحث أو إعادة ضبط الفلاتر.")
+            : (isEn ? "Submit your first respiratory assessment or book a medical consultation to establish your clinical timeline." : "ابدأ أول تقييم سريري للجهاز التنفسي أو احجز موعد استشارة لإنشاء سجلك الطبي المعتمد ومتابعة حالتك بانتظام.")
+          }
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          ${hasActiveFilters ? `
+            <button type="button" class="soft-button" onclick="clearTimelineFilters()" style="padding: 10px 18px;">
+              <span>🔄</span> ${isEn ? "Reset Filters" : "إلغاء الفلاتر وعرض الكل"}
+            </button>
+          ` : ''}
+          <button type="button" class="solid-button" onclick="showScreen('assessment')" style="padding: 10px 18px;">
+            <span>🫁</span> ${isEn ? "Start Assessment" : "إجراء أول فحص طبي"}
+          </button>
+          <button type="button" class="outline-button" onclick="showScreen('appointments')" style="padding: 10px 18px;">
+            <span>📅</span> ${isEn ? "Book Appointment" : "حجز موعد سريري"}
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const typeIcons = {
+    assessment: '🫁',
+    report: '📄',
+    appointment: '📅',
+    attachment: '📎',
+    medication: '💊',
+    condition: '🩺',
+    doctor_note: '📝'
+  };
+
+  let html = noticeHtml;
+  timelineItems.forEach(item => {
+    const icon = typeIcons[item.type] || '📋';
+    const catClass = item.isInternal ? 'timeline-cat-internal_note' : `timeline-cat-${item.type}`;
+    const dt = item.date || (item.timestamp ? item.timestamp.slice(0, 10) : '--');
+    const timeStr = item.details?.timeSlot || (item.timestamp && item.timestamp.includes('T') ? item.timestamp.slice(11, 16) : '');
+
+    let linkActionHtml = '';
+    if (item.type === 'report' || (item.type === 'doctor_note' && !item.isInternal)) {
+      linkActionHtml = `
+        <button type="button" class="solid-button" onclick="openPatientHistoryRecord('clinical_reports', '${item.recordId || item.details?.caseId}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
+          <span>📄</span> ${isEn ? "View Certified Report" : "عرض التقرير المعتمد"}
+        </button>
+      `;
+    } else if (item.type === 'assessment') {
+      linkActionHtml = `
+        <button type="button" class="outline-button" onclick="openPatientHistoryRecord('cases', '${item.recordId}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
+          <span>🔍</span> ${isEn ? "View Assessment" : "تفاصيل الفحص"}
+        </button>
+      `;
+    } else if (item.type === 'appointment') {
+      linkActionHtml = `
+        <button type="button" class="solid-button" onclick="showScreen('appointments')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap; background: #8b5cf6;">
+          <span>📅</span> ${isEn ? "Manage Appointment" : "تفاصيل الحجز"}
+        </button>
+      `;
+    } else if (item.type === 'attachment') {
+      const downloadUrl = item.details?.downloadUrl || item.link;
+      linkActionHtml = downloadUrl ? `
+        <a href="${downloadUrl}" target="_blank" rel="noopener noreferrer" class="soft-button" style="font-size: 12.5px; padding: 6px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+          <span>📥</span> ${isEn ? "Open File" : "معاينة الملف"}
+        </a>
+      ` : '';
+    } else if (item.type === 'medication' || item.type === 'condition') {
+      linkActionHtml = `
+        <button type="button" class="soft-button" onclick="showScreen('profile')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
+          <span>👤</span> ${isEn ? "Medical Profile" : "الملف الطبي"}
+        </button>
+      `;
+    } else if (item.isInternal) {
+      linkActionHtml = `
+        <span class="pill danger" style="font-size: var(--font-size-label, 12px); padding: 4px 8px;">
+          🔒 ${isEn ? "Confidential Staff Note" : "ملاحظة سريرية سرية"}
+        </span>
+      `;
+    }
+
+    html += `
+      <div class="unified-timeline-card ${catClass}">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px;">
+            <span style="font-size: 24px; line-height: 1;">${icon}</span>
+            <div>
+              <strong style="font-size: 15px; color: var(--ink); display: block;">
+                ${isEn && item.titleEn ? item.titleEn : item.title}
+              </strong>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <span>📅 ${dt}${timeStr ? ` • ${timeStr}` : ''}</span>
+                ${item.author ? `<span>👤 ${item.author}</span>` : ''}
+                ${item.details?.reportRef ? `<span>🔖 #${item.details.reportRef}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 3px 8px; text-transform: capitalize;">
+              ${item.status || item.type}
+            </span>
+            ${linkActionHtml}
+          </div>
+        </div>
+
+        <div style="font-size: 13px; color: var(--ink); line-height: 1.5; background: var(--surface-1); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+          ${isEn && item.summaryEn ? item.summaryEn : item.summary}
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
 async function renderPatientHistory() {
   if (isSupportUser && isSupportUser()) return;
   const container = document.getElementById("patientHistoryContainer");
@@ -13313,24 +13611,55 @@ async function renderPatientHistory() {
     return;
   }
 
-  // Clear Loading State: Skeleton pulse cards & animated spinner
-  container.innerHTML = `
-    <div style="padding: 16px 0; display: flex; flex-direction: column; gap: 12px;">
-      <div style="display: flex; align-items: center; gap: 8px; color: var(--teal); font-size: 13.5px; font-weight: 600;">
-        <div class="spinner" style="width: 16px; height: 16px;"></div>
-        <span>${isEn ? "Aggregating unified clinical timeline & history..." : "جاري استرجاع وتجميع الجدول الزمني الطبي الشامل..."}</span>
+  const TIMELINE_TIMEOUT_MS = 5000;
+  const reqId = (window._timelineReqSeq = (window._timelineReqSeq || 0) + 1);
+  if (!window._timelineCache) window._timelineCache = {};
+  const cacheEntry = window._timelineCache[user.uid];
+  let hasRenderedLocal = false;
+  let apiSucceeded = false;
+
+  if (cacheEntry && Array.isArray(cacheEntry.items)) {
+    const cachedFiltered = cacheEntry.source === 'api' && cacheEntry.filtered
+      ? cacheEntry.items
+      : filterTimelineItems(cacheEntry.items);
+    renderTimelineContent(container, countBadge, cachedFiltered, isEn, 'syncing');
+    hasRenderedLocal = true;
+  } else {
+    container.innerHTML = `
+      <div style="padding: 16px 0; display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 8px; color: var(--teal); font-size: 13.5px; font-weight: 600;">
+          <div class="spinner" style="width: 16px; height: 16px;"></div>
+          <span>${isEn ? "Loading your medical history..." : "جاري تحميل السجل الطبي..."}</span>
+        </div>
+        <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
+        <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
+        <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
       </div>
-      <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
-      <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
-      <div class="hv-skeleton" style="height: 78px; width: 100%; border-radius: 12px;"></div>
-    </div>
-  `;
+    `;
+  }
 
-  try {
-    let timelineItems = [];
-    let isApiSuccess = false;
+  let localItems = cacheEntry && Array.isArray(cacheEntry.items) ? cacheEntry.items : [];
 
-    // 1. Attempt Server-Authoritative API Fetch
+  const localTask = withTimelineTimeout(getPatientDatabaseHistoryRecords(user), TIMELINE_TIMEOUT_MS)
+    .then((rawRecords) => {
+      if (reqId !== window._timelineReqSeq || apiSucceeded) return { ok: true, skipped: true };
+      const normalized = normalizeLocalTimelineRecords(rawRecords, isEn);
+      localItems = normalized;
+      if (!window._timelineCache[user.uid] || window._timelineCache[user.uid].source !== 'api') {
+        window._timelineCache[user.uid] = { items: normalized, source: 'firestore', updatedAt: Date.now() };
+      }
+      renderTimelineContent(container, countBadge, filterTimelineItems(normalized), isEn, 'syncing');
+      hasRenderedLocal = true;
+      return { ok: true, items: normalized };
+    })
+    .catch((fsErr) => {
+      console.warn('[TIMELINE] Firestore fetch failed or timed out:', fsErr.message);
+      return { ok: false, error: fsErr };
+    });
+
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let apiTimer = null;
+  const apiTask = (async () => {
     try {
       const params = new URLSearchParams();
       if (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') params.append('type', timelineActiveFilter.type);
@@ -13338,217 +13667,77 @@ async function renderPatientHistory() {
       if (timelineActiveFilter.startDate) params.append('startDate', timelineActiveFilter.startDate);
       if (timelineActiveFilter.endDate) params.append('endDate', timelineActiveFilter.endDate);
 
-      const res = await authenticatedFetch(`/api/patient/timeline?${params.toString()}`);
+      if (controller) {
+        apiTimer = setTimeout(() => controller.abort(), TIMELINE_TIMEOUT_MS);
+      }
+      const fetchPromise = authenticatedFetch(
+        `/api/patient/timeline?${params.toString()}`,
+        controller ? { signal: controller.signal } : undefined
+      );
+      const res = await withTimelineTimeout(fetchPromise, TIMELINE_TIMEOUT_MS);
       if (res && res.ok) {
         const data = await res.json();
         if (data && data.success && Array.isArray(data.timeline)) {
-          timelineItems = data.timeline;
-          isApiSuccess = true;
+          return { ok: true, items: data.timeline };
         }
       }
+      return { ok: false, error: new Error('API_UNAVAILABLE') };
     } catch (apiErr) {
+      const isTimeout = apiErr && (apiErr.code === 'TIMELINE_TIMEOUT' || apiErr.name === 'AbortError');
       console.warn('[TIMELINE] API fetch fallback to local consolidation:', apiErr.message);
+      return { ok: false, timeout: isTimeout, error: apiErr };
+    } finally {
+      if (apiTimer) clearTimeout(apiTimer);
     }
+  })();
 
-    // 2. Fallback to client-side multi-source consolidation if API was unavailable
-    if (!isApiSuccess) {
-      const rawRecords = await getPatientDatabaseHistoryRecords(user);
-      timelineItems = rawRecords.map(c => {
-        const isReport = c.historyType === 'report' || c.status === 'approved';
-        const ts = toMillis(c.approvedAt || c.reportGeneratedAt || c.submittedAt || c.createdAt || c.updatedAt) || Date.now();
-        const dateStr = new Date(ts).toISOString().slice(0, 10);
-        return {
-          id: c.id,
-          type: isReport ? 'report' : 'assessment',
-          title: isReport ? (isEn ? 'Certified Diagnostic Report' : 'تقرير طبي معتمد') : (isEn ? 'Breathing Assessment' : 'تقييم سريري للجهاز التنفسي'),
-          titleEn: isReport ? 'Certified Diagnostic Report' : 'Breathing Assessment',
-          timestamp: new Date(ts).toISOString(),
-          date: dateStr,
-          status: c.status || 'pending',
-          category: isReport ? 'diagnostic' : 'clinical',
-          summary: isReport
-            ? `${c.clinicalDiagnosis || (isEn ? 'Verified Diagnosis' : 'تشخيص معتمد')} • ${c.reportRef || c.id}`
-            : `${isEn ? 'Respiratory triage' : 'فرز سريري'}: ${c.triageLevel || 'عادي'} • SpO2: ${c.oxygenLevel || c.o2 || '--'}%`,
-          details: { ...c, caseId: c.id },
-          link: isReport ? `/app/index.html?screen=report&caseId=${encodeURIComponent(c.id)}` : `/app/index.html?screen=pending&caseId=${encodeURIComponent(c.id)}`,
-          recordId: c.id,
-          source: c.sourceCollection || 'cases',
-          author: c.approvingDoctorName || c.patientName || 'الطبيب المعالج',
-          isInternal: false
-        };
-      });
+  const apiResult = await apiTask;
+  if (reqId !== window._timelineReqSeq) return;
 
-      // Apply client-side filters on fallback
-      if (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') {
-        timelineItems = timelineItems.filter(i => i.type === timelineActiveFilter.type);
-      }
-      if (timelineActiveFilter.startDate) {
-        timelineItems = timelineItems.filter(i => i.date >= timelineActiveFilter.startDate);
-      }
-      if (timelineActiveFilter.endDate) {
-        timelineItems = timelineItems.filter(i => i.date <= timelineActiveFilter.endDate);
-      }
-      if (timelineActiveFilter.search) {
-        const q = timelineActiveFilter.search.toLowerCase();
-        timelineItems = timelineItems.filter(i => (i.title + ' ' + i.summary).toLowerCase().includes(q));
-      }
+  if (apiResult.ok) {
+    apiSucceeded = true;
+    const hasFilter = Boolean(
+      (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') ||
+      timelineActiveFilter.search ||
+      timelineActiveFilter.startDate ||
+      timelineActiveFilter.endDate
+    );
+    if (!hasFilter) {
+      window._timelineCache[user.uid] = { items: apiResult.items, source: 'api', filtered: false, updatedAt: Date.now() };
     }
-
-    // Update Counter Badge
-    if (countBadge) {
-      countBadge.textContent = isEn
-        ? `${timelineItems.length} records found`
-        : `${timelineItems.length} سجل سريري`;
-    }
-
-    // 3. Clear Empty State Handling
-    if (timelineItems.length === 0) {
-      const hasActiveFilters = Boolean(
-        (timelineActiveFilter.type && timelineActiveFilter.type !== 'all') ||
-        timelineActiveFilter.search ||
-        timelineActiveFilter.startDate ||
-        timelineActiveFilter.endDate
-      );
-
-      container.innerHTML = `
-        <div class="hv-state-card" style="margin: 24px 0; padding: 40px 20px; text-align: center;">
-          <span class="state-icon" style="font-size: 40px;">📂</span>
-          <h4 style="margin: 12px 0 6px; font-size: 17px; font-weight: 700; color: var(--ink);">
-            ${hasActiveFilters ? (isEn ? "No Matching Timeline Records" : "لا توجد سجلات مطابقة للبحث والفلترة") : (isEn ? "Your Medical Timeline is Empty" : "سجلك الطبي خالٍ حتى الآن")}
-          </h4>
-          <p style="font-size: 13.5px; color: var(--muted); max-width: 520px; margin: 0 auto 18px; line-height: 1.6;">
-            ${hasActiveFilters
-              ? (isEn ? "No clinical assessments, certified reports, appointments, files, or medications match your active filter." : "لم يتم العثور على أي فحوصات، تقارير، مواعيد، مرفقات أو أدوية تطابق معايير الفلترة المحددة. جرب تغيير كلمات البحث أو إعادة ضبط الفلاتر.")
-              : (isEn ? "Submit your first respiratory assessment or book a medical consultation to establish your clinical timeline." : "ابدأ أول تقييم سريري للجهاز التنفسي أو احجز موعد استشارة لإنشاء سجلك الطبي المعتمد ومتابعة حالتك بانتظام.")
-            }
-          </p>
-          <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-            ${hasActiveFilters ? `
-              <button type="button" class="soft-button" onclick="clearTimelineFilters()" style="padding: 10px 18px;">
-                <span>🔄</span> ${isEn ? "Reset Filters" : "إلغاء الفلاتر وعرض الكل"}
-              </button>
-            ` : ''}
-            <button type="button" class="solid-button" onclick="showScreen('assessment')" style="padding: 10px 18px;">
-              <span>🫁</span> ${isEn ? "Start Assessment" : "إجراء أول فحص طبي"}
-            </button>
-            <button type="button" class="outline-button" onclick="showScreen('appointments')" style="padding: 10px 18px;">
-              <span>📅</span> ${isEn ? "Book Appointment" : "حجز موعد سريري"}
-            </button>
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    // 4. Render Aggregated Timeline Cards with Links
-    const typeIcons = {
-      assessment: '🫁',
-      report: '📄',
-      appointment: '📅',
-      attachment: '📎',
-      medication: '💊',
-      condition: '🩺',
-      doctor_note: '📝'
-    };
-
-    let html = '';
-    timelineItems.forEach(item => {
-      const icon = typeIcons[item.type] || '📋';
-      const catClass = item.isInternal ? 'timeline-cat-internal_note' : `timeline-cat-${item.type}`;
-      const dt = item.date || (item.timestamp ? item.timestamp.slice(0, 10) : '--');
-      const timeStr = item.details?.timeSlot || (item.timestamp && item.timestamp.includes('T') ? item.timestamp.slice(11, 16) : '');
-
-      let linkActionHtml = '';
-      if (item.type === 'report' || (item.type === 'doctor_note' && !item.isInternal)) {
-        linkActionHtml = `
-          <button type="button" class="solid-button" onclick="openPatientHistoryRecord('clinical_reports', '${item.recordId || item.details?.caseId}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
-            <span>📄</span> ${isEn ? "View Certified Report" : "عرض التقرير المعتمد"}
-          </button>
-        `;
-      } else if (item.type === 'assessment') {
-        linkActionHtml = `
-          <button type="button" class="outline-button" onclick="openPatientHistoryRecord('cases', '${item.recordId}')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
-            <span>🔍</span> ${isEn ? "View Assessment" : "تفاصيل الفحص"}
-          </button>
-        `;
-      } else if (item.type === 'appointment') {
-        linkActionHtml = `
-          <button type="button" class="solid-button" onclick="showScreen('appointments')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap; background: #8b5cf6;">
-            <span>📅</span> ${isEn ? "Manage Appointment" : "تفاصيل الحجز"}
-          </button>
-        `;
-      } else if (item.type === 'attachment') {
-        const downloadUrl = item.details?.downloadUrl || item.link;
-        linkActionHtml = downloadUrl ? `
-          <a href="${downloadUrl}" target="_blank" rel="noopener noreferrer" class="soft-button" style="font-size: 12.5px; padding: 6px 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
-            <span>📥</span> ${isEn ? "Open File" : "معاينة الملف"}
-          </a>
-        ` : '';
-      } else if (item.type === 'medication' || item.type === 'condition') {
-        linkActionHtml = `
-          <button type="button" class="soft-button" onclick="showScreen('profile')" style="font-size: 12.5px; padding: 6px 14px; white-space: nowrap;">
-            <span>👤</span> ${isEn ? "Medical Profile" : "الملف الطبي"}
-          </button>
-        `;
-      } else if (item.isInternal) {
-        linkActionHtml = `
-          <span class="pill danger" style="font-size: 11px; padding: 4px 8px;">
-            🔒 ${isEn ? "Confidential Staff Note" : "ملاحظة سريرية سرية"}
-          </span>
-        `;
-      }
-
-      html += `
-        <div class="unified-timeline-card ${catClass}">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px;">
-              <span style="font-size: 24px; line-height: 1;">${icon}</span>
-              <div>
-                <strong style="font-size: 15px; color: var(--ink); display: block;">
-                  ${isEn && item.titleEn ? item.titleEn : item.title}
-                </strong>
-                <div style="font-size: 12px; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap;">
-                  <span>📅 ${dt}${timeStr ? ` • ${timeStr}` : ''}</span>
-                  ${item.author ? `<span>👤 ${item.author}</span>` : ''}
-                  ${item.details?.reportRef ? `<span>🔖 #${item.details.reportRef}</span>` : ''}
-                </div>
-              </div>
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="pill info" style="font-size: 11px; padding: 3px 8px; text-transform: capitalize;">
-                ${item.status || item.type}
-              </span>
-              ${linkActionHtml}
-            </div>
-          </div>
-
-          <div style="font-size: 13px; color: var(--ink); line-height: 1.5; background: var(--surface-1); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
-            ${isEn && item.summaryEn ? item.summaryEn : item.summary}
-          </div>
-        </div>
-      `;
-    });
-
-    container.innerHTML = html;
-  } catch (err) {
-    console.error("renderPatientHistory error:", err);
-    // Clear Error State with Retry CTA
-    container.innerHTML = `
-      <div class="hv-state-card error-card" style="margin: 24px 0; padding: 36px 20px; text-align: center;">
-        <span class="state-icon" style="font-size: 40px;">⚠️</span>
-        <h4 style="margin: 12px 0 6px; font-size: 17px; font-weight: 700; color: #dc2626;">
-          ${isEn ? "Failed to Load Medical Timeline" : "تعذر استرجاع الجدول الزمني السريري"}
-        </h4>
-        <p style="font-size: 13.5px; color: var(--muted); max-width: 480px; margin: 0 auto 16px; line-height: 1.5;">
-          ${isEn ? "An unexpected communication issue occurred while fetching your medical records. Please verify your connection and try again." : "حدث خطأ غير متوقع أثناء استرجاع بيانات السجل الطبي والجدول الزمني. يرجى فحص الاتصال والمحاولة مرة أخرى."}
-        </p>
-        <button type="button" class="solid-button" onclick="renderPatientHistory()" style="padding: 10px 20px;">
-          <span>🔄</span> ${isEn ? "Retry Connection" : "إعادة المحاولة"}
-        </button>
-      </div>
-    `;
+    renderTimelineContent(container, countBadge, apiResult.items, isEn, null);
+    return;
   }
+
+  const localResult = await localTask;
+  if (reqId !== window._timelineReqSeq) return;
+
+  const noticeType = apiResult.timeout ? 'timeout' : 'offline';
+  if (hasRenderedLocal || (localResult && localResult.ok)) {
+    const itemsToShow = localResult && Array.isArray(localResult.items) ? localResult.items : localItems;
+    renderTimelineContent(container, countBadge, filterTimelineItems(itemsToShow), isEn, noticeType);
+    return;
+  }
+
+  if (countBadge) countBadge.textContent = isEn ? '0 records' : '0 سجل';
+  container.innerHTML = `
+    <div class="hv-state-card error-card" style="margin: 24px 0; padding: 36px 20px; text-align: center;">
+      <span class="state-icon" style="font-size: 40px;">⚠️</span>
+      <h4 style="margin: 12px 0 6px; font-size: 17px; font-weight: 700; color: var(--red-text);">
+        ${apiResult.timeout
+          ? (isEn ? "Request Timed Out (5s)" : "انتهت مهلة تحميل السجل الطبي (5 ثوانٍ)")
+          : (isEn ? "Failed to Load Medical Timeline" : "تعذر استرجاع الجدول الزمني السريري")}
+      </h4>
+      <p style="font-size: 13.5px; color: var(--muted); max-width: 480px; margin: 0 auto 16px; line-height: 1.5;">
+        ${apiResult.timeout
+          ? (isEn ? "The server did not respond in time and no local records were available. Please try again." : "لم يستجب الخادم خلال 5 ثوانٍ ولا توجد سجلات محلية متاحة حالياً. يرجى إعادة المحاولة.")
+          : (isEn ? "A communication issue occurred while fetching your medical records. Please verify your connection and try again." : "حدث خطأ أثناء الاتصال لاسترجاع بيانات السجل الطبي. يرجى فحص الاتصال والمحاولة مرة أخرى.")}
+      </p>
+      <button type="button" class="solid-button" onclick="renderPatientHistory()" style="padding: 10px 20px;">
+        <span>🔄</span> ${isEn ? "Retry Connection" : "إعادة المحاولة"}
+      </button>
+    </div>
+  `;
 }
 
 // ============================================================================
@@ -14136,10 +14325,23 @@ async function renderAppointmentsScreen() {
     }).join("");
   }
 
-  // Render Slots Selector with Leave and Double-Booking Guards
+  // Render Slots Selector with Empty-Doctor, Leave, and Double-Booking Guards
+  const hasDoctor = Boolean(doctorId && currentDoctor);
   const slotsContainer = document.getElementById("appointmentTimeSlots");
   if (slotsContainer) {
-    if (isDoctorOnLeave) {
+    if (!hasDoctor) {
+      slotsContainer.innerHTML = `
+        <div class="hv-state-card" style="grid-column: 1/-1; padding: 28px 18px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--line); text-align: center;">
+          <span style="font-size: 32px; display: block; margin-bottom: 8px;">🩺</span>
+          <strong style="display:block; color: var(--ink); font-size: 15px; margin-bottom: 6px;">
+            ${isEn ? "No Approved Doctors Available" : "لا يوجد أطباء متاحون للحجز حالياً"}
+          </strong>
+          <span style="font-size: 13px; color: var(--muted);">
+            ${isEn ? "Time slots and booking options will appear automatically once an approved doctor is available." : "ستظهر الفترات المتاحة وإمكانية تأكيد الحجز تلقائياً بمجرد توفر طبيب معتمد."}
+          </span>
+        </div>
+      `;
+    } else if (isDoctorOnLeave) {
       const leaveReason = isEn
         ? (docAvailability.leave?.reason || "Doctor on approved leave")
         : (docAvailability.leave?.reasonAr || docAvailability.leave?.reason || "الطبيب في إجازة معتمدة");
@@ -14188,33 +14390,92 @@ async function renderAppointmentsScreen() {
     }
   }
 
-  // Update Available Slots Badge
-  const countBadge = document.getElementById("availableSlotsCount");
-  if (countBadge) {
-    if (!canBookDoctor) {
-      if (isDoctorOnLeave) {
-        countBadge.textContent = isEn ? "On Leave (0 slots)" : "في إجازة معتمدة (0 متاح)";
-        countBadge.className = "pill danger";
-      } else if (isDoctorOffDuty) {
-        countBadge.textContent = isEn ? "Off-Duty (0 slots)" : "خارج أوقات العمل (0 متاح)";
-        countBadge.className = "pill pending";
-      } else {
-        countBadge.textContent = isEn ? "No approved doctor available" : "لا يوجد طبيب معتمد متاح";
-        countBadge.className = "pill pending";
-      }
-    } else if (availableSlots.length > 0) {
-      countBadge.textContent = isEn ? `${availableSlots.length} slots available` : `${availableSlots.length} فترات متاحة`;
-      countBadge.className = "pill ok";
+  // Update Booking Pill & Available Slots Badge strictly from live data
+  const bookingPill = document.getElementById("apptBookingPill");
+  if (bookingPill) {
+    if (!hasDoctor) {
+      bookingPill.textContent = isEn ? "Unavailable" : "غير متاح للحجز";
+      bookingPill.className = "pill pending";
+    } else if (canBookDoctor && availableSlots.length > 0) {
+      bookingPill.textContent = isEn ? "Instant booking" : "حجز فوري";
+      bookingPill.className = "pill ok";
     } else {
-      countBadge.textContent = isEn ? "Fully Booked (0 slots)" : "جميع الفترات محجوزة بهذا اليوم";
-      countBadge.className = "pill danger";
+      bookingPill.textContent = isEn ? "No open slots" : "لا توجد فترات متاحة";
+      bookingPill.className = "pill pending";
     }
   }
 
-  // Enable/Disable Confirm Booking Button
+  const countBadge = document.getElementById("availableSlotsCount");
+  if (countBadge) {
+    if (!hasDoctor) {
+      countBadge.textContent = "--";
+      countBadge.className = "pill pending";
+      countBadge.style.display = "none";
+    } else {
+      countBadge.style.display = "";
+      if (!canBookDoctor) {
+        if (isDoctorOnLeave) {
+          countBadge.textContent = isEn ? "On Leave (0 slots)" : "في إجازة معتمدة (0 متاح)";
+          countBadge.className = "pill danger";
+        } else if (isDoctorOffDuty) {
+          countBadge.textContent = isEn ? "Off-Duty (0 slots)" : "خارج أوقات العمل (0 متاح)";
+          countBadge.className = "pill pending";
+        } else {
+          countBadge.textContent = isEn ? "No approved doctor available" : "لا يوجد طبيب معتمد متاح";
+          countBadge.className = "pill pending";
+        }
+      } else if (availableSlots.length > 0) {
+        countBadge.textContent = isEn ? `${availableSlots.length} slots available` : `${availableSlots.length} فترات متاحة`;
+        countBadge.className = "pill ok";
+      } else {
+        countBadge.textContent = isEn ? "Fully Booked (0 slots)" : "جميع الفترات محجوزة بهذا اليوم";
+        countBadge.className = "pill danger";
+      }
+    }
+  }
+
+  const summaryCard = document.getElementById("apptSummaryCard");
+  if (summaryCard) {
+    summaryCard.style.display = hasDoctor ? "" : "none";
+  }
+
+  // Enable/Disable Confirm Booking Button with disabled + aria-disabled + visible reason
   const confirmBtn = document.getElementById("btnConfirmBooking");
+  const confirmReasonEl = document.getElementById("apptConfirmDisabledReason");
+  const canSubmit = hasDoctor && canBookDoctor && Boolean(apptSelectedDate) && Boolean(apptSelectedSlot);
   if (confirmBtn) {
-    confirmBtn.disabled = !canBookDoctor || !apptSelectedSlot;
+    confirmBtn.disabled = !canSubmit;
+    confirmBtn.setAttribute("aria-disabled", canSubmit ? "false" : "true");
+    confirmBtn.innerHTML = canSubmit
+      ? (isEn ? "✓ Confirm Appointment Booking" : "✓ تأكيد حجز الموعد")
+      : (!hasDoctor
+          ? (isEn ? "No Doctor Available for Booking" : "لا يوجد طبيب متاح للحجز حالياً")
+          : (isEn ? "Select an Available Time Slot" : "اختر فترة متاحة لتأكيد الحجز"));
+  }
+  if (confirmReasonEl) {
+    if (canSubmit) {
+      confirmReasonEl.style.display = "none";
+      confirmReasonEl.textContent = "";
+    } else {
+      confirmReasonEl.style.display = "block";
+      if (!hasDoctor) {
+        confirmReasonEl.textContent = isEn
+          ? "Booking is disabled until an approved doctor is available and selected."
+          : "الزر معطّل لأنه لا يوجد طبيب معتمد متاح حالياً للاختيار.";
+      } else if (isDoctorOnLeave) {
+        confirmReasonEl.textContent = isEn
+          ? "Booking is disabled because the selected doctor is on approved leave."
+          : "الزر معطّل لأن الطبيب المختار في إجازة معتمدة بهذا اليوم.";
+      } else if (isDoctorOffDuty) {
+        confirmReasonEl.textContent = isEn
+          ? "Booking is disabled because the doctor has no clinic shift on this date."
+          : "الزر معطّل لعدم وجود فترات عمل للطبيب في هذا اليوم.";
+      } else {
+        confirmReasonEl.textContent = isEn
+          ? "Please select an available date and time slot to enable booking."
+          : "يرجى اختيار تاريخ وفترة زمنية متاحة لتفعيل زر تأكيد الحجز.";
+      }
+    }
   }
 
   // Bind Type Buttons
@@ -14513,7 +14774,7 @@ async function renderPatientAppointmentsList() {
           <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
             <span class="${statusPillClass}">${statusLabel}</span>
             <span class="${typePillClass}">${typeIcon} ${appt.typeLabel || appt.type}</span>
-            <span class="pill" style="background:var(--surface-3); color:var(--ink); font-size:11px;">⏰ ${appt.dateLabel || appt.date} - ${appt.timeSlot}</span>
+            <span class="pill" style="background:var(--surface-3); color:var(--ink); font-size:var(--font-size-label, 12px);">⏰ ${appt.dateLabel || appt.date} - ${appt.timeSlot}</span>
           </div>
           <strong style="display: block; font-size: 15px; color: var(--ink); margin-bottom: 2px;">
             ${selectedRole === ROLES.DOCTOR ? (appt.patientName || appt.patientEmail || (isEn ? "Patient Consultation" : "استشارة مريض")) : appt.doctorName}
@@ -14523,7 +14784,7 @@ async function renderPatientAppointmentsList() {
           </span>
           ${appt.notes ? `<p style="margin: 6px 0 0; font-size: 12px; color: var(--ink); opacity: 0.85;">💬 ${appt.notes}</p>` : ""}
           ${appt.history && appt.history.length > 1 ? `
-            <div style="margin-top: 6px; font-size: 11px; color: var(--muted);">
+            <div style="margin-top: 6px; font-size: var(--font-size-label, 12px); color: var(--muted);">
               📜 ${isEn ? "Audit changes:" : "سجل التعديلات:"} ${appt.history.length - 1} ${isEn ? "events" : "أحداث"}
             </div>
           ` : ""}
@@ -14896,7 +15157,7 @@ function setFeedbackRating(val) {
     stars.forEach(s => {
       const starVal = Number(s.dataset.val) || 0;
       s.classList.toggle("active", starVal <= val);
-      s.style.color = starVal <= val ? "#f59e0b" : "var(--line)";
+      s.style.color = starVal <= val ? "var(--amber-text)" : "var(--muted)";
     });
   }
 
@@ -14925,7 +15186,7 @@ function setModalFeedbackRating(val) {
     stars.forEach(s => {
       const starVal = Number(s.dataset.val) || 0;
       s.classList.toggle("active", starVal <= val);
-      s.style.color = starVal <= val ? "#f59e0b" : "var(--line)";
+      s.style.color = starVal <= val ? "var(--amber-text)" : "var(--muted)";
     });
   }
 }
@@ -14952,14 +15213,22 @@ function openFeedbackModal(options = {}) {
   if (commentEl) commentEl.value = "";
 
   modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
+  if (typeof setDialogAccessibility === "function") setDialogAccessibility(modal, true);
+  else {
+    modal.setAttribute("aria-hidden", "false");
+    modal.removeAttribute("inert");
+  }
 }
 
 function closeFeedbackModal() {
   const modal = document.getElementById("feedbackModal");
   if (modal) {
     modal.classList.remove("open");
-    modal.setAttribute("aria-hidden", "true");
+    if (typeof setDialogAccessibility === "function") setDialogAccessibility(modal, false);
+    else {
+      modal.setAttribute("aria-hidden", "true");
+      modal.setAttribute("inert", "");
+    }
     modal._feedbackContext = null;
   }
 }
@@ -15197,19 +15466,19 @@ async function renderFeedbackHistory() {
   cachedFeedbacks = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
   const total = cachedFeedbacks.length;
-  const ratingItems = cachedFeedbacks.filter(c => c.rating);
-  const avg = ratingItems.length > 0 ? (ratingItems.reduce((acc, c) => acc + (Number(c.rating) || 0), 0) / ratingItems.length).toFixed(1) : "--";
+  const ratingItems = cachedFeedbacks.filter(c => Number(c.rating) > 0);
+  const avg = ratingItems.length > 0 ? (ratingItems.reduce((acc, c) => acc + Number(c.rating), 0) / ratingItems.length).toFixed(1) : null;
   const positiveCount = ratingItems.filter(c => Number(c.rating) >= 4).length;
-  const satisfactionRate = ratingItems.length > 0 ? Math.round((positiveCount / ratingItems.length) * 100) : 0;
+  const satisfactionRate = ratingItems.length > 0 ? Math.round((positiveCount / ratingItems.length) * 100) : null;
 
   const kpiAvg = document.getElementById("kpiAvgRating");
-  if (kpiAvg) kpiAvg.textContent = `${avg} ★`;
+  if (kpiAvg) kpiAvg.textContent = avg !== null ? `${avg} ★` : "--";
 
   const kpiSat = document.getElementById("kpiSatisfactionRate");
-  if (kpiSat) kpiSat.textContent = `${satisfactionRate}%`;
+  if (kpiSat) kpiSat.textContent = satisfactionRate !== null ? `${satisfactionRate}%` : "--";
 
   const kpiTot = document.getElementById("kpiTotalFeedbacks");
-  if (kpiTot) kpiTot.textContent = `${total}`;
+  if (kpiTot) kpiTot.textContent = total > 0 ? `${total}` : "--";
 
   const totalBadge = document.getElementById("feedbackTotalCountBadge");
   if (totalBadge) totalBadge.textContent = isEn ? `${total} tickets` : `${total} تذكرة/تقييم`;
@@ -15257,20 +15526,20 @@ async function renderFeedbackHistory() {
 
     // Status pill
     const statusBadges = {
-      open: `<span class="pill pending" style="font-size:11px;">⏳ ${isEn ? "Open" : "مفتوحة"}</span>`,
-      in_progress: `<span class="pill info" style="font-size:11px;">⚙️ ${isEn ? "In Progress" : "قيد المعالجة"}</span>`,
-      escalated: `<span class="pill danger" style="font-size:11px;">🚨 ${isEn ? "Escalated" : "مصعّدة"}</span>`,
-      resolved: `<span class="pill ok" style="font-size:11px;">✅ ${isEn ? "Resolved" : "مكتملة"}</span>`,
-      closed: `<span class="pill" style="font-size:11px; background:var(--surface-3);">🔒 ${isEn ? "Closed" : "مغلقة"}</span>`
+      open: `<span class="pill pending" style="font-size:var(--font-size-label, 12px);">⏳ ${isEn ? "Open" : "مفتوحة"}</span>`,
+      in_progress: `<span class="pill info" style="font-size:var(--font-size-label, 12px);">⚙️ ${isEn ? "In Progress" : "قيد المعالجة"}</span>`,
+      escalated: `<span class="pill danger" style="font-size:var(--font-size-label, 12px);">🚨 ${isEn ? "Escalated" : "مصعّدة"}</span>`,
+      resolved: `<span class="pill ok" style="font-size:var(--font-size-label, 12px);">✅ ${isEn ? "Resolved" : "مكتملة"}</span>`,
+      closed: `<span class="pill" style="font-size:var(--font-size-label, 12px); background:var(--surface-3);">🔒 ${isEn ? "Closed" : "مغلقة"}</span>`
     };
     const statusPill = statusBadges[f.status] || `<span class="pill ok">${f.status || "received"}</span>`;
 
     // Priority pill
     const priorityBadges = {
-      critical: `<span class="pill danger" style="font-size:10px;">🔴 ${isEn ? "Critical" : "حرجة"}</span>`,
-      high: `<span class="pill danger" style="font-size:10px; background:rgba(239,68,68,0.15);">🟠 ${isEn ? "High" : "عالية"}</span>`,
-      medium: `<span class="pill warning" style="font-size:10px;">🟡 ${isEn ? "Medium" : "متوسطة"}</span>`,
-      low: `<span class="pill ok" style="font-size:10px;">🟢 ${isEn ? "Low" : "منخفضة"}</span>`
+      critical: `<span class="pill danger" style="font-size:var(--font-size-label, 12px);">🔴 ${isEn ? "Critical" : "حرجة"}</span>`,
+      high: `<span class="pill danger" style="font-size:var(--font-size-label, 12px); background:rgba(239,68,68,0.15);">🟠 ${isEn ? "High" : "عالية"}</span>`,
+      medium: `<span class="pill warning" style="font-size:var(--font-size-label, 12px);">🟡 ${isEn ? "Medium" : "متوسطة"}</span>`,
+      low: `<span class="pill ok" style="font-size:var(--font-size-label, 12px);">🟢 ${isEn ? "Low" : "منخفضة"}</span>`
     };
     const priorityPill = priorityBadges[f.priority] || "";
 
@@ -15283,13 +15552,13 @@ async function renderFeedbackHistory() {
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <strong style="font-size: 14px; color: var(--ink);">${f.subject || f.userName || "Ticket"}</strong>
             <span class="${roleBadgeClass}">${roleIcon} ${roleLabel}</span>
-            <span class="pill" style="font-size:10.5px; background:rgba(9,184,182,0.1); color:var(--teal); font-weight:700;">${isEn ? typeInfo.en : typeInfo.ar}</span>
+            <span class="pill" style="font-size:var(--font-size-label, 12px); background:rgba(9,184,182,0.1); color:var(--teal); font-weight:700;">${isEn ? typeInfo.en : typeInfo.ar}</span>
           </div>
           <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
             ${priorityPill}
             ${statusPill}
             ${starsStr ? `<span style="color: #f59e0b; font-size: 15px; letter-spacing: 1px;">${starsStr}</span>` : ""}
-            <span style="font-size: 11px; color: var(--muted);">${dateFormatted}</span>
+            <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${dateFormatted}</span>
           </div>
         </div>
 
@@ -15298,22 +15567,22 @@ async function renderFeedbackHistory() {
         </p>
 
         ${f.hasSensitiveMedicalContent ? `
-          <div style="background: rgba(13, 148, 136, 0.08); border-left: 3px solid var(--teal); padding: 6px 10px; border-radius: 6px; font-size: 11.5px; color: var(--teal); margin-bottom: 8px;">
+          <div style="background: rgba(13, 148, 136, 0.08); border-left: 3px solid var(--teal); padding: 6px 10px; border-radius: 6px; font-size: var(--font-size-label, 12px); color: var(--teal); margin-bottom: 8px;">
             🔒 ${isEn ? "Contains Protected Clinical Content (Restricted Access)" : "يتضمن محتوى سريري محمي (صلاحيات مقيدة)"}
           </div>
         ` : ""}
 
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted);">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: var(--font-size-label, 12px); color: var(--muted);">
           <div>
             <span>👤 ${isEn ? "Owner:" : "المسؤول:"} <strong>${ownerName}</strong></span>
             ${f.caseId ? `<span style="margin-inline-start: 8px;">📋 ${f.caseId}</span>` : ""}
           </div>
           <div style="display: flex; gap: 6px;">
-            <button type="button" class="solid-button" onclick="openSupportTicketModal('${ticketId}')" style="font-size: 11px; padding: 4px 10px; border-radius: 6px;">
+            <button type="button" class="solid-button" onclick="openSupportTicketModal('${ticketId}')" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; border-radius: 6px;">
               👁️ ${isEn ? "View / Reply" : "عرض وتفاصيل"}
             </button>
             ${canEscalate ? `
-              <button type="button" class="outline-button" onclick="escalateTicketClient('${ticketId}')" style="font-size: 11px; padding: 4px 10px; color: #ef4444; border-color: rgba(239, 68, 68, 0.4); border-radius: 6px; cursor: pointer;">
+              <button type="button" class="outline-button" onclick="escalateTicketClient('${ticketId}')" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; color: #ef4444; border-color: rgba(239, 68, 68, 0.4); border-radius: 6px; cursor: pointer;">
                 🚨 ${isEn ? "Escalate" : "تصعيد"}
               </button>
             ` : ""}
@@ -15468,18 +15737,18 @@ function renderSupportTicketsTable(ticketsToDisplay) {
   };
 
   const statusBadges = {
-    open: `<span class="pill pending" style="font-size:11px;">⏳ ${isEn ? "Open" : "مفتوحة"}</span>`,
-    in_progress: `<span class="pill info" style="font-size:11px;">⚙️ ${isEn ? "In Progress" : "قيد المعالجة"}</span>`,
-    escalated: `<span class="pill danger" style="font-size:11px;">🚨 ${isEn ? "Escalated" : "مصعّدة"}</span>`,
-    resolved: `<span class="pill ok" style="font-size:11px;">✅ ${isEn ? "Resolved" : "مكتملة"}</span>`,
-    closed: `<span class="pill" style="font-size:11px; background:var(--surface-3);">🔒 ${isEn ? "Closed" : "مغلقة"}</span>`
+    open: `<span class="pill pending" style="font-size:var(--font-size-label, 12px);">⏳ ${isEn ? "Open" : "مفتوحة"}</span>`,
+    in_progress: `<span class="pill info" style="font-size:var(--font-size-label, 12px);">⚙️ ${isEn ? "In Progress" : "قيد المعالجة"}</span>`,
+    escalated: `<span class="pill danger" style="font-size:var(--font-size-label, 12px);">🚨 ${isEn ? "Escalated" : "مصعّدة"}</span>`,
+    resolved: `<span class="pill ok" style="font-size:var(--font-size-label, 12px);">✅ ${isEn ? "Resolved" : "مكتملة"}</span>`,
+    closed: `<span class="pill" style="font-size:var(--font-size-label, 12px); background:var(--surface-3);">🔒 ${isEn ? "Closed" : "مغلقة"}</span>`
   };
 
   const priorityBadges = {
-    critical: `<span class="pill danger" style="font-size:10.5px;">🔴 ${isEn ? "Critical" : "حرجة"}</span>`,
-    high: `<span class="pill danger" style="font-size:10.5px; background:rgba(239,68,68,0.15);">🟠 ${isEn ? "High" : "عالية"}</span>`,
-    medium: `<span class="pill warning" style="font-size:10.5px;">🟡 ${isEn ? "Medium" : "متوسطة"}</span>`,
-    low: `<span class="pill ok" style="font-size:10.5px;">🟢 ${isEn ? "Low" : "منخفضة"}</span>`
+    critical: `<span class="pill danger" style="font-size:var(--font-size-label, 12px);">🔴 ${isEn ? "Critical" : "حرجة"}</span>`,
+    high: `<span class="pill danger" style="font-size:var(--font-size-label, 12px); background:rgba(239,68,68,0.15);">🟠 ${isEn ? "High" : "عالية"}</span>`,
+    medium: `<span class="pill warning" style="font-size:var(--font-size-label, 12px);">🟡 ${isEn ? "Medium" : "متوسطة"}</span>`,
+    low: `<span class="pill ok" style="font-size:var(--font-size-label, 12px);">🟢 ${isEn ? "Low" : "منخفضة"}</span>`
   };
 
   tbody.innerHTML = ticketsToDisplay.map(t => {
@@ -15506,19 +15775,19 @@ function renderSupportTicketsTable(ticketsToDisplay) {
         </td>
         <td>
           <span class="${roleBadgeClass}">${roleIcon} ${roleLabel}</span>
-          <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">${t.userName || "--"}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">${t.userName || "--"}</div>
         </td>
         <td>
-          <span class="pill" style="font-size: 11px; background: rgba(9,184,182,0.1); color: var(--teal); font-weight: 700;">
+          <span class="pill" style="font-size: var(--font-size-label, 12px); background: rgba(9,184,182,0.1); color: var(--teal); font-weight: 700;">
             ${isEn ? typeInfo.en : typeInfo.ar}
           </span>
-          <div style="font-size: 10.5px; color: var(--muted); margin-top: 2px;">${t.category || "general"}</div>
+          <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">${t.category || "general"}</div>
         </td>
         <td style="max-width: 240px;">
           <strong style="display: block; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             ${subjectText}
           </strong>
-          <span style="font-size: 11.5px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
             ${commentSnippet}
           </span>
         </td>
@@ -15528,20 +15797,20 @@ function renderSupportTicketsTable(ticketsToDisplay) {
         <td>
           ${statusBadges[t.status] || statusBadges.open}
         </td>
-        <td style="font-size: 11.5px; color: var(--muted); white-space: nowrap;">
+        <td style="font-size: var(--font-size-label, 12px); color: var(--muted); white-space: nowrap;">
           <span>👤 ${ownerName}</span>
-          ${t.caseId ? `<div style="font-family: monospace; font-size: 10.5px;">📋 ${t.caseId}</div>` : ""}
+          ${t.caseId ? `<div style="font-family: monospace; font-size: var(--font-size-label, 12px);">📋 ${t.caseId}</div>` : ""}
         </td>
-        <td style="font-size: 11.5px; color: var(--muted); white-space: nowrap;">
+        <td style="font-size: var(--font-size-label, 12px); color: var(--muted); white-space: nowrap;">
           ${dateFormatted}
         </td>
         <td>
           <div style="display: flex; gap: 6px; align-items: center; white-space: nowrap;">
-            <button type="button" class="solid-button" onclick="openSupportTicketModal('${ticketId}')" style="padding: 5px 10px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">
+            <button type="button" class="solid-button" onclick="openSupportTicketModal('${ticketId}')" style="padding: 5px 10px; font-size: var(--font-size-label, 12px); display: inline-flex; align-items: center; gap: 4px;">
               <span>👁️</span> <span>${isEn ? "View / Reply" : "عرض ورد"}</span>
             </button>
             ${canEscalate ? `
-              <button type="button" class="outline-button" onclick="escalateTicketClient('${ticketId}')" style="padding: 5px 8px; font-size: 11px; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" title="${isEn ? 'Escalate to Clinical Safety' : 'تصعيد لضابط السلامة السريرية'}">
+              <button type="button" class="outline-button" onclick="escalateTicketClient('${ticketId}')" style="padding: 5px 8px; font-size: var(--font-size-label, 12px); color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" title="${isEn ? 'Escalate to Clinical Safety' : 'تصعيد لضابط السلامة السريرية'}">
                 🚨
               </button>
             ` : ""}
@@ -15674,7 +15943,7 @@ async function openSupportTicketModal(ticketId) {
       <div class="ticket-thread-bubble user">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
           <strong style="color: var(--teal); font-size: 12px;">👤 ${ticket.userName || "Submitter"} (${ticket.role || "user"})</strong>
-          <span style="font-size: 10.5px; color: var(--muted);">${ticket.createdAt ? new Date(ticket.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${ticket.createdAt ? new Date(ticket.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</span>
         </div>
         <p style="margin: 0; font-size: 12.5px;">${ticket.comment || ticket.description || ""}</p>
       </div>
@@ -15687,7 +15956,7 @@ async function openSupportTicketModal(ticketId) {
           threadItems.push(`
             <div class="ticket-thread-bubble audit">
               <span style="font-weight: 700;">⚙️ ${h.action}:</span> ${h.details || ""}
-              <span style="font-size: 10px; color: var(--muted); margin-inline-start: 6px;">(${h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""})</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-inline-start: 6px;">(${h.timestamp ? new Date(h.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""})</span>
             </div>
           `);
         }
@@ -15704,7 +15973,7 @@ async function openSupportTicketModal(ticketId) {
               <strong style="font-size: 12px; color: ${isSupport ? '#0284c7' : 'var(--teal)'};">
                 ${isSupport ? "🎧 " + (r.responderName || "الدعم الفني") : "👤 " + (r.responderName || "المستخدم")}
               </strong>
-              <span style="font-size: 10.5px; color: var(--muted);">${r.createdAt ? new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${r.createdAt ? new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ""}</span>
             </div>
             <p style="margin: 0; font-size: 12.5px;">${r.message || ""}</p>
           </div>
@@ -15912,7 +16181,7 @@ async function renderFaqHelpCenter(category = "all", searchQuery = "") {
       <details class="faq-item" style="margin-bottom:8px; border:1px solid var(--line); border-radius:10px; padding:10px 14px; background:var(--surface-2); cursor:pointer;">
         <summary style="font-weight:700; font-size:13px; color:var(--ink);">${isEn ? item.questionEn : item.questionAr}</summary>
         <p style="margin:8px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5;">${isEn ? item.answerEn : item.answerAr}</p>
-        <span class="pill" style="font-size:10px; margin-top:6px; display:inline-block; background:rgba(9,184,182,0.1); color:var(--teal);">${isEn ? item.categoryNameEn : item.categoryNameAr}</span>
+        <span class="pill" style="font-size:var(--font-size-label, 12px); margin-top:6px; display:inline-block; background:rgba(9,184,182,0.1); color:var(--teal);">${isEn ? item.categoryNameEn : item.categoryNameAr}</span>
       </details>
     `).join("");
   } catch (e) {
@@ -16231,9 +16500,9 @@ function renderMedicalFileItem(fileState) {
   const meta = `${escapeHtml(fileState.contentType || "")} • ${formatMedicalFileSize(fileState.size)} • ${escapeHtml(status)} • ${escapeHtml(scan)}`;
   const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
   const badgeScan = scan === "clean"
-    ? `<span class="badge-vault-clean" style="font-size:11px; padding:2px 8px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; font-weight:600;">✅ ${isEn ? "Verified Clean" : "سليم ومعتمد"}</span>`
-    : `<span class="badge-vault-quarantine" style="font-size:11px; padding:2px 8px; border-radius:10px; background:rgba(217,119,6,0.12); color:#d97706; font-weight:600;">🔒 ${isEn ? "Quarantined" : "قيد الفحص الأمني"}</span>`;
-  const badgeVault = `<span class="badge-vault-enc" style="font-size:10.5px; padding:2px 6px; border-radius:8px; background:rgba(9,184,182,0.08); color:var(--teal-2);">🛡️ AES-256-GCM / KMS</span>`;
+    ? `<span class="badge-vault-clean" style="font-size:var(--font-size-label, 12px); padding:2px 8px; border-radius:10px; background:rgba(16,185,129,0.12); color:#10b981; font-weight:600;">✅ ${isEn ? "Verified Clean" : "سليم ومعتمد"}</span>`
+    : `<span class="badge-vault-quarantine" style="font-size:var(--font-size-label, 12px); padding:2px 8px; border-radius:10px; background:rgba(217,119,6,0.12); color:#d97706; font-weight:600;">🔒 ${isEn ? "Quarantined" : "قيد الفحص الأمني"}</span>`;
+  const badgeVault = `<span class="badge-vault-enc" style="font-size:var(--font-size-label, 12px); padding:2px 6px; border-radius:8px; background:rgba(9,184,182,0.08); color:var(--teal-2);">🛡️ AES-256-GCM / KMS</span>`;
   const errorAlert = fileState.errorMessage
     ? `<div class="file-error-alert" style="color:#ef4444; font-size:12px; margin-top:4px;">⚠️ ${escapeHtml(fileState.errorMessage)}</div>`
     : "";
@@ -16584,10 +16853,10 @@ function renderOcrModalContent(draft, fileData) {
             <div style="border-radius:8px;overflow:hidden;border:1px solid var(--line);background:rgba(0,0,0,0.03);text-align:center;padding:10px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
               <span style="font-size:40px;margin-bottom:6px;">📄</span>
               <strong style="font-size:12px;color:var(--ink);">${escapeHtml(draft.source?.fileName || 'Lab Report Document')}</strong>
-              <small style="color:var(--muted);font-size:11px;margin-top:2px;">
+              <small style="color:var(--muted);font-size:var(--font-size-label, 12px);margin-top:2px;">
                 ${escapeHtml(draft.source?.contentType || 'application/pdf')} • ${formatMedicalFileSize(draft.source?.fileSize || 0)}
               </small>
-              <button type="button" class="soft-button" onclick="previewMedicalCaseFile('${escapeHtmlAttr(draft.fileId)}')" style="font-size:11.5px;padding:4px 12px;margin-top:8px;">
+              <button type="button" class="soft-button" onclick="previewMedicalCaseFile('${escapeHtmlAttr(draft.fileId)}')" style="font-size:var(--font-size-label, 12px);padding:4px 12px;margin-top:8px;">
                 👁️ ${isEn ? 'Open Full Original' : 'فتح المستند الأصلي'}
               </button>
             </div>
@@ -16599,9 +16868,9 @@ function renderOcrModalContent(draft, fileData) {
               <strong style="font-size:13px;display:flex;align-items:center;gap:6px;">
                 <span>📝</span> ${isEn ? 'Extracted Raw OCR Text' : 'النص الخام المستخرج عبر OCR'}
               </strong>
-              <small style="color:var(--muted);font-size:11px;">${draft.source?.ocrEngine || 'HealthVibe OCR'}</small>
+              <small style="color:var(--muted);font-size:var(--font-size-label, 12px);">${draft.source?.ocrEngine || 'HealthVibe OCR'}</small>
             </div>
-            <pre style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:monospace;font-size:11px;color:var(--ink);max-height:160px;overflow-y:auto;white-space:pre-wrap;line-height:1.4;margin:0;">${escapeHtml(draft.extractedText || (isEn ? 'No text extracted.' : 'لم يتم استخراج نص.'))}</pre>
+            <pre style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:monospace;font-size:var(--font-size-label, 12px);color:var(--ink);max-height:160px;overflow-y:auto;white-space:pre-wrap;line-height:1.4;margin:0;">${escapeHtml(draft.extractedText || (isEn ? 'No text extracted.' : 'لم يتم استخراج نص.'))}</pre>
           </div>
         </div>
 
@@ -16612,7 +16881,7 @@ function renderOcrModalContent(draft, fileData) {
               <strong style="font-size:13px;display:flex;align-items:center;gap:6px;">
                 <span>🧪</span> ${isEn ? 'Extracted Lab Tests (Editable Draft)' : 'النتائج والفحوصات المستخرجة (مسودة قابلة للتصحيح)'}
               </strong>
-              <span class="pill info" style="font-size:11px;">${testsList.length} ${isEn ? 'tests identified' : 'فحص مستخرج'}</span>
+              <span class="pill info" style="font-size:var(--font-size-label, 12px);">${testsList.length} ${isEn ? 'tests identified' : 'فحص مستخرج'}</span>
             </div>
 
             ${testsList.length === 0 ? `
@@ -16629,39 +16898,39 @@ function renderOcrModalContent(draft, fileData) {
                       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                         <div style="display:flex;align-items:center;gap:6px;">
                           <strong style="font-size:13px;color:var(--teal);">${escapeHtml(t.testName)}</strong>
-                          ${isCorrected ? `<span class="pill ok" style="font-size:10px;padding:1px 6px;">✏️ ${isEn ? 'Corrected' : 'مصحح يدوياً'}</span>` : ''}
+                          ${isCorrected ? `<span class="pill ok" style="font-size:var(--font-size-label, 12px);padding:1px 6px;">✏️ ${isEn ? 'Corrected' : 'مصحح يدوياً'}</span>` : ''}
                         </div>
                         <div style="display:flex;gap:6px;align-items:center;">
-                          <span style="font-size:11px;font-weight:700;color:${flagColor};">${escapeHtml(t.flag || 'NORMAL')}</span>
-                          <span style="font-size:10.5px;color:var(--muted);">(${(t.confidence * 100).toFixed(0)}%)</span>
+                          <span style="font-size:var(--font-size-label, 12px);font-weight:700;color:${flagColor};">${escapeHtml(t.flag || 'NORMAL')}</span>
+                          <span style="font-size:var(--font-size-label, 12px);color:var(--muted);">(${(t.confidence * 100).toFixed(0)}%)</span>
                         </div>
                       </div>
 
                       <!-- Editable Fields for Manual Correction -->
                       <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:6px;margin-bottom:8px;">
                         <div>
-                          <label style="font-size:10px;color:var(--muted);">${isEn ? 'Test Name' : 'اسم الفحص'}</label>
+                          <label style="font-size:var(--font-size-label, 12px);color:var(--muted);">${isEn ? 'Test Name' : 'اسم الفحص'}</label>
                           <input type="text" id="ocr-edit-name-${idx}" value="${escapeHtmlAttr(t.testName)}" style="width:100%;padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);" />
                         </div>
                         <div>
-                          <label style="font-size:10px;color:var(--muted);">${isEn ? 'Value' : 'القيمة'}</label>
+                          <label style="font-size:var(--font-size-label, 12px);color:var(--muted);">${isEn ? 'Value' : 'القيمة'}</label>
                           <input type="text" id="ocr-edit-val-${idx}" value="${escapeHtmlAttr(t.value || '')}" style="width:100%;padding:4px 8px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);" />
                         </div>
                         <div>
-                          <label style="font-size:10px;color:var(--muted);">${isEn ? 'Unit' : 'الوحدة'}</label>
+                          <label style="font-size:var(--font-size-label, 12px);color:var(--muted);">${isEn ? 'Unit' : 'الوحدة'}</label>
                           <input type="text" id="ocr-edit-unit-${idx}" value="${escapeHtmlAttr(t.unit || '')}" style="width:100%;padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);" />
                         </div>
                         <div>
-                          <label style="font-size:10px;color:var(--muted);">${isEn ? 'Ref Range' : 'المعدل الطبيعي'}</label>
+                          <label style="font-size:var(--font-size-label, 12px);color:var(--muted);">${isEn ? 'Ref Range' : 'المعدل الطبيعي'}</label>
                           <input type="text" id="ocr-edit-range-${idx}" value="${escapeHtmlAttr(t.referenceRange || '')}" style="width:100%;padding:4px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);" />
                         </div>
                       </div>
 
                       <div style="display:flex;justify-content:space-between;align-items:center;">
-                        <small style="font-size:10.5px;color:var(--muted);font-style:italic;">
+                        <small style="font-size:var(--font-size-label, 12px);color:var(--muted);font-style:italic;">
                           ${isEn ? 'Raw snippet: ' : 'النص المقروء: '}"${escapeHtml(t.rawSnippet || '')}"
                         </small>
-                        <button type="button" class="soft-button" onclick="saveOcrCorrection('${escapeHtmlAttr(draft.draftId)}', ${idx})" style="font-size:11px;padding:3px 10px;">
+                        <button type="button" class="soft-button" onclick="saveOcrCorrection('${escapeHtmlAttr(draft.draftId)}', ${idx})" style="font-size:var(--font-size-label, 12px);padding:3px 10px;">
                           💾 ${isEn ? 'Save Edit' : 'حفظ التصحيح'}
                         </button>
                       </div>
@@ -16683,7 +16952,7 @@ function renderOcrModalContent(draft, fileData) {
                 <span>✅</span> ${isEn ? 'Formally Certified by Doctor' : 'معتمد رسمياً في سجل الحالة'}
               </span>
             ` : `
-              <small style="color:var(--muted);font-size:11.5px;">
+              <small style="color:var(--muted);font-size:var(--font-size-label, 12px);">
                 ℹ️ ${isEn ? 'Physicians can approve and incorporate these lab values during case review.' : 'يمكن للطبيب المعالج تدقيق واعتماد هذه النتائج أثناء مراجعة الحالة.'}
               </small>
             `)}
@@ -17748,13 +18017,13 @@ async function renderAdminUsers() {
 
         const isVerified = Boolean(u.emailVerified || isOwner);
         const isEmailVerifiedHtml = isVerified
-          ? `<span class="pill ok" style="font-size: 11px; padding: 3px 8px;">${isEn ? "Verified ✓" : "بريد مؤكد ✓"}</span>`
-          : `<span class="pill pending" style="font-size: 11px; padding: 3px 8px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3);">${isEn ? "Regular (Unverified) ⚠️" : "حساب عادي (غير مؤكد) ⚠️"}</span>`;
+          ? `<span class="pill ok" style="font-size: var(--font-size-label, 12px); padding: 3px 8px;">${isEn ? "Verified ✓" : "بريد مؤكد ✓"}</span>`
+          : `<span class="pill pending" style="font-size: var(--font-size-label, 12px); padding: 3px 8px; background: rgba(245, 158, 11, 0.12); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3);">${isEn ? "Regular (Unverified) ⚠️" : "حساب عادي (غير مؤكد) ⚠️"}</span>`;
 
         const isUserSuspended = Boolean(u.suspended === true || u.isSuspended === true || u.status === "suspended" || u.accountStatus === "suspended" || u.disabled === true);
         const suspendedBadgeHtml = isUserSuspended
-          ? `<span class="pill danger" style="font-size: 11px; padding: 3px 8px; background: rgba(239, 68, 68, 0.18); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4);">🛑 ${isEn ? "Suspended" : "موقوف"}</span>`
-          : `<span class="pill ok" style="font-size: 10.5px; padding: 2px 7px; opacity: 0.85;">${isEn ? "Active" : "نشط"}</span>`;
+          ? `<span class="pill danger" style="font-size: var(--font-size-label, 12px); padding: 3px 8px; background: rgba(239, 68, 68, 0.18); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.4);">🛑 ${isEn ? "Suspended" : "موقوف"}</span>`
+          : `<span class="pill ok" style="font-size: var(--font-size-label, 12px); padding: 2px 7px; opacity: 0.85;">${isEn ? "Active" : "نشط"}</span>`;
 
         const userNameStr = u.name || u.displayName || (u.email ? u.email.split('@')[0] : 'مستخدم');
 
@@ -17763,11 +18032,11 @@ async function renderAdminUsers() {
             <td style="padding: 12px 14px; font-weight: 600; color: var(--ink);">
               ${userNameStr}
               ${isOwner ? `<span class="owner-badge" style="margin-inline-start: 6px;">👑 Owner</span>` : ''}
-              ${isUserSuspended ? `<span style="margin-inline-start: 6px; font-size: 11px; color: #ef4444; font-weight: bold;">[BLOCKED]</span>` : ''}
+              ${isUserSuspended ? `<span style="margin-inline-start: 6px; font-size: var(--font-size-label, 12px); color: #ef4444; font-weight: bold;">[BLOCKED]</span>` : ''}
             </td>
             <td style="padding: 12px 14px; color: var(--muted); font-family: monospace;">${u.email}</td>
             <td style="padding: 12px 14px;">
-              <span class="${roleBadgeClass}" style="font-size: 11.5px; padding: 4px 10px;">${roleText}</span>
+              <span class="${roleBadgeClass}" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;">${roleText}</span>
             </td>
             <td style="padding: 12px 14px;">
               <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start;">
@@ -17776,20 +18045,20 @@ async function renderAdminUsers() {
                 ${!isOwner ? `
                   <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px;">
                     ${isVerified ? `
-                      <button type="button" onclick="toggleUserVerification('${u.id}', true, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: 10px; opacity: 0.75; color: #ef4444; border-color: rgba(239,68,68,0.3);" title="${isEn ? 'Revoke verification' : 'إلغاء التوثيق'}">
+                      <button type="button" onclick="toggleUserVerification('${u.id}', true, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: var(--font-size-label, 12px); opacity: 0.75; color: #ef4444; border-color: rgba(239,68,68,0.3);" title="${isEn ? 'Revoke verification' : 'إلغاء التوثيق'}">
                         ${isEn ? 'Unverify' : 'إلغاء التوثيق'}
                       </button>
                     ` : `
-                      <button type="button" onclick="toggleUserVerification('${u.id}', false, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: 10px; background: rgba(16,185,129,0.12); border-color: #10b981; color: #10b981; font-weight: 600;" title="${isEn ? 'Verify and register account on system' : 'توثيق وتأكيد الحساب على السيستم'}">
+                      <button type="button" onclick="toggleUserVerification('${u.id}', false, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: var(--font-size-label, 12px); background: rgba(16,185,129,0.12); border-color: #10b981; color: #10b981; font-weight: 600;" title="${isEn ? 'Verify and register account on system' : 'توثيق وتأكيد الحساب على السيستم'}">
                         ⚡ ${isEn ? 'Verify' : 'توثيق'}
                       </button>
                     `}
                     ${isUserSuspended ? `
-                      <button type="button" onclick="toggleUserSuspension('${u.id}', true, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: 10px; background: rgba(16,185,129,0.12); color: #10b981; border-color: #10b981; font-weight: 600;" title="${isEn ? 'Re-activate account' : 'إلغاء الإيقاف والتفعيل'}">
+                      <button type="button" onclick="toggleUserSuspension('${u.id}', true, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: var(--font-size-label, 12px); background: rgba(16,185,129,0.12); color: #10b981; border-color: #10b981; font-weight: 600;" title="${isEn ? 'Re-activate account' : 'إلغاء الإيقاف والتفعيل'}">
                         ✅ ${isEn ? 'Unsuspend' : 'تفعيل'}
                       </button>
                     ` : `
-                      <button type="button" onclick="toggleUserSuspension('${u.id}', false, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: 10px; color: #ef4444; border-color: rgba(239,68,68,0.4); font-weight: 600;" title="${isEn ? 'Suspend account' : 'إيقاف الحساب'}">
+                      <button type="button" onclick="toggleUserSuspension('${u.id}', false, '${userNameStr}', '${u.email}')" class="soft-button" style="padding: 2px 7px; font-size: var(--font-size-label, 12px); color: #ef4444; border-color: rgba(239,68,68,0.4); font-weight: 600;" title="${isEn ? 'Suspend account' : 'إيقاف الحساب'}">
                         🛑 ${isEn ? 'Suspend' : 'إيقاف'}
                       </button>
                     `}
@@ -18579,7 +18848,7 @@ window.openRulesGovernanceModal = function(selectedVersion = null) {
       <tr>
         <td style="font-family: monospace; font-weight: 700; color: var(--teal);">${rId}</td>
         <td>${isEn ? (rDef.en || rDef.ar) : (rDef.ar || rDef.en)}</td>
-        <td style="text-align: center;"><span class="pill danger" style="font-weight: 800; font-size: 11px;">+${rDef.points}</span></td>
+        <td style="text-align: center;"><span class="pill danger" style="font-weight: 800; font-size: var(--font-size-label, 12px);">+${rDef.points}</span></td>
       </tr>
     `).join('');
 
@@ -18617,7 +18886,7 @@ window.openRulesGovernanceModal = function(selectedVersion = null) {
         </div>
       </div>
 
-      <div style="padding: 8px 12px; background: rgba(14, 165, 233, 0.08); border-radius: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5;">
+      <div style="padding: 8px 12px; background: rgba(14, 165, 233, 0.08); border-radius: 8px; font-size: var(--font-size-label, 12px); color: var(--muted); line-height: 1.5;">
         🔒 ${isEn
           ? "Immutability Notice: All cases are permanently stamped with the active rule version at evaluation time. New versions never retroactively change historical case points or triage status."
           : "ضمان عدم التغيير الرجعي (Immutability): كل حالة يتم تثبيت إصدار القواعد المستخدم وقت إدخالها. لا تؤثر الإصدارات الجديدة رجعياً على تصنيف الحالات السابقة."}
@@ -19386,7 +19655,12 @@ function updateAssessmentProgress() {
   const pct = Math.round((completed / checks.length) * 100);
   const bar = document.getElementById("assessmentProgressBar");
   const label = document.getElementById("assessmentProgressLabel");
-  if (bar) bar.style.width = `${pct}%`;
+  if (bar) {
+    bar.style.width = `${pct}%`;
+    if (bar.parentElement && bar.parentElement.classList.contains("progress")) {
+      bar.parentElement.setAttribute("aria-valuenow", String(pct));
+    }
+  }
   if (label) label.textContent = currentLanguage === "en" ? `${pct}% complete` : `مكتمل ${pct}%`;
   return pct;
 }
@@ -20239,13 +20513,13 @@ function checkInformationAbsentFromReport(query, report, isEn) {
 
 function buildReportSourceLink(reportId, sectionEn, sectionAr, isEn) {
   const rId = reportId ? String(reportId).slice(-6).toUpperCase() : "";
-  return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
+  return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: var(--font-size-label, 12px); color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
 }
 
 function getClinicalGuardrailDisclaimer(isEn) {
   return isEn
-    ? `<div style="margin-top: 12px; padding: 8px 12px; background: rgba(239, 68, 68, 0.06); border-inline-start: 3px solid #ef4444; border-radius: 6px; font-size: 11.5px; color: var(--muted);"><strong style="color: #ef4444;">🛡️ Clinical Guardrail:</strong> The Assistant does NOT provide autonomous diagnoses nor prescribe/modify treatments. It solely clarifies what your licensed physician officially certified. In emergencies, call 123 immediately.</div>`
-    : `<div style="margin-top: 12px; padding: 8px 12px; background: rgba(239, 68, 68, 0.06); border-inline-start: 3px solid #ef4444; border-radius: 6px; font-size: 11.5px; color: var(--muted);"><strong style="color: #ef4444;">🛡️ حاجز الأمان السريري:</strong> المساعد لا يقدم تشخيصاً مستقلاً ولا يصف أو يعدل أي علاج. دوره يقتصر حصرياً على توضيح ما اعتمده الطبيب البشري المرخص في تقريرك. في حالات الطوارئ اتصل بالإسعاف (123) فوراً.</div>`;
+    ? `<div style="margin-top: 12px; padding: 8px 12px; background: rgba(239, 68, 68, 0.06); border-inline-start: 3px solid #ef4444; border-radius: 6px; font-size: var(--font-size-label, 12px); color: var(--muted);"><strong style="color: #ef4444;">🛡️ Clinical Guardrail:</strong> The Assistant does NOT provide autonomous diagnoses nor prescribe/modify treatments. It solely clarifies what your licensed physician officially certified. In emergencies, call 123 immediately.</div>`
+    : `<div style="margin-top: 12px; padding: 8px 12px; background: rgba(239, 68, 68, 0.06); border-inline-start: 3px solid #ef4444; border-radius: 6px; font-size: var(--font-size-label, 12px); color: var(--muted);"><strong style="color: #ef4444;">🛡️ حاجز الأمان السريري:</strong> المساعد لا يقدم تشخيصاً مستقلاً ولا يصف أو يعدل أي علاج. دوره يقتصر حصرياً على توضيح ما اعتمده الطبيب البشري المرخص في تقريرك. في حالات الطوارئ اتصل بالإسعاف (123) فوراً.</div>`;
 }
 
 function checkNavigationIntentInClient(query, isEn) {
@@ -20352,7 +20626,7 @@ async function renderAssistantScreen() {
   if (!messagesEl) return;
 
   if (retentionNoticeEl) {
-    retentionNoticeEl.innerHTML = `<span>🕒 ${isEn ? "Retention Policy: Chat history is retained for 30 days under clinical privacy governance." : "سياسة الاحتفاظ: تُحفظ المحادثة لمدة ٣٠ يوماً وفق قواعد حوكمة البيانات الطبية."}</span> <button type="button" class="outline-button" style="font-size: 10.5px; padding: 2px 8px; border-radius: 10px;" onclick="clearAssistantChatHistory()">🗑️ ${isEn ? "Clear History" : "مسح السجل"}</button>`;
+    retentionNoticeEl.innerHTML = `<span>🕒 ${isEn ? "Retention Policy: Chat history is retained for 30 days under clinical privacy governance." : "سياسة الاحتفاظ: تُحفظ المحادثة لمدة ٣٠ يوماً وفق قواعد حوكمة البيانات الطبية."}</span> <button type="button" class="outline-button" style="font-size: var(--font-size-label, 12px); padding: 2px 8px; border-radius: 10px;" onclick="clearAssistantChatHistory()">🗑️ ${isEn ? "Clear History" : "مسح السجل"}</button>`;
   }
 
   if (window.operationalSwitchesClient && !window.operationalSwitchesClient.isAssistantEnabled()) {
@@ -20487,7 +20761,7 @@ async function handleSendChatMessage() {
   const user = typeof auth !== "undefined" && auth ? auth.currentUser : null;
   const disclaimerHtml = typeof getClinicalGuardrailDisclaimer === "function"
     ? getClinicalGuardrailDisclaimer(isEn)
-    : (isEn ? `<div style="margin-top: 12px; font-size: 11.5px; color: var(--muted);">🛡️ Clinical Guardrail: Clarifying doctor-certified record only. In emergency call 123.</div>` : `<div style="margin-top: 12px; font-size: 11.5px; color: var(--muted);">🛡️ حاجز الأمان السريري: توضيح ما اعتمده الطبيب فقط. في الطوارئ اتصل بـ 123.</div>`);
+    : (isEn ? `<div style="margin-top: 12px; font-size: var(--font-size-label, 12px); color: var(--muted);">🛡️ Clinical Guardrail: Clarifying doctor-certified record only. In emergency call 123.</div>` : `<div style="margin-top: 12px; font-size: var(--font-size-label, 12px); color: var(--muted);">🛡️ حاجز الأمان السريري: توضيح ما اعتمده الطبيب فقط. في الطوارئ اتصل بـ 123.</div>`);
 
   // Render user bubble
   const userBubble = document.createElement("div");
@@ -20522,7 +20796,7 @@ async function handleSendChatMessage() {
   // Helper for source badges inside handleSendChatMessage
   const makeSourceLink = (sectionEn, sectionAr) => {
     if (typeof buildReportSourceLink === "function") return buildReportSourceLink(r?.id, sectionEn, sectionAr, isEn);
-    return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: 11.5px; color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
+    return `<div class="assistant-source-link" style="margin-top: 10px; padding: 6px 12px; background: rgba(59, 130, 246, 0.08); border-inline-start: 3px solid #3b82f6; border-radius: 4px; font-size: var(--font-size-label, 12px); color: var(--ink);"><strong>🔗 ${isEn ? "Source in Certified Report:" : "المصدر في التقرير الطبي المعتمد:"}</strong> <span style="color: #0284c7; font-weight: 600;">${isEn ? `Report #${rId} — Section: ${sectionEn}` : `تقرير #${rId} — قسم: ${sectionAr}`}</span></div>`;
   };
 
   const saveHistory = (content) => {
@@ -21435,7 +21709,7 @@ window.openPrivacyDataModal = function(reportData, title) {
       ${(reportData.dataCategoriesProcessed || []).map(cat => `
         <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;">
           <strong style="font-size: 12px; color: var(--ink); display: block;">${cat.category}</strong>
-          <span style="font-size: 11px; color: var(--teal);">${cat.count !== undefined ? `${cat.count} ${isEn ? 'records' : 'سجلات'}` : cat.status || ''}</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--teal);">${cat.count !== undefined ? `${cat.count} ${isEn ? 'records' : 'سجلات'}` : cat.status || ''}</span>
         </div>
       `).join("")}
     </div>
@@ -21779,9 +22053,9 @@ function renderSessionsList(sessions) {
     const isCurrent = s.isCurrent;
     const isRevoked = s.revoked;
     const badgeHtml = isCurrent
-      ? `<span class="pill ok" style="font-size: 11px;">${isEn ? "This Device (Current)" : "هذا الجهاز (الحالي)"}</span>`
+      ? `<span class="pill ok" style="font-size: var(--font-size-label, 12px);">${isEn ? "This Device (Current)" : "هذا الجهاز (الحالي)"}</span>`
       : (isRevoked
-        ? `<span class="pill" style="font-size: 11px; opacity: 0.6;">${isEn ? "Revoked" : "ملغية"}</span>`
+        ? `<span class="pill" style="font-size: var(--font-size-label, 12px); opacity: 0.6;">${isEn ? "Revoked" : "ملغية"}</span>`
         : `<button type="button" class="soft-button" style="padding: 4px 8px; font-size: 12px;" onclick="terminateUserSession('${s.sessionId}')">${isEn ? "Terminate" : "إنهاء"}</button>`);
 
     const icon = s.isMobile ? "📱" : (s.platform === "macOS" || s.platform === "Windows" || s.platform === "Linux" ? "💻" : "🖥️");
@@ -21795,7 +22069,7 @@ function renderSessionsList(sessions) {
           <span style="font-size: 18px;">${icon}</span>
           <div>
             <strong>${s.platform} · ${s.browser}</strong>
-            <div style="font-size: 11px; color: var(--muted);">IP: ${s.subnetMask} · ${dateFormatted}</div>
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">IP: ${s.subnetMask} · ${dateFormatted}</div>
           </div>
         </div>
         <div>${badgeHtml}</div>
@@ -22174,7 +22448,7 @@ function calculateKpiMetrics(cases, options = {}) {
       completionRate: docCompRate,
       avgResponseMinutes: docAvgResp,
       avgTurnaroundMinutes: docAvgTat,
-      rating: "4.9 ★"
+      rating: typeof d.rating === "number" && d.rating > 0 ? d.rating : null
     });
   });
 
@@ -22537,13 +22811,13 @@ async function renderKpiDashboard(options = {}) {
         <tr>
           <td>
             <strong>${doc.name}</strong>
-            <small style="display: block; color: var(--muted); font-size: 11px;">${doc.clinic}</small>
+            <small style="display: block; color: var(--muted); font-size: var(--font-size-label, 12px);">${doc.clinic}</small>
           </td>
           <td><strong>${doc.total}</strong></td>
           <td style="color: #10b981; font-weight: 700;">${doc.completionRate}%</td>
           <td style="color: #3b82f6;">${doc.avgResponseMinutes} ${isEn ? 'min' : 'دقيقة'}</td>
           <td style="color: var(--teal); font-weight: 600;">${doc.avgTurnaroundMinutes} ${isEn ? 'min' : 'دقيقة'}</td>
-          <td><span style="color: #f59e0b; font-weight: 800;">${doc.rating}</span></td>
+          <td><span style="color: ${doc.rating !== null ? 'var(--amber-text)' : 'var(--muted)'}; font-weight: 800;">${doc.rating !== null ? `${doc.rating} ★` : (isEn ? 'No ratings yet' : 'لسه مفيش تقييمات')}</span></td>
         </tr>
         `).join('');
       }
@@ -22957,10 +23231,10 @@ async function loadAuditEvents() {
         <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); margin-bottom: 8px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="pill ${badgeStyle}" style="font-size: 11px; font-weight: 700;">${evt.type}</span>
+              <span class="pill ${badgeStyle}" style="font-size: var(--font-size-label, 12px); font-weight: 700;">${evt.type}</span>
               <strong style="font-size: 13px;">${dateStr}</strong>
             </div>
-            <div style="font-size: 11px; color: var(--muted); display: flex; gap: 10px;">
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted); display: flex; gap: 10px;">
               <span>🌐 Subnet: <code>${ipSubnet}</code> (Hash: <code>${ipHash}</code>)</span>
               <span>💻 ${platform} / ${browser}</span>
             </div>
@@ -22969,14 +23243,14 @@ async function loadAuditEvents() {
             <span>
               <strong>${isEn ? 'Actor:' : 'الفاعل:'}</strong> <code>${actorUid}</code>
               ${emailMasked ? `(${emailMasked})` : ''}
-              <span class="pill info" style="font-size: 10px; padding: 2px 6px;">${actorRole}</span>
+              <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 2px 6px;">${actorRole}</span>
               ${evt.targetUserId ? ` → <strong>${isEn ? 'Target:' : 'المستهدف:'}</strong> <code>${evt.targetUserId}</code>` : ''}
               ${evt.clinicId ? ` | <strong>${isEn ? 'Clinic:' : 'العيادة:'}</strong> <code>${evt.clinicId}</code>` : ''}
             </span>
-            <span class="pill ${evt.outcome === 'SUCCESS' ? 'success' : 'danger'}" style="font-size: 10px;">${evt.outcome || 'SUCCESS'}</span>
+            <span class="pill ${evt.outcome === 'SUCCESS' ? 'success' : 'danger'}" style="font-size: var(--font-size-label, 12px);">${evt.outcome || 'SUCCESS'}</span>
           </div>
           ${detailsJson && detailsJson !== '{}' ? `
-            <div style="font-size: 11px; color: var(--muted); background: rgba(0,0,0,0.03); padding: 4px 8px; border-radius: 6px; font-family: monospace; overflow-x: auto;">
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted); background: rgba(0,0,0,0.03); padding: 4px 8px; border-radius: 6px; font-family: monospace; overflow-x: auto;">
               ${detailsJson}
             </div>
           ` : ''}
@@ -23316,7 +23590,7 @@ async function executeSmokeProbes(environment, options = {}) {
         const icon = probe.passed ? '✅' : '❌';
         const statusColor = probe.passed ? '#10b981' : '#ef4444';
         return `<li style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-color, rgba(0,0,0,0.04));">
-          <span>${icon} <strong>${probe.name}</strong> <span style="color: var(--muted); font-size: 11px;">(${probe.endpoint || probe.detail || ''})</span></span>
+          <span>${icon} <strong>${probe.name}</strong> <span style="color: var(--muted); font-size: var(--font-size-label, 12px);">(${probe.endpoint || probe.detail || ''})</span></span>
           <span style="color: ${statusColor}; font-weight: bold; font-family: monospace;">${probe.durationMs ? probe.durationMs + 'ms' : (probe.passed ? 'PASSED' : 'FAILED')}</span>
         </li>`;
       }).join('');
@@ -23555,7 +23829,7 @@ async function probeAllContainers() {
             <strong>${probe.name || probe.service}</strong>
             <span style="color: var(--muted); margin-right: 6px; font-family: monospace;">[${probe.check}]</span>
           </div>
-          <span class="${badgeClass}" style="font-size: 11px;">${badgeText}</span>
+          <span class="${badgeClass}" style="font-size: var(--font-size-label, 12px);">${badgeText}</span>
         `;
         listEl.appendChild(li);
       });

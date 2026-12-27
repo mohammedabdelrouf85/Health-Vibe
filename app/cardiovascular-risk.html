@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تقييم الخطر القلبي الوعائي المتكامل لمرضى الضغط | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة تقييم الخطر القلبي الوعائي المتكامل لمرضى ارتفاع ضغط الدم في مصر: ربط قراءات الضغط بالسن والتدخين والسكري والدهون لتقدير خطر المضاعفات خلال 10 سنوات ومراجعته من استشاري القلب والباطنة وفق ACC/AHA 2024 وESC/ESH 2023.">
+  <link rel="canonical" href="https://healthvibe.ai/app/cardiovascular-risk.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/cardiovascular-risk/cardiovascular-risk.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "تقييم الخطر القلبي الوعائي المتكامل لمرضى الضغط | Health Vibe AI",
+    "description": "ربط قراءات ضغط الدم بعوامل الخطر (السن، التدخين، السكري، الدهون، الكلى) لتقدير خطر المضاعفات القلبية الوعائية خلال 10 سنوات ومراجعتها من استشاري القلب والباطنة.",
+    "specialty": "Cardiology",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #0b1120; color: #f8fafc; margin: 0; padding: 0;">
+
+  <div class="hv-cv-container">
+
+    <!-- Executive Header -->
+    <header class="hv-cv-header-card">
+      <div>
+        <div class="hv-cv-badge-row">
+          <span class="hv-cv-chip hv-cv-chip-crimson">تقييم الخطر القلبي الوعائي المتكامل</span>
+          <span class="hv-cv-chip hv-cv-chip-gold">ACC/AHA 2024 • ESC/ESH 2023 SCORE2</span>
+          <span class="hv-cv-chip hv-cv-chip-teal">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-cv-header-title">
+          <span>🫀</span> تقييم الخطر القلبي الوعائي المتكامل لمرضى الضغط
+        </h1>
+        <p class="hv-cv-header-sub">
+          ربط قراءات ضغط الدم بعوامل الخطر (السن، التدخين والشيشة، السكري، الدهون، ووظائف الكلى) لتقدير خطر المضاعفات خلال 10 سنوات ومحاكاة أثر التدخل الوقائي بمراجعة واعتماد استشاري القلب/الباطنة.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="lipid-dyslipidemia.html" class="hv-cv-btn-secondary" style="text-decoration: none;">
+          <span>🧬 الدهون والكوليسترول</span>
+        </a>
+        <a href="obesity-metabolic.html" class="hv-cv-btn-secondary" style="text-decoration: none;">
+          <span>⚖️ وحدة السمنة والأيض</span>
+        </a>
+        <a href="hypertension.html" class="hv-cv-btn-secondary" style="text-decoration: none;">
+          <span>❤️ وحدة ضغط الدم</span>
+        </a>
+        <a href="index.html" class="hv-cv-btn-secondary" style="text-decoration: none;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 3-Screen Executive Tab Bar -->
+    <nav class="hv-cv-tabs" aria-label="شاشات تقييم الخطر القلبي الوعائي">
+      <button class="hv-cv-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>📝</span>
+        <span>١. شاشة الإدخال والربط وتقدير الخطر (ASCVD &amp; XAI)</span>
+      </button>
+      <button class="hv-cv-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👨‍⚕️</span>
+        <span>٢. شاشة مراجعة استشاري القلب والباطنة</span>
+      </button>
+      <button class="hv-cv-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٣. التقرير الطبي المعتمد والتوثيق (PDF)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: شاشة الإدخال وربط الضغط بعوامل الخطر وتقدير المضاعفات       -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-cv-screen active" aria-labelledby="tab-btn-input">
+
+      <!-- Patient Context & Live Risk Preview Strip -->
+      <div class="hv-cv-card" style="padding: 18px 20px;">
+        <div class="hv-cv-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="cv-patient-id" class="hv-cv-label">معرف المريض (للربط بسجل الضغط):</label>
+            <input type="text" id="cv-patient-id" value="PAT-CV-CAIRO-7710" class="hv-cv-input" style="font-size: 13.5px;" />
+          </div>
+          <div>
+            <label for="cv-age" class="hv-cv-label">السن (18 - 110 سنة):</label>
+            <input type="number" id="cv-age" value="56" min="18" max="110" class="hv-cv-input" />
+          </div>
+          <div>
+            <label for="cv-gender" class="hv-cv-label">النوع:</label>
+            <select id="cv-gender" class="hv-cv-input" style="font-size: 13.5px;">
+              <option value="male">ذكر (Male)</option>
+              <option value="female">أنثى (Female)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cv-bmi" class="hv-cv-label">مؤشر كتلة الجسم (BMI):</label>
+            <input type="number" id="cv-bmi" step="0.1" min="12" max="75" placeholder="28.5" class="hv-cv-input" />
+          </div>
+        </div>
+
+        <!-- Live Strip -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">معاينة خطر 10 سنوات (ASCVD):</span>
+            <strong id="live-cv-tier" style="font-size: 13px; color: #991b1b;">في انتظار البيانات</strong>
+          </div>
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">متوسط الضغط الشرياني (MAP):</span>
+            <strong id="live-cv-map" style="font-size: 15px; color: #7c3aed;">-- mmHg</strong>
+          </div>
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">الكوليسترول غير الحميد (Non-HDL):</span>
+            <strong id="live-cv-nonhdl" style="font-size: 15px; color: #0284c7;">-- mg/dL</strong>
+          </div>
+        </div>
+
+        <!-- 5-Tier Risk Spectrum Ladder -->
+        <div class="hv-cv-tier-ladder" id="cv-tier-ladder">
+          <div class="hv-cv-tier-pill" data-tier="LOW_RISK">
+            <span class="hv-cv-tier-name">منخفض</span>
+            <span class="hv-cv-tier-range">&lt; 5%</span>
+          </div>
+          <div class="hv-cv-tier-pill" data-tier="BORDERLINE_RISK">
+            <span class="hv-cv-tier-name">حدي</span>
+            <span class="hv-cv-tier-range">5% - 7.4%</span>
+          </div>
+          <div class="hv-cv-tier-pill" data-tier="INTERMEDIATE_RISK">
+            <span class="hv-cv-tier-name">متوسط</span>
+            <span class="hv-cv-tier-range">7.5% - 19.9%</span>
+          </div>
+          <div class="hv-cv-tier-pill" data-tier="HIGH_RISK">
+            <span class="hv-cv-tier-name">مرتفع</span>
+            <span class="hv-cv-tier-range">20% - 29.9%</span>
+          </div>
+          <div class="hv-cv-tier-pill" data-tier="VERY_HIGH_RISK">
+            <span class="hv-cv-tier-name">🚨 فائق</span>
+            <span class="hv-cv-tier-range">&ge; 30% / ASCVD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section ①: Blood Pressure Linkage & Control -->
+      <div class="hv-cv-card">
+        <h2 class="hv-cv-section-heading">
+          <span style="color: #991b1b;">①</span>
+          <span>ربط قراءات ضغط الدم وحالة الانضباط العلاجي (Hypertension Linkage)</span>
+        </h2>
+
+        <div class="hv-cv-grid-4">
+          <div class="hv-cv-input-box">
+            <label for="cv-systolic" class="hv-cv-label">الضغط الانقباضي (SBP)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-systolic" min="60" max="260" value="148" class="hv-cv-input" style="color: #991b1b; font-size: 19px;" />
+              <span class="hv-cv-unit">mmHg</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-diastolic" class="hv-cv-label">الضغط الانبساطي (DBP)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-diastolic" min="40" max="160" value="92" class="hv-cv-input" style="color: #0284c7; font-size: 19px;" />
+              <span class="hv-cv-unit">mmHg</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-htn-duration" class="hv-cv-label">مدة ارتفاع الضغط (سنوات)</label>
+            <input type="number" id="cv-htn-duration" min="0" max="70" value="5" class="hv-cv-input" />
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-drug-count" class="hv-cv-label">عدد أدوية الضغط اليومية</label>
+            <select id="cv-drug-count" class="hv-cv-input" style="font-size: 13px;">
+              <option value="0">لا أتناول أدوية</option>
+              <option value="1">دواء واحد</option>
+              <option value="2" selected>دواءان</option>
+              <option value="3_or_more">3 أدوية أو أكثر (ضغط مقاوم)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+            <input type="checkbox" id="chk-cv-bp-tx" checked style="accent-color: #991b1b; width: 16px; height: 16px;" />
+            <span>يتناول المريض حالياً علاجاً دوائياً لارتفاع ضغط الدم (On Antihypertensive Treatment)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Section ②: Smoking, Diabetes, Lipids & Renal Function -->
+      <div class="hv-cv-card">
+        <h2 class="hv-cv-section-heading">
+          <span style="color: #991b1b;">②</span>
+          <span>عوامل الخطر: التدخين، السكري، ملف الدهون ووظائف الكلى</span>
+        </h2>
+
+        <div class="hv-cv-grid-3" style="margin-bottom: 16px;">
+          <div class="hv-cv-input-box">
+            <label for="cv-smoking-status" class="hv-cv-label">🚬 حالة التدخين (Smoking Status)</label>
+            <select id="cv-smoking-status" class="hv-cv-input" style="font-size: 13.5px;">
+              <option value="never">لم أدخن مطلقاً</option>
+              <option value="former">مدخن سابق (أقلعت)</option>
+              <option value="current">مدخن حالياً</option>
+            </select>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-pack-years" class="hv-cv-label">عبء التدخين (Pack-Years)</label>
+            <input type="number" id="cv-pack-years" min="0" max="150" value="0" class="hv-cv-input" />
+          </div>
+
+          <div class="hv-cv-input-box" style="display: flex; flex-direction: column; justify-content: center; gap: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+              <input type="checkbox" id="chk-cv-shisha" style="accent-color: #991b1b;" />
+              <span>تدخين الشيشة (الأرجيلة) أسبوعياً</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+              <input type="checkbox" id="chk-cv-diabetes" style="accent-color: #991b1b;" />
+              <span>🩸 مصاب بداء السكري (Diabetes Mellitus)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="hv-cv-grid-4">
+          <div class="hv-cv-input-box">
+            <label for="cv-tc" class="hv-cv-label">الكوليسترول الكلي (TC)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-tc" min="80" max="500" placeholder="215" class="hv-cv-input" />
+              <span class="hv-cv-unit">mg/dL</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-ldl" class="hv-cv-label">الكوليسترول الضار (LDL-C)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-ldl" min="30" max="400" placeholder="145" class="hv-cv-input" />
+              <span class="hv-cv-unit">mg/dL</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-hdl" class="hv-cv-label">الكوليسترول النافع (HDL-C)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-hdl" min="15" max="130" placeholder="42" class="hv-cv-input" />
+              <span class="hv-cv-unit">mg/dL</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-tg" class="hv-cv-label">الدهون الثلاثية (TG)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-tg" min="30" max="1500" placeholder="160" class="hv-cv-input" />
+              <span class="hv-cv-unit">mg/dL</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-hba1c" class="hv-cv-label">السكر التراكمي (HbA1c)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-hba1c" step="0.1" min="3.5" max="20" placeholder="6.8" class="hv-cv-input" />
+              <span class="hv-cv-unit">%</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-dm-duration" class="hv-cv-label">مدة السكري (سنوات)</label>
+            <input type="number" id="cv-dm-duration" min="0" max="70" value="0" class="hv-cv-input" />
+          </div>
+
+          <div class="hv-cv-input-box">
+            <label for="cv-egfr" class="hv-cv-label">معدل الترشيح الكلوي (eGFR)</label>
+            <div class="hv-cv-input-wrapper">
+              <input type="number" id="cv-egfr" min="5" max="160" placeholder="78" class="hv-cv-input" />
+              <span class="hv-cv-unit">mL/min</span>
+            </div>
+          </div>
+
+          <div class="hv-cv-input-box" style="display: flex; align-items: center;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
+              <input type="checkbox" id="chk-cv-statin" style="accent-color: #059669;" />
+              <span>💊 يتناول علاج ستاتين حالياً</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section ③: History, Organ Damage, ACS Red-Flags & Pregnancy Safeguard -->
+      <div class="hv-cv-card">
+        <h2 class="hv-cv-section-heading">
+          <span style="color: #991b1b;">③</span>
+          <span>التاريخ القلبي وتلف الأعضاء وأعراض الطوارئ التاجية (HMOD &amp; ACS Red-Flags)</span>
+        </h2>
+
+        <div class="hv-cv-checklist-grid">
+          <label class="hv-cv-check-card red-flag" for="chk-rf-exertional">
+            <input type="checkbox" id="chk-rf-exertional" />
+            <div>
+              <span class="hv-cv-check-title" style="color: #991b1b;">🚨 ألم أو ثقل عاصر بالصدر عند المجهود (Angina)</span>
+              <span class="hv-cv-check-desc">يمتد للذراع اليسرى أو الفك — إنذار طوارئ قلبية 123.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card red-flag" for="chk-rf-rest-angina">
+            <input type="checkbox" id="chk-rf-rest-angina" />
+            <div>
+              <span class="hv-cv-check-title" style="color: #991b1b;">🚨 ألم صدري أثناء الراحة مع تعرق بارد (ACS)</span>
+              <span class="hv-cv-check-desc">اشتباه جلطة قلبية حادة — يستوجب الإسعاف (123) فوراً.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-cv-ascvd">
+            <input type="checkbox" id="chk-cv-ascvd" />
+            <div>
+              <span class="hv-cv-check-title">💔 تاريخ شخصي لجلطة قلبية/دماغية أو دعامات (ASCVD)</span>
+              <span class="hv-cv-check-desc">يصنف المريض تلقائياً في فئة الخطر الفائق للوقاية الثانوية.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-cv-fam-cad">
+            <input type="checkbox" id="chk-cv-fam-cad" />
+            <div>
+              <span class="hv-cv-check-title">🧬 تاريخ عائلي لأمراض الشرايين التاجية المبكرة</span>
+              <span class="hv-cv-check-desc">قريب درجة أولى (ذكر &lt; 55 سنة أو أنثى &lt; 65 سنة).</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-cv-lvh">
+            <input type="checkbox" id="chk-cv-lvh" />
+            <div>
+              <span class="hv-cv-check-title">📈 تضخم البطين الأيسر (LVH) أو رفرفة أذينية (AFib)</span>
+              <span class="hv-cv-check-desc">مثبت برسم القلب ECG أو موجات الإيكو.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-cv-ckd">
+            <input type="checkbox" id="chk-cv-ckd" />
+            <div>
+              <span class="hv-cv-check-title">🩺 قصور مزمن بالكلى أو زلال بولي (CKD / uACR)</span>
+              <span class="hv-cv-check-desc">معزز خطر رئيسي للأحداث القلبية والوعائية.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-rf-hf">
+            <input type="checkbox" id="chk-rf-hf" />
+            <div>
+              <span class="hv-cv-check-title">🫁 نهجان عند الاستلقاء أو تورم بالساقين (HF Signs)</span>
+              <span class="hv-cv-check-desc">علامات مبكرة لفشل القلب الاحتقاني.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-rf-pad">
+            <input type="checkbox" id="chk-rf-pad" />
+            <div>
+              <span class="hv-cv-check-title">🦵 ألم بالساقين عند المشي يزول بالراحة (PAD)</span>
+              <span class="hv-cv-check-desc">مؤشر لتصلب الشرايين الطرفية.</span>
+            </div>
+          </label>
+
+          <label class="hv-cv-check-card" for="chk-cv-pregnant" style="background: #fffbeb; border-color: #fde68a;">
+            <input type="checkbox" id="chk-cv-pregnant" />
+            <div>
+              <span class="hv-cv-check-title" style="color: #92400e;">🤰 حمل حالي أو تخطيط للحمل (Category X Safeguard)</span>
+              <span class="hv-cv-check-desc">تفعيل حظر وصف الستاتين ومثبطات ACEi/ARB لحماية الجنين.</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Law 151 Consent -->
+        <div style="background: rgba(153, 27, 27, 0.05); border: 1px solid rgba(153, 27, 27, 0.22); border-radius: 8px; padding: 12px 16px; margin: 18px 0 14px 0;">
+          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer;">
+            <input type="checkbox" id="chk-cv-consent-law151" checked style="margin-top: 3px; accent-color: #991b1b; width: 16px; height: 16px;" />
+            <span style="font-size: 12.5px; color: #1e293b; line-height: 1.6;">
+              <strong>الموافقة الصريحة المستنيرة (قانون 151 لسنة 2020):</strong>
+              أوافق على ربط قراءات ضغط الدم بعوامل الخطر القلبي الوعائي لتقدير خطر المضاعفات بالذكاء الاصطناعي وتشفير البيانات AES-256 لمراجعة استشاري القلب/الباطنة.
+            </span>
+          </label>
+        </div>
+
+        <div class="hv-cv-actions-bar">
+          <button id="btn-submit-cv-assessment" class="hv-cv-btn-primary">
+            <span>🔬 تقدير الخطر القلبي الوعائي ومحاكاة الوقاية</span>
+          </button>
+          <button id="btn-reset-cv-form" class="hv-cv-btn-secondary">
+            <span>إعادة تعيين</span>
+          </button>
+          <button id="btn-revoke-cv-consent" class="hv-cv-btn-secondary" style="border-color: #fda4af; color: #9f1239; background: #fff1f2;">
+            <span>🛡️ سحب الموافقة (المادة 13)</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 12px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+          ⚖️ <strong>إخلاء المسؤولية والحوكمة الأمنية (ROPA-13):</strong> هذا التقييم أداة دعم قرار سريري استرشادية، ولا يعد وصفة ستاتين أو دواء ضغط دون مراجعة واعتماد استشاري القلب/الباطنة المقيد بنقابة الأطباء المصرية. البيانات مشفرة بمعيار AES-256-GCM وتخضع لرقابة مسؤول حماية البيانات (<code>dpo@healthvibe.ai</code>) وفق قانون 151 لسنة 2020.
+        </div>
+      </div>
+
+      <!-- Live Integrated Cardiovascular Risk Results Panel -->
+      <div id="cv-results-box" class="hv-cv-results-card" style="display: none;">
+        <div id="cv-emergency-banner" class="hv-cv-emergency-alert" style="display: none;"></div>
+        <div id="cv-safety-alerts-list"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 12px; color: #64748b; font-weight: 700;">تصنيف الخطر القلبي الوعائي خلال 10 سنوات:</span>
+            <h3 id="res-cv-tier-title" style="font-size: 20px; font-weight: 900; color: #991b1b; margin: 4px 0 0 0;">--</h3>
+          </div>
+          <button class="hv-cv-btn-secondary" onclick="document.getElementById('tab-btn-review').click()">
+            <span>الانتقال لمراجعة استشاري القلب ❯</span>
+          </button>
+        </div>
+
+        <!-- 4 Executive KPI Cards -->
+        <div class="hv-cv-grid-4" style="margin-bottom: 18px;">
+          <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #991b1b; font-weight: 700; display: block;">خطر 10 سنوات (ASCVD)</span>
+            <strong id="res-cv-ascvd-pct" style="font-size: 24px; color: #7f1d1d;">0%</strong>
+          </div>
+          <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 12px; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #9a3412; font-weight: 700; display: block;">احتمالية MACE المعايرة (ML)</span>
+            <strong id="res-cv-mace-prob" style="font-size: 24px; color: #c2410c;">0%</strong>
+          </div>
+          <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 12px; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #5b21b6; font-weight: 700; display: block;">العمر الوعائي المقدر</span>
+            <strong id="res-cv-vascular-age" style="font-size: 22px; color: #6d28d9;">--</strong>
+          </div>
+          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #166534; font-weight: 700; display: block;">هدف الكوليسترول الضار</span>
+            <strong id="res-cv-ldl-target" style="font-size: 20px; color: #15803d;">--</strong>
+          </div>
+        </div>
+
+        <!-- 4 Complication Risk Breakdown Meters + SVG -->
+        <h4 style="font-size: 14.5px; font-weight: 800; color: #1e293b; margin: 0 0 10px 0;">تفصيل مخاطر المضاعفات خلال 10 سنوات:</h4>
+        <div class="hv-cv-grid-4" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;"><span>احتشاء القلب (MI)</span><strong id="res-comp-mi" style="color: #dc2626;">0%</strong></div>
+            <div class="hv-cv-comp-bar-track"><div id="bar-comp-mi" class="hv-cv-comp-bar-fill" style="width: 0%; background: #dc2626;"></div></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;"><span>السكتة الدماغية</span><strong id="res-comp-stroke" style="color: #ea580c;">0%</strong></div>
+            <div class="hv-cv-comp-bar-track"><div id="bar-comp-stroke" class="hv-cv-comp-bar-fill" style="width: 0%; background: #ea580c;"></div></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;"><span>فشل القلب (HF)</span><strong id="res-comp-hf" style="color: #7c3aed;">0%</strong></div>
+            <div class="hv-cv-comp-bar-track"><div id="bar-comp-hf" class="hv-cv-comp-bar-fill" style="width: 0%; background: #7c3aed;"></div></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;"><span>تدهور الكلى (CKD)</span><strong id="res-comp-ckd" style="color: #0284c7;">0%</strong></div>
+            <div class="hv-cv-comp-bar-track"><div id="bar-comp-ckd" class="hv-cv-comp-bar-fill" style="width: 0%; background: #0284c7;"></div></div>
+          </div>
+        </div>
+
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 18px;">
+          <svg id="cv-comp-svg" width="100%" height="165" viewBox="0 0 800 165" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <!-- 2 Columns: XAI Attributions & Counterfactual Modifiable Risk Simulator -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+            <h4 style="font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 10px 0;">🤖 أوزان عوامل الخطر (Explainable AI):</h4>
+            <div id="res-cv-xai-container"></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+            <h4 style="font-size: 13.5px; font-weight: 800; color: #166534; margin: 0 0 10px 0;">📉 محاكي خفض الخطر القابل للتعديل (What-If):</h4>
+            <div id="res-cv-counterfactuals" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: شاشة مراجعة واعتماد استشاري القلب والباطنة                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-cv-screen" aria-labelledby="tab-btn-review">
+      <div class="hv-cv-card">
+        <h2 class="hv-cv-section-heading">
+          <span>👨‍⚕️ مساحة مراجعة واعتماد استشاري القلب والأوعية الدموية والباطنة</span>
+        </h2>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px;">
+          <h3 style="font-size: 14.5px; font-weight: 800; color: #1e293b; margin: 0 0 10px 0;">ملخص حالة الخطر القلبي الوعائي:</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: 13px;">
+            <div>معرف التقييم: <strong id="rev-cv-case-id" style="color: #991b1b;">--</strong></div>
+            <div>معرف المريض: <strong id="rev-cv-patient-id">--</strong></div>
+            <div>الضغط المرتبط: <strong id="rev-cv-bp">--</strong></div>
+            <div>عوامل الخطر: <strong id="rev-cv-factors">--</strong></div>
+            <div>درجة الخطر (10 سنوات): <strong id="rev-cv-score" style="color: #991b1b;">--</strong></div>
+            <div>العمر الوعائي والهدف: <strong id="rev-cv-vascular-age" style="color: #059669;">--</strong></div>
+          </div>
+        </div>
+
+        <div class="hv-cv-review-card">
+          <div class="hv-cv-grid-3" style="margin-bottom: 16px;">
+            <div>
+              <label for="cv-doc-name" class="hv-cv-label">اسم الطبيب الاستشاري:</label>
+              <input type="text" id="cv-doc-name" value="أ.د. طارق المنشاوي" class="hv-cv-input" />
+            </div>
+            <div>
+              <label for="cv-doc-role" class="hv-cv-label">التخصص الطبي المعتمد:</label>
+              <select id="cv-doc-role" class="hv-cv-input" style="font-size: 13.5px;">
+                <option value="cardiologist">استشاري أمراض القلب والأوعية الدموية</option>
+                <option value="interventional_cardiologist">استشاري القسطرة التداخلية والشرايين التاجية</option>
+                <option value="internal_medicine_physician">استشاري أمراض الباطنة العامة</option>
+                <option value="nephrologist">استشاري أمراض الكلى والضغط</option>
+              </select>
+            </div>
+            <div>
+              <label for="cv-doc-license" class="hv-cv-label">رقم القيد بنقابة الأطباء المصرية:</label>
+              <input type="text" id="cv-doc-license" value="EG-EMS-61942" class="hv-cv-input" style="font-family: monospace;" />
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="cv-doc-notes" class="hv-cv-label">الرأي الطبي والملاحظات السريرية:</label>
+            <textarea id="cv-doc-notes" rows="3" class="hv-cv-input" placeholder="تقييم عوامل الخطر المتداخلة والتوصية بفحوصات إضافية (ECG / Echo / CAC)..."></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 18px;">
+            <div>
+              <label for="cv-doc-plan" class="hv-cv-label">خطة ضبط الضغط والدهون والوقاية القلبية:</label>
+              <textarea id="cv-doc-plan" rows="2" class="hv-cv-input" placeholder="مثال: Rosuvastatin 20mg مساءً + Amlodipine/Valsartan 5/160mg + إقلاع عن التدخين..."></textarea>
+            </div>
+            <div>
+              <label for="cv-doc-followup" class="hv-cv-label">موعد إعادة تقييم الدهون والضغط:</label>
+              <select id="cv-doc-followup" class="hv-cv-input" style="font-size: 13.5px;">
+                <option value="6">بعد 6 أسابيع (معيار تعديل الستاتين)</option>
+                <option value="12">بعد 12 أسبوعاً</option>
+                <option value="24">بعد 6 أشهر</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="btn-certify-cv-assessment" class="hv-cv-btn-primary" style="background: #059669;">
+            <span>✍️ مصادقة واعتماد تقرير الخطر القلبي رقمياً</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: شاشة التقرير الطبي المعتمد والتوثيق (Printable Certificate) -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-cv-screen" aria-labelledby="tab-btn-report">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <span class="hv-cv-cert-badge">
+          <span>🛡️ تقرير الخطر القلبي الوعائي المعتمد وموقع رقمياً HMAC-SHA256</span>
+        </span>
+        <button id="btn-print-cv-report" class="hv-cv-btn-primary" style="background: #1e293b;">
+          <span>🖨️ طباعة / حفظ التقرير PDF</span>
+        </button>
+      </div>
+
+      <article class="hv-cv-certificate" id="printable-cv-certificate">
+        <div class="hv-cv-cert-header">
+          <div>
+            <h2 style="font-size: 20px; font-weight: 900; color: #991b1b; margin: 0 0 4px 0;">منظومة هيلث فايب مصر | Health Vibe AI Egypt</h2>
+            <div style="font-size: 13px; color: #475569; font-weight: 700;">وحدة تقييم الخطر القلبي الوعائي المتكامل (Cardiology Prevention Unit)</div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b;">ACC/AHA 2024 PCE • ESC/ESH 2023 SCORE2-MENA • EgSC / ESHS</div>
+          </div>
+          <div style="text-align: left; font-size: 12px; color: #64748b;">
+            <div>رقم التقرير: <strong id="cert-cv-report-id" style="color: #0f172a; font-family: monospace;">HV-REP-CVR-PENDING</strong></div>
+            <div>تاريخ الإصدار: <span id="cert-cv-date">--</span></div>
+            <div>كود المريض: <strong id="cert-cv-patient-id" style="color: #0f172a;">--</strong></div>
+          </div>
+        </div>
+
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 14px 18px; margin-bottom: 18px;">
+          <span style="font-size: 12px; color: #991b1b; font-weight: 700;">تصنيف الخطر القلبي الوعائي المعتمد خلال 10 سنوات:</span>
+          <h3 id="cert-cv-tier" style="font-size: 18px; font-weight: 900; color: #7f1d1d; margin: 4px 0 0 0;">في انتظار اعتماد استشاري القلب/الباطنة</h3>
+        </div>
+
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 14px 0 8px 0;">ملخص المؤشرات السريرية وعوامل الخطر المرتبطة:</h4>
+        <table class="hv-cv-cert-table">
+          <thead>
+            <tr>
+              <th>العامل السريري</th>
+              <th>القيمة المسجلة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>قراءة ضغط الدم المرتبطة</td><td id="cert-cv-bp">--</td></tr>
+            <tr><td>السن وحالة التدخين</td><td id="cert-cv-age-smoke">--</td></tr>
+            <tr><td>داء السكري والتحكم التراكمي</td><td id="cert-cv-diabetes">--</td></tr>
+            <tr><td>ملف الدهون (LDL / HDL / Non-HDL)</td><td id="cert-cv-lipids">--</td></tr>
+            <tr><td>وظائف الكلى والعمر الوعائي</td><td id="cert-cv-renal">--</td></tr>
+          </tbody>
+        </table>
+
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 16px 0 8px 0;">مخطط احتمالية المضاعفات القلبية الوعائية خلال 10 سنوات:</h4>
+        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 18px;">
+          <svg id="cert-cv-comp-svg" width="100%" height="110" viewBox="0 0 800 110" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <div style="background: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 18px;">
+          <h4 style="font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 6px 0;">ملاحظات استشاري القلب والخطة الوقائية المعتمدة:</h4>
+          <p id="cert-cv-doc-notes" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.65; white-space: pre-line;">--</p>
+        </div>
+
+        <div class="hv-cv-cert-footer">
+          <div>
+            <div style="font-size: 13px; font-weight: 800; color: #0f172a;">الطبيب المعتمِد: <span id="cert-cv-doc-name">--</span></div>
+            <div style="font-size: 12px; color: #475569;">رقم القيد بنقابة الأطباء: <code id="cert-cv-doc-license" style="font-weight: 700;">--</code></div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">التوقيع الرقمي (HMAC-SHA256): <code id="cert-cv-digital-sig" style="font-size: var(--font-size-label, 12px); color: #991b1b;">--</code></div>
+          </div>
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <div class="hv-cv-stamp">
+              ختم الاعتماد القلبي الرقمي<br>
+              <span style="font-size: var(--font-size-label, 12px); font-weight: normal;">نقابة الأطباء • Health Vibe AI</span>
+            </div>
+            <div style="width: 72px; height: 72px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #ffffff;">
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b; text-align: center;">رمز QR للتحقق الرسمي</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 16px; text-align: center; font-size: var(--font-size-label, 12px); color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر وموثق رقمياً وفقاً لأحكام قانون المسؤولية الطبية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020.
+        </div>
+      </article>
+    </section>
+
+  </div>
+
+  <script src="modules/cardiovascular-risk/cardiovascular-risk-client.js"></script>
+  <script src="modules/cardiovascular-risk/cardiovascular-risk-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const controller = new HealthVibes.CardiovascularRiskUIController();
+      controller.init();
+    });
+  </script>
+
+</body>
+</html>

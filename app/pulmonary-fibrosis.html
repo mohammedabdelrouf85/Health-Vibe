@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>توسعة وحدة الصدر — التليف الرئوي (IPF / ILD) ومتابعة السعة الحيوية FVC | Health Vibe AI Egypt</title>
+  <meta name="description" content="وحدة متخصصة لتقييم التليف الرئوي (IPF / ILD) ومتابعة تطور السعة الحيوية للرئة (FVC) وسعة انتشار الغاز (DLCO) ومؤشر GAP ومعايير التليف المتصاعد (PPF) مع استشاريي الأمراض الصدرية وفق إرشادات ATS/ERS/JRS/ALAT 2022-2024 وقانون 151 لسنة 2020.">
+  <link rel="canonical" href="https://healthvibe.ai/app/pulmonary-fibrosis.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/pulmonary-fibrosis/pulmonary-fibrosis.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "توسعة وحدة الصدر — التليف الرئوي (IPF / ILD) ومتابعة السعة الحيوية FVC — Health Vibe AI Egypt",
+    "inLanguage": "ar-EG",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background:#0b1120;color:#f8fafc;margin:0;padding:0;">
+  <div class="hv-pf-container">
+
+    <!-- Executive Header -->
+    <header class="hv-pf-header-card">
+      <div>
+        <div class="hv-pf-badge-row">
+          <span class="hv-pf-chip hv-pf-chip-teal">توسعة وحدة الصدر — التليف الرئوي (IPF / ILD &amp; FVC)</span>
+          <span class="hv-pf-chip hv-pf-chip-amber">ATS/ERS/JRS/ALAT 2022-2024 • GAP Index &amp; PPF</span>
+          <span class="hv-pf-chip hv-pf-chip-crimson">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:1.58rem;font-weight:800;">🫁 تقييم التليف الرئوي (IPF / ILD) ومتابعة السعة الحيوية للرئة (FVC)</h1>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.65;max-width:780px;">
+          أدخل الأعراض المزمنة، قياسات وظائف التنفس (FVC / DLCO)، تشبع الأكسجين، ونمط الأشعة المقطعية عالية الدقة (HRCT) لاحتساب مؤشر GAP ومعايير التليف المتصاعد (PPF) ومراجعتها مع استشاري الأمراض الصدرية ولجنة ILD MDT.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <a href="anticoagulation-inr.html" class="hv-pf-btn-secondary" style="text-decoration:none;">💉 متابعة INR / D-Dimer</a>
+        <a href="thrombosis-coagulation.html" class="hv-pf-btn-secondary" style="text-decoration:none;">🩸 وحدة التجلط (Wells/Caprini)</a>
+        <a href="index.html" class="hv-pf-btn-secondary" style="text-decoration:none;">🏠 الرئيسية</a>
+      </div>
+    </header>
+
+    <!-- Emergency 123 AE-IPF Banner -->
+    <div class="hv-pf-emergency-bar" role="alert">
+      <span>🚨 تنبيه طوارئ التليف الرئوي (AE-IPF): عند تفاقم حاد في ضيق التنفس خلال أقل من 30 يوماً مع انخفاض تشبع الأكسجين SpO2 دون 88% أو حمى/فشل تنفسي حاد — اتصل بالإسعاف المصري <strong>123</strong> فوراً.</span>
+      <span style="background:#ffffff;color:#7f1d1d;padding:4px 12px;border-radius:999px;font-weight:900;">طوارئ 123</span>
+    </div>
+
+    <!-- 3-Screen ARIA Navigation Tabs -->
+    <nav class="hv-pf-tabs" role="tablist" aria-label="شاشات تقييم ومتابعة التليف الرئوي">
+      <button id="tab-btn-input" class="hv-pf-tab-btn" role="tab" data-tab="input" aria-selected="true" aria-controls="screen-input">
+        🫁 الشاشة 1: إدخال الأعراض وقياسات FVC / DLCO
+      </button>
+      <button id="tab-btn-review" class="hv-pf-tab-btn" role="tab" data-tab="review" aria-selected="false" aria-controls="screen-review">
+        🩺 الشاشة 2: مراجعة استشاري الصدر ولجنة ILD MDT
+      </button>
+      <button id="tab-btn-report" class="hv-pf-tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="screen-report">
+        📄 الشاشة 3: التقرير الطبي المعتمد والطباعة (A4)
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: SYMPTOMS, FVC/DLCO, HRCT & LIVE GAP/PPF PREVIEW             -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-pf-screen active" role="tabpanel" aria-labelledby="tab-btn-input">
+      <div class="hv-pf-grid-2">
+        <form id="pf-input-form" class="hv-pf-card" onsubmit="return false;">
+          <h2>1. البيانات الأساسية ومؤشرات وظائف التنفس الطولية (FVC &amp; DLCO)</h2>
+          <div class="hv-pf-form-grid">
+            <div class="hv-pf-field"><label for="pf-patient-id">معرّف المريض</label><input id="pf-patient-id" type="text" value="PAT-PF-DEMO-01"></div>
+            <div class="hv-pf-field"><label for="pf-age">السن (سنوات)</label><input id="pf-age" type="number" value="64" min="12" max="110"></div>
+            <div class="hv-pf-field">
+              <label for="pf-gender">الجنس (مؤشر GAP)</label>
+              <select id="pf-gender">
+                <option value="male">ذكر (+1 نقطة)</option>
+                <option value="female">أنثى (0 نقطة)</option>
+              </select>
+            </div>
+            <div class="hv-pf-field">
+              <label for="pf-mmrc">درجة ضيق التنفس (mMRC 0-4)</label>
+              <select id="pf-mmrc">
+                <option value="0">0 — مع المجهود الشاق فقط</option>
+                <option value="1">1 — عند الإسراع أو صعود مرتفع</option>
+                <option value="2" selected>2 — أبطأ من الأقران بالمستوي</option>
+                <option value="3">3 — يتوقف بعد ~100 متر</option>
+                <option value="4">4 — ضيق نفس بالمنزل/اللبس</option>
+              </select>
+            </div>
+            <div class="hv-pf-field"><label for="pf-fvc-pct">السعة الحيوية الحالية FVC (% من المتوقع)</label><input id="pf-fvc-pct" type="number" step="0.1" value="68" min="15" max="150"></div>
+            <div class="hv-pf-field"><label for="pf-baseline-fvc-pct">السعة الحيوية السابقة FVC (% — خط الأساس)</label><input id="pf-baseline-fvc-pct" type="number" step="0.1" value="75" min="15" max="150"></div>
+            <div class="hv-pf-field"><label for="pf-fvc-liters">قيمة FVC الحالية باللتر (اختياري)</label><input id="pf-fvc-liters" type="number" step="0.01" placeholder="مثال: 2.35"></div>
+            <div class="hv-pf-field"><label for="pf-baseline-fvc-liters">قيمة FVC السابقة باللتر (اختياري)</label><input id="pf-baseline-fvc-liters" type="number" step="0.01" placeholder="مثال: 2.60"></div>
+            <div class="hv-pf-field"><label for="pf-months-baseline">الأشهر منذ آخر قياس FVC</label><input id="pf-months-baseline" type="number" step="1" value="6" min="1" max="60"></div>
+            <div class="hv-pf-field"><label for="pf-dlco-pct">سعة انتشار الغاز DLCO (% من المتوقع)</label><input id="pf-dlco-pct" type="number" step="0.1" value="52" min="10" max="150"></div>
+            <div class="hv-pf-field"><label for="pf-baseline-dlco-pct">DLCO السابقة (% — اختياري)</label><input id="pf-baseline-dlco-pct" type="number" step="0.1" placeholder="مثال: 60"></div>
+            <div class="hv-pf-field"><label for="pf-6mwd">مسافة اختبار المشي 6 دقائق 6MWD (متر)</label><input id="pf-6mwd" type="number" step="1" placeholder="مثال: 380"></div>
+          </div>
+
+          <h2 style="margin-top:16px;">2. تشبع الأكسجين، الأشعة عالية الدقة HRCT، وسلامة مضادات التليف</h2>
+          <div class="hv-pf-form-grid">
+            <div class="hv-pf-field"><label for="pf-spo2-rest">تشبع الأكسجين SpO2 وقت الراحة (%)</label><input id="pf-spo2-rest" type="number" step="0.1" value="94" min="50" max="100"></div>
+            <div class="hv-pf-field"><label for="pf-spo2-exert">أقل تشبع SpO2 مع المجهود (%)</label><input id="pf-spo2-exert" type="number" step="0.1" value="89" min="50" max="100"></div>
+            <div class="hv-pf-field">
+              <label for="pf-hrct-pattern">نمط الأشعة المقطعية عالية الدقة HRCT</label>
+              <select id="pf-hrct-pattern">
+                <option value="not_performed">لم تُجرَ بعد (Not Performed)</option>
+                <option value="uip_definite">نمط UIP مؤكد (Definite UIP)</option>
+                <option value="uip_probable" selected>نمط UIP مرجح (Probable UIP)</option>
+                <option value="indeterminate_for_uip">غير محدد لـ UIP (Indeterminate)</option>
+                <option value="alternative_nsip_or_hp">نمط بديل (NSIP / HP)</option>
+              </select>
+            </div>
+            <div class="hv-pf-field"><label for="pf-rvsp">ضغط الشريان الرئوي بالإيكو RVSP (mmHg)</label><input id="pf-rvsp" type="number" step="1" placeholder="اختياري — مثال: 38"></div>
+            <div class="hv-pf-field">
+              <label for="pf-antifibrotic">مضاد التليف الحالي</label>
+              <select id="pf-antifibrotic">
+                <option value="none">لا يوجد حالياً (None)</option>
+                <option value="nintedanib">نينتيدانيب (Nintedanib / Ofev)</option>
+                <option value="pirfenidone">بيرفينيدون (Pirfenidone / Esbriet)</option>
+              </select>
+            </div>
+            <div class="hv-pf-field"><label for="pf-alt">إنزيم الكبد ALT (U/L — لسلامة الدواء)</label><input id="pf-alt" type="number" step="1" value="28"></div>
+            <div class="hv-pf-field"><label for="pf-ast">إنزيم الكبد AST (U/L — لسلامة الدواء)</label><input id="pf-ast" type="number" step="1" value="26"></div>
+          </div>
+
+          <h2 style="margin-top:16px;">3. الأعراض المزمنة، علامات التفّاقم الحاد (AE-IPF)، والعوامل المناعية/المهنية</h2>
+          <div class="hv-pf-check-grid">
+            <label class="hv-pf-check-item"><input id="chk-pf-ae-dyspnea" type="checkbox"> تفاقم حاد بضيق النفس &lt; 30 يوماً (AE-IPF)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-fever-hypoxia" type="checkbox"> حمى جديدة أو ضائقة نقص أكسجة حادة (123)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-dry-cough" type="checkbox" checked> سعال جاف مزمن مستمر</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-prog-dyspnea" type="checkbox" checked> ضيق تنفس تصاعدي مع المجهود</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-velcro" type="checkbox" checked> خرخشة فيلكرو قاعدية ثنائية (Velcro Crackles)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-clubbing" type="checkbox"> تعجّر الأصابع (Digital Clubbing)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-dlco-unable" type="checkbox"> تعذّر إجراء DLCO بسبب الشدة (+3 GAP)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-hrct-prog" type="checkbox"> تقدّم إشعاعي واضح في HRCT (معيار PPF)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-ctd" type="checkbox"> أعراض مناعية / روماتيزمية (CTD-ILD)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-exposure" type="checkbox"> تعرّض مهني أو مستضدات طيور/غبار (HP)</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-smoking" type="checkbox"> تاريخ تدخين حالي أو سابق</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-gi-rash" type="checkbox"> إسهال شديد أو طفح جلدي من مضاد التليف</label>
+            <label class="hv-pf-check-item"><input id="chk-pf-pregnant" type="checkbox"> حمل أو رضاعة (مانع لمضادات التليف)</label>
+          </div>
+
+          <label class="hv-pf-check-item" style="margin-top:14px;border-color:rgba(20,184,166,0.5);">
+            <input id="chk-pf-consent" type="checkbox" checked>
+            <span>أوافق على معالجة بيانات تقييم التليف الرئوي ومتابعة السعة الحيوية (FVC) وفق القانون المصري رقم 151 لسنة 2020 (HealthVibe-Pulmonary-Fibrosis-ILD-Consent-v1.0).</span>
+          </label>
+
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-pf-submit" type="button" class="hv-pf-btn-primary">🫁 تسجيل تقييم التليف الرئوي وإرساله لاستشاري الصدر</button>
+            <span id="pf-submit-status" style="font-size:0.86rem;color:#fcd34d;"></span>
+          </div>
+        </form>
+
+        <!-- Live GAP / PPF / FVC Preview Column -->
+        <div>
+          <div class="hv-pf-card">
+            <h2>📊 المعاينة السريرية الفورية (GAP Index &amp; PPF)</h2>
+            <div id="pf-live-kpis" class="hv-pf-kpi-grid"></div>
+            <div id="pf-live-urgency" style="padding:12px 14px;border-radius:12px;border-right:5px solid #10b981;"></div>
+          </div>
+          <div class="hv-pf-card" style="background:#ffffff;color:#0f172a;">
+            <h3 style="color:#0f172a;">📈 مقارنة السعة الحيوية FVC و DLCO (SVG)</h3>
+            <div id="pf-live-svg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: PULMONOLOGIST / ILD MDT REVIEW & XAI WORKSPACE              -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-pf-screen" role="tabpanel" aria-labelledby="tab-btn-review">
+      <div class="hv-pf-grid-2">
+        <div class="hv-pf-card">
+          <h2>🩺 مراجعة استشاري الأمراض الصدرية واعتماد خطة لجنة ILD MDT</h2>
+          <div class="hv-pf-form-grid">
+            <div class="hv-pf-field"><label for="rev-pf-id">معرّف تقييم التليف الرئوي</label><input id="rev-pf-id" type="text" placeholder="PF-..."></div>
+            <div class="hv-pf-field"><label for="rev-pf-doctor-name">اسم الاستشاري</label><input id="rev-pf-doctor-name" type="text" value="د. طارق عبد الحميد — استشاري الأمراض الصدرية وILD"></div>
+            <div class="hv-pf-field">
+              <label for="rev-pf-role">التخصص المرخص (RBAC)</label>
+              <select id="rev-pf-role">
+                <option value="pulmonologist">استشاري أمراض صدرية (Pulmonologist)</option>
+                <option value="ild_specialist">استشاري التليف الرئوي (ILD Specialist)</option>
+                <option value="thoracic_radiologist">استشاري أشعة الصدر (Thoracic Radiologist)</option>
+                <option value="rheumatologist">استشاري الروماتيزم والمناعة (Rheumatologist)</option>
+                <option value="internal_medicine_physician">استشاري الباطنة (Internal Medicine)</option>
+                <option value="critical_care_physician">استشاري العناية المركزة (Critical Care)</option>
+                <option value="emergency_medicine_physician">استشاري الطوارئ (Emergency Medicine)</option>
+              </select>
+            </div>
+            <div class="hv-pf-field"><label for="rev-pf-license">رقم قيد نقابة الأطباء</label><input id="rev-pf-license" type="text" value="EMS-PULM-77412"></div>
+            <div class="hv-pf-field">
+              <label for="rev-pf-plan">خطة مضادات التليف المعتمدة</label>
+              <select id="rev-pf-plan">
+                <option value="CONTINUE_MONITORING">متابعة دورية لوظائف التنفس FVC/DLCO</option>
+                <option value="INITIATE_NINTEDANIB">بدء نينتيدانيب (Nintedanib) بعد فحص الكبد</option>
+                <option value="INITIATE_PIRFENIDONE">بدء بيرفينيدون (Pirfenidone) مع التدرج</option>
+                <option value="HOLD_ANTIFIBROTIC_LFT_RECOVERY">إيقاف مؤقت لمضاد التليف لارتفاع إنزيمات الكبد</option>
+                <option value="REFER_ILD_MDT_AND_HRCT">إحالة للجنة ILD MDT واستكمال HRCT</option>
+                <option value="URGENT_EMERGENCY_AE_IPF_CARE">إدارة طارئة لاشتباه AE-IPF / نقص أكسجة</option>
+              </select>
+            </div>
+            <div class="hv-pf-field"><label for="rev-pf-next-months">موعد إعادة قياس FVC القادم (أشهر)</label><input id="rev-pf-next-months" type="number" value="3" min="1" max="12"></div>
+          </div>
+          <div class="hv-pf-field" style="margin-top:12px;">
+            <label for="rev-pf-oxygen">توصية الأكسجين المنزلي وتأهيل الرئة</label>
+            <input id="rev-pf-oxygen" type="text" value="مراقبة SpO2 عند المجهود؛ تقييم الأكسجين الإضافي إذا هبط عن 88% مع برنامج تأهيل رئوي تدريجي.">
+          </div>
+          <div class="hv-pf-field" style="margin-top:12px;">
+            <label for="rev-pf-mdt-notes">ملاحظات لجنة التخصصات المتعددة ILD MDT</label>
+            <textarea id="rev-pf-mdt-notes" rows="3">هبوط نسبي ملحوظ في FVC خلال 6 أشهر مع نمط UIP مرجح؛ يُوصى باستعراض الأشعة في لجنة ILD MDT وإعادة FVC وALT/AST بعد 3 أشهر.</textarea>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-pf-approve" type="button" class="hv-pf-btn-primary">✍️ اعتماد الخطة وتوقيع تقرير التليف الرئوي بـ HMAC-SHA256</button>
+            <span id="rev-pf-status" style="font-size:0.86rem;color:#6ee7b7;"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hv-pf-card">
+            <h3>🤖 احتمالات تطور التليف الرئوي المعايرة (PPF / AE-IPF / GAP)</h3>
+            <div id="pf-ml-probs-svg"></div>
+          </div>
+          <div class="hv-pf-card">
+            <h3>🔍 تفسير عوامل الخطر المؤثرة (XAI Feature Attributions)</h3>
+            <div id="pf-xai-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: CERTIFIED PRINTABLE PULMONARY FIBROSIS REPORT (A4)          -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-pf-screen" role="tabpanel" aria-labelledby="tab-btn-report">
+      <div class="hv-pf-card hv-pf-no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;">📄 التقرير الطبي المعتمد للتليف الرئوي ومتابعة السعة الحيوية (FVC)</h2>
+          <span id="pf-verify-result" style="font-size:0.86rem;color:#6ee7b7;">جاهز للطباعة (A4) والتحقق الرقمي HMAC-SHA256</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btn-pf-verify-report" type="button" class="hv-pf-btn-secondary">🔐 التحقق من سلامة التوقيع (Anti-Tamper)</button>
+          <button id="btn-pf-print-report" type="button" class="hv-pf-btn-primary">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+
+      <div id="pf-certified-report-container">
+        <div class="hv-pf-card">لم يُصدر تقرير معتمد بعد — أكمل إدخال البيانات في الشاشة 1 واعتماد استشاري الأمراض الصدرية في الشاشة 2.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="modules/pulmonary-fibrosis/pulmonary-fibrosis-client.js"></script>
+  <script src="modules/pulmonary-fibrosis/pulmonary-fibrosis-ui.js"></script>
+  <script src="modules/pulmonary-fibrosis/pulmonary-fibrosis-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var controller = new PulmonaryFibrosisUIController();
+      controller.init();
+      window.__pfController = controller;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وحدة ضغط الدم والأوعية الدموية | Health Vibe AI Egypt</title>
+  <meta name="description" content="وحدة فرز ومتابعة ضغط الدم في مصر: تقييم الضغط الانقباضي والانبساطي والصداع، تصنيف درجات الضغط (الطبيعي، المرتفع، المرحلة 1 و2، وأزمة الضغط الحادة)، المراقبة المتنقلة 24 ساعة ABPM ومصادقة استشاري القلب وفق معايير AHA/ACC 2024 وESH 2023.">
+  <link rel="canonical" href="https://healthvibe.ai/app/hypertension.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/hypertension/hypertension.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "وحدة ضغط الدم والأوعية الدموية (الفرز والمتابعة) | Health Vibe AI",
+    "description": "استمارة ونموذج تقييم ضغط الدم الانقباضي والانبساطي، الصداع، وتصنيف درجات الضغط والمراقبة المتنقلة ABPM بمصادقة أطباء القلب والباطنة بمصر.",
+    "specialty": "Cardiology",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #0d131a; color: #f1f5f9; margin: 0; padding: 0;">
+
+  <div class="hv-htn-container">
+
+    <!-- Executive Header Banner -->
+    <header class="hv-htn-header-card">
+      <div>
+        <div class="hv-htn-badge-row">
+          <span class="hv-htn-chip hv-htn-chip-rose">وحدة القلب والأوعية الدموية</span>
+          <span class="hv-htn-chip hv-htn-chip-teal">AHA/ACC 2024 • ESH 2023 • ESHS</span>
+          <span class="hv-htn-chip hv-htn-chip-gold">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-htn-header-title">
+          <span>❤️</span> وحدة ضغط الدم والأوعية الدموية — الفرز والمتابعة
+        </h1>
+        <p class="hv-htn-header-sub">
+          استمارة التقييم السريري للضغط الانقباضي والانبساطي والصداع، التصنيف الدولي لدرجات الضغط وأزمة الضغط الحادة، ملف المراقبة المتنقلة 24 ساعة (ABPM)، ومصادقة استشاري القلب والباطنة.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="cardiovascular-risk.html" class="hv-htn-btn-secondary" style="text-decoration: none; font-size: 13px; padding: 10px 14px; background: #fff1f2; border-color: #fda4af; color: #9f1239;">
+          <span>🫀 تقييم الخطر القلبي (ASCVD)</span>
+        </a>
+        <a href="diabetes.html" class="hv-htn-btn-secondary" style="text-decoration: none; font-size: 13px; padding: 10px 14px;">
+          <span>🩸 وحدة السكري</span>
+        </a>
+        <a href="index.html" class="hv-htn-btn-secondary" style="text-decoration: none; font-size: 13px; padding: 10px 14px;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 4-Screen Executive Tab Navigation -->
+    <nav class="hv-htn-tabs" aria-label="شاشات وحدة ضغط الدم">
+      <button class="hv-htn-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>📝</span>
+        <span>١. استمارة الإدخال وتقييم الضغط والصداع</span>
+      </button>
+      <button class="hv-htn-tab-btn" data-tab="abpm" id="tab-btn-abpm">
+        <span>📈</span>
+        <span>٢. سجل المتابعة اليومية وملف 24 ساعة (ABPM)</span>
+      </button>
+      <button class="hv-htn-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👨‍⚕️</span>
+        <span>٣. مساحة مراجعة استشاري القلب</span>
+      </button>
+      <button class="hv-htn-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٤. التقرير الطبي المعتمد والتوثيق</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: استمارة الإدخال وتقييم ضغط الدم والصداع (Clinical Input)     -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-htn-screen active" aria-labelledby="tab-btn-input">
+
+      <!-- Patient Context & Live Hemodynamic Strip -->
+      <div class="hv-htn-card" style="padding: 18px 20px;">
+        <div class="hv-htn-grid-4" style="align-items: end; margin-bottom: 14px;">
+          <div>
+            <label for="input-patient-id" class="hv-htn-label">معرف المريض / الملف الطبي:</label>
+            <input type="text" id="input-patient-id" value="PAT-HTN-CAIRO-5120" class="hv-htn-input" style="font-size: 14px; padding: 8px 10px;" />
+          </div>
+          <div>
+            <label for="input-age" class="hv-htn-label">العمر (سنوات):</label>
+            <input type="number" id="input-age" value="52" min="10" max="115" class="hv-htn-input" style="font-size: 14px; padding: 8px 10px;" />
+          </div>
+          <div>
+            <label for="input-gender" class="hv-htn-label">النوع:</label>
+            <select id="input-gender" class="hv-htn-input" style="font-size: 13.5px; padding: 8px 10px;">
+              <option value="male">ذكر (Male)</option>
+              <option value="female">أنثى (Female)</option>
+            </select>
+          </div>
+          <div>
+            <label for="input-pregnancy-stage" class="hv-htn-label">حالة الحمل (لفرز تسمم الحمل):</label>
+            <select id="input-pregnancy-stage" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+              <option value="none">غير منطبق / لا يوجد حمل</option>
+              <option value="first_trimester">الثلث الأول من الحمل</option>
+              <option value="second_trimester">الثلث الثاني من الحمل</option>
+              <option value="third_trimester">الثلث الثالث من الحمل (مراقبة دقيقة)</option>
+              <option value="postpartum">فترة النفاس (بعد الولادة)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Hemodynamic Strip -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">التصنيف اللحظي (AHA/ACC 2024):</span>
+            <strong id="calc-live-stage" style="font-size: 13.5px; color: #64748b;">في انتظار القراءة</strong>
+          </div>
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">ضغط النبض (Pulse Pressure):</span>
+            <strong id="calc-pp" style="font-size: 15px; color: #0284c7;">-- mmHg</strong>
+          </div>
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">متوسط الضغط الشرياني (MAP):</span>
+            <strong id="calc-map" style="font-size: 15px; color: #7c3aed;">-- mmHg</strong>
+          </div>
+          <div style="background: #f8fafc; padding: 10px 12px; border-radius: 8px; border: 1px solid #e2e8f0; text-align: center;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">جودة بروتوكول القياس:</span>
+            <strong id="calc-quality-score" style="font-size: 15px; color: #059669;">100%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section ①: Blood Pressure Vitals & 6-Stage Classification Ladder -->
+      <div class="hv-htn-card">
+        <h2 class="hv-htn-section-heading">
+          <span style="color: #be123c;">①</span>
+          <span>قياسات ضغط الدم الانقباضي والانبساطي ومعدل النبض (Blood Pressure &amp; Vitals)</span>
+        </h2>
+
+        <div id="bp-validation-error" style="display: none; background: #fef2f2; border: 1px solid #f87171; color: #991b1b; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 14px;"></div>
+
+        <div class="hv-htn-grid-3">
+          <!-- Systolic BP -->
+          <div class="hv-htn-input-box">
+            <label for="input-systolic" class="hv-htn-label">ضغط الدم الانقباضي (Systolic — SBP)</label>
+            <div class="hv-htn-input-wrapper">
+              <input type="number" id="input-systolic" min="60" max="260" step="1" placeholder="مثال: 128" class="hv-htn-input" style="font-size: 20px; color: #be123c;" />
+              <span class="hv-htn-unit">mmHg</span>
+            </div>
+            <div class="hv-htn-hint">
+              <span>طبيعي: &lt; 120</span>
+              <span>أزمة: &ge; 180</span>
+            </div>
+          </div>
+
+          <!-- Diastolic BP -->
+          <div class="hv-htn-input-box">
+            <label for="input-diastolic" class="hv-htn-label">ضغط الدم الانبساطي (Diastolic — DBP)</label>
+            <div class="hv-htn-input-wrapper">
+              <input type="number" id="input-diastolic" min="40" max="160" step="1" placeholder="مثال: 82" class="hv-htn-input" style="font-size: 20px; color: #0284c7;" />
+              <span class="hv-htn-unit">mmHg</span>
+            </div>
+            <div class="hv-htn-hint">
+              <span>طبيعي: &lt; 80</span>
+              <span>أزمة: &ge; 120</span>
+            </div>
+          </div>
+
+          <!-- Resting Pulse -->
+          <div class="hv-htn-input-box">
+            <label for="input-pulse" class="hv-htn-label">معدل النبض أثناء الراحة (Resting Pulse)</label>
+            <div class="hv-htn-input-wrapper">
+              <input type="number" id="input-pulse" min="30" max="220" step="1" value="74" placeholder="مثال: 74" class="hv-htn-input" style="font-size: 20px; color: #0f766e;" />
+              <span class="hv-htn-unit">bpm</span>
+            </div>
+            <div class="hv-htn-hint">
+              <span>الطبيعي: 60 - 100</span>
+              <span>تسارع: &ge; 120</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual 6-Stage AHA/ACC 2024 Classification Ladder -->
+        <div style="margin-top: 18px;">
+          <div style="font-size: 12.5px; font-weight: 800; color: #334155; margin-bottom: 6px;">
+            مقياس تصنيف درجات ضغط الدم المعتمد (AHA/ACC 2024 &amp; ESHS):
+          </div>
+          <div class="hv-htn-stage-ladder" id="bp-stage-ladder">
+            <div class="hv-htn-stage-pill" data-stage="HYPOTENSION">
+              <span class="hv-htn-stage-name">هبوط الضغط</span>
+              <span class="hv-htn-stage-range">&lt;90 / &lt;60</span>
+            </div>
+            <div class="hv-htn-stage-pill" data-stage="NORMAL">
+              <span class="hv-htn-stage-name">طبيعي ومثالي</span>
+              <span class="hv-htn-stage-range">&lt;120 &amp; &lt;80</span>
+            </div>
+            <div class="hv-htn-stage-pill" data-stage="ELEVATED">
+              <span class="hv-htn-stage-name">مرتفع (ما قبل)</span>
+              <span class="hv-htn-stage-range">120-129 / &lt;80</span>
+            </div>
+            <div class="hv-htn-stage-pill" data-stage="STAGE_1_HYPERTENSION">
+              <span class="hv-htn-stage-name">المرحلة 1</span>
+              <span class="hv-htn-stage-range">130-139 / 80-89</span>
+            </div>
+            <div class="hv-htn-stage-pill" data-stage="STAGE_2_HYPERTENSION">
+              <span class="hv-htn-stage-name">المرحلة 2</span>
+              <span class="hv-htn-stage-range">140-179 / 90-119</span>
+            </div>
+            <div class="hv-htn-stage-pill" data-stage="HYPERTENSIVE_CRISIS">
+              <span class="hv-htn-stage-name">🚨 أزمة حادة</span>
+              <span class="hv-htn-stage-range">&ge;180 / &ge;120</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Measurement Quality Protocol & Cardiovascular Risk Factors -->
+        <div style="margin-top: 18px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px;">
+          <div style="font-size: 13px; font-weight: 800; color: #1e293b; margin-bottom: 10px;">
+            ضوابط دقة القياس وعوامل الخطورة القلبية (ASCVD Context):
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 12px;">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+              <input type="checkbox" id="chk-q-rest" checked style="accent-color: #059669;" />
+              <span>راحة تامة 5 دقائق قبل القياس</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+              <input type="checkbox" id="chk-q-caffeine" checked style="accent-color: #059669;" />
+              <span>بدون كافيين أو تدخين آخر 30 دقيقة</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+              <input type="checkbox" id="chk-q-bladder" checked style="accent-color: #059669;" />
+              <span>تفريغ المثانة قبل القياس</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+              <input type="checkbox" id="chk-comorbid-smoking" style="accent-color: #be123c;" />
+              <span>🚬 مدخن حالياً (ASCVD)</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; cursor: pointer;">
+              <input type="checkbox" id="chk-comorbid-diabetes" style="accent-color: #be123c;" />
+              <span>🩸 مريض سكري مصاحب</span>
+            </label>
+          </div>
+          <div class="hv-htn-grid-3">
+            <div>
+              <label for="input-posture" class="hv-htn-label" style="font-size: 12px;">وضعية القياس:</label>
+              <select id="input-posture" class="hv-htn-input" style="font-size: 13px; padding: 7px 10px;">
+                <option value="sitting">الجلوس مع استناد الظهر والذراع (القياسية)</option>
+                <option value="lying">الاستلقاء</option>
+                <option value="standing">الوقوف</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-cuff-size" class="hv-htn-label" style="font-size: 12px;">مقاس كفة الجهاز (Cuff Size):</label>
+              <select id="input-cuff-size" class="hv-htn-input" style="font-size: 13px; padding: 7px 10px;">
+                <option value="standard">قياسية (Standard Adult 22-32 cm)</option>
+                <option value="large">كبيرة (Large Adult 32-42 cm)</option>
+                <option value="small">صغيرة (Small 17-22 cm)</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-med-adherence" class="hv-htn-label" style="font-size: 12px;">الالتزام بجرعات دواء الضغط:</label>
+              <select id="input-med-adherence" class="hv-htn-input" style="font-size: 13px; padding: 7px 10px;">
+                <option value="adherent">منتظم في الجرعات الموصوفة</option>
+                <option value="missed_dose">نسيان / تفويت جرعة اليوم</option>
+                <option value="no_medication">لا أتناول أدوية ضغط حالياً</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section ②: Clinical Headache Evaluation Protocol -->
+      <div class="hv-htn-card">
+        <h2 class="hv-htn-section-heading">
+          <span style="color: #be123c;">②</span>
+          <span>بروتوكول التقييم السريري للصداع المصاحب للضغط (Headache Evaluation Protocol)</span>
+        </h2>
+
+        <label class="hv-htn-check-card" for="chk-has-headache" style="background: #fdf2f8; border-color: #fbcfe8;">
+          <input type="checkbox" id="chk-has-headache" />
+          <div>
+            <span class="hv-htn-check-title" style="color: #9d174d;">🤕 هل تشعر بصداع حالياً أو خلال الساعات الأخيرة؟</span>
+            <span class="hv-htn-check-desc">يساعد توصيف الصداع (الموضع القفوي، النبض، توقيت الاستيقاظ، والشدة) في كشف قفزة الضغط الصباحية واعتلال الدماغ الضغطي.</span>
+          </div>
+        </label>
+
+        <div id="headache-details-panel" class="hv-htn-headache-panel" style="display: none;">
+          <div style="margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label for="input-headache-severity" class="hv-htn-label" style="margin: 0;">شدة الصداع على مقياس الألم (0 إلى 10):</label>
+              <strong id="headache-severity-label" style="font-size: 13.5px; color: #64748b;">0/10 - لا يوجد صداع</strong>
+            </div>
+            <input type="range" id="input-headache-severity" min="0" max="10" value="0" class="hv-htn-severity-slider" />
+            <div style="display: flex; justify-content: space-between; font-size: var(--font-size-label, 12px); color: #64748b;">
+              <span>0 (لا يوجد)</span>
+              <span>1-3 (خفيف)</span>
+              <span>4-6 (متوسط)</span>
+              <span>7-10 (شديد جداً)</span>
+            </div>
+          </div>
+
+          <div class="hv-htn-grid-3">
+            <div>
+              <label for="input-headache-location" class="hv-htn-label">موضع الصداع (Location):</label>
+              <select id="input-headache-location" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+                <option value="occipital">خلف الرأس وأعلى الرقبة (Occipital — كلاسيكي للضغط)</option>
+                <option value="frontal_temporal">مقدمة الرأس والصدغين (Frontal / Temporal)</option>
+                <option value="vertex_diffuse">قمة الرأس أو شامل الرأس بالكامل (Diffuse)</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-headache-nature" class="hv-htn-label">طبيعة الألم (Nature):</label>
+              <select id="input-headache-nature" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+                <option value="throbbing_pulsatile">نابض مع ضربات القلب (Pulsatile / Throbbing)</option>
+                <option value="tight_band_pressure">ضاغط كحزام محكم حول الرأس (Tension Band)</option>
+                <option value="sharp_stabbing">طاعن أو حاد جداً (Sharp / Stabbing)</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-headache-timing" class="hv-htn-label">توقيت البداية والذروة (Onset Timing):</label>
+              <select id="input-headache-timing" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+                <option value="morning_awakening">عند الاستيقاظ صباحاً (Morning Surge)</option>
+                <option value="throughout_day">مستمر على مدار اليوم</option>
+                <option value="afternoon_evening">مسائي أو بعد الإجهاد</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Thunderclap Red-Flag -->
+          <div class="hv-htn-thunderclap-box">
+            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+              <input type="checkbox" id="chk-headache-thunderclap" style="width: 18px; height: 18px; accent-color: #dc2626; margin-top: 2px;" />
+              <div>
+                <strong style="color: #991b1b; font-size: 13.5px; display: block;">🚨 صداع رعدي صاعق مفاجئ (Thunderclap Headache — علامة خطر قصوى)</strong>
+                <span style="font-size: 12px; color: #7f1d1d;">هل بدأ الصداع فجأة كضربة صاعقة وبلغ أقصى شدته خلال ثوانٍ؟ (يستوجب طوارئ 123 فوراً لاستبعاد النزيف الدماغي).</span>
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section ③: Target Organ Damage & Red-Flag Symptoms -->
+      <div class="hv-htn-card">
+        <h2 class="hv-htn-section-heading">
+          <span style="color: #be123c;">③</span>
+          <span>مسح أعراض تلف الأعضاء المستهدفة للتمييز بين الطارئة والملحة (Target Organ Damage Screening)</span>
+        </h2>
+
+        <div class="hv-htn-checklist-grid">
+          <label class="hv-htn-check-card red-flag-card" for="chk-sym-chest-pain">
+            <input type="checkbox" id="chk-sym-chest-pain" />
+            <div>
+              <span class="hv-htn-check-title" style="color: #991b1b;">💔 ألم أو ضغط عاصر بالصدر (Chest Pain)</span>
+              <span class="hv-htn-check-desc">يمتد للكتف أو الذراع أو الفك — مؤشر طوارئ للشرايين التاجية.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card red-flag-card" for="chk-sym-dyspnea">
+            <input type="checkbox" id="chk-sym-dyspnea" />
+            <div>
+              <span class="hv-htn-check-title" style="color: #991b1b;">🫁 ضيق تنفس حاد عند الراحة (Dyspnea)</span>
+              <span class="hv-htn-check-desc">صعوبة تنفس مفاجئة أو عند الاستلقاء — مؤشر طوارئ رئوية/قلبية.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card red-flag-card" for="chk-sym-blurred-vision">
+            <input type="checkbox" id="chk-sym-blurred-vision" />
+            <div>
+              <span class="hv-htn-check-title" style="color: #991b1b;">👁️ زغللة أو تشوش مفاجئ بالرؤية (Blurred Vision)</span>
+              <span class="hv-htn-check-desc">اضطراب بصري مفاجئ أو بقع سوداء — مؤشر اعتلال الشبكية الضغطي.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card red-flag-card" for="chk-sym-neuro-deficit">
+            <input type="checkbox" id="chk-sym-neuro-deficit" />
+            <div>
+              <span class="hv-htn-check-title" style="color: #991b1b;">🧠 ثقل باللسان أو ضعف/تنميل جانبي (Neuro Deficit)</span>
+              <span class="hv-htn-check-desc">صعوبة النطق أو تنميل أحد جانبي الوجه أو الأطراف — طوارئ سكتة دماغية.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card red-flag-card" for="chk-sym-nausea">
+            <input type="checkbox" id="chk-sym-nausea" />
+            <div>
+              <span class="hv-htn-check-title" style="color: #b91c1c;">🤢 غثيان مفاجئ أو قيء قذفي (Nausea / Vomiting)</span>
+              <span class="hv-htn-check-desc">غثيان أو قيء غير معوي مصاحب لارتفاع الضغط الحاد.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card" for="chk-sym-epistaxis">
+            <input type="checkbox" id="chk-sym-epistaxis" />
+            <div>
+              <span class="hv-htn-check-title">🩸 نزيف أنفي (رعاف — Epistaxis)</span>
+              <span class="hv-htn-check-desc">نزيف متكرر أو صعب الإيقاف من الأنف مع ارتفاع الضغط.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card" for="chk-sym-dizziness">
+            <input type="checkbox" id="chk-sym-dizziness" />
+            <div>
+              <span class="hv-htn-check-title">💫 دوخة أو دوار واختلال اتزان (Dizziness)</span>
+              <span class="hv-htn-check-desc">خفة في الرأس أو شعور بالدوار خاصة عند تغيير الوضعية.</span>
+            </div>
+          </label>
+
+          <label class="hv-htn-check-card" for="chk-sym-tinnitus">
+            <input type="checkbox" id="chk-sym-tinnitus" />
+            <div>
+              <span class="hv-htn-check-title">👂 طنين نابض بالأذن (Pulsatile Tinnitus)</span>
+              <span class="hv-htn-check-desc">سماع صوت نبض مستمر داخل الأذنين مع ارتفاع الضغط.</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Law 151/2020 Informed Consent Box -->
+        <div style="background: rgba(190, 18, 60, 0.05); border: 1px solid rgba(190, 18, 60, 0.25); border-radius: 8px; padding: 12px 16px; margin: 20px 0 16px 0;">
+          <label style="display: flex; gap: 10px; align-items: flex-start; cursor: pointer;">
+            <input type="checkbox" id="chk-consent-law151" checked style="margin-top: 3px; accent-color: #be123c; width: 16px; height: 16px;" />
+            <span style="font-size: 12.5px; color: #1e293b; line-height: 1.6;">
+              <strong>الموافقة الصريحة المستنيرة (قانون 151 لسنة 2020):</strong>
+              أوافق على معالجة قراءات ضغط الدم وأعراض الصداع لفرز المخاطر الوعائية بالذكاء الاصطناعي مع ضمان التشفير التام AES-256، وحفظ السجل لمراجعة استشاري القلب والباطنة، مع حقي الكامل في سحب الموافقة في أي وقت.
+            </span>
+          </label>
+        </div>
+
+        <div class="hv-htn-actions-bar">
+          <button id="btn-submit-assessment" class="hv-htn-btn-primary">
+            <span>🔬 تقييم درجة الضغط وتحليل المخاطر</span>
+          </button>
+          <button id="btn-reset-form" class="hv-htn-btn-secondary">
+            <span>إعادة تعيين الاستمارة</span>
+          </button>
+          <button id="btn-revoke-consent" class="hv-htn-btn-secondary" style="border-color: #fda4af; color: #9f1239; background: #fff1f2;">
+            <span>🛡️ سحب الموافقة (المادة 13)</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 14px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6; border-top: 1px dashed #cbd5e1; padding-top: 8px;">
+          ⚖️ <strong>إخلاء المسؤولية القانونية والحوكمة الأمنية (ROPA-12):</strong> هذا النموذج يقدم فرزاً سريرياً استرشادياً وفق معايير AHA/ACC 2024 وESH 2023، ولا يُعد تشخيصاً نهائياً أو بديلاً عن فحص واعتماد استشاري القلب والباطنة أو الاتصال بالإسعاف (123) في حالات الطوارئ. جميع القياسات مشفرة بمعيار AES-256-GCM وتخضع لرقابة مسؤول حماية البيانات (<code>dpo@healthvibe.ai</code>) وفق قانون 151 لسنة 2020.
+        </div>
+      </div>
+
+      <!-- Live Triage Results Box -->
+      <div id="triage-results-box" class="hv-htn-results-card" style="display: none;">
+        <div id="htn-emergency-banner" class="hv-htn-emergency-alert" style="display: none;"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 14px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <span style="font-size: 12px; color: #64748b; font-weight: 700;">تصنيف درجة ضغط الدم (AHA/ACC 2024):</span>
+            <h3 id="res-stage-title" style="font-size: 20px; font-weight: 900; color: #be123c; margin: 4px 0 4px 0;">--</h3>
+            <span id="res-crisis-subtype" style="display: none; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 6px;"></span>
+          </div>
+          <button class="hv-htn-btn-secondary" onclick="document.getElementById('tab-btn-review').click()" style="font-size: 13px; padding: 8px 16px;">
+            <span>الانتقال لاعتماد استشاري القلب ❯</span>
+          </button>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <strong style="color: #0f172a; font-size: 13.5px;">التوجيه السريري الفوري: </strong>
+          <span id="res-clinical-action" style="color: #334155; font-size: 13.5px;">--</span>
+        </div>
+
+        <div class="hv-htn-grid-3" style="margin-bottom: 16px;">
+          <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0369a1;">المؤشرات الهيموديناميكية (MAP &amp; PP)</div>
+            <strong id="res-map-pp" style="font-size: 16px; color: #0c4a6e; display: block; margin: 4px 0;">--</strong>
+            <span id="res-map-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
+          </div>
+
+          <div style="background: #fdf2f8; border: 1px solid #fbcfe8; border-radius: 10px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #9d174d;">تقييم الصداع الوعائي (Headache)</div>
+            <strong id="res-headache-tier" style="font-size: 16px; color: #831843; display: block; margin: 4px 0;">--</strong>
+            <span id="res-headache-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
+          </div>
+
+          <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px;">
+            <div style="font-size: 12px; font-weight: 700; color: #991b1b;">مسح تلف الأعضاء وجودة القياس</div>
+            <strong id="res-tod-count" style="font-size: 16px; color: #7f1d1d; display: block; margin: 4px 0;">--</strong>
+            <span id="res-tod-desc" style="font-size: var(--font-size-label, 12px); color: #475569;">--</span>
+          </div>
+        </div>
+
+        <!-- 10-Year ASCVD & XAI Risk Panel -->
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
+            <span style="font-size: 13px; font-weight: 800; color: #166534;">🤖 تقدير مخاطر القلب والشرايين خلال 10 سنوات (ASCVD 10-Yr Risk):</span>
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <span style="font-size: 12px; color: #14532d;">العمر الوعائي المقدر: <strong id="res-vascular-age">--</strong></span>
+              <strong id="res-ascvd-pct" style="font-size: 17px; color: #15803d;">0%</strong>
+            </div>
+          </div>
+          <div style="background: #dcfce7; border-radius: 999px; height: 10px; overflow: hidden; margin-bottom: 8px;">
+            <div id="res-ascvd-bar" style="width: 0%; height: 100%; background: #10b981; transition: width 0.5s ease;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <span id="res-ascvd-tier" style="font-size: 12px; color: #14532d; font-weight: 700;">--</span>
+            <div id="res-xai-list" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: سجل المتابعة اليومية وملف المراقبة المتنقلة 24 ساعة (ABPM)  -->
+    <!-- ===================================================================== -->
+    <section id="screen-abpm" class="hv-htn-screen" aria-labelledby="tab-btn-abpm">
+
+      <!-- Ribbon -->
+      <div class="hv-htn-card" style="padding: 16px 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div class="hv-htn-badge-row" style="margin-bottom: 4px;">
+              <span class="hv-htn-chip hv-htn-chip-rose" style="color: #9f1239;">المراقبة المتنقلة 24 ساعة (ABPM)</span>
+              <span class="hv-htn-chip hv-htn-chip-teal" style="color: var(--htn-teal-dark);">معايير الانخفاض الليلي Dipper 10%-20%</span>
+            </div>
+            <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">
+              سجل قياسات ضغط الدم اليومية وتحليل النمط النهاري والليلي والمسار التنبؤي
+            </h2>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="btn-sync-demo-abpm" class="hv-htn-btn-secondary" style="font-size: 13px; padding: 8px 14px; background: #fff1f2; border-color: #fda4af; color: #9f1239;">
+              <span>⚡ مزامنة جهاز ABPM تجريبي (24 ساعة)</span>
+            </button>
+            <button id="btn-refresh-abpm" class="hv-htn-btn-secondary" style="font-size: 13px; padding: 8px 14px;">
+              <span>🔄 تحديث المنحنى</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Columns: Quick Reading Log + ML Trajectory Forecast -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 24px;">
+
+        <!-- Column A: Daily BP Reading Entry -->
+        <div class="hv-htn-card" style="margin-bottom: 0;">
+          <h3 class="hv-htn-section-heading">
+            <span style="color: #be123c;">➕</span>
+            <span>تسجيل قراءة جهاز الضغط المنزلي (Log BP Reading)</span>
+          </h3>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label for="abpm-sys-val" class="hv-htn-label">الانقباضي (SBP):</label>
+              <input type="number" id="abpm-sys-val" min="60" max="260" placeholder="126" class="hv-htn-input" style="font-size: 18px; color: #be123c;" />
+            </div>
+            <div>
+              <label for="abpm-dia-val" class="hv-htn-label">الانبساطي (DBP):</label>
+              <input type="number" id="abpm-dia-val" min="40" max="160" placeholder="80" class="hv-htn-input" style="font-size: 18px; color: #0284c7;" />
+            </div>
+            <div>
+              <label for="abpm-pulse-val" class="hv-htn-label">النبض (bpm):</label>
+              <input type="number" id="abpm-pulse-val" min="30" max="220" placeholder="72" class="hv-htn-input" style="font-size: 18px; color: #0f766e;" />
+            </div>
+          </div>
+
+          <div id="abpm-zone-badge" style="display: none; margin-bottom: 12px; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px;"></div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+            <div>
+              <label for="abpm-timing" class="hv-htn-label">توقيت القياس:</label>
+              <select id="abpm-timing" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+                <option value="morning">صباحي (بعد الاستيقاظ)</option>
+                <option value="daytime">نهاري (منتصف اليوم)</option>
+                <option value="evening">مسائي</option>
+                <option value="nighttime">ليلي / قبل أو أثناء النوم</option>
+              </select>
+            </div>
+            <div>
+              <label for="abpm-arm" class="hv-htn-label">الذراع المستخدمة:</label>
+              <select id="abpm-arm" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+                <option value="left">الذراع اليسرى</option>
+                <option value="right">الذراع اليمنى</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="abpm-med-adherence" class="hv-htn-label">حالة الدواء:</label>
+            <select id="abpm-med-adherence" class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;">
+              <option value="adherent">تم تناول الجرعة في موعدها</option>
+              <option value="missed_dose">لم يتم تناول الجرعة (تأخير/نسيان)</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="abpm-notes" class="hv-htn-label">ملاحظات أو أعراض (صداع، توتر، مجهود):</label>
+            <input type="text" id="abpm-notes" placeholder="مثال: صداع خفيف قبل تناول الدواء..." class="hv-htn-input" style="font-size: 13px; padding: 8px 10px;" />
+          </div>
+
+          <div style="display: flex; gap: 10px;">
+            <button id="btn-save-bp-reading" class="hv-htn-btn-primary" style="flex: 2;">
+              <span>💾 حفظ القراءة وحساب المسار</span>
+            </button>
+            <button id="btn-clear-abpm-form" class="hv-htn-btn-secondary" style="flex: 1;">
+              <span>مسح</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Column B: ML Trajectory Forecast Card -->
+        <div>
+          <div class="hv-htn-trajectory-box" id="htn-trajectory-box">
+            <div class="hv-htn-trajectory-header">
+              <div>
+                <span style="font-size: 12px; color: #fda4af; font-weight: 700;">المسار التنبؤي لضغط الدم (ML Trajectory Engine)</span>
+                <h4 style="font-size: 17px; margin: 2px 0 0 0; color: #ffffff; font-weight: 800;">
+                  التوقع السريع للضغط خلال 2 - 4 ساعات
+                </h4>
+              </div>
+              <div id="htn-trend-arrow" class="hv-htn-trend-arrow stable">→</div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);">
+                <span style="font-size: var(--font-size-label, 12px); color: #cbd5e1; display: block;">معدل التغير اللحظي (ROC):</span>
+                <strong id="htn-roc-val" style="font-size: 17px; color: #fda4af;">0.0 mmHg/hr</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12);">
+                <span style="font-size: var(--font-size-label, 12px); color: #cbd5e1; display: block;">اتجاه المسار:</span>
+                <strong id="htn-trend-dir-ar" style="font-size: 13.5px; color: #6ee7b7;">مستقر</strong>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;">
+              <div style="background: rgba(255, 255, 255, 0.06); padding: 10px; border-radius: 10px;">
+                <span style="font-size: var(--font-size-label, 12px); color: #cbd5e1; display: block;">توقع بعد ساعتين:</span>
+                <strong id="htn-pred-2hr" style="font-size: 16px; color: #ffffff; direction: ltr; display: inline-block;">--/-- mmHg</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.06); padding: 10px; border-radius: 10px;">
+                <span style="font-size: var(--font-size-label, 12px); color: #cbd5e1; display: block;">توقع بعد 4 ساعات:</span>
+                <strong id="htn-pred-4hr" style="font-size: 16px; color: #ffffff; direction: ltr; display: inline-block;">--/-- mmHg</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.06); padding: 10px; border-radius: 10px;">
+                <span style="font-size: var(--font-size-label, 12px); color: #cbd5e1; display: block;">خطر القفزة الحادة:</span>
+                <strong id="htn-surge-risk" style="font-size: 16px; color: #fde68a;">--%</strong>
+              </div>
+            </div>
+
+            <div style="background: rgba(251, 113, 133, 0.16); border: 1px solid rgba(251, 113, 133, 0.35); border-radius: 8px; padding: 12px;">
+              <strong style="font-size: 12px; color: #fda4af; display: block; margin-bottom: 4px;">التوجيه السريري التنبؤي:</strong>
+              <p id="htn-forecast-action" style="font-size: 12.5px; color: #f8fafc; margin: 0; line-height: 1.55;">
+                المسار التنبؤي لضغط الدم مستقر وضمن النطاق الآمن.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 24-Hr ABPM Diurnal Profile & Dual-Series SVG Chart -->
+      <div class="hv-htn-abpm-box">
+        <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h3 style="font-size: 18px; font-weight: 900; color: #0f172a; margin: 0;">
+              🩺 ملف المراقبة المتنقلة لضغط الدم (24-Hour ABPM Diurnal Profile)
+            </h3>
+            <p id="stat-htn-dipping-label" style="font-size: 12.5px; color: #475569; margin: 4px 0 0 0;">
+              تحليل النمط النهاري والليلي ونسبة الانخفاض الليلي وقفزة الصباح (MBPS).
+            </p>
+          </div>
+          <span style="font-size: 12px; color: #64748b; font-weight: 700;">إجمالي القراءات: <strong id="stat-htn-total-readings">0</strong></span>
+        </div>
+
+        <!-- 6 ABPM Stat Cards -->
+        <div class="hv-htn-stat-grid">
+          <div class="hv-htn-stat-card card-success">
+            <div class="hv-htn-stat-title"><span>معدل الانضباط (&lt;130/80)</span><span>🎯 &ge;75%</span></div>
+            <div id="stat-htn-control-rate" class="hv-htn-stat-val" style="color: #059669;">--%</div>
+            <div class="hv-htn-stat-sub">نسبة القراءات ضمن الهدف السريري</div>
+          </div>
+
+          <div class="hv-htn-stat-card card-blue">
+            <div class="hv-htn-stat-title"><span>متوسط النهار (Daytime)</span><span>الهدف &lt;135/85</span></div>
+            <div id="stat-htn-day-mean" class="hv-htn-stat-val" style="color: #0284c7; direction: ltr; text-align: right;">--/--</div>
+            <div class="hv-htn-stat-sub">الفترة من 07:00 صباحاً حتى 10:00 مساءً</div>
+          </div>
+
+          <div class="hv-htn-stat-card card-purple">
+            <div class="hv-htn-stat-title"><span>متوسط الليل (Nighttime)</span><span>الهدف &lt;120/70</span></div>
+            <div id="stat-htn-night-mean" class="hv-htn-stat-val" style="color: #7c3aed; direction: ltr; text-align: right;">--/--</div>
+            <div class="hv-htn-stat-sub">الفترة الليلية أثناء النوم</div>
+          </div>
+
+          <div class="hv-htn-stat-card card-success">
+            <div class="hv-htn-stat-title"><span>الانخفاض الليلي (Dipping)</span><span>السليم 10-20%</span></div>
+            <div id="stat-htn-dipping-pct" class="hv-htn-stat-val" style="color: #0f766e;">--%</div>
+            <div class="hv-htn-stat-sub">مؤشر استرخاء الأوعية أثناء النوم</div>
+          </div>
+
+          <div class="hv-htn-stat-card card-warning">
+            <div class="hv-htn-stat-title"><span>قفزة الصباح (MBPS)</span><span>الحد &lt;35</span></div>
+            <div id="stat-htn-mbps" class="hv-htn-stat-val" style="color: #d97706;">-- mmHg</div>
+            <div class="hv-htn-stat-sub">فرق صعود الضغط عند الاستيقاظ</div>
+          </div>
+
+          <div class="hv-htn-stat-card">
+            <div class="hv-htn-stat-title"><span>متوسط الضغط الشرياني</span><span>MAP</span></div>
+            <div id="stat-htn-avg-map" class="hv-htn-stat-val" style="color: #be123c;">-- mmHg</div>
+            <div class="hv-htn-stat-sub">المدى الطبيعي للتروية: 70-105</div>
+          </div>
+        </div>
+
+        <!-- Segmented BP Stage Distribution Bar -->
+        <div style="margin-bottom: 18px;">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 4px; flex-wrap: wrap;">
+            <span>توزيع القراءات حسب درجات ضغط الدم:</span>
+            <span id="stage-dist-summary">--</span>
+          </div>
+          <div class="hv-htn-stage-bar-wrapper">
+            <div id="bar-seg-hypo" class="hv-htn-seg-hypo" style="width: 0%;" title="هبوط"></div>
+            <div id="bar-seg-normal" class="hv-htn-seg-normal" style="width: 100%;" title="طبيعي"></div>
+            <div id="bar-seg-elevated" class="hv-htn-seg-elevated" style="width: 0%;" title="مرتفع"></div>
+            <div id="bar-seg-stage1" class="hv-htn-seg-stage1" style="width: 0%;" title="مرحلة 1"></div>
+            <div id="bar-seg-stage2" class="hv-htn-seg-stage2" style="width: 0%;" title="مرحلة 2"></div>
+            <div id="bar-seg-crisis" class="hv-htn-seg-crisis" style="width: 0%;" title="أزمة حادة"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: var(--font-size-label, 12px); color: #64748b; flex-wrap: wrap; gap: 6px;">
+            <span style="color: #0ea5e9;">■ هبوط</span>
+            <span style="color: #10b981; font-weight: 700;">■ طبيعي</span>
+            <span style="color: #ca8a04;">■ مرتفع</span>
+            <span style="color: #f97316;">■ مرحلة 1</span>
+            <span style="color: #dc2626;">■ مرحلة 2</span>
+            <span style="color: #881337;">■ أزمة حادة</span>
+          </div>
+        </div>
+
+        <!-- Dual-Series Systolic & Diastolic SVG Chart -->
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+            <span style="font-size: 13px; font-weight: 800; color: #334155;">المنحنى البياني للضغط الانقباضي (أحمر) والانبساطي (أزرق):</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b;">الممر الأخضر = النطاق الطبيعي (&lt;120/80 mmHg)</span>
+          </div>
+          <div id="abpm-chart-container" class="hv-htn-chart-svg-container">
+            <svg id="abpm-bp-svg" width="100%" height="100%" viewBox="0 0 800 290" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient BP Readings Log Table -->
+      <div class="hv-htn-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
+          <h3 style="font-size: 16px; font-weight: 800; color: #1e293b; margin: 0;">📋 سجل قراءات ضغط الدم اليومية للمريض</h3>
+          <span style="font-size: 12px; color: #64748b;">سجل مشفر ومهيأ للمراجعة الطبية</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="hv-htn-logs-table">
+            <thead>
+              <tr>
+                <th>التاريخ والوقت</th>
+                <th>التوقيت</th>
+                <th>القراءة (SBP/DBP)</th>
+                <th>النبض / MAP</th>
+                <th>درجة الضغط</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody id="abpm-logs-table-body">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">جاري تحميل القراءات...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: مساحة مراجعة واعتماد استشاري القلب (Specialist Review)       -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-htn-screen" aria-labelledby="tab-btn-review">
+
+      <div class="hv-htn-card">
+        <h2 class="hv-htn-section-heading">
+          <span>👨‍⚕️ مساحة مراجعة واعتماد استشاري القلب والأوعية الدموية والباطنة (Specialist Review)</span>
+        </h2>
+
+        <p style="font-size: 13.5px; color: #475569; line-height: 1.6; margin-bottom: 20px;">
+          وفقاً لقانون المسؤولية الطبية وقانون حماية البيانات رقم 151 لسنة 2020، يلزم مصادقة الطبيب الاستشاري المقيد بنقابة الأطباء المصرية على تصنيف ضغط الدم وبروتوكول الصداع والخطة الدوائية قبل إصدار التقرير الطبي المعتمد.
+        </p>
+
+        <!-- Case Summary -->
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 20px;">
+          <h3 style="font-size: 15px; font-weight: 800; color: #1e293b; margin: 0 0 10px 0;">ملخص الحالة الخاضعة للمراجعة السريرية:</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; font-size: 13px;">
+            <div>معرف الحالة: <strong id="rev-case-id" style="color: #be123c;">--</strong></div>
+            <div>معرف المريض: <strong id="rev-patient-id">--</strong></div>
+            <div>قراءة الضغط: <strong id="rev-bp" style="direction: ltr; display: inline-block;">-- / -- mmHg</strong></div>
+            <div>النبض و MAP: <strong id="rev-pulse-map">--</strong></div>
+            <div>تقييم الصداع: <strong id="rev-headache">--</strong></div>
+            <div>درجة الضغط الأولية: <strong id="rev-prelim-stage" style="color: #be123c;">--</strong></div>
+            <div>مخاطر ASCVD (10 سنوات): <strong id="rev-ascvd" style="color: #7c3aed;">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Specialist Certification Form -->
+        <div class="hv-htn-review-card">
+          <div class="hv-htn-grid-3" style="margin-bottom: 16px;">
+            <div>
+              <label for="doc-name" class="hv-htn-label">اسم الطبيب الاستشاري:</label>
+              <input type="text" id="doc-name" value="أ.د. طارق المنشاوي" class="hv-htn-input" />
+            </div>
+
+            <div>
+              <label for="doc-role" class="hv-htn-label">التخصص الطبي:</label>
+              <select id="doc-role" class="hv-htn-input" style="padding: 9px 12px;">
+                <option value="cardiologist">استشاري أمراض القلب والأوعية الدموية</option>
+                <option value="internal_medicine_physician">استشاري أمراض الباطنة العامة والضغط</option>
+                <option value="nephrologist">استشاري أمراض الكلى وارتفاع الضغط المقاوم</option>
+                <option value="obstetrician_gynecologist">استشاري النساء والتوليد (ضغط الحمل)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="doc-license" class="hv-htn-label">رقم القيد بنقابة الأطباء المصرية:</label>
+              <input type="text" id="doc-license" value="EG-EMS-61942" class="hv-htn-input" style="font-family: monospace; font-weight: 700;" />
+            </div>
+          </div>
+
+          <!-- ABPM Verification Box inside Review Workspace -->
+          <div id="rev-abpm-box" style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
+            <h4 style="font-size: 14px; font-weight: 800; color: #0f766e; margin: 0 0 8px 0;">
+              📊 تدقيق ملف المراقبة المتنقلة 24 ساعة (ABPM Audit):
+            </h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 12.5px; margin-bottom: 10px;">
+              <div>معدل الانضباط: <strong id="rev-abpm-control" style="color: #059669;">--%</strong></div>
+              <div>متوسط النهار: <strong id="rev-abpm-day" style="color: #0284c7;">--</strong></div>
+              <div>متوسط الليل: <strong id="rev-abpm-night" style="color: #7c3aed;">--</strong></div>
+              <div>الانخفاض الليلي: <strong id="rev-abpm-dipping" style="color: #0f766e;">--</strong></div>
+            </div>
+            <div>
+              <label for="doc-abpm-notes" class="hv-htn-label" style="font-size: 12px; margin-bottom: 4px;">ملاحظات الاستشاري حول توقيت الجرعات والانخفاض الليلي:</label>
+              <textarea id="doc-abpm-notes" rows="2" class="hv-htn-input" placeholder="مثال: ضبط الجرعة المسائية لتغطية قفزة الصباح المبكرة (Chronotherapy)..." style="font-size: 12.5px;"></textarea>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px; margin-bottom: 16px;">
+            <div>
+              <label for="doc-notes" class="hv-htn-label">التقييم السريري والرأي الطبي النهائي:</label>
+              <textarea id="doc-notes" rows="3" class="hv-htn-input" placeholder="اكتب التقييم السريري النهائي وتفسير الصداع ووظائف الأعضاء المستهدفة..."></textarea>
+            </div>
+            <div>
+              <label for="doc-target-bp" class="hv-htn-label">الهدف العلاجي لضغط الدم:</label>
+              <select id="doc-target-bp" class="hv-htn-input" style="font-size: 13px; padding: 9px 10px; margin-bottom: 10px;">
+                <option value="130/80">&lt; 130 / 80 mmHg (معيار AHA/ACC 2024)</option>
+                <option value="120/80">&lt; 120 / 80 mmHg (هدف مثالي)</option>
+                <option value="140/90">&lt; 140 / 90 mmHg (كبار السن / حالات خاصة)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 20px;">
+            <label for="doc-regimen" class="hv-htn-label">الخطة العلاجية والدوائية ونمط الحياة المعتمدة:</label>
+            <textarea id="doc-regimen" rows="2" class="hv-htn-input" placeholder="مثال: أملوديبين 5 ملغ + فالسارتان 160 ملغ صباحاً، تقليل الصوديوم < 2000 مجم/يوم، ومتابعة أسبوعية..."></textarea>
+          </div>
+
+          <button id="btn-certify-assessment" class="hv-htn-btn-primary hv-htn-btn-success">
+            <span>✍️ مصادقة واعتماد تقرير ضغط الدم رقمياً</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 4: التقرير الطبي المعتمد والتوثيق (Certified Medical Report)   -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-htn-screen" aria-labelledby="tab-btn-report">
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <span class="hv-htn-cert-badge">
+          <span>🛡️ تقرير ضغط دم طبي رسمي معتمد ومشفر رقمياً</span>
+        </span>
+        <button id="btn-print-report" class="hv-htn-btn-primary" style="background: #1e293b;">
+          <span>🖨️ طباعة / حفظ التقرير PDF</span>
+        </button>
+      </div>
+
+      <article class="hv-htn-certificate" id="printable-certificate">
+
+        <!-- Letterhead -->
+        <div class="hv-htn-cert-header">
+          <div>
+            <h2 style="font-size: 20px; font-weight: 900; color: #be123c; margin: 0 0 4px 0;">منظومة هيلث فايب مصر | Health Vibe AI Egypt</h2>
+            <div style="font-size: 13px; color: #475569; font-weight: 700;">قسم أمراض القلب والأوعية الدموية وضغط الدم (Cardiology &amp; Vascular Unit)</div>
+            <div style="font-size: 12px; color: #64748b;">المعايير المعتمدة: AHA/ACC 2024 • ESH 2023 • الجمعية المصرية لارتفاع ضغط الدم (ESHS)</div>
+          </div>
+          <div style="text-align: left; font-size: 12px; color: #64748b;">
+            <div>رقم التقرير: <strong id="cert-report-id" style="color: #0f172a; font-family: monospace;">HV-REP-HTN-PENDING</strong></div>
+            <div>تاريخ الإصدار: <span id="cert-date">--</span></div>
+            <div>كود المريض: <strong id="cert-patient-id" style="color: #0f172a;">--</strong></div>
+          </div>
+        </div>
+
+        <!-- Diagnosis & BP Stage Classification Banner -->
+        <div style="background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
+          <span style="font-size: 12px; color: #881337; font-weight: 700;">التشخيص السريري وتصنيف درجة ضغط الدم المعتمد:</span>
+          <h3 id="cert-diagnosis" style="font-size: 18px; font-weight: 900; color: #9f1239; margin: 4px 0 0 0;">في انتظار اعتماد الطبيب الاستشاري</h3>
+        </div>
+
+        <!-- Hemodynamic Biomarkers Table -->
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 16px 0 8px 0;">نتائج قياسات ضغط الدم والمؤشرات الهيموديناميكية:</h4>
+        <table class="hv-htn-cert-table">
+          <thead>
+            <tr>
+              <th>المؤشر السريري</th>
+              <th>القيمة المقاسة</th>
+              <th>المدى المرجعي الطبيعي (AHA/ACC 2024)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ضغط الدم الانقباضي (Systolic BP)</td>
+              <td id="cert-sbp">--</td>
+              <td>&lt; 120 mmHg</td>
+            </tr>
+            <tr>
+              <td>ضغط الدم الانبساطي (Diastolic BP)</td>
+              <td id="cert-dbp">--</td>
+              <td>&lt; 80 mmHg</td>
+            </tr>
+            <tr>
+              <td>معدل النبض أثناء الراحة (Resting Pulse)</td>
+              <td id="cert-pulse">--</td>
+              <td>60 - 100 bpm</td>
+            </tr>
+            <tr>
+              <td>ضغط النبض (Pulse Pressure = SBP − DBP)</td>
+              <td id="cert-pp">--</td>
+              <td>30 - 50 mmHg (تصلب الشرايين &gt; 60)</td>
+            </tr>
+            <tr>
+              <td>متوسط الضغط الشرياني (MAP)</td>
+              <td id="cert-map">--</td>
+              <td>70 - 105 mmHg</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Embedded ABPM 24-Hr Summary + Printable Mini Chart -->
+        <div id="cert-abpm-card" style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 14px; margin: 18px 0;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px;">
+            <h4 style="font-size: 14px; font-weight: 800; color: #0f766e; margin: 0;">
+              📈 ملخص المراقبة المتنقلة 24 ساعة (ABPM Diurnal Profile):
+            </h4>
+            <span id="cert-abpm-tier" style="background: #ccfbf1; color: #115e59; font-size: var(--font-size-label, 12px); font-weight: 700; padding: 2px 8px; border-radius: 6px;">--</span>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 10px; font-size: 12px;">
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">معدل الانضباط:</span>
+              <strong id="cert-abpm-control" style="font-size: 15px; color: #059669;">--%</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">متوسط النهار:</span>
+              <strong id="cert-abpm-day" style="font-size: 15px; color: #0284c7;">--/--</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">متوسط الليل:</span>
+              <strong id="cert-abpm-night" style="font-size: 15px; color: #7c3aed;">--/--</strong>
+            </div>
+            <div style="background: #ffffff; padding: 8px; border-radius: 6px; border: 1px solid #ccfbf1; text-align: center;">
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">الانخفاض الليلي:</span>
+              <strong id="cert-abpm-dipping" style="font-size: 15px; color: #0f766e;">--%</strong>
+            </div>
+          </div>
+
+          <div style="background: #ffffff; border: 1px solid #ccfbf1; border-radius: 6px; padding: 6px; height: 115px;">
+            <svg id="cert-abpm-svg" width="100%" height="100%" viewBox="0 0 800 115" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+
+        <!-- Headache, Target Organ Damage & Obstetric Summary -->
+        <h4 style="font-size: 14px; font-weight: 800; color: #1e293b; margin: 18px 0 8px 0;">تقييم الصداع والأعضاء المستهدفة والسلامة التوليدية:</h4>
+        <div class="hv-htn-grid-3" style="margin-bottom: 18px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">بروتوكول الصداع الوعائي:</span>
+            <strong id="cert-headache" style="font-size: 12.5px; color: #1e293b;">--</strong>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">فحص تلف الأعضاء المستهدفة:</span>
+            <strong id="cert-tod" style="font-size: 12.5px; color: #1e293b;">--</strong>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px;">
+            <span style="font-size: var(--font-size-label, 12px); color: #64748b; display: block;">سلامة الحمل (Pre-eclampsia):</span>
+            <strong id="cert-preeclampsia" style="font-size: 12.5px; color: #1e293b;">--</strong>
+          </div>
+        </div>
+
+        <!-- Specialist Notes & Treatment Plan -->
+        <div style="background: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; margin-bottom: 20px;">
+          <h4 style="font-size: 13.5px; font-weight: 800; color: #1e293b; margin: 0 0 6px 0;">ملاحظات استشاري القلب والخطة العلاجية المعتمدة:</h4>
+          <p id="cert-doc-notes" style="font-size: 13px; color: #334155; margin: 0; line-height: 1.65; white-space: pre-line;">--</p>
+        </div>
+
+        <!-- Certificate Footer with Signature, Stamp & QR -->
+        <div class="hv-htn-cert-footer">
+          <div>
+            <div style="font-size: 13px; font-weight: 800; color: #0f172a;">الطبيب المعتمِد: <span id="cert-doc-name">--</span></div>
+            <div style="font-size: 12px; color: #475569;">رقم القيد بنقابة الأطباء: <code id="cert-doc-license" style="font-weight: 700;">--</code></div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">التوقيع الرقمي (HMAC-SHA256): <code id="cert-digital-sig" style="font-size: var(--font-size-label, 12px); color: #be123c;">--</code></div>
+          </div>
+
+          <div style="display: flex; gap: 16px; align-items: center;">
+            <div class="hv-htn-stamp">
+              ختم الاعتماد السريري الرقمي<br>
+              <span style="font-size: var(--font-size-label, 12px); font-weight: normal;">نقابة الأطباء • Health Vibe AI</span>
+            </div>
+            <div style="width: 72px; height: 72px; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #ffffff;">
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b; text-align: center;">رمز QR للتحقق الرسمي</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; text-align: center; font-size: var(--font-size-label, 12px); color: #94a3b8; border-top: 1px dashed #e2e8f0; padding-top: 10px;">
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر وموثق رقمياً وفقاً لأحكام قانون المسؤولية الطبية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020.
+        </div>
+
+      </article>
+
+    </section>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="modules/hypertension/hypertension-client.js"></script>
+  <script src="modules/hypertension/hypertension-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const controller = new HealthVibes.HypertensionUIController();
+      controller.init();
+    });
+  </script>
+
+</body>
+</html>

@@ -131,7 +131,7 @@
       background: rgba(255, 255, 255, 0.25);
       padding: 2px 10px;
       border-radius: 99px;
-      font-size: 11px;
+      font-size: var(--font-size-label, 12px);
     }
 
     /* Navigation */
@@ -175,7 +175,7 @@
       border: 1px solid rgba(9, 184, 182, 0.4);
       padding: 2px 8px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: var(--font-size-label, 12px);
       font-weight: 700;
     }
 
@@ -849,7 +849,7 @@
             <span class="live-dot"></span>
             <strong style="font-size: 13.5px; color: #ffffff;" id="simLiveQueueTitle">قائمة الفرز والمراجعة السريرية المباشرة</strong>
           </div>
-          <span style="font-size: 11px; background: rgba(9, 184, 182, 0.2); color: var(--clinic-primary); padding: 3px 8px; border-radius: 6px; font-weight: 700;">عيادات هيلث فايب التخصصية</span>
+          <span style="font-size: var(--font-size-label, 12px); background: rgba(9, 184, 182, 0.2); color: var(--clinic-primary); padding: 3px 8px; border-radius: 6px; font-weight: 700;">عيادات هيلث فايب التخصصية</span>
         </div>
 
         <!-- Simulated Case 1: Critical -->
@@ -857,9 +857,9 @@
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <strong style="color: #ffffff; font-size: 14px;">محمود سعيد (58 سنة)</strong>
-              <span style="background: rgba(239, 68, 68, 0.2); color: #f87171; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">🚨 حرج (SpO2 86%)</span>
+              <span style="background: rgba(239, 68, 68, 0.2); color: #f87171; font-size: var(--font-size-label, 12px); padding: 2px 6px; border-radius: 4px; font-weight: 700;">🚨 حرج (SpO2 86%)</span>
             </div>
-            <span style="font-size: 11.5px; color: #94a3b8;">نقص أكسجين حاد + صعوبة تنفس شديدة — تم تصعيد التنبيه للطوارئ</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #94a3b8;">نقص أكسجين حاد + صعوبة تنفس شديدة — تم تصعيد التنبيه للطوارئ</span>
           </div>
           <button type="button" class="cta-btn-primary" style="padding: 6px 12px; font-size: 12px; background: #dc2626;">مراجعة فورية</button>
         </div>
@@ -869,9 +869,9 @@
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <strong style="color: #ffffff; font-size: 14px;">سارة فهمي (34 سنة)</strong>
-              <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">⚠️ مستعجل (SpO2 93%)</span>
+              <span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; font-size: var(--font-size-label, 12px); padding: 2px 6px; border-radius: 4px; font-weight: 700;">⚠️ مستعجل (SpO2 93%)</span>
             </div>
-            <span style="font-size: 11.5px; color: #94a3b8;">أعراض شعبية متوسطة لمدة 4 أيام — بانتظار اعتماد د. منى</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #94a3b8;">أعراض شعبية متوسطة لمدة 4 أيام — بانتظار اعتماد د. منى</span>
           </div>
           <button type="button" class="secondary-cta-btn" style="padding: 6px 12px; font-size: 12px;">اعتماد التقرير</button>
         </div>
@@ -881,9 +881,9 @@
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <strong style="color: #ffffff; font-size: 14px;">أحمد عبد الرحمن (42 سنة)</strong>
-              <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;">✓ استقرار (SpO2 98%)</span>
+              <span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; font-size: var(--font-size-label, 12px); padding: 2px 6px; border-radius: 4px; font-weight: 700;">✓ استقرار (SpO2 98%)</span>
             </div>
-            <span style="font-size: 11.5px; color: #94a3b8;">متابعة دورية — تم تسليم التقرير للمريض عبر الواتساب</span>
+            <span style="font-size: var(--font-size-label, 12px); color: #94a3b8;">متابعة دورية — تم تسليم التقرير للمريض عبر الواتساب</span>
           </div>
           <span style="color: #22c55e; font-size: 12px; font-weight: 700;">معتمد ✓</span>
         </div>

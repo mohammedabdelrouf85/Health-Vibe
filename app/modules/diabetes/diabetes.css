@@ -74,7 +74,7 @@
 }
 
 .hv-dbt-chip {
-  font-size: 11px;
+  font-size: var(--font-size-label, 12px);
   font-weight: 700;
   padding: 4px 10px;
   border-radius: 999px;
@@ -218,7 +218,7 @@
 }
 
 .hv-dbt-hint {
-  font-size: 11px;
+  font-size: var(--font-size-label, 12px);
   color: #64748b;
   margin-top: 6px;
   display: flex;
@@ -528,7 +528,7 @@
 }
 
 .hv-dbt-stat-sub {
-  font-size: 11.5px;
+  font-size: var(--font-size-label, 12px);
   color: #64748b;
 }
 

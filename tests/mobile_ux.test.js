@@ -79,12 +79,12 @@ assert(stylesCssContent.includes('border-radius: 24px 24px 0 0'), 'Bottom sheet 
 console.log('  ✓ Modals smoothly transform into bottom sheets with drag handle on mobile.\n');
 
 // -----------------------------------------------------------------------------
-// TEST 7: Floating Theme Toggle Elevation
+// TEST 7: Floating Theme Toggle Removed (Single Topbar Toggle Only)
 // -----------------------------------------------------------------------------
-console.log('▶ TEST 7: Floating Theme Toggle Elevation');
-assert(stylesCssContent.includes('.theme-fab'), '.theme-fab styles defined');
-assert(stylesCssContent.includes('bottom: calc(78px + var(--sab)) !important'), 'Theme toggle elevated above mobile bottom nav on small viewports');
-console.log('  ✓ Theme FAB elevated to avoid collision with bottom navigation bar.\n');
+console.log('▶ TEST 7: Floating Theme Toggle Removed');
+assert(stylesCssContent.includes('.theme-fab'), '.theme-fab selector defined');
+assert(stylesCssContent.includes('display: none !important;'), 'Floating theme toggle disabled so it cannot overlap content on mobile');
+console.log('  ✓ Floating theme FAB hidden; only header/topbar toggle remains.\n');
 
 // -----------------------------------------------------------------------------
 // TEST 8: Global JavaScript Methods on window in app.js

@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>خطط المتابعة الغذائية والنشاط البدني المعتمدة طبياً (MNT &amp; DASH) | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة التغذية العلاجية والنشاط البدني المعتمدة طبياً في مصر: ربط تقييم السمنة بحساب السعرات والمغذيات (DASH للضغط، KDIGO للكلى، GLP-1، الحمل IOM) وتصريح التمارين PAR-Q+ وإصدار تقرير توصيات غذائية مخصص بتوقيع أخصائي التغذية العلاجية والباطنة.">
+  <link rel="canonical" href="https://healthvibe.ai/app/nutrition-activity.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/nutrition-activity/nutrition-activity.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "خطط المتابعة الغذائية والنشاط البدني المعتمدة طبياً | Health Vibe AI Egypt",
+    "description": "تمكين أطباء التغذية العلاجية والباطنة من مراجعة تقييم السمنة وإصدار تقرير توصيات غذائية وحركية مخصص وموثق رقمياً.",
+    "specialty": "DietNutrition",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #0b1120; color: #f8fafc; margin: 0; padding: 0;">
+
+  <div class="hv-mnt-container">
+
+    <!-- Executive Header -->
+    <header class="hv-mnt-header-card">
+      <div>
+        <div class="hv-mnt-badge-row">
+          <span class="hv-mnt-chip hv-mnt-chip-teal">التغذية العلاجية والنشاط البدني (MNT)</span>
+          <span class="hv-mnt-chip hv-mnt-chip-amber">DASH • KDIGO CKD • WHO/ACSM PAR-Q+ • IOM</span>
+          <span class="hv-mnt-chip hv-mnt-chip-indigo">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-mnt-header-title">
+          <span>🥗</span> خطط المتابعة الغذائية والنشاط البدني المعتمدة طبياً
+        </h1>
+        <p class="hv-mnt-header-sub">
+          ربط تقييم السمنة والتمثيل الغذائي بحساب الاحتياج الحراري والمغذيات العلاجية وضوابط الصوديوم والبوتاسيوم وتصريح التمارين (PAR-Q+) لتمكين أطباء التغذية العلاجية والباطنة من إصدار تقرير توصيات مخصص وموثق رقمياً.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="obesity-metabolic.html" class="hv-mnt-btn-secondary" style="text-decoration: none;">
+          <span>⚖️ وحدة السمنة والأيض</span>
+        </a>
+        <a href="hypertension.html" class="hv-mnt-btn-secondary" style="text-decoration: none;">
+          <span>❤️ وحدة ضغط الدم</span>
+        </a>
+        <a href="index.html" class="hv-mnt-btn-secondary" style="text-decoration: none;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 3-Screen Executive Tab Bar -->
+    <nav class="hv-mnt-tabs" aria-label="شاشات التغذية العلاجية والنشاط البدني">
+      <button class="hv-mnt-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>📝</span>
+        <span>١. شاشة الإدخال والربط بالسمنة وحساب الخطة (MNT &amp; PAR-Q+)</span>
+      </button>
+      <button class="hv-mnt-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👩‍⚕️</span>
+        <span>٢. شاشة مراجعة وتخصيص أخصائي التغذية والباطنة</span>
+      </button>
+      <button class="hv-mnt-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٣. تقرير التوصيات الغذائية والعلاجية المعتمد (PDF)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: شاشة الإدخال والربط بتقييم السمنة وتقدير الخطة الغذائية     -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-mnt-screen active" aria-labelledby="tab-btn-input">
+
+      <!-- Patient Context & Live Preview Strip -->
+      <div class="hv-mnt-card">
+        <h2 class="hv-mnt-section-title"><span>👤</span> الربط بتقييم السمنة والمعاينة الفورية للاحتياج الحراري والضوابط</h2>
+        <div class="hv-mnt-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="mnt-patient-id" class="hv-mnt-label">معرف المريض (للربط التلقائي بتقييم السمنة):</label>
+            <input type="text" id="mnt-patient-id" value="PAT-MNT-CAIRO-5010" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-obesity-id" class="hv-mnt-label">معرف تقييم السمنة المرتبط (اختياري):</label>
+            <input type="text" id="mnt-obesity-id" placeholder="OBM-..." class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-age" class="hv-mnt-label">السن (2 - 110 سنة):</label>
+            <input type="number" id="mnt-age" value="49" min="2" max="110" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-gender" class="hv-mnt-label">النوع:</label>
+            <select id="mnt-gender" class="hv-mnt-select">
+              <option value="male">ذكر (Male)</option>
+              <option value="female">أنثى (Female)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Live Instant KPI Strip -->
+        <div class="hv-mnt-grid-4">
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">معدل الأيض الأساسي / TDEE</span>
+            <strong id="live-mnt-bmr" class="hv-mnt-kpi-value">--</strong>
+            <span id="live-mnt-tdee" class="hv-mnt-kpi-sub">معادلة Mifflin-St Jeor</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">السعرات العلاجية المستهدفة</span>
+            <strong id="live-mnt-target-kcal" class="hv-mnt-kpi-value">--</strong>
+            <span id="live-mnt-protein" class="hv-mnt-kpi-sub">البروتين المستهدف: -- جم</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">حد الصوديوم اليومي (DASH / KDIGO)</span>
+            <strong id="live-mnt-sodium-cap" class="hv-mnt-kpi-value">--</strong>
+            <span id="live-mnt-sodium-status" class="hv-mnt-kpi-sub">فحص الالتزام بالصوديوم</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">النشاط البدني (WHO 150 د/أسبوع)</span>
+            <strong id="live-mnt-who-activity" class="hv-mnt-kpi-value">--</strong>
+            <span id="live-mnt-clearance" class="hv-mnt-kpi-sub">جاهزية PAR-Q+</span>
+          </div>
+        </div>
+
+        <!-- 6 Therapeutic Diet Protocols Highlight Strip -->
+        <div class="hv-mnt-protocol-strip" aria-label="البروتوكولات الغذائية العلاجية المعتمدة">
+          <div class="hv-mnt-protocol-pill" data-protocol="DASH_HYPERTENSION">حمية DASH<small>صوديوم &lt;2000 مجم</small></div>
+          <div class="hv-mnt-protocol-pill" data-protocol="LOW_GI_METABOLIC_DIABETIC">Low-GI أيضي<small>مقاومة الأنسولين</small></div>
+          <div class="hv-mnt-protocol-pill" data-protocol="RENAL_CKD_RESTRICTED">تغذية الكلى CKD<small>KDIGO 0.8 جم/كجم</small></div>
+          <div class="hv-mnt-protocol-pill" data-protocol="BARIATRIC_GLP1_HIGH_PROTEIN">GLP-1 / سمنة<small>بروتين عالٍ 1.35</small></div>
+          <div class="hv-mnt-protocol-pill" data-protocol="PREGNANCY_IOM_MNT">حمل آمن IOM<small>فوليك وحديد بلا عجز</small></div>
+          <div class="hv-mnt-protocol-pill" data-protocol="MEDITERRANEAN_BALANCED">متوسطي متوازن<small>صيانة صحية</small></div>
+        </div>
+      </div>
+
+      <!-- Pillars 1 & 2: Anthropometrics, Macros, Electrolytes & Hydration -->
+      <div class="hv-mnt-card">
+        <h2 class="hv-mnt-section-title"><span>🍽️</span> المحوران ١ و٢: القياسات واليوميات الغذائية والمغذيات والترطيب</h2>
+        <div class="hv-mnt-grid-4">
+          <div>
+            <label for="mnt-weight" class="hv-mnt-label">الوزن الحالي (كجم) *:</label>
+            <input type="number" id="mnt-weight" value="102" step="0.1" min="10" max="350" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-height" class="hv-mnt-label">الطول (سم) *:</label>
+            <input type="number" id="mnt-height" value="174" step="0.5" min="60" max="250" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-calories" class="hv-mnt-label">السعرات اليومية المتناولة (إنذار &lt;800):</label>
+            <input type="number" id="mnt-calories" value="2650" min="300" max="8000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-rmr" class="hv-mnt-label">الكالوريمتري غير المباشر RMR (اختياري):</label>
+            <input type="number" id="mnt-rmr" min="700" max="4000" placeholder="تلقائي" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-protein" class="hv-mnt-label">البروتين اليومي (جم):</label>
+            <input type="number" id="mnt-protein" value="82" min="10" max="350" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-carbs" class="hv-mnt-label">الكربوهيدرات اليومية (جم):</label>
+            <input type="number" id="mnt-carbs" value="320" min="0" max="900" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-fat" class="hv-mnt-label">الدهون الكلية (جم):</label>
+            <input type="number" id="mnt-fat" value="95" min="5" max="300" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-water" class="hv-mnt-label">شرب الماء اليومي (لتر):</label>
+            <input type="number" id="mnt-water" value="1.6" step="0.1" min="0.2" max="10" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-sodium" class="hv-mnt-label">الصوديوم اليومي (مجم — حد DASH &lt;2000):</label>
+            <input type="number" id="mnt-sodium" value="3400" min="200" max="12000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-potassium" class="hv-mnt-label">البوتاسيوم اليومي (مجم — قيد CKD &lt;2000):</label>
+            <input type="number" id="mnt-potassium" value="2400" min="500" max="7000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-fiber" class="hv-mnt-label">الألياف الغذائية (جم/يوم):</label>
+            <input type="number" id="mnt-fiber" value="14" min="0" max="120" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-meal-timing" class="hv-mnt-label">نمط مواعيد الوجبات:</label>
+            <select id="mnt-meal-timing" class="hv-mnt-select">
+              <option value="late_night_eating">أكل ليلي متأخر</option>
+              <option value="regular_3_meals">3 وجبات منتظمة</option>
+              <option value="small_frequent_5_6">5-6 وجبات صغيرة</option>
+              <option value="intermittent_fasting">صيام متقطع</option>
+              <option value="irregular_skipping">وجبات غير منتظمة</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 3: Therapeutic Conditions (DASH, CKD, Diabetes) & Pillar 4: Activity & PAR-Q+ -->
+      <div class="hv-mnt-card">
+        <h2 class="hv-mnt-section-title"><span>🏃</span> المحوران ٣ و٤: الضوابط العلاجية (DASH / CKD) وتقييم النشاط البدني وPAR-Q+</h2>
+        <div class="hv-mnt-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="mnt-activity-level" class="hv-mnt-label">مستوى النشاط الحركي العام:</label>
+            <select id="mnt-activity-level" class="hv-mnt-select">
+              <option value="sedentary">خامل (Sedentary)</option>
+              <option value="lightly_active">خفيف (Lightly Active)</option>
+              <option value="moderately_active">متوسط (Moderately Active)</option>
+              <option value="very_active">نشط جداً (Very Active)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mnt-aerobic-min" class="hv-mnt-label">دقائق المشي/الهوائي أسبوعياً (WHO &ge;150):</label>
+            <input type="number" id="mnt-aerobic-min" value="35" min="0" max="1500" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-resistance-days" class="hv-mnt-label">أيام تمارين المقاومة أسبوعياً (ACSM &ge;2):</label>
+            <input type="number" id="mnt-resistance-days" value="0" min="0" max="7" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-egfr" class="hv-mnt-label">معدل الترشيح الكبيبي eGFR (لمرضى الكلى):</label>
+            <input type="number" id="mnt-egfr" min="5" max="160" placeholder="اختياري" class="hv-mnt-input" />
+          </div>
+        </div>
+        <div class="hv-mnt-check-grid">
+          <label class="hv-mnt-check-pill"><input type="checkbox" id="chk-mnt-htn" checked /> ارتفاع ضغط الدم (تطبيق حمية DASH وحد صوديوم &lt;2000 مجم)</label>
+          <label class="hv-mnt-check-pill"><input type="checkbox" id="chk-mnt-diabetes" /> السكري أو مقاومة الأنسولين (Low-GI)</label>
+          <label class="hv-mnt-check-pill danger-pill"><input type="checkbox" id="chk-mnt-ckd" /> قصور كلوي مزمن CKD (تقييد البروتين والبوتاسيوم)</label>
+          <label class="hv-mnt-check-pill"><input type="checkbox" id="chk-mnt-glp1" /> استخدام GLP-1 أو جراحة سمنة سابقة (أولوية البروتين والمقاومة)</label>
+          <label class="hv-mnt-check-pill"><input type="checkbox" id="chk-mnt-joints" /> خشونة مفاصل أو آلام ركبة (تمارين منخفضة الصدمة)</label>
+          <label class="hv-mnt-check-pill danger-pill"><input type="checkbox" id="chk-mnt-parq-cardiac" /> PAR-Q+: ألم صدر أو دوخة أو إغماء مع المجهود (يتطلب تصريح قلب)</label>
+        </div>
+      </div>
+
+      <!-- Pillars 5 & 6: Micronutrients, GI Symptoms & Special Populations -->
+      <div class="hv-mnt-card" style="border-color: #fde68a;">
+        <h2 class="hv-mnt-section-title"><span>🧬</span> المحوران ٥ و٦: تحاليل الفيتامينات، الأعراض الهضمية، والحمل/الأطفال</h2>
+        <div class="hv-mnt-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="mnt-vit-d" class="hv-mnt-label">فيتامين د (ng/mL — نقص &lt;20):</label>
+            <input type="number" id="mnt-vit-d" value="16" min="3" max="150" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-vit-b12" class="hv-mnt-label">فيتامين ب12 (pg/mL — نقص &lt;200):</label>
+            <input type="number" id="mnt-vit-b12" value="280" min="50" max="2000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-ferritin" class="hv-mnt-label">مخزون الحديد Ferritin (ng/mL — نقص &lt;30):</label>
+            <input type="number" id="mnt-ferritin" value="48" min="2" max="1000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-trimester" class="hv-mnt-label">ثلث الحمل (إن وُجد حمل):</label>
+            <select id="mnt-trimester" class="hv-mnt-select">
+              <option value="2">الثلث الثاني (+340 سعرة IOM)</option>
+              <option value="1">الثلث الأول (ثبات صحي)</option>
+              <option value="3">الثلث الثالث (+450 سعرة IOM)</option>
+            </select>
+          </div>
+        </div>
+        <div class="hv-mnt-check-grid" style="margin-bottom: 16px;">
+          <label class="hv-mnt-check-pill"><input type="checkbox" id="chk-mnt-gi" /> أعراض هضمية (انتفاخ، ارتجاع مريئي، إمساك)</label>
+          <label class="hv-mnt-check-pill danger-pill"><input type="checkbox" id="chk-mnt-pregnant" /> حالة حمل حالية (الفوليك/الحديد ومنع العجز الحراري)</label>
+          <label class="hv-mnt-check-pill danger-pill"><input type="checkbox" id="chk-mnt-listeria" /> تعرض لأجبان غير مبسترة أو لحوم مصنعة (تنبيه الليستيريا للحامل)</label>
+          <label class="hv-mnt-check-pill danger-pill"><input type="checkbox" id="chk-mnt-ftt" /> للأطفال (&lt;18): اشتباه تأخر النمو (Failure to Thrive)</label>
+        </div>
+
+        <!-- Law 151/2020 Explicit Consent & Article 13 Revocation Controls -->
+        <div style="background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;">
+          <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #115e59; margin-bottom: 10px;">
+            <input type="checkbox" id="chk-mnt-consent-law151" checked style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0d9488;" />
+            <span>أوافق صراحةً وفق <strong>قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020</strong> (سجل المعالجة <code>ROPA-15</code> وإصدار الموافقة <code>HealthVibe-Nutrition-Consent-v1.0</code>) على معالجة اليوميات الغذائية وبيانات النشاط البدني والتحاليل محلياً داخل مصر لأغراض إعداد خطة التغذية العلاجية ومراجعتها من أخصائي مرخص.</span>
+          </label>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px dashed #5eead4; padding-top: 8px;">
+            <button type="button" id="btn-revoke-mnt-consent" class="hv-mnt-btn-outline-dark" style="font-size: 12px; padding: 6px 12px; border-color: #f87171; color: #991b1b;">
+              <span>🚫 سحب الموافقة الفوري ومحو البيانات (المادة 13 و14)</span>
+            </button>
+            <span id="mnt-consent-status" style="font-size: 12px; font-weight: 700; color: #115e59;">حالة الموافقة: نشطة (ROPA-15 • AES-256-GCM)</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="btn-submit-mnt-plan" class="hv-mnt-btn-primary">
+            <span>⚡</span>
+            <span>توليد خطة التغذية العلاجية والنشاط البدني المعايرة (ML + XAI)</span>
+          </button>
+          <span id="mnt-submit-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+      <!-- Results Dashboard Box -->
+      <div id="mnt-results-box" class="hv-mnt-card" style="display: none; border-color: #14b8a6;">
+        <h2 class="hv-mnt-section-title" style="color: #115e59;"><span>📊</span> مخرجات الخطة الغذائية والبدنية المقترحة وتحليل العوامل (ML &amp; XAI)</h2>
+
+        <div id="mnt-safety-banner" class="hv-mnt-alert-banner" role="alert"></div>
+
+        <div class="hv-mnt-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">السعرات اليومية المستهدفة</span>
+            <strong id="res-mnt-kcal" class="hv-mnt-kpi-value">--</strong>
+            <span id="res-mnt-protocol" class="hv-mnt-kpi-sub">--</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">توزيع المغذيات (بروتين / كرب / دهون)</span>
+            <strong id="res-mnt-macros" class="hv-mnt-kpi-value" style="font-size: 15px;">--</strong>
+            <span id="res-mnt-fiber" class="hv-mnt-kpi-sub">--</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">حد الصوديوم والماء اليومي</span>
+            <strong id="res-mnt-sodium" class="hv-mnt-kpi-value" style="font-size: 16px;">--</strong>
+            <span id="res-mnt-sbp-drop" class="hv-mnt-kpi-sub">--</span>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">توقع 12 أسبوعاً وجاهزية التمارين</span>
+            <strong id="res-mnt-activity" class="hv-mnt-kpi-value" style="font-size: 16px;">--</strong>
+            <span id="res-mnt-12wk" class="hv-mnt-kpi-sub">--</span>
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">📈 المخطط البصري للمغذيات الكبرى (SVG)</h3>
+            <div id="mnt-macros-svg"></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">🧠 تفسير العوامل المؤثرة في التوصية (XAI)</h3>
+            <div id="res-mnt-xai-container"></div>
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 16px;">
+          <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">🎯 محاكي أثر الالتزام بالتدخلات الغذائية والحركية (What-If)</h3>
+          <div id="res-mnt-counterfactuals"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" id="btn-go-to-review" class="hv-mnt-btn-primary">
+            <span>👩‍⚕️ الانتقال إلى شاشة مراجعة وتخصيص أخصائي التغذية والباطنة</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: شاشة مراجعة وتخصيص أخصائي التغذية العلاجية والباطنة         -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-mnt-screen" aria-labelledby="tab-btn-review">
+
+      <div class="hv-mnt-card">
+        <h2 class="hv-mnt-section-title"><span>👩‍⚕️</span> مراجعة وتخصيص خطة التغذية والنشاط البدني (أخصائي التغذية / الباطنة)</h2>
+        <div class="hv-mnt-grid-4" style="margin-bottom: 16px;">
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">معرف الخطة</span>
+            <strong id="rev-mnt-plan-id" style="font-size: 13.5px;">لم يتم التوليد بعد</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">البروتوكول المقترح</span>
+            <strong id="rev-mnt-protocol" style="font-size: 13.5px; color: #0f766e;">--</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">السعرات / البروتين / الصوديوم</span>
+            <strong id="rev-mnt-targets" style="font-size: 14px;">--</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">تصريح التمارين (PAR-Q+)</span>
+            <strong id="rev-mnt-clearance" style="font-size: 13px; color: #b45309;">--</strong>
+          </div>
+        </div>
+
+        <div id="rev-mnt-alerts-list" style="margin-bottom: 16px;"></div>
+
+        <h3 style="margin: 12px 0 12px; font-size: 15.5px; font-weight: 800;">✍️ تخصيص الروشتة الغذائية والبدنية والاعتماد الرقمي (HMAC-SHA256)</h3>
+        <div class="hv-mnt-grid-3" style="margin-bottom: 14px;">
+          <div>
+            <label for="mnt-doc-name" class="hv-mnt-label">اسم الطبيب / أخصائي التغذية العلاجية *:</label>
+            <input type="text" id="mnt-doc-name" value="د. سلمى محمود — استشاري التغذية العلاجية" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-doc-role" class="hv-mnt-label">التخصص المعتمد (RBAC) *:</label>
+            <select id="mnt-doc-role" class="hv-mnt-select">
+              <option value="clinical_nutritionist">أخصائي / استشاري التغذية العلاجية (Clinical Nutritionist)</option>
+              <option value="registered_dietitian">أخصائي التغذية الإكلينيكية المعتمد (RD)</option>
+              <option value="internal_medicine_physician">استشاري الباطنة العامة (Internal Medicine)</option>
+              <option value="obesity_medicine_physician">استشاري طب السمنة (Obesity Medicine)</option>
+              <option value="endocrinologist">استشاري الغدد الصماء والسكري (Endocrinologist)</option>
+            </select>
+          </div>
+          <div>
+            <label for="mnt-doc-license" class="hv-mnt-label">رقم الترخيص / القيد النقابي (&ge; 5 خانات) *:</label>
+            <input type="text" id="mnt-doc-license" value="EG-RD-44120" class="hv-mnt-input" />
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="mnt-approved-protocol" class="hv-mnt-label">البروتوكول الغذائي المعتمد:</label>
+            <select id="mnt-approved-protocol" class="hv-mnt-select">
+              <option value="DASH_HYPERTENSION">حمية DASH للضغط</option>
+              <option value="LOW_GI_METABOLIC_DIABETIC">Low-GI لمتلازمة الأيض والسكري</option>
+              <option value="RENAL_CKD_RESTRICTED">تغذية الكلى المزمن (KDIGO CKD)</option>
+              <option value="BARIATRIC_GLP1_HIGH_PROTEIN">بروتين عالٍ (GLP-1 / جراحة سمنة)</option>
+              <option value="PREGNANCY_IOM_MNT">تغذية الحمل الآمنة (IOM)</option>
+              <option value="PEDIATRIC_GROWTH_MNT">تغذية النمو للأطفال</option>
+              <option value="MEDITERRANEAN_BALANCED">النمط المتوسطي المتوازن</option>
+            </select>
+          </div>
+          <div>
+            <label for="mnt-approved-kcal" class="hv-mnt-label">السعرات اليومية المعتمدة (kcal):</label>
+            <input type="number" id="mnt-approved-kcal" value="1850" min="800" max="6000" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-approved-protein" class="hv-mnt-label">البروتين اليومي المعتمد (جم):</label>
+            <input type="number" id="mnt-approved-protein" value="105" min="25" max="300" class="hv-mnt-input" />
+          </div>
+          <div>
+            <label for="mnt-approved-sodium" class="hv-mnt-label">سقف الصوديوم المعتمد (مجم/يوم):</label>
+            <input type="number" id="mnt-approved-sodium" value="1500" min="500" max="4000" class="hv-mnt-input" />
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-3" style="margin-bottom: 16px;">
+          <div>
+            <label for="mnt-exercise-rx" class="hv-mnt-label">وصفة النشاط البدني المخصصة:</label>
+            <textarea id="mnt-exercise-rx" rows="3" class="hv-mnt-textarea">مشي معتدل 30 دقيقة × 5 أيام أسبوعياً (150 دقيقة) + تمارين مقاومة خفيفة يومين أسبوعياً مع الإحماء التدريجي.</textarea>
+          </div>
+          <div>
+            <label for="mnt-supplements-rx" class="hv-mnt-label">توصيات المكملات والفيتامينات:</label>
+            <textarea id="mnt-supplements-rx" rows="3" class="hv-mnt-textarea">فيتامين د 2000 وحدة دولية يومياً بعد الغداء لمدة 12 أسبوعاً ثم إعادة الفحص المخبري.</textarea>
+          </div>
+          <div>
+            <label for="mnt-doc-notes" class="hv-mnt-label">ملاحظات المتابعة وموعد الإعادة (بالأسابيع):</label>
+            <input type="number" id="mnt-followup-weeks" value="4" min="1" max="52" class="hv-mnt-input" style="margin-bottom: 6px;" />
+            <textarea id="mnt-doc-notes" rows="2" class="hv-mnt-textarea">الالتزام بقياس الوزن أسبوعياً وتقليل الأطعمة المصنعة والمخللات والوجبات الليلية.</textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btn-certify-mnt-plan" class="hv-mnt-btn-primary">
+            <span>🔐</span>
+            <span>اعتماد خطة التغذية والنشاط البدني وإصدار التقرير الموثق (HMAC-SHA256)</span>
+          </button>
+          <span id="mnt-review-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: تقرير التوصيات الغذائية والعلاجية المعتمد القابل للطباعة     -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-mnt-screen" aria-labelledby="tab-btn-report">
+
+      <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-print-mnt-report" class="hv-mnt-btn-primary">
+            <span>🖨️ طباعة / حفظ التقرير الغذائي المعتمد (PDF)</span>
+          </button>
+          <button type="button" id="btn-verify-mnt-signature" class="hv-mnt-btn-outline-dark">
+            <span>🛡️ التحقق التشفيري من التوقيع (HMAC-SHA256)</span>
+          </button>
+        </div>
+        <span id="mnt-verify-status" style="font-size: 13px; font-weight: 700; color: #cbd5e1;"></span>
+      </div>
+
+      <article id="printable-mnt-certificate" class="hv-mnt-certificate">
+        <div class="hv-mnt-cert-header">
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: #0d9488; letter-spacing: 0.5px;">HEALTH VIBE AI EGYPT • CERTIFIED CLINICAL NUTRITION &amp; EXERCISE PRESCRIPTION</div>
+            <h2 style="margin: 4px 0 6px; font-size: 22px; font-weight: 900; color: #0f172a;">تقرير التوصيات الغذائية والنشاط البدني المعتمد طبياً</h2>
+            <div style="font-size: 12.5px; color: #475569;">
+              رقم التقرير: <strong id="cert-mnt-report-id">بانتظار اعتماد الأخصائي</strong> |
+              تاريخ الإصدار: <strong id="cert-mnt-issued-at">--</strong> |
+              معرف المريض: <strong id="cert-mnt-patient-id">--</strong>
+            </div>
+          </div>
+
+          <div class="hv-mnt-stamp" aria-label="ختم الاعتماد الغذائي والطبي الموثق">
+            <span>HEALTH VIBE</span>
+            <span style="font-size: 13px;">خطة معتمدة</span>
+            <span>HMAC-SHA256</span>
+            <span>MNT • DASH</span>
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">البروتوكول المعتمد</span>
+            <strong id="cert-mnt-protocol" style="font-size: 14px; color: #115e59;">--</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">السعرات اليومية المعتمدة</span>
+            <strong id="cert-mnt-kcal" style="font-size: 18px;">--</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">البروتين اليومي المعتمد</span>
+            <strong id="cert-mnt-protein" style="font-size: 18px;">--</strong>
+          </div>
+          <div class="hv-mnt-kpi-card">
+            <span class="hv-mnt-kpi-label">سقف الصوديوم اليومي</span>
+            <strong id="cert-mnt-sodium" style="font-size: 18px; color: #b45309;">--</strong>
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-2" style="margin-bottom: 18px;">
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">📊 توزيع المغذيات الكبرى المعتمدة</h3>
+            <div id="cert-mnt-macros-svg"></div>
+          </div>
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">🏃 وصفة النشاط البدني والمكملات والمتابعة</h3>
+            <p id="cert-mnt-exercise-rx" style="margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: #1e293b;">بانتظار الاعتماد في الشاشة ٢.</p>
+            <p id="cert-mnt-supplements-rx" style="margin: 0 0 8px; font-size: 12.5px; color: #0f766e; font-weight: 700;"></p>
+            <div id="cert-mnt-alerts" style="font-size: 12px; color: #991b1b; font-weight: 700;"></div>
+          </div>
+        </div>
+
+        <div class="hv-mnt-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-size: 13px;">
+            <div><strong>الأخصائي / الطبيب المعتمد:</strong> <span id="cert-mnt-doc-name">--</span></div>
+            <div><strong>التخصص:</strong> <span id="cert-mnt-doc-role">--</span></div>
+            <div><strong>رقم الترخيص / القيد النقابي:</strong> <span id="cert-mnt-doc-license">--</span></div>
+          </div>
+          <div class="hv-mnt-sig-box">
+            <div style="font-weight: 800; color: #115e59; margin-bottom: 4px;">🔐 التوقيع التشفيري (HMAC-SHA256) وبصمة سلامة الروشتة الغذائية:</div>
+            <div id="cert-mnt-digital-sig">--</div>
+          </div>
+        </div>
+
+        <footer style="border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6;">
+          <strong>إخلاء مسؤولية قانوني (قانون 151 لسنة 2020 وقانون المسؤولية الطبية):</strong>
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر استناداً إلى معايير AND MNT وDASH وKDIGO 2024 وWHO/ACSM PAR-Q+ وIOM؛ ولا يُعتد به دون مصادقة أخصائي التغذية العلاجية أو طبيب الباطنة المرخص.
+        </footer>
+      </article>
+
+    </section>
+
+  </div>
+
+  <!-- Modular Frontend Scripts -->
+  <script src="modules/nutrition-activity/nutrition-activity-client.js"></script>
+  <script src="modules/nutrition-activity/nutrition-activity-ui.js"></script>
+  <script src="modules/nutrition-activity/nutrition-activity-ui-controller.js"></script>
+</body>
+
+</html>

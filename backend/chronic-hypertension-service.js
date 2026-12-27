@@ -24,6 +24,8 @@
  */
 
 const crypto = require('crypto');
+const egyptianComplianceService = require('./egyptian-compliance-service');
+const auditService = require('./audit-service');
 
 // In-Memory Storage for High-Speed & Unit Test Execution
 const readingsStore = new Map(); // readingId -> reading object
@@ -32,6 +34,41 @@ const followupPlansStore = new Map(); // patientId -> followup plan
 const certifiedReportsStore = new Map(); // reportId -> report object
 const assessmentsStore = new Map(); // assessmentId -> assessment object
 const patientAssessmentsIndex = new Map(); // patientId -> array of assessmentIds
+const patientConsentsStore = new Map(); // patientId -> Law 151/2020 consent record
+const encryptedAssessmentVaultsStore = new Map(); // assessmentId -> AES-256-GCM vault
+const encryptedReadingsVaultsStore = new Map(); // patientId -> AES-256-GCM ABPM/readings vault
+
+// Authorized Specialist Roles under Egyptian Medical Liability Law & Medical Syndicate Governance
+const HYPERTENSION_SPECIALIST_ROLES = Object.freeze({
+  CARDIOLOGIST: 'cardiologist',
+  INTERNAL_MEDICINE: 'internal_medicine_physician',
+  NEPHROLOGIST: 'nephrologist',
+  OBSTETRICIAN_GYNECOLOGIST: 'obstetrician_gynecologist'
+});
+
+function _emitHypertensionAudit(type, actor, details = {}, clinicId = null) {
+  try {
+    if (auditService && typeof auditService.recordAuditEvent === 'function') {
+      auditService.recordAuditEvent(null, {
+        type,
+        actor: actor || { uid: 'system', role: 'system' },
+        clinicId,
+        details
+      });
+    }
+  } catch (_) {}
+}
+
+function _assertConsentNotRevoked(patientId) {
+  if (!patientId) return;
+  const existing = patientConsentsStore.get(patientId);
+  if (existing && (existing.status === 'withdrawn' || existing.accepted === false)) {
+    const err = new Error('ERR_CONSENT_REVOKED: سحب المريض موافقته الصريحة على معالجة بيانات ضغط الدم الصحية وفق المادة 13 من القانون 151 لسنة 2020.');
+    err.code = 'ERR_CONSENT_REVOKED';
+    err.statusCode = 403;
+    throw err;
+  }
+}
 
 // Constants & Enums
 const BP_STAGES = {
@@ -377,6 +414,9 @@ async function recordBloodPressureReading({
 }) {
   if (!patientId) throw new Error('patientId is required.');
 
+  // Law 151/2020 Article 13 Consent Revocation Check
+  _assertConsentNotRevoked(patientId);
+
   const { sys, dia, pul } = validateBpInputs({ systolic, diastolic, pulse });
   const classification = classifyBloodPressure(sys, dia);
   const hemodynamic = calculateHemodynamicMetrics(sys, dia);
@@ -452,6 +492,13 @@ async function recordBloodPressureReading({
   const existing = patientReadingsIndex.get(patientId) || [];
   existing.unshift(readingId);
   patientReadingsIndex.set(patientId, existing);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_READING_RECORDED',
+    { uid: recordedByUid || patientId, role: 'patient' },
+    { readingId, stage: classification.stage, hasEmergencyAlert: reading.hasEmergencyAlert, measurementSource },
+    clinicId || null
+  );
 
   return reading;
 }
@@ -734,6 +781,9 @@ function resetHypertensionStoreForTesting() {
   certifiedReportsStore.clear();
   assessmentsStore.clear();
   patientAssessmentsIndex.clear();
+  patientConsentsStore.clear();
+  encryptedAssessmentVaultsStore.clear();
+  encryptedReadingsVaultsStore.clear();
 }
 
 // =============================================================================
@@ -977,6 +1027,21 @@ function evaluateHypertensionFormAssessment(formData = {}) {
     throw error;
   }
 
+  // 0. Egyptian Law 151/2020 Explicit Consent & Article 13 Revocation Enforcement
+  const incomingPatientId = formData.patient_id || 'PATIENT_ANONYMOUS';
+  _assertConsentNotRevoked(incomingPatientId);
+  if (formData.consent && formData.consent.accepted === false) {
+    const consentErr = new Error('ERR_CONSENT_REQUIRED: يلزم الحصول على الموافقة الصريحة والمستنيرة قبل معالجة بيانات ضغط الدم الحساسة وفق المادتين 5 و12 من القانون 151 لسنة 2020.');
+    consentErr.code = 'ERR_CONSENT_REQUIRED';
+    consentErr.statusCode = 403;
+    throw consentErr;
+  }
+  const consentRecord = patientConsentsStore.get(incomingPatientId) || recordHypertensionPatientConsent(incomingPatientId, {
+    userEmail: formData.patient_email || `${incomingPatientId.toLowerCase()}@patient.healthvibe.eg`,
+    accepted: true,
+    research: Boolean(formData.consent && formData.consent.research)
+  });
+
   // 1. Physiological validation
   const { sys, dia, pul } = validateBpInputs({
     systolic: formData.systolic,
@@ -1217,7 +1282,18 @@ function evaluateHypertensionFormAssessment(formData = {}) {
     },
     statutory_governance: {
       standards: 'AHA/ACC 2024 & ESH 2023 Guidelines',
-      disclaimer_ar: 'هذا التقييم السريري الذكي صادر كدعم استرشادي لفرز المخاطر ولا يغني عن الفحص الطبي المباشر واستشارة استشاري القلب والباطنة.'
+      law_151_2020_article_12: true,
+      consent_signature_hash: consentRecord ? consentRecord.consentSignatureHash : null,
+      dpo_filing_reference: egyptianComplianceService.DPO_STATUTORY_REGISTRY.registrationReference,
+      disclaimer_ar: 'تنبيه قانوني وتنظيمي (وفق قانون حماية البيانات رقم 151 لسنة 2020 وقانون المسؤولية الطبية): هذا التقييم السريري الذكي صادر كدعم استرشادي لفرز المخاطر ولا يغني عن الفحص الطبي المباشر واستشارة استشاري القلب والباطنة المقيد بنقابة الأطباء المصرية.'
+    },
+    legal_disclaimer_ar: 'تنبيه قانوني وتنظيمي (وفق قانون حماية البيانات رقم 151 لسنة 2020 وقانون المسؤولية الطبية): هذا التقييم السريري الذكي يعد فرزاً سريرياً استرشادياً داعماً للقرار الطبي، ولا يعد تشخيصاً نهائياً أو وصفة دوائية ملزمة دون فحص واعتماد استشاري القلب والباطنة المقيد بنقابة الأطباء المصرية.',
+    statutory_compliance: {
+      law_151_2020_article_12: true,
+      consent_signature_hash: consentRecord ? consentRecord.consentSignatureHash : null,
+      dpo_filing_reference: egyptianComplianceService.DPO_STATUTORY_REGISTRY.registrationReference,
+      ropa_activity_id: 'ROPA-12-CHRONIC-HYPERTENSION-CARE',
+      zero_phi_audit_enforced: true
     }
   };
 
@@ -1226,6 +1302,13 @@ function evaluateHypertensionFormAssessment(formData = {}) {
     patientAssessmentsIndex.set(patientId, []);
   }
   patientAssessmentsIndex.get(patientId).push(assessmentId);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_ASSESSMENT_RECORDED',
+    { uid: patientId, role: 'patient' },
+    { assessmentId, stage: finalStage, crisisSubtype: crisisSubtype || 'NONE', requiresEmergencyHotline },
+    formData.clinic_id || null
+  );
 
   return assessmentResult;
 }
@@ -1240,6 +1323,400 @@ function getAssessment(assessmentId) {
   return assessmentsStore.get(assessmentId) || null;
 }
 
+/**
+ * Submits a formal specialist doctor review & digital certification for a hypertension assessment.
+ * Enforces RBAC specialist role gating (Cardiologist / Internist / Nephrologist / OB-GYN),
+ * Egyptian Medical Syndicate license format (>= 5 chars), and attaches HMAC-SHA256 non-repudiation signature.
+ */
+function submitHypertensionSpecialistReview(assessmentId, reviewData = {}) {
+  const assessment = assessmentsStore.get(assessmentId);
+  if (!assessment) {
+    const err = new Error(`تقييم ضغط الدم غير موجود: ${assessmentId}`);
+    err.code = 'ASSESSMENT_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // RBAC Enforcement under Egyptian Medical Liability Law
+  const normalizedRole = String(reviewData.specialist_role || HYPERTENSION_SPECIALIST_ROLES.CARDIOLOGIST).toLowerCase().trim();
+  const authorizedRoles = Object.values(HYPERTENSION_SPECIALIST_ROLES);
+  if (!authorizedRoles.includes(normalizedRole)) {
+    _emitHypertensionAudit(
+      'CHRONIC_HYPERTENSION_ACCESS_DENIED',
+      { uid: reviewData.reviewer_id || 'unauthorized', role: normalizedRole },
+      { assessmentId, reason: 'UNAUTHORIZED_SPECIALIST_ROLE' },
+      assessment.clinic_id || null
+    );
+    const rbacErr = new Error(`DOCTOR_CREDENTIALS_REQUIRED: الدور '${reviewData.specialist_role || 'غير محدد'}' غير مصرح له باعتماد تقارير ضغط الدم. المصادقة مقصورة حصراً على استشاريي القلب والباطنة والكلى والنساء والتوليد.`);
+    rbacErr.code = 'DOCTOR_CREDENTIALS_REQUIRED';
+    rbacErr.statusCode = 403;
+    throw rbacErr;
+  }
+
+  const licenseNumber = String(reviewData.license_number || '').trim();
+  if (licenseNumber.length < 5) {
+    const err = new Error('INVALID_SYNDICATE_LICENSE: رقم القيد بنقابة الأطباء المصرية مطلوب ويجب ألا يقل عن 5 خانات للاعتماد القانوني.');
+    err.code = 'INVALID_SYNDICATE_LICENSE';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const nowIso = new Date().toISOString();
+  const reviewerId = reviewData.reviewer_id || 'DOC-CARDIO-001';
+  const specialistReview = {
+    status: 'SPECIALIST_CERTIFIED',
+    reviewer_id: reviewerId,
+    reviewer_name: String(reviewData.reviewer_name || 'استشاري أمراض القلب والباطنة').trim(),
+    specialist_role: normalizedRole,
+    license_number: licenseNumber,
+    clinical_notes: String(reviewData.clinical_notes || 'تمت مراجعة المؤشرات الهيموديناميكية وبروتوكول الصداع والمصادقة على التقييم السريري.').trim(),
+    medication_plan: String(reviewData.medication_plan || 'الالتزام بالعلاج الخافض للضغط وحمية DASH وتقليل الصوديوم (< 2000 مجم/يوم).').trim(),
+    abpm_notes: String(reviewData.abpm_notes || '').trim(),
+    target_bp: reviewData.target_bp || { systolic: 130, diastolic: 80 },
+    reviewed_at: nowIso
+  };
+
+  const reportId = `HV-REP-HTN-${assessment.assessment_id.replace('HV-HTN-ASM-', '')}`;
+  const sigBasis = `${reportId}|${assessment.assessment_id}|${assessment.patient_id}|${reviewerId}|${licenseNumber}|${assessment.classification.stage}|${nowIso}`;
+  const securityHash = crypto
+    .createHmac('sha256', process.env.STORAGE_SIGNING_KEY || 'healthvibe_htn_assessment_key_2026')
+    .update(sigBasis)
+    .digest('hex');
+
+  assessment.specialist_review = specialistReview;
+  assessment.security_hash = securityHash;
+  assessment.updated_at = nowIso;
+  assessmentsStore.set(assessmentId, assessment);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_REVIEW_CERTIFIED',
+    { uid: reviewerId, role: normalizedRole },
+    { assessmentId, licenseNumber, stage: assessment.classification.stage },
+    assessment.clinic_id || null
+  );
+
+  return assessment;
+}
+
+/**
+ * Generates a certified medical report for an evaluated and specialist-certified hypertension assessment.
+ * Includes HMAC-SHA256 non-repudiation signature and SHA-256 ABPM integrity hash.
+ */
+function generateCertifiedHypertensionAssessmentReport(assessmentId) {
+  const assessment = assessmentsStore.get(assessmentId);
+  if (!assessment) {
+    const err = new Error(`تقييم ضغط الدم غير موجود: ${assessmentId}`);
+    err.code = 'ASSESSMENT_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+
+  if (!assessment.specialist_review || assessment.specialist_review.status !== 'SPECIALIST_CERTIFIED') {
+    const err = new Error('لا يمكن إصدار التقرير الطبي المعتمد قبل مصادقة الطبيب الاستشاري.');
+    err.code = 'SPECIALIST_REVIEW_REQUIRED';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const reportId = `HV-REP-HTN-${assessment.assessment_id.replace('HV-HTN-ASM-', '')}`;
+  const abpmProfile = calculateAbpmProfile(assessment.patient_id);
+  const abpmIntegrityHash = abpmProfile && abpmProfile.total_readings > 0
+    ? crypto.createHash('sha256').update(JSON.stringify(abpmProfile)).digest('hex')
+    : null;
+
+  const report = {
+    report_id: reportId,
+    assessment_id: assessment.assessment_id,
+    patient_id: assessment.patient_id,
+    issued_at: new Date().toISOString(),
+    hemodynamics: assessment.hemodynamics,
+    classification: assessment.classification,
+    headache_evaluation: assessment.headache_evaluation,
+    target_organ_symptoms: assessment.target_organ_symptoms,
+    safety_alerts: assessment.safety_alerts,
+    measurement_quality: assessment.measurement_quality,
+    clinical_recommendations: assessment.clinical_recommendations,
+    abpm_profile: abpmProfile,
+    specialist_review: assessment.specialist_review,
+    digital_signature: {
+      algorithm: 'HMAC-SHA256',
+      hash: assessment.security_hash,
+      abpm_integrity_hash: abpmIntegrityHash,
+      signed_by: assessment.specialist_review.reviewer_name,
+      reviewer_id: assessment.specialist_review.reviewer_id,
+      license_number: assessment.specialist_review.license_number,
+      signed_at: assessment.specialist_review.reviewed_at
+    },
+    verification_url: `/api/reports/verify/${reportId}`,
+    legal_compliance: {
+      standards: 'AHA/ACC 2024, ESH 2023 & Egyptian Hypertension Society (ESHS)',
+      law_reference: 'قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020 وقانون المسؤولية الطبية',
+      ropa_activity_id: 'ROPA-12-CHRONIC-HYPERTENSION-CARE',
+      statutory_disclaimer_ar: 'هذا التقرير صادر عن منظومة Health Vibe AI مصر وموثق رقمياً وفقاً لأحكام قانون المسؤولية الطبية وقانون حماية البيانات الشخصية رقم 151 لسنة 2020، ولا يعتد به دون مصادقة استشاري القلب أو الباطنة المقيد بنقابة الأطباء المصرية.'
+    }
+  };
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_REPORT_GENERATED',
+    { uid: assessment.specialist_review.reviewer_id, role: assessment.specialist_review.specialist_role },
+    { reportId, assessmentId, hasAbpmHash: Boolean(abpmIntegrityHash) },
+    assessment.clinic_id || null
+  );
+
+  return report;
+}
+
+/**
+ * Verifies cryptographic HMAC-SHA256 signature and ABPM integrity hash on certified hypertension reports.
+ */
+function verifyHypertensionReportSignature(report) {
+  if (!report || !report.digital_signature || !report.digital_signature.hash) {
+    return { valid: false, reason: 'MISSING_SIGNATURE' };
+  }
+
+  // 1. Verify ABPM profile integrity if present
+  if (report.digital_signature.abpm_integrity_hash && report.abpm_profile) {
+    const expectedAbpmHash = crypto.createHash('sha256').update(JSON.stringify(report.abpm_profile)).digest('hex');
+    if (expectedAbpmHash !== report.digital_signature.abpm_integrity_hash) {
+      return {
+        valid: false,
+        reason: 'ERR_ABPM_INTEGRITY_TAMPERED',
+        message: 'تم رصد تلاعب غير مصرح به في مؤشرات ملف المراقبة المتنقلة ABPM المعتمدة.'
+      };
+    }
+  }
+
+  // 2. Verify HMAC-SHA256 non-repudiation signature
+  const rev = report.specialist_review || {};
+  const sigBasis = `${report.report_id}|${report.assessment_id}|${report.patient_id}|${rev.reviewer_id || report.digital_signature.reviewer_id || 'DOC-CARDIO-001'}|${rev.license_number || report.digital_signature.license_number}|${report.classification && report.classification.stage}|${rev.reviewed_at || report.digital_signature.signed_at}`;
+  const expectedSig = crypto
+    .createHmac('sha256', process.env.STORAGE_SIGNING_KEY || 'healthvibe_htn_assessment_key_2026')
+    .update(sigBasis)
+    .digest('hex');
+
+  const isValid = expectedSig === report.digital_signature.hash;
+  return {
+    valid: isValid,
+    reason: isValid ? 'VERIFIED' : 'ERR_SIGNATURE_TAMPERED',
+    report_id: report.report_id,
+    algorithm: report.digital_signature.algorithm || 'HMAC-SHA256',
+    abpm_verified: Boolean(report.digital_signature.abpm_integrity_hash),
+    verified_at: new Date().toISOString()
+  };
+}
+
+// =============================================================================
+// 6B. EGYPTIAN LAW 151/2020 CONSENT, AES-256-GCM VAULTS, ERASURE & RESEARCH
+// =============================================================================
+
+function recordHypertensionPatientConsent(patientId, consentData = {}) {
+  const record = egyptianComplianceService.buildLaw151ConsentRecord({
+    userId: patientId,
+    userEmail: consentData.userEmail || `${String(patientId).toLowerCase()}@patient.healthvibe.eg`,
+    accepted: consentData.accepted !== false,
+    purposes: {
+      sensitiveHealthData: true,
+      aiAdvisory: true,
+      dataProcessing: true,
+      research: Boolean(consentData.research),
+      notifications: Boolean(consentData.notifications)
+    }
+  });
+
+  patientConsentsStore.set(patientId, record);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_CONSENT_GRANTED',
+    { uid: patientId, role: 'patient' },
+    { consentVersion: record.version, status: record.status }
+  );
+
+  return record;
+}
+
+function getHypertensionPatientConsent(patientId) {
+  return patientConsentsStore.get(patientId) || null;
+}
+
+function revokeHypertensionPatientConsent(patientId, reason = 'PATIENT_REVOCATION_REQUEST') {
+  const existing = patientConsentsStore.get(patientId);
+  const nowIso = new Date().toISOString();
+  const revoked = existing
+    ? { ...existing, accepted: false, status: 'withdrawn', revokedAt: nowIso, revocationReason: reason }
+    : {
+      law: 'Egyptian Personal Data Protection Law No. 151 of 2020',
+      userId: patientId,
+      accepted: false,
+      status: 'withdrawn',
+      revokedAt: nowIso,
+      revocationReason: reason
+    };
+
+  patientConsentsStore.set(patientId, revoked);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_CONSENT_REVOKED',
+    { uid: patientId, role: 'patient' },
+    { reason, revokedAt: nowIso }
+  );
+
+  return revoked;
+}
+
+function encryptHypertensionAssessmentVault(assessmentId) {
+  const assessment = assessmentsStore.get(assessmentId);
+  if (!assessment) {
+    const err = new Error(`تقييم ضغط الدم غير موجود للتشفير: ${assessmentId}`);
+    err.code = 'ASSESSMENT_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const vaultPayload = {
+    assessment_id: assessment.assessment_id,
+    patient_id: assessment.patient_id,
+    hemodynamics: assessment.hemodynamics,
+    classification: assessment.classification,
+    headache_evaluation: assessment.headache_evaluation,
+    target_organ_symptoms: assessment.target_organ_symptoms,
+    safety_alerts: assessment.safety_alerts
+  };
+
+  const encrypted = egyptianComplianceService.encryptSensitiveHealthData(vaultPayload);
+  encryptedAssessmentVaultsStore.set(assessmentId, encrypted);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_DATA_ENCRYPTED',
+    { uid: assessment.patient_id, role: 'patient' },
+    { assessmentId, vaultType: 'ASSESSMENT', algorithm: encrypted.algorithm },
+    assessment.clinic_id || null
+  );
+
+  return encrypted;
+}
+
+function getDecryptedHypertensionAssessmentVault(assessmentId) {
+  const encrypted = encryptedAssessmentVaultsStore.get(assessmentId);
+  if (!encrypted) {
+    const err = new Error(`لا توجد خزانة مشفرة مسجلة لتقييم ضغط الدم '${assessmentId}'.`);
+    err.code = 'ERR_VAULT_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+  return egyptianComplianceService.decryptSensitiveHealthData(encrypted);
+}
+
+function encryptHypertensionReadingsVault(patientId) {
+  const readings = getPatientReadings(patientId, 200);
+  if (!readings || readings.length === 0) {
+    const err = new Error(`لا توجد قراءات ضغط دم مسجلة للمريض '${patientId}' لتشفيرها.`);
+    err.code = 'NO_READINGS_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const payload = {
+    patient_id: patientId,
+    total_readings: readings.length,
+    readings,
+    exported_at: new Date().toISOString()
+  };
+
+  const encrypted = egyptianComplianceService.encryptSensitiveHealthData(payload);
+  encryptedReadingsVaultsStore.set(patientId, encrypted);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_DATA_ENCRYPTED',
+    { uid: patientId, role: 'patient' },
+    { totalReadings: readings.length, vaultType: 'ABPM_READINGS', algorithm: encrypted.algorithm }
+  );
+
+  return encrypted;
+}
+
+function getDecryptedHypertensionReadingsVault(patientId) {
+  const encrypted = encryptedReadingsVaultsStore.get(patientId);
+  if (!encrypted) {
+    const err = new Error(`لا توجد خزانة قراءات ضغط دم مشفرة للمريض '${patientId}'.`);
+    err.code = 'ERR_VAULT_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+  return egyptianComplianceService.decryptSensitiveHealthData(encrypted);
+}
+
+/**
+ * Right to Erasure / Right to be Forgotten under Egyptian Law 151/2020 (Articles 13 & 14).
+ */
+function deletePatientHypertensionData(patientId, reason = 'PATIENT_REQUESTED_DATA_ERASURE') {
+  if (!patientId || typeof patientId !== 'string') {
+    const err = new Error('معرف المريض مطلوب لتنفيذ طلب محو البيانات الصحية.');
+    err.code = 'PATIENT_ID_REQUIRED';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const readingIds = patientReadingsIndex.get(patientId) || [];
+  for (const rId of readingIds) {
+    readingsStore.delete(rId);
+  }
+  patientReadingsIndex.delete(patientId);
+  encryptedReadingsVaultsStore.delete(patientId);
+
+  const assessmentIds = patientAssessmentsIndex.get(patientId) || [];
+  for (const aId of assessmentIds) {
+    assessmentsStore.delete(aId);
+    encryptedAssessmentVaultsStore.delete(aId);
+  }
+  patientAssessmentsIndex.delete(patientId);
+  followupPlansStore.delete(patientId);
+
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_DATA_ERASED',
+    { uid: patientId, role: 'patient' },
+    { deletedReadings: readingIds.length, deletedAssessments: assessmentIds.length, reason }
+  );
+
+  return {
+    success: true,
+    patient_id: patientId,
+    deleted_readings_count: readingIds.length,
+    deleted_assessments_count: assessmentIds.length,
+    reason,
+    legal_basis: 'Egyptian Law 151/2020 Articles 13 & 14 (Right to Erasure)',
+    erased_at: new Date().toISOString()
+  };
+}
+
+/**
+ * De-identified cohort export for clinical research & AI auditing (NIST SP 800-188 & Law 151 Art. 12).
+ */
+function exportDeIdentifiedHypertensionCohort() {
+  const list = Array.from(assessmentsStore.values());
+  return list.map((item) => {
+    const anonHash = crypto
+      .createHmac('sha256', 'healthvibe-htn-research-salt-2026')
+      .update(item.patient_id)
+      .digest('hex')
+      .substring(0, 10)
+      .toUpperCase();
+
+    return {
+      research_id: `ANON-HTN-${anonHash}`,
+      hemodynamics: item.hemodynamics,
+      classification_stage: item.classification && item.classification.stage,
+      crisis_subtype: item.classification && item.classification.crisis_subtype,
+      has_headache: item.headache_evaluation && item.headache_evaluation.has_headache,
+      headache_severity: item.headache_evaluation && item.headache_evaluation.severity_score,
+      is_classic_hypertensive_headache: item.headache_evaluation && item.headache_evaluation.is_classic_hypertensive,
+      has_target_organ_damage: item.target_organ_symptoms && item.target_organ_symptoms.has_target_organ_damage,
+      is_specialist_certified: Boolean(item.specialist_review && item.specialist_review.status === 'SPECIALIST_CERTIFIED'),
+      de_identification_standard: 'NIST Special Publication 800-188 & Egyptian Law 151/2020 Art. 12',
+      pii_scrubbed: true
+    };
+  });
+}
+
 // =============================================================================
 // 7. PREDICTIVE ML TRAJECTORY, RISK STRATIFICATION & ABPM SERVICE
 // =============================================================================
@@ -1251,8 +1728,12 @@ function getAssessment(assessmentId) {
 function predictHypertensionTrajectory(patientIdOrReadings, currentContext = {}) {
   let readings = [];
   if (typeof patientIdOrReadings === 'string') {
+    _assertConsentNotRevoked(patientIdOrReadings);
     readings = getPatientReadings(patientIdOrReadings);
   } else if (Array.isArray(patientIdOrReadings)) {
+    if (currentContext && (currentContext.patient_id || currentContext.patientId)) {
+      _assertConsentNotRevoked(currentContext.patient_id || currentContext.patientId);
+    }
     readings = [...patientIdOrReadings];
   }
 
@@ -1698,6 +2179,9 @@ async function recordBloodPressureReadingsBatch(patientId, readingsArray, metada
     throw err;
   }
 
+  // Law 151/2020 Article 13 Consent Revocation Enforcement
+  _assertConsentNotRevoked(patientId);
+
   if (!Array.isArray(readingsArray) || readingsArray.length === 0) {
     const err = new Error('مصفوفة القراءات يجب أن تحتوي على قراءة واحدة على الأقل.');
     err.code = 'EMPTY_READINGS_BATCH';
@@ -1722,6 +2206,13 @@ async function recordBloodPressureReadingsBatch(patientId, readingsArray, metada
     }
   }
 
+  _emitHypertensionAudit(
+    'CHRONIC_HYPERTENSION_ABPM_BATCH_SYNCED',
+    { uid: patientId, role: 'patient' },
+    { totalReceived: readingsArray.length, totalSaved: saved.length },
+    metadata.clinicId || null
+  );
+
   return {
     success: true,
     patient_id: patientId,
@@ -1741,6 +2232,7 @@ module.exports = {
   PREGNANCY_STAGES,
   AGE_GROUPS,
   SPECIALTY_READINESS,
+  HYPERTENSION_SPECIALIST_ROLES,
   validateBpInputs,
   classifyBloodPressure,
   calculateHemodynamicMetrics,
@@ -1756,6 +2248,18 @@ module.exports = {
   evaluateHypertensionFormAssessment,
   getPatientAssessments,
   getAssessment,
+  submitHypertensionSpecialistReview,
+  generateCertifiedHypertensionAssessmentReport,
+  verifyHypertensionReportSignature,
+  recordHypertensionPatientConsent,
+  getHypertensionPatientConsent,
+  revokeHypertensionPatientConsent,
+  encryptHypertensionAssessmentVault,
+  getDecryptedHypertensionAssessmentVault,
+  encryptHypertensionReadingsVault,
+  getDecryptedHypertensionReadingsVault,
+  deletePatientHypertensionData,
+  exportDeIdentifiedHypertensionCohort,
   predictHypertensionTrajectory,
   evaluateHypertensionModelAccuracy,
   calculateAbpmProfile,

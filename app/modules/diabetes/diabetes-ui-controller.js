@@ -860,9 +860,9 @@
       svgHtml += `<line x1="${padding.left}" y1="${y70}" x2="${width - padding.right}" y2="${y70}" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1.5" />`;
 
       if (!isMini) {
-        svgHtml += `<text x="${padding.left - 8}" y="${y180 + 4}" font-size="11" fill="#059669" text-anchor="end" font-weight="700">180</text>`;
-        svgHtml += `<text x="${padding.left - 8}" y="${y70 + 4}" font-size="11" fill="#059669" text-anchor="end" font-weight="700">70</text>`;
-        svgHtml += `<text x="${width - padding.right - 4}" y="${y180 - 6}" font-size="10" fill="#059669" text-anchor="end">النطاق المستهدف (70 - 180 mg/dL)</text>`;
+        svgHtml += `<text x="${padding.left - 8}" y="${y180 + 4}" font-size="12" fill="#059669" text-anchor="end" font-weight="700">180</text>`;
+        svgHtml += `<text x="${padding.left - 8}" y="${y70 + 4}" font-size="12" fill="#059669" text-anchor="end" font-weight="700">70</text>`;
+        svgHtml += `<text x="${width - padding.right - 4}" y="${y180 - 6}" font-size="12" fill="#059669" text-anchor="end">النطاق المستهدف (70 - 180 mg/dL)</text>`;
       }
 
       // Connecting Polyline
@@ -884,9 +884,9 @@
             p.log.timing_context === 'bedtime' ? 'نوم' :
             p.log.timing_context === 'overnight_3am' ? 'فجر' : '';
 
-          svgHtml += `<text x="${p.x}" y="${p.y - 10}" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">${val}</text>`;
+          svgHtml += `<text x="${p.x}" y="${p.y - 10}" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">${val}</text>`;
           if (timingLabel) {
-            svgHtml += `<text x="${p.x}" y="${height - padding.bottom + 18}" font-size="10" fill="#64748b" text-anchor="middle">${timingLabel}</text>`;
+            svgHtml += `<text x="${p.x}" y="${height - padding.bottom + 18}" font-size="12" fill="#64748b" text-anchor="middle">${timingLabel}</text>`;
           }
         }
       });

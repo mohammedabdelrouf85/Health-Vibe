@@ -193,7 +193,7 @@
             </div>
             <div>
               <span style="color: var(--muted); display: block;">البصمة التشفيرية (SHA-256):</span>
-              <span style="font-family: monospace; color: var(--teal-2); font-size: 11px;" title="${escapeHtml(session.candidateFingerprint)}">${session.candidateFingerprint ? session.candidateFingerprint.substring(0, 16) + '...' : '--'}</span>
+              <span style="font-family: monospace; color: var(--teal-2); font-size: var(--font-size-label, 12px);" title="${escapeHtml(session.candidateFingerprint)}">${session.candidateFingerprint ? session.candidateFingerprint.substring(0, 16) + '...' : '--'}</span>
             </div>
             <div>
               <span style="color: var(--muted); display: block;">صلاحية الرابط (TTL):</span>
@@ -221,7 +221,7 @@
             📝 محرر الأسئلة والقواعد التجريبية
           </button>
           <button type="button" class="csb-tab-btn ${activeTab === 'simulation' ? 'active' : ''}" onclick="window.HealthVibes.ClinicalSandboxUI.switchTab('simulation')" style="background: none; border: none; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; color: ${activeTab === 'simulation' ? 'var(--teal-2)' : 'var(--muted)'}; border-bottom: ${activeTab === 'simulation' ? '3px solid var(--teal-2)' : '3px solid transparent'};">
-            📊 نتائج المحاكاة ومقارنة الأداء السريري ${sim ? `<span style="font-size: 11px; padding: 2px 6px; border-radius: 10px; background: var(--teal); color: #000; margin-right: 4px;">${sim.summary.concordanceRate}%</span>` : ''}
+            📊 نتائج المحاكاة ومقارنة الأداء السريري ${sim ? `<span style="font-size: var(--font-size-label, 12px); padding: 2px 6px; border-radius: 10px; background: var(--teal); color: #000; margin-right: 4px;">${sim.summary.concordanceRate}%</span>` : ''}
           </button>
         </div>
 
@@ -271,10 +271,10 @@
                   <div class="csb-item-row" data-item-id="${escapeHtml(item.id)}" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; margin-bottom: 6px; background: var(--surface-2); border-radius: 6px; border: 1px solid var(--line);">
                     <div style="flex: 1; padding-left: 10px;">
                       <strong style="font-size: 13px; color: var(--ink); display: block;">${escapeHtml(item.label || item.id)}</strong>
-                      <span style="font-size: 11px; color: var(--muted); font-family: monospace;">${escapeHtml(item.id)}</span>
+                      <span style="font-size: var(--font-size-label, 12px); color: var(--muted); font-family: monospace;">${escapeHtml(item.id)}</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                      <span style="font-size: 11px; color: var(--muted);">النقاط:</span>
+                      <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">النقاط:</span>
                       <input type="number" class="csb-item-weight" data-index="${idx}" style="width: 60px; padding: 4px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; color: var(--teal-2); font-weight: 700; text-align: center;" value="${item.points ?? 1}">
                     </div>
                   </div>
@@ -330,19 +330,19 @@
               <div class="csb-stat-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center;">
                 <span style="font-size: 12px; color: var(--muted); display: block;">معدل التطابق السريري (Concordance):</span>
                 <strong style="font-size: 28px; color: ${sim.summary.concordanceRate >= 80 ? 'var(--green)' : 'var(--amber)'}; display: block; margin: 4px 0;">${sim.summary.concordanceRate}%</strong>
-                <span style="font-size: 11px; color: var(--muted);">${sim.summary.concordantCases} من أصل ${sim.summary.totalCases} حالة متطابقة</span>
+                <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${sim.summary.concordantCases} من أصل ${sim.summary.totalCases} حالة متطابقة</span>
               </div>
 
               <div class="csb-stat-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center;">
                 <span style="font-size: 12px; color: var(--muted); display: block;">الحالات المرقاة (Upgraded):</span>
                 <strong style="font-size: 28px; color: var(--teal-2); display: block; margin: 4px 0;">${sim.summary.upgradedCases}</strong>
-                <span style="font-size: 11px; color: var(--muted);">ارتفعت درجة خطورتها</span>
+                <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">ارتفعت درجة خطورتها</span>
               </div>
 
               <div class="csb-stat-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center;">
                 <span style="font-size: 12px; color: var(--muted); display: block;">الحالات المخفضة (Downgraded):</span>
                 <strong style="font-size: 28px; color: ${sim.summary.downgradedCases > 0 ? 'var(--amber)' : 'var(--muted)'}; display: block; margin: 4px 0;">${sim.summary.downgradedCases}</strong>
-                <span style="font-size: 11px; color: var(--muted);">انخفضت درجة خطورتها</span>
+                <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">انخفضت درجة خطورتها</span>
               </div>
 
               <div class="csb-stat-card" style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center;">
@@ -350,7 +350,7 @@
                 <strong style="font-size: 24px; color: ${sim.safetyGuardrail.passed ? 'var(--green)' : 'var(--red)'}; display: block; margin: 6px 0;">
                   ${sim.safetyGuardrail.passed ? '🛡️ معتمد وآمن' : '🚨 محظور تلقائياً'}
                 </strong>
-                <span style="font-size: 11px; color: var(--muted);">${sim.safetyGuardrail.passed ? 'لا يوجد انخفاض أكسجين متدهور' : 'تم اكتشاف SpO2 < 90% مخفض'}</span>
+                <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${sim.safetyGuardrail.passed ? 'لا يوجد انخفاض أكسجين متدهور' : 'تم اكتشاف SpO2 < 90% مخفض'}</span>
               </div>
             </div>
 
@@ -374,19 +374,19 @@
                     <tr style="border-bottom: 1px solid var(--line);">
                       <td style="padding: 10px 8px;">
                         <strong style="color: var(--ink); display: block;">${escapeHtml(CANONICAL_CASE_TITLES_AR[c.caseId] || c.caseName || c.caseId)}</strong>
-                        <span style="font-size: 11px; color: var(--muted);">SpO2: ${c.vitals ? c.vitals.oxygenLevel : '--'}% | نبض: ${c.vitals ? c.vitals.heartRate : '--'}</span>
+                        <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">SpO2: ${c.vitals ? c.vitals.oxygenLevel : '--'}% | نبض: ${c.vitals ? c.vitals.heartRate : '--'}</span>
                       </td>
                       <td style="padding: 10px 8px;">
-                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #fff; background: ${PRIORITY_COLORS[c.baseline.priority] || '#666'};">
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: var(--font-size-label, 12px); font-weight: 600; color: #fff; background: ${PRIORITY_COLORS[c.baseline.priority] || '#666'};">
                           ${escapeHtml(PRIORITY_LABELS_AR[c.baseline.priority] || c.baseline.priority)}
                         </span>
-                        <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">${c.baseline.score} نقطة</div>
+                        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">${c.baseline.score} نقطة</div>
                       </td>
                       <td style="padding: 10px 8px;">
-                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #fff; background: ${PRIORITY_COLORS[c.candidate.priority] || '#666'};">
+                        <span style="display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: var(--font-size-label, 12px); font-weight: 600; color: #fff; background: ${PRIORITY_COLORS[c.candidate.priority] || '#666'};">
                           ${escapeHtml(PRIORITY_LABELS_AR[c.candidate.priority] || c.candidate.priority)}
                         </span>
-                        <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">${c.candidate.score} نقطة</div>
+                        <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">${c.candidate.score} نقطة</div>
                       </td>
                       <td style="padding: 10px 8px; font-weight: 700; color: ${c.deltaScore === 0 ? 'var(--muted)' : (c.deltaScore > 0 ? 'var(--teal-2)' : 'var(--amber)')};">
                         ${c.deltaScore > 0 ? `+${c.deltaScore}` : c.deltaScore}
@@ -411,15 +411,15 @@
 
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
                 <div>
-                  <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px;">وصف الحالة الافتراضية:</label>
+                  <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">وصف الحالة الافتراضية:</label>
                   <input type="text" id="csbNewCaseDesc" placeholder="مثال: حالة ربو بعد مجهود" style="width: 100%; padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 12px;">
                 </div>
                 <div>
-                  <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px;">نسبة الأكسجين (%):</label>
+                  <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">نسبة الأكسجين (%):</label>
                   <input type="number" id="csbNewCaseO2" value="95" min="60" max="100" style="width: 100%; padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 12px;">
                 </div>
                 <div>
-                  <label style="display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px;">النبض (bpm):</label>
+                  <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">النبض (bpm):</label>
                   <input type="number" id="csbNewCasePulse" value="82" min="30" max="220" style="width: 100%; padding: 6px 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; color: var(--ink); font-size: 12px;">
                 </div>
                 <div style="display: flex; align-items: flex-end;">

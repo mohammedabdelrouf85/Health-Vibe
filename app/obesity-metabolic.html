@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وحدة السمنة والتمثيل الغذائي (BMI &amp; WHtR &amp; STOP-BANG) | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة السمنة والتمثيل الغذائي المتكاملة في مصر: حساب مؤشر كتلة الجسم (BMI)، نسبة محيط الخصر للطول (WHtR وفق NICE NG246)، تقييم متلازمة التمثيل الغذائي (IDF الشرق الأوسط / ATP III)، وفرز انقطاع النفس النومي (STOP-BANG) بإشراف استشاريي طب السمنة والغدد الصماء.">
+  <link rel="canonical" href="https://healthvibe.ai/app/obesity-metabolic.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/obesity-metabolic/obesity-metabolic.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "وحدة السمنة والتمثيل الغذائي | Health Vibe AI Egypt",
+    "description": "حساب مؤشر كتلة الجسم (BMI)، نسبة محيط الخصر للطول (WHtR)، وتقييم مخاطر متلازمة التمثيل الغذائي (IDF MENA / ATP III) وانقطاع النفس الانسدادي النومي (STOP-BANG).",
+    "specialty": "Endocrinology",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #0b1120; color: #f8fafc; margin: 0; padding: 0;">
+
+  <div class="hv-obm-container">
+
+    <!-- Executive Header -->
+    <header class="hv-obm-header-card">
+      <div>
+        <div class="hv-obm-badge-row">
+          <span class="hv-obm-chip hv-obm-chip-emerald">وحدة السمنة والتمثيل الغذائي</span>
+          <span class="hv-obm-chip hv-obm-chip-indigo">WHO BMI • NICE NG246 WHtR • IDF MENA • STOP-BANG</span>
+          <span class="hv-obm-chip hv-obm-chip-gold">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-obm-header-title">
+          <span>⚖️</span> وحدة السمنة والتمثيل الغذائي وانقطاع النفس النومي
+        </h1>
+        <p class="hv-obm-header-sub">
+          حساب مؤشر كتلة الجسم (BMI) ونسبة محيط الخصر للطول (WHtR) وتقييم متلازمة التمثيل الغذائي وفق عتبات الشرق الأوسط (IDF MENA) ومقياس STOP-BANG لانقطاع النفس النومي مع نموذج التنبؤ المعاير ومراجعة استشاري طب السمنة والغدد الصماء.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="nutrition-activity.html" class="hv-obm-btn-secondary" style="text-decoration: none;">
+          <span>🥗 خطة التغذية والنشاط</span>
+        </a>
+        <a href="cardiovascular-risk.html" class="hv-obm-btn-secondary" style="text-decoration: none;">
+          <span>🫀 الخطر القلبي الوعائي</span>
+        </a>
+        <a href="hypertension.html" class="hv-obm-btn-secondary" style="text-decoration: none;">
+          <span>❤️ وحدة ضغط الدم</span>
+        </a>
+        <a href="index.html" class="hv-obm-btn-secondary" style="text-decoration: none;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 3-Screen Executive Tab Bar -->
+    <nav class="hv-obm-tabs" aria-label="شاشات وحدة السمنة والتمثيل الغذائي">
+      <button class="hv-obm-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>📝</span>
+        <span>١. شاشة الإدخال والقياسات والفرز (BMI • WHtR • STOP-BANG)</span>
+      </button>
+      <button class="hv-obm-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👨‍⚕️</span>
+        <span>٢. شاشة مراجعة استشاري السمنة والغدد الصماء</span>
+      </button>
+      <button class="hv-obm-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٣. التقرير الطبي المعتمد والتوثيق (PDF)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: شاشة الإدخال والقياسات وحساب BMI / WHtR وفرز المتلازمة والنوم -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-obm-screen active" aria-labelledby="tab-btn-input">
+
+      <!-- Patient Context & Live Preview Strip -->
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>👤</span> بيانات المريض والمعاينة الفورية للقياسات</h2>
+        <div class="hv-obm-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="obm-patient-id" class="hv-obm-label">معرف المريض (للربط التلقائي بسجل الضغط):</label>
+            <input type="text" id="obm-patient-id" value="PAT-OBM-CAIRO-3010" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-age" class="hv-obm-label">السن (2 - 110 سنة):</label>
+            <input type="number" id="obm-age" value="48" min="2" max="110" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-gender" class="hv-obm-label">النوع (لعتبات IDF MENA وSTOP-BANG):</label>
+            <select id="obm-gender" class="hv-obm-select">
+              <option value="male">ذكر (خصر &ge;94 سم / رقبة &gt;43 سم)</option>
+              <option value="female">أنثى (خصر &ge;80 سم / رقبة &gt;41 سم)</option>
+            </select>
+          </div>
+          <div>
+            <label for="obm-satiety" class="hv-obm-label">مقياس الشبع بعد الوجبات (1 - 10):</label>
+            <input type="number" id="obm-satiety" value="5" min="1" max="10" class="hv-obm-input" />
+          </div>
+        </div>
+
+        <!-- Live Instant KPI Preview Strip -->
+        <div class="hv-obm-grid-4">
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">مؤشر كتلة الجسم (BMI)</span>
+            <strong id="live-obm-bmi" class="hv-obm-kpi-value">--</strong>
+            <span id="live-obm-bmi-label" class="hv-obm-kpi-sub">أدخل الوزن والطول</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">نسبة محيط الخصر للطول (WHtR)</span>
+            <strong id="live-obm-whtr" class="hv-obm-kpi-value">--</strong>
+            <span id="live-obm-whtr-label" class="hv-obm-kpi-sub">معيار NICE NG246</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">معايير متلازمة الأيض (IDF MENA)</span>
+            <strong id="live-obm-mets" class="hv-obm-kpi-value">0 / 5</strong>
+            <span id="live-obm-mets-label" class="hv-obm-kpi-sub">العتبة التشخيصية &ge; 3/5</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">درجة انقطاع النفس النومي (STOP-BANG)</span>
+            <strong id="live-obm-stopbang" class="hv-obm-kpi-value">0 / 8</strong>
+            <span id="live-obm-stopbang-label" class="hv-obm-kpi-sub">فرز أولي مباشر</span>
+          </div>
+        </div>
+
+        <!-- WHO 6-Stage BMI Ladder -->
+        <div class="hv-obm-bmi-ladder" aria-label="سلم تصنيف مؤشر كتلة الجسم WHO">
+          <div class="hv-obm-ladder-step" data-bmi-cat="UNDERWEIGHT">نقص الوزن<small>&lt; 18.5</small></div>
+          <div class="hv-obm-ladder-step" data-bmi-cat="NORMAL">وزن طبيعي<small>18.5 – 24.9</small></div>
+          <div class="hv-obm-ladder-step" data-bmi-cat="OVERWEIGHT">زيادة وزن<small>25.0 – 29.9</small></div>
+          <div class="hv-obm-ladder-step" data-bmi-cat="OBESITY_CLASS_1">سمنة درجة 1<small>30.0 – 34.9</small></div>
+          <div class="hv-obm-ladder-step" data-bmi-cat="OBESITY_CLASS_2">سمنة درجة 2<small>35.0 – 39.9</small></div>
+          <div class="hv-obm-ladder-step" data-bmi-cat="OBESITY_CLASS_3">سمنة مفرطة 3<small>&ge; 40.0 (OHS)</small></div>
+        </div>
+
+        <!-- NICE NG246 4-Tier WHtR Ladder -->
+        <div class="hv-obm-whtr-ladder" aria-label="سلم نسبة محيط الخصر للطول NICE NG246">
+          <div class="hv-obm-ladder-step" data-whtr-tier="UNDERWEIGHT_CAUTION">أقل من الصحي<small>WHtR &lt; 0.40</small></div>
+          <div class="hv-obm-ladder-step" data-whtr-tier="HEALTHY_CENTRAL_ADIPOSITY">توزيع دهون صحي<small>0.40 – 0.49</small></div>
+          <div class="hv-obm-ladder-step" data-whtr-tier="INCREASED_CENTRAL_ADIPOSITY">زيادة دهون حشوية<small>0.50 – 0.59</small></div>
+          <div class="hv-obm-ladder-step" data-whtr-tier="HIGH_CARDIOMETABOLIC_RISK">خطر أيضي مرتفع جداً<small>WHtR &ge; 0.60</small></div>
+        </div>
+      </div>
+
+      <!-- Pillar 1: Anthropometrics & Body Composition -->
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>📏</span> المحور ١: القياسات الجسدية وتكوين الجسم (Anthropometrics)</h2>
+        <div class="hv-obm-grid-4">
+          <div>
+            <label for="obm-weight" class="hv-obm-label">الوزن الحالي (كجم) *:</label>
+            <input type="number" id="obm-weight" value="104" step="0.1" min="10" max="350" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-height" class="hv-obm-label">الطول (سم) *:</label>
+            <input type="number" id="obm-height" value="174" step="0.5" min="60" max="250" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-waist" class="hv-obm-label">محيط الخصر (سم) *:</label>
+            <input type="number" id="obm-waist" value="110" step="0.5" min="35" max="220" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-neck" class="hv-obm-label">محيط الرقبة (سم — STOP-BANG):</label>
+            <input type="number" id="obm-neck" value="44" step="0.5" min="20" max="75" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-hip" class="hv-obm-label">محيط الورك (سم — لحساب WHR):</label>
+            <input type="number" id="obm-hip" value="112" step="0.5" min="45" max="230" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-body-fat" class="hv-obm-label">نسبة دهون الجسم (% — InBody/DEXA):</label>
+            <input type="number" id="obm-body-fat" step="0.1" min="3" max="70" placeholder="34.5" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-muscle-mass" class="hv-obm-label">الكتلة العضلية (كجم):</label>
+            <input type="number" id="obm-muscle-mass" step="0.1" min="5" max="130" placeholder="36.0" class="hv-obm-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 2: Metabolic Syndrome Biomarkers -->
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>🧪</span> المحور ٢: معايير متلازمة التمثيل الغذائي (IDF MENA / NCEP ATP III)</h2>
+        <div class="hv-obm-grid-3" style="margin-bottom: 14px;">
+          <div>
+            <label for="obm-systolic" class="hv-obm-label">الضغط الانقباضي (mmHg — يُربط تلقائياً):</label>
+            <input type="number" id="obm-systolic" value="142" min="60" max="260" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-diastolic" class="hv-obm-label">الضغط الانبساطي (mmHg):</label>
+            <input type="number" id="obm-diastolic" value="88" min="40" max="160" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-fbg" class="hv-obm-label">سكر الدم الصائم (mg/dL — عتبة &ge;100):</label>
+            <input type="number" id="obm-fbg" value="118" min="40" max="600" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-hba1c" class="hv-obm-label">السكر التراكمي HbA1c (% — عتبة &ge;5.7%):</label>
+            <input type="number" id="obm-hba1c" value="6.1" step="0.1" min="3.5" max="20" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-tg" class="hv-obm-label">الدهون الثلاثية (mg/dL — عتبة &ge;150):</label>
+            <input type="number" id="obm-tg" value="205" min="30" max="2000" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-hdl" class="hv-obm-label">الكوليسترول النافع HDL-C (&lt;40 ذكور / &lt;50 إناث):</label>
+            <input type="number" id="obm-hdl" value="36" min="15" max="130" class="hv-obm-input" />
+          </div>
+        </div>
+        <div class="hv-obm-check-grid">
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-diabetes" /> تشخيص سابق بداء السكري أو تناول أدوية خافضة للسكر</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-bp-tx" checked /> يتناول أدوية لعلاج ارتفاع ضغط الدم</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-lipid-tx" /> يتناول أدوية لعلاج الدهون الثلاثية أو الكوليسترول</label>
+        </div>
+      </div>
+
+      <!-- Pillar 3: STOP-BANG Sleep Apnea Screening -->
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>😴</span> المحور ٣: استبيان STOP-BANG لفرز انقطاع النفس الانسدادي النومي (OSA)</h2>
+        <div class="hv-obm-check-grid">
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-sb-snoring" checked /> (S) الشخير العالي المسموع من خلف باب مغلق</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-sb-tired" checked /> (T) الشعور المتكرر بالتعب أو النعاس الشديد أثناء النهار</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-sb-apnea" /> (O) ملاحظة توقف التنفس أو اللهاث/الاختناق أثناء النوم</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-sb-bp" checked /> (P) وجود ارتفاع ضغط الدم أو تلقي علاج له</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-sb-morning-headache" /> صداع صباحي متكرر أو جفاف فم شديد عند الاستيقاظ</label>
+        </div>
+      </div>
+
+      <!-- Pillars 4 & 5: Comorbidities, Pharmacotherapy & Bariatric Readiness -->
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>🩺</span> المحوران ٤ و٥: المضاعفات الأيضية، أدوية السمنة (GLP-1) والجاهزية الجراحية</h2>
+        <div class="hv-obm-check-grid" style="margin-bottom: 14px;">
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-masld" /> الكبد الدهني (MASLD / NAFLD) أو ارتفاع إنزيمات الكبد</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-pcos" /> تكيس المبايض (PCOS) أو قصور الغدة الدرقية</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-oa-gerd" /> خشونة المفاصل الحاملة للوزن أو ارتجاع مريئي (GERD)</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-hf-ckd" /> تاريخ لفشل القلب أو قصور الكلى المزمن (حساس للسوائل)</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-glp1" /> يستخدم حالياً أدوية GLP-1 أو أدوية مضادة للسمنة</label>
+          <label class="hv-obm-check-pill"><input type="checkbox" id="chk-obm-bariatric" /> جراحة سمنة سابقة (تكميم معدة / تحويل مسار)</label>
+        </div>
+        <div class="hv-obm-grid-2">
+          <div>
+            <label for="obm-glp1-adherence" class="hv-obm-label">الالتزام بأدوية السمنة (إن وُجدت):</label>
+            <select id="obm-glp1-adherence" class="hv-obm-select">
+              <option value="none">لا يستخدم حالياً</option>
+              <option value="low">التزام منخفض</option>
+              <option value="moderate">التزام متوسط</option>
+              <option value="high">التزام مرتفع ومنتظم</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 6: Special Populations & Clinical Safety Red Flags -->
+      <div class="hv-obm-card" style="border-color: #fecaca;">
+        <h2 class="hv-obm-section-title" style="color: #991b1b;"><span>🚨</span> المحور ٦: الفئات الخاصة وإنذارات السلامة السريرية الطارئة</h2>
+        <div class="hv-obm-grid-3" style="margin-bottom: 12px;">
+          <div>
+            <label for="obm-gain-72h" class="hv-obm-label">زيادة الوزن المفاجئة خلال 48-72 ساعة (كجم — إنذار &gt;2.5):</label>
+            <input type="number" id="obm-gain-72h" step="0.1" min="0" max="20" placeholder="0.0" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-loss-30d" class="hv-obm-label">فقدان الوزن غير المبرر خلال 30 يوماً (% — إنذار &gt;5%):</label>
+            <input type="number" id="obm-loss-30d" step="0.5" min="0" max="30" placeholder="0.0" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-pre-preg-bmi" class="hv-obm-label">مؤشر كتلة الجسم قبل الحمل (لدليل IOM إن وُجد حمل):</label>
+            <input type="number" id="obm-pre-preg-bmi" step="0.1" min="12" max="75" placeholder="اختياري" class="hv-obm-input" />
+          </div>
+        </div>
+        <div class="hv-obm-check-grid" style="margin-bottom: 16px;">
+          <label class="hv-obm-check-pill danger-pill"><input type="checkbox" id="chk-obm-pregnant" /> حالة حمل حالية (يحظر إنقاص الوزن وأدوية GLP-1 ويطبق دليل IOM)</label>
+          <label class="hv-obm-check-pill danger-pill"><input type="checkbox" id="chk-obm-ohs" /> ضيق تنفس أثناء الاستلقاء أو زرقة (اشتباه متلازمة نقص التهوية OHS)</label>
+        </div>
+
+        <!-- Law 151/2020 Explicit Consent & Article 13 Revocation Controls -->
+        <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;">
+          <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #065f46; margin-bottom: 10px;">
+            <input type="checkbox" id="chk-obm-consent-law151" checked style="width: 18px; height: 18px; margin-top: 2px; accent-color: #059669;" />
+            <span>أوافق صراحةً وفق <strong>قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020</strong> (سجل المعالجة <code>ROPA-14</code> وإصدار الموافقة <code>HealthVibe-Weight-Consent-v1.0</code>) على معالجة قياساتي الجسدية والمخبرية محلياً داخل مصر لأغراض الفرز السريري والمتابعة الطبية، وأقرّ بأن المخرجات أداة مساعدة ولا تُعد تشخيصاً نهائياً دون استشاري مرخص.</span>
+          </label>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px dashed #86efac; padding-top: 8px;">
+            <button type="button" id="btn-revoke-obm-consent" class="hv-obm-btn-outline-dark" style="font-size: 12px; padding: 6px 12px; border-color: #f87171; color: #991b1b;">
+              <span>🚫 سحب الموافقة الفوري ومحو البيانات (المادة 13 و14)</span>
+            </button>
+            <span id="obm-consent-status" style="font-size: 12px; font-weight: 700; color: #065f46;">حالة الموافقة: نشطة (ROPA-14 • AES-256-GCM)</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="btn-submit-obm-assessment" class="hv-obm-btn-primary">
+            <span>⚡</span>
+            <span>تشغيل التقييم الأيضي الشامل ونموذج التنبؤ المعاير (ML + XAI)</span>
+          </button>
+          <span id="obm-submit-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+      <!-- Results Dashboard Box -->
+      <div id="obm-results-box" class="hv-obm-card" style="display: none; border-color: #10b981;">
+        <h2 class="hv-obm-section-title" style="color: #065f46;"><span>📊</span> نتائج التقييم السريري المعاير وتحليل المخاطر (ML &amp; XAI)</h2>
+
+        <!-- Clinical Safety Alerts Banner -->
+        <div id="obm-safety-banner" class="hv-obm-alert-banner" role="alert"></div>
+
+        <!-- 4 Executive Result KPIs -->
+        <div class="hv-obm-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">مؤشر كتلة الجسم (BMI)</span>
+            <strong id="res-obm-bmi" class="hv-obm-kpi-value">--</strong>
+            <span id="res-obm-bmi-cat" class="hv-obm-kpi-sub">--</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">نسبة الخصر للطول (WHtR)</span>
+            <strong id="res-obm-whtr" class="hv-obm-kpi-value">--</strong>
+            <span id="res-obm-whtr-tier" class="hv-obm-kpi-sub">--</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">متلازمة التمثيل الغذائي</span>
+            <strong id="res-obm-mets-score" class="hv-obm-kpi-value">--</strong>
+            <span id="res-obm-mets-prob" class="hv-obm-kpi-sub">--</span>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">انقطاع النفس النومي (STOP-BANG)</span>
+            <strong id="res-obm-stopbang-score" class="hv-obm-kpi-value">--</strong>
+            <span id="res-obm-osa-prob" class="hv-obm-kpi-sub">--</span>
+          </div>
+        </div>
+
+        <!-- SVG Metabolic Risk Chart + 5-Criterion IDF Breakdown -->
+        <div class="hv-obm-grid-2" style="margin-bottom: 18px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #0f172a;">📈 المخطط المعاير لمخاطر الأيض والنوم (Platt ML)</h3>
+            <div id="obm-risk-svg"></div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #0f172a;">✅ تفصيل معايير IDF MENA / ATP III الخمسة</h3>
+            <div id="res-obm-mets-breakdown"></div>
+          </div>
+        </div>
+
+        <!-- XAI Attributions & Modifiable What-If Counterfactuals -->
+        <div class="hv-obm-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #0f172a;">🧠 تفسير العوامل المؤثرة في القرار (Explainable AI)</h3>
+            <div id="res-obm-xai-container"></div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800; color: #0f172a;">🎯 محاكي خفض الخطر بالتدخل الوقائي (What-If)</h3>
+            <div id="res-obm-counterfactuals"></div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div id="res-obm-bariatric-note" style="font-size: 13px; font-weight: 700; color: #0f172a;"></div>
+          <button type="button" id="btn-go-to-review" class="hv-obm-btn-primary">
+            <span>👨‍⚕️ الانتقال إلى شاشة مراجعة واعتماد الاستشاري</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: شاشة مراجعة استشاري طب السمنة والغدد الصماء                 -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-obm-screen" aria-labelledby="tab-btn-review">
+
+      <div class="hv-obm-card">
+        <h2 class="hv-obm-section-title"><span>👨‍⚕️</span> ملف الحالة السريرية للمراجعة التخصصية</h2>
+        <div class="hv-obm-grid-4" style="margin-bottom: 16px;">
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">معرف التقييم</span>
+            <strong id="rev-obm-case-id" style="font-size: 13.5px; color: #0f172a;">لم يتم التقييم بعد</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">BMI &amp; WHtR</span>
+            <strong id="rev-obm-bmi-whtr" style="font-size: 15px; color: #065f46;">--</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">متلازمة الأيض &amp; STOP-BANG</span>
+            <strong id="rev-obm-mets-osa" style="font-size: 15px; color: #4f46e5;">--</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">تصنيف الجاهزية الجراحية/الدوائية</span>
+            <strong id="rev-obm-bariatric-status" style="font-size: 12.5px; color: #b45309;">--</strong>
+          </div>
+        </div>
+
+        <div id="rev-obm-alerts-list" style="margin-bottom: 16px;"></div>
+
+        <h3 style="margin: 14px 0 12px; font-size: 15.5px; font-weight: 800; color: #0f172a;">✍️ بوابة الاعتماد الرقمي للطبيب المتخصص (نقابة الأطباء المصرية + HMAC-SHA256)</h3>
+        <div class="hv-obm-grid-3" style="margin-bottom: 14px;">
+          <div>
+            <label for="obm-doc-name" class="hv-obm-label">اسم الطبيب الاستشاري *:</label>
+            <input type="text" id="obm-doc-name" value="أ.د. شريف المنياوي — استشاري طب السمنة والغدد الصماء" class="hv-obm-input" />
+          </div>
+          <div>
+            <label for="obm-doc-role" class="hv-obm-label">التخصص الطبي المعتمد (RBAC) *:</label>
+            <select id="obm-doc-role" class="hv-obm-select">
+              <option value="obesity_medicine_physician">استشاري طب السمنة (Obesity Medicine)</option>
+              <option value="bariatric_surgeon">استشاري جراحة السمنة والأيض (Bariatric Surgeon)</option>
+              <option value="endocrinologist">استشاري الغدد الصماء والسكري (Endocrinologist)</option>
+              <option value="internal_medicine_physician">استشاري الباطنة العامة (Internal Medicine)</option>
+              <option value="sleep_medicine_specialist">أخصائي طب اضطرابات النوم (Sleep Medicine)</option>
+            </select>
+          </div>
+          <div>
+            <label for="obm-doc-license" class="hv-obm-label">رقم القيد بنقابة الأطباء المصرية (&ge; 5 خانات) *:</label>
+            <input type="text" id="obm-doc-license" value="EG-OBM-64920" class="hv-obm-input" />
+          </div>
+        </div>
+
+        <div class="hv-obm-grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label for="obm-doc-decision" class="hv-obm-label">القرار العلاجي للأدوية / جراحة السمنة:</label>
+            <select id="obm-doc-decision" class="hv-obm-select">
+              <option value="lifestyle_and_mnt_first">برنامج تغذية علاجية (MNT) ونمط حياة أولاً</option>
+              <option value="glp1_specialist_supervised">وصف أدوية GLP-1 بإشراف طبيب مرخص ومتابعة شهرية</option>
+              <option value="bariatric_multidisciplinary_board">إحالة للجنة جراحات السمنة المتخصصة</option>
+              <option value="iom_pregnancy_obstetric_care">متابعة حمل وفق دليل IOM (حظر أدوية السمنة)</option>
+              <option value="pediatric_endocrine_referral">إحالة لعيادة الغدد الصماء للأطفال</option>
+            </select>
+          </div>
+          <div style="display: flex; align-items: flex-end;">
+            <label class="hv-obm-check-pill" style="width: 100%;">
+              <input type="checkbox" id="chk-obm-psg-referral" checked />
+              <span>إصدار تحويل لدراسة النوم التشخيصية (Polysomnography / AHI)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="hv-obm-grid-2" style="margin-bottom: 16px;">
+          <div>
+            <label for="obm-doc-notes" class="hv-obm-label">الملاحظات السريرية وتقييم المضاعفات:</label>
+            <textarea id="obm-doc-notes" rows="3" class="hv-obm-textarea">تم تأكيد تحقق معايير متلازمة التمثيل الغذائي مع سمنة مركزية مرتفعة؛ يُنصح بإجراء فحوصات إنزيمات الكبد والغدة الدرقية ودراسة النوم.</textarea>
+          </div>
+          <div>
+            <label for="obm-doc-plan" class="hv-obm-label">خطة المتابعة الأيضية والتغذية العلاجية المعتمدة:</label>
+            <textarea id="obm-doc-plan" rows="3" class="hv-obm-textarea">خطة خفض وزن تدريجي 7-10% خلال 6 أشهر، تقليل السكريات المكررة، 150 دقيقة مشي أسبوعياً، وإعادة التقييم بعد 12 أسبوعاً.</textarea>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btn-certify-obm-assessment" class="hv-obm-btn-primary">
+            <span>🔐</span>
+            <span>اعتماد التقييم وإصدار التقرير الطبي الموثق (HMAC-SHA256)</span>
+          </button>
+          <span id="obm-review-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: التقرير الطبي المعتمد القابل للطباعة والتحقق الرقمي         -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-obm-screen" aria-labelledby="tab-btn-report">
+
+      <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-print-obm-report" class="hv-obm-btn-primary">
+            <span>🖨️ طباعة / حفظ التقرير المعتمد (PDF)</span>
+          </button>
+          <button type="button" id="btn-verify-obm-signature" class="hv-obm-btn-outline-dark">
+            <span>🛡️ التحقق التشفيري من التوقيع (HMAC-SHA256)</span>
+          </button>
+        </div>
+        <span id="obm-verify-status" style="font-size: 13px; font-weight: 700; color: #cbd5e1;"></span>
+      </div>
+
+      <article id="printable-obm-certificate" class="hv-obm-certificate">
+        <div class="hv-obm-cert-header">
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: #059669; letter-spacing: 0.5px;">HEALTH VIBE AI EGYPT • CERTIFIED METABOLIC &amp; SLEEP APNEA REPORT</div>
+            <h2 style="margin: 4px 0 6px; font-size: 22px; font-weight: 900; color: #0f172a;">التقرير الطبي المعتمد لوحدة السمنة والتمثيل الغذائي</h2>
+            <div style="font-size: 12.5px; color: #475569;">
+              رقم التقرير: <strong id="cert-obm-report-id">بانتظار اعتماد الاستشاري</strong> |
+              تاريخ الإصدار: <strong id="cert-obm-issued-at">--</strong> |
+              معرف المريض: <strong id="cert-obm-patient-id">--</strong>
+            </div>
+          </div>
+
+          <div class="hv-obm-stamp" aria-label="ختم الاعتماد الطبي الموثق">
+            <span>HEALTH VIBE</span>
+            <span style="font-size: 13px;">معتمد رقمياً</span>
+            <span>HMAC-SHA256</span>
+            <span>قانون 151/2020</span>
+          </div>
+        </div>
+
+        <!-- Certified Metrics Summary -->
+        <div class="hv-obm-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">مستوى الخطر الأيضي العام</span>
+            <strong id="cert-obm-tier" style="font-size: 14px; color: #065f46;">--</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">مؤشر كتلة الجسم (BMI)</span>
+            <strong id="cert-obm-bmi" style="font-size: 18px; color: #0f172a;">--</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">نسبة الخصر للطول (WHtR)</span>
+            <strong id="cert-obm-whtr" style="font-size: 18px; color: #0f172a;">--</strong>
+          </div>
+          <div class="hv-obm-kpi-card">
+            <span class="hv-obm-kpi-label">الأيض (IDF) / النوم (STOP-BANG)</span>
+            <strong id="cert-obm-mets-osa" style="font-size: 15px; color: #4f46e5;">--</strong>
+          </div>
+        </div>
+
+        <div class="hv-obm-grid-2" style="margin-bottom: 18px;">
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">📊 ملخص المخطط التنبؤي المعاير</h3>
+            <div id="cert-obm-risk-svg"></div>
+          </div>
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">📋 الخطة العلاجية وتوصيات الاستشاري</h3>
+            <p id="cert-obm-plan" style="margin: 0 0 10px; font-size: 13px; line-height: 1.75; color: #1e293b;">لم يصدر التقرير المعتمد بعد. يرجى إتمام التقييم في الشاشة ١ ثم الاعتماد في الشاشة ٢.</p>
+            <div id="cert-obm-alerts" style="font-size: 12.5px; color: #991b1b; font-weight: 700;"></div>
+          </div>
+        </div>
+
+        <!-- Specialist Provenance & Cryptographic Signature -->
+        <div class="hv-obm-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-size: 13px;">
+            <div><strong>الطبيب المعتمد:</strong> <span id="cert-obm-doc-name">--</span></div>
+            <div><strong>التخصص:</strong> <span id="cert-obm-doc-role">--</span></div>
+            <div><strong>رقم القيد بنقابة الأطباء المصرية:</strong> <span id="cert-obm-doc-license">--</span></div>
+          </div>
+          <div class="hv-obm-sig-box">
+            <div style="font-weight: 800; color: #065f46; margin-bottom: 4px;">🔐 التوقيع التشفيري (HMAC-SHA256) وبصمة سلامة الملف الأيضي:</div>
+            <div id="cert-obm-digital-sig">--</div>
+          </div>
+        </div>
+
+        <footer style="border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6;">
+          <strong>إخلاء مسؤولية قانوني (قانون 151 لسنة 2020 وقانون المسؤولية الطبية):</strong>
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر استناداً إلى معايير WHO BMI وNICE NG246 WHtR وIDF MENA / NCEP ATP III وSTOP-BANG؛ ولا يُعتد به دون مصادقة وتوقيع طبيب متخصص مقيد بنقابة الأطباء المصرية.
+        </footer>
+      </article>
+
+    </section>
+
+  </div>
+
+  <!-- Modular Frontend Scripts -->
+  <script src="modules/obesity-metabolic/obesity-metabolic-client.js"></script>
+  <script src="modules/obesity-metabolic/obesity-metabolic-ui.js"></script>
+  <script src="modules/obesity-metabolic/obesity-metabolic-ui-controller.js"></script>
+</body>
+
+</html>

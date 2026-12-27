@@ -86,72 +86,11 @@ const RESCHEDULING_MIN_NOTICE_HOURS = 2;
 // ============================================================================
 // 👨‍⚕️ DOCTORS WORK SCHEDULES & LEAVE REGISTRY
 // ============================================================================
-const DOCTOR_SCHEDULES = {
-  dr_mona: {
-    doctorId: 'dr_mona',
-    name: 'د. منى سامي',
-    nameEn: 'Dr. Mona Samy',
-    specialty: 'أمراض الصدر والحساسية',
-    specialtyEn: 'Pulmonology & Allergy',
-    clinicId: 'clinic_cairo_main',
-    timeZone: 'Africa/Cairo',
-    licenseNumber: 'EGY-MED-449102',
-    status: 'approved',
-    weeklySchedule: {
-      workingDays: [0, 1, 2, 3, 4], // Sun, Mon, Tue, Wed, Thu
-      shifts: [
-        { start: '10:00', end: '13:00' },
-        { start: '16:00', end: '20:30' }
-      ],
-      slotDurationMinutes: 30,
-      breakPeriods: [
-        { start: '13:00', end: '16:00', label: 'Mid-day Clinical Rounds' }
-      ]
-    },
-    leaves: [
-      {
-        id: 'leave_mona_2026_conf',
-        startDate: '2026-10-10',
-        endDate: '2026-10-12',
-        type: 'conference',
-        reason: 'International Pulmonology Summit',
-        reasonAr: 'المؤتمر الدولي لأمراض الصدر'
-      }
-    ]
-  },
-  dr_ahmed: {
-    doctorId: 'dr_ahmed',
-    name: 'د. أحمد السيد',
-    nameEn: 'Dr. Ahmed El-Sayed',
-    specialty: 'استشاري الأمراض الصدرية والعناية المركزة',
-    specialtyEn: 'Critical Care & Pulmonary Consultant',
-    clinicId: 'clinic_cairo_main',
-    timeZone: 'Africa/Cairo',
-    licenseNumber: 'EGY-MED-381044',
-    status: 'approved',
-    weeklySchedule: {
-      workingDays: [0, 1, 2, 3, 4], // Sun - Thu
-      shifts: [
-        { start: '11:30', end: '15:00' },
-        { start: '16:00', end: '20:30' }
-      ],
-      slotDurationMinutes: 30,
-      breakPeriods: [
-        { start: '15:00', end: '16:00', label: 'Consultant Rounds' }
-      ]
-    },
-    leaves: [
-      {
-        id: 'leave_ahmed_2026_annual',
-        startDate: '2026-10-15',
-        endDate: '2026-10-18',
-        type: 'annual_leave',
-        reason: 'Approved Annual Leave',
-        reasonAr: 'إجازة سنوية معتمدة'
-      }
-    ]
-  }
-};
+// Demo doctors live in ./seeds/demo-doctors.js and are NEVER loaded in production.
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const DOCTOR_SCHEDULES = IS_PRODUCTION
+  ? {}
+  : { ...require('./seeds/demo-doctors').DEMO_DOCTOR_SCHEDULES };
 
 // Fallback slot template for backward compatibility with existing tests
 const FALLBACK_SLOTS = [
@@ -388,8 +327,22 @@ function validateReschedulingPolicy(appointment, actorUser, options = {}) {
  * Retrieve doctor record with complete work schedule, clinic, time zone, and leave data.
  */
 function getDoctorWithSchedule(doctorId, fallbackName = null) {
+  if (!doctorId) {
+    const err = new Error('Doctor ID is required.');
+    err.code = 'DOCTOR_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
+  }
+
   if (DOCTOR_SCHEDULES[doctorId]) {
     return { ...DOCTOR_SCHEDULES[doctorId] };
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    const err = new Error(`Doctor '${doctorId}' not found or has no registered schedule.`);
+    err.code = 'DOCTOR_NOT_FOUND';
+    err.statusCode = 404;
+    throw err;
   }
 
   const clinic = CLINICS[DEFAULT_CLINIC_ID];
@@ -401,8 +354,9 @@ function getDoctorWithSchedule(doctorId, fallbackName = null) {
     specialtyEn: 'Pulmonology Consultant',
     clinicId: clinic.clinicId,
     timeZone: clinic.timeZone,
-    licenseNumber: 'LIC-' + doctorId.toUpperCase(),
+    licenseNumber: 'DEMO-LIC-' + String(doctorId).toUpperCase(),
     status: 'approved',
+    isDemo: true,
     weeklySchedule: {
       workingDays: [0, 1, 2, 3, 4],
       shifts: [

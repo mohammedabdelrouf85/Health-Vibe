@@ -299,17 +299,17 @@
             </div>
             <div class="identity-status-group">
               <!-- Revision Badge (Text + Icon + Color) -->
-              <span class="pill ${stale ? 'pending' : 'ok'}" id="headerRevisionPill" style="font-size: 11.5px; padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Clinical Assessment Revision' : 'رقم المراجعة السريرية للتقييم'}">
+              <span class="pill ${stale ? 'pending' : 'ok'}" id="headerRevisionPill" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Clinical Assessment Revision' : 'رقم المراجعة السريرية للتقييم'}">
                 <span>📑</span> ${isEn ? "Rev " + rev : "المراجعة " + rev}${stale ? (isEn ? " (Stale)" : " (محدثة)") : ""}
               </span>
 
               <!-- Status Pill (Text + Icon + Color) -->
-              <span class="pill ${statusMeta.pillClass}" style="font-size: 11.5px; padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Case Status' : 'حالة التدقيق السريري'}">
+              <span class="pill ${statusMeta.pillClass}" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Case Status' : 'حالة التدقيق السريري'}">
                 <span>${statusMeta.icon}</span> <span>${isEn ? statusMeta.en : statusMeta.ar}</span>
               </span>
 
               <!-- Priority Pill (Text + Icon + Color) -->
-              <span class="pill ${priorityMeta.pill}" style="font-size: 11.5px; padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Triage Priority' : 'درجة أولوية الفرز'}">
+              <span class="pill ${priorityMeta.pill}" style="font-size: var(--font-size-label, 12px); padding: 4px 10px; font-weight: 800;" title="${isEn ? 'Triage Priority' : 'درجة أولوية الفرز'}">
                 <span>${priorityMeta.icon || (priorityMeta.pill === 'danger' ? '🚨' : '🟢')}</span> <span>${priorityMeta.label}</span>
               </span>
             </div>
@@ -350,13 +350,13 @@
               <strong style="font-size: 14px; color: #9a3412;">
                 ${isEn ? "New Clinical Information Received" : "تم استلام معلومات سريرية جديدة"}
               </strong>
-              <span class="pill pending" style="font-size: 11px; padding: 2px 8px; font-weight: 800;">
+              <span class="pill pending" style="font-size: var(--font-size-label, 12px); padding: 2px 8px; font-weight: 800;">
                 <span>📑</span> ${isEn ? "Revision " + rev : "المراجعة السريرية " + rev}
               </span>
-              <span class="pill info" style="font-size: 10.5px; padding: 2px 7px;">
+              <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 2px 7px;">
                 <span>🕒</span> ${timeLabel}
               </span>
-              <span class="pill ok" style="font-size: 10.5px; padding: 2px 7px;">
+              <span class="pill ok" style="font-size: var(--font-size-label, 12px); padding: 2px 7px;">
                 <span>📍</span> ${sourceLabel}
               </span>
             </div>
@@ -538,7 +538,7 @@
           </div>
         </td>
         <td class="diff-delta-cell">
-          <span class="pill info" style="font-size: 11px; padding: 3px 8px;">
+          <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 3px 8px;">
             ${d.deltaText}
           </span>
         </td>
@@ -554,7 +554,7 @@
                 <h3 id="diffModalTitle" style="margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                   <span>🔍</span> ${isEn ? "Field-Level Revision Comparison" : "مقارنة الحقول والمراجعات السريرية"}
                 </h3>
-                <span class="pill pending" style="font-size: 11px;">
+                <span class="pill pending" style="font-size: var(--font-size-label, 12px);">
                   ${isEn ? "Rev " + (rev - 1) + " ➔ Rev " + rev : "المراجعة " + (rev - 1) + " ➔ المراجعة " + rev}
                 </span>
               </div>

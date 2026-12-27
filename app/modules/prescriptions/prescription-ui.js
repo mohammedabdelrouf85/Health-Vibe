@@ -167,7 +167,7 @@
             </div>
             <div>
               <span style="color: var(--muted); display: block;">${en ? "Clinical Diagnosis" : "التشخيص المعتمد"}:</span>
-              <span class="pill ok" style="font-size: 11px;">${escapeHtml(c.clinicalDiagnosis || (en ? "Confirmed Clinical Case" : "حالة سريرية معتمدة"))}</span>
+              <span class="pill ok" style="font-size: var(--font-size-label, 12px);">${escapeHtml(c.clinicalDiagnosis || (en ? "Confirmed Clinical Case" : "حالة سريرية معتمدة"))}</span>
             </div>
           </div>
 
@@ -177,7 +177,7 @@
               <strong style="font-size: 13.5px; color: var(--teal); display: flex; align-items: center; gap: 6px;">
                 <span>➕</span> ${en ? "Quick-Insert from Verified Formulary Catalog" : "إضافة سريعة من الدليل الدوائي المعتمد"}
               </strong>
-              <span style="font-size: 11px; color: var(--muted);">${en ? "Standard dosages & guidelines auto-filled" : "تعبئة الجرعات الاسترشادية تلقائياً"}</span>
+              <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${en ? "Standard dosages & guidelines auto-filled" : "تعبئة الجرعات الاسترشادية تلقائياً"}</span>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <select id="studioFormularySelect" onchange="HealthVibes.PrescriptionUI.handleFormularySelect(this.value)" style="flex: 1; min-width: 260px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px;">
@@ -197,9 +197,9 @@
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
               <h4 style="margin: 0; font-size: 14.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px;">
                 <span>💊</span> ${en ? "Prescribed Medications List" : "جدول الأدوية والجرعات العلاجية الموصوفة"}
-                <span class="pill info" id="studioMedCountBadge" style="font-size: 11px; padding: 2px 7px;">${currentStudioMedications.length}</span>
+                <span class="pill info" id="studioMedCountBadge" style="font-size: var(--font-size-label, 12px); padding: 2px 7px;">${currentStudioMedications.length}</span>
               </h4>
-              <small style="color: var(--muted); font-size: 11.5px;">${en ? "Each item will be verified and dispensed by partner pharmacy" : "يتم صرف كل بند وتجهيزه عبر الصيدلية المعتمدة"}</small>
+              <small style="color: var(--muted); font-size: var(--font-size-label, 12px);">${en ? "Each item will be verified and dispensed by partner pharmacy" : "يتم صرف كل بند وتجهيزه عبر الصيدلية المعتمدة"}</small>
             </div>
 
             <div id="studioMedicationsContainer" style="display: flex; flex-direction: column; gap: 12px;">
@@ -232,7 +232,7 @@
                   <strong style="font-size: 14px; color: #047857; display: block;">
                     ${en ? "Accredited Pharmacy Home Delivery Configuration" : "إعدادات وصلاحية توصيل الدواء للمنزل من الصيدليات"}
                   </strong>
-                  <span style="font-size: 11.5px; color: var(--muted);">
+                  <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">
                     ${en ? "Permits the patient to request direct dispatch from licensed partner pharmacies" : "تتيح للمريض طلب صرف الروشتة وتوصيلها فوراً لباب المنزل من الصيدلية المعتمدة"}
                   </span>
                 </div>
@@ -286,12 +286,12 @@
                 <div style="font-weight: 700; color: var(--ink);">
                   ${en ? "Cryptographic HMAC-SHA256 Digital Physician Signature" : "التوقيع والختم الإلكتروني المشفر للطبيب المعالج (HMAC-SHA256)"}
                 </div>
-                <div style="color: var(--muted); font-family: monospace; font-size: 11px; margin-top: 2px;">
+                <div style="color: var(--muted); font-family: monospace; font-size: var(--font-size-label, 12px); margin-top: 2px;">
                   ${doctor.name} • ${doctor.licenseNumber} • ${new Date().toLocaleDateString(en ? 'en-US' : 'ar-EG')}
                 </div>
               </div>
             </div>
-            <span class="pill ok" style="font-size: 11px; padding: 4px 10px;">
+            <span class="pill ok" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;">
               ✓ ${en ? "Syndicate License Verified" : "الترخيص النقابي سارٍ ومعتمد"}
             </span>
           </div>
@@ -345,29 +345,29 @@
             </div>
             <div>
               <strong style="font-size: 14px; color: var(--ink);">${escapeHtml(med.name)}</strong>
-              ${med.genericName ? `<span style="font-size: 11.5px; color: var(--teal); display: block;">${escapeHtml(med.genericName)}</span>` : ''}
+              ${med.genericName ? `<span style="font-size: var(--font-size-label, 12px); color: var(--teal); display: block;">${escapeHtml(med.genericName)}</span>` : ''}
             </div>
           </div>
-          <button type="button" class="soft-button" onclick="HealthVibes.PrescriptionUI.removeStudioMedication(${index})" style="padding: 4px 10px; font-size: 11.5px; color: #ef4444; border-color: rgba(239, 68, 68, 0.2);" title="${en ? 'Remove item' : 'حذف البند'}">
+          <button type="button" class="soft-button" onclick="HealthVibes.PrescriptionUI.removeStudioMedication(${index})" style="padding: 4px 10px; font-size: var(--font-size-label, 12px); color: #ef4444; border-color: rgba(239, 68, 68, 0.2);" title="${en ? 'Remove item' : 'حذف البند'}">
             ✕ ${en ? "Remove" : "حذف"}
           </button>
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; font-size: 12px;">
           <div>
-            <label style="color: var(--muted); font-size: 11px; display: block;">${en ? "Dose & Strength:" : "الجرعة والتركيز:"}</label>
+            <label style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">${en ? "Dose & Strength:" : "الجرعة والتركيز:"}</label>
             <input type="text" value="${escapeHtml(med.dosage)}" onchange="HealthVibes.PrescriptionUI.updateStudioMedicationField(${index}, 'dosage', this.value)" style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12px;" />
           </div>
           <div>
-            <label style="color: var(--muted); font-size: 11px; display: block;">${en ? "Frequency:" : "التكرار / المواعيد:"}</label>
+            <label style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">${en ? "Frequency:" : "التكرار / المواعيد:"}</label>
             <input type="text" value="${escapeHtml(med.frequency)}" onchange="HealthVibes.PrescriptionUI.updateStudioMedicationField(${index}, 'frequency', this.value)" style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12px;" />
           </div>
           <div>
-            <label style="color: var(--muted); font-size: 11px; display: block;">${en ? "Duration:" : "مدة العلاج:"}</label>
+            <label style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">${en ? "Duration:" : "مدة العلاج:"}</label>
             <input type="text" value="${escapeHtml(med.duration)}" onchange="HealthVibes.PrescriptionUI.updateStudioMedicationField(${index}, 'duration', this.value)" style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12px;" />
           </div>
           <div>
-            <label style="color: var(--muted); font-size: 11px; display: block;">${en ? "Instructions:" : "طريقة الاستخدام:"}</label>
+            <label style="color: var(--muted); font-size: var(--font-size-label, 12px); display: block;">${en ? "Instructions:" : "طريقة الاستخدام:"}</label>
             <input type="text" value="${escapeHtml(med.instructions)}" onchange="HealthVibes.PrescriptionUI.updateStudioMedicationField(${index}, 'instructions', this.value)" style="width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 12px;" />
           </div>
         </div>
@@ -577,7 +577,7 @@
                   👨‍⚕️ ${escapeHtml(rx.doctorName)} (${escapeHtml(rx.doctorLicense || "")}) • ${escapeHtml(rx.clinicName || "")}
                 </span>
               </div>
-              <button type="button" class="soft-button" onclick="HealthVibes.PrescriptionUI.openPrescriptionSlipModal('${rx.caseId}', '${rx.id}')" style="font-size: 11.5px; padding: 4px 10px;">
+              <button type="button" class="soft-button" onclick="HealthVibes.PrescriptionUI.openPrescriptionSlipModal('${rx.caseId}', '${rx.id}')" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;">
                 🔍 ${en ? "View Full Certified Slip" : "عرض الروشتة المعتمدة"}
               </button>
             </div>
@@ -591,13 +591,13 @@
                     <strong style="color: var(--ink);">${escapeHtml(m.name)}</strong>
                     <span style="color: var(--muted);">(${escapeHtml(m.dosage || "")})</span>
                   </div>
-                  <span class="pill info" style="font-size: 10.5px;">${escapeHtml(m.frequency || "")}</span>
+                  <span class="pill info" style="font-size: var(--font-size-label, 12px);">${escapeHtml(m.frequency || "")}</span>
                 </div>
               `).join('')}
             </div>
 
             ${rx.deliveryOptions?.requiresColdChain ? `
-              <div style="margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: #0284c7; background: rgba(2, 132, 199, 0.08); padding: 4px 10px; border-radius: 6px;">
+              <div style="margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-label, 12px); color: #0284c7; background: rgba(2, 132, 199, 0.08); padding: 4px 10px; border-radius: 6px;">
                 <span>❄️</span> ${en ? "Medication requires cold chain preservation (2-8°C)" : "يتطلب هذا العلاج سلسلة تبريد وحفظ مبرد (2-8°C)"}
               </div>
             ` : ''}
@@ -618,12 +618,12 @@
                     </div>
                     <input type="radio" name="orderPharmacyRadio" value="${p.id}" ${defaultPharmacyId === p.id ? "checked" : ""} onchange="HealthVibes.PrescriptionUI.handlePharmacySelectionChange(this.value)" style="accent-color: var(--teal); cursor: pointer;" />
                   </div>
-                  <span style="font-size: 11px; color: var(--muted);">${en ? p.branchEn : p.branch}</span>
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px;">
+                  <span style="font-size: var(--font-size-label, 12px); color: var(--muted);">${en ? p.branchEn : p.branch}</span>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: var(--font-size-label, 12px);">
                     <span style="color: #059669; font-weight: 700;">⏱️ ${en ? p.deliveryTimeEstEn : p.deliveryTimeEst}</span>
                     <span style="color: var(--teal); font-weight: 600;">${p.rating}</span>
                   </div>
-                  <span style="font-size: 10.5px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 2px;">
+                  <span style="font-size: var(--font-size-label, 12px); color: var(--muted); border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 2px;">
                     🛵 ${en ? p.deliveryFeeEn : p.deliveryFee}
                   </span>
                 </label>
@@ -723,7 +723,7 @@
       <div class="delivery-live-tracker" style="background: rgba(16, 185, 129, 0.06); border: 1.5px solid rgba(16, 185, 129, 0.35); border-radius: 14px; padding: 18px; animation: fadeIn 0.3s ease;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
           <div>
-            <span class="pill ok" style="font-size: 11px; font-weight: 700;">
+            <span class="pill ok" style="font-size: var(--font-size-label, 12px); font-weight: 700;">
               🛵 ${en ? "ACTIVE HOME DELIVERY DISPATCH" : "طلب توصيل دواء نشط للمنزل"}
             </span>
             <strong style="display: block; font-size: 14.5px; color: var(--ink); margin-top: 4px;">
@@ -745,7 +745,7 @@
                 <div style="width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; background: ${isDone ? '#059669' : 'var(--surface)'}; color: ${isDone ? '#ffffff' : 'var(--muted)'}; border: 2px solid ${isCurrent ? '#059669' : (isDone ? '#059669' : 'var(--line)')}; box-shadow: ${isCurrent ? '0 0 0 4px rgba(16, 185, 129, 0.25)' : 'none'};">
                   ${st.icon}
                 </div>
-                <span style="font-size: 10.5px; font-weight: ${isCurrent ? '800' : '500'}; color: ${isCurrent ? '#059669' : 'var(--ink)'}; margin-top: 6px; line-height: 1.2;">
+                <span style="font-size: var(--font-size-label, 12px); font-weight: ${isCurrent ? '800' : '500'}; color: ${isCurrent ? '#059669' : 'var(--ink)'}; margin-top: 6px; line-height: 1.2;">
                   ${en ? st.labelEn : st.labelAr}
                 </span>
               </div>
@@ -896,7 +896,7 @@
         <!-- TOP TOOLBAR (NO-PRINT) -->
         <div class="no-print" style="padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--surface-2); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="pill ok" style="font-size: 11px;">✓ ${en ? "OFFICIAL CERTIFIED RX" : "روشتة إلكترونية معتمدة رسمياً"}</span>
+            <span class="pill ok" style="font-size: var(--font-size-label, 12px);">✓ ${en ? "OFFICIAL CERTIFIED RX" : "روشتة إلكترونية معتمدة رسمياً"}</span>
             <span style="font-size: 12px; color: var(--muted); font-family: monospace;">${escapeHtml(rx.rxRef || rx.id)}</span>
           </div>
           <div style="display: flex; gap: 8px; align-items: center;">
@@ -947,19 +947,19 @@
           <!-- PATIENT DEMOGRAPHICS & CLINICAL NOTE -->
           <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 18px; margin-bottom: 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 13px;">
             <div>
-              <span style="color: #64748b; font-size: 11.5px; display: block;">${en ? "Patient Name" : "اسم المريض"}:</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">${en ? "Patient Name" : "اسم المريض"}:</span>
               <strong style="color: #0f172a; font-size: 14.5px;">${escapeHtml(rx.patientName)}</strong>
             </div>
             <div>
-              <span style="color: #64748b; font-size: 11.5px; display: block;">${en ? "Case Record Ref" : "رقم السجل الطبي"}:</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">${en ? "Case Record Ref" : "رقم السجل الطبي"}:</span>
               <strong style="font-family: monospace; color: #0f766e;">#${escapeHtml((rx.caseId || "").slice(-8).toUpperCase())}</strong>
             </div>
             <div>
-              <span style="color: #64748b; font-size: 11.5px; display: block;">${en ? "Prescription Type" : "نوع الروشتة"}:</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">${en ? "Prescription Type" : "نوع الروشتة"}:</span>
               <span style="color: #16a34a; font-weight: 700;">✓ ${en ? "Official Certified Rx" : "روشتة إلكترونية معتمدة"}</span>
             </div>
             <div>
-              <span style="color: #64748b; font-size: 11.5px; display: block;">${en ? "Home Delivery Option" : "خيار التوصيل للمنزل"}:</span>
+              <span style="color: #64748b; font-size: var(--font-size-label, 12px); display: block;">${en ? "Home Delivery Option" : "خيار التوصيل للمنزل"}:</span>
               <span style="color: #0284c7; font-weight: 700;">${rx.deliveryOptions?.allowHomeDelivery ? (en ? "Enabled (Doorstep Delivery)" : "مفعل (توصيل فوري للمنزل)") : (en ? "Pickup Only" : "استلام من الصيدلية")}</span>
             </div>
           </div>
@@ -990,7 +990,7 @@
                     <td style="padding: 12px 10px; color: #64748b; font-weight: 700;">${idx + 1}</td>
                     <td style="padding: 12px 10px;">
                       <strong style="color: #0f172a; font-size: 13.5px; display: block;">${escapeHtml(m.name)}</strong>
-                      ${m.genericName ? `<span style="font-size: 11px; color: #0d9488; font-weight: 600;">${escapeHtml(m.genericName)}</span>` : ''}
+                      ${m.genericName ? `<span style="font-size: var(--font-size-label, 12px); color: #0d9488; font-weight: 600;">${escapeHtml(m.genericName)}</span>` : ''}
                     </td>
                     <td style="padding: 12px 10px; color: #334155; font-weight: 600;">${escapeHtml(m.dosage || "-")}</td>
                     <td style="padding: 12px 10px; color: #0f766e; font-weight: 700;">${escapeHtml(m.frequency || "-")}</td>
@@ -1015,13 +1015,13 @@
             <div style="display: flex; align-items: center; gap: 14px;">
               <div class="qr-box" style="text-align: center;">
                 ${qrSvg}
-                <span style="font-size: 8.5px; font-weight: 700; color: #0f766e; display: block; margin-top: 2px; font-family: monospace;">SCAN TO VERIFY</span>
+                <span style="font-size: var(--font-size-label, 12px); font-weight: 700; color: #0f766e; display: block; margin-top: 2px; font-family: monospace;">SCAN TO VERIFY</span>
               </div>
-              <div style="font-size: 11.5px; color: #475569; line-height: 1.45;">
+              <div style="font-size: var(--font-size-label, 12px); color: #475569; line-height: 1.45;">
                 <div style="font-weight: 700; color: #0f172a;">${en ? "Electronically Signed by Attending Physician:" : "معتمد وموقع إلكترونياً بواسطة الطبيب المعالج:"}</div>
                 <strong style="color: #0f766e; font-size: 13.5px; display: block;">${escapeHtml(rx.doctorName)}</strong>
                 <span>${en ? "Syndicate License:" : "ترخيص النقابة:"} ${escapeHtml(rx.doctorLicense || "")}</span>
-                <div style="font-family: monospace; font-size: 10px; color: #64748b; margin-top: 4px;">
+                <div style="font-family: monospace; font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">
                   HASH: ${escapeHtml(rx.digitalSignature?.signatureHash || "SHA256-AUTHENTIC")}
                 </div>
               </div>
@@ -1030,13 +1030,13 @@
             <!-- OFFICIAL EMBOSSED SEAL -->
             <div style="width: 100px; height: 100px; border-radius: 50%; border: 2.5px dashed #059669; background: rgba(5, 150, 105, 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; text-align: center; transform: rotate(-5deg);">
               <span style="font-size: 20px;">🩺</span>
-              <strong style="font-size: 8.5px; color: #059669; text-transform: uppercase; line-height: 1.1; margin-top: 2px;">Health Vibe</strong>
-              <span style="font-size: 7.5px; color: #047857; font-weight: 800;">OFFICIAL RX</span>
-              <span style="font-size: 7px; color: #64748b;">CERTIFIED ${new Date().getFullYear()}</span>
+              <strong style="font-size: var(--font-size-label, 12px); color: #059669; text-transform: uppercase; line-height: 1.1; margin-top: 2px;">Health Vibe</strong>
+              <span style="font-size: var(--font-size-label, 12px); color: #047857; font-weight: 800;">OFFICIAL RX</span>
+              <span style="font-size: var(--font-size-label, 12px); color: #64748b;">CERTIFIED ${new Date().getFullYear()}</span>
             </div>
           </div>
 
-          <div style="margin-top: 22px; font-size: 10px; color: #94a3b8; text-align: center; border-top: 1px dashed #e2e8f0; padding-top: 8px;">
+          <div style="margin-top: 22px; font-size: var(--font-size-label, 12px); color: #94a3b8; text-align: center; border-top: 1px dashed #e2e8f0; padding-top: 8px;">
             ${en
               ? "This electronic prescription was certified under licensed physician authority in compliance with Egyptian Digital Health and Telemedicine Regulations. Valid for dispensing at accredited partner pharmacies."
               : "هذه الروشتة الإلكترونية صادرة ومعتمدة تحت مسؤولية الطبيب المرخص المعالج وفقاً لضوابط الطب الاتصالي وقوانين مزاولة مهنة الطب. معتمدة للصرف في شبكة الصيدليات الشريكة."}

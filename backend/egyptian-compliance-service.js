@@ -484,8 +484,11 @@ function sanitizeMedicalTextForNonClinicalScope(text) {
   sanitized = sanitized.replace(/(?:spo2|أكسج[يى]ن\s*(?:الدم)?)\s*[:=]?\s*([0-9]{1,3}\s*%?)/gi, '[محمي: تم حجب أكسجة الدم SpO2 وتشفيرها AES-256]');
   // Mask Heart Rate / Pulse
   sanitized = sanitized.replace(/(?:pulse|heart\s*rate|نبض(?:\s*القلب)?)\s*[:=]?\s*([0-9]{2,3}\s*(?:bpm|نبضة(?:\/دقيقة)?)?)/gi, '[محمي: تم حجب معدل النبض وتشفيره AES-256]');
-  // Mask Blood Pressure
-  sanitized = sanitized.replace(/(?:bp|blood\s*pressure|ضغط\s*الدم)\s*[:=]?\s*([0-9]{2,3}\s*[\/\\-]\s*[0-9]{2,3})/gi, '[محمي: تم حجب قراءة ضغط الدم وتشفيرها AES-256]');
+  // Mask Blood Pressure (including SBP / DBP / MAP / Arabic variants)
+  sanitized = sanitized.replace(/(?:bp|blood\s*pressure|ضغط\s*الدم)\s*[:=]?\s*([0-9]{2,3}\s*[\/\\-]\s*[0-9]{2,3}(?:\s*mmhg)?)/gi, '[محمي: تم حجب قراءة ضغط الدم وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:sbp|systolic(?:\s*bp)?|الضغط\s*الانقباضي)\s*[:=]?\s*([0-9]{2,3}\s*(?:mmhg|مم\s*زئبق)?)/gi, '[محمي: تم حجب الضغط الانقباضي SBP وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:dbp|diastolic(?:\s*bp)?|الضغط\s*الانبساطي)\s*[:=]?\s*([0-9]{2,3}\s*(?:mmhg|مم\s*زئبق)?)/gi, '[محمي: تم حجب الضغط الانبساطي DBP وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:map|mean\s*arterial\s*pressure|متوسط\s*الضغط\s*الشرياني)\s*[:=]?\s*([0-9]{2,3}(?:\.[0-9])?\s*(?:mmhg|مم\s*زئبق)?)/gi, '[محمي: تم حجب متوسط الضغط الشرياني MAP وتشفيره AES-256]');
   // Mask Temperature / Fever
   sanitized = sanitized.replace(/(?:temp(?:erature)?|حرارة|درجة\s*الحرارة)\s*[:=]?\s*([0-9]{2}(?:\.[0-9])?\s*(?:c|درجة|مئوية)?)/gi, '[محمي: تم حجب درجة الحرارة وتشفيرها AES-256]');
 
@@ -493,6 +496,31 @@ function sanitizeMedicalTextForNonClinicalScope(text) {
   sanitized = sanitized.replace(/(?:fbg|ppg|blood\s*glucose|سكر\s*(?:صائم|فاطر|عشوائي|دم)?)\s*[:=]?\s*([0-9]{2,4}\s*(?:mg\/dl|ملغ\/دسل)?)/gi, '[محمي: تم حجب قراءة سكر الدم وتشفيرها AES-256]');
   // Mask Glycated Hemoglobin HbA1c
   sanitized = sanitized.replace(/(?:hba1c|a1c|السكر\s*التراكمي|تراكمي)\s*[:=]?\s*([0-9]{1,2}(?:\.[0-9]{1,2})?\s*%?)/gi, '[محمي: تم حجب السكر التراكمي HbA1c وتشفيره AES-256]');
+  // Mask Lipid Profile, eGFR & ASCVD 10-Yr Cardiovascular Risk PHI
+  sanitized = sanitized.replace(/(?:ldl(?:-c)?|hdl(?:-c)?|total\s*cholesterol|triglycerides|الكوليسترول(?:\s*(?:الضار|النافع|الكلي))?|الدهون\s*الثلاثية)\s*[:=]?\s*([0-9]{2,4}\s*(?:mg\/dl|ملغ\/دسل)?)/gi, '[محمي: تم حجب مؤشر الدهون والكوليسترول وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:egfr|معدل\s*الترشيح\s*الكبيبي)\s*[:=]?\s*([0-9]{1,3}(?:\.[0-9])?\s*(?:ml\/min(?:\/1\.73m2)?)?)/gi, '[محمي: تم حجب وظائف الكلى eGFR وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:ascvd(?:\s*10-?yr)?(?:\s*risk)?|خطر\s*قلبي\s*وعائي)\s*[:=]?\s*([0-9]{1,2}(?:\.[0-9])?\s*%)/gi, '[محمي: تم حجب نسبة الخطر القلبي الوعائي ASCVD وتشفيرها AES-256]');
+  // Mask Obesity, Anthropometrics (BMI, WHtR, Waist, Neck, Body Fat) & STOP-BANG Sleep Apnea PHI
+  sanitized = sanitized.replace(/(?:bmi|مؤشر\s*كتلة\s*الجسم)\s*[:=]?\s*([0-9]{1,2}(?:\.[0-9])?\s*(?:kg\/m[2²])?)/gi, '[محمي: تم حجب مؤشر كتلة الجسم BMI وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:whtr|waist[\s-]*to[\s-]*height(?:\s*ratio)?|نسبة\s*(?:محيط\s*)?الخصر\s*للطول)\s*[:=]?\s*(0?\.[0-9]{2,3})/gi, '[محمي: تم حجب نسبة الخصر للطول WHtR وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:waist(?:\s*circumference)?|محيط\s*الخصر)\s*[:=]?\s*([0-9]{2,3}(?:\.[0-9])?\s*(?:cm|سم)?)/gi, '[محمي: تم حجب محيط الخصر وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:neck(?:\s*circumference)?|محيط\s*الرقبة)\s*[:=]?\s*([0-9]{2}(?:\.[0-9])?\s*(?:cm|سم)?)/gi, '[محمي: تم حجب محيط الرقبة وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:body\s*fat|نسبة\s*(?:دهون\s*الجسم|الدهون))\s*[:=]?\s*([0-9]{1,2}(?:\.[0-9])?\s*%)/gi, '[محمي: تم حجب نسبة دهون الجسم وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:stop[\s-]*bang(?:\s*score)?|مقياس\s*انقطاع\s*النفس)\s*[:=]?\s*([0-8](?:\s*\/\s*8)?)/gi, '[محمي: تم حجب درجة STOP-BANG لانقطاع النفس النومي وتشفيرها AES-256]');
+  // Mask Clinical Nutrition (MNT), Calories, Sodium, Potassium & Micronutrients PHI
+  sanitized = sanitized.replace(/(?:daily\s*calories|caloric\s*intake|rmr|tdee|السعرات(?:\s*اليومية)?)\s*[:=]?\s*([0-9]{3,4}\s*(?:kcal(?:\/day)?|سعرة(?:\/يوم)?)?)/gi, '[محمي: تم حجب السعرات الحرارية ومعدل الأيض وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:sodium|الصوديوم)\s*[:=]?\s*([0-9]{3,5}\s*(?:mg(?:\/day)?|مجم(?:\/يوم)?)?)/gi, '[محمي: تم حجب استهلاك الصوديوم وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:potassium|البوتاسيوم)\s*[:=]?\s*([0-9]{3,4}\s*(?:mg(?:\/day)?|مجم(?:\/يوم)?)?)/gi, '[محمي: تم حجب استهلاك البوتاسيوم وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:vitamin\s*d|فيتامين\s*د)\s*[:=]?\s*([0-9]{1,3}(?:\.[0-9])?\s*(?:ng\/ml)?)/gi, '[محمي: تم حجب نتيجة فيتامين د وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:vitamin\s*b12|فيتامين\s*ب12)\s*[:=]?\s*([0-9]{2,4}\s*(?:pg\/ml)?)/gi, '[محمي: تم حجب نتيجة فيتامين ب12 وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:ferritin|الفيريتين|مخزون\s*الحديد)\s*[:=]?\s*([0-9]{1,4}(?:\.[0-9])?\s*(?:ng\/ml)?)/gi, '[محمي: تم حجب مخزون الحديد الفيريتين وتشفيره AES-256]');
+  // Mask Advanced Lipidology (Non-HDL, ApoB, Lp(a), CAC) & Statin Safety Labs (ALT, CK, TSH)
+  sanitized = sanitized.replace(/(?:non[\s-]*hdl(?:-c)?|remnant\s*cholesterol|apob|الكوليسترول\s*غير\s*الحميد)\s*[:=]?\s*([0-9]{2,4}\s*(?:mg\/dl)?)/gi, '[محمي: تم حجب مؤشر الدهون المتقدم Non-HDL/ApoB وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:lp\(a\)|lipoprotein\(a\))\s*[:=]?\s*([0-9]{1,4}\s*(?:nmol\/l)?)/gi, '[محمي: تم حجب البروتين الدهني الوراثي Lp(a) وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:cac(?:\s*score)?|كالسيوم\s*الشرايين)\s*[:=]?\s*([0-9]{1,4}(?:\s*agatston)?)/gi, '[محمي: تم حجب درجة كالسيوم الشرايين CAC وتشفيرها AES-256]');
+  sanitized = sanitized.replace(/(?:\balt\b|إنزيم\s*الكبد)\s*[:=]?\s*([0-9]{1,4}\s*(?:u\/l)?)/gi, '[محمي: تم حجب إنزيم الكبد ALT وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:\bck\b|creatine\s*kinase|إنزيم\s*العضلات)\s*[:=]?\s*([0-9]{2,5}\s*(?:u\/l)?)/gi, '[محمي: تم حجب إنزيم العضلات CK وتشفيره AES-256]');
+  sanitized = sanitized.replace(/(?:\btsh\b|هرمون\s*الغدة\s*الدرقية)\s*[:=]?\s*([0-9]{1,3}(?:\.[0-9]{1,2})?\s*(?:miu\/l)?)/gi, '[محمي: تم حجب هرمون الغدة الدرقية TSH وتشفيره AES-256]');
 
   return sanitized;
 }
@@ -531,8 +559,252 @@ const DIABETES_ROPA_ENTRY = Object.freeze({
   transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
 });
 
+/**
+ * Statutory RoPA Entry for Chronic Hypertension & Vascular Care under Law 151/2020 (Articles 5 & 12)
+ */
+const HYPERTENSION_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-12-CHRONIC-HYPERTENSION-CARE',
+  activityNameAr: 'الفرز والمتابعة السريرية لضغط الدم والأوعية الدموية والصداع الوعائي',
+  activityNameEn: 'Hypertension Screening, Headache Triage & 24-Hr ABPM Vascular Follow-up',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'مرضى ارتفاع ضغط الدم والأوعية الدموية والحوامل المعرضات لتسمم الحمل',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'ضغط الدم الانقباضي SBP',
+    'ضغط الدم الانبساطي DBP',
+    'معدل النبض وضغط النبض PP ومتوسط الضغط الشرياني MAP',
+    'بروتوكول تقييم الصداع (الشدة 0-10، الموضع القفوي، الطبيعة النابضة، الصداع الرعدي المفاجئ)',
+    'مسح أعراض تلف الأعضاء المستهدفة (ألم الصدر، ضيق التنفس، زغللة الرؤية، العلامات العصبية)',
+    'بيانات الحمل وفرز تسمم الحمل الحاد (Pre-eclampsia)',
+    'قراءات المراقبة المتنقلة لضغط الدم 24 ساعة (ABPM ونمط الانخفاض الليلي وقفزة الصباح MBPS)',
+    'تصنيف درجات ضغط الدم (طبيعي، مرتفع، مرحلة 1 و2، أزمة ضغط حادة) ومخاطر القلب ASCVD'
+  ],
+  processingPurposes: 'إجراء فرز سريري استرشادي لدرجات ضغط الدم والصداع والتمييز الفوري بين الأزمة الطارئة والملحة، وحساب المسار التنبؤي ومؤشرات ABPM لدعم قرار استشاري القلب والباطنة وفق معايير AHA/ACC 2024 وESH 2023.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن تقييمات ضغط الدم وقراءات ABPM، توقيع رقمي HMAC-SHA256 للتقارير المعتمدة وبصمة سلامة ABPM، عزل السجلات وحق سحب الموافقة والمحو (المادتان 13 و14)، رقابة صلاحيات RBAC لاستشاري القلب والباطنة المقيدين بنقابة الأطباء، وسجل تدقيق غير قابل للتعديل خالٍ من PHI.',
+  recipients: ['استشاري القلب والأوعية الدموية أو الباطنة المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Integrated Cardiovascular Risk Assessment under Law 151/2020 (Articles 5 & 12)
+ */
+const CARDIOVASCULAR_RISK_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-13-INTEGRATED-CARDIOVASCULAR-RISK',
+  activityNameAr: 'تقييم الخطر القلبي الوعائي المتكامل وربط قراءات الضغط بعوامل الخطر والمضاعفات',
+  activityNameEn: 'Integrated Cardiovascular Risk & ASCVD/SCORE2 Stratification for Hypertension Patients',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'مرضى ارتفاع ضغط الدم المعرضون لمخاطر القلب والأوعية الدموية',
+  personalDataCategories: [
+    'الاسم', 'السن والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'قراءات ضغط الدم المرتبطة (SBP/DBP/MAP/PP)',
+    'حالة التدخين وعبء التبغ (Pack-Years) وتدخين الشيشة',
+    'حالة داء السكري والسكر التراكمي HbA1c',
+    'ملف الدهون (الكوليسترول الكلي TC، الضار LDL-C، النافع HDL-C، الدهون الثلاثية TG، Non-HDL)',
+    'وظائف الكلى وزلال البول (eGFR / uACR) ومؤشر كتلة الجسم BMI',
+    'التاريخ القلبي الشخصي والعائلي وتلف الأعضاء الصامت (ASCVD / LVH / AFib / CKD)',
+    'أعراض الذبحة الصدرية ومتلازمة الشريان التاجي الحادة (ACS Red-Flags) وحالة الحمل (Category X)',
+    'تقدير خطر المضاعفات القلبية والوعائية خلال 10 سنوات (احتشاء القلب، السكتة، فشل القلب، تدهور الكلى)'
+  ],
+  processingPurposes: 'ربط قراءات ضغط الدم بعوامل الخطر القلبية لتقدير خطر المضاعفات خلال 10 سنوات ومحاكاة التدخل الوقائي لدعم قرار استشاري القلب والباطنة وفق معايير ACC/AHA 2024 وESC/ESH 2023.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن تقييمات الخطر القلبي، توقيع رقمي HMAC-SHA256 للتقارير المعتمدة وبصمة سلامة نسب المضاعفات، حق سحب الموافقة والمحو (المادتان 13 و14)، رقابة صلاحيات RBAC لاستشاريي القلب والباطنة والكلى المقيدين بنقابة الأطباء، وسجل تدقيق أمني خالٍ من PHI.',
+  recipients: ['استشاري أمراض القلب والأوعية الدموية أو الباطنة المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Obesity & Metabolic Health under Law 151/2020 (Articles 5 & 12)
+ */
+const OBESITY_METABOLIC_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-14-OBESITY-AND-METABOLIC-HEALTH',
+  activityNameAr: 'وحدة السمنة والتمثيل الغذائي وتقييم متلازمة الأيض وانقطاع النفس النومي',
+  activityNameEn: 'Obesity, BMI/WHtR Anthropometrics, Metabolic Syndrome (IDF MENA) & STOP-BANG Sleep Apnea Screening',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'البالغون ومرضى السمنة ومتلازمة الأيض والحوامل والأطفال المحالون لمنحنيات النمو',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'القياسات الجسدية وتكوين الجسم (الوزن، الطول، مؤشر كتلة الجسم BMI، محيط الخصر، WHtR، محيط الرقبة، نسبة الدهون والكتلة العضلية)',
+    'معايير متلازمة التمثيل الغذائي (IDF MENA / NCEP ATP III: سكر صائم، HbA1c، الدهون الثلاثية، HDL-C، وقراءات الضغط المرتبطة)',
+    'نتائج استبيان STOP-BANG لفرز انقطاع النفس الانسدادي النومي (الشخير، النعاس النهاري، التوقف الملحوظ للتنفس)',
+    'حالة استخدام أدوية السمنة (GLP-1) وجراحات السمنة السابقة وتقارير DEXA وPolysomnography',
+    'حالة الحمل وأهداف IOM ومنع أدوية إنقاص الوزن، وإنذارات احتباس السوائل الحاد وفقدان الوزن غير المبرر'
+  ],
+  processingPurposes: 'حساب مؤشر كتلة الجسم ونسبة الخصر للطول وتقدير مخاطر متلازمة التمثيل الغذائي وانقطاع النفس النومي لدعم قرار استشاري طب وجراحة السمنة والغدد الصماء وفق معايير WHO وNICE NG246 وIDF MENA وSTOP-BANG.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-Weight-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن تقييمات السمنة والقياسات الأيضية، توقيع رقمي HMAC-SHA256 للتقارير المعتمدة وبصمة سلامة الملف الأيضي، حق سحب الموافقة الفوري والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC لاستشاريي طب وجراحة السمنة والغدد والباطنة والنوم المقيدين بنقابة الأطباء، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['استشاري طب السمنة أو جراحة السمنة أو الغدد الصماء أو الباطنة المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Clinical Nutrition (MNT) & Physical Activity under Law 151/2020 (Articles 5 & 12)
+ */
+const NUTRITION_ACTIVITY_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-15-CLINICAL-NUTRITION-MNT',
+  activityNameAr: 'خطط التغذية العلاجية والنشاط البدني المعتمدة طبياً (MNT & DASH & KDIGO)',
+  activityNameEn: 'Medically Certified Clinical Nutrition (MNT), Therapeutic Diets & Physical Activity Plans',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'مرضى السمنة والضغط والسكري والكلى والحوامل والأطفال الخاضعون للمتابعة الغذائية',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'اليوميات الغذائية والسعرات الحرارية والمغذيات الكبرى (بروتين، كربوهيدرات، دهون، ألياف)',
+    'استهلاك الصوديوم والبوتاسيوم والماء (ضوابط DASH للضغط وKDIGO لقصور الكلى المزمن)',
+    'تقارير الكالوريمتري غير المباشر (Indirect Calorimetry) والربط بتقييم السمنة',
+    'تحاليل الفيتامينات والمعادن (Vitamin D, Vitamin B12, Ferritin) والأعراض الهضمية والحساسيات الغذائية',
+    'حجم النشاط البدني ونتائج فرز السلامة القلبية قبل التمارين (PAR-Q+)',
+    'حالة الحمل (الفوليك، الحديد، الليستيريا، IOM)، تغذية الأطفال، وإنذارات متلازمة إعادة التغذية (<800 سعرة)'
+  ],
+  processingPurposes: 'تمكين أخصائيي التغذية العلاجية وأطباء الباطنة من مراجعة تقييم السمنة وإصدار خطط تغذية علاجية ونشاط بدني مخصصة ومعتمدة وفق معايير AND MNT وDASH وKDIGO وWHO/ACSM.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-Nutrition-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن خطط التغذية واليوميات، توقيع رقمي HMAC-SHA256 للروشتات الغذائية المعتمدة وبصمة سلامة السعرات والصوديوم، حق سحب الموافقة الفوري والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC لأخصائيي التغذية والباطنة، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['أخصائي التغذية العلاجية أو طبيب الباطنة/السمنة/الغدد الصماء المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Lipid & Dyslipidemia Management under Law 151/2020 (Articles 5 & 12)
+ */
+const LIPID_DYSLIPIDEMIA_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-16-LIPID-AND-DYSLIPIDEMIA',
+  activityNameAr: 'وحدة تحليل ملف الدهون الكامل وتقدير خطر تصلب الشرايين (ASCVD) وفرز الكوليسترول العائلي (FH)',
+  activityNameEn: 'Complete Lipid Panel Analysis, 10-Year ASCVD Risk & Familial Hypercholesterolemia (DLCN FH) Screening',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'المرضى الخاضعون لتحليل ملف الدهون وتقييم خطر تصلب الشرايين ومتابعة أدوية الدهون',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'نتائج ملف الدهون الكامل (Total Cholesterol, LDL-C, HDL-C, Triglycerides, Non-HDL-C, Remnant Cholesterol, AIP)',
+    'المؤشرات الوراثية والمتقدمة (ApoB, Lipoprotein(a), CAC Agatston Score, DLCN FH Criteria)',
+    'عوامل خطر تصلب الشرايين المرتبطة (ضغط الدم، التدخين/الشيشة، السكري، التاريخ العائلي للجلطات المبكرة)',
+    'تحاليل سلامة الكبد والعضلات والأسباب الثانوية (ALT, CK, TSH, HbA1c, eGFR)',
+    'حالة الحمل/الرضاعة (حظر الستاتين Category X) وإنذارات التهاب البنكرياس الحاد (TG >= 500)'
+  ],
+  processingPurposes: 'تحليل ملف الدهون الكامل وحساب خطر تصلب الشرايين خلال 10 سنوات وفرز فرط الكوليسترول العائلي وتحديد أهداف ESC/EAS الشخصية لدعم قرار استشاري القلب أو الدهون أو الباطنة وفق ACC/AHA 2024 وESC/EAS 2023.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-Lipid-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن تقييمات الدهون، توقيع رقمي HMAC-SHA256 للتقارير المعتمدة وبصمة سلامة ملف الدهون، حق سحب الموافقة الفوري والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC لاستشاريي القلب والدهون والغدد والباطنة المقيدين بنقابة الأطباء، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['استشاري أمراض القلب أو الدهون أو الغدد الصماء أو الباطنة المعتمد', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Simplified Visual Lipid Interpreter & Treatment Guidance under Law 151/2020 (Articles 5 & 12)
+ */
+const LIPID_VISUAL_INTERPRETER_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-17-LIPID-VISUAL-INTERPRETER',
+  activityNameAr: 'التفسير المبسط الملوّن لتحاليل الدهون وتوصيات العلاج الدوائي مقابل نمط الحياة',
+  activityNameEn: 'Simplified Color-Coded Visual Lipid Panel Interpretation & Physician Treatment Decision Guidance',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'المرضى المستفيدون من التفسير البصري الملوّن لنتائج الدهون وقرار الطبيب العلاجي',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'نتائج ملف الدهون المربوطة أو المدخلة والبطاقات اللونية الخمس (GREEN/YELLOW/ORANGE/RED/CRITICAL_CRIMSON)',
+    'جودة العينة (ساعات الصيام، العدوى الحادة خلال 4 أسابيع) وتفضيلات القرار المشترك ومخاوف الستاتين',
+    'التفاعلات الدوائية للستاتين (CYP3A4 / السيكلوسبورين / الماكروليد) وموانع الحمل Category X والكبد والعضلات (ALT/CK)',
+    'قرار الطبيب المختص المعتمد (العلاج الدوائي مقابل تعديل نمط الحياة) والرسالة التوضيحية المبسطة للمريض'
+  ],
+  processingPurposes: 'تحويل أرقام تحليل الدهون إلى تقرير بصري ملوّن مبسط باللغة العربية لمراجعة الطبيب المختص وتحديد الحاجة للعلاج الدوائي أو تعديل نمط الحياة وفق ACC/AHA 2024 وESC/EAS 2023.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-Lipid-Visual-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ اعتماد قرار الطبيب (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن التقارير البصرية، توقيع رقمي HMAC-SHA256 لقرار الطبيب وبصمة سلامة البطاقات اللونية، سحب الموافقة الفوري والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC للأطباء المرخصين بنقابة الأطباء، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['استشاري أمراض القلب أو الدهون أو الغدد الصماء أو الباطنة أو طب الأسرة المرخص', 'المريض صاحب الشأن', 'طاقم العيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Thrombosis & Coagulation Risk Management under Law 151/2020 (Articles 5 & 12)
+ */
+const THROMBOSIS_COAGULATION_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-18-THROMBOSIS-AND-COAGULATION',
+  activityNameAr: 'وحدة تقييم مخاطر التجلط الوريدي والرئوي والسيولة (Wells Criteria / Caprini Score) والمراجعة العاجلة',
+  activityNameEn: 'Venous Thromboembolism (Wells DVT/PE, PERC, Caprini) & Anticoagulation Safety Urgent Clinical Triage',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'المرضى الخاضعون لفرز مخاطر الجلطات الوريدية والرئوية ومتابعة سلامة مسيلات الدم',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'معايير Wells DVT وWells PE وPERC وعوامل مقياس Caprini الجراحية والوراثية',
+    'تحاليل السيولة والدم (D-Dimer المعدل بالعمر، INR، PT، aPTT، الصفائح الدموية، الهيموجلوبين، eGFR)',
+    'العلامات الحيوية الحرجة (النبض، SpO2، الضغط الانقباضي) وإنذارات طوارئ 123 للانصمام الرئوي والنزيف النشط',
+    'أدوية السيولة الحالية وحالة الحمل/النفاس واشتباه نقص الصفائح المحدث بالهيبارين (HIT) وقرار الاستشاري العاجل'
+  ],
+  processingPurposes: 'تقييم مخاطر الجلطات الوريدية والرئوية وفق Wells وCaprini ورصد مخاطر النزيف وموانع مسيلات الدم لتحويل الحالة للمراجعة الطبية العاجلة أو طوارئ 123 وفق NICE NG158 وESC 2019 وASH.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-Thrombosis-Coagulation-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ الاعتماد الطبي (وفق قانون المنشآت الطبية وسجلات الطوارئ والأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن تقييمات التجلط والسيولة، توقيع رقمي HMAC-SHA256 للمراجعة العاجلة والتقارير المعتمدة، حق سحب الموافقة والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC لسبعة تخصصات طبية مقيدة بنقابة الأطباء، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['استشاري أمراض الدم أو جراحة الأوعية أو القلب أو الصدر أو الطوارئ أو الباطنة أو النساء والتوليد المرخص', 'المريض صاحب الشأن', 'طاقم الطوارئ والعيادة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
+/**
+ * Statutory RoPA Entry for Longitudinal Anticoagulation & INR / D-Dimer Monitoring under Law 151/2020 (Articles 5 & 12)
+ */
+const ANTICOAGULATION_INR_ROPA_ENTRY = Object.freeze({
+  activityId: 'ROPA-19-ANTICOAGULATION-INR-MONITORING',
+  activityNameAr: 'متابعة مرضى السيولة وتحليل INR وD-Dimer والتنبيهات الفورية عند الخروج عن النطاق الآمن',
+  activityNameEn: 'Longitudinal Anticoagulation Stewardship, INR / D-Dimer Out-of-Range Alerting & Physician Dose Adjustment',
+  dataSubjectCategory: 'patients',
+  dataSubjectLabelAr: 'مرضى السيولة المعرضون للتجلط الخاضعون لمتابعة تحاليل INR وD-Dimer وجداول الجرعات',
+  personalDataCategories: [
+    'الاسم', 'العمر والنوع', 'رقم الهاتف', 'البريد الإلكتروني', 'معرف الملف الطبي'
+  ],
+  sensitiveDataCategories: [
+    'داعي العلاج بمسيل الدم والنطاق الآمن الشخصي لـ INR (2.0-3.0 أو 2.5-3.5 للصمام الميترالي) والجرعة الأسبوعية للوارفارين',
+    'سلسلة نتائج تحاليل INR وD-Dimer المعدل بالعمر وPT والصفائح والهيموجلوبين وeGFR ونسبة الاستقرار TTR%',
+    'التفاعلات الدوائية (المضادات الحيوية والمسكنات NSAIDs) وتقلبات فيتامين ك الغذائية وعلامات النزيف والتجلط المتكرر',
+    'حالة الحمل (حظر الوارفارين Category X) وتنسيق جسر العمليات الجراحية وقرار الطبيب لتعديل الجرعة'
+  ],
+  processingPurposes: 'تمكين مرضى السيولة من متابعة نتائج INR وD-Dimer طولياً مع أطبائهم وإطلاق تنبيهات فورية عند الخروج عن النطاق الآمن أو حالات طوارئ 123 وفق ACCP/ASH وESC 2019.',
+  legalBasis: 'EXPLICIT_CONSENT',
+  legalBasisLabelAr: 'الموافقة الصريحة الحرة والمستنيرة (المادتان 5 و12 من القانون 151 لسنة 2020 — HealthVibe-INR-DDimer-Monitoring-Consent-v1.0)',
+  retentionPeriod: '5 سنوات من تاريخ اعتماد تعديل الجرعة الطبي (وفق قانون المنشآت الطبية وسجلات الأمراض المزمنة).',
+  technicalMeasures: 'تشفير AES-256-GCM لخزائن سجلات السيولة، توقيع رقمي HMAC-SHA256 لتعديل الجرعة والتقارير المعتمدة، حق سحب الموافقة الفوري والمحو الكامل (المادتان 13 و14)، رقابة صلاحيات RBAC للأطباء المقيدين بنقابة الأطباء، وتعمية بحثية وفق NIST SP 800-188.',
+  recipients: ['استشاري أمراض القلب أو الدم أو جراحة الأوعية أو الباطنة أو الطوارئ أو طب الأسرة أو النساء والتوليد المرخص', 'المريض صاحب الشأن', 'طاقم عيادة السيولة المصرح له'],
+  crossBorderTransfer: false,
+  transferDetails: 'معالجة محلية حصراً داخل جمهورية مصر العربية.'
+});
+
 const CHRONIC_SPECIALTY_ROPA = Object.freeze({
-  diabetes: DIABETES_ROPA_ENTRY
+  diabetes: DIABETES_ROPA_ENTRY,
+  hypertension: HYPERTENSION_ROPA_ENTRY,
+  cardiovascular_risk: CARDIOVASCULAR_RISK_ROPA_ENTRY,
+  obesity_metabolic: OBESITY_METABOLIC_ROPA_ENTRY,
+  nutrition_activity: NUTRITION_ACTIVITY_ROPA_ENTRY,
+  lipid_dyslipidemia: LIPID_DYSLIPIDEMIA_ROPA_ENTRY,
+  lipid_visual_interpreter: LIPID_VISUAL_INTERPRETER_ROPA_ENTRY,
+  thrombosis_coagulation: THROMBOSIS_COAGULATION_ROPA_ENTRY,
+  anticoagulation_inr: ANTICOAGULATION_INR_ROPA_ENTRY
 });
 
 function getSpecialtyRoPA(specialty = 'diabetes') {
@@ -548,6 +820,14 @@ module.exports = {
   DPO_STATUTORY_REGISTRY,
   ROPA_CATALOG,
   DIABETES_ROPA_ENTRY,
+  HYPERTENSION_ROPA_ENTRY,
+  CARDIOVASCULAR_RISK_ROPA_ENTRY,
+  OBESITY_METABOLIC_ROPA_ENTRY,
+  NUTRITION_ACTIVITY_ROPA_ENTRY,
+  LIPID_DYSLIPIDEMIA_ROPA_ENTRY,
+  LIPID_VISUAL_INTERPRETER_ROPA_ENTRY,
+  THROMBOSIS_COAGULATION_ROPA_ENTRY,
+  ANTICOAGULATION_INR_ROPA_ENTRY,
   CHRONIC_SPECIALTY_ROPA,
   getSpecialtyRoPA,
   getAllRoPACatalog,

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التفسير المبسط لتحاليل الدهون وتوصيات العلاج | Health Vibe AI Egypt</title>
+  <meta name="description" content="تحويل أرقام تحليل الدهون الكامل (TC, LDL, HDL, TG, Non-HDL) إلى تقرير بصري ملوّن من 5 مناطق لونية يراجعه الطبيب المختص لتحديد الحاجة للعلاج الدوائي أو تعديل نمط الحياة وفق ACC/AHA 2024 وESC/EAS وقانون 151 لسنة 2020.">
+  <link rel="canonical" href="https://healthvibe.ai/app/lipid-visual-interpreter.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/lipid-visual-interpreter/lipid-visual-interpreter.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "التفسير المبسط لتحاليل الدهون وتوصيات العلاج — Health Vibe AI Egypt",
+    "inLanguage": "ar-EG",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background:#0b1120;color:#f8fafc;margin:0;padding:0;">
+  <div class="hv-lvi-container">
+
+    <!-- Executive Header -->
+    <header class="hv-lvi-header-card">
+      <div>
+        <div class="hv-lvi-badge-row">
+          <span class="hv-lvi-chip hv-lvi-chip-emerald">التفسير البصري الملوّن لتحاليل الدهون (5 مناطق لونية)</span>
+          <span class="hv-lvi-chip hv-lvi-chip-amber">ACC/AHA 2024 Shared Decision • ESC/EAS</span>
+          <span class="hv-lvi-chip hv-lvi-chip-crimson">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-lvi-title">🎨 التفسير المبسط لتحاليل الدهون وتوصيات العلاج (دواء مقابل نمط حياة)</h1>
+        <p class="hv-lvi-sub">
+          حوّل أرقام تحاليل الكوليسترول والدهون الثلاثية إلى بطاقات بصرية ملوّنة واضحة بلغة عربية مبسطة، مدعومة بنموذج قرار معاير يراجعه الطبيب المختص لتحديد الحاجة للعلاج الدوائي أو تعديل نمط الحياة وإصدار تقرير موثّق بـ HMAC-SHA256.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <a href="lipid-dyslipidemia.html" class="hv-lvi-btn-secondary" style="text-decoration:none;">🧬 وحدة الدهون وASCVD</a>
+        <a href="cardiovascular-risk.html" class="hv-lvi-btn-secondary" style="text-decoration:none;">🫀 الخطر القلبي</a>
+        <a href="nutrition-activity.html" class="hv-lvi-btn-secondary" style="text-decoration:none;">🥗 التغذية والنشاط</a>
+        <a href="index.html" class="hv-lvi-btn-secondary" style="text-decoration:none;">🏠 الرئيسية</a>
+      </div>
+    </header>
+
+    <!-- 5-Zone Traffic-Light Legend -->
+    <section class="hv-lvi-legend-bar" aria-label="دليل الألوان الخمسة">
+      <div class="hv-lvi-legend-pill" style="background:#ecfdf5;color:#065f46;border-color:#10b981;">🟢 مثالي / آمن (GREEN)</div>
+      <div class="hv-lvi-legend-pill" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;">🟡 حدي — نمط حياة (YELLOW)</div>
+      <div class="hv-lvi-legend-pill" style="background:#fff7ed;color:#9a3412;border-color:#f97316;">🟠 مرتفع — مراجعة طبيب (ORANGE)</div>
+      <div class="hv-lvi-legend-pill" style="background:#fef2f2;color:#991b1b;border-color:#dc2626;">🔴 مرتفع جداً — أولوية دواء (RED)</div>
+      <div class="hv-lvi-legend-pill" style="background:#fee2e2;color:#7f1d1d;border-color:#7f1d1d;">🚨 حرج — تدخل عاجل (CRIMSON)</div>
+    </section>
+
+    <!-- 3-Screen Executive Navigation Tabs -->
+    <nav class="hv-lvi-tabs" role="tablist" aria-label="شاشات التفسير البصري لتحاليل الدهون">
+      <button id="tab-btn-input" class="hv-lvi-tab-btn" role="tab" data-tab="input" aria-selected="true" aria-controls="screen-input">
+        🧪 الشاشة 1: إدخال التحاليل والمعاينة اللونية الحية
+      </button>
+      <button id="tab-btn-review" class="hv-lvi-tab-btn" role="tab" data-tab="review" aria-selected="false" aria-controls="screen-review">
+        🩺 الشاشة 2: مراجعة الطبيب وقرار الدواء مقابل نمط الحياة
+      </button>
+      <button id="tab-btn-report" class="hv-lvi-tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="screen-report">
+        📄 الشاشة 3: التقرير البصري الملوّن المعتمد والطباعة
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: LAB INPUT, 6 PILLARS & LIVE TRAFFIC-LIGHT PREVIEW            -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-lvi-screen active" role="tabpanel" aria-labelledby="tab-btn-input">
+      <div class="hv-lvi-grid-2">
+        <form id="lvi-input-form" class="hv-lvi-card" onsubmit="return false;">
+          <h2>1. سياق التحليل والربط بوحدة الدهون وجودة الصيام</h2>
+          <div class="hv-lvi-form-grid">
+            <div class="hv-lvi-field">
+              <label for="lvi-patient-id">معرّف المريض</label>
+              <input id="lvi-patient-id" type="text" value="PAT-LVI-DEMO-01">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-linked-lipid-id">معرّف تقييم الدهون السابق (اختياري للربط التلقائي)</label>
+              <input id="lvi-linked-lipid-id" type="text" placeholder="مثال: LIP-...">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-tc">الكوليسترول الكلي Total Cholesterol (mg/dL)</label>
+              <input id="lvi-tc" type="number" value="238" min="80" max="650">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-ldl">الكوليسترول الضار LDL-C (mg/dL)</label>
+              <input id="lvi-ldl" type="number" value="156" min="20" max="500">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-hdl">الكوليسترول النافع HDL-C (mg/dL)</label>
+              <input id="lvi-hdl" type="number" value="44" min="10" max="150">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-tg">الدهون الثلاثية Triglycerides (mg/dL)</label>
+              <input id="lvi-tg" type="number" value="185" min="25" max="5000">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-fasting-hours">ساعات الصيام قبل السحب</label>
+              <input id="lvi-fasting-hours" type="number" value="10" min="0" max="24">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-comm-level">مستوى الشرح في التقرير</label>
+              <select id="lvi-comm-level">
+                <option value="simple_patient_ar">شرح عربي مبسط للمريض</option>
+                <option value="detailed_clinical">تفصيلي سريري</option>
+              </select>
+            </div>
+          </div>
+
+          <h2 style="margin-top:18px;">2. السياق القلبي وعوامل القرار العلاجي</h2>
+          <div class="hv-lvi-form-grid">
+            <div class="hv-lvi-field">
+              <label for="lvi-age">السن (سنوات)</label>
+              <input id="lvi-age" type="number" value="51" min="2" max="110">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-gender">النوع</label>
+              <select id="lvi-gender">
+                <option value="male">ذكر</option>
+                <option value="female">أنثى</option>
+              </select>
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-sbp">الضغط الانقباضي (mmHg)</label>
+              <input id="lvi-sbp" type="number" value="132" min="60" max="260">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-hba1c">السكر التراكمي HbA1c (%)</label>
+              <input id="lvi-hba1c" type="number" step="0.1" placeholder="اختياري">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="lvi-cac">درجة كالسيوم الشرايين CAC (اختياري)</label>
+              <input id="lvi-cac" type="number" placeholder="Agatston">
+            </div>
+          </div>
+
+          <h2 style="margin-top:18px;">3. نمط الحياة وتفضيلات القرار المشترك وسلامة الدواء</h2>
+          <div class="hv-lvi-check-grid">
+            <label class="hv-lvi-check-item"><input id="chk-lvi-acute-illness" type="checkbox"> عدوى أو التهاب حاد آخر 4 أسابيع</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-smoking" type="checkbox"> تدخين سجائر أو شيشة حالياً</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-sugars" type="checkbox"> استهلاك مرتفع للسكريات والمشروبات المحلاة</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-tried-lifestyle" type="checkbox"> جربت حمية ورياضة 3 أشهر دون كفاية</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-statin-fear" type="checkbox"> مخاوف أو عدم تحمل سابق للستاتين</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-diabetes" type="checkbox"> وجود داء السكري</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-ascvd" type="checkbox"> إصابة قلبية/دعامات/سكتة سابقة</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-pregnant" type="checkbox"> حمل أو رضاعة (حظر الستاتين Category X)</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-liver-alt" type="checkbox"> مرض كبد نشط أو ALT مرتفع</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-muscle-ck" type="checkbox"> آلام عضلية غير مبررة أو CK مرتفع</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-interacting-meds" type="checkbox"> أدوية متداخلة (سيكلوسبورين / ماكروليد)</label>
+            <label class="hv-lvi-check-item"><input id="chk-lvi-epigastric" type="checkbox"> ألم حاد بأعلى البطن يمتد للظهر (إنذار بنكرياس)</label>
+          </div>
+
+          <label class="hv-lvi-check-item" style="margin-top:14px;border-color:rgba(16,185,129,0.5);">
+            <input id="chk-lvi-consent" type="checkbox" checked>
+            <span>أوافق على معالجة بيانات تحاليل الدهون وتوليد التقرير البصري وفق القانون المصري لحماية البيانات رقم 151 لسنة 2020 (نسخة الإقرار: HealthVibe-Lipid-Visual-Consent-v1.0).</span>
+          </label>
+
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-lvi-submit" type="button" class="hv-lvi-btn-primary">🎨 توليد التقرير البصري الملوّن وتحليل القرار العلاجي</button>
+            <span id="lvi-submit-status" style="font-size:0.86rem;color:#fcd34d;"></span>
+          </div>
+
+          <div class="hv-lvi-disclaimer">
+            ⚠️ <strong>إخلاء مسؤولية قانوني (قانون المسؤولية الطبية):</strong> هذا التقرير البصري أداة توعوية ومساعدة للطبيب؛ لا تبدأ أو توقف أي دواء للدهون إلا بعد مراجعة واعتماد الطبيب المرخص.
+          </div>
+        </form>
+
+        <!-- Live Traffic-Light Preview Column -->
+        <div>
+          <div class="hv-lvi-card">
+            <h2>🎨 المعاينة البصرية الفورية (7 بطاقات ملوّنة)</h2>
+            <div id="lvi-live-banner" class="hv-lvi-traffic-banner"></div>
+            <div id="lvi-live-cards"></div>
+          </div>
+          <div class="hv-lvi-card" style="background:#ffffff;color:#0f172a;">
+            <h3 style="color:#0f172a;">📊 مخطط مقارنة مؤشرات الدهون اللوني (SVG)</h3>
+            <div id="lvi-live-svg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: PHYSICIAN REVIEW & PHARMACOTHERAPY VS LIFESTYLE WORKSPACE   -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-lvi-screen" role="tabpanel" aria-labelledby="tab-btn-review">
+      <div class="hv-lvi-grid-2">
+        <div class="hv-lvi-card">
+          <h2>🩺 مساحة عمل الطبيب المختص — قرار العلاج الدوائي مقابل نمط الحياة</h2>
+          <div id="rev-case-summary" style="padding:12px 14px;border-radius:12px;background:#0f172a;border:1px solid rgba(148,163,184,0.3);margin-bottom:16px;font-size:0.88rem;">
+            بانتظار توليد تقرير بصري من الشاشة 1...
+          </div>
+
+          <div class="hv-lvi-form-grid">
+            <div class="hv-lvi-field">
+              <label for="rev-interpretation-id">معرّف التقرير البصري</label>
+              <input id="rev-interpretation-id" type="text" placeholder="LVI-...">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="rev-doctor-name">اسم الطبيب الاستشاري</label>
+              <input id="rev-doctor-name" type="text" value="د. طارق منصور — استشاري أمراض القلب والدهون">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="rev-specialist-role">التخصص المرخص (RBAC)</label>
+              <select id="rev-specialist-role">
+                <option value="cardiologist">استشاري أمراض القلب (Cardiologist)</option>
+                <option value="lipidologist">استشاري الدهون (Lipidologist)</option>
+                <option value="preventive_cardiologist">قلب وقائي (Preventive Cardiologist)</option>
+                <option value="endocrinologist">غدد صماء وسكري (Endocrinologist)</option>
+                <option value="internal_medicine_physician">استشاري الباطنة (Internal Medicine)</option>
+                <option value="family_medicine_physician">استشاري طب الأسرة (Family Medicine)</option>
+              </select>
+            </div>
+            <div class="hv-lvi-field">
+              <label for="rev-license-number">رقم القيد بنقابة الأطباء المصرية</label>
+              <input id="rev-license-number" type="text" value="EMS-CARD-77412">
+            </div>
+            <div class="hv-lvi-field">
+              <label for="rev-final-decision">القرار العلاجي النهائي المعتمد</label>
+              <select id="rev-final-decision">
+                <option value="LIFESTYLE_MODIFICATION_ONLY">تعديل نمط الحياة فقط</option>
+                <option value="LIFESTYLE_FIRST_WITH_RECHECK_12W">تعديل نمط الحياة مع إعادة التحليل بعد 8-12 أسبوعاً</option>
+                <option value="PHARMACOTHERAPY_SHARED_DECISION">قرار مشترك (ستاتين متوسط أو فحص CAC)</option>
+                <option value="PHARMACOTHERAPY_STRONGLY_INDICATED">علاج دوائي (ستاتين) مع نمط الحياة</option>
+                <option value="NON_STATIN_OR_PREGNANCY_SAFE_PATHWAY">مسار آمن بدون ستاتين (حمل/أطفال)</option>
+                <option value="URGENT_PHYSICIAN_SAFETY_INTERVENTION">تدخل طبي عاجل للسلامة (بنكرياس/ALT/CK)</option>
+              </select>
+            </div>
+            <div class="hv-lvi-field">
+              <label for="rev-recheck-weeks">إعادة تحليل ملف الدهون بعد (أسابيع)</label>
+              <input id="rev-recheck-weeks" type="number" value="12" min="2" max="52">
+            </div>
+          </div>
+
+          <div class="hv-lvi-field" style="margin-top:12px;">
+            <label for="rev-doctor-message">رسالة الطبيب المبسطة للمريض (تظهر في التقرير البصري الملوّن)</label>
+            <textarea id="rev-doctor-message" rows="3">نتائجك تحتاج خطة واضحة تجمع بين تعديل الدهون المشبعة والمشي المنتظم مع مراجعة جرعة الستاتين الوقائية وإعادة التحليل بعد 12 أسبوعاً.</textarea>
+          </div>
+
+          <div class="hv-lvi-field" style="margin-top:12px;">
+            <label for="rev-regimen-summary">ملخص الخطة الدوائية / الغذائية المعتمدة</label>
+            <textarea id="rev-regimen-summary" rows="2">حمية ألياف قابلة للذوبان (15 جم/يوم) + 150 دقيقة مشي أسبوعياً + تقييم Rosuvastatin 10mg عند الزيارة.</textarea>
+          </div>
+
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-lvi-approve" type="button" class="hv-lvi-btn-primary">✍️ اعتماد وتوقيع القرار الطبي بـ HMAC-SHA256 وإصدار التقرير</button>
+            <span id="rev-status-box" style="font-size:0.86rem;color:#6ee7b7;"></span>
+          </div>
+        </div>
+
+        <!-- Calibrated ML Probabilities, XAI & What-If Counterfactuals -->
+        <div>
+          <div class="hv-lvi-card">
+            <h3>🤖 احتمالات القرار العلاجي المعايرة (Platt-Calibrated ML)</h3>
+            <div id="lvi-ml-probs-svg"></div>
+          </div>
+          <div class="hv-lvi-card">
+            <h3>🔍 العوامل المؤثرة في التوصية (XAI Feature Attributions)</h3>
+            <div id="lvi-xai-container"></div>
+          </div>
+          <div class="hv-lvi-card">
+            <h3>🎯 محاكاة الأثر على اللون (What-If Counterfactuals)</h3>
+            <div id="lvi-counterfactuals-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: CERTIFIED PRINTABLE VISUAL REPORT & TAMPER VERIFICATION     -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-lvi-screen" role="tabpanel" aria-labelledby="tab-btn-report">
+      <div class="hv-lvi-card hv-lvi-no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;">📄 التقرير البصري الملوّن المعتمد طبياً</h2>
+          <span id="lvi-verify-result" style="font-size:0.86rem;color:#6ee7b7;">جاهز للطباعة أو التحقق الرقمي بـ HMAC-SHA256</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btn-lvi-verify-report" type="button" class="hv-lvi-btn-secondary">🔐 التحقق من سلامة التوقيع (Anti-Tamper)</button>
+          <button id="btn-lvi-print-report" type="button" class="hv-lvi-btn-primary">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+
+      <div id="lvi-certified-report-container">
+        <div class="hv-lvi-card">لم يُصدر تقرير معتمد بعد — يرجى إكمال الشاشة 1 واعتماد الطبيب في الشاشة 2.</div>
+      </div>
+
+      <div class="hv-lvi-card hv-lvi-no-print" style="margin-top:16px;border-color:rgba(220,38,38,0.35);">
+        <h3>🛡️ حقوق صاحب البيانات (قانون حماية البيانات الشخصية المصري 151 لسنة 2020 — ROPA-17)</h3>
+        <p style="font-size:0.84rem;color:#cbd5e1;margin:0 0 12px;">
+          بياناتك مشفرة محلياً داخل جمهورية مصر العربية بخوارزمية AES-256-GCM دون نقل عبر الحدود، ويمكنك سحب موافقتك ومحو سجلاتك فوراً وفق المادتين 13 و14.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button id="btn-lvi-revoke-erase" type="button" class="hv-lvi-btn-secondary" style="border-color:rgba(220,38,38,0.6);color:#fca5a5;">🗑️ سحب الموافقة ومحو بيانات التفسير البصري (المادة 13)</button>
+          <span id="lvi-privacy-status" style="font-size:0.84rem;color:#94a3b8;"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="modules/lipid-visual-interpreter/lipid-visual-interpreter-client.js"></script>
+  <script src="modules/lipid-visual-interpreter/lipid-visual-interpreter-ui.js"></script>
+  <script src="modules/lipid-visual-interpreter/lipid-visual-interpreter-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var controller = new LipidVisualInterpreterUIController();
+      controller.init();
+      window.__lviController = controller;
+    });
+  </script>
+</body>
+</html>

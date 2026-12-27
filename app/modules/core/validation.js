@@ -145,13 +145,21 @@
   }
 
   /**
-   * Validates international or local telephone number.
+   * Validates Egyptian mobile numbers (010/011/012/015 + 8 digits, optional +20/0020/20) by default.
+   * Pass { allowInternational: true } or { country: "INTL" } to accept general international numbers.
    * @param {string} phone
+   * @param {{ country?: string, allowInternational?: boolean }} [options]
    * @returns {boolean}
    */
-  function validatePhone(phone) {
+  function validatePhone(phone, options = {}) {
     const normalized = normalizeArabicIndicDigits(String(phone || "").trim()).replace(/[\s\-()]/g, "");
-    return /^\+?[0-9]{8,15}$/.test(normalized);
+    const allowInternational = Boolean(
+      options && (options.allowInternational || (options.country && String(options.country).toUpperCase() !== "EG"))
+    );
+    if (allowInternational) {
+      return /^\+?[0-9]{8,15}$/.test(normalized);
+    }
+    return /^(?:\+?20|0020)?0?1[0125]\d{8}$/.test(normalized);
   }
 
   /**

@@ -116,8 +116,8 @@
         </div>
       </div>
       <div style="display: flex; gap: 8px; align-items: center;">
-        <span class="pill info" style="font-size: 11px; padding: 4px 10px;">${baselineText}</span>
-        <button type="button" class="soft-button" style="padding: 4px 10px; font-size: 11px;" onclick="HealthVibes.AssessmentComparisonUI.clearIndependentAssessmentContext()">
+        <span class="pill info" style="font-size: var(--font-size-label, 12px); padding: 4px 10px;">${baselineText}</span>
+        <button type="button" class="soft-button" style="padding: 4px 10px; font-size: var(--font-size-label, 12px);" onclick="HealthVibes.AssessmentComparisonUI.clearIndependentAssessmentContext()">
           ✕ ${isEn ? "Dismiss" : "إلغاء"}
         </button>
       </div>
@@ -375,10 +375,10 @@
           <tr style="border-bottom: 1px solid var(--line, #e2e8f0);">
             <td style="padding: 12px 14px; font-weight: 600;">
               <div>${isEn ? meta.en : meta.ar}</div>
-              <small style="color: var(--muted); font-size: 11px;">${isEn ? 'Standard Unit: ' : 'الوحدة المعيارية: '}<strong>${unit}</strong></small>
+              <small style="color: var(--muted); font-size: var(--font-size-label, 12px);">${isEn ? 'Standard Unit: ' : 'الوحدة المعيارية: '}<strong>${unit}</strong></small>
             </td>
             <td style="padding: 12px 14px;">
-              <span class="pill" style="background: rgba(239, 68, 68, 0.1); color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+              <span class="pill" style="background: rgba(239, 68, 68, 0.1); color: #dc2626; font-size: var(--font-size-label, 12px); font-weight: 700; padding: 3px 8px; border-radius: 6px;">
                 ⚠️ ${isEn ? 'Missing / Unmeasured' : 'غير مسجل / مفقود'}
               </span>
             </td>
@@ -395,13 +395,13 @@
         const curVal = `${deltaObj.currentValue} ${unit}`;
         const prevVal = deltaObj.isPreviousMissing ? (isEn ? 'Unmeasured' : 'غير مسجل') : `${deltaObj.previousValue} ${unit}`;
         
-        let deltaBadge = '<span class="pill" style="background: rgba(100, 116, 139, 0.1); color: #64748b; font-size: 11px;">Stable</span>';
+        let deltaBadge = '<span class="pill" style="background: rgba(100, 116, 139, 0.1); color: #64748b; font-size: var(--font-size-label, 12px);">Stable</span>';
         if (deltaObj.delta !== null && deltaObj.delta !== 0) {
           const sign = deltaObj.delta > 0 ? "+" : "";
           const isFavorable = (key === "oxygenLevel" && deltaObj.delta > 0) || (key !== "oxygenLevel" && deltaObj.delta < 0);
           const color = isFavorable ? "#16a34a" : "#dc2626";
           const bg = isFavorable ? "rgba(22, 163, 74, 0.1)" : "rgba(239, 68, 68, 0.1)";
-          deltaBadge = `<span class="pill" style="background: ${bg}; color: ${color}; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px;">
+          deltaBadge = `<span class="pill" style="background: ${bg}; color: ${color}; font-weight: 700; font-size: var(--font-size-label, 12px); padding: 3px 8px; border-radius: 6px;">
             ${sign}${deltaObj.delta} ${unit} (${isEn ? deltaObj.direction : (isFavorable ? 'تحسن' : 'تراجع')})
           </span>`;
         }
@@ -413,7 +413,7 @@
           <tr style="border-bottom: 1px solid var(--line, #e2e8f0);">
             <td style="padding: 12px 14px; font-weight: 600;">
               <div>${isEn ? meta.en : meta.ar}</div>
-              <small style="color: var(--muted); font-size: 11px;">${isEn ? 'Unit: ' : 'الوحدة: '}<strong>${unit}</strong></small>
+              <small style="color: var(--muted); font-size: var(--font-size-label, 12px);">${isEn ? 'Unit: ' : 'الوحدة: '}<strong>${unit}</strong></small>
             </td>
             <td style="padding: 12px 14px; font-weight: 700; color: var(--teal, #0d9488);">
               ${curVal}
@@ -440,7 +440,7 @@
       <!-- SUMMARY TOP BANNER -->
       <div style="background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
         <div>
-          <span style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;">${isEn ? "Comparison Interval" : "فترة المقارنة السريرية"}</span>
+          <span style="font-size: var(--font-size-label, 12px); color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px;">${isEn ? "Comparison Interval" : "فترة المقارنة السريرية"}</span>
           <div style="font-weight: 700; font-size: 14.5px; margin-top: 2px;">
             ${latest ? `#${String(latest.id).slice(-6).toUpperCase()} (${new Date(latest.submittedAt || latest.createdAt || Date.now()).toLocaleDateString()})` : "--"}
             <span style="color: var(--muted); margin: 0 6px;">↔</span>
@@ -497,7 +497,7 @@
           <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong style="color: var(--teal); font-size: 13.5px;">${isEn ? "Latest Approved Report" : "التقرير المعتمد الأحدث"}</strong>
-              <span class="pill ${reports.hasLatestReport ? 'ok' : 'pending'}" style="font-size: 10.5px;">
+              <span class="pill ${reports.hasLatestReport ? 'ok' : 'pending'}" style="font-size: var(--font-size-label, 12px);">
                 ${reports.hasLatestReport ? (isEn ? 'Approved' : 'معتمد') : (isEn ? 'Pending Review' : 'قيد المراجعة')}
               </span>
             </div>
@@ -505,7 +505,7 @@
               <strong>${isEn ? "Diagnosis: " : "التشخيص: "}</strong>
               <span>${reports.latestDiagnosis || (isEn ? "Awaiting licensed physician review." : "بانتظار مراجعة واعتماد الطبيب المرخص.")}</span>
             </div>
-            <div style="font-size: 11.5px; color: var(--muted);">
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">
               ${isEn ? "Attending Physician: " : "الطبيب المعالج: "}
               <strong>${latest?.assignedDoctorName || latest?.reviewedBy || (isEn ? "Dr. Attending" : "طبيب الرعاية")}</strong>
             </div>
@@ -515,7 +515,7 @@
           <div style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 10px; padding: 14px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
               <strong style="color: var(--muted); font-size: 13.5px;">${isEn ? "Previous Approved Report" : "التقرير المعتمد السابق"}</strong>
-              <span class="pill ${reports.hasPreviousReport ? 'ok' : 'pending'}" style="font-size: 10.5px;">
+              <span class="pill ${reports.hasPreviousReport ? 'ok' : 'pending'}" style="font-size: var(--font-size-label, 12px);">
                 ${reports.hasPreviousReport ? (isEn ? 'Approved' : 'معتمد') : (isEn ? 'None / Pending' : 'لا يوجد / معلق')}
               </span>
             </div>
@@ -523,7 +523,7 @@
               <strong>${isEn ? "Diagnosis: " : "التشخيص: "}</strong>
               <span>${reports.previousDiagnosis || (isEn ? "No previous recorded diagnosis." : "لا يوجد تشخيص سابق مسجل.")}</span>
             </div>
-            <div style="font-size: 11.5px; color: var(--muted);">
+            <div style="font-size: var(--font-size-label, 12px); color: var(--muted);">
               ${isEn ? "Status Change: " : "تغير التشخيص: "}
               <strong>${reports.isDiagnosisModified ? (isEn ? "Updated Diagnosis" : "تم تعديل التشخيص") : (isEn ? "Unchanged" : "مستقر")}</strong>
             </div>
@@ -549,7 +549,7 @@
           <h4 style="margin: 0; font-size: 15.5px; color: #0284c7; display: flex; align-items: center; gap: 8px;">
             <span>📈</span> ${isEn ? "Longitudinal Physiological Trends" : "المسار والاتجاهات الفسيولوجية عبر الزمن"}
           </h4>
-          <span class="pill info" style="font-size: 11px;">
+          <span class="pill info" style="font-size: var(--font-size-label, 12px);">
             ${isEn ? "Observational Tracking" : "رصد ومتابعة اتجاهات"}
           </span>
         </div>
@@ -578,7 +578,7 @@
           <h4 style="margin: 0; font-size: 15.5px; color: var(--teal, #0d9488); display: flex; align-items: center; gap: 8px;">
             <span>⏰</span> ${isEn ? "Reassessment Reminders & Follow-up Plan" : "تذكيرات إعادة التقييم وخطة المتابعة المعتمدة"}
           </h4>
-          <span class="pill ok" style="font-size: 11px;">
+          <span class="pill ok" style="font-size: var(--font-size-label, 12px);">
             ${isEn ? "Doctor-Approved Plan" : "خطة معتمدة من الطبيب"}
           </span>
         </div>
@@ -599,12 +599,12 @@
                     ${isEn ? "Scheduled for: " : "موعد التذكير: "}<strong>${new Date(p.scheduledFor).toLocaleString(isEn ? 'en-US' : 'ar-EG')}</strong>
                     • ${isEn ? "Interval: " : "التكرار: "}${p.interval || "24h"}
                   </div>
-                  <div style="font-size: 11.5px; color: var(--teal); margin-top: 2px;">
+                  <div style="font-size: var(--font-size-label, 12px); color: var(--teal); margin-top: 2px;">
                     👨‍⚕️ ${isEn ? "Approving Doctor: " : "الطبيب المعتمد: "}${p.doctorName || "Dr. Attending"}
                   </div>
                 </div>
                 <div>
-                  <span class="pill ok" style="font-size: 11px;">${p.status || 'scheduled'}</span>
+                  <span class="pill ok" style="font-size: var(--font-size-label, 12px);">${p.status || 'scheduled'}</span>
                 </div>
               </div>
             `).join('')}
@@ -623,7 +623,7 @@
             </strong>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px;">
               <div>
-                <label style="display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px;">${isEn ? "Reminder Interval" : "فترة التذكير"}</label>
+                <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">${isEn ? "Reminder Interval" : "فترة التذكير"}</label>
                 <select id="planIntervalSelect" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--line);">
                   <option value="24h">${isEn ? "After 24 hours" : "بعد 24 ساعة"}</option>
                   <option value="48h">${isEn ? "After 48 hours" : "بعد 48 ساعة"}</option>
@@ -633,7 +633,7 @@
                 </select>
               </div>
               <div>
-                <label style="display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px;">${isEn ? "Urgency / Priority" : "مستوى الأولوية"}</label>
+                <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">${isEn ? "Urgency / Priority" : "مستوى الأولوية"}</label>
                 <select id="planPrioritySelect" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--line);">
                   <option value="normal">${isEn ? "Routine / Normal" : "عادي"}</option>
                   <option value="high">${isEn ? "High Priority" : "أولوية عالية"}</option>
@@ -642,7 +642,7 @@
               </div>
             </div>
             <div style="margin-bottom: 12px;">
-              <label style="display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px;">${isEn ? "Clinical Instructions for Patient" : "تعليمات الطبيب للمريض عند إعادة الفحص"}</label>
+              <label style="display: block; font-size: var(--font-size-label, 12px); color: var(--muted); margin-bottom: 4px;">${isEn ? "Clinical Instructions for Patient" : "تعليمات الطبيب للمريض عند إعادة الفحص"}</label>
               <input type="text" id="planInstructionsInput" placeholder="${isEn ? 'e.g. Recheck SpO2 resting and walking; log symptom changes.' : 'مثال: إعادة قياس الأكسجين أثناء الراحة وتدوين أي تغير في السعال.'}" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px;" />
             </div>
             <div style="text-align: ${isEn ? 'right' : 'left'};">
@@ -703,15 +703,15 @@
         const dateLabel = p.dateLabel || `P${index + 1}`;
         dotsHtml.push(`
           <circle cx="${x}" cy="${y}" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
-          <text x="${x}" y="${y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#0d9488">${p.oxygenLevel}%</text>
-          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${dateLabel}</text>
+          <text x="${x}" y="${y - 10}" text-anchor="middle" font-size="12" font-weight="700" fill="#0d9488">${p.oxygenLevel}%</text>
+          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="12" fill="#64748b">${dateLabel}</text>
         `);
       } else {
         // Missing measurement dot
         dotsHtml.push(`
           <circle cx="${x}" cy="${height - padding.bottom}" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>
-          <text x="${x}" y="${height - padding.bottom - 8}" text-anchor="middle" font-size="9.5" fill="#ef4444">${isEn ? 'Missing' : 'مفقود'}</text>
-          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="10.5" fill="#64748b">${p.dateLabel || ''}</text>
+          <text x="${x}" y="${height - padding.bottom - 8}" text-anchor="middle" font-size="12" fill="#ef4444">${isEn ? 'Missing' : 'مفقود'}</text>
+          <text x="${x}" y="${height - 15}" text-anchor="middle" font-size="12" fill="#64748b">${p.dateLabel || ''}</text>
         `);
       }
     });
@@ -722,13 +722,13 @@
       <svg viewBox="0 0 ${width} ${height}" style="width: 100%; max-width: 800px; height: auto; font-family: inherit;">
         <!-- Background Grid -->
         <line x1="${padding.left}" y1="${getY(100)}" x2="${width - padding.right}" y2="${getY(100)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-        <text x="${padding.left - 10}" y="${getY(100) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">100%</text>
+        <text x="${padding.left - 10}" y="${getY(100) + 4}" text-anchor="end" font-size="12" fill="#94a3b8">100%</text>
 
         <line x1="${padding.left}" y1="${getY(95)}" x2="${width - padding.right}" y2="${getY(95)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
-        <text x="${padding.left - 10}" y="${getY(95) + 4}" text-anchor="end" font-size="10" fill="#94a3b8">95%</text>
+        <text x="${padding.left - 10}" y="${getY(95) + 4}" text-anchor="end" font-size="12" fill="#94a3b8">95%</text>
 
         <line x1="${padding.left}" y1="${getY(90)}" x2="${width - padding.right}" y2="${getY(90)}" stroke="#fca5a5" stroke-dasharray="3,3"/>
-        <text x="${padding.left - 10}" y="${getY(90) + 4}" text-anchor="end" font-size="10" fill="#ef4444">90% (Alert)</text>
+        <text x="${padding.left - 10}" y="${getY(90) + 4}" text-anchor="end" font-size="12" fill="#ef4444">90% (Alert)</text>
 
         <!-- Base Axis -->
         <line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${height - padding.bottom}" stroke="#cbd5e1" stroke-width="1.5"/>
@@ -741,7 +741,7 @@
 
         <!-- Legend -->
         <circle cx="${width - padding.right - 140}" cy="15" r="5" fill="#0d9488"/>
-        <text x="${width - padding.right - 128}" y="19" font-size="11" font-weight="600" fill="#0f172a">SpO2 Saturation (%)</text>
+        <text x="${width - padding.right - 128}" y="19" font-size="12" font-weight="600" fill="#0f172a">SpO2 Saturation (%)</text>
       </svg>
     `;
   }

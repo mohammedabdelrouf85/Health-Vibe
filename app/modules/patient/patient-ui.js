@@ -92,7 +92,7 @@
         <div class="hv-empty-state-icon" style="font-size: 36px; margin-bottom: 8px;">${icon}</div>
         <h4 class="hv-empty-state-title" style="margin: 0 0 6px 0; font-size: 16px; font-weight: 700; color: var(--text-primary, #1e293b);">${escape(title)}</h4>
         <p class="hv-empty-state-message" style="margin: 0 0 16px 0; font-size: 13px; color: var(--text-secondary, #64748b); line-height: 1.5;">${escape(message)}</p>
-        <div class="hv-empty-state-badge" style="display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(100, 116, 139, 0.1); color: var(--text-secondary, #64748b); margin-bottom: 12px;">
+        <div class="hv-empty-state-badge" style="display: inline-block; font-size: var(--font-size-label, 12px); padding: 2px 8px; border-radius: 999px; background: rgba(100, 116, 139, 0.1); color: var(--text-secondary, #64748b); margin-bottom: 12px;">
           ${isEn ? "Authentic Clinical Data Only • No Fabricated Placeholders" : "بيانات سريرية حقيقية فقط • خالية من البيانات الافتراضية"}
         </div>
         ${actionText && actionFn ? `
@@ -146,12 +146,12 @@
             <div class="measurement-card" style="padding: 12px; border: 1px solid var(--border-color, #e2e8f0); border-radius: 8px; background: var(--card-bg, #ffffff);">
               <div style="font-size: 12px; color: var(--text-secondary, #64748b); display: flex; justify-content: space-between;">
                 <span>${escape(type.toUpperCase())}</span>
-                <span style="font-size: 11px;">${escape(srcLabel)}</span>
+                <span style="font-size: var(--font-size-label, 12px);">${escape(srcLabel)}</span>
               </div>
               <div style="font-size: 20px; font-weight: 700; color: var(--text-primary, #0f172a); margin: 6px 0;">
                 ${escape(val)}
               </div>
-              <div style="font-size: 11px; color: var(--text-muted, #94a3b8);">
+              <div style="font-size: var(--font-size-label, 12px); color: var(--text-muted, #94a3b8);">
                 ⏱️ ${escape(dateStr)}
               </div>
             </div>

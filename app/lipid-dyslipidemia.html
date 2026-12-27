@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>وحدة الدهون والكوليسترول وخطر تصلب الشرايين (ASCVD &amp; FH) | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة تحليل ملف الدهون الكامل في مصر: Total Cholesterol وLDL-C وHDL-C وTriglycerides وNon-HDL وRemnant وحساب خطر تصلب الشرايين خلال 10 سنوات (ASCVD) وفرز فرط الكوليسترول العائلي (DLCN FH) وفق ACC/AHA 2024 وESC/EAS 2023.">
+  <link rel="canonical" href="https://healthvibe.ai/app/lipid-dyslipidemia.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/lipid-dyslipidemia/lipid-dyslipidemia.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "وحدة الدهون والكوليسترول وتصلب الشرايين | Health Vibe AI Egypt",
+    "description": "إدخال وتحليل نتائج ملف الدهون الكامل وحساب خطر تصلب الشرايين خلال 10 سنوات (ASCVD) وفرز فرط الكوليسترول العائلي (DLCN FH).",
+    "specialty": "Cardiology",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background: #0b1120; color: #f8fafc; margin: 0; padding: 0;">
+
+  <div class="hv-lip-container">
+
+    <!-- Executive Header -->
+    <header class="hv-lip-header-card">
+      <div>
+        <div class="hv-lip-badge-row">
+          <span class="hv-lip-chip hv-lip-chip-indigo">وحدة الدهون والكوليسترول (Lipid / Dyslipidemia)</span>
+          <span class="hv-lip-chip hv-lip-chip-gold">ACC/AHA 2024 • ESC/EAS • DLCN FH</span>
+          <span class="hv-lip-chip hv-lip-chip-crimson">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 class="hv-lip-header-title">
+          <span>🧬</span> وحدة تحليل ملف الدهون الكامل وحساب خطر تصلب الشرايين (ASCVD)
+        </h1>
+        <p class="hv-lip-header-sub">
+          تحليل متكامل لـ Total Cholesterol وLDL-C (مقاس أو Friedewald) وHDL-C وTriglycerides وNon-HDL ومؤشر AIP، وحساب خطر تصلب الشرايين خلال 10 سنوات (ASCVD + CAC) وأهداف ESC/EAS الشخصية بمراجعة واعتماد استشاري القلب/الدهون.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <a href="lipid-visual-interpreter.html" class="hv-lip-btn-secondary" style="text-decoration: none;">
+          <span>🎨 التفسير البصري للدهون</span>
+        </a>
+        <a href="thrombosis-coagulation.html" class="hv-lip-btn-secondary" style="text-decoration: none;">
+          <span>🩸 التجلط والسيولة</span>
+        </a>
+        <a href="cardiovascular-risk.html" class="hv-lip-btn-secondary" style="text-decoration: none;">
+          <span>🫀 الخطر القلبي</span>
+        </a>
+        <a href="nutrition-activity.html" class="hv-lip-btn-secondary" style="text-decoration: none;">
+          <span>🥗 التغذية والنشاط</span>
+        </a>
+        <a href="index.html" class="hv-lip-btn-secondary" style="text-decoration: none;">
+          <span>🏠 الرئيسية</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- 3-Screen Executive Tab Bar -->
+    <nav class="hv-lip-tabs" aria-label="شاشات وحدة الدهون والكوليسترول">
+      <button class="hv-lip-tab-btn active" data-tab="input" id="tab-btn-input">
+        <span>🧪</span>
+        <span>١. شاشة إدخال ملف الدهون وتحليل ASCVD وFH</span>
+      </button>
+      <button class="hv-lip-tab-btn" data-tab="review" id="tab-btn-review">
+        <span>👨‍⚕️</span>
+        <span>٢. شاشة مراجعة استشاري القلب والدهون</span>
+      </button>
+      <button class="hv-lip-tab-btn" data-tab="report" id="tab-btn-report">
+        <span>📜</span>
+        <span>٣. التقرير الطبي المعتمد والتوثيق (PDF)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: شاشة إدخال ملف الدهون وحساب خطر تصلب الشرايين ASCVD         -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-lip-screen active" aria-labelledby="tab-btn-input">
+
+      <!-- Patient Context & Live Preview Strip -->
+      <div class="hv-lip-card">
+        <h2 class="hv-lip-section-title"><span>👤</span> بيانات المريض والمعاينة الفورية لمؤشرات الدهون وASCVD</h2>
+        <div class="hv-lip-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="lip-patient-id" class="hv-lip-label">معرف المريض (للربط بسجل الضغط):</label>
+            <input type="text" id="lip-patient-id" value="PAT-LIP-CAIRO-8820" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-age" class="hv-lip-label">السن (2 - 110 سنة):</label>
+            <input type="number" id="lip-age" value="55" min="2" max="110" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-gender" class="hv-lip-label">النوع:</label>
+            <select id="lip-gender" class="hv-lip-select">
+              <option value="male">ذكر (HDL &lt;40 خطر)</option>
+              <option value="female">أنثى (HDL &lt;50 خطر)</option>
+            </select>
+          </div>
+          <div>
+            <label for="lip-fasting" class="hv-lip-label">ساعات الصيام قبل التحليل:</label>
+            <input type="number" id="lip-fasting" value="12" min="0" max="24" class="hv-lip-input" />
+          </div>
+        </div>
+
+        <!-- Live Instant KPI Strip -->
+        <div class="hv-lip-grid-4">
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">الكوليسترول الضار (LDL-C)</span>
+            <strong id="live-lip-ldl" class="hv-lip-kpi-value">--</strong>
+            <span id="live-lip-ldl-source" class="hv-lip-kpi-sub">مقاس / Friedewald</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">غير الحميد (Non-HDL) / Remnant</span>
+            <strong id="live-lip-nonhdl" class="hv-lip-kpi-value">--</strong>
+            <span id="live-lip-ratios" class="hv-lip-kpi-sub">TC/HDL • TG/HDL</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">مؤشر تصلب البلازما (AIP)</span>
+            <strong id="live-lip-aip" class="hv-lip-kpi-value">--</strong>
+            <span id="live-lip-fh" class="hv-lip-kpi-sub">فرز DLCN FH</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">معاينة خطر 10 سنوات (ASCVD)</span>
+            <strong id="live-lip-ascvd" class="hv-lip-kpi-value">--</strong>
+            <span id="live-lip-target" class="hv-lip-kpi-sub">هدف ESC/EAS LDL</span>
+          </div>
+        </div>
+
+        <!-- 4-Tier ACC/AHA ASCVD Ladder -->
+        <div class="hv-lip-ascvd-ladder" aria-label="سلم خطر تصلب الشرايين ACC/AHA">
+          <div class="hv-lip-ladder-step" data-ascvd-cat="LOW_RISK">خطر منخفض<small>&lt; 5% (هدف LDL &lt;116)</small></div>
+          <div class="hv-lip-ladder-step" data-ascvd-cat="BORDERLINE_RISK">خطر حدي<small>5.0 – 7.4% (هدف &lt;100)</small></div>
+          <div class="hv-lip-ladder-step" data-ascvd-cat="INTERMEDIATE_RISK">خطر متوسط<small>7.5 – 19.9% (CAC فاصل)</small></div>
+          <div class="hv-lip-ladder-step" data-ascvd-cat="HIGH_RISK">خطر مرتفع / فائق<small>&ge; 20% أو LDL &ge;190 (&lt;70/&lt;55)</small></div>
+        </div>
+      </div>
+
+      <!-- Pillar 1: Complete Lipid Panel & Advanced Genetic Markers -->
+      <div class="hv-lip-card">
+        <h2 class="hv-lip-section-title"><span>🧪</span> المحور ١: نتائج ملف الدهون الكامل والمؤشرات المتقدمة</h2>
+        <div class="hv-lip-grid-4">
+          <div>
+            <label for="lip-tc" class="hv-lip-label">الكوليسترول الكلي Total Cholesterol (mg/dL) *:</label>
+            <input type="number" id="lip-tc" value="265" min="80" max="650" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-ldl" class="hv-lip-label">الكوليسترول الضار LDL-C (تُرك فارغاً لـ Friedewald):</label>
+            <input type="number" id="lip-ldl" value="182" min="20" max="500" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-hdl" class="hv-lip-label">الكوليسترول النافع HDL-C (mg/dL) *:</label>
+            <input type="number" id="lip-hdl" value="38" min="10" max="150" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-tg" class="hv-lip-label">الدهون الثلاثية Triglycerides (إنذار &ge;500) *:</label>
+            <input type="number" id="lip-tg" value="225" min="25" max="5000" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-apob" class="hv-lip-label">أبوليبوبروتين ب ApoB (اختياري — mg/dL):</label>
+            <input type="number" id="lip-apob" min="30" max="300" placeholder="مثلاً 135" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-lpa" class="hv-lip-label">البروتين الدهني الوراثي Lp(a) (nmol/L):</label>
+            <input type="number" id="lip-lpa" min="0" max="600" placeholder="معزز &ge;125" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-cac" class="hv-lip-label">كالسيوم الشرايين التاجية CAC (Agatston):</label>
+            <input type="number" id="lip-cac" min="0" max="5000" placeholder="اختياري" class="hv-lip-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pillar 2: ASCVD Factors & BP Linkage + Pillar 3: DLCN FH Screening -->
+      <div class="hv-lip-card">
+        <h2 class="hv-lip-section-title"><span>❤️</span> المحوران ٢ و٣: عوامل خطر ASCVD والربط بضغط الدم وفرز الكوليسترول العائلي (DLCN FH)</h2>
+        <div class="hv-lip-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="lip-sbp" class="hv-lip-label">الضغط الانقباضي SBP (mmHg):</label>
+            <input type="number" id="lip-sbp" value="144" min="60" max="260" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-dbp" class="hv-lip-label">الضغط الانبساطي DBP (mmHg):</label>
+            <input type="number" id="lip-dbp" value="88" min="40" max="160" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-smoking" class="hv-lip-label">حالة التدخين:</label>
+            <select id="lip-smoking" class="hv-lip-select">
+              <option value="current">مدخن حالي (Current)</option>
+              <option value="former">مدخن سابق (Former)</option>
+              <option value="never">غير مدخن (Never)</option>
+            </select>
+          </div>
+          <div>
+            <label for="lip-hba1c" class="hv-lip-label">السكر التراكمي HbA1c (%):</label>
+            <input type="number" id="lip-hba1c" step="0.1" min="3.5" max="20" placeholder="مثلاً 6.8" class="hv-lip-input" />
+          </div>
+        </div>
+        <div class="hv-lip-check-grid">
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-bp-tx" checked /> يتناول أدوية لعلاج ارتفاع ضغط الدم</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-shisha" /> تدخين شيشة أسبوعي (عامل خطر إضافي)</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-diabetes" /> تشخيص داء السكري</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-fam-cad" /> تاريخ عائلي لجلطة قلبية مبكرة (&lt;55 رجال / &lt;65 نساء)</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-fam-ldl" /> تاريخ عائلي لارتفاع LDL &gt;190 mg/dL</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-xanthoma" /> عقد دهنية على الأوتار (Tendon Xanthomas — DLCN +6)</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-arcus" /> قوس قرني أبيض قبل سن 45 (Arcus Cornea — DLCN +4)</label>
+        </div>
+      </div>
+
+      <!-- Pillars 4, 5 & 6: Secondary Causes, Statin Safety & Critical Red Flags -->
+      <div class="hv-lip-card" style="border-color: #fecaca;">
+        <h2 class="hv-lip-section-title" style="color: #991b1b;"><span>🛡️</span> المحاور ٤ و٥ و٦: الأسباب الثانوية، سلامة الكبد والعضلات (ALT/CK/TSH)، وإنذارات الطوارئ</h2>
+        <div class="hv-lip-grid-4" style="margin-bottom: 14px;">
+          <div>
+            <label for="lip-alt" class="hv-lip-label">إنزيم الكبد ALT (تنبيه &ge;120 U/L):</label>
+            <input type="number" id="lip-alt" min="5" max="1000" placeholder="مثلاً 32" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-ck" class="hv-lip-label">إنزيم العضلات CK (إنذار &ge;1000 U/L):</label>
+            <input type="number" id="lip-ck" min="15" max="15000" placeholder="اختياري" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-tsh" class="hv-lip-label">هرمون الغدة الدرقية TSH (قصور &gt;4.5):</label>
+            <input type="number" id="lip-tsh" step="0.1" min="0.01" max="100" placeholder="مثلاً 2.4" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-statin-intensity" class="hv-lip-label">شدة الستاتين الحالية:</label>
+            <select id="lip-statin-intensity" class="hv-lip-select">
+              <option value="none">لا يتناول ستاتين حالياً</option>
+              <option value="low">ستاتين منخفض الشدة</option>
+              <option value="moderate">ستاتين متوسط الشدة</option>
+              <option value="high">ستاتين عالي الشدة</option>
+            </select>
+          </div>
+        </div>
+        <div class="hv-lip-check-grid" style="margin-bottom: 16px;">
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-on-statin" /> يتناول حالياً أدوية ستاتين</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-ckd" /> قصور كلوي مزمن (CKD) أو متلازمة نفروزية</label>
+          <label class="hv-lip-check-pill"><input type="checkbox" id="chk-lip-masld" /> الكبد الدهني (MASLD / NAFLD)</label>
+          <label class="hv-lip-check-pill danger-pill"><input type="checkbox" id="chk-lip-myalgia" /> آلام عضلية شديدة أو بول داكن (فحص CK)</label>
+          <label class="hv-lip-check-pill danger-pill"><input type="checkbox" id="chk-lip-ascvd" /> تصلب شرايين مؤكد (جلطة/دعامات/سكتة — وقاية ثانوية LDL &lt;55)</label>
+          <label class="hv-lip-check-pill danger-pill"><input type="checkbox" id="chk-lip-pregnant" /> حمل أو رضاعة طبيعية (حظر الستاتين Category X)</label>
+          <label class="hv-lip-check-pill danger-pill"><input type="checkbox" id="chk-lip-pancreatitis-pain" /> ألم حاد بأعلى البطن يمتد للظهر مع قيء (اشتباه التهاب بنكرياس)</label>
+        </div>
+
+        <!-- Law 151/2020 Explicit Consent & Article 13 Revocation Controls -->
+        <div style="background: #eef2ff; border: 1.5px solid #a5b4fc; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px;">
+          <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: #312e81; margin-bottom: 10px;">
+            <input type="checkbox" id="chk-lip-consent-law151" checked style="width: 18px; height: 18px; margin-top: 2px; accent-color: #4338ca;" />
+            <span>أوافق صراحةً وفق <strong>قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020</strong> (سجل المعالجة <code>ROPA-16</code> وإصدار الموافقة <code>HealthVibe-Lipid-Consent-v1.0</code>) على تحليل نتائج ملف الدهون وعوامل خطر تصلب الشرايين محلياً داخل مصر، وأقرّ بأن المخرجات أداة دعم قرار ولا تُعد وصفة دوائية نهائية دون طبيب مرخص.</span>
+          </label>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px dashed #a5b4fc; padding-top: 8px;">
+            <button type="button" id="btn-revoke-lip-consent" class="hv-lip-btn-outline-dark" style="font-size: 12px; padding: 6px 12px; border-color: #f87171; color: #991b1b;">
+              <span>🚫 سحب الموافقة الفوري ومحو البيانات (المادة 13 و14)</span>
+            </button>
+            <span id="lip-consent-status" style="font-size: 12px; font-weight: 700; color: #312e81;">حالة الموافقة: نشطة (ROPA-16 • AES-256-GCM)</span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <button type="button" id="btn-submit-lip-assessment" class="hv-lip-btn-primary">
+            <span>⚡</span>
+            <span>تحليل ملف الدهون وحساب خطر تصلب الشرايين المعاير (ASCVD + XAI)</span>
+          </button>
+          <span id="lip-submit-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+      <!-- Results Dashboard Box -->
+      <div id="lip-results-box" class="hv-lip-card" style="display: none; border-color: #6366f1;">
+        <h2 class="hv-lip-section-title" style="color: #312e81;"><span>📊</span> نتائج تحليل ملف الدهون وخطر تصلب الشرايين (ASCVD &amp; XAI)</h2>
+
+        <div id="lip-safety-banner" class="hv-lip-alert-banner" role="alert"></div>
+
+        <div class="hv-lip-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">الكوليسترول الضار LDL-C والهدف</span>
+            <strong id="res-lip-ldl" class="hv-lip-kpi-value">--</strong>
+            <span id="res-lip-ldl-gap" class="hv-lip-kpi-sub">--</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">Non-HDL-C / الدهون الثلاثية</span>
+            <strong id="res-lip-nonhdl" class="hv-lip-kpi-value" style="font-size: 16px;">--</strong>
+            <span id="res-lip-remnant" class="hv-lip-kpi-sub">--</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">خطر تصلب الشرايين خلال 10 سنوات</span>
+            <strong id="res-lip-ascvd" class="hv-lip-kpi-value">--</strong>
+            <span id="res-lip-ascvd-cat" class="hv-lip-kpi-sub">--</span>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">فرز FH (DLCN) ومؤشر AIP</span>
+            <strong id="res-lip-fh-aip" class="hv-lip-kpi-value" style="font-size: 15px;">--</strong>
+            <span id="res-lip-guidance" class="hv-lip-kpi-sub">--</span>
+          </div>
+        </div>
+
+        <div class="hv-lip-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">📈 مقارنة ملف الدهون بالحدود والأهداف (SVG)</h3>
+            <div id="lip-panel-svg"></div>
+          </div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px;">
+            <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">🧠 تفسير العوامل المؤثرة في الخطر (XAI)</h3>
+            <div id="res-lip-xai-container"></div>
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; margin-bottom: 16px;">
+          <h3 style="margin: 0 0 10px; font-size: 15px; font-weight: 800;">🎯 محاكي خفض LDL وخطر ASCVD بالتدخل الدوائي والوقائي (What-If)</h3>
+          <div id="res-lip-counterfactuals"></div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" id="btn-go-to-review" class="hv-lip-btn-primary">
+            <span>👨‍⚕️ الانتقال إلى شاشة مراجعة واعتماد استشاري القلب والدهون</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: شاشة مراجعة استشاري القلب والدهون والباطنة                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-lip-screen" aria-labelledby="tab-btn-review">
+
+      <div class="hv-lip-card">
+        <h2 class="hv-lip-section-title"><span>👨‍⚕️</span> مراجعة واعتماد خطة الدهون والكوليسترول (استشاري القلب / الدهون / الباطنة)</h2>
+        <div class="hv-lip-grid-4" style="margin-bottom: 16px;">
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">معرف التقييم</span>
+            <strong id="rev-lip-case-id" style="font-size: 13.5px;">لم يتم التقييم بعد</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">ملف الدهون (TC / LDL / HDL / TG)</span>
+            <strong id="rev-lip-panel" style="font-size: 13.5px; color: #312e81;">--</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">خطر ASCVD وهدف ESC/EAS</span>
+            <strong id="rev-lip-ascvd" style="font-size: 14px; color: #b45309;">--</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">التوجيه العلاجي المقترح</span>
+            <strong id="rev-lip-guidance" style="font-size: 12.5px;">--</strong>
+          </div>
+        </div>
+
+        <div id="rev-lip-alerts-list" style="margin-bottom: 16px;"></div>
+
+        <h3 style="margin: 12px 0 12px; font-size: 15.5px; font-weight: 800;">✍️ بوابة الاعتماد الرقمي للطبيب المتخصص (نقابة الأطباء المصرية + HMAC-SHA256)</h3>
+        <div class="hv-lip-grid-3" style="margin-bottom: 14px;">
+          <div>
+            <label for="lip-doc-name" class="hv-lip-label">اسم الطبيب الاستشاري *:</label>
+            <input type="text" id="lip-doc-name" value="أ.د. تامر عبد السلام — استشاري أمراض القلب والدهون" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-doc-role" class="hv-lip-label">التخصص الطبي المعتمد (RBAC) *:</label>
+            <select id="lip-doc-role" class="hv-lip-select">
+              <option value="cardiologist">استشاري أمراض القلب والأوعية الدموية (Cardiologist)</option>
+              <option value="lipidologist">استشاري اضطرابات الدهون (Lipidologist)</option>
+              <option value="preventive_cardiologist">استشاري القلب الوقائي (Preventive Cardiologist)</option>
+              <option value="endocrinologist">استشاري الغدد الصماء والسكري (Endocrinologist)</option>
+              <option value="internal_medicine_physician">استشاري الباطنة العامة (Internal Medicine)</option>
+            </select>
+          </div>
+          <div>
+            <label for="lip-doc-license" class="hv-lip-label">رقم القيد بنقابة الأطباء المصرية (&ge; 5 خانات) *:</label>
+            <input type="text" id="lip-doc-license" value="EG-CARD-71204" class="hv-lip-input" />
+          </div>
+        </div>
+
+        <div class="hv-lip-grid-3" style="margin-bottom: 14px;">
+          <div>
+            <label for="lip-approved-ldl" class="hv-lip-label">هدف LDL-C العلاجي المعتمد (mg/dL):</label>
+            <input type="number" id="lip-approved-ldl" value="70" min="30" max="160" class="hv-lip-input" />
+          </div>
+          <div>
+            <label for="lip-approved-therapy" class="hv-lip-label">الخطة العلاجية المعتمدة للدهون:</label>
+            <select id="lip-approved-therapy" class="hv-lip-select">
+              <option value="HIGH_INTENSITY_STATIN_INDICATED">ستاتين عالي الشدة (High-Intensity Statin)</option>
+              <option value="CONSIDER_MODERATE_INTENSITY_STATIN">ستاتين متوسط الشدة (Moderate-Intensity Statin)</option>
+              <option value="LIFESTYLE_FIRST">تعديل نمط الحياة والتغذية العلاجية أولاً</option>
+              <option value="URGENT_PANCREATITIS_TRIGLYCERIDE_PROTOCOL">بروتوكول خفض الدهون الثلاثية العاجل (فايبريت/أوميجا-3)</option>
+              <option value="CONTRAINDICATED_PREGNANCY">حظر الستاتين أثناء الحمل/الرضاعة ومتابعة غذائية</option>
+              <option value="HOLD_FOR_SAFETY_EVALUATION">توقف مؤقت لتقييم سلامة الكبد (ALT) أو العضلات (CK)</option>
+            </select>
+          </div>
+          <div>
+            <label for="lip-retest-weeks" class="hv-lip-label">موعد إعادة تحليل ملف الدهون (بالأسابيع):</label>
+            <input type="number" id="lip-retest-weeks" value="8" min="2" max="52" class="hv-lip-input" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <label for="lip-doc-notes" class="hv-lip-label">الملاحظات السريرية وخطة المتابعة المخبرية:</label>
+          <textarea id="lip-doc-notes" rows="3" class="hv-lip-textarea">اعتماد هدف LDL أقل من 70 mg/dL مع بدء العلاج المقترح وإعادة تحليل ملف الدهون وإنزيمات الكبد بعد 8 أسابيع للتأكد من الاستجابة والسلامة.</textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+          <button type="button" id="btn-certify-lip-assessment" class="hv-lip-btn-primary">
+            <span>🔐</span>
+            <span>اعتماد التقييم وإصدار التقرير الطبي الموثق (HMAC-SHA256)</span>
+          </button>
+          <span id="lip-review-status" style="font-size: 13px; font-weight: 700; color: #475569;"></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: التقرير الطبي المعتمد لملف الدهون وASCVD القابل للطباعة     -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-lip-screen" aria-labelledby="tab-btn-report">
+
+      <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="btn-print-lip-report" class="hv-lip-btn-primary">
+            <span>🖨️ طباعة / حفظ التقرير المعتمد (PDF)</span>
+          </button>
+          <button type="button" id="btn-verify-lip-signature" class="hv-lip-btn-outline-dark">
+            <span>🛡️ التحقق التشفيري من التوقيع (HMAC-SHA256)</span>
+          </button>
+        </div>
+        <span id="lip-verify-status" style="font-size: 13px; font-weight: 700; color: #cbd5e1;"></span>
+      </div>
+
+      <article id="printable-lip-certificate" class="hv-lip-certificate">
+        <div class="hv-lip-cert-header">
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: #4338ca; letter-spacing: 0.5px;">HEALTH VIBE AI EGYPT • CERTIFIED LIPID &amp; ASCVD RISK REPORT</div>
+            <h2 style="margin: 4px 0 6px; font-size: 22px; font-weight: 900; color: #0f172a;">التقرير الطبي المعتمد لوحدة الدهون والكوليسترول وتصلب الشرايين</h2>
+            <div style="font-size: 12.5px; color: #475569;">
+              رقم التقرير: <strong id="cert-lip-report-id">بانتظار اعتماد الاستشاري</strong> |
+              تاريخ الإصدار: <strong id="cert-lip-issued-at">--</strong> |
+              معرف المريض: <strong id="cert-lip-patient-id">--</strong>
+            </div>
+          </div>
+
+          <div class="hv-lip-stamp" aria-label="ختم الاعتماد الطبي الموثق">
+            <span>HEALTH VIBE</span>
+            <span style="font-size: 13px;">تقرير معتمد</span>
+            <span>HMAC-SHA256</span>
+            <span>ACC/AHA • ESC</span>
+          </div>
+        </div>
+
+        <div class="hv-lip-grid-4" style="margin-bottom: 18px;">
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">الكوليسترول الكلي / الضار LDL</span>
+            <strong id="cert-lip-tc-ldl" style="font-size: 16px;">--</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">النافع HDL / الثلاثية TG</span>
+            <strong id="cert-lip-hdl-tg" style="font-size: 16px;">--</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">خطر ASCVD خلال 10 سنوات</span>
+            <strong id="cert-lip-ascvd" style="font-size: 16px; color: #b45309;">--</strong>
+          </div>
+          <div class="hv-lip-kpi-card">
+            <span class="hv-lip-kpi-label">هدف LDL المعتمد / الإعادة</span>
+            <strong id="cert-lip-target" style="font-size: 16px; color: #312e81;">--</strong>
+          </div>
+        </div>
+
+        <div class="hv-lip-grid-2" style="margin-bottom: 18px;">
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">📊 مقارنة ملف الدهون بالحدود المرجعية</h3>
+            <div id="cert-lip-panel-svg"></div>
+          </div>
+          <div style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <h3 style="margin: 0 0 8px; font-size: 14.5px; font-weight: 800;">📋 القرار العلاجي المعتمد وملاحظات الاستشاري</h3>
+            <p id="cert-lip-therapy" style="margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #312e81;">بانتظار الاعتماد في الشاشة ٢.</p>
+            <p id="cert-lip-notes" style="margin: 0 0 8px; font-size: 13px; line-height: 1.7; color: #1e293b;"></p>
+            <div id="cert-lip-alerts" style="font-size: 12px; color: #991b1b; font-weight: 700;"></div>
+          </div>
+        </div>
+
+        <div class="hv-lip-grid-2" style="margin-bottom: 16px;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-size: 13px;">
+            <div><strong>الطبيب الاستشاري المعتمد:</strong> <span id="cert-lip-doc-name">--</span></div>
+            <div><strong>التخصص:</strong> <span id="cert-lip-doc-role">--</span></div>
+            <div><strong>رقم القيد بنقابة الأطباء المصرية:</strong> <span id="cert-lip-doc-license">--</span></div>
+          </div>
+          <div class="hv-lip-sig-box">
+            <div style="font-weight: 800; color: #312e81; margin-bottom: 4px;">🔐 التوقيع التشفيري (HMAC-SHA256) وبصمة سلامة ملف الدهون:</div>
+            <div id="cert-lip-digital-sig">--</div>
+          </div>
+        </div>
+
+        <footer style="border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: var(--font-size-label, 12px); color: #64748b; line-height: 1.6;">
+          <strong>إخلاء مسؤولية قانوني (قانون 151 لسنة 2020 وقانون المسؤولية الطبية):</strong>
+          هذا التقرير صادر عن منظومة Health Vibe AI مصر وفق إرشادات ACC/AHA 2024 وESC/EAS 2023 وDLCN FH؛ ولا يُعتد به دون مصادقة وتوقيع استشاري القلب أو الدهون أو الباطنة المقيد بنقابة الأطباء المصرية.
+        </footer>
+      </article>
+
+    </section>
+
+  </div>
+
+  <!-- Modular Frontend Scripts -->
+  <script src="modules/lipid-dyslipidemia/lipid-dyslipidemia-client.js"></script>
+  <script src="modules/lipid-dyslipidemia/lipid-dyslipidemia-ui.js"></script>
+  <script src="modules/lipid-dyslipidemia/lipid-dyslipidemia-ui-controller.js"></script>
+</body>
+
+</html>

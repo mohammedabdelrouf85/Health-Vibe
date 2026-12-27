@@ -65,3 +65,30 @@ jobs:
         run: |
           npm run smoke:staging -- --dry-run
           npm run smoke:prod -- --dry-run
+
+  a11y:
+    name: Accessibility & Color Contrast (axe-core)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install Root Dependencies
+        run: npm ci
+
+      - name: Run axe-core color-contrast matrix (dark/light × ar/en)
+        run: npm run audit:a11y:ci
+
+      - name: Upload Accessibility Audit Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-audit-report
+          path: output/accessibility-audit.md
+          if-no-files-found: ignore

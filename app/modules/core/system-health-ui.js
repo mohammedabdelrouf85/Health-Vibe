@@ -188,7 +188,7 @@
         const bg = isUp ? '#d1fae5' : (isDeg ? '#fef3c7' : '#fee2e2');
         const color = isUp ? '#065f46' : (isDeg ? '#92400e' : '#991b1b');
         const text = isUp ? 'متصل ونشط (UP)' : (isDeg ? 'تدهور تشغيلي (DEGRADED)' : 'معطل (DOWN)');
-        return `<span style="background:${bg}; color:${color}; padding:4px 12px; border-radius:14px; font-size:11px; font-weight:700;">${text}</span>`;
+        return `<span style="background:${bg}; color:${color}; padding:4px 12px; border-radius:14px; font-size:var(--font-size-label, 12px); font-weight:700;">${text}</span>`;
       };
 
       this.container.innerHTML = `
@@ -239,7 +239,7 @@
                 <div>المحرك السحابي: <code>${db.dialect || 'unknown'}</code></div>
                 <div>زمن الاستجابة: <strong>${db.latency_ms || 0} ms</strong></div>
                 <div>حجم مجمّع الاتصالات: <strong>${db.pool_size ?? 'N/A'}</strong> (المتاح: ${db.pool_checked_in ?? 'N/A'}, النشط: ${db.pool_checked_out ?? 'N/A'})</div>
-                ${db.error ? `<div style="color:#dc2626; font-size:11px; margin-top:4px;">تنبيه: ${db.error}</div>` : ''}
+                ${db.error ? `<div style="color:#dc2626; font-size:var(--font-size-label, 12px); margin-top:4px;">تنبيه: ${db.error}</div>` : ''}
               </div>
             </div>
 
@@ -258,7 +258,7 @@
                 <div>الإحماء التوليفي (JIT): <strong>${ml.is_warmed_up ? 'مكتمل بنجاح' : 'قيد التسخين (Warming Up)'}</strong></div>
                 <div>النزاهة التشفيرية: <code>${ml.cryptographic_integrity || 'verified'}</code></div>
                 <div>البصمة بالذاكرة: <strong>${ml.memory_footprint_mb || 0} MB</strong> (متوسط الاستدلال: ${ml.avg_inference_latency_ms || 0}ms)</div>
-                ${ml.error ? `<div style="color:#dc2626; font-size:11px; margin-top:4px;">تنبيه: ${ml.error}</div>` : ''}
+                ${ml.error ? `<div style="color:#dc2626; font-size:var(--font-size-label, 12px); margin-top:4px;">تنبيه: ${ml.error}</div>` : ''}
               </div>
             </div>
 
@@ -277,7 +277,7 @@
                 <div>معيار التشفير: <strong>${storage.encryption_standard || 'NIST SP 800-38D AES-256-GCM'}</strong></div>
                 <div>مطابقة القوانين: <strong>${storage.compliance || 'قانون حماية البيانات 151 لسنة 2020'}</strong></div>
                 <div>دورة القراءة/الكتابة/الفك: <strong>${storage.read_write_verified ? 'تم التحقق بنجاح' : 'غير مؤكد'}</strong></div>
-                ${storage.error ? `<div style="color:#dc2626; font-size:11px; margin-top:4px;">تنبيه: ${storage.error}</div>` : ''}
+                ${storage.error ? `<div style="color:#dc2626; font-size:var(--font-size-label, 12px); margin-top:4px;">تنبيه: ${storage.error}</div>` : ''}
               </div>
             </div>
           </div>

@@ -1103,7 +1103,7 @@
       for (const [key, val] of Object.entries(attributions)) {
         const pct = Math.round(Number(val) * 100);
         attrChips += `
-          <span class="hv-attr-chip" style="display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: 11px; color: #334155; margin-left: 6px; margin-bottom: 6px;">
+          <span class="hv-attr-chip" style="display: inline-block; background: #f1f5f9; padding: 4px 10px; border-radius: 12px; font-size: var(--font-size-label, 12px); color: #334155; margin-left: 6px; margin-bottom: 6px;">
             ${key}: <strong>+${pct}%</strong>
           </span>
         `;
@@ -1168,10 +1168,10 @@
               </div>
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-              <span style="font-size: 11px; padding: 4px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 500;">
+              <span style="font-size: var(--font-size-label, 12px); padding: 4px 8px; border-radius: 6px; background: #e0f2fe; color: #0369a1; font-weight: 500;">
                 %PDF-1.4 RFC Compliant
               </span>
-              <span class="hv-badge-mobile-sla" style="font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #dcfce7; color: #15803d; font-weight: 600;">
+              <span class="hv-badge-mobile-sla" style="font-size: var(--font-size-label, 12px); padding: 2px 8px; border-radius: 6px; background: #dcfce7; color: #15803d; font-weight: 600;">
                 📶 مهيأ للموبايل &lt; 300KB
               </span>
             </div>
@@ -1188,7 +1188,7 @@
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <span>البصمة المشفرة (SHA-256):</span>
-              <code style="font-size: 11px; background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${sha256.slice(0, 16)}...</code>
+              <code style="font-size: var(--font-size-label, 12px); background: #e2e8f0; padding: 2px 6px; border-radius: 4px;">${sha256.slice(0, 16)}...</code>
             </div>
           </div>
 
@@ -1290,7 +1290,7 @@
           <div style="height: 6px; width: 100%; background: #e0f2fe; border-radius: 3px; overflow: hidden; margin-bottom: 6px;">
             <div class="hv-pdf-progress-bar" style="height: 100%; width: ${percent}%; background: #0284c7; border-radius: 3px; transition: width 0.2s ease;"></div>
           </div>
-          <div class="hv-pdf-progress-stats" style="display: flex; justify-content: space-between; font-size: 11px; color: #0284c7;">
+          <div class="hv-pdf-progress-stats" style="display: flex; justify-content: space-between; font-size: var(--font-size-label, 12px); color: #0284c7;">
             <span>📶 شبكة الموبايل (حد أقصى &lt; 300KB)</span>
             <span class="hv-pdf-progress-bytes">${kbLoaded} KB / ${kbTotal || 300} KB${speed}</span>
           </div>
@@ -1329,7 +1329,7 @@
               <div>
                 <strong style="display: block; font-size: 13px; margin-bottom: 2px;">${title}</strong>
                 <p style="margin: 0; font-size: 12px; line-height: 1.4; color: #7f1d1d;">${messageAr}</p>
-                <span style="display: inline-block; font-size: 10px; color: #b91c1c; opacity: 0.85; margin-top: 4px;">رمز الخطأ: ${code}</span>
+                <span style="display: inline-block; font-size: var(--font-size-label, 12px); color: #b91c1c; opacity: 0.85; margin-top: 4px;">رمز الخطأ: ${code}</span>
               </div>
             </div>
             ${onRetry ? `
@@ -1366,12 +1366,12 @@
               <span style="font-size: 20px;">✅</span>
               <div>
                 <strong style="display: block; font-size: 13px;">تم تنزيل التقرير الطبي المعتمد بنجاح</strong>
-                <span style="font-size: 11px; color: #15803d;">
+                <span style="font-size: var(--font-size-label, 12px); color: #15803d;">
                   الحجم: <strong>${sizeKb} KB</strong> (أقل من حد 300KB) | ${isCached ? '⚡ استدعاء فوري (0 ميجابايت مستهلكة من الباقة)' : `مدة النقل: ${durationS} ثانية`}
                 </span>
               </div>
             </div>
-            <span class="hv-badge-sla-ok" style="font-size: 11px; padding: 4px 8px; border-radius: 12px; background: #22c55e; color: #fff; font-weight: bold; white-space: nowrap;">
+            <span class="hv-badge-sla-ok" style="font-size: var(--font-size-label, 12px); padding: 4px 8px; border-radius: 12px; background: #22c55e; color: #fff; font-weight: bold; white-space: nowrap;">
               SLA &lt; 300KB ✓
             </span>
           </div>
@@ -1428,7 +1428,7 @@
         const bg = up ? '#d1fae5' : (deg ? '#fef3c7' : '#fee2e2');
         const color = up ? '#065f46' : (deg ? '#92400e' : '#991b1b');
         const text = up ? 'نشط ويعمل (UP)' : (deg ? 'تدهور جزئي (DEGRADED)' : 'معطل (DOWN)');
-        return `<span style="background:${bg}; color:${color}; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700;">${text}</span>`;
+        return `<span style="background:${bg}; color:${color}; padding:3px 10px; border-radius:12px; font-size:var(--font-size-label, 12px); font-weight:700;">${text}</span>`;
       };
 
       container.innerHTML = `

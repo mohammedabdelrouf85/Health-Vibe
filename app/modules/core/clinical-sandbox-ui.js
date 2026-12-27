@@ -173,7 +173,7 @@
                   <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary, #f1f5f9);">
                     ${isEn ? 'Clinical Staging Sandbox' : 'بيئة الاختبار السريري المعزولة (Clinical Staging Sandbox)'}
                   </h2>
-                  <span style="background: rgba(13, 148, 136, 0.25); color: #2dd4bf; border: 1px solid #0d9488; font-size: 11px; padding: 2px 10px; border-radius: 20px; font-weight: 700;">
+                  <span style="background: rgba(13, 148, 136, 0.25); color: #2dd4bf; border: 1px solid #0d9488; font-size: var(--font-size-label, 12px); padding: 2px 10px; border-radius: 20px; font-weight: 700;">
                     ${isEn ? 'ISOLATED ENVIRONMENT' : 'بيئة معزولة 100%'}
                   </span>
                 </div>
@@ -187,7 +187,7 @@
               <!-- PHI Protection Compliance Badge -->
               <div style="display: flex; align-items: center; gap: 8px; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 14px; border-radius: 10px;">
                 <span style="font-size: 16px;">🛡️</span>
-                <div style="font-size: 11px; line-height: 1.3;">
+                <div style="font-size: var(--font-size-label, 12px); line-height: 1.3;">
                   <div style="font-weight: 700; color: #38bdf8;">حماية البيانات (قانون 151/2020)</div>
                   <div style="color: #64748b;">حظر شامل للبيانات التعريفية (Zero-PHI)</div>
                 </div>
@@ -233,7 +233,7 @@
                 <h3 style="margin: 0; font-size: 15px; font-weight: 700; color: #f8fafc;">
                   📝 مسودة القواعد والتوصيات المرشحة (Candidate Rules)
                 </h3>
-                <span style="font-size: 11px; color: #94a3b8;">JSON Schema</span>
+                <span style="font-size: var(--font-size-label, 12px); color: #94a3b8;">JSON Schema</span>
               </div>
               <p style="font-size: 12px; color: #94a3b8; margin-top: 0; margin-bottom: 10px;">
                 قم بتعديل شروط التقييم، الأوزان، أو صياغة التوصيات، ثم اضغط على "تشغيل المحاكاة" لاختبار الأثر السريري.
@@ -260,11 +260,11 @@
                   <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
                     <div>
                       <div style="font-size: 13px; font-weight: 700; color: #e2e8f0;">${escapeHtml(arch.name)}</div>
-                      <div style="font-size: 11px; color: #94a3b8; font-family: monospace;">
+                      <div style="font-size: var(--font-size-label, 12px); color: #94a3b8; font-family: monospace;">
                         SpO2: ${arch.vitals.spo2}% | RR: ${arch.vitals.respiratoryRate} | HR: ${arch.vitals.heartRate} | Temp: ${arch.vitals.temperatureC}°C
                       </div>
                     </div>
-                    <span style="font-size: 11px; padding: 2px 8px; border-radius: 6px; font-weight: 700; ${arch.baselineExpected.urgency === 'emergency' ? 'background: rgba(239,68,68,0.2); color: #f87171;' : arch.baselineExpected.urgency === 'urgent' ? 'background: rgba(245,158,11,0.2); color: #fbbf24;' : 'background: rgba(16,185,129,0.2); color: #34d399;'}">
+                    <span style="font-size: var(--font-size-label, 12px); padding: 2px 8px; border-radius: 6px; font-weight: 700; ${arch.baselineExpected.urgency === 'emergency' ? 'background: rgba(239,68,68,0.2); color: #f87171;' : arch.baselineExpected.urgency === 'urgent' ? 'background: rgba(245,158,11,0.2); color: #fbbf24;' : 'background: rgba(16,185,129,0.2); color: #34d399;'}">
                       ${arch.baselineExpected.urgency.toUpperCase()}
                     </span>
                   </div>

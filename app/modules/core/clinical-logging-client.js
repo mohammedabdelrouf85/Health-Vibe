@@ -1,6 +1,6 @@
 /**
  * Health Vibe AI - Dual-Stream Medical Logging & Zero-PHI Client SDK
- * Benchmarked to Docus AI Medical Platform & Egyptian Data Protection Law 151/2020
+ * Benchmarked to Health Vibe AI Clinical Governance Standard & Egyptian Data Protection Law 151/2020
  *
  * Responsibilities:
  * 1. UI Progress State Management for Compliance & Audit Inspection.
@@ -99,7 +99,7 @@ class ClinicalLoggingClient {
         statutoryFramework: [
           'Egyptian Personal Data Protection Law No. 151 of 2020 (Articles 3, 5, 12, 13)',
           'HIPAA § 164.312(b) Audit Controls & Security Rule',
-          'Docus AI Medical Platform Benchmark'
+          'Health Vibe AI Clinical Governance Standard'
         ],
         isSimulated: true
       };

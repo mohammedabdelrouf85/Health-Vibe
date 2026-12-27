@@ -803,10 +803,10 @@
       const modalIsLowPower = (profile.hardware && (profile.hardware.isBudgetHardware || profile.hardware.isLowBandwidth)) || Boolean(profile.isLowPowerMode);
 
       const syncBadge = this.syncState === 'SYNCED'
-        ? '<span style="color:#4ade80;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:99px;font-size:11px;">متزامن ✔</span>'
+        ? '<span style="color:#4ade80;background:rgba(34,197,94,0.15);padding:2px 8px;border-radius:99px;font-size:var(--font-size-label, 12px);">متزامن ✔</span>'
         : this.syncState === 'OFFLINE'
-        ? '<span style="color:#fbbf24;background:rgba(245,158,11,0.15);padding:2px 8px;border-radius:99px;font-size:11px;">بدون اتصال ⚡</span>'
-        : '<span style="color:#38bdf8;background:rgba(56,189,248,0.15);padding:2px 8px;border-radius:99px;font-size:11px;">توافقية محلية</span>';
+        ? '<span style="color:#fbbf24;background:rgba(245,158,11,0.15);padding:2px 8px;border-radius:99px;font-size:var(--font-size-label, 12px);">بدون اتصال ⚡</span>'
+        : '<span style="color:#38bdf8;background:rgba(56,189,248,0.15);padding:2px 8px;border-radius:99px;font-size:var(--font-size-label, 12px);">توافقية محلية</span>';
 
       overlay.innerHTML = `
         <div class="hv-device-modal-card">

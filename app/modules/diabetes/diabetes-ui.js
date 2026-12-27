@@ -80,37 +80,37 @@
               <!-- Fasting Blood Glucose -->
               <div class="hv-input-group" style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <label for="dbt-fbg" style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-                  سكر صائم (FBG) <span style="font-size: 11px; color: #64748b;">(صيام 8 ساعات)</span>
+                  سكر صائم (FBG) <span style="font-size: var(--font-size-label, 12px); color: #64748b;">(صيام 8 ساعات)</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <input type="number" id="dbt-fbg" step="0.1" min="20" max="1000" placeholder="مثال: 95" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-weight: 600;" />
                   <span style="font-size: 12px; color: #64748b; white-space: nowrap;">mg/dL</span>
                 </div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">طبيعي: 70-99 | سكري: ≥126</div>
+                <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">طبيعي: 70-99 | سكري: ≥126</div>
               </div>
 
               <!-- Postprandial Glucose -->
               <div class="hv-input-group" style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <label for="dbt-ppg" style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-                  سكر فاطر (PPG) <span style="font-size: 11px; color: #64748b;">(بعد الأكل بساعتين)</span>
+                  سكر فاطر (PPG) <span style="font-size: var(--font-size-label, 12px); color: #64748b;">(بعد الأكل بساعتين)</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <input type="number" id="dbt-ppg" step="0.1" min="20" max="1000" placeholder="مثال: 135" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-weight: 600;" />
                   <span style="font-size: 12px; color: #64748b; white-space: nowrap;">mg/dL</span>
                 </div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">طبيعي: &lt;140 | سكري: ≥200</div>
+                <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">طبيعي: &lt;140 | سكري: ≥200</div>
               </div>
 
               <!-- HbA1c -->
               <div class="hv-input-group" style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0;">
                 <label for="dbt-hba1c" style="display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px;">
-                  السكر التراكمي (HbA1c) <span style="font-size: 11px; color: #64748b;">(متوسط 3 شهور)</span>
+                  السكر التراكمي (HbA1c) <span style="font-size: var(--font-size-label, 12px); color: #64748b;">(متوسط 3 شهور)</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <input type="number" id="dbt-hba1c" step="0.1" min="3" max="22" placeholder="مثال: 6.2" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-weight: 600;" />
                   <span style="font-size: 12px; color: #64748b; white-space: nowrap;">%</span>
                 </div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">طبيعي: &lt;5.7% | سكري: ≥6.5%</div>
+                <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">طبيعي: &lt;5.7% | سكري: ≥6.5%</div>
               </div>
 
               <!-- Random Glucose -->
@@ -122,7 +122,7 @@
                   <input type="number" id="dbt-random-bg" step="0.1" min="20" max="1000" placeholder="مثال: 120" style="width: 100%; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; font-weight: 600;" />
                   <span style="font-size: 12px; color: #64748b; white-space: nowrap;">mg/dL</span>
                 </div>
-                <div style="font-size: 11px; color: #64748b; margin-top: 4px;">≥200 mg/dL مع أعراض = تشخيص</div>
+                <div style="font-size: var(--font-size-label, 12px); color: #64748b; margin-top: 4px;">≥200 mg/dL مع أعراض = تشخيص</div>
               </div>
 
             </div>
@@ -245,7 +245,7 @@
               <h3 style="font-size: 16px; color: #1e3a8a; margin: 0; font-weight: 800; display: flex; align-items: center; gap: 8px;">
                 👨‍⚕️ مساحة اعتماد ومراجعة استشاري الباطنة والغدد (Specialist Sign-off)
               </h3>
-              <span style="font-size: 11px; background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 6px; font-weight: 700;">
+              <span style="font-size: var(--font-size-label, 12px); background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 6px; font-weight: 700;">
                 قانون المسؤولية الطبية
               </span>
             </div>
@@ -433,7 +433,7 @@
               </span>
             </div>
             <div style="font-size: 12.5px; color: #475569; margin-bottom: 4px;">${neuro.label_ar || ''}</div>
-            <div style="font-size: 11.5px; color: #64748b;">${neuro.recommendation_ar || ''}</div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b;">${neuro.recommendation_ar || ''}</div>
           </div>
 
           <!-- Nephropathy Card -->
@@ -445,7 +445,7 @@
               </span>
             </div>
             <div style="font-size: 12.5px; color: #475569; margin-bottom: 4px;">${neph.label_ar || ''}</div>
-            <div style="font-size: 11.5px; color: #64748b;">${neph.recommendation_ar || ''}</div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b;">${neph.recommendation_ar || ''}</div>
           </div>
 
           <!-- Foot Risk Card -->
@@ -457,7 +457,7 @@
               </span>
             </div>
             <div style="font-size: 12.5px; color: #475569; margin-bottom: 4px;">${foot.label_ar || ''}</div>
-            <div style="font-size: 11.5px; color: #64748b;">${foot.action_ar || ''}</div>
+            <div style="font-size: var(--font-size-label, 12px); color: #64748b;">${foot.action_ar || ''}</div>
           </div>
         </div>
 
@@ -467,7 +467,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
             <div style="display: flex; align-items: center; gap: 6px;">
               <span style="font-size: 14px; font-weight: 800; color: #166534;">🤖 تقييم الذكاء الاصطناعي المعاير (AI Calibrated Risk Model)</span>
-              <span style="font-size: 11px; background: #dcfce7; color: #15803d; font-weight: 700; padding: 2px 8px; border-radius: 6px;">AUC 0.985 | ECE &lt; 0.05</span>
+              <span style="font-size: var(--font-size-label, 12px); background: #dcfce7; color: #15803d; font-weight: 700; padding: 2px 8px; border-radius: 6px;">AUC 0.985 | ECE &lt; 0.05</span>
             </div>
             <span style="font-size: 13px; font-weight: 800; color: #166534;">احتمالية الخطورة: ${Math.round((assessment.ml_risk_evaluation.risk_probability || 0) * 100)}%</span>
           </div>
@@ -476,14 +476,14 @@
             <strong>النمط الأيضي المتوقع:</strong> ${assessment.ml_risk_evaluation.predicted_glycemic_phenotype_ar || ''}
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; font-size: 11.5px; color: #166534; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid #dcfce7; margin-bottom: 8px;">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; font-size: var(--font-size-label, 12px); color: #166534; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid #dcfce7; margin-bottom: 8px;">
             <div>متوسط الجلوكوز (eAG): <strong>${assessment.ml_risk_evaluation.estimated_average_glucose_mgdl || '--'} mg/dL</strong></div>
             <div>التذبذب السكري (Gap): <strong>${assessment.ml_risk_evaluation.glycemic_variability_index || 0} mg/dL</strong></div>
             <div>خطر الاعتلال العصبي (5 سنين): <strong>${Math.round((assessment.ml_risk_evaluation.complications_projections?.neuropathy_5yr_risk || 0) * 100)}%</strong></div>
             <div>خطر اعتلال الكلى (5 سنين): <strong>${Math.round((assessment.ml_risk_evaluation.complications_projections?.nephropathy_5yr_risk || 0) * 100)}%</strong></div>
           </div>
 
-          <div style="font-size: 11px; color: #15803d; font-style: italic;">
+          <div style="font-size: var(--font-size-label, 12px); color: #15803d; font-style: italic;">
             المسار السريري: ${assessment.ml_risk_evaluation.recommended_clinical_path || ''}
           </div>
         </div>

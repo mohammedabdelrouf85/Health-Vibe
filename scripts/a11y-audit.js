@@ -11,6 +11,11 @@ function findBrowserExecutable() {
   const candidates = [
     process.env.CHROME_PATH,
     process.env.PUPPETEER_EXECUTABLE_PATH,
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
@@ -63,10 +68,12 @@ async function run() {
 
   if (!fs.existsSync(outputDir)) fs.mkdirSync(outputDir, { recursive: true });
 
+  const failOnContrast = process.argv.includes("--fail-on-contrast") || process.env.CI === "true";
+
   const browser = await puppeteer.launch({
     executablePath,
     headless: "new",
-    args: ["--allow-file-access-from-files", "--disable-web-security"]
+    args: ["--no-sandbox", "--disable-setuid-sandbox", "--allow-file-access-from-files", "--disable-web-security"]
   });
 
   const page = await browser.newPage();
@@ -83,6 +90,78 @@ async function run() {
         values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
       }
     });
+  });
+
+  // Matrix color-contrast audit across themes (dark/light), languages (ar/en), and key screens
+  const contrastMatrix = await page.evaluate(async () => {
+    const themes = ["dark", "light"];
+    const langs = ["ar", "en"];
+    const screens = ["publicSite", "screen-patient", "screen-consent", "screen-appointments", "screen-feedback", "screen-history"];
+    const findings = [];
+
+    const setState = (theme, lang, screenId) => {
+      const html = document.documentElement;
+      const body = document.body;
+      html.classList.toggle("hv-theme-dark", theme === "dark");
+      html.classList.toggle("hv-theme-light", theme === "light");
+      body.classList.toggle("dark", theme === "dark");
+      if (window.i18n && typeof window.i18n.setLanguage === "function") {
+        window.i18n.setLanguage(lang, true, { persist: false });
+      } else {
+        html.lang = lang;
+        html.dir = lang === "ar" ? "rtl" : "ltr";
+      }
+      const pub = document.getElementById("publicSite");
+      const appShell = document.getElementById("appShell") || document.querySelector(".app-shell");
+      if (screenId === "publicSite") {
+        html.classList.remove("hv-has-session");
+        if (pub) {
+          pub.classList.remove("is-hidden");
+          pub.hidden = false;
+          pub.style.display = "block";
+        }
+        if (appShell) appShell.style.display = "none";
+      } else {
+        html.classList.add("hv-has-session");
+        if (pub) {
+          pub.classList.add("is-hidden");
+          pub.style.display = "none";
+        }
+        if (appShell) {
+          appShell.hidden = false;
+          appShell.style.display = "";
+        }
+        document.querySelectorAll(".screen").forEach((el) => {
+          el.classList.toggle("active", el.id === screenId);
+          el.style.display = el.id === screenId ? "block" : "none";
+        });
+      }
+    };
+
+    for (const theme of themes) {
+      for (const lang of langs) {
+        for (const screenId of screens) {
+          setState(theme, lang, screenId);
+          const target = document.getElementById(screenId);
+          if (!target) continue;
+          const res = await window.axe.run(target, {
+            runOnly: { type: "rule", values: ["color-contrast"] }
+          });
+          for (const v of res.violations) {
+            for (const node of v.nodes) {
+              findings.push({
+                theme,
+                lang,
+                screenId,
+                target: node.target.join(", "),
+                summary: node.failureSummary ? node.failureSummary.replace(/\s+/g, " ").trim() : "color-contrast violation"
+              });
+            }
+          }
+        }
+      }
+    }
+    return findings;
   });
 
   const customChecks = await page.evaluate(() => {
@@ -155,6 +234,16 @@ async function run() {
     });
   });
 
+  lines.push("", "## Color-Contrast Matrix (dark/light × ar/en × key screens)", "");
+  if (contrastMatrix.length) {
+    lines.push(`Axe reported ${contrastMatrix.length} color-contrast violation node(s) across the theme/language/screen matrix.`);
+    contrastMatrix.slice(0, 50).forEach((item) => {
+      lines.push(`- [${item.theme}/${item.lang}/${item.screenId}] \`${item.target}\`: ${item.summary}`);
+    });
+  } else {
+    lines.push("Axe reported 0 color-contrast violations across dark/light × ar/en on all audited screens.");
+  }
+
   lines.push("", "## Custom Checks", "");
   customChecks.forEach((check) => {
     lines.push(`- ${check.pass ? "PASS" : "REVIEW"}: ${check.message}`);
@@ -179,7 +268,12 @@ async function run() {
 
   fs.writeFileSync(reportPath, `${lines.join("\n")}\n`, "utf8");
 
-  if (axeResults.violations.length || customChecks.some((check) => !check.pass)) {
+  if (failOnContrast && contrastMatrix.length) {
+    console.error(`Accessibility audit FAILED: ${contrastMatrix.length} color-contrast violation(s). Report: ${reportPath}`);
+    process.exit(1);
+  }
+
+  if (axeResults.violations.length || contrastMatrix.length || customChecks.some((check) => !check.pass)) {
     console.log(`Accessibility audit completed with review items. Report: ${reportPath}`);
   } else {
     console.log(`Accessibility audit passed automated checks. Report: ${reportPath}`);

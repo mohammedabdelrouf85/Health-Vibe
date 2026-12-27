@@ -1,0 +1,524 @@
+/**
+ * Health Vibe AI - Integrated Cardiovascular Risk Assessment Stylesheet
+ * File: app/modules/cardiovascular-risk/cardiovascular-risk.css
+ *
+ * Cardiology-grade high-contrast RTL clinical design system:
+ * 5-Tier ASCVD/SCORE2 ladder, complication meters, XAI bars, counterfactual cards,
+ * responsive mobile layout, and print-ready official medical certificate.
+ */
+
+:root {
+  --cv-primary: #991b1b;
+  --cv-primary-dark: #7f1d1d;
+  --cv-gold: #d97706;
+  --cv-navy: #0f172a;
+  --cv-low: #10b981;
+  --cv-borderline: #eab308;
+  --cv-intermediate: #f97316;
+  --cv-high: #dc2626;
+  --cv-very-high: #881337;
+  --cv-border: #e2e8f0;
+  --cv-radius: 12px;
+  --cv-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+}
+
+.hv-cv-container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  direction: rtl;
+  color: #0f172a;
+}
+
+/* Header Banner */
+.hv-cv-header-card {
+  background: linear-gradient(135deg, #0f172a 0%, #3b0a18 52%, #1e1b4b 100%);
+  border-radius: 16px;
+  padding: 28px 24px;
+  color: #f8fafc;
+  margin-bottom: 24px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hv-cv-header-title {
+  font-size: 24px;
+  font-weight: 900;
+  margin: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hv-cv-header-sub {
+  font-size: 14px;
+  color: #cbd5e1;
+  margin: 0;
+  line-height: 1.65;
+  max-width: 780px;
+}
+
+.hv-cv-badge-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.hv-cv-chip {
+  font-size: var(--font-size-label, 12px);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.hv-cv-chip-crimson { background: rgba(248, 113, 113, 0.2); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.35); }
+.hv-cv-chip-gold { background: rgba(251, 191, 36, 0.18); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35); }
+.hv-cv-chip-teal { background: rgba(45, 212, 191, 0.18); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.35); }
+
+/* 3-Screen Executive Tab Bar */
+.hv-cv-tabs {
+  display: flex;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 6px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  border: 1px solid #cbd5e1;
+}
+
+.hv-cv-tab-btn {
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.hv-cv-tab-btn.active {
+  background: #ffffff;
+  color: var(--cv-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.hv-cv-tab-btn:hover:not(.active) {
+  color: #0f172a;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+/* Screens */
+.hv-cv-screen {
+  display: none;
+}
+
+.hv-cv-screen.active {
+  display: block;
+  animation: cvFadeIn 0.25s ease-in-out;
+}
+
+@keyframes cvFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Glassmorphic Clinical Cards */
+.hv-cv-card {
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--cv-radius);
+  border: 1px solid var(--cv-border);
+  box-shadow: var(--cv-shadow);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.hv-cv-section-heading {
+  font-size: 17px;
+  font-weight: 800;
+  color: #1e293b;
+  margin: 0 0 16px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
+}
+
+/* 5-Tier ASCVD / SCORE2 Risk Spectrum Ladder */
+.hv-cv-tier-ladder {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.hv-cv-tier-pill {
+  border-radius: 10px;
+  padding: 10px 8px;
+  text-align: center;
+  border: 2px solid transparent;
+  background: #f8fafc;
+  opacity: 0.72;
+  transition: all 0.22s ease;
+}
+
+.hv-cv-tier-pill.active-tier {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+}
+
+.hv-cv-tier-pill[data-tier="LOW_RISK"] { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+.hv-cv-tier-pill[data-tier="LOW_RISK"].active-tier { border-color: #10b981; background: #d1fae5; }
+
+.hv-cv-tier-pill[data-tier="BORDERLINE_RISK"] { border-color: #fde68a; background: #fefce8; color: #854d0e; }
+.hv-cv-tier-pill[data-tier="BORDERLINE_RISK"].active-tier { border-color: #eab308; background: #fef9c3; }
+
+.hv-cv-tier-pill[data-tier="INTERMEDIATE_RISK"] { border-color: #fed7aa; background: #fff7ed; color: #9a3412; }
+.hv-cv-tier-pill[data-tier="INTERMEDIATE_RISK"].active-tier { border-color: #f97316; background: #ffedd5; }
+
+.hv-cv-tier-pill[data-tier="HIGH_RISK"] { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+.hv-cv-tier-pill[data-tier="HIGH_RISK"].active-tier { border-color: #dc2626; background: #fee2e2; }
+
+.hv-cv-tier-pill[data-tier="VERY_HIGH_RISK"] { border-color: #fda4af; background: #fff1f2; color: #881337; }
+.hv-cv-tier-pill[data-tier="VERY_HIGH_RISK"].active-tier { border-color: #9f1239; background: #ffe4e6; animation: cvPulseAlert 1.8s infinite; }
+
+.hv-cv-tier-name {
+  font-size: 12px;
+  font-weight: 800;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.hv-cv-tier-range {
+  font-size: var(--font-size-label, 12px);
+  font-weight: 700;
+  direction: ltr;
+  display: inline-block;
+}
+
+/* Grids & Inputs */
+.hv-cv-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.hv-cv-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.hv-cv-input-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.hv-cv-input-box:focus-within {
+  border-color: var(--cv-primary);
+  box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12);
+  background: #ffffff;
+}
+
+.hv-cv-label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.hv-cv-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hv-cv-input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.hv-cv-unit {
+  font-size: var(--font-size-label, 12px);
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Checkboxes & Red Flags */
+.hv-cv-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+}
+
+.hv-cv-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.hv-cv-check-card.red-flag {
+  border-right: 4px solid #dc2626;
+  background: #fffafb;
+}
+
+.hv-cv-check-card input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cv-primary);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.hv-cv-check-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.hv-cv-check-desc {
+  font-size: var(--font-size-label, 12px);
+  color: #64748b;
+  line-height: 1.45;
+}
+
+/* Buttons */
+.hv-cv-actions-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.hv-cv-btn-primary {
+  background: var(--cv-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 26px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.hv-cv-btn-primary:hover {
+  background: var(--cv-primary-dark);
+}
+
+.hv-cv-btn-secondary {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px 18px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: inherit;
+}
+
+.hv-cv-btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+/* Alerts & Results */
+.hv-cv-results-card {
+  background: #ffffff;
+  border-radius: var(--cv-radius);
+  border: 2px solid #e2e8f0;
+  padding: 24px;
+  margin-top: 24px;
+  box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.12);
+}
+
+.hv-cv-emergency-alert {
+  background: #fef2f2;
+  border: 2px solid #dc2626;
+  border-radius: 10px;
+  padding: 16px 18px;
+  color: #991b1b;
+  margin-bottom: 18px;
+  line-height: 1.65;
+  animation: cvPulseAlert 1.8s infinite;
+}
+
+@keyframes cvPulseAlert {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+  70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+/* Complication Bars, XAI & Counterfactual Cards */
+.hv-cv-comp-bar-track {
+  background: #e2e8f0;
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.hv-cv-comp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.hv-cv-counterfactual-card {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+/* Review Workspace & Printable Certificate */
+.hv-cv-review-card {
+  background: #f8fafc;
+  border: 2px solid #fecaca;
+  border-radius: var(--cv-radius);
+  padding: 24px;
+  margin-top: 18px;
+}
+
+.hv-cv-cert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.hv-cv-certificate {
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: 12px;
+  padding: 34px 30px;
+  color: #0f172a;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+.hv-cv-cert-header {
+  border-bottom: 3px double #0f172a;
+  padding-bottom: 16px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hv-cv-cert-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+}
+
+.hv-cv-cert-table th,
+.hv-cv-cert-table td {
+  border: 1px solid #cbd5e1;
+  padding: 9px 12px;
+  text-align: right;
+}
+
+.hv-cv-cert-table th {
+  background: #f1f5f9;
+  font-weight: 800;
+}
+
+.hv-cv-cert-footer {
+  margin-top: 28px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.hv-cv-stamp {
+  border: 2px dashed var(--cv-primary);
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-align: center;
+  color: var(--cv-primary-dark);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* Responsive Mobile Layout */
+@media (max-width: 768px) {
+  .hv-cv-container { padding: 14px 10px; }
+  .hv-cv-header-card { padding: 18px 14px; }
+  .hv-cv-header-title { font-size: 20px; }
+  .hv-cv-tabs { flex-direction: column; }
+  .hv-cv-tab-btn { width: 100%; justify-content: flex-start; }
+  .hv-cv-tier-ladder { grid-template-columns: repeat(2, 1fr); }
+  .hv-cv-grid-3, .hv-cv-grid-4, .hv-cv-checklist-grid { grid-template-columns: 1fr; }
+  .hv-cv-actions-bar { flex-direction: column; }
+  .hv-cv-btn-primary, .hv-cv-btn-secondary { width: 100%; }
+  .hv-cv-cert-header, .hv-cv-cert-footer { flex-direction: column; align-items: flex-start; }
+}
+
+/* Print Stylesheet */
+@media print {
+  body { background: #ffffff !important; color: #000000 !important; }
+  .hv-cv-tabs, .hv-cv-header-card, .hv-cv-actions-bar, #btn-print-cv-report, #screen-input, #screen-review {
+    display: none !important;
+  }
+  #screen-report.hv-cv-screen { display: block !important; }
+  .hv-cv-certificate { border: none !important; box-shadow: none !important; padding: 0 !important; }
+}

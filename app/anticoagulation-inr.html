@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>متابعة مرضى السيولة وتحليل INR / D-Dimer | Health Vibe AI Egypt</title>
+  <meta name="description" content="منظومة متابعة مرضى السيولة وتحليل INR وD-Dimer في مصر: النطاقات الآمنة الشخصية (2.0-3.0 و2.5-3.5)، حساب نسبة الاستقرار TTR%، تنبيهات فورية عند الخروج عن النطاق الآمن وتفاعلات فيتامين ك والمضادات الحيوية وفق قانون 151 لسنة 2020.">
+  <link rel="canonical" href="https://healthvibe.ai/app/anticoagulation-inr.html">
+  <meta name="robots" content="index, follow">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="modules/anticoagulation-inr/anticoagulation-inr.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalWebPage",
+    "name": "متابعة مرضى السيولة وتحليل INR / D-Dimer — Health Vibe AI Egypt",
+    "inLanguage": "ar-EG",
+    "medicalAudience": {
+      "@type": "MedicalAudience",
+      "audienceType": "Patient"
+    }
+  }
+  </script>
+</head>
+
+<body style="background:#0b1120;color:#f8fafc;margin:0;padding:0;">
+  <div class="hv-inr-container">
+
+    <!-- Executive Header -->
+    <header class="hv-inr-header-card">
+      <div>
+        <div class="hv-inr-badge-row">
+          <span class="hv-inr-chip hv-inr-chip-sky">متابعة مرضى السيولة (INR / D-Dimer &amp; TTR%)</span>
+          <span class="hv-inr-chip hv-inr-chip-emerald">ACCP / ASH • ESC 2019 Age-Adjusted D-Dimer</span>
+          <span class="hv-inr-chip hv-inr-chip-crimson">قانون 151 لسنة 2020</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:1.58rem;font-weight:800;">💉 متابعة مرضى السيولة وتحليل INR / D-Dimer والتنبيهات الفورية</h1>
+        <p style="margin:0;color:#cbd5e1;font-size:0.92rem;line-height:1.65;max-width:780px;">
+          سجّل نتائج تحليل INR وD-Dimer وتابع نسبة البقاء في النطاق الآمن (TTR%) مع طبيبك المختص، مع تنبيهات فورية عند الخروج عن النطاق الآمن، وفحص تقلبات فيتامين ك (الملوخية/الجرجير/السبانخ) والتفاعلات الدوائية.
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <a href="thrombosis-coagulation.html" class="hv-inr-btn-secondary" style="text-decoration:none;">🩸 وحدة التجلط (Wells/Caprini)</a>
+        <a href="pulmonary-fibrosis.html" class="hv-inr-btn-secondary" style="text-decoration:none;">🫁 التليف الرئوي (FVC)</a>
+        <a href="cardiovascular-risk.html" class="hv-inr-btn-secondary" style="text-decoration:none;">🫀 الخطر القلبي</a>
+        <a href="index.html" class="hv-inr-btn-secondary" style="text-decoration:none;">🏠 الرئيسية</a>
+      </div>
+    </header>
+
+    <!-- Emergency 123 Banner -->
+    <div class="hv-inr-emergency-bar" role="alert">
+      <span>🚨 تنبيه طوارئ: عند INR &gt;= 9.0 أو نزيف شديد غير متوقف أو قيء دموي أو براز أسود أو سقوط على الرأس/صداع مفاجئ حاد — اتصل بالإسعاف المصري <strong>123</strong> فوراً ولا تتناول جرعة السيولة.</span>
+      <span style="background:#ffffff;color:#7f1d1d;padding:4px 12px;border-radius:999px;font-weight:900;">طوارئ 123</span>
+    </div>
+
+    <!-- 3-Screen Tabs -->
+    <nav class="hv-inr-tabs" role="tablist" aria-label="شاشات متابعة مرضى السيولة">
+      <button id="tab-btn-input" class="hv-inr-tab-btn" role="tab" data-tab="input" aria-selected="true" aria-controls="screen-input">
+        🧪 الشاشة 1: تسجيل INR / D-Dimer ومؤشر النطاق الآمن
+      </button>
+      <button id="tab-btn-review" class="hv-inr-tab-btn" role="tab" data-tab="review" aria-selected="false" aria-controls="screen-review">
+        🩺 الشاشة 2: مراجعة الطبيب وتعديل الجرعة الأسبوعية
+      </button>
+      <button id="tab-btn-report" class="hv-inr-tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="screen-report">
+        📄 الشاشة 3: تقرير جدول الجرعات المعتمد والطباعة
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 1: LAB ENTRY, SAFE-ZONE METER & INTERACTION SCREENING          -->
+    <!-- ===================================================================== -->
+    <section id="screen-input" class="hv-inr-screen active" role="tabpanel" aria-labelledby="tab-btn-input">
+      <div class="hv-inr-grid-2">
+        <form id="inr-input-form" class="hv-inr-card" onsubmit="return false;">
+          <h2>1. دواعي السيولة والنطاق الآمن الشخصي</h2>
+          <div class="hv-inr-form-grid">
+            <div class="hv-inr-field"><label for="inr-patient-id">معرّف المريض</label><input id="inr-patient-id" type="text" value="PAT-INR-DEMO-01"></div>
+            <div class="hv-inr-field"><label for="inr-linked-thb-id">معرّف تقييم وحدة التجلط (اختياري)</label><input id="inr-linked-thb-id" type="text" placeholder="THB-..."></div>
+            <div class="hv-inr-field">
+              <label for="inr-indication">سبب العلاج بمسيل الدم</label>
+              <select id="inr-indication">
+                <option value="afib_stroke_prevention">الرجفان الأذيني والوقاية من السكتة (2.0 - 3.0)</option>
+                <option value="dvt_pe_treatment_or_prevention">علاج/وقاية الجلطة الوريدية أو الرئوية (2.0 - 3.0)</option>
+                <option value="mechanical_aortic_valve">صمام أورطي ميكانيكي (2.0 - 3.0)</option>
+                <option value="mechanical_mitral_valve">صمام ميترالي ميكانيكي (2.5 - 3.5)</option>
+                <option value="antiphospholipid_syndrome_aps">متلازمة APS (2.0 - 3.0)</option>
+                <option value="post_vte_d_dimer_surveillance">متابعة D-Dimer بعد إيقاف السيولة</option>
+              </select>
+            </div>
+            <div class="hv-inr-field">
+              <label for="inr-drug">الدواء الحالي</label>
+              <select id="inr-drug">
+                <option value="warfarin_marevan">وارفارين / ماريفان (Warfarin)</option>
+                <option value="doac_apixaban_rivaroxaban">مسيل فموي مباشر (Apixaban / Rivaroxaban)</option>
+                <option value="lmwh_enoxaparin">حقن LMWH (Enoxaparin / Clexane)</option>
+                <option value="none_post_treatment_surveillance">بدون سيولة (متابعة D-Dimer فقط)</option>
+              </select>
+            </div>
+            <div class="hv-inr-field"><label for="inr-target-min">الحد الأدنى الشخصي (اختياري)</label><input id="inr-target-min" type="number" step="0.1" placeholder="تلقائي"></div>
+            <div class="hv-inr-field"><label for="inr-target-max">الحد الأقصى الشخصي (اختياري)</label><input id="inr-target-max" type="number" step="0.1" placeholder="تلقائي"></div>
+            <div class="hv-inr-field"><label for="inr-weekly-dose">الجرعة الأسبوعية الحالية للوارفارين (ملجم)</label><input id="inr-weekly-dose" type="number" step="0.5" value="35"></div>
+            <div class="hv-inr-field"><label for="inr-age">السن (سنوات)</label><input id="inr-age" type="number" value="62" min="1" max="110"></div>
+          </div>
+
+          <h2 style="margin-top:16px;">2. نتائج التحاليل الحالية (INR &amp; D-Dimer)</h2>
+          <div class="hv-inr-form-grid">
+            <div class="hv-inr-field"><label for="inr-value">نتيجة تحليل INR الحالية</label><input id="inr-value" type="number" step="0.1" value="3.8"></div>
+            <div class="hv-inr-field"><label for="inr-ddimer">نتيجة تحليل D-Dimer (ng/mL FEU)</label><input id="inr-ddimer" type="number" placeholder="اختياري"></div>
+            <div class="hv-inr-field"><label for="inr-pt">زمن PT (ثانية — اختياري)</label><input id="inr-pt" type="number" step="0.1"></div>
+            <div class="hv-inr-field"><label for="inr-platelets">الصفائح الدموية (ألف/ميكرولتر)</label><input id="inr-platelets" type="number"></div>
+            <div class="hv-inr-field"><label for="inr-hb">الهيموجلوبين Hb (g/dL)</label><input id="inr-hb" type="number" step="0.1"></div>
+            <div class="hv-inr-field"><label for="inr-egfr">وظائف الكلى eGFR</label><input id="inr-egfr" type="number"></div>
+            <div class="hv-inr-field"><label for="inr-days-since">عدد الأيام منذ آخر تحليل سيولة</label><input id="inr-days-since" type="number" value="21"></div>
+          </div>
+
+          <h2 style="margin-top:16px;">3. أعراض النزيف أو التجلط والتفاعلات الغذائية والدوائية</h2>
+          <div class="hv-inr-check-grid">
+            <label class="hv-inr-check-item"><input id="chk-inr-major-bleed" type="checkbox"> نزيف نشط شديد (طوارئ 123)</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-intracranial" type="checkbox"> صداع مفاجئ شديد / سقوط على الرأس (123)</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-minor-bleed" type="checkbox"> كدمات متكررة أو نزيف لثة/أنف خفيف</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-leg-swell" type="checkbox"> تورم أو ألم جديد بإحدى الساقين</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-dyspnea" type="checkbox"> ضيق تنفس مفاجئ أو ألم بالصدر</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-missed-dose" type="checkbox"> نسيان أو مضاعفة جرعة آخر أسبوع</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-vitk-diet" type="checkbox"> تغيّر مفاجئ بالخضروات الورقية (ملوخية/سبانخ/جرجير)</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-antibiotics" type="checkbox"> بدء مضادات حيوية أو أدوية متداخلة مع الوارفارين</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-nsaids" type="checkbox"> تناول مسكنات NSAIDs أو أسبرين بدون إذن الطبيب</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-pregnant" type="checkbox"> حمل حالي (يُحظر الوارفارين Category X)</label>
+            <label class="hv-inr-check-item"><input id="chk-inr-surgery-14d" type="checkbox"> عملية جراحية أو خلع أسنان خلال 14 يوماً</label>
+          </div>
+
+          <label class="hv-inr-check-item" style="margin-top:14px;border-color:rgba(56,189,248,0.5);">
+            <input id="chk-inr-consent" type="checkbox" checked>
+            <span>أوافق على معالجة بيانات متابعة السيولة وتحاليل INR/D-Dimer وفق القانون المصري رقم 151 لسنة 2020 (HealthVibe-INR-DDimer-Monitoring-Consent-v1.0).</span>
+          </label>
+
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-inr-submit" type="button" class="hv-inr-btn-primary">💉 تسجيل القراءة وفحص النطاق الآمن وإرسال للطبيب</button>
+            <span id="inr-submit-status" style="font-size:0.86rem;color:#fcd34d;"></span>
+          </div>
+        </form>
+
+        <!-- Live Safe-Zone Gauge Column -->
+        <div>
+          <div class="hv-inr-card">
+            <h2>🎯 مؤشر النطاق الآمن الفوري لـ INR</h2>
+            <div id="inr-live-zone-banner" style="padding:12px 14px;border-radius:12px;border-right:5px solid #10b981;margin-bottom:14px;"></div>
+          </div>
+          <div class="hv-inr-card" style="background:#ffffff;color:#0f172a;">
+            <h3 style="color:#0f172a;">📈 شريط النطاق العلاجي الآمن (SVG)</h3>
+            <div id="inr-live-svg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 2: PHYSICIAN DOSE ADJUSTMENT & XAI STEWARDSHIP WORKSPACE       -->
+    <!-- ===================================================================== -->
+    <section id="screen-review" class="hv-inr-screen" role="tabpanel" aria-labelledby="tab-btn-review">
+      <div class="hv-inr-grid-2">
+        <div class="hv-inr-card">
+          <h2>🩺 مراجعة الطبيب المختص — اعتماد تعديل الجرعة الأسبوعية</h2>
+          <div class="hv-inr-form-grid">
+            <div class="hv-inr-field"><label for="rev-inr-log-id">معرّف قراءة السيولة</label><input id="rev-inr-log-id" type="text" placeholder="INR-..."></div>
+            <div class="hv-inr-field"><label for="rev-inr-doctor-name">اسم الاستشاري</label><input id="rev-inr-doctor-name" type="text" value="د. حاتم السعيد — استشاري أمراض القلب وعيادة السيولة"></div>
+            <div class="hv-inr-field">
+              <label for="rev-inr-role">التخصص المرخص (RBAC)</label>
+              <select id="rev-inr-role">
+                <option value="cardiologist">استشاري أمراض القلب (Cardiologist)</option>
+                <option value="hematologist">استشاري أمراض الدم (Hematologist)</option>
+                <option value="vascular_surgeon">استشاري جراحة الأوعية (Vascular Surgeon)</option>
+                <option value="internal_medicine_physician">استشاري الباطنة (Internal Medicine)</option>
+                <option value="emergency_medicine_physician">استشاري الطوارئ (Emergency Medicine)</option>
+                <option value="family_medicine_physician">استشاري طب الأسرة (Family Medicine)</option>
+                <option value="obstetrician_gynecologist">استشاري النساء والتوليد (OB/GYN)</option>
+              </select>
+            </div>
+            <div class="hv-inr-field"><label for="rev-inr-license">رقم قيد نقابة الأطباء</label><input id="rev-inr-license" type="text" value="EMS-CARD-88310"></div>
+            <div class="hv-inr-field"><label for="rev-inr-hold-doses">عدد الجرعات الموقوفة مؤقتاً (Hold)</label><input id="rev-inr-hold-doses" type="number" value="1" min="0" max="7"></div>
+            <div class="hv-inr-field"><label for="rev-inr-new-weekly-dose">الجرعة الأسبوعية الجديدة المعتمدة (ملجم)</label><input id="rev-inr-new-weekly-dose" type="number" step="0.5" value="30"></div>
+            <div class="hv-inr-field"><label for="rev-inr-next-days">موعد إعادة تحليل INR بعد (أيام)</label><input id="rev-inr-next-days" type="number" value="7" min="1" max="90"></div>
+          </div>
+          <div class="hv-inr-field" style="margin-top:12px;">
+            <label for="rev-inr-instructions">تعليمات جدول الجرعة المبسطة للمريض</label>
+            <textarea id="rev-inr-instructions" rows="3">إيقاف جرعة اليوم فقط ثم الاستمرار على 30 ملجم أسبوعياً وتثبيت حصة الخضروات الورقية مع إعادة تحليل INR بعد 7 أيام.</textarea>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button id="btn-inr-approve" type="button" class="hv-inr-btn-primary">✍️ اعتماد وتوقيع جدول الجرعات بـ HMAC-SHA256</button>
+            <span id="rev-inr-status" style="font-size:0.86rem;color:#6ee7b7;"></span>
+          </div>
+        </div>
+
+        <div>
+          <div class="hv-inr-card">
+            <h3>🤖 احتمالات متابعة السيولة المعايرة (Intervention / Bleed / Clot)</h3>
+            <div id="inr-ml-probs-svg"></div>
+          </div>
+          <div class="hv-inr-card">
+            <h3>🔍 العوامل المؤثرة في التذبذب (XAI Feature Attributions)</h3>
+            <div id="inr-xai-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCREEN 3: CERTIFIED PRINTABLE DOSE SCHEDULE REPORT & VERIFICATION     -->
+    <!-- ===================================================================== -->
+    <section id="screen-report" class="hv-inr-screen" role="tabpanel" aria-labelledby="tab-btn-report">
+      <div class="hv-inr-card hv-inr-no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin:0;">📄 التقرير المعتمد لمتابعة السيولة وجدول الجرعات</h2>
+          <span id="inr-verify-result" style="font-size:0.86rem;color:#6ee7b7;">جاهز للطباعة والتحقق الرقمي HMAC-SHA256</span>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button id="btn-inr-verify-report" type="button" class="hv-inr-btn-secondary">🔐 التحقق من سلامة التوقيع (Anti-Tamper)</button>
+          <button id="btn-inr-print-report" type="button" class="hv-inr-btn-primary">🖨️ طباعة / حفظ PDF</button>
+        </div>
+      </div>
+
+      <div id="inr-certified-report-container">
+        <div class="hv-inr-card">لم يُصدر تقرير معتمد بعد — أكمل الشاشة 1 واعتماد الطبيب في الشاشة 2.</div>
+      </div>
+
+      <div class="hv-inr-card hv-inr-no-print" style="margin-top:16px;border-color:rgba(220,38,38,0.4);">
+        <h3>🛡️ حقوق صاحب البيانات (قانون حماية البيانات الشخصية المصري 151 لسنة 2020 — ROPA-19)</h3>
+        <p style="font-size:0.84rem;color:#cbd5e1;margin:0 0 12px;">
+          سجلات متابعة INR وD-Dimer مشفرة محلياً داخل مصر بخوارزمية AES-256-GCM دون نقل عبر الحدود، ويمكنك سحب موافقتك ومحو سجلاتك فوراً وفق المادتين 13 و14.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button id="btn-inr-revoke-erase" type="button" class="hv-inr-btn-secondary" style="border-color:rgba(220,38,38,0.6);color:#fca5a5;">🗑️ سحب الموافقة ومحو سجلات السيولة (المادة 13)</button>
+          <span id="inr-privacy-status" style="font-size:0.84rem;color:#94a3b8;"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="modules/anticoagulation-inr/anticoagulation-inr-client.js"></script>
+  <script src="modules/anticoagulation-inr/anticoagulation-inr-ui.js"></script>
+  <script src="modules/anticoagulation-inr/anticoagulation-inr-ui-controller.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var controller = new AnticoagulationInrUIController();
+      controller.init();
+      window.__inrController = controller;
+    });
+  </script>
+</body>
+</html>
