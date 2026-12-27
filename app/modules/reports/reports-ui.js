@@ -4330,7 +4330,7 @@
               <strong style="margin-inline-start: 6px;">${data.issuedAt ? new Date(data.issuedAt).toLocaleString(isEn ? "en-US" : "ar-EG") : "N/A"}</strong>
             </div>
             <div style="font-family: monospace; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px;">
-              Digital Signature: ${escapeHtml((data.digitalSignature && data.digitalSignature.hash) || "")}
+              ${isEn ? "Digital signature" : "التوقيع الرقمي"}: ${escapeHtml((data.digitalSignature && data.digitalSignature.hash) || "")}
             </div>
           </div>
 
@@ -4344,7 +4344,7 @@
         <div class="panel" style="max-width: 500px; margin: 40px auto; padding: 24px; text-align: center;">
           <span style="font-size: 32px;">⚠️</span>
           <h4>${isEn ? "Verification Service Temporarily Unavailable" : "خدمة التحقق غير متاحة مؤقتاً"}</h4>
-          <p style="font-size: 13px; color: var(--muted);">${escapeHtml(err.message)}</p>
+          <p style="font-size: 13px; color: var(--muted);">${isEn ? "Please try again later, or contact the clinic that issued the report." : "حاول مرة أخرى لاحقاً، أو تواصل مع العيادة التي أصدرت التقرير."}</p>
         </div>
       `;
     }
@@ -4760,7 +4760,7 @@
       '<div class="altibbi-arabic-pdf-report altibbi-rtl-layout ' + (isSupport ? 'altibbi-support-shielded ' : '') + (isEn ? 'altibbi-en' : 'altibbi-ar') + '" ' +
         'data-testid="altibbi-arabic-pdf-layout" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif") + '; direction: ' + dir + '; text-align: ' + textAlign + ';">',
+        'dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif") + '; direction: ' + dir + '; text-align: ' + textAlign + ';">',
       '  <!-- HealthVibe Governance & Top Quality Banner -->',
       '  <div class="altibbi-rtl-governance-banner" style="background: linear-gradient(135deg, #047857 0%, #065f46 100%); color: #ffffff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">',
       '    <div style="display: flex; align-items: center; gap: 10px;">',
@@ -6905,7 +6905,7 @@
         'data-testid="practo-medications-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Chronic Medications and Inhalers Ledger' : 'سجل الأدوية المزمنة والبخاخات — هيلث فايب') + '" ' +
-        'style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid #b29cf9; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(178, 156, 249, 0.08); box-sizing: border-box;">',
+        'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid #b29cf9; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(178, 156, 249, 0.08); box-sizing: border-box;">',
       '',
       '  <!-- HealthVibe Signature Governance Header Banner -->',
       '  <div class="practo-governance-banner" style="background: linear-gradient(135deg, #b29cf9 0%, #6d66d1 50%, #382191 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
@@ -7430,7 +7430,7 @@
         'data-testid="healthtag-allergies-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Verified Allergies and Adverse Reactions Alert' : 'سجل الحساسية الدوائية والغذائية — هيلث فايب') + '" ' +
-        'style="font-family: ' + (isEn ? "'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid ' + (d.isNkda ? '#16a34a' : '#dc2626') + '; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.08); box-sizing: border-box;">',
+        'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid ' + (d.isNkda ? '#16a34a' : '#dc2626') + '; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.08); box-sizing: border-box;">',
       '',
       '  <!-- HealthVibe Signature Governance Header Banner -->',
       '  <div class="healthtag-allergy-governance-banner ' + (d.isNkda ? 'safe-banner' : '') + '" style="background: ' + (d.isNkda ? 'linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)' : 'linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%)') + '; color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
@@ -7898,7 +7898,7 @@
 
     return [
       '<!-- HealthVibe Chronic Conditions & Surgical History Ledger Container -->',
-      '<section class="teladoc-history-section ' + langDirClass + '" ' + dirAttr + ' ' + langAttr + supportAttr + ' data-testid="teladoc-history-root" style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="teladoc-history-section ' + langDirClass + '" ' + dirAttr + ' ' + langAttr + supportAttr + ' data-testid="teladoc-history-root" style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <!-- HealthVibe Governance & Whole-Person Care Header Banner -->',
       '  <div class="teladoc-governance-banner">',
       '    <div>',
@@ -8230,7 +8230,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-doctolib-email="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-doctolib-email="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="doctolib-header-banner">',
       '    <div class="doctolib-governance-badge">',
       '      <span>' + sanitizeDoctolibText(governanceBadge) + '</span>',
@@ -8552,7 +8552,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-vezeeta-whatsapp="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-vezeeta-whatsapp="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="vezeeta-header-banner">',
       '    <div class="vezeeta-governance-badge">',
       '      <span>' + sanitizeVezeetaText(governanceBadge) + '</span>',
@@ -8890,7 +8890,7 @@
     }
 
     var lines = [
-      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-kry-sms="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
+      '<section class="' + cls + '" dir="' + dir + '" lang="' + lang + '" data-kry-sms="true"' + supportAttr + ' style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
       '  <div class="kry-header-banner">',
       '    <div class="kry-governance-badge">',
       '      <span>' + sanitizeKryText(governanceBadge) + '</span>',

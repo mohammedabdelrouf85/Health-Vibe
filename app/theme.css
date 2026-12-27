@@ -144,7 +144,23 @@ body .theme-fab, body.dark .theme-fab { position: fixed; left: 18px !important; 
 .theme-fab::before { content: "";  width: 22px; height: 22px; font-size: 0; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
 html.hv-theme-dark .theme-fab { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z'/%3E%3C/svg%3E"); } html.hv-theme-light .theme-fab { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'/%3E%3C/svg%3E"); }
 #topbarThemeToggle { display: none; }
-body .sidebar { padding-bottom: 74px; }
+.form-layout > .buoy-emergency-sticky-bar { grid-column: 1 / -1; margin: 0; }
+html.hv-live #publicSite { display: none !important; }
+/* signed out: only the sign-up, password and report-check panels, without the empty workspace behind them */
+html.hv-live.hv-out :is(.sidebar, .topbar, .bottom-nav, .screen:not(#screen-verify-report)) { display: none !important; }
+html.hv-live.hv-out .app-shell { display: block !important; }
+
+/* side menu: the links get the height, the account sits at the very bottom beside the light and dark switch */
+body .sidebar { display: flex; flex-direction: column; height: calc(100dvh - 32px); padding: 16px 14px 12px; gap: 0; overflow: hidden; }
+body .sidebar .brand { flex: none; margin: 0 4px 12px; }
+body .sidebar .nav-list { flex: 1 1 0; min-height: 0; margin: 0; padding: 0 0 14px; gap: 2px; overflow-y: auto; align-content: start; -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), #0000); mask-image: linear-gradient(#000 calc(100% - 22px), #0000); }
+body .sidebar .nav-item { flex: none; min-height: 43px; padding: 7px 13px; }
+body .sidebar .account-card { flex: none; margin: 6px 0 0; padding: 9px 12px; border: 0; border-radius: 18px; }
+body .sidebar .sidebar-account-actions { flex: none; margin: 8px 0 0; gap: 8px; }
+body .sidebar .sidebar-account-actions button { min-height: 40px; height: 40px; margin: 0; }
+body .sidebar .sidebar-delete-btn { flex: none; height: 48px; min-height: 48px; margin: 4px 0 0; padding: 0 12px; }
+html[dir=ltr] .sidebar .sidebar-delete-btn { margin-left: 56px; width: calc(100% - 56px); }
+html[dir=rtl] .sidebar .sidebar-delete-btn { margin-right: 104px; width: calc(100% - 104px); }
 #hvNet { position: fixed; z-index: 900; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 13px; font-weight: 600; pointer-events: none; }
 #hvNet i { width: 10px; height: 10px; border-radius: 50%; background: #c81e3a; }
 #hvNet.on i { background: #13b886; }
@@ -166,7 +182,8 @@ body .sidebar { padding-bottom: 74px; }
 
 ::file-selector-button { min-height: 36px; padding: 6px 16px; margin-inline-end: 12px; border: 0; border-radius: 12px; background: var(--surface-3); color: var(--ink); font: inherit; font-weight: 600; }
 @media (max-width: 900px) {
-  body .sidebar { padding-bottom: 18px; }
+  body .sidebar { height: 100dvh; max-height: 100dvh; }
+  html[dir] .sidebar .sidebar-delete-btn { margin-inline: 0; width: 100%; }
   .topbar { flex-wrap: nowrap; min-height: 60px; padding: 8px 10px; gap: 8px; }
   .topbar > div { min-width: 0; }
   .topbar-brand-group > div > p, .topbar-brand-logo, .topbar .top-actions > a.soft-button, #btnLiteModeToggle, #topbarAvatar, .topbar .lang-globe { display: none !important; }
@@ -226,3 +243,14 @@ body .sidebar { padding-bottom: 74px; }
 #leadWhatsAppBtn[hidden] { display: none !important; }
 #authClose { z-index: 3; }
 #authClose + div { padding-right: 48px; }
+
+/* loading screen: the mark, a line, nothing else */
+.loader, body.light .loader, body.dark .loader { background: var(--bg) !important; }
+.loader::before, .loader::after, .loader-media::before, .loader-media::after, .loader-fallback-animation, .loader-card h1, .loader-card p { display: none !important; }
+.loader .loader-card { width: 220px; padding: 0; border: 0; background: none !important; box-shadow: none; backdrop-filter: none; }
+.loader .loader-media { width: 150px; height: 108px; margin: 0 auto 26px; border: 0; background: none; box-shadow: none; animation: none; }
+.loader .loader-media img { width: 150px; height: 108px; border-radius: 0; object-fit: contain; filter: none; box-shadow: none; animation: hv-beat 1.3s var(--hv-ease) infinite; }
+.loader .loading-bar { width: 150px; height: 4px; margin: 0 auto; background: var(--surface-2); }
+.loader .loading-bar span { background: linear-gradient(90deg, var(--hv-mint), var(--hv-lilac)); }
+@keyframes hv-beat { 0%, 60%, 100% { transform: none; } 20% { transform: scale(1.06); } 35% { transform: scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .loader .loader-media img { animation: none; } }

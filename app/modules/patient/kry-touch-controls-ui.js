@@ -101,7 +101,7 @@
     var lang = langParam || opt.lang || "ar";
     var isEn = lang === "en";
     var emergencyPhone = opt.emergencyPhone || "123";
-    var doctorName = opt.doctorName || (isEn ? "Dr. Tariq Al-Ghamdi" : "د. طارق الغامدي");
+    var doctorName = opt.doctorName || (isEn ? "your doctor" : "طبيبك");
     var doctorPhone = opt.doctorPhone || "";
 
     return `

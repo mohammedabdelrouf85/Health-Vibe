@@ -57,8 +57,10 @@
     return (val * 100).toFixed(1) + "%";
   }
 
+  // The sample models and guidelines below are for development and tests only: the live site never shows them.
+  const LIVE = typeof document !== "undefined" && !!document.documentElement?.classList?.contains?.("hv-live");
   // Clinical AI Models Registry (Infermedica Benchmark Ground-truth)
-  const CLINICAL_AI_MODELS = [
+  const CLINICAL_AI_MODELS = LIVE ? [] : [
     {
       id: "model_v1_1_candidate",
       version: "v1.1",

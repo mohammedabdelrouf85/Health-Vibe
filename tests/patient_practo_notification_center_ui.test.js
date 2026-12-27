@@ -10,6 +10,15 @@ var fs = require("fs");
 var path = require("path");
 
 var PractoNotificationUI = require("../app/modules/patient/practo-notification-center-ui.js");
+assert.strictEqual(require("../app/modules/patient/practo-notification-center-ui.js").DEFAULT_NOTIFICATIONS.length, 0, "no invented notifications");
+// The app ships no sample notifications, so the tests bring their own.
+PractoNotificationUI.DEFAULT_NOTIFICATIONS.push(
+  { id: "NOTIF-PRACTO-001", category: "doctor_review", titleAr: "تنبيه 1", titleEn: "Alert 1", bodyAr: "نص", bodyEn: "Text", timeAr: "الآن", timeEn: "Now", unread: true },
+  { id: "NOTIF-PRACTO-002", category: "followup", titleAr: "تنبيه 2", titleEn: "Alert 2", bodyAr: "نص", bodyEn: "Text", timeAr: "الآن", timeEn: "Now", unread: true },
+  { id: "NOTIF-PRACTO-003", category: "report", titleAr: "تنبيه 3", titleEn: "Alert 3", bodyAr: "نص", bodyEn: "Text", timeAr: "الآن", timeEn: "Now", unread: false }
+);
+PractoNotificationUI.resetControllerState();
+
 
 var passCount = 0;
 var failCount = 0;

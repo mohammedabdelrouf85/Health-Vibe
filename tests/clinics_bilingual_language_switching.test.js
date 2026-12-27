@@ -164,7 +164,7 @@ async function runBrowserTests() {
     assert.strictEqual(enToggleText, 'عربي', 'Toggle button should now display "عربي"');
     assert.ok(enHeroHeadline.includes('AI-augmented'), 'Hero headline translated to English');
     assert.ok(enHeroEyebrow.includes('Smart Clinical Operating System'), 'Hero eyebrow translated to English');
-    assert.ok(enSimCase1.includes('Mahmoud Saeed (58 yrs)'), 'Simulated patient card translated to English');
+    assert.ok(enSimCase1 === 'Critical', 'Priority example (no invented patient) translated to English');
     assert.ok(enCompModern1.includes('Proactive Pre-Visit'), 'Comparison card title translated to English');
     assert.ok(enCalcHours.includes('hrs'), 'Calculator hours formatted with "hrs" in English');
     assert.ok(enCalcRev.includes('EGP'), 'Calculator revenue formatted with "EGP" in English');

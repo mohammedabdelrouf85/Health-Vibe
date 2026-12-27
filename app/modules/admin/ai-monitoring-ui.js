@@ -42,6 +42,11 @@
       return;
     }
 
+    if (!Service.CLINICAL_AI_MODELS.length) {
+      container.innerHTML = `<div class="card" style="padding: 24px; text-align: center; color: var(--muted);">لا توجد نماذج مُقيّمة على حالات حقيقية بعد.</div>`;
+      return;
+    }
+
     const filteredModels = Service.filterModels(Service.CLINICAL_AI_MODELS, currentFilters);
     const agg = Service.computeAggregateMetrics(filteredModels);
 

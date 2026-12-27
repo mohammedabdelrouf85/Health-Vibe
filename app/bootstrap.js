@@ -40,6 +40,10 @@
     if (hasSession) {
       document.documentElement.classList.add("hv-has-session");
     }
+    // The live site has its own front page and sign-in at /home/. The ones built into this page stay hidden there.
+    if (/(^|\.)healthvibes?\.(app|ai)$|^health-vibes-a4b3b\S*\.(web|firebaseapp)\.(app|com)$/.test(location.hostname) || localStorage.getItem("HV_ENVIRONMENT") === "production") {
+      document.documentElement.classList.add("hv-live");
+    }
   } catch (e) {}
 
   function showAuth() {
@@ -65,6 +69,8 @@
     }
     var loader = document.getElementById("loader");
     if (!loader) return;
+    // app.js removes the loader once it knows who is signed in.
+    if (document.documentElement.classList.contains("hv-live") && !immediate) return;
     loader.classList.add("is-done");
     loader.style.setProperty("display", "none", "important");
     loader.style.setProperty("pointer-events", "none", "important");
@@ -93,6 +99,8 @@
   window.addEventListener("load", function() {
     dismissLoader();
   }, { once: true });
+
+  if (document.documentElement.classList.contains("hv-live")) setTimeout(function() { dismissLoader(true); }, 14000);
 
   // Ultimate watchdog safety timer: under no circumstances should any user get stuck on the loader
   setTimeout(function() {

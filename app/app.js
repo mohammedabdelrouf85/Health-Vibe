@@ -6,6 +6,8 @@ function dismissLoader(immediate = false) {
   const loaderEl = document.getElementById("loader") || loader;
   if (!loaderEl) return;
   if (loaderEl.dataset.unmounted === "true") return;
+  // On the live site the loader stays until the session is known, so no signed-out screen shows in between.
+  if (!immediate && !window._activeUser && document.documentElement.classList.contains("hv-live")) return;
 
   const unmount = () => {
     try {
@@ -1361,7 +1363,7 @@ const uiText = {
   "بوت الواتساب الآلي (Health Vibe Bot)": "Automated WhatsApp Bot (Health Vibe Bot)",
   "اكتب رقم واتساب بصيغة دولية، ثم سيقوم بوت Health Vibe بإرسال كود تفعيل سري مكون من 6 أرقام.": "Enter a WhatsApp number in international format, then the Health Vibe Bot will send a secure 6-digit activation code.",
   "رقم واتساب لاستلام الكود": "WhatsApp number to receive the code",
-  "استخدم كود الدولة، مثال مصر: +201001234567.": "Use the country code, for Egypt for example: +201001234567.",
+  "استخدم كود الدولة، مثال مصر: +20.": "Use the country code, for Egypt for example: +201001234567.",
   "إرسال كود التفعيل تلقائياً عبر بوت الواتساب": "Send activation code automatically via WhatsApp Bot",
   "✅ تم إرسال كود التفعيل السري عبر بوت الواتساب! يرجى إدخال الكود أدناه.": "✅ Secret activation code sent via WhatsApp! Please enter it below.",
   "أدخل كود التحقق المكون من 6 أرقام المستلم عبر البوت:": "Enter the 6-digit verification code received from the bot:",
@@ -1555,6 +1557,13 @@ function localized(text) {
     }
   }
   return text;
+}
+
+// The modules read window.currentLanguage, and a top-level "let" is not a window property.
+if (typeof window !== "undefined") {
+  try {
+    Object.defineProperty(window, "currentLanguage", { configurable: true, get: () => currentLanguage, set: (value) => { currentLanguage = value; } });
+  } catch (e) { /* already defined by the page */ }
 }
 
 function preserveSpacing(original, value) {
@@ -2280,7 +2289,7 @@ function hasSavedAuthSession() {
 }
 
 // Fallback loader dismiss timer: if a session is being restored, give ample time to verify (+35% longer duration)
-const loaderSafetyTimeoutMs = hasSavedAuthSession() ? 13500 : 4050;
+const loaderSafetyTimeoutMs = hasSavedAuthSession() || document.documentElement.classList.contains("hv-live") ? 13500 : 4050;
 const loaderSafetyTimer = window.setTimeout(() => {
   if (loader && !loader.classList.contains("is-done")) {
     console.warn("Loader safety timeout: dismissing loader.");
@@ -2723,7 +2732,7 @@ async function updateAdminErrorMonitoringUI() {
   if (tableBody) {
     const errors = summary.recentErrors || [];
     if (errors.length === 0) {
-      tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 18px;">✅ لا توجد أخطاء مسجلة حالياً - النظام يعمل بكفاءة تامة</td></tr>`;
+      tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 18px;">لا توجد أخطاء مسجلة</td></tr>`;
       return;
     }
     tableBody.innerHTML = errors.slice(0, 15).map(err => `
@@ -7763,7 +7772,21 @@ if (APP_ENV.isLocalhost && APP_ENV.allowDemoSeed) {
 }
 
 
+/** Opens the sign-in page of the front site, which replaced the sign-in window here. */
+function goToSignIn(notice) {
+  try {
+    const screen = new URLSearchParams(window.location.search).get("screen") || (initialHash.startsWith("#screen=") ? initialHash.slice(8) : "");
+    if (screen) sessionStorage.setItem("hv_after_sign_in", "screen=" + encodeURIComponent(screen));
+    if (notice) sessionStorage.setItem("hv_sign_in_notice", notice);
+  } catch (e) { /* storage blocked: the page still opens, without the message */ }
+  window.location.replace("/home/#login");
+}
+
 function showAuth(mode) {
+  if (mode !== "signup" && authMode !== "signup" && isProductionHosting() && navigator.onLine && !(authNewPasswordView && authNewPasswordView.style.display === "block")) {
+    goToSignIn();
+    return;
+  }
   if (mode && typeof setAuthMode === "function") {
     setAuthMode(mode);
   }
@@ -7805,6 +7828,11 @@ function hideAuth() {
   }
   clearAuthError();
 }
+
+// Behind the sign-up window there is no page of its own on the live site, so closing it opens the front page.
+document.getElementById("authClose")?.addEventListener("click", () => {
+  if (isProductionHosting() && navigator.onLine && !window._activeUser) window.location.assign("/home/");
+});
 
 window.showAuth = showAuth;
 window.hideAuth = hideAuth;
@@ -7857,6 +7885,12 @@ function setAuthMode(mode) {
   if (authTabSignIn && authTabSignUp) {
     authTabSignIn.classList.toggle("active", mode === "signin");
     authTabSignUp.classList.toggle("active", mode === "signup");
+  }
+  const dialogTitle = document.getElementById("authDialogTitle");
+  if (dialogTitle) {
+    const signUp = mode === "signup";
+    dialogTitle.setAttribute("data-i18n", signUp ? "auth.createAccount" : "auth.signIn");
+    dialogTitle.textContent = currentLanguage === "en" ? (signUp ? "Create Account" : "Sign In") : (signUp ? "إنشاء حساب" : "تسجيل الدخول");
   }
   if (authNameGroup) {
     authNameGroup.style.display = mode === "signup" ? "block" : "none";
@@ -8951,6 +8985,7 @@ function transitionToApp(user, options = {}) {
   window._activeUser = user;
   window._restoredSessionUser = user;
   try {
+    document.documentElement.classList.remove("hv-out");
     saveActiveSession(user, selectedRole);
   } catch(e) {}
   window.clearTimeout(loaderSafetyTimer);
@@ -9680,6 +9715,7 @@ function showSignedOutUI() {
   try {
     purgeSensitiveLegacyStorage();
     document.documentElement.classList.remove("hv-has-session");
+    document.documentElement.classList.add("hv-out");
   } catch(e) {}
   if (app) {
     app.hidden = true;
@@ -9714,8 +9750,11 @@ function showSignedOutUI() {
   if (pwdInput) pwdInput.value = "";
   if (typeof clearAuthError === "function") clearAuthError();
   if (typeof setAuthLoading === "function") setAuthLoading(false);
-  if (typeof setAuthMode === "function") setAuthMode("signin");
-  if (typeof showSignInView === "function") showSignInView();
+  // A password-reset link has already opened the new-password form.
+  if (!activeResetCode) {
+    if (typeof setAuthMode === "function") setAuthMode("signin");
+    if (typeof showSignInView === "function") showSignInView();
+  }
   if (typeof dismissLoader === "function") dismissLoader(true);
 }
 
@@ -9821,8 +9860,11 @@ async function leaveApp(event, options = {}) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   // Someone who pressed sign out goes back to the front page. After a timeout or a revoked session
-  // they stay here to read why the session ended.
-  if (event && isProductionHosting()) window.location.replace("/home/");
+  // the sign-in page tells them why the session ended.
+  if (isProductionHosting()) {
+    if (event) window.location.replace("/home/");
+    else goToSignIn(toastMsg);
+  }
 }
 
 // The front page is a hosting page of its own; local test servers only serve the app.
@@ -9997,7 +10039,7 @@ function updateEmailVerificationUI(user) {
   const checkText = document.getElementById("checkVerificationBtn")?.querySelector("span");
   const phoneVerifyText = document.getElementById("bannerPhoneVerifyText");
 
-  if (title) title.textContent = isEn ? "Account Verification Needed (CliniDo Standard)" : "تأكيد بيانات التواصل وتوثيق الحساب (معيار كلينيدو)";
+  if (title) title.textContent = isEn ? "Account Verification Needed" : "تأكيد بيانات التواصل وتوثيق الحساب";
   if (desc) desc.textContent = isEn
     ? `Verify your email address before sending an assessment. You can also verify your Egyptian mobile number (010/011/012/015).`
     : `يرجى تأكيد بريدك الإلكتروني قبل إرسال أي تقييم. ويمكنك أيضًا تأكيد رقم هاتفك المحمول (010/011/012/015).`;
@@ -10506,7 +10548,9 @@ async function checkEmailVerification() {
     const updatedUser = (auth && auth.currentUser) || user;
 
     if (updatedUser && (updatedUser.emailVerified || isUserVerified(updatedUser))) {
-      showToast(currentLanguage === "en" ? "🎉 Email verified successfully!" : "🎉 تم تأكيد البريد الإلكتروني بنجاح!");
+      const done = currentLanguage === "en" ? "🎉 Email verified successfully!" : "🎉 تم تأكيد البريد الإلكتروني بنجاح!";
+      if (!auth.currentUser && document.documentElement.classList.contains("hv-live")) return goToSignIn(done);
+      showToast(done);
       updateEmailVerificationUI(updatedUser);
       if (db && updatedUser.uid) {
         await db.collection("users").doc(updatedUser.uid).set({
@@ -10529,7 +10573,7 @@ function openVerifyRequiredModal(actionNameAr = "هذا الإجراء", actionN
   const isEn = currentLanguage === "en";
   const title = document.getElementById("verifyModalTitle");
   const desc = document.getElementById("verifyModalDesc");
-  if (title) title.textContent = isEn ? "Contact Verification Required (CliniDo Standard)" : "تأكيد بيانات التواصل وتوثيق الحساب (معيار كلينيدو)";
+  if (title) title.textContent = isEn ? "Contact Verification Required" : "تأكيد بيانات التواصل وتوثيق الحساب";
   if (desc) {
     desc.textContent = isEn
       ? `Verify your email address before ${actionNameEn}. Verifying your Egyptian mobile number (010/011/012/015) is extra and does not replace the email.`
@@ -11413,7 +11457,7 @@ function isPatientMedicalProfileIncomplete(doc) {
   const hasSmoking = Boolean(d.smokingStatus || d.smoking?.status);
   const hasChronic = Boolean(d.chronicConditions || d.medicalHistory?.chronicConditions);
   const hasAllergies = Boolean(d.allergies || d.drugAllergies || d.medicalHistory?.allergies);
-  const hasDoctor = Boolean(d.linkedDoctor || d.attendingPhysician || d.clinicLinkage?.linkedDoctorName);
+  const hasDoctor = Boolean(d.linkedDoctor || d.attendingPhysician || d.clinicLinkage?.linkedDoctorName || d.medicalProfileCompleted);
 
   return !(hasAge && hasSex && hasWeight && hasHeight && hasSmoking && hasChronic && hasAllergies && hasDoctor);
 }
@@ -11503,6 +11547,25 @@ function handleCmpDoctorSelectChange() {
   updateCmpProgress();
 }
 window.handleCmpDoctorSelectChange = handleCmpDoctorSelectChange;
+
+/** Adds the approved doctors to the profile form's list. */
+async function fillCmpDoctors() {
+  const select = document.getElementById("cmpDoctorSelect");
+  if (!select) return;
+  const doctors = await loadAvailableAppointmentDoctors();
+  select.querySelectorAll("option[data-doctor-id]").forEach((o) => o.remove());
+  const isEn = currentLanguage === "en";
+  doctors.forEach((d) => {
+    const option = document.createElement("option");
+    const specialty = isEn ? (d.specialtyEn || d.specialty) : d.specialty;
+    option.value = "doctor:" + d.id;
+    option.dataset.doctorId = d.id;
+    option.dataset.name = d.name;
+    option.textContent = [isEn ? (d.nameEn || d.name) : d.name, specialty].filter(Boolean).join(" - ");
+    select.appendChild(option);
+  });
+}
+window.fillCmpDoctors = fillCmpDoctors;
 
 function updateCmpProgress() {
   const dobEl = document.getElementById("cmpDob");
@@ -11602,35 +11665,28 @@ async function handleSaveCompleteMedicalProfile() {
     return;
   }
 
-  let doctorName = "د. طارق محمود (استشاري الأمراض الصدرية والباطنة)";
-  let targetDoctorId = "tarek_mahmoud_md";
-  let assignmentMode = "patient_choice";
+  let doctorName = "";
+  let targetDoctorId = null;
+  let assignmentMode = "auto";
 
   if (doctorSelect) {
     const val = doctorSelect.value;
-    if (val === "auto-workload-balanced" || val === "clinic-assigned") {
-      assignmentMode = "auto";
-      doctorName = "طبيب صدر معتمد (توزيع متوازن)";
-      targetDoctorId = null;
-    } else if (val === "dr-tarek-mahmoud") {
-      targetDoctorId = "tarek_mahmoud_md";
-      doctorName = "د. طارق محمود (استشاري الأمراض الصدرية والباطنة - نقابة #44821)";
-    } else if (val === "dr-mona-sami") {
-      targetDoctorId = "mona_sami_md";
-      doctorName = "د. منى سامي (استشاري أمراض الصدر والعناية المركزة - نقابة #20491)";
-    } else if (val === "dr-ahmed-khalil") {
-      targetDoctorId = "ahmed_khalil_md";
-      doctorName = "د. أحمد خليل (أخصائي أمراض الصدر والحساسية المناعية - نقابة #38910)";
+    const chosen = doctorSelect.selectedOptions && doctorSelect.selectedOptions[0];
+    if (chosen && chosen.dataset.doctorId) {
+      assignmentMode = "patient_choice";
+      targetDoctorId = chosen.dataset.doctorId;
+      doctorName = chosen.dataset.name || "";
     } else if (val === "external") {
-      doctorName = (customDoctor && customDoctor.value.trim()) ? customDoctor.value.trim() : "طبيب خاص";
+      doctorName = (customDoctor && customDoctor.value.trim()) ? customDoctor.value.trim() : "";
       targetDoctorId = "external_doctor";
+      assignmentMode = "patient_choice";
     }
   }
 
-  const clinicId = clinicSelect ? clinicSelect.value : "clinic-pulmo-care";
+  const clinicId = clinicSelect ? clinicSelect.value : "independent";
   const clinicName = clinicSelect && clinicSelect.selectedOptions && clinicSelect.selectedOptions[0]
     ? clinicSelect.selectedOptions[0].text
-    : "مركز رعاية الجهاز التنفسي التخصصي (معتمد)";
+    : "";
 
   const splitList = (val) => String(val || "").split(/[\n,;،]+/).map(s => s.trim()).filter(Boolean);
 
@@ -11871,6 +11927,7 @@ function showScreen(name) {
     document.body.classList.remove("sidebar-open");
   }
 
+  if (name === "complete-medical-profile") fillCmpDoctors();
   if (name === "assessment") window.HealthVibes?.RespiratoryForm?.prefillFromProfile();
   if (name === "patient") window.HealthVibes?.RespiratoryWorkspace?.renderCheckIn();
   if (name === "admin") window.HealthVibes?.RespiratoryWorkspace?.renderAdmin();
@@ -12029,7 +12086,7 @@ async function renderPatientDashboard() {
     Boolean(cachedDoc.smokingStatus || cachedDoc.smoking?.status),
     Boolean(cachedDoc.chronicConditions || cachedDoc.medicalHistory?.chronicConditions),
     Boolean(cachedDoc.allergies || cachedDoc.drugAllergies || cachedDoc.medicalHistory?.allergies),
-    Boolean(cachedDoc.linkedDoctor || cachedDoc.attendingPhysician || cachedDoc.clinicLinkage?.linkedDoctorName)
+    Boolean(cachedDoc.linkedDoctor || cachedDoc.attendingPhysician || cachedDoc.clinicLinkage?.linkedDoctorName || cachedDoc.medicalProfileCompleted)
   ];
   const filledMedCount = medProfileFields.filter(Boolean).length;
   const completionPct = Math.round((filledMedCount / medProfileFields.length) * 100);
@@ -14010,8 +14067,8 @@ window.dispatchReportToDoctor = async function(caseId) {
   if (!isVerified && !isOwnerUser(user)) {
     if (typeof openVerifyRequiredModal === "function") {
       showToast(isEn
-        ? "⚠️ CliniDo Security: Please verify your Egyptian mobile (010/011/012/015) or email via OTP before dispatching reports."
-        : "⚠️ معيار أمان كلينيدو: يرجى تأكيد رقم الموبايل المصري (010/011/012/015) أو بريدك الإلكتروني عبر رمز OTP لضمان صحة بيانات التواصل عند إرسال التقارير.");
+        ? "⚠️ Please verify your Egyptian mobile (010/011/012/015) or email via OTP before dispatching reports."
+        : "⚠️  يرجى تأكيد رقم الموبايل المصري (010/011/012/015) أو بريدك الإلكتروني عبر رمز OTP لضمان صحة بيانات التواصل عند إرسال التقارير.");
       openVerifyRequiredModal(
         isEn ? "Medical Report Dispatch" : "إرسال التقرير الطبي",
         isEn ? "Medical Report Dispatch" : "إرسال التقرير الطبي",
@@ -14071,7 +14128,7 @@ function fillReportPrintWindow(printWindow, html, lang, title) {
   doc.documentElement.lang = lang;
   doc.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   doc.title = title;
-  doc.body.style.cssText = `padding:20px;background:#fff;font-family:${lang === "ar" ? "'HV Icons', Alexandria, 'Cairo','Tajawal'" : "'Roboto'"},sans-serif;`;
+  doc.body.style.cssText = `padding:20px;background:#fff;font-family:${lang === "ar" ? "'HV Icons', Alexandria, 'Cairo','Tajawal'" : "'Inter','Roboto'"},sans-serif;`;
   doc.body.innerHTML = html;
   let printed = false;
   const print = () => {
@@ -14249,7 +14306,7 @@ async function renderResultScreen() {
           <div style="flex: 1;">
             <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
               <strong style="color: #dc2626; font-size: 13.5px; font-weight: 800;" data-i18n="legal.prdDisclaimerTitle">
-                ${isEn ? "Approved Medical Disclaimer (PRD)" : "تنبيه وإخلاء مسؤولية طبي معتمد (PRD)"}
+                ${isEn ? "Medical Disclaimer" : "تنبيه وإخلاء مسؤولية طبي"}
               </strong>
               <button type="button" onclick="openLegalModal('disclaimer')" style="background: none; border: none; color: var(--teal); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">
                 <span data-i18n="legal.tabDisclaimer">${isEn ? "🚨 Full Medical Disclaimer" : "🚨 إخلاء المسؤولية الطبي الكامل"}</span> ↗
@@ -14312,7 +14369,7 @@ async function renderResultScreen() {
         <div style="flex: 1;">
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 6px;">
             <strong style="color: #dc2626; font-size: 13.5px; font-weight: 800;" data-i18n="legal.prdDisclaimerTitle">
-              ${isEn ? "Approved Medical Disclaimer (PRD)" : "تنبيه وإخلاء مسؤولية طبي معتمد (PRD)"}
+              ${isEn ? "Medical Disclaimer" : "تنبيه وإخلاء مسؤولية طبي"}
             </strong>
             <button type="button" onclick="openLegalModal('disclaimer')" style="background: none; border: none; color: var(--teal); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0;">
               <span data-i18n="legal.tabDisclaimer">${isEn ? "🚨 Full Medical Disclaimer" : "🚨 إخلاء المسؤولية الطبي الكامل"}</span> ↗
@@ -15310,75 +15367,19 @@ const AVAILABLE_APPOINTMENT_SLOTS = [
   { id: "slot_2000", timeAr: "08:00 مساءً", timeEn: "08:00 PM", periodAr: "استشارة مسائية متقدمة", periodEn: "Late Evening Telehealth" }
 ];
 
+// Opening hours used when a doctor's own schedule is not set.
 const CLINICS_REGISTRY = {
   clinic_cairo_main: {
     clinicId: "clinic_cairo_main",
-    name: "عيادة الصدر والرعاية التنفسية التخصصية",
-    nameEn: "Specialized Chest & Respiratory Clinic",
+    name: "",
+    nameEn: "",
     timeZone: "Africa/Cairo",
-    operatingHours: { open: "09:00", close: "21:00", workingDays: [0, 1, 2, 3, 4] }
-  },
-  clinic_riyadh_pulmonary: {
-    clinicId: "clinic_riyadh_pulmonary",
-    name: "مركز الرياض المتقدم للرعاية التنفسية",
-    nameEn: "Riyadh Advanced Pulmonary Care Center",
-    timeZone: "Asia/Riyadh",
     operatingHours: { open: "09:00", close: "21:00", workingDays: [0, 1, 2, 3, 4] }
   }
 };
 
-const DOCTORS_WORK_SCHEDULES = {
-  dr_mona: {
-    doctorId: "dr_mona",
-    name: "د. منى سامي",
-    nameEn: "Dr. Mona Samy",
-    specialty: "أمراض الصدر والحساسية",
-    specialtyEn: "Pulmonology & Allergy",
-    clinicId: "clinic_cairo_main",
-    timeZone: "Africa/Cairo",
-    licenseNumber: "EGY-MED-449102",
-    weeklySchedule: {
-      workingDays: [0, 1, 2, 3, 4],
-      shifts: [{ start: "10:00", end: "13:00" }, { start: "16:00", end: "20:30" }],
-      slotDurationMinutes: 30,
-      breakPeriods: [{ start: "13:00", end: "16:00", label: "Mid-day Rounds" }]
-    },
-    leaves: [
-      {
-        id: "leave_mona_conf",
-        startDate: "2026-10-10",
-        endDate: "2026-10-12",
-        reason: "International Pulmonology Summit",
-        reasonAr: "المؤتمر الدولي لأمراض الصدر"
-      }
-    ]
-  },
-  dr_ahmed: {
-    doctorId: "dr_ahmed",
-    name: "د. أحمد السيد",
-    nameEn: "Dr. Ahmed El-Sayed",
-    specialty: "استشاري الأمراض الصدرية والعناية المركزة",
-    specialtyEn: "Critical Care & Pulmonary Consultant",
-    clinicId: "clinic_cairo_main",
-    timeZone: "Africa/Cairo",
-    licenseNumber: "EGY-MED-381044",
-    weeklySchedule: {
-      workingDays: [0, 1, 2, 3, 4],
-      shifts: [{ start: "11:30", end: "15:00" }, { start: "16:00", end: "20:30" }],
-      slotDurationMinutes: 30,
-      breakPeriods: [{ start: "15:00", end: "16:00", label: "ICU Rounds" }]
-    },
-    leaves: [
-      {
-        id: "leave_ahmed_annual",
-        startDate: "2026-10-15",
-        endDate: "2026-10-18",
-        reason: "Annual Leave",
-        reasonAr: "إجازة سنوية معتمدة"
-      }
-    ]
-  }
-};
+// Working hours by doctor id. Doctors come only from the server or the approved applications, never from here.
+const DOCTORS_WORK_SCHEDULES = {};
 
 function checkDoctorLeaveClient(doctor, dateStr) {
   if (!doctor || !Array.isArray(doctor.leaves)) return { onLeave: false };
@@ -15507,26 +15508,6 @@ async function loadAvailableAppointmentDoctors() {
       });
     } catch (err) {
       console.warn("Could not load approved appointment doctors:", err.message);
-    }
-  }
-
-  // Fallback to DOCTORS_WORK_SCHEDULES registry if Firestore is empty
-  if (doctors.length === 0) {
-    for (const docKey of Object.keys(DOCTORS_WORK_SCHEDULES)) {
-      const s = DOCTORS_WORK_SCHEDULES[docKey];
-      doctors.push({
-        id: s.doctorId,
-        name: s.name,
-        nameEn: s.nameEn,
-        specialty: s.specialty,
-        specialtyEn: s.specialtyEn,
-        clinic: CLINICS_REGISTRY[s.clinicId]?.name || "",
-        clinicId: s.clinicId,
-        timeZone: s.timeZone,
-        licenseNumber: s.licenseNumber,
-        weeklySchedule: s.weeklySchedule,
-        leaves: s.leaves
-      });
     }
   }
 
@@ -16696,7 +16677,7 @@ async function updatePatientDashboardNextAppt() {
     const next = activeAppts[0];
     nextApptEl.textContent = `${next.dateLabel || next.date} - ${next.timeSlot || next.time || ""}`;
     if (docEl) docEl.textContent = next.doctorName || (isEn ? "Specialist Pulmonologist" : "استشاري الأمراض الصدرية");
-    if (clinicEl) clinicEl.textContent = next.clinicName || (isEn ? "Specialized Medical Center" : "المركز الطبي التخصصي المعتمد");
+    if (clinicEl) clinicEl.textContent = next.clinicName || (isEn ? "Not set" : "غير محدد");
     if (typeEl) {
       typeEl.textContent = (next.type === "video" || next.isTelehealth)
         ? (isEn ? "Telehealth Video" : "استشارة فيديو عن بعد")
@@ -21260,78 +21241,14 @@ window.setAdminUsersFilter = setAdminUsersFilter;
 let currentAdminClinicsFilter = "all";
 let adminClinicsSearchQuery = "";
 
-const DEFAULT_ADMIN_CLINICS = [
-  {
-    id: "clinic_cairo_main",
-    branchId: "branch_dokki_central",
-    nameAr: "مجمع النيل الطبي التخصصي (فرع الدقي المركزي)",
-    nameEn: "Nile Specialized Medical Complex (Dokki Central)",
-    city: "Giza",
-    cityAr: "الجيزة",
-    cityEn: "Giza",
-    addressAr: "شارع التحرير، الدقي، بجوار محطة مترو الدقي",
-    addressEn: "Tahrir St, Dokki, next to Dokki Metro Station",
-    phone: "+20 2 3749 0001",
-    mapUrl: "https://maps.google.com/?q=30.0384,31.2119",
-    doctorsCount: 8,
-    activeSpecialties: ["أمراض الصدر والحساسية", "الباطنة العامة", "الأشعة التشخيصية"],
-    isPrimary: true
-  },
-  {
-    id: "clinic_heliopolis",
-    branchId: "branch_heliopolis",
-    nameAr: "مركز مصر الجديدة للصدر والحساسية",
-    nameEn: "Heliopolis Chest & Allergy Center",
-    city: "Cairo",
-    cityAr: "القاهرة",
-    cityEn: "Cairo",
-    addressAr: "شارع الميرغني، كلية البنات، مصر الجديدة",
-    addressEn: "El-Merghany St, Girls College, Heliopolis",
-    phone: "+20 2 2418 0002",
-    mapUrl: "https://maps.google.com/?q=30.0910,31.3320",
-    doctorsCount: 5,
-    activeSpecialties: ["أمراض الصدر", "الأنف والأذن والحنجرة"],
-    isPrimary: false
-  },
-  {
-    id: "clinic_alexandria",
-    branchId: "branch_alexandria",
-    nameAr: "عيادات الإسكندرية الاستشارية",
-    nameEn: "Alexandria Consulting Clinics",
-    city: "Alexandria",
-    cityAr: "الإسكندرية",
-    cityEn: "Alexandria",
-    addressAr: "طريق الحرية، محطة الرمل، الإسكندرية",
-    addressEn: "Al-Horreya Ave, Raml Station, Alexandria",
-    phone: "+20 3 4870 0003",
-    mapUrl: "https://maps.google.com/?q=31.2001,29.9187",
-    doctorsCount: 4,
-    activeSpecialties: ["الأمراض الباطنية والصدرية", "طب الأطفال"],
-    isPrimary: false
-  },
-  {
-    id: "clinic_telehealth_virtual",
-    branchId: "branch_telehealth_virtual",
-    nameAr: "العيادة الافتراضية (استشارات الفيديو والمتابعة الرقمية)",
-    nameEn: "Virtual Telehealth Clinic (Remote Video)",
-    city: "Telehealth",
-    cityAr: "عن بُعد / مصر",
-    cityEn: "Remote / Egypt",
-    addressAr: "منصة استشارات مرئية مشفرة تغطي كافة محافظات الجمهورية",
-    addressEn: "Encrypted digital consultation service covering all governorates",
-    phone: "+20 100 000 9999",
-    mapUrl: "",
-    doctorsCount: 12,
-    activeSpecialties: ["كافة التخصصات الطبية عن بُعد"],
-    isPrimary: false,
-    isVirtual: true
-  }
-];
+const DEFAULT_ADMIN_CLINICS = [];
+// Sample branches that earlier versions saved in the browser. They were never real clinics.
+const SAMPLE_CLINIC_IDS = ["branch_dokki_central", "branch_heliopolis", "branch_alexandria", "branch_telehealth_virtual"];
 
 function getStoredAdminClinics() {
   try {
     const raw = localStorage.getItem("hv_admin_clinics_list");
-    if (raw) return JSON.parse(raw);
+    if (raw) return JSON.parse(raw).filter((c) => !SAMPLE_CLINIC_IDS.includes(c.branchId));
   } catch (e) { }
   return DEFAULT_ADMIN_CLINICS;
 }
@@ -21458,10 +21375,10 @@ function promptAddNewClinicBranch() {
   const name = prompt(isEn ? "Enter Clinic / Hospital Branch Name (Arabic):" : "أدخل اسم المركز الطبي أو الفرع (باللغة العربية):");
   if (!name || !name.trim()) return;
 
-  const city = prompt(isEn ? "City (Cairo, Giza, Alexandria, Telehealth):" : "المدينة (القاهرة، الجيزة، الإسكندرية، Telehealth):", "القاهرة");
-  const address = prompt(isEn ? "Branch Physical Address:" : "العنوان بالتفصيل ورقم الشارع:", "شارع التحرير، الدقي");
-  const phone = prompt(isEn ? "Contact Phone Number:" : "رقم هاتف الفرع والاتصال المباشر:", "+20 2 3333 4444");
-  const doctorsCount = prompt(isEn ? "Number of initial doctors assigned to this branch:" : "عدد الأطباء التابعين لهذا الفرع مبدئياً:", "3");
+  const city = prompt(isEn ? "City (Cairo, Giza, Alexandria, Telehealth):" : "المدينة (القاهرة، الجيزة، الإسكندرية، عن بُعد):");
+  const address = prompt(isEn ? "Branch Physical Address:" : "العنوان بالتفصيل ورقم الشارع:");
+  const phone = prompt(isEn ? "Contact Phone Number:" : "رقم هاتف الفرع والاتصال المباشر:");
+  const doctorsCount = prompt(isEn ? "Number of initial doctors assigned to this branch:" : "عدد الأطباء التابعين لهذا الفرع مبدئياً:");
 
   const clinics = getStoredAdminClinics();
   const newClinic = {
@@ -22377,7 +22294,7 @@ function readOxygenValue() {
 function readActiveChoiceText(containerId, fallback = "غير معروف") {
   let value = fallback;
   document.querySelectorAll(`#${containerId} .choice`).forEach((btn) => {
-    if (btn.classList.contains("active")) value = btn.textContent.trim();
+    if (btn.classList.contains("active")) value = (btn.dataset?.hvSource || btn.textContent.trim());
   });
   return value;
 }
@@ -23325,7 +23242,10 @@ if (googleLoginBtn && !googleLoginBtn._hasGoogleClickListener) {
 }
 
 if (authTabSignIn) {
-  authTabSignIn.addEventListener("click", () => setAuthMode("signin"));
+  authTabSignIn.addEventListener("click", () => {
+    if (isProductionHosting() && navigator.onLine) goToSignIn();
+    else setAuthMode("signin");
+  });
 }
 if (authTabSignUp) {
   authTabSignUp.addEventListener("click", () => setAuthMode("signup"));
@@ -23517,13 +23437,13 @@ if (riskGroup) {
     const btn = e.target.closest(".choice");
     if (!btn) return;
     // إذا اختار "لا يوجد" يُلغي باقي الخيارات
-    if (btn.textContent.trim() === "لا يوجد" || btn.textContent.trim().toLowerCase() === "none") {
+    if ((btn.dataset?.hvSource || btn.textContent.trim()) === "لا يوجد" || (btn.dataset?.hvSource || btn.textContent.trim()).toLowerCase() === "none") {
       riskGroup.querySelectorAll(".choice").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
     } else {
       // إلغاء تنشيط "لا يوجد" عند اختيار عامل خطر
       riskGroup.querySelectorAll(".choice").forEach((b) => {
-        if (b.textContent.trim() === "لا يوجد" || b.textContent.trim().toLowerCase() === "none") b.classList.remove("active");
+        if ((b.dataset?.hvSource || b.textContent.trim()) === "لا يوجد" || (b.dataset?.hvSource || b.textContent.trim()).toLowerCase() === "none") b.classList.remove("active");
       });
       btn.classList.toggle("active");
     }
@@ -24554,7 +24474,7 @@ function setChoiceGroupValue(groupId, value) {
   const group = document.getElementById(groupId);
   if (!group) return;
   group.querySelectorAll(".choice").forEach((btn) => {
-    const matchesValue = btn.textContent.trim() === value
+    const matchesValue = (btn.dataset?.hvSource || btn.textContent.trim()) === value
       || btn.dataset.coughSeverity === value
       || btn.dataset.coughNature === value
       || btn.dataset.sputumColor === value
@@ -24573,7 +24493,7 @@ function setChoiceGroupValue(groupId, value) {
 }
 
 function gatherAssessmentDraftFields() {
-  const readChoices = (groupId) => Array.from(document.querySelectorAll(`#${groupId} .choice.active`)).map(btn => btn.textContent.trim());
+  const readChoices = (groupId) => Array.from(document.querySelectorAll(`#${groupId} .choice.active`)).map(btn => (btn.dataset?.hvSource || btn.textContent.trim()));
   const firstChoice = (groupId) => readChoices(groupId)[0] || "";
   const criticalSymptoms = Array.from(document.querySelectorAll(".critical-symptom-chip[aria-pressed='true']"))
     .map(chip => chip.getAttribute("data-symptom"))
@@ -24720,7 +24640,7 @@ function applyAssessmentDraftFields(fields = {}) {
   const riskGroup = document.getElementById("riskChoices");
   if (riskGroup && Array.isArray(fields.riskFactors) && fields.riskFactors.length) {
     riskGroup.querySelectorAll(".choice").forEach(btn => {
-      btn.classList.toggle("active", fields.riskFactors.includes(btn.textContent.trim()));
+      btn.classList.toggle("active", fields.riskFactors.includes((btn.dataset?.hvSource || btn.textContent.trim())));
     });
   }
   if (Array.isArray(fields.criticalSymptoms)) {
@@ -25349,7 +25269,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
     const riskChoices = document.querySelectorAll("#riskChoices .choice");
     const riskFactors = [];
     riskChoices.forEach((btn) => {
-      if (btn.classList.contains("active")) riskFactors.push(btn.textContent.trim());
+      if (btn.classList.contains("active")) riskFactors.push((btn.dataset?.hvSource || btn.textContent.trim()));
     });
     const environmentalExposures = Array.from(document.querySelectorAll("#environmentalExposureChoices .choice.active"))
       .map(button => button.dataset.environmentalExposure).filter(Boolean);
@@ -27187,11 +27107,15 @@ function initHVAuthListener() {
       selectedRole = ROLES.PATIENT;
 
       showSignedOutUI();
-      dismissLoader(true);
-      // The front page now lives at /home/, so a signed-out visit without a link of its own goes there.
-      if (isProductionHosting() && navigator.onLine && !window._leftApp && !initialParams.toString() && !initialHash && !isVerifyPath) {
-        window.location.replace("/home/");
+      // The front page now lives at /home/, so a signed-out visit without a link of its own goes there,
+      // and a link to a screen signs in there first.
+      const openHere = isVerifyPath || /^verify/.test(initialScreen || "") || /^(resetPassword|verifyEmail)$/.test(initialParams.get("mode") || "") || ["action", "doctorApply", "oobCode"].some((k) => initialParams.has(k));
+      if (isProductionHosting() && navigator.onLine && !window._leftApp && !openHere) {
+        if (initialParams.has("screen") || initialHash) goToSignIn();
+        else window.location.replace("/home/");
+        return;
       }
+      dismissLoader(true);
     }
   });
 }
@@ -27226,6 +27150,7 @@ function checkUrlAuthAction() {
       }
     }).catch(err => {
       console.error("verifyEmail action error:", err);
+      if (!auth.currentUser && document.documentElement.classList.contains("hv-live")) return goToSignIn(getAuthErrorMessage(err));
       showToast(getAuthErrorMessage(err));
     });
   }
@@ -29282,6 +29207,10 @@ function updateDoctorMiniKpiBar(cases) {
   }
 
   const kpi = calculateKpiMetrics(docCases, { timeRange: "all", priority: "all" });
+  if (!docCases.length) {
+    ["docKpiCompletionRate", "docKpiResponseTime", "docKpiTurnaroundTime"].forEach((id) => setText(id, "--"));
+    return;
+  }
   setText("docKpiCompletionRate", `${kpi.completionRate}%`);
   setText("docKpiResponseTime", isEn ? `${kpi.avgResponseTimeMinutes} min` : `${kpi.avgResponseTimeMinutes} دقيقة`);
   setText("docKpiTurnaroundTime", isEn ? `${kpi.avgTurnaroundMinutes} min` : `${kpi.avgTurnaroundMinutes} دقيقة`);

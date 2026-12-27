@@ -176,7 +176,8 @@
       : `PEF: ${value.pef.percent}% ${t("من المتوقع", "of predicted")} (${value.pef.predicted})`;
     el("respExtActResult").textContent = value.act.score === null ? "" : `${value.act.score}/25 - ${band("act", value.act.band)}`;
     el("respExtCatResult").textContent = value.cat.score === null ? "" : `${value.cat.score}/40 - ${band("cat", value.cat.band)}`;
-    const asthma = /^(نعم|yes)$/i.test(root.document.querySelector("#asthmaCopdChoices .choice.active")?.textContent.trim() || "") || value.act.score !== null;
+    const asthmaChoice = root.document.querySelector("#asthmaCopdChoices .choice.active");
+    const asthma = /^(نعم|yes)$/i.test(asthmaChoice?.dataset?.hvSource || asthmaChoice?.textContent.trim() || "") || value.act.score !== null;
     el("respExtActPanel").hidden = !asthma;
     el("respExtCatPanel").hidden = !(core().isCatEligible(p) || value.cat.score !== null);
   }

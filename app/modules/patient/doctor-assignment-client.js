@@ -11,41 +11,9 @@
 (function (global) {
   "use strict";
 
-  const DEFAULT_DOCTORS = [
-    {
-      uid: "dr_tarek_mahmoud_44821",
-      doctorId: "tarek_mahmoud_md",
-      fullName: "د. طارق محمود",
-      nameEn: "Dr. Tarek Mahmoud",
-      syndicateId: "DOC-PULMO-44821",
-      specialty: "Pulmonology (أمراض الصدر والحساسية)",
-      clinicId: "clinic-pulmo-care",
-      clinicName: "مركز رعاية الجهاز التنفسي التخصصي (معتمد)",
-      verificationStatus: "verified"
-    },
-    {
-      uid: "dr_mona_sami_20491",
-      doctorId: "mona_sami_md",
-      fullName: "د. منى سامي",
-      nameEn: "Dr. Mona Sami",
-      syndicateId: "DOC-PULMO-20491",
-      specialty: "Pulmonology & Intensive Respiratory Care (أمراض الصدر والعناية المركزة)",
-      clinicId: "clinic-pulmo-care",
-      clinicName: "مركز رعاية الجهاز التنفسي التخصصي (معتمد)",
-      verificationStatus: "verified"
-    },
-    {
-      uid: "dr_ahmed_khalil_38910",
-      doctorId: "ahmed_khalil_md",
-      fullName: "د. أحمد خليل",
-      nameEn: "Dr. Ahmed Khalil",
-      syndicateId: "DOC-PULMO-38910",
-      specialty: "Chest Diseases & Allergology (أمراض الصدر والحساسية المناعية)",
-      clinicId: "clinic-central-01",
-      clinicName: "مركز الحياة الطبي العام (معتمد)",
-      verificationStatus: "verified"
-    }
-  ];
+  // Sample names that earlier versions saved on patients' profiles. They were never real doctors.
+  const SAMPLE_DOCTORS = /طارق محمود|منى سامي|أحمد خليل|Tarek Mahmoud|Mona Sam[iy]|Ahmed Khalil|توزيع متوازن|Workload Balanced/;
+  const isSample = (d) => SAMPLE_DOCTORS.test(String((d && (d.doctorName || d.fullName)) || ""));
 
   class DoctorAssignmentClient {
     constructor() {
@@ -78,11 +46,11 @@
           return data.doctors;
         }
       } catch (err) {
-        console.warn("[DoctorAssignmentClient] Failed to fetch live doctors, using certified defaults:", err);
+        console.warn("[DoctorAssignmentClient] Failed to fetch live doctors, the list stays empty:", err);
       }
 
-      this._cachedDoctors = DEFAULT_DOCTORS;
-      return DEFAULT_DOCTORS;
+      this._cachedDoctors = [];
+      return [];
     }
 
     async assignDoctor(params = {}) {
@@ -116,33 +84,11 @@
           return data.assignment;
         }
       } catch (err) {
-        console.warn("[DoctorAssignmentClient] Server assign error, falling back locally:", err);
+        console.warn("[DoctorAssignmentClient] Doctor was not assigned:", err);
       }
 
-      // Offline / Local Simulation fallback
-      let chosenDoctor = null;
-      if (mode === "patient_choice" && doctorId) {
-        chosenDoctor = this._cachedDoctors.find(d => d.doctorId === doctorId || d.uid === doctorId) || DEFAULT_DOCTORS[0];
-      } else {
-        chosenDoctor = DEFAULT_DOCTORS[0];
-      }
-
-      const mockAssignment = {
-        patientId: patientId || "active_patient",
-        doctorId: chosenDoctor.doctorId || chosenDoctor.uid,
-        doctorName: chosenDoctor.fullName,
-        doctorNameEn: chosenDoctor.nameEn || chosenDoctor.fullName,
-        syndicateId: chosenDoctor.syndicateId,
-        specialty: chosenDoctor.specialty,
-        clinicId: chosenDoctor.clinicId,
-        clinicName: chosenDoctor.clinicName,
-        assignmentMode: mode === "patient_choice" ? "patient_choice" : "auto_workload_balanced",
-        assignedAt: new Date().toISOString(),
-        status: "active"
-      };
-
-      this._assignedDoctor = mockAssignment;
-      return mockAssignment;
+      // Only the server assigns a doctor.
+      return null;
     }
 
     async getAssignedDoctor(patientId = null) {
@@ -159,7 +105,7 @@
         const res = await (global.callBackend ? global.callBackend(url, { headers }) : fetch(url, { headers }));
         const data = res && typeof res.json === "function" ? await res.json() : res;
 
-        if (data && data.success && data.attendingPhysician) {
+        if (data && data.success && data.attendingPhysician && !isSample(data.attendingPhysician)) {
           this._assignedDoctor = data.attendingPhysician;
           return data.attendingPhysician;
         }
@@ -167,12 +113,13 @@
 
       // Check window._cachedUserDoc
       if (global._cachedUserDoc && (global._cachedUserDoc.attendingPhysician || global._cachedUserDoc.linkedDoctor)) {
-        return global._cachedUserDoc.attendingPhysician || {
+        const saved = global._cachedUserDoc.attendingPhysician || {
           doctorName: global._cachedUserDoc.linkedDoctor,
           doctorId: global._cachedUserDoc.linkedDoctorId,
           clinicName: global._cachedUserDoc.clinicName,
           status: "active"
         };
+        if (!isSample(saved)) return saved;
       }
 
       return null;
@@ -221,6 +168,6 @@
   global.HealthVibes.DoctorAssignment = new DoctorAssignmentClient();
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { DoctorAssignmentClient, DEFAULT_DOCTORS };
+    module.exports = { DoctorAssignmentClient };
   }
 })(typeof window !== "undefined" ? window : globalThis);

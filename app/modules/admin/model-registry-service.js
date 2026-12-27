@@ -24,8 +24,10 @@
 (function (global) {
   "use strict";
 
+  // The sample models and guidelines below are for development and tests only: the live site never shows them.
+  const LIVE = typeof document !== "undefined" && !!document.documentElement?.classList?.contains?.("hv-live");
   // Initial Model Registry Seed (incorporating Glass Health and Infermedica clinical lineages)
-  const INITIAL_MODEL_REGISTRY = [
+  const SAMPLE_MODELS = [
     {
       id: "model_v1_1_candidate",
       version: "v1.1",
@@ -166,6 +168,8 @@
     }
   ];
 
+  const INITIAL_MODEL_REGISTRY = LIVE ? [] : SAMPLE_MODELS;
+
   // In-memory / localStorage state
   let currentRegistry = JSON.parse(JSON.stringify(INITIAL_MODEL_REGISTRY));
   let rollbackAuditTrail = [];
@@ -179,6 +183,7 @@
         const savedReg = localStorage.getItem(STORAGE_KEY_REGISTRY);
         if (savedReg) {
           currentRegistry = JSON.parse(savedReg);
+          if (LIVE) currentRegistry = currentRegistry.filter((m) => !SAMPLE_MODELS.some((x) => x.id === m.id));
         }
         const savedLogs = localStorage.getItem(STORAGE_KEY_ROLLBACK_LOGS);
         if (savedLogs) {

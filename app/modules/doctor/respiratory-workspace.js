@@ -255,6 +255,7 @@
     if (!host) return;
     try {
       adminData = await global.callBackend("/api/respiratory/admin/summary");
+      if (!adminData?.evaluation?.test?.full) throw new Error("No model report");
     } catch (err) {
       host.innerHTML = `<p class="rw-none">${t("تقرير النموذج غير متاح الآن.", "The model report is unavailable right now.")}</p>`;
       return;

@@ -952,7 +952,7 @@
       outline-offset: 2px;
     }
   </style>
-  <link rel="stylesheet" href="./theme.css?v=1.0">
+  <link rel="stylesheet" href="./theme.css?v=1.1">
 </head>
 <body class="dark">
 
@@ -1047,19 +1047,19 @@
         <div class="sim-top-bar">
           <div style="display: flex; align-items: center; gap: 8px;">
             <span class="live-dot"></span>
-            <strong style="font-size: 13.5px; color: var(--ink);" id="simLiveQueueTitle">قائمة الفرز والمراجعة السريرية المباشرة</strong>
+            <strong style="font-size: 13.5px; color: var(--ink);" id="simLiveQueueTitle">كيف تُرتَّب الحالات قبل أن يراها الطبيب</strong>
           </div>
-          <span style="font-size: 11px; background: rgba(9, 189, 142, 0.2); color: var(--clinic-primary); padding: 3px 8px; border-radius: 6px; font-weight: 700;" id="simClinicBadge">مثال توضيحي — بيانات غير حقيقية</span>
+          <span style="font-size: 11px; background: rgba(9, 189, 142, 0.2); color: var(--clinic-primary); padding: 3px 8px; border-radius: 6px; font-weight: 700;" id="simClinicBadge">قواعد الأولوية في النظام</span>
         </div>
 
         <!-- Simulated Case 1: Critical -->
         <div class="triage-queue-item critical">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="color: var(--ink); font-size: 14px;" id="simCase1Name">محمود سعيد (58 سنة)</strong>
-              <span style="background: rgba(239, 68, 68, 0.2); color: var(--hv-bad); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase1Badge">🚨 حرج (SpO2 84% • هبوط حاد)</span>
+              <strong style="color: var(--ink); font-size: 14px;" id="simCase1Name">حالة حرجة</strong>
+              <span style="background: rgba(239, 68, 68, 0.2); color: var(--hv-bad); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase1Badge">🚨 أكسجين أقل من 90%</span>
             </div>
-            <span style="font-size: 11.5px; color: var(--muted);" id="simCase1Desc">نقص أكسجين حاد مع تفاقم سدّة رئوية (Severe COPD Flare) — تم تفعيل بروتوكول الإسعاف وتنبيه الطوارئ</span>
+            <span style="font-size: 11.5px; color: var(--muted);" id="simCase1Desc">أو زرقة بالشفاه، أو ألم صدر حاد، أو سعال مدمم. يُوجَّه المريض للإسعاف (123) فورًا.</span>
           </div>
           <button type="button" class="cta-btn-primary" style="padding: 6px 12px; font-size: 12px; background: #dc2626;" id="simCase1Action">مراجعة فورية</button>
         </div>
@@ -1068,24 +1068,24 @@
         <div class="triage-queue-item urgent">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="color: var(--ink); font-size: 14px;" id="simCase2Name">سارة فهمي (34 سنة)</strong>
-              <span style="background: rgba(245, 158, 11, 0.2); color: var(--hv-warn); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase2Badge">⚠️ مستعجل (SpO2 92% • أزمة ربو)</span>
+              <strong style="color: var(--ink); font-size: 14px;" id="simCase2Name">حالة عالية الأولوية</strong>
+              <span style="background: rgba(245, 158, 11, 0.2); color: var(--hv-warn); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase2Badge">⚠️ أكسجين من 90% إلى 92%</span>
             </div>
-            <span style="font-size: 11.5px; color: var(--muted);" id="simCase2Desc">أزمة ربو شعبي حادة متوسطة وسعال مستمر منذ 3 أيام — بانتظار توقيع د. منى القاضي (استشاري الصدر)</span>
+            <span style="font-size: 11.5px; color: var(--muted);" id="simCase2Desc">تظهر للطبيب قبل الحالات العادية، ولا يصدر التقرير إلا بعد مراجعته.</span>
           </div>
-          <button type="button" class="secondary-cta-btn" style="padding: 6px 12px; font-size: 12px;" id="simCase2Action">اعتماد التقرير</button>
+          <button type="button" class="secondary-cta-btn" style="padding: 6px 12px; font-size: 12px;" id="simCase2Action">مراجعة قريبة</button>
         </div>
 
         <!-- Simulated Case 3: Routine -->
         <div class="triage-queue-item routine">
           <div>
             <div style="display: flex; align-items: center; gap: 8px;">
-              <strong style="color: var(--ink); font-size: 14px;" id="simCase3Name">أحمد عبد الرحمن (42 سنة)</strong>
-              <span style="background: rgba(34, 197, 94, 0.2); color: var(--hv-mintink); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase3Badge">✓ استقرار (SpO2 98% • كشف دوري)</span>
+              <strong style="color: var(--ink); font-size: 14px;" id="simCase3Name">حالة عادية</strong>
+              <span style="background: rgba(34, 197, 94, 0.2); color: var(--hv-mintink); font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700;" id="simCase3Badge">✓ أكسجين 93% أو أكثر</span>
             </div>
-            <span style="font-size: 11.5px; color: var(--muted);" id="simCase3Desc">متابعة دورية لالتهاب شعبي متعافٍ، وظائف الرئة مستقرة — تم إرسال التقرير برمز QR عبر الواتساب</span>
+            <span style="font-size: 11.5px; color: var(--muted);" id="simCase3Desc">تُراجع بترتيب وصولها، ويعتمد الطبيب التقرير قبل أن يصل للمريض.</span>
           </div>
-          <span style="color: var(--hv-mintink); font-size: 12px; font-weight: 700;" id="simCase3Status">معتمد ✓</span>
+          <span style="color: var(--hv-mintink); font-size: 12px; font-weight: 700;" id="simCase3Status">حسب الدور</span>
         </div>
 
         <div style="margin-top: 16px; padding: 12px; border-radius: 12px; background: rgba(9, 189, 142, 0.08); display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
@@ -1139,7 +1139,7 @@
               <span>🔴</span>
               <div>
                 <strong id="compLegacy2Title">تأخر اكتشاف نقص الأكسجين الحاد الصامت:</strong>
-                <p style="margin: 2px 0 0; color: var(--muted); font-size: 13px;" id="compLegacy2Desc">لا يُكتشف تدني تشبع الأكسجين (Silent Hypoxia) إلا لحظة دخول المريض غرفة الكشف بعد فوات الأوان.</p>
+                <p style="margin: 2px 0 0; color: var(--muted); font-size: 13px;" id="compLegacy2Desc">لا يُكتشف تدني تشبع الأكسجين إلا لحظة دخول المريض غرفة الكشف بعد فوات الأوان.</p>
               </div>
             </li>
             <li>
@@ -1229,7 +1229,7 @@
         <div class="pillar-card">
           <span class="pillar-icon">🩺</span>
           <h3 id="p4Title">إدارة متعددة الصلاحيات (Role-Based Access)</h3>
-          <p id="p4Desc">بوابات مستقلة للاستشاريين، الأطباء المقيمين، موظفي الاستقبال، والإدارة، مع عزل مشدد لبيانات كل طبيب وعيادة (Zero-Trust Data Isolation).</p>
+          <p id="p4Desc">بوابات مستقلة للاستشاريين، الأطباء المقيمين، موظفي الاستقبال، والإدارة، مع عزل مشدد لبيانات كل طبيب وعيادة.</p>
         </div>
 
         <div class="pillar-card">
@@ -1240,8 +1240,8 @@
 
         <div class="pillar-card">
           <span class="pillar-icon">🔌</span>
-          <h3 id="p6Title">التوافق مع أنظمة EMR / EHR</h3>
-          <p id="p6Desc">واجهات برمجية آمنة (REST APIs) تمكّنك من ربط منظومة الفرز مع برنامج إدارة العيادات أو نظام المستشفى الحالي بسلاسة تامة.</p>
+          <h3 id="p6Title">الربط مع أنظمة العيادات</h3>
+          <p id="p6Desc">واجهات برمجية آمنة تمكّنك من ربط منظومة الفرز مع برنامج إدارة العيادات أو نظام المستشفى الحالي بسلاسة تامة.</p>
         </div>
       </div>
     </section>
@@ -1274,7 +1274,7 @@
 
           <div class="calc-slider-group">
             <label for="inputFee">
-              <span id="sliderFeeLabel">متوسط سعر الكشف أو الاستشارة (جنيه مصري - EGP)</span>
+              <span id="sliderFeeLabel">متوسط سعر الكشف أو الاستشارة (جنيه مصري)</span>
               <span class="slider-val" id="valFee">400 ج.م</span>
             </label>
             <input type="range" id="inputFee" min="100" max="2000" value="400" step="50" oninput="updateClinicCalculator()" />
@@ -1297,7 +1297,7 @@
           </div>
 
           <div class="calc-metric">
-            <strong id="calcTriageSpeed">3x أسرع</strong>
+            <strong id="calcTriageSpeed">ملخص جاهز</strong>
             <span id="calcTriageSpeedLabel">سرعة إصدار وتوثيق التقارير الطبية المعتمدة</span>
           </div>
 
@@ -1394,7 +1394,7 @@
             <div class="price-val" style="font-size: 26px;"><b id="tier3Price">باقة مخصصة</b> <span id="tier3Period">حسب الفروع</span></div>
             <ul class="comp-list" style="margin-top: 20px;">
               <li><span>✓</span><span id="tier3F1">عدد أطباء وفروع غير محدود</span></li>
-              <li><span>✓</span><span id="tier3F2">ربط وتكامل مخصص مع أنظمة HIS / EHR للعيادات</span></li>
+              <li><span>✓</span><span id="tier3F2">ربط وتكامل مخصص مع أنظمة العيادات والمستشفيات</span></li>
               <li><span>✓</span><span id="tier3F3">نشر سحابي خاص أو محلي (Private Cloud / On-Premise)</span></li>
               <li><span>✓</span><span id="tier3F4">مدير حساب ودعم فني بشروط خدمة تُحدد في العقد</span></li>
             </ul>
@@ -1441,7 +1441,7 @@
                 <span class="label-text">اسم الطبيب أو المدير المسؤول</span>
                 <span class="req-star" aria-label="مطلوب" title="حقل إلزامي">*</span>
               </label>
-              <input type="text" id="leadContactName" placeholder="مثال: أ.د. كريم عبد العزيز (استشاري الصدر)" required />
+              <input type="text" id="leadContactName" placeholder="مثال: الاسم والتخصص" required />
             </div>
 
             <div class="form-field">
@@ -1468,7 +1468,7 @@
                 <option value="pulmonology">أمراض الصدر والحساسية (Pulmonology)</option>
                 <option value="internal_medicine">الباطنة العامة والرعاية الحرجة (Internal Medicine)</option>
                 <option value="pediatric_chest">صدر وأطفال (Pediatric Chest)</option>
-                <option value="ent">أنف وأذن وحنجرة (ENT)</option>
+                <option value="ent">أنف وأذن وحنجرة</option>
                 <option value="polyclinic">مجمع عيادات متعدد التخصصات (Polyclinic)</option>
               </select>
             </div>
@@ -1523,7 +1523,7 @@
               <label for="leadNotes" id="labelNotes">
                 <span class="label-text">أي متطلبات أو أنظمة برمجية ترغب في ربطها؟ (اختياري)</span>
               </label>
-              <textarea id="leadNotes" rows="3" placeholder="مثال: مركز بـ 4 أطباء صدر، نرغب في ربط أجهزة قياس الأكسجين وتفعيل حجز الواتساب ونظام EMR..."></textarea>
+              <textarea id="leadNotes" rows="3" placeholder="مثال: مركز بـ 4 أطباء صدر، نرغب في ربط أجهزة قياس الأكسجين وتفعيل حجز الواتساب ونظام العيادة..."></textarea>
             </div>
 
             <div class="form-field full-span" style="margin-top: 8px;">
@@ -1547,7 +1547,7 @@
           <div style="background: rgba(18, 16, 45, 0.85); border: 1.5px dashed #09bd8e; border-radius: 12px; padding: 16px 20px; margin: 0 auto 24px; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
             <span style="font-size: 13px; color: var(--muted); font-weight: 600;" id="leadRefLabel">رقم مرجع الطلب الخاص بمركزك (Tracking Reference):</span>
             <div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
-              <strong id="leadSuccessRef" style="color: var(--hv-mintink); font-family: monospace; font-size: 22px; letter-spacing: 1.5px; background: rgba(6,151,113,0.18); padding: 4px 14px; border-radius: 8px; border: 1px solid rgba(49,215,164,0.3);">LEAD-HV-8924</strong>
+              <strong id="leadSuccessRef" style="color: var(--hv-mintink); font-family: monospace; font-size: 22px; letter-spacing: 1.5px; background: rgba(6,151,113,0.18); padding: 4px 14px; border-radius: 8px; border: 1px solid rgba(49,215,164,0.3);">--</strong>
               <button type="button" id="btnCopyLeadRef" onclick="copyLeadRef()" style="background: #09bd8e; border: none; color: #100e2a; font-weight: 700; padding: 7px 15px; border-radius: 8px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
                 <span id="btnCopyLeadRefIcon">📋</span>
                 <span id="btnCopyLeadRefText">نسخ رقم الطلب</span>
@@ -1559,11 +1559,11 @@
           <div id="leadSummaryContainer" style="background: rgba(30, 26, 68, 0.5); border: 1px solid rgba(9, 189, 142, 0.3); border-radius: 12px; padding: 16px 20px; margin: 0 auto 20px; max-width: 560px; text-align: start;">
             <div style="font-weight: 700; color: var(--hv-mintink); font-size: 14px; margin-bottom: 12px; border-bottom: 1px solid rgba(9, 189, 142, 0.2); padding-bottom: 6px;" id="leadSummaryHeader">ملخص تفاصيل الطلب المسجل:</div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 13.5px; color: #e7e6ef;">
-              <div><span style="color: var(--muted);" id="summaryLabelClinic">المركز / العيادة:</span> <strong id="summaryClinicName" style="color: var(--ink);">مركز الصفا التخصصي لأمراض الصدر (El-Safa Pulmonary Center)</strong></div>
-              <div><span style="color: var(--muted);" id="summaryLabelContact">المسؤول:</span> <strong id="summaryContactName" style="color: var(--ink);">أ.د. كريم عبد العزيز (Senior Pulmonology Consultant)</strong></div>
+              <div><span style="color: var(--muted);" id="summaryLabelClinic">المركز / العيادة:</span> <strong id="summaryClinicName" style="color: var(--ink);">--</strong></div>
+              <div><span style="color: var(--muted);" id="summaryLabelContact">المسؤول:</span> <strong id="summaryContactName" style="color: var(--ink);">--</strong></div>
               <div><span style="color: var(--muted);" id="summaryLabelPhone">الهاتف / واتساب:</span> <span id="summaryPhone" dir="ltr" style="font-weight: 600; color: #b49efa;">+20 102 345 6789</span></div>
-              <div><span style="color: var(--muted);" id="summaryLabelPackage">الباقة:</span> <strong id="summaryPackage" style="color: var(--hv-mintink);">باقة التشغيل التجريبي المعتمدة</strong></div>
-              <div id="summaryLicenseContainer" style="display: none;"><span style="color: var(--muted);" id="summaryLabelLicense">وثيقة الترخيص:</span> <strong id="summaryLicense" style="color: var(--hv-mintink);">مرفق للتحقق ✓</strong></div>
+              <div><span style="color: var(--muted);" id="summaryLabelPackage">الباقة:</span> <strong id="summaryPackage" style="color: var(--hv-mintink);">--</strong></div>
+              <div id="summaryLicenseContainer" style="display: none;"><span style="color: var(--muted);" id="summaryLabelLicense">وثيقة الترخيص:</span> <strong id="summaryLicense" style="color: var(--hv-mintink);">--</strong></div>
             </div>
           </div>
 
@@ -1601,7 +1601,7 @@
             <span>▼</span>
           </summary>
           <p id="faq1A">
-            قطعاً لا. محرك القواعد في Health Vibe AI هو أداة فرز سريري استرشادية (Clinical Triage Support) لترتيب أولوية الحالات والتنبيه المبكر فقط. ولا يصدر أي تقرير طبي للمريض دون مراجعة واعتماد صريح من الطبيب البشري المرخص.
+            قطعاً لا. محرك القواعد في Health Vibe AI هو أداة فرز سريري استرشادية لترتيب أولوية الحالات والتنبيه المبكر فقط. ولا يصدر أي تقرير طبي للمريض دون مراجعة واعتماد صريح من الطبيب البشري المرخص.
           </p>
         </details>
 
@@ -1617,11 +1617,11 @@
 
         <details class="faq-item">
           <summary>
-            <span id="faq3Q">هل يمكن ربط النظام مع برنامج إدارة العيادة (HIS / EMR) الحالي؟</span>
+            <span id="faq3Q">هل يمكن ربط النظام مع برنامج إدارة العيادة الحالي؟</span>
             <span>▼</span>
           </summary>
           <p id="faq3A">
-            نعم، توفر المنظومة واجهات برمجية قياسية (REST APIs / Webhooks) تتيح المزامنة اللحظية لبيانات المرضى والمواعيد وتقارير الفحص مع أي نظام إداري أو مالي تعتمد عليه عيادتك.
+            نعم، توفر المنظومة واجهات برمجية قياسية تتيح المزامنة اللحظية لبيانات المرضى والمواعيد وتقارير الفحص مع أي نظام إداري أو مالي تعتمد عليه عيادتك.
           </p>
         </details>
 
@@ -1655,6 +1655,6 @@
 
   <script src="./i18n.js?v=4.6"></script>
   <script src="./clinics-page.js?v=1.0"></script>
-  <script src="./theme.js?v=1.0"></script>
+  <script src="./theme.js?v=1.1"></script>
 </body>
 </html>

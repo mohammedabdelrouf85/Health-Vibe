@@ -210,8 +210,8 @@
         relationship: ""
       },
       attendingDoctor: {
-        name: "Dr. Tariq Al-Ghamdi",
-        phone: "+966501234567"
+        name: "",
+        phone: ""
       },
       quickActionsConfig: ["breathing_test", "call_doctor", "view_prescription", "log_vitals"],
       updatedAt: new Date().toISOString(),

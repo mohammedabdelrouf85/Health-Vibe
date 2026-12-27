@@ -73,6 +73,11 @@
       return;
     }
 
+    if (!Service.getAllModels().length) {
+      container.innerHTML = `<div class="card" style="padding: 24px; text-align: center; color: var(--muted);">لا توجد نماذج مُقيّمة على حالات حقيقية بعد.</div>`;
+      return;
+    }
+
     const allModels = Service.getAllModels();
     const filteredModels = Service.filterRegistry(allModels, activeFilters);
 

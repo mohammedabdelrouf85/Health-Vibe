@@ -123,7 +123,7 @@ console.log('  ✓ Large Polyclinic (12 Doctors, 25 Pts, 350 EGP) -> 1,300 hrs s
 // TEST 4: Bilingual Translation Dictionary for Calculator
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 4: Bilingual Translation Dictionary for Calculator');
-assert(htmlContent.includes('sliderFeeLabel: "متوسط سعر الكشف أو الاستشارة (جنيه مصري - EGP)"'), 'Arabic fee label specifies Egyptian Pounds (EGP)');
+assert(htmlContent.includes('sliderFeeLabel: "متوسط سعر الكشف أو الاستشارة (جنيه مصري)"'), 'Arabic fee label specifies Egyptian Pounds (EGP)');
 assert(htmlContent.includes('sliderFeeLabel: "Average Consultation Fee (EGP)"'), 'English fee label specifies EGP');
 assert(htmlContent.includes('calcRevenueGainLabel: "عائد شهري إضافي متوقع بالجنيه المصري'), 'Arabic revenue label specifies Egyptian Pounds');
 assert(htmlContent.includes('calcRevenueGainLabel: "Projected monthly revenue boost in EGP'), 'English revenue label specifies EGP');

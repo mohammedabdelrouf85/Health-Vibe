@@ -186,7 +186,7 @@ const expectedEnglishKeywords = [
   "SaaS Subscription Model",
   "Why We Win (Our Competitive Moat)",
   "Go-to-Market & Clinic Acquisition Engine",
-  "The Platform is Live and Fully Operational Today",
+  "The Platform is Online",
   "Vision & Strategic Investment (The Ask)"
 ];
 

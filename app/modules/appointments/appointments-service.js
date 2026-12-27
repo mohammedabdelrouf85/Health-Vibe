@@ -19,72 +19,15 @@
   const CLINICS_REGISTRY = {
     clinic_cairo_main: {
       clinicId: "clinic_cairo_main",
-      name: "عيادة الصدر والرعاية التنفسية التخصصية",
-      nameEn: "Specialized Chest & Respiratory Clinic",
+      name: "",
+      nameEn: "",
       timeZone: "Africa/Cairo",
-      operatingHours: { open: "09:00", close: "21:00", workingDays: [0, 1, 2, 3, 4] }
-    },
-    clinic_riyadh_pulmonary: {
-      clinicId: "clinic_riyadh_pulmonary",
-      name: "مركز الرياض المتقدم للرعاية التنفسية",
-      nameEn: "Riyadh Advanced Pulmonary Care Center",
-      timeZone: "Asia/Riyadh",
       operatingHours: { open: "09:00", close: "21:00", workingDays: [0, 1, 2, 3, 4] }
     }
   };
 
-  const DOCTORS_WORK_SCHEDULES = {
-    dr_mona: {
-      doctorId: "dr_mona",
-      name: "د. منى سامي",
-      nameEn: "Dr. Mona Samy",
-      specialty: "أمراض الصدر والحساسية",
-      specialtyEn: "Pulmonology & Allergy",
-      clinicId: "clinic_cairo_main",
-      timeZone: "Africa/Cairo",
-      licenseNumber: "EGY-MED-449102",
-      weeklySchedule: {
-        workingDays: [0, 1, 2, 3, 4],
-        shifts: [{ start: "10:00", end: "13:00" }, { start: "16:00", end: "20:30" }],
-        slotDurationMinutes: 30,
-        breakPeriods: [{ start: "13:00", end: "16:00", label: "Mid-day Rounds" }]
-      },
-      leaves: [
-        {
-          id: "leave_mona_conf",
-          startDate: "2026-10-10",
-          endDate: "2026-10-12",
-          reason: "International Pulmonology Summit",
-          reasonAr: "المؤتمر الدولي لأمراض الصدر"
-        }
-      ]
-    },
-    dr_ahmed: {
-      doctorId: "dr_ahmed",
-      name: "د. أحمد السيد",
-      nameEn: "Dr. Ahmed El-Sayed",
-      specialty: "استشاري الأمراض الصدرية والعناية المركزة",
-      specialtyEn: "Critical Care & Pulmonary Consultant",
-      clinicId: "clinic_cairo_main",
-      timeZone: "Africa/Cairo",
-      licenseNumber: "EGY-MED-381044",
-      weeklySchedule: {
-        workingDays: [0, 1, 2, 3, 4],
-        shifts: [{ start: "11:30", end: "15:00" }, { start: "16:00", end: "20:30" }],
-        slotDurationMinutes: 30,
-        breakPeriods: [{ start: "15:00", end: "16:00", label: "ICU Rounds" }]
-      },
-      leaves: [
-        {
-          id: "leave_ahmed_annual",
-          startDate: "2026-10-15",
-          endDate: "2026-10-18",
-          reason: "Annual Leave",
-          reasonAr: "إجازة سنوية معتمدة"
-        }
-      ]
-    }
-  };
+  // Working hours by doctor id; doctors themselves come from the server.
+  const DOCTORS_WORK_SCHEDULES = {};
 
   function checkDoctorLeaveClient(doctor, dateStr) {
     if (!doctor || !Array.isArray(doctor.leaves)) return { onLeave: false };

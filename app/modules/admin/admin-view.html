@@ -291,7 +291,7 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;">مراقبة الأخطاء وحالة النظام (Error Monitoring & Telemetry)</h3>
-                <span class="pill ok" id="monitoringSystemHealthBadge" style="font-size: 11px;">مستقر 🟢</span>
+                <span class="pill ok" id="monitoringSystemHealthBadge" style="font-size: 11px;">--</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">رصد حي واستباقي للأخطاء البرمجية، الانهيارات (Crashes)، واستثناءات الـ API والـ Promises</p>
             </div>
@@ -334,7 +334,7 @@
                 </tr>
               </thead>
               <tbody id="monitoringErrorsTableBody">
-                <tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 18px;">✅ لا توجد أخطاء مسجلة حالياً - النظام يعمل بكفاءة تامة</td></tr>
+                <tr><td colspan="6" style="text-align: center; color: var(--muted); padding: 18px;">لا توجد أخطاء مسجلة</td></tr>
               </tbody>
             </table>
           </div>
@@ -366,7 +366,7 @@
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">هدف نقطة الاستعادة (RPO)</div>
               <div style="font-size: 20px; font-weight: 800; color: #10b981; margin-top: 4px;"><bdi class="bidi-isolate">&lt; 15 دقيقة</bdi></div>
-              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">PITR 7 أيام نشط</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">الهدف المطلوب</div>
             </div>
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">هدف زمن الاستعادة (RTO)</div>
@@ -501,7 +501,7 @@
                 <h4 style="margin: 0; font-size: 15px; font-weight: 700;" data-i18n="appointments.conversionFunnelTitle">قمع التحويل متعدد المراحل</h4>
                 <p style="margin: 3px 0 0; font-size: 12px; color: var(--muted);">تتبع تسرب المرضى في كل خطوة من التسجيل حتى حجز موعد مؤكد</p>
               </div>
-              <span class="pill info" id="adminUsageDossierLiftBadge">+34% زيادة تحويل بالملف الطبي المرفق (Pre-Visit Dossier)</span>
+              <span class="pill info" id="adminUsageDossierLiftBadge">--</span>
             </div>
 
             <div class="usage-funnel-container" id="adminUsageFunnelContainer">
@@ -692,7 +692,7 @@
               <div class="usage-kpi-value" id="adminOpReportTelehealthRate">--%</div>
               <div class="usage-kpi-footer">
                 <span>المستهدف: &gt; 30%</span>
-                <span class="trend-badge" id="adminOpReportTelehealthAdoption">نشط</span>
+                <span class="trend-badge" id="adminOpReportTelehealthAdoption"></span>
               </div>
             </div>
 
@@ -704,7 +704,7 @@
               <div class="usage-kpi-value" id="adminOpReportCompletionRate">--%</div>
               <div class="usage-kpi-footer">
                 <span>المستهدف: &ge; 80%</span>
-                <span class="trend-badge positive" id="adminOpReportCompletionBadge">ملتزم</span>
+                <span class="trend-badge positive" id="adminOpReportCompletionBadge"></span>
               </div>
             </div>
 
@@ -716,7 +716,7 @@
               <div class="usage-kpi-value" id="adminOpReportAvgReviewTime"><bdi class="bidi-isolate">-- دقيقة</bdi></div>
               <div class="usage-kpi-footer">
                 <span>اتفاقية الخدمة: &lt; 30 دقيقة</span>
-                <span class="trend-badge positive" id="adminOpReportSlaBadge">SLA Compliant</span>
+                <span class="trend-badge positive" id="adminOpReportSlaBadge"></span>
               </div>
             </div>
           </div>
@@ -813,13 +813,13 @@
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorSchedule.scheduleUpdatesTitle">تحديثات جدول الطبيب</div>
               <div id="adminDoctorScheduleUpdatesCount" style="font-size: 22px; font-weight: 800; color: #10b981; margin-top: 4px;">0</div>
-              <div id="adminDoctorAvgDuration" style="font-size: 11px; color: var(--muted); margin-top: 2px;">متوسط مدة الكشف: 30 دقيقة</div>
+              <div id="adminDoctorAvgDuration" style="font-size: 11px; color: var(--muted); margin-top: 2px;">متوسط مدة الكشف: --</div>
             </div>
 
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);" data-i18n="doctorSchedule.leaveRequestsTitle">الإجازات والاستثناءات الطارئة</div>
               <div id="adminDoctorLeavesCount" style="font-size: 22px; font-weight: 800; color: #f97316; margin-top: 4px;">0</div>
-              <div id="adminDoctorBranchCoverage" style="font-size: 11px; color: var(--muted); margin-top: 2px;">تغطية الفروع: فروع نشطة</div>
+              <div id="adminDoctorBranchCoverage" style="font-size: 11px; color: var(--muted); margin-top: 2px;">تغطية الفروع: --</div>
             </div>
           </div>
         </article>
@@ -905,7 +905,6 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="appointments.secAuditTitle">مستعرض سجل المراجعة الأمنية (Security Audit Log Viewer)</h3>
-                <span class="pill info" style="font-size: 11px;">Teladoc Benchmark</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="appointments.secAuditSubtitle">
                 شاشة مخصصة لفحص من شاهد أو عدل أو اعتمد أي سجل طبي مع فلاتر التاريخ والمستخدمين
@@ -964,7 +963,7 @@
 
           <div id="adminSecurityAlertsListContainer" style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
             <div style="padding: 16px; text-align: center; color: var(--muted); background: var(--surface-1); border-radius: 10px;" id="adminSecAlertsEmptyState">
-              🛡️ المنظومة آمنة بالكامل - لا توجد محاولات اختراق أو وصول مشبوه حالياً
+              لا توجد تنبيهات أمنية مسجلة
             </div>
           </div>
         </article>
@@ -975,7 +974,6 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="appointments.delQueueTitle">إدارة طلبات حذف الحسابات وحق النسيان (Data Deletion Queue)</h3>
-                <span class="pill ok" style="font-size: 11px;">Ada Health Benchmark</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="appointments.delQueueSubtitle">
                 متابعة تنفيذ طلبات حذف حسابات المرضى والتأكد من مسح البيانات الشخصية وفق السياسة القانونية و GDPR Art. 17
@@ -1025,14 +1023,14 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="admin.clinicDirectorTitle">لوحة تحكم مدير العيادة أو المستشفى (Clinic / Hospital Director Operations)</h3>
-                <span class="pill ok" style="font-size: 11px;">نموذج عرض</span>
+                <span class="pill ok" style="font-size: 11px;">حاسبة تقديرية</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="admin.clinicDirectorSubtitle">
                 متابعة أداء أطباء المركز الطبي، أعداد الحالات المفروزة سريرياً، نسب الالتزام، وإحصائيات تحويل الحجوزات ونسب الإلغاء
               </p>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="pill info" id="clinicDirectorScopeBadge">نطاق المركز: مجمع النيل الطبي</span>
+              <span class="pill info" id="clinicDirectorScopeBadge">نطاق المركز: --</span>
               <button type="button" class="soft-button" onclick="refreshClinicDirectorDashboard()" id="btnRefreshClinicDirector" style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
                 🔄 تحديث مؤشرات العيادة
               </button>
@@ -1043,26 +1041,26 @@
           <div class="metric-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 16px;">
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">أطباء المركز النشطون</span>
-              <strong id="clinicDirectorDocCount" style="font-size: 22px; color: #10b981; display: block; margin: 4px 0;">8 أطباء</strong>
-              <small style="color: var(--teal); font-size: 11px;">100% مسجلون بالجدول</small>
+              <strong id="clinicDirectorDocCount" style="font-size: 22px; color: #10b981; display: block; margin: 4px 0;">--</strong>
+              <small style="color: var(--teal); font-size: 11px;">مسجلون بالجدول</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">الحالات المفروزة بالمركز</span>
-              <strong id="clinicDirectorTriagedCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">342 حالة</strong>
+              <strong id="clinicDirectorTriagedCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">--</strong>
               <small style="color: #918ff3; font-size: 11px;">فرز سريري مكتمل</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">الحجوزات المحولة والمكتملة</span>
-              <strong id="clinicDirectorBookingsCount" style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">284 موعد</strong>
-              <small style="color: #8b5cf6; font-size: 11px;">معدل تحول 83%</small>
+              <strong id="clinicDirectorBookingsCount" style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">--</strong>
+              <small style="color: #8b5cf6; font-size: 11px;">معدل التحول: --</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">متوسط وقت استجابة الأطباء</span>
-              <strong id="clinicDirectorAvgReviewTime" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">18 دقيقة</strong>
-              <small style="color: #10b981; font-size: 11px;">أسرع من المعدل المستهدف (30 د)</small>
+              <strong id="clinicDirectorAvgReviewTime" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">--</strong>
+              <small style="color: #10b981; font-size: 11px;">المستهدف: 30 دقيقة</small>
             </article>
           </div>
 
@@ -1117,7 +1115,7 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="appointments.coBrandTitle">تخصيص شعار العيادة داخل التقارير المشتركة (Co-Branded Reports)</h3>
-                <span class="pill ok" style="font-size: 11px;">نموذج عرض</span>
+                <span class="pill ok" style="font-size: 11px;">حاسبة تقديرية</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="appointments.coBrandSubtitle">
                 تمكين المراكز الطبية المشتركة في باقات الأعمال من إدراج شعارها بجانب شعار HealthVibe AI في التقارير الطبية للمرضى
@@ -1137,19 +1135,19 @@
           <div class="metric-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 16px;">
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">المراكز المفعلة لـ Co-Branding</span>
-              <strong id="coBrandActiveCount" style="font-size: 22px; color: #10b981; display: block; margin: 4px 0;">12 عيادة</strong>
+              <strong id="coBrandActiveCount" style="font-size: 22px; color: #10b981; display: block; margin: 4px 0;">--</strong>
               <small style="color: #10b981; font-size: 11px;">باقات الأعمال والمستشفيات</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">تقارير مطبوعة بالشعار المزدوج</span>
-              <strong id="coBrandReportsCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">1,840 تقرير</strong>
+              <strong id="coBrandReportsCount" style="font-size: 22px; color: #918ff3; display: block; margin: 4px 0;">--</strong>
               <small style="color: #918ff3; font-size: 11px;">PDF سريري معتمد</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">طلبات اعتماد الشعار قيد الانتظار</span>
-              <strong id="coBrandPendingCount" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">3 طلبات</strong>
+              <strong id="coBrandPendingCount" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">--</strong>
               <small style="color: #f59e0b; font-size: 11px;">مراجعة الجودة ومطابقة الأبعاد</small>
             </article>
 
@@ -1216,14 +1214,14 @@
               <div style="display: flex; align-items: center; gap: 12px;">
                 <img id="coBrandSimClinicLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2'><path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path><polyline points='9 22 9 12 15 12 15 22'></polyline></svg>" alt="Clinic Logo" style="height: 44px; max-width: 140px; object-fit: contain; border-radius: 6px; padding: 2px; border: 1px solid #e7e6ef;">
                 <div>
-                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #12102d; font-weight: 700;">مجمع النيل الطبي التخصصي</h4>
-                  <small id="coBrandSimClinicBranch" style="color: #716e8f; font-size: 11.5px;">الفرع الرئيسي • القاهرة</small>
+                  <h4 id="coBrandSimClinicName" style="margin: 0; font-size: 15px; color: #12102d; font-weight: 700;">اسم العيادة</h4>
+                  <small id="coBrandSimClinicBranch" style="color: #716e8f; font-size: 11.5px;">اسم الفرع</small>
                 </div>
               </div>
 
               <!-- Center: Powered by Divider -->
               <div style="text-align: center; padding: 0 16px; border-left: 1px solid #e7e6ef; border-right: 1px solid #e7e6ef;">
-                <span style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #a09ebc; font-weight: 700;">شراكة سريرية معتمدة</span>
+                <span style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #a09ebc; font-weight: 700;">معاينة فقط</span>
                 <div style="font-size: 12px; font-weight: 600; color: #6d66d1; margin-top: 2px;">Co-Branded AI Health System</div>
               </div>
 
@@ -1231,7 +1229,7 @@
               <div style="display: flex; align-items: center; gap: 10px;">
                 <div style="text-align: right;">
                   <h4 style="margin: 0; font-size: 15px; color: #12102d; font-weight: 800;">HealthVibe AI</h4>
-                  <small style="color: #10b981; font-weight: 600; font-size: 11px;">معتمد سريرياً • Clinical SLA</small>
+                  <small style="color: #10b981; font-weight: 600; font-size: 11px;">منصة رعاية تنفسية</small>
                 </div>
                 <div style="width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #918ff3, #7664fc); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: bold;">
                   🩺
@@ -1247,16 +1245,14 @@
             <div>
               <div style="display: flex; align-items: center; gap: 8px;">
                 <h3 style="margin: 0; font-size: 19px;" data-i18n="appointments.roiCalcTitle">حاسبة توفير وقت الطبيب وتقليل الـ No-Show للعيادات</h3>
-                <span class="pill ok" style="font-size: 11px;">نموذج عرض</span>
+                <span class="pill ok" style="font-size: 11px;">حاسبة تقديرية</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);" data-i18n="appointments.roiCalcSubtitle">
                 محاكاة العائد الاستثماري والوفر الزمني للعيادات والمراكز الطبية وفق واقع السوق المصري والتسعير بالجنيه (EGP)
               </p>
             </div>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-              <span class="pill info" style="font-size: 11.5px; padding: 4px 10px;" data-i18n="appointments.roiCalcEgyptianMarketBadge">
-                معايرة ببيانات السوق المصري الميدانية 🇪🇬
-              </span>
+              <span class="pill info" style="font-size: 11.5px; padding: 4px 10px;">أرقام افتراضية تغيّرها أنت، وليست نتائج مقاسة</span>
               <button type="button" class="soft-button" onclick="resetAdminRoiCalculator()" id="btnResetRoiCalc" style="padding: 6px 12px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
                 🔄 استعادة الإعدادات الافتراضية
               </button>
@@ -1279,13 +1275,13 @@
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);">انخفاض معدل التخلف (No-Show Drop)</span>
-              <strong id="adminRoiNoShowDrop" style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">من 18% إلى 3.8%</strong>
+              <strong id="adminRoiNoShowDrop" style="font-size: 22px; color: #8b5cf6; display: block; margin: 4px 0;">--</strong>
               <small style="color: #8b5cf6; font-size: 11px;">عبر التذكير التلقائي عبر WhatsApp</small>
             </article>
 
             <article style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px;">
               <span style="font-size: 12px; color: var(--muted);" data-i18n="appointments.roiCalcTriageSpeedup">معدل تسريع دورة الكشف الطبي</span>
-              <strong id="adminRoiSpeedup" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">3x أسرع</strong>
+              <strong id="adminRoiSpeedup" style="font-size: 22px; color: #f59e0b; display: block; margin: 4px 0;">ملخص جاهز</strong>
               <small style="color: #10b981; font-size: 11px;">جاهزية ملخص الأعراض السريري</small>
             </article>
           </div>

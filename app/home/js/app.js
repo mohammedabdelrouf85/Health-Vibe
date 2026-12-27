@@ -381,7 +381,16 @@
       say(L('Signed in', 'تم الدخول'));
       if (next) location.href = HV.app(next); else if (await HV.data.isAdmin()) location.hash = 'admin'; else location.href = HV.app();
     };
-    if (next) say(next === 'screen=assessment' ? L('Sign in to continue. Your answers are kept.', 'سجّل الدخول لتكمل، وإجاباتك محفوظة.') : L('Sign in to continue.', 'سجّل الدخول لتكمل.'));
+    // The app sends people here with the screen they wanted and, after a timeout, the reason they were signed out.
+    let notice = '';
+    try {
+      next = next || sessionStorage.getItem('hv_after_sign_in') || '';
+      notice = sessionStorage.getItem('hv_sign_in_notice') || '';
+      sessionStorage.removeItem('hv_after_sign_in');
+      sessionStorage.removeItem('hv_sign_in_notice');
+    } catch (e) { /* storage blocked */ }
+    if (notice) say(notice);
+    else if (next) say(next === 'screen=assessment' ? L('Sign in to continue. Your answers are kept.', 'سجّل الدخول لتكمل، وإجاباتك محفوظة.') : L('Sign in to continue.', 'سجّل الدخول لتكمل.'));
     $('#peek').onclick = e => { const on = pass.type === 'password'; pass.type = on ? 'text' : 'password'; e.currentTarget.setAttribute('aria-pressed', on); };
     $('#loginForm').onsubmit = e => {
       e.preventDefault();

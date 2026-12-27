@@ -355,14 +355,14 @@ async function runTest(name, fn) {
 
     // English Widget
     const htmlEn = DoctorUI.renderDoctorAvailabilityHeaderWidget(true);
-    assert(htmlEn.includes('altibbi-sla-chip'), 'Must contain altibbi-sla-chip');
-    assert(htmlEn.includes('&lt; 1s SLA') || htmlEn.includes('< 1s SLA'), 'Must display sub-second SLA guarantee');
+    assert(!htmlEn.includes('altibbi-sla-chip'), 'No unmeasured speed guarantee is shown');
+    assert(!htmlEn.includes('Cairo Specialized Clinic'), 'No invented clinic is shown');
     assert(htmlEn.includes('altibbi-shortcut-pill'), 'Must contain shortcut pill');
     assert(htmlEn.includes('<kbd>Alt + A</kbd>'), 'Must render Alt+A kbd tag');
 
     // Arabic Widget
     const htmlAr = DoctorUI.renderDoctorAvailabilityHeaderWidget(false);
-    assert(htmlAr.includes('altibbi-sla-chip'), 'Arabic widget must contain altibbi-sla-chip');
+    assert(!htmlAr.includes('altibbi-sla-chip'), 'Arabic widget shows no unmeasured guarantee');
     assert(htmlAr.includes('Alt + A'), 'Arabic widget must render Alt + A shortcut');
   });
 

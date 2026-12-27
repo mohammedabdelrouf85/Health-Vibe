@@ -271,14 +271,20 @@ console.log("  ✓ Reports snapshot extraction and security badges verified.");
 console.log("\n▶ TEST 8: Appointments Service & Schedule Computations");
 const apptServiceMod = loadModule("modules/appointments/appointments-service.js");
 const ApptS = apptServiceMod.exports;
-assert.ok(ApptS.DOCTORS_WORK_SCHEDULES.dr_mona);
-const leaveCheck = ApptS.checkDoctorLeaveClient(ApptS.DOCTORS_WORK_SCHEDULES.dr_mona, "2026-10-11");
+// A test doctor: the app ships no sample doctors.
+const TEST_DOCTOR = {
+  doctorId: "dr_test", name: "Test Doctor", timeZone: "Africa/Cairo",
+  weeklySchedule: { workingDays: [0, 1, 2, 3, 4], shifts: [{ start: "10:00", end: "13:00" }], slotDurationMinutes: 30, breakPeriods: [] },
+  leaves: [{ id: "leave_test", startDate: "2026-10-10", endDate: "2026-10-12", reason: "Leave" }]
+};
+assert.deepEqual(Object.keys(ApptS.DOCTORS_WORK_SCHEDULES), [], "no invented doctors");
+const leaveCheck = ApptS.checkDoctorLeaveClient(TEST_DOCTOR, "2026-10-11");
 assert.equal(leaveCheck.onLeave, true);
-const nonLeaveCheck = ApptS.checkDoctorLeaveClient(ApptS.DOCTORS_WORK_SCHEDULES.dr_mona, "2026-10-01");
+const nonLeaveCheck = ApptS.checkDoctorLeaveClient(TEST_DOCTOR, "2026-10-01");
 assert.equal(nonLeaveCheck.onLeave, false);
 
 // 2026-10-04 is a Sunday (day 0, working day)
-const slotsResult = ApptS.calculateSlotsForDoctor(ApptS.DOCTORS_WORK_SCHEDULES.dr_mona, "2026-10-04");
+const slotsResult = ApptS.calculateSlotsForDoctor(TEST_DOCTOR, "2026-10-04");
 assert.equal(slotsResult.available, true);
 assert.ok(slotsResult.slots.length > 0);
 console.log("  ✓ Appointments schedule calculator and doctor leave bounds verified.");

@@ -315,23 +315,11 @@
               <span aria-hidden="true">🩺</span>
               <span>${isEn ? "Need further medical assistance?" : "هل لديك استفسار آخر أو تحتاج مساعدة مباشرة؟"}</span>
             </h3>
-            <span style="font-size: 0.85rem; color: var(--faq-text-muted);">
-              ${isEn ? "Medical team available daily" : "الفريق الطبي متاح يومياً"}
-            </span>
           </div>
           <p style="margin: 0; font-size: 0.92rem; color: var(--faq-text-main); line-height: 1.5;">
             ${isEn ? "Our certified clinical support coordinators are ready to assist you or connect you with the appropriate specialty." : "منسقو الرعاية الطبية جاهزون للإجابة على استفساراتك وتوجيهك للتخصص الطبي المناسب."}
           </p>
           <div class="faq-support-actions">
-            <a 
-              href="https://wa.me/201000000000?text=HealthVibe%20Support" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              class="faq-action-btn faq-action-whatsapp"
-              aria-label="${isEn ? "Chat with medical support on WhatsApp" : "تواصل مع الدعم الطبي عبر واتساب"}"
-            >
-              <span>💬</span> <span>${isEn ? "WhatsApp Support" : "محادثة فورية (واتساب)"}</span>
-            </a>
             <button 
               type="button" 
               class="faq-action-btn faq-action-ticket"

@@ -211,7 +211,7 @@ runTest("10. Stylesheet confirms .altibbi-ar, .altibbi-en, font stacks, and @med
   assert.ok(css.indexOf(".altibbi-arabic-pdf-report.altibbi-en") !== -1, "Must define .altibbi-en in CSS");
   assert.ok(css.indexOf(".altibbi-connected-text") !== -1, "Must define .altibbi-connected-text in CSS");
   assert.ok(css.indexOf(".altibbi-bidi-ltr") !== -1, "Must define .altibbi-bidi-ltr in CSS");
-  assert.ok(css.indexOf("font-family: 'Cairo', 'Tajawal', 'Almarai'") !== -1, "Must apply Cairo/Tajawal font stack in CSS");
+  assert.ok(css.indexOf("Alexandria, 'Cairo', 'Tajawal', 'Almarai'") !== -1, "Must apply Cairo/Tajawal font stack in CSS");
   assert.ok(css.indexOf(".altibbi-rtl-table") !== -1, "Must define .altibbi-rtl-table in CSS");
   assert.ok(css.indexOf("@media print") !== -1 && css.indexOf("page-break-inside: avoid !important") !== -1, "Must enforce print page-break avoidance");
 });

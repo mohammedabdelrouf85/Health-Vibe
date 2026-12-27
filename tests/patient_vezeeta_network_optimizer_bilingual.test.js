@@ -77,7 +77,7 @@ runTest("VEZ-BIL-02: Arabic layout structure enforces dir='rtl', lang='ar', .vez
   assert.ok(arHtml.indexOf("vezeeta-rtl") !== -1, "Must apply .vezeeta-rtl class");
 
   assert.ok(stylesCss.indexOf(".vezeeta-rtl") !== -1, "CSS must define .vezeeta-rtl");
-  assert.ok(stylesCss.indexOf('font-family: "Cairo"') !== -1, "Must define Cairo typography for Arabic");
+  assert.ok(stylesCss.indexOf('Alexandria, "Cairo"') !== -1, "Must define Cairo typography for Arabic");
 });
 
 // ---------------------------------------------------------------------------

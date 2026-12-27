@@ -155,7 +155,7 @@ runTest('PRAC-BI-03: Arabic directionality and Cairo/Tajawal typography are corr
   assert.ok(htmlAr.indexOf('dir="rtl"') !== -1, 'Arabic section must have dir="rtl"');
   assert.ok(htmlAr.indexOf('lang="ar"') !== -1, 'Arabic section must have lang="ar"');
   assert.ok(htmlAr.indexOf('practo-ar') !== -1, 'Arabic section must have .practo-ar class');
-  assert.ok(htmlAr.indexOf('font-family: \'Cairo\', \'Tajawal\'') !== -1, 'Must enforce Cairo/Tajawal typography');
+  assert.ok(htmlAr.indexOf('Alexandria, \'Cairo\', \'Tajawal\'') !== -1, 'Must enforce Cairo/Tajawal typography');
 });
 
 // PRAC-BI-04: English directionality & typography applies dir="ltr", lang="en", .practo-en, and Inter/Roboto font stack

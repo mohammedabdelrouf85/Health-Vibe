@@ -532,7 +532,7 @@
     }
     
     body {
-      font-family: ${isEn ? "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Arial', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, 'Arial', sans-serif"};
+      font-family: ${isEn ? "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Arial', sans-serif" : "'HV Icons', Alexandria, 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, 'Arial', sans-serif"};
       background: #f8fafc;
       color: #12102d;
       line-height: 1.5;

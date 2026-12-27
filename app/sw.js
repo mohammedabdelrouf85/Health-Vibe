@@ -21,6 +21,7 @@ var STATIC_ASSETS = [
   "./styles.css",
   "./theme.css",
   "./theme.js",
+  "./theme-en.js",
   "./fonts/hv-icons.woff2",
   "./app.js",
   "./i18n.js",

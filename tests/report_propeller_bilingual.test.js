@@ -148,7 +148,7 @@ runTest("PROP-BI-03", "Arabic mode applies dir='rtl', lang='ar', .propeller-ar, 
 
   var css = fs.readFileSync("app/styles.css", "utf8");
   assert.ok(css.indexOf(".propeller-ar") !== -1, "CSS must target .propeller-ar");
-  assert.ok(css.indexOf("font-family: 'Cairo'") !== -1, "CSS must apply Cairo font for Arabic");
+  assert.ok(css.indexOf("Alexandria, 'Cairo'") !== -1, "CSS must apply Cairo font for Arabic");
   assert.ok(css.indexOf("direction: rtl") !== -1, "CSS must declare direction: rtl");
 });
 

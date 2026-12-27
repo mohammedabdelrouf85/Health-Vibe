@@ -21,8 +21,10 @@
 (function (global) {
   "use strict";
 
+  // The sample models and guidelines below are for development and tests only: the live site never shows them.
+  const LIVE = typeof document !== "undefined" && !!document.documentElement?.classList?.contains?.("hv-live");
   // Initial Seed Data modeled on Isabel Healthcare Clinical Knowledge Benchmark
-  const INITIAL_CLINICAL_GUIDELINES = [
+  const INITIAL_CLINICAL_GUIDELINES = LIVE ? [] : [
     {
       id: "guideline_resp_triage_redflags",
       version: "v2.0",

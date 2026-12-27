@@ -191,7 +191,7 @@ runTest('Stylesheet verification: confirms .dossier-ar, .dossier-en, and print m
 
   assert(css.indexOf('.healthtag-patient-card.dossier-ar') !== -1, 'CSS must contain .dossier-ar');
   assert(css.indexOf('.healthtag-patient-card.dossier-en') !== -1, 'CSS must contain .dossier-en');
-  assert(css.indexOf('font-family: \'Cairo\', \'Tajawal\', sans-serif !important') !== -1, 'Must define Cairo typography for Arabic dossier');
+  assert(css.indexOf('Alexandria, \'Cairo\', \'Tajawal\', sans-serif !important') !== -1, 'Must define Cairo typography for Arabic dossier');
   assert(css.indexOf('font-family: \'Inter\', -apple-system') !== -1, 'Must define Inter typography for English dossier');
   assert(css.indexOf('.healthtag-patient-card .bidi-isolate') !== -1, 'Must define bidi-isolate rule for dossier');
   assert(css.indexOf('page-break-inside: avoid') !== -1, 'Must specify page-break-inside avoid');

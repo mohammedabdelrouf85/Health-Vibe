@@ -9,7 +9,7 @@
 (function () {
   "use strict";
   // English copies that may be removed next to their Arabic label.
-  var COPIES = new Set(["All", "App", "AI Differential Classifier", "AI Triage", "AI Triage & Classification", "Account & Data Deletion", "Account Recovery", "Accuracy", "Active", "Active Co-Branded", "Active Sessions & Security", "Actor", "Acute Bronchitis", "Acute Hypoxemia Guard", "Add to Calendar", "Add to Home Screen", "Admin", "Admin Report", "Admin Verification Queue", "Afternoon", "All Categories", "All Clinics", "All Conditions", "All Events", "All Modalities", "All Priorities", "All Scopes", "All Specialties", "All Status", "All Statuses", "All Tiers", "All Time", "All Verified & Regular Users", "Anaphylaxis Risk", "Anonymization", "Append-Only", "Application", "Appointment Calendar Analytics", "Appointment Pass", "Appointments", "Approval", "Approve", "Approved", "Archived", "Ask assistant", "Assessments", "Assigned Patients Directory", "Asthma", "Attending Physician & Clinic", "Auscultation", "Automated Restore Drill", "Available Clinical Modules", "B2B Subscription Management", "Back to sign in", "Backup & Disaster Recovery", "Biologic", "Biological Sex", "Biometrics & BMI", "Black Box Warning", "Bluetooth Cuff", "Bradypnea", "Bronchial Asthma", "Bronchial Hyperresponsiveness", "Bronchodilators & Inhalers", "Bug Report", "CT Plain", "CT Thorax Plain", "CT with Contrast", "CXR PA & Lateral", "Cache", "Cancel", "Canceled", "Candidate", "Cardiovascular Disease", "Category", "Certified Approved Reports History", "Certified Report & Rx", "Checkpoint", "Chest CT & X-Ray", "Chest CT Scan", "Chest Pain", "Chest Ultrasound", "Chest X-Ray", "Chest X-Ray / CT Studio", "Chest X-Ray PA/Lat", "Choose scan files", "Chronic Conditions", "Clinic", "Clinic / Hospital Director Operations", "Clinic Admin", "Clinic Basic", "Clinic Branches", "Clinic Center", "Clinic On-Call Pool", "Clinic Pro", "Clinic Reading", "Clinical Assessment", "Clinical CMS", "Clinical Calibration Drift", "Clinical Confusion Matrix", "Clinical Decision Support", "Clinical Decision Support - CDSS", "Clinical Governance", "Clinical Justification", "Clinical KPIs", "Clinical Metric", "Clinical Operator Notes", "Clinical Physical Examination", "Clinical QA", "Clinical Reason for Rollback", "Clinical SLA", "Clinical Safety Officer", "Clinical Triage Support", "Clinical Turnaround Waterfall", "Clinical Walkthrough", "Clinical Worklist", "Close modal", "Co-Branded Active", "Co-Branded Medical Reports", "Co-Branded Reports", "Completed", "Concordance Rate", "Condition Scope", "Conditions", "Confirmation Step Before Submission", "Confirmed", "Contact Allergy", "Contact Support", "Controller", "Crackles / Rales", "Crashes", "Cryptographic Receipt", "Current active smoker", "Current smoker", "Currently Pregnant", "Customer Support", "Cyanosis", "Data Deletion Queue", "Data Portability", "Data Saver", "Date of Birth", "Daughter", "Deferred Bundles", "Delta", "Demo", "Demo Data", "Demo Sandbox", "Demographic Subgroup Fairness", "Development", "Diastolic", "Diff", "Digital Reports", "Directions", "Discharge", "Doctor", "Doctor Analytics", "Doctor Clinical KPIs", "Doctor Concordance", "Doctor Review", "Doctor Review Workflow", "Doctor Starter", "Doctor Verification & Approval", "Doctor name", "Draft", "Drug Allergies", "Drug Allergy", "Dry / Non-productive Cough", "Dyspnea", "Dyspnea on Exertion", "Edit", "Egypt Data Saver", "Eligible Enterprise", "Email", "Email Alert", "Emergency", "Emergency Escalation", "End-to-End Encryption", "English LTR PDF", "Enterprise", "Error Monitoring & Telemetry", "Eupnea", "Evening", "Event type", "Evidence Level", "Experimental", "Fallback Plan", "False Positive Alert Spike", "False Positives", "Family Profiles", "Father", "Feature Request", "Female", "Files", "Film Invert", "Film Lightbox Studio", "Filter by clinic", "Filter by condition", "Filter by date", "Follow-up", "Follow-up Scheduled", "Food Allergy", "Former smoker", "Full Assessment Validation", "Full Medical History Export", "Full Name", "General Suggestion", "Gestational", "Get Directions", "Glass Health Enhanced Expert", "Glass Health Safe Hot-Swap Rollback", "Google Calendar Analytics", "Grandparent", "Guardrail Escalations", "HRCT Chest", "Header", "Health Vibe AI Bot", "Health Vibe Bot", "HealthVibe Arabic RTL PDF", "HealthVibe Care Journey", "HealthVibe Clinical Governance", "HealthVibe Emergency Medical ID", "HealthVibe English LTR PDF", "HealthVibe Fast Check-in QR", "HealthVibe Immutable Cloud Vault", "HealthVibe Longitudinal Comparison", "HealthVibe Longitudinal Timeline", "HealthVibe Model", "HealthVibe Patient Feedback", "HealthVibe Speed", "HealthVibe Standard", "HealthVibe Sync", "HealthVibe TTS", "HealthVibe Triage", "HealthVibe Voice", "Height & BMI", "Hemoptysis", "High Risk", "High-Fowler's / Tripod Position", "High-Risk", "High-Risk Alert", "Home Care", "Hospital Directives", "Hypertension", "Hypoxia / Hypoxemia", "Immutability", "In Progress", "In Review", "In-Clinic", "In-Clinic Consultation", "Inaccurate Information Report", "Inbox", "Indications", "Infant", "Inference Latency", "Infermedica Retraining Loop", "Infermedica Validation Summary", "Internal Medicine", "Invert Film", "Isabel Clinical Guideline", "KPI Dashboard", "Left Arm", "Legal Retention Policy", "Lightbox", "Lite Mode", "Live Clinical Deployment", "Live Clinical Triage Distribution", "Live Co-Branded Header Preview", "Live Demo", "Locked", "Log Blood Pressure", "Male", "Manual Log", "Mean Latency", "Medical Audit Trail", "Medical OCR", "Medical Profile Setup", "Medical Viewer & Radiology Analytics", "Medication & Rx Photo Analytics", "Medication Capture", "Medication Photos", "Medications", "Mild Sensitivity", "Modality", "Model Audit & Rollback Log", "Model Governance & Rollback", "Model Registry & Safe Rollback", "Model Registry Service", "Model Retraining", "Model Rollback", "Model Version Benchmark", "Model Version Benchmark Comparison", "Models Comparison Matrix", "Moderate Adverse Reaction", "Moderate Priority", "Moderate Reaction", "Modify & Approve", "Monthly", "Morning", "Mother", "Nebulizer", "Needs Retry", "Never smoked", "Newest First", "Next of Kin", "Night", "No-Show", "No-Show Drop", "Not Pregnant", "Not Specified", "Notes", "Nurses", "Object Key", "Offline", "Oldest First", "Operations Admin", "Optional", "Oral Tablet", "Other", "Other Imaging / MRI", "Overrides", "Oxygen saturation", "PRD Primary Success Metric", "Parity", "Passive smoking", "Past Due", "Patient", "Patient & Family", "Patient Report", "Peak Flow - L/min", "Pediatric Care", "Pediatric Chest", "Pediatrics", "Pending Doctor Review", "Pending Review", "Pending Verification", "Period", "Photograph the lab result", "Photograph the scan", "Physician Consensus & Overrides", "Physician Feedback & Discrepancies", "Physician Performance", "Physicians", "Pilot Package", "Plan", "Pleth Wave", "Pocket ID", "Polyclinic", "Pop-ups", "Postpartum", "Pre-Visit Dossier", "Pre-Visit Triage", "Pre-diabetes", "Precision", "Precision / PPV", "Prediction Latency or Model Instability", "Privacy & Data Rights", "Private Cloud / On-Premise", "Production", "Production Active", "Productive Cough", "Professional", "Proning", "Publish Live", "Published", "Pulmonology", "Pulse", "Pulse / Heart Rate", "Pulse Oximeter", "Pursed-Lip Breathing", "Pyrexia", "Quarterly", "Quota", "REST APIs / Webhooks", "Radiology", "Rate Limits", "Red Flags", "Red-Flag Exclusion", "Red-Flag Triage", "Referral", "Regular", "Reject", "Rejected", "Relationship", "Reminders", "Reports", "Request Follow-up", "Request status", "Rescue / PRN", "Reset", "Respiratory Module", "Restore Test", "Retention Policy", "Review & Approve", "Review Notes & Clinical Rationale", "Reviewed Cases History", "Revision Summary", "Right Arm", "Right to Erasure", "Right to Erasure / GDPR Art. 17", "Role-Based Access", "Rollback Target", "Rolled Back", "Routine", "Routine Clinical Verification Maintenance", "Rule Engine Version", "SLA Benchmarks", "SaMD Class I/II", "Safety Guardrails", "Sales", "Sandbox", "Save", "Search FAQs", "Search clinics", "Search deletion requests", "Search doctor applications", "Search doctors", "Search patients", "Search reports", "Search the security log", "Search the table", "Search timeline", "Secondary", "Security Audit Log Viewer", "Security Token", "Senior Pulmonology Consultant", "Sensitivity", "Sensitivity / Recall", "Separation of Duties", "SessionStorage", "Severe / Anaphylaxis Risk", "Severe COPD Flare", "Severe Chest Indrawing", "Severe Risk", "Share", "Signed URLs", "Silent Chest", "Silent Hypoxia", "Smoking History", "Smoking History & Details", "Smoking details", "Snapshot ID", "Solo", "Solo Practice", "Source", "SpO2 Guard", "Spacer", "Specialty", "Specificity", "Specificity / TNR", "Spirometry", "Spouse", "Starter", "Status", "Step-by-Step Action Plan", "Subfebrile", "Submit Application", "Subscription status", "Super Admin", "Support", "Support Reference", "Systolic", "Tachypnea", "Target Audience", "Teleconsultation", "Teleconsultation Video", "Temp", "Today", "Toggle menu", "Toggle theme", "Tombstone", "Tombstones", "Trace ID", "Tracking Reference", "Triage", "Triage Officers", "Trial", "Trialing", "Unique ID", "Unknown", "Usage & Conversion Analytics", "Users & Roles Governance", "Verification", "Verified", "Verified Baseline Production", "Version", "Version Diff & Lineage", "Viral URI", "Weekly", "Weight", "WhatsApp Bot", "Wheezing", "Zero FOIT", "Zero Loss", "Zero-Downtime Failover", "Zero-Downtime Hot-Swap Rollback", "Zero-PHI", "Zero-PHI In-Transit", "Zero-Trust", "Zero-Trust Data Isolation", "mMRC Dyspnea"]);
+  var COPIES = new Set(["ACCOUNT_DELETED", "AI Differential Classifier", "AI Triage", "AI Triage & Classification", "AR / EN", "AUDIT_EXPORTED", "Account & Data Deletion", "Account Recovery", "Accuracy", "Active", "Active Co-Branded", "Active Sessions & Security", "Actor", "Acute Bronchitis", "Acute Hypoxemia Guard", "Add to Calendar", "Add to Home Screen", "Admin", "Admin Report", "Admin Verification Queue", "Afternoon", "Age & DOB", "All", "All Categories", "All Clinics", "All Conditions", "All Events", "All Modalities", "All Priorities", "All Scopes", "All Specialties", "All Status", "All Statuses", "All Tiers", "All Time", "All Verified & Regular Users", "Anaphylaxis Risk", "Anonymization", "App", "Append-Only", "Application", "Appointment Calendar Analytics", "Appointment Pass", "Appointments", "Approval", "Approve", "Approved", "Archived", "Arm", "Ask assistant", "Assessments", "Assigned Patients Directory", "Asthma", "Attending Physician & Clinic", "Auscultation", "Automated Restore Drill", "Available Clinical Modules", "B2B Subscription Management", "Back to sign in", "Backup & Disaster Recovery", "Biologic", "Biological Sex", "Biometrics & BMI", "Black Box Warning", "Bluetooth Cuff", "Bradypnea", "Bronchial Asthma", "Bronchial Hyperresponsiveness", "Bronchodilators & Inhalers", "Bug Report", "CASE_APPROVED", "CASE_REJECTED", "CONSENT_GRANTED", "CONSENT_WITHDRAWN", "CT Plain", "CT Thorax Plain", "CT with Contrast", "CXR PA & Lateral", "Cache", "Cancel", "Canceled", "Candidate", "Cardiovascular Disease", "Category", "Certified Approved Reports History", "Certified Report & Rx", "Checkpoint", "Chest CT & X-Ray", "Chest CT Scan", "Chest Pain", "Chest Ultrasound", "Chest X-Ray", "Chest X-Ray / CT Studio", "Chest X-Ray PA/Lat", "Choose scan files", "Chronic Conditions", "Clinic", "Clinic / Hospital Director Operations", "Clinic Admin", "Clinic Basic", "Clinic Branches", "Clinic Center", "Clinic On-Call Pool", "Clinic Pro", "Clinic Reading", "Clinical Assessment", "Clinical CMS", "Clinical Calibration Drift", "Clinical Confusion Matrix", "Clinical Decision Support", "Clinical Decision Support - CDSS", "Clinical Governance", "Clinical Justification", "Clinical KPIs", "Clinical Metric", "Clinical Operator Notes", "Clinical Physical Examination", "Clinical QA", "Clinical Reason for Rollback", "Clinical SLA", "Clinical Safety Officer", "Clinical Triage Support", "Clinical Turnaround Waterfall", "Clinical Walkthrough", "Clinical Worklist", "Close modal", "Co-Branded Active", "Co-Branded Medical Reports", "Co-Branded Reports", "Completed", "Concordance Rate", "Condition Scope", "Conditions", "Confirmation Step Before Submission", "Confirmed", "Contact Allergy", "Contact Support", "Controller", "Crackles / Rales", "Crashes", "Cryptographic Receipt", "Current active smoker", "Current smoker", "Currently Pregnant", "Customer Support", "Cyanosis", "Data Deletion Queue", "Data Portability", "Data Saver", "Date of Birth", "Daughter", "Deferred Bundles", "Delta", "Demo", "Demo Data", "Demo Sandbox", "Demographic Subgroup Fairness", "Development", "Diastolic", "Diff", "Digital Reports", "Directions", "Discharge", "Doctor", "Doctor Analytics", "Doctor Clinical KPIs", "Doctor Concordance", "Doctor Review", "Doctor Review Workflow", "Doctor Starter", "Doctor Verification & Approval", "Doctor name", "Draft", "Drug Allergies", "Drug Allergy", "Dry / Non-productive Cough", "Dyspnea", "Dyspnea on Exertion", "Edit", "Egypt Data Saver", "Eligible Enterprise", "Email", "Email Alert", "Emergency", "Emergency Escalation", "End-to-End Encryption", "English LTR PDF", "Enterprise", "Error Monitoring & Telemetry", "Eupnea", "Evening", "Event type", "Evidence Level", "Experimental", "F1-Score", "FILE_ACCESSED", "Fallback Plan", "False Positive Alert Spike", "False Positives", "Family Profiles", "Father", "Feature Request", "Female", "Files", "Film Invert", "Film Lightbox Studio", "Filter by clinic", "Filter by condition", "Filter by date", "Follow-up", "Follow-up Scheduled", "Food Allergy", "Former smoker", "Full Assessment Validation", "Full Medical History Export", "Full Name", "General Suggestion", "Gestational", "Get Directions", "Glass Health Enhanced Expert", "Glass Health Safe Hot-Swap Rollback", "Google Calendar Analytics", "Grandparent", "Guardrail Escalations", "HRCT Chest", "Header", "Health Vibe AI Bot", "Health Vibe Bot", "HealthVibe Arabic RTL PDF", "HealthVibe Care Journey", "HealthVibe Clinical Governance", "HealthVibe Emergency Medical ID", "HealthVibe English LTR PDF", "HealthVibe Fast Check-in QR", "HealthVibe Immutable Cloud Vault", "HealthVibe Longitudinal Comparison", "HealthVibe Longitudinal Timeline", "HealthVibe Model", "HealthVibe Patient Feedback", "HealthVibe Speed", "HealthVibe Standard", "HealthVibe Sync", "HealthVibe TTS", "HealthVibe Triage", "HealthVibe Voice", "Height & BMI", "Hemoptysis", "High Risk", "High-Fowler's / Tripod Position", "High-Risk", "High-Risk Alert", "Home Care", "Hospital Directives", "Hypertension", "Hypoxia / Hypoxemia", "Immutability", "In Progress", "In Review", "In-Clinic", "In-Clinic Consultation", "Inaccurate Information Report", "Inbox", "Indications", "Infant", "Inference Latency", "Infermedica Retraining Loop", "Infermedica Validation Summary", "Internal Medicine", "Invert Film", "Isabel Clinical Guideline", "KPI Dashboard", "Left Arm", "Legal Retention Policy", "Lightbox", "Lite Mode", "Live Clinical Deployment", "Live Clinical Triage Distribution", "Live Co-Branded Header Preview", "Live Demo", "Locked", "Log Blood Pressure", "Male", "Manual Log", "Mean Latency", "Medical Audit Trail", "Medical OCR", "Medical Profile Setup", "Medical Viewer & Radiology Analytics", "Medication & Rx Photo Analytics", "Medication Capture", "Medication Photos", "Medications", "Mild Sensitivity", "Modality", "Model A", "Model Audit & Rollback Log", "Model B", "Model Governance & Rollback", "Model Registry & Safe Rollback", "Model Registry Service", "Model Retraining", "Model Rollback", "Model Version Benchmark", "Model Version Benchmark Comparison", "Models Comparison Matrix", "Moderate Adverse Reaction", "Moderate Priority", "Moderate Reaction", "Modify & Approve", "Monthly", "Morning", "Mother", "Nebulizer", "Needs Retry", "Never smoked", "New", "Newest First", "Next of Kin", "Night", "No-Show", "No-Show Drop", "Not Pregnant", "Not Specified", "Notes", "Nurses", "Object Key", "Offline", "Oldest First", "Operations Admin", "Optional", "Oral Tablet", "Other", "Other Imaging / MRI", "Overrides", "Oxygen saturation", "PRD Primary Success Metric", "Parity", "Passive smoking", "Past Due", "Patient", "Patient & Family", "Patient Report", "Peak Flow - L/min", "Pediatric Care", "Pediatric Chest", "Pediatrics", "Pending Doctor Review", "Pending Review", "Pending Verification", "Period", "Photograph the lab result", "Photograph the scan", "Physician Consensus & Overrides", "Physician Feedback & Discrepancies", "Physician Performance", "Physicians", "Pilot Package", "Plan", "Pleth Wave", "Pocket ID", "Polyclinic", "Pop-ups", "Postpartum", "Pre-Visit Dossier", "Pre-Visit Triage", "Pre-diabetes", "Precision", "Precision / PPV", "Prediction Latency or Model Instability", "Privacy & Data Rights", "Private Cloud / On-Premise", "Production", "Production Active", "Productive Cough", "Professional", "Proning", "Publish Live", "Published", "Pulmonology", "Pulse", "Pulse / Heart Rate", "Pulse Oximeter", "Pursed-Lip Breathing", "Pyrexia", "Quarterly", "Quota", "RECORD_UPDATED", "RECORD_VIEWED", "REST APIs / Webhooks", "ROLE_CHANGED", "Radiology", "Rate Limits", "Red Flags", "Red-Flag Exclusion", "Red-Flag Triage", "Referral", "Regular", "Reject", "Rejected", "Relationship", "Reminders", "Reports", "Request Follow-up", "Request status", "Rescue / PRN", "Reset", "Respiratory Module", "Restore Test", "Retention Policy", "Review & Approve", "Review Notes & Clinical Rationale", "Reviewed Cases History", "Revision Summary", "Right Arm", "Right to Erasure", "Right to Erasure / GDPR Art. 17", "Role-Based Access", "Rollback Target", "Rolled Back", "Routine", "Routine Clinical Verification Maintenance", "Rule Engine Version", "SLA Benchmarks", "SaMD Class I/II", "Safety Guardrails", "Sales", "Sandbox", "Save", "Search FAQs", "Search clinics", "Search deletion requests", "Search doctor applications", "Search doctors", "Search patients", "Search reports", "Search the security log", "Search the table", "Search timeline", "Secondary", "Security Audit Log Viewer", "Security Token", "Senior Pulmonology Consultant", "Sensitivity", "Sensitivity / Recall", "Separation of Duties", "SessionStorage", "Severe / Anaphylaxis Risk", "Severe COPD Flare", "Severe Chest Indrawing", "Severe Risk", "Share", "Signed URLs", "Silent Chest", "Silent Hypoxia", "Smoking History", "Smoking History & Details", "Smoking details", "Snapshot ID", "Solo", "Solo Practice", "Son", "Source", "SpO2 Guard", "Spacer", "Specialty", "Specificity", "Specificity / TNR", "Spirometry", "Spouse", "Starter", "Status", "Step-by-Step Action Plan", "Subfebrile", "Submit Application", "Subscription status", "Super Admin", "Support", "Support Reference", "Systolic", "Tachypnea", "Target Audience", "Teleconsultation", "Teleconsultation Video", "Temp", "Today", "Toggle menu", "Toggle theme", "Tombstone", "Tombstones", "Trace ID", "Tracking Reference", "Triage", "Triage Officers", "Trial", "Trialing", "USER_SIGNED_IN", "USER_SIGNED_OUT", "Unique ID", "Unknown", "Usage & Conversion Analytics", "Users & Roles Governance", "Verification", "Verified", "Verified Baseline Production", "Version", "Version Diff & Lineage", "Viral URI", "Weekly", "Weight", "WhatsApp Bot", "Wheezing", "Zero FOIT", "Zero Loss", "Zero-Downtime Failover", "Zero-Downtime Hot-Swap Rollback", "Zero-PHI", "Zero-PHI In-Transit", "Zero-Trust", "Zero-Trust Data Isolation", "mMRC Dyspnea"]);
   // Labels that ship in English only.
   var ARABIC = {
     "Create Account": "إنشاء حساب",
@@ -108,56 +108,200 @@
     "Pending": "قيد الانتظار",
     "Using chest inhalers or current medications?": "هل تستخدم بخاخات أو أدوية حاليًا؟",
     "Verified": "موثّق",
+    "Verified Account": "حساب موثّق",
+    "Verified Doctor": "طبيب موثّق",
+    "Verified Doctor ✓": "طبيب موثّق ✓",
+    "System Owner": "مالك النظام",
+    "Support Role (Restricted)": "حساب دعم (صلاحيات محدودة)",
+    "Back to sign in": "العودة لتسجيل الدخول",
+    "< 1s SLA": "المستهدف: أقل من ثانية",
+    "Recall": "الاستدعاء",
+    "GDPR Art. 20": "المادة 20 من GDPR",
+    "GDPR Art. 17(3)(b)": "المادة 17 من GDPR",
+    "RPO < 15m (PITR)": "الهدف: أقل من 15 دقيقة",
+    "Rule": "قاعدة",
+    "CTPA Ready": "متاح",
+    "MRI / US": "رنين / موجات",
     "Skip to main content": "انتقل إلى المحتوى الرئيسي",
     "Instant Confirmed": "تأكيد فوري"
   };
 
+  // English words inside Arabic sentences. Abbreviations that doctors read as they are (SpO2, BMI, PDF) stay.
+  var PHRASES = [
+    [/CSV\/PDF/g, "CSV أو PDF"],
+    [/\s*\((?:Anonymization|SessionStorage|PITR|Clinical Safety Officer|Pulse Oximeter|Crashes|Append-Only|Tombstones?|Inbox|Spam\/Junk|Clinical Decision Support|CDSS|Chest CT Scan|Zero-Trust|Signed URLs|SLA|PRD|PRD القسم 7\.1|PRD Section 7\.1|معيار HealthVibe|معايير Ada Health|KPIs?|OTP|DPO|QR Code|RPO|RTO|EDD|7d|30d|7 Days|30 Days|MFA \/ OTP|Sulfa|EGP|24h)\)/g, ""],
+    [/\(Right to Erasure \/ GDPR Art\. 17\)/g, "(المادة 17 من GDPR)"],
+    [/GDPR Art\. (\d+)/g, "المادة $1 من GDPR"],
+    [/\(Art\. (\d+)\)/g, "(المادة $1)"],
+    [/\(Red Flags تستدعي/g, "(تستدعي"],
+    [/ في SessionStorage/g, " في ذاكرة الجلسة"],
+    [/قاعدة بيانات Firestore/g, "قاعدة البيانات"],
+    [/من Firestore/g, "من قاعدة البيانات"],
+    [/Firebase Auth/g, "نظام الدخول"],
+    [/فيديو Telehealth/g, "فيديو"],
+    [/الـ No-Show/g, "التخلف عن المواعيد"],
+    [/WhatsApp/g, "واتساب"],
+    [/Private Cloud Bucket/g, "تخزين سحابي خاص"],
+    [/مرحلة الـ MVP/g, "مرحلة الإطلاق الأولى"],
+    [/الـ API والـ Promises/g, "واجهات الخدمة"],
+    [/كلمة DELETE/g, "كلمة حذف"],
+    [/DELETE أو حذف/g, "كلمة حذف"],
+    [/مع شواهد Tombstone$/, "مع شواهد حذف"],
+    [/جنيه مصري EGP/g, "جنيه مصري"],
+    [/لـ Co-Branding/g, "بالشعار المزدوج"],
+    [/\(v1\.2 Production\)/g, "(v1.2)"],
+    [/\(v2\.0 Staged\)/g, "(v2.0)"],
+    [/\(Egyptian Law 151\)/g, "(القانون المصري 151)"],
+    [/^(🧪 )?Demo(?: Data)? \/ /, "$1"],
+    [/ \/ (?:Experience Rating|Log Blood Pressure)$/, ""],
+    [/ \/ Excellent\)/, ")"],
+    [/SLA: /g, "الوقت المستهدف: "],
+    [/أدلة SLA/g, "بيانات زمن استجابة"],
+    [/^(?:lbs|kg|cm|in|m|g) \((.+)\)$/, "$1"]
+  ];
+
   var LABELS = /^(BUTTON|H[1-6]|LABEL|OPTION|SUMMARY|TH|LEGEND)$/;
   var CLINICAL = "#screen-report, #screen-result, .report-page, [contenteditable], textarea, script, style, noscript, code";
+  var BADGE = ".pill, .badge, .owner-badge, [id$=Badge], [id$=Badge] span, [id$=Rate]";
   var hasArabic = /[\u0600-\u06FF]/;
   var PAIR = /^([\s\S]*?[\u0600-\u06FF][^A-Za-z(]*?)\s*(?:\(([A-Za-z][^()]*)\)|[\/•]\s*([A-Za-z][^()]*?))(\s*[:*]*\s*(?:🚀)?\s*)$/;
   var seen = new WeakMap(); // text node -> { from, to }
 
+  var one = function (s) { return s.replace(/\s+/g, " ").trim(); };
+  var NUM = /\d[\d,.]*|--/g;
+  var templates = null; // English entries that contain numbers, keyed with the numbers taken out
+
+  /** English for a whole Arabic label: exact, without its icon, with other numbers, or "label: value". */
+  function toEnglish(key) {
+    var en = window.HV_EN;
+    if (!en) return undefined;
+    if (en[key] !== undefined) return en[key];
+    var lead = /^[^\u0600-\u06FF\w(+<~]+/.exec(key);
+    if (lead && en[key.slice(lead[0].length)] !== undefined) return lead[0] + en[key.slice(lead[0].length)];
+    if (/\d|--/.test(key)) {
+      if (!templates) {
+        templates = {};
+        Object.keys(en).forEach(function (k) {
+          if (/\d|--/.test(k) && (k.match(NUM) || []).length === (en[k].match(NUM) || []).length) templates[k.replace(NUM, "#")] = en[k];
+        });
+      }
+      var hit = templates[key.replace(NUM, "#")];
+      if (hit !== undefined) {
+        var nums = key.match(NUM), i = 0;
+        return hit.replace(NUM, function () { return nums[i++]; });
+      }
+    }
+    var at = key.indexOf(": ");
+    if (at > 0) {
+      var label = en[key.slice(0, at + 1)] || en[key.slice(0, at)];
+      if (label) {
+        var value = key.slice(at + 2);
+        return label.replace(/:$/, "") + ": " + (toEnglish(value) || value);
+      }
+    }
+    return undefined;
+  }
+
   function pick(text, lang) {
+    var key = one(text), body = text.trim();
+    if (lang === "en" && hasArabic.test(text)) {
+      var en = toEnglish(key);
+      if (en !== undefined) return text.replace(body, function () { return en; });
+    }
     var m = PAIR.exec(text);
-    var copy = m && (m[2] || m[3]).trim();
+    var copy = m && one(m[2] || m[3]);
     if (copy && COPIES.has(copy)) return lang === "ar" ? m[1] + m[4] : /^[^\u0600-\u06FF]*/.exec(m[1])[0] + copy + m[4];
-    if (lang !== "ar" || hasArabic.test(text)) return text;
-    var key = text.replace(/\s+/g, " ").trim();
+    if (lang !== "ar") return text;
+    if (hasArabic.test(text)) {
+      var clean = PHRASES.reduce(function (t, p) { return t.replace(p[0], p[1]); }, key);
+      return clean === key ? text : text.replace(body, function () { return clean; });
+    }
     var lead = /^(?:[^A-Za-z0-9©,]+\s)?/.exec(key)[0];
     var ar = ARABIC[key] || ARABIC[key.slice(lead.length)];
-    return ar !== undefined ? text.replace(text.trim(), (ARABIC[key] ? "" : lead) + ar) : text;
+    return ar !== undefined ? text.replace(body, function () { return (ARABIC[key] ? "" : lead) + ar; }) : text;
   }
+
+  var pageLang = function () { return document.documentElement.lang === "ar" ? "ar" : "en"; };
 
   function apply(node, shipped) {
     var el = node.parentElement;
-    if (!el || !/[A-Za-z]{3}/.test((seen.get(node) || {}).from || node.data)) return;
-    if (!shipped && !seen.has(node) && !LABELS.test(el.tagName) && !el.hasAttribute("data-i18n") && !el.closest("button") && el.id !== "accountLabel") return;
-    if (el.closest(CLINICAL) || (el.tagName === "OPTION" && !el.hasAttribute("value"))) return;
+    var raw = (seen.get(node) || {}).from || node.data;
+    var lang = pageLang();
+    var arabicOnly = lang === "en" && hasArabic.test(raw);
+    if (!el || !(arabicOnly || /[A-Za-z]{3}/.test(raw))) return;
+    if (/^(SCRIPT|STYLE|NOSCRIPT|TEXTAREA|CODE)$/.test(el.tagName)) return;
+    if (!arabicOnly && !shipped && !seen.has(node) && !LABELS.test(el.tagName) && !el.hasAttribute("data-i18n") && !el.closest("button") && el.id !== "accountLabel" && !el.matches(BADGE)) return;
+    if (el.closest(CLINICAL) && !(arabicOnly && (shipped || seen.has(node)))) return;
+    if (el.tagName === "OPTION" && !el.hasAttribute("value")) {
+      if (!arabicOnly) return;
+      el.setAttribute("value", one(raw)); // the form keeps sending the same answer
+    }
     var was = seen.get(node);
     var from = was && was.to === node.data ? was.from : node.data;
-    var to = pick(from, document.documentElement.lang === "ar" ? "ar" : "en");
+    var to = pick(from, lang);
     if (to === from && !was) return;
+    var choice = el.closest(".choice");
+    if (choice) choice.dataset.hvSource = one(from); // app.js stores this answer, not the translated label
     seen.set(node, { from: from, to: to });
     if (node.data !== to) node.data = to;
+  }
+
+  var ATTRS = ["placeholder", "title", "aria-label"];
+  var seenAttrs = new WeakMap(); // element -> { placeholder: { from, to }, ... }
+  function applyAttrs(el) {
+    var lang = pageLang();
+    // A few admin panels are written right-to-left in every language.
+    if (lang === "en" && el.dir === "rtl" && el !== document.documentElement && !el.hasAttribute("data-keep-dir")) { el.dir = "ltr"; el.setAttribute("data-hv-rtl", ""); }
+    else if (lang === "ar" && el.hasAttribute("data-hv-rtl")) { el.dir = "rtl"; el.removeAttribute("data-hv-rtl"); }
+    ATTRS.forEach(function (name) {
+      var now = el.getAttribute(name);
+      if (!now || el.id === "languageToggle") return;
+      var all = seenAttrs.get(el) || {}, was = all[name];
+      var from = was && was.to === now ? was.from : now;
+      var to = pick(from, lang);
+      if (to === from && !was) return;
+      all[name] = { from: from, to: to };
+      seenAttrs.set(el, all);
+      if (to !== now) el.setAttribute(name, to);
+    });
+  }
+
+  function walkAttrs(root) {
+    if (root.nodeType !== 1) return;
+    applyAttrs(root);
+    root.querySelectorAll("[placeholder],[title],[aria-label],[dir=rtl],[data-hv-rtl]").forEach(applyAttrs);
   }
 
   function walk(root, shipped) {
     if (root.nodeType === 3) return apply(root, shipped);
     if (root.nodeType !== 1) return;
+    walkAttrs(root);
     var w = document.createTreeWalker(root, 4), n;
     while ((n = w.nextNode())) apply(n, shipped);
   }
 
+  var loading = false;
+  function needEnglish() {
+    if (window.HV_EN || loading || pageLang() !== "en") return;
+    loading = true;
+    var s = document.createElement("script");
+    s.src = "./theme-en.js?v=1.0";
+    s.onload = function () { walk(document.body, true); };
+    s.onerror = function () { loading = false; };
+    document.head.appendChild(s);
+  }
+
   function start() {
+    needEnglish();
     walk(document.body, true);
     new MutationObserver(function (list) {
       list.forEach(function (m) {
         if (m.type === "characterData") apply(m.target, false);
+        else if (m.type === "attributes") applyAttrs(m.target);
         else m.addedNodes.forEach(function (n) { walk(n, false); });
       });
-    }).observe(document.body, { subtree: true, childList: true, characterData: true });
-    new MutationObserver(function () { walk(document.body, false); })
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    new MutationObserver(function () { needEnglish(); walk(document.body, false); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
     // Connection state on the right, as on the front page.

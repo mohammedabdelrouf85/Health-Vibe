@@ -10741,12 +10741,6 @@
                 <span class="altibbi-badge ${isAvailable ? 'badge-available' : 'badge-unavailable'}">
                   ${isAvailable ? '🟢 ' + escapeHtmlStr(i18nDoc.available) : '⛔ ' + escapeHtmlStr(i18nDoc.unavailable)}
                 </span>
-                <span class="altibbi-clinic-chip">
-                  🏥 ${langIsEn ? "Cairo Specialized Clinic" : "عيادة القاهرة التخصصية"}
-                </span>
-                <span class="altibbi-sla-chip" title="${langIsEn ? 'Sub-second patient history & case load guarantee' : 'ضمان تحميل بيانات الحالة والتاريخ المرضي في أقل من ثانية'}">
-                  ⚡ &lt; 1s SLA
-                </span>
                 <span class="altibbi-shortcut-pill" title="${langIsEn ? 'Keyboard shortcut: Alt+A to toggle availability quickly' : 'اختصار لوحة المفاتيح: Alt+A لتبديل التفرغ سريعاً'}">
                   <kbd>Alt + A</kbd>
                 </span>
@@ -10823,7 +10817,6 @@
                 onclick="HealthVibes.DoctorUI.openDoctorAvailabilityModal()"
                 title="${langIsEn ? 'Configure unavailability reason and assign covering doctor' : 'ضبط سبب عدم التفرغ وتعيين الطبيب المناوب'}"
               >
-                <span>⏸️</span>
                 <span>${escapeHtmlStr(i18nDoc.btnPause)}</span>
               </button>
             ` : `

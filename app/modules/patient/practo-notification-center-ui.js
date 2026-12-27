@@ -30,44 +30,8 @@
     { id: "report", icon: "📄", labelAr: "التقارير الجديدة", labelEn: "Reports" }
   ];
 
-  var DEFAULT_NOTIFICATIONS = [
-    {
-      id: "NOTIF-PRACTO-001",
-      category: "doctor_review",
-      icon: "👨‍⚕️",
-      titleAr: "تمت مراجعة حالتك من الطبيب",
-      titleEn: "Your case has been reviewed by the doctor",
-      bodyAr: "قام د. أحمد سامي باعتماد تقييم الأعراض التنفسية وإضافة التوصيات السريرية.",
-      bodyEn: "Dr. Ahmed Samy certified your respiratory assessment and added clinical recommendations.",
-      timeAgoAr: "منذ 10 دقائق",
-      timeAgoEn: "10m ago",
-      unread: true
-    },
-    {
-      id: "NOTIF-PRACTO-002",
-      category: "followup",
-      icon: "📅",
-      titleAr: "تذكير بموعد المتابعة القادمة",
-      titleEn: "Upcoming follow-up reminder",
-      bodyAr: "موعد إعادة التقييم السريري خلال 48 ساعة. يمكنك تأكيد الموعد من جدولك.",
-      bodyEn: "Your clinical reassessment is due within 48 hours. Confirm it in your schedule.",
-      timeAgoAr: "منذ ساعتين",
-      timeAgoEn: "2h ago",
-      unread: true
-    },
-    {
-      id: "NOTIF-PRACTO-003",
-      category: "report",
-      icon: "📄",
-      titleAr: "صدر تقريرك الطبي الجديد",
-      titleEn: "Your new medical report is ready",
-      bodyAr: "التقرير المعتمد رقم HV-REP-2026 جاهز الآن للعرض أو التحميل بصيغة PDF.",
-      bodyEn: "Certified report HV-REP-2026 is now ready to view or download as PDF.",
-      timeAgoAr: "أمس",
-      timeAgoEn: "Yesterday",
-      unread: false
-    }
-  ];
+  // Notifications come from the person's own cases.
+  var DEFAULT_NOTIFICATIONS = [];
 
   // =========================================================================
   // 2. TRANSLATIONS & HELPERS
