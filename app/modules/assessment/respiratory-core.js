@@ -21,6 +21,19 @@
   "use strict";
 
   const VERSION = "respiratory-core-v1.0.0";
+  const _thresholds = (typeof require === "function")
+    ? ["./clinical-thresholds.js", "../core/clinical-thresholds.js"].reduce(function (found, file) {
+        // The same file ships in the app and in the backend, next to different neighbours.
+        if (found) return found;
+        try { return require(file); } catch (e) { return null; }
+      }, null)
+    : null;
+  function getClinicalThresholds() {
+    if (typeof window !== "undefined" && window.HealthVibes && window.HealthVibes.ClinicalThresholds) {
+      return window.HealthVibes.ClinicalThresholds;
+    }
+    return _thresholds;
+  }
   const TIERS = Object.freeze(["normal", "high", "urgent"]);
   const YES_NO_UNKNOWN = Object.freeze(["yes", "no", "unknown"]);
   const LEG_EDEMA = Object.freeze(["none", "one_leg", "both_legs", "unknown"]);
@@ -285,7 +298,9 @@
     if (f.critical.includes("cyanosis")) add(4, "cyanosis");
     if (pef !== null && pef < 33) add(4, "pef_below_33");
     if (ext.speechAbility === "words") add(3, "speaks_words");
-    if (f.spo2 !== null && f.spo2 < 90) add(3, "spo2_below_90");
+    const _ct = getClinicalThresholds();
+    const _spo2Class = _ct ? _ct.classifySpo2(f.spo2) : null;
+    if (_spo2Class && _spo2Class.isUrgent) add(3, "spo2_below_90");
     if (f.respiratoryRate !== null && f.respiratoryRate > criticalRespiratoryRate(f.age)) add(3, "respiratory_rate");
     if (f.heartRate !== null && f.heartRate > (f.age !== null && f.age < 6 ? 180 : 120)) add(3, "heart_rate");
     if (pef !== null && pef >= 33 && pef <= 50) add(3, "pef_33_50");
@@ -353,8 +368,10 @@
     const ext = f.ext || {};
     const flags = [];
     const add = id => flags.push(id);
-    if (f.spo2 !== null && f.spo2 < 90) add("spo2_below_90");
-    else if (f.spo2 !== null && f.spo2 < 93) add("spo2_90_92");
+    const _ct = getClinicalThresholds();
+    const _spo2Class = _ct ? _ct.classifySpo2(f.spo2) : null;
+    if (_spo2Class && _spo2Class.isUrgent) add("spo2_below_90");
+    else if (_spo2Class && _spo2Class.isHigh) add("spo2_90_92");
     if (f.respiratoryRate !== null && f.respiratoryRate >= criticalRespiratoryRate(f.age)) add("critical_respiratory_rate");
     if (f.critical.includes("cyanosis")) add("cyanosis");
     if (f.critical.includes("acuteChestPain")) add("acute_chest_pain");
@@ -369,14 +386,34 @@
     return flags.map(id => ({ id, ...RED_FLAGS[id] }));
   }
 
-  /** Final tier = the most severe of model, rules and red flags (#139). */
+  /** Final tier = the most severe of rules and red flags. Unvalidated ML model output is excluded until clinically approved. */
   function combineTiers({ modelTier = null, rulesTier = null, redFlags = [] } = {}) {
-    const candidates = [modelTier, rulesTier, ...redFlags.map(x => x.tier)].filter(t => TIERS.includes(t));
-    if (!candidates.length) return { tier: "high", raisedByGuardrail: false, reason: "no_usable_input" };
+    const _ct = getClinicalThresholds();
+    const mlApproved = Boolean(_ct && typeof _ct.isModuleClinicallyApproved === "function" && _ct.isModuleClinicallyApproved("respiratoryMlModel"));
+    const effectiveModelTier = mlApproved ? modelTier : null;
+    const modelExcluded = Boolean(modelTier && !mlApproved);
+    const candidates = [effectiveModelTier, rulesTier, ...redFlags.map(x => x.tier)].filter(t => TIERS.includes(t));
+    if (!candidates.length) {
+      return {
+        tier: "high",
+        raisedByGuardrail: false,
+        reason: "no_usable_input",
+        modelUsedInPriority: mlApproved && Boolean(modelTier),
+        modelExcluded,
+        modelStatus: mlApproved ? "approved" : "experimental_synthetic_only"
+      };
+    }
     const rank = t => TIERS.indexOf(t);
     const tier = candidates.reduce((a, b) => (rank(b) > rank(a) ? b : a));
-    const base = [modelTier, rulesTier].filter(t => TIERS.includes(t)).reduce((m, t) => Math.max(m, rank(t)), -1);
-    return { tier, raisedByGuardrail: rank(tier) > base, reason: rank(tier) > base ? "red_flag" : "score" };
+    const base = [effectiveModelTier, rulesTier].filter(t => TIERS.includes(t)).reduce((m, t) => Math.max(m, rank(t)), -1);
+    return {
+      tier,
+      raisedByGuardrail: rank(tier) > base,
+      reason: rank(tier) > base ? "red_flag" : "score",
+      modelUsedInPriority: mlApproved && Boolean(modelTier),
+      modelExcluded,
+      modelStatus: mlApproved ? "approved" : "experimental_synthetic_only"
+    };
   }
 
   // --------------------------------------------- completeness and uncertainty --
@@ -650,6 +687,11 @@
       features: f,
       redFlags,
       hybrid,
+      modelExperimental: !hybrid.modelUsedInPriority,
+      modelNotice: {
+        ar: "تجريبي فقط — متدرب على 160 سجل بيانات صناعية (23 للاختبار) بدون مرضى حقيقيين. لا يؤثر على أولوية الحالة.",
+        en: "Experimental only — trained on 160 synthetic records (23 test), no real patients. Excluded from case priority."
+      },
       ranges,
       vitals: {
         respiratoryRate: classifyVital(f.respiratoryRate, ranges?.rr),

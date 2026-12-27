@@ -4001,11 +4001,15 @@ body.device-wide .mobile-only { display: none !important; }
 
 /* Doctor Desktop Clinical Workstation (>= 1024px) */
 @media (min-width: 1024px) {
-  .app-shell {
+  .app-shell:not([hidden]) {
     display: grid !important;
     grid-template-columns: minmax(240px, 282px) minmax(0, 1fr) !important;
     gap: 22px;
     padding: 22px;
+  }
+  #app[hidden],
+  .app-shell[hidden] {
+    display: none !important;
   }
   .sidebar {
     position: sticky !important;
@@ -5050,6 +5054,8 @@ body.dark .critical-detected-item {
    BUOY HEALTH BENCHMARK: PERSISTENT EMERGENCY TOP BAR & QUICK ACTIONS (#80)
    ========================================================================== */
 .buoy-emergency-sticky-bar {
+  grid-column: 1 / -1;
+  align-self: start;
   width: 100%;
   margin: 0 0 18px 0;
   border-radius: 16px;
@@ -5067,6 +5073,12 @@ html.hv-theme-dark .buoy-emergency-sticky-bar {
   background: linear-gradient(135deg, rgba(43, 18, 22, 0.95), rgba(30, 11, 13, 0.90));
   border-color: #f87171;
   box-shadow: 0 8px 26px rgba(239, 68, 68, 0.28);
+}
+
+#screen-assessment .form-layout > .buoy-emergency-sticky-bar {
+  grid-column: 1 / -1;
+  align-self: start;
+  margin-bottom: 0;
 }
 
 .buoy-emergency-content {

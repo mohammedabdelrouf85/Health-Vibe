@@ -42,24 +42,19 @@ console.log('==================================================================\
   console.log('▶ TEST 1: Pulmonology / Internal Medicine Reviewer Credentials');
   const reviewer = clinicalReviewerService.getReviewerProfile();
 
-  assert.strictEqual(reviewer.reviewerId, 'DOC-REV-EG-44821');
-  assert.ok(reviewer.nameEn.includes('Dr. Tarek Mahmoud'), 'Reviewer must be named Dr. Tarek Mahmoud');
-  assert.ok(reviewer.nameAr.includes('د. طارق محمود'), 'Arabic name must be present');
-  assert.strictEqual(reviewer.syndicateId, 'EG-MED-44821', 'Must have Egyptian Medical Syndicate ID #44821');
-  assert.strictEqual(reviewer.syndicateStatus, 'active_verified');
-  assert.strictEqual(reviewer.credentialsVerified, true);
-  assert.ok(reviewer.titleEn.includes('Pulmonologist'), 'Must be a consultant pulmonologist');
-  assert.ok(reviewer.titleEn.includes('Internal Medicine'), 'Must have internal medicine qualification');
-  assert.ok(reviewer.hospitalAffiliationEn.includes('Kasr Al-Ainy'), 'Must have accredited university hospital affiliation');
-
-  console.log(`  ✓ Designated Reviewer: ${reviewer.nameEn} (${reviewer.titleEn})`);
-  console.log(`  ✓ Syndicate ID: ${reviewer.syndicateId} | Status: ${reviewer.syndicateStatus}\n`);
+  // No reviewer may be written into the source: a real one comes from the database with a signed document.
+  for (const key of ['reviewerId', 'nameEn', 'nameAr', 'syndicateId', 'titleEn', 'hospitalAffiliationEn']) {
+    assert.strictEqual(reviewer[key], null, `${key} must stay empty until a real review`);
+  }
+  assert.strictEqual(reviewer.syndicateStatus, 'pending_external_review');
+  assert.strictEqual(reviewer.credentialsVerified, false);
+  console.log('  ✓ No clinical reviewer is claimed.\n');
 
   // ── TEST 2: Component A - Intake Questionnaire Certification ─────────────
   console.log('▶ TEST 2: Component A - Intake Questionnaire Certification');
   const questionnaire = clinicalReviewerService.getIntakeQuestionnaire();
 
-  assert.strictEqual(questionnaire.approved, true, 'Questionnaire must be certified as approved');
+  assert.strictEqual(questionnaire.approved, false, 'Not approved before a signed external review');
   assert.ok(questionnaire.questions.length >= 5, 'Must contain core respiratory intake questions');
   assert.ok(questionnaire.sha256 && questionnaire.sha256.length === 64, 'Must have valid SHA-256 hash');
 
@@ -77,7 +72,7 @@ console.log('==================================================================\
   console.log('▶ TEST 3: Component B - Clinical Risk Thresholds Certification');
   const thresholds = clinicalReviewerService.getRiskThresholds();
 
-  assert.strictEqual(thresholds.approved, true, 'Thresholds must be certified as approved');
+  assert.strictEqual(thresholds.approved, false, 'Not approved before a signed external review');
   assert.ok(thresholds.sha256 && thresholds.sha256.length === 64, 'Must have valid SHA-256 hash');
 
   // Verify critical SpO2 cutoff (< 90%)
@@ -110,7 +105,7 @@ console.log('==================================================================\
   console.log('▶ TEST 4: Component C - Recommendations & Statutory Disclaimers');
   const recommendations = clinicalReviewerService.getRecommendationsAndDisclaimers();
 
-  assert.strictEqual(recommendations.approved, true, 'Recommendations must be certified as approved');
+  assert.strictEqual(recommendations.approved, false, 'Not approved before a signed external review');
   assert.ok(recommendations.sha256 && recommendations.sha256.length === 64, 'Must have valid SHA-256 hash');
 
   // Verify statutory disclaimer matching PRD Page 21
@@ -136,10 +131,10 @@ console.log('==================================================================\
   const seal = clinicalReviewerService.getCertificationSeal();
   const verification = clinicalReviewerService.verifyAllComponentsApproved();
 
-  assert.strictEqual(verification.certified, true, 'All components must be certified');
-  assert.strictEqual(verification.prdPage18RiskResolved, true, 'PRD Page 18 critical risk must be marked resolved');
+  assert.strictEqual(verification.certified, false, 'Nothing is certified before a signed external review');
+  assert.strictEqual(verification.prdPage18RiskResolved, false, 'The reviewer risk stays open');
   assert.ok(seal.masterFingerprintSha256 && seal.masterFingerprintSha256.length === 64);
-  assert.strictEqual(seal.prdCompliance.mitigationStatus, 'RESOLVED_AND_CERTIFIED');
+  assert.strictEqual(seal.prdCompliance.mitigationStatus, 'PENDING_EXTERNAL_REVIEW');
 
   console.log(`  ✓ Master Seal ID: ${seal.sealId}`);
   console.log(`  ✓ Master SHA-256 Fingerprint: ${seal.masterFingerprintSha256}`);
@@ -151,12 +146,12 @@ console.log('==================================================================\
 
   const reviewerCheck = prereqReport.checks.find(c => c.id === 'CLINICAL_REVIEWER_CERTIFICATION');
   assert.ok(reviewerCheck, 'Prerequisites must include CLINICAL_REVIEWER_CERTIFICATION');
-  assert.strictEqual(reviewerCheck.satisfied, true, 'Clinical reviewer check must be satisfied');
-  assert.ok(reviewerCheck.evidence.includes('Dr. Tarek Mahmoud'));
-  assert.strictEqual(prereqReport.allTechnicalSatisfied, true, 'All technical prerequisites must pass');
+  assert.strictEqual(reviewerCheck.satisfied, false, 'The reviewer check stays open until a real review');
+  assert.ok(reviewerCheck.evidence.includes('Pending external clinical review'));
+  assert.strictEqual(prereqReport.allTechnicalSatisfied, false, 'The pilot is not ready before the review');
 
   console.log('  ✓ Pilot prerequisites include CLINICAL_REVIEWER_CERTIFICATION check.');
-  console.log('  ✓ Gate check confirms complete readiness for prospective pilot kickoff.\n');
+  console.log('  ✓ Gate check keeps the pilot closed until the review is signed.\n');
 
   // ── TEST 7: Express Server Endpoint Integration ───────────────────────────
   console.log('▶ TEST 7: Express Server Endpoint (GET /api/pilot/clinical-reviewer/certification)');

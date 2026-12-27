@@ -1002,4 +1002,29 @@
     // Initialize theme and language from preferences and update calculator
     initClinicTheme();
     initClinicLanguage();
-  
+
+// Ensure clinic controls and clinicLeadForm work via JS even under strict CSP without inline event handlers.
+(function bindClinicControls() {
+  function attach() {
+    var langBtn = document.getElementById('clinicLangToggle');
+    if (langBtn && !langBtn._hvLangBound && typeof toggleClinicLang === 'function') {
+      langBtn._hvLangBound = true;
+      langBtn.addEventListener('click', toggleClinicLang);
+    }
+    var themeBtn = document.getElementById('clinicThemeToggle');
+    if (themeBtn && !themeBtn._hvThemeBound && typeof toggleClinicTheme === 'function') {
+      themeBtn._hvThemeBound = true;
+      themeBtn.addEventListener('click', toggleClinicTheme);
+    }
+    var form = document.getElementById('clinicLeadForm');
+    if (form && !form._hvSubmitBound && typeof handleClinicLeadSubmit === 'function') {
+      form._hvSubmitBound = true;
+      form.addEventListener('submit', handleClinicLeadSubmit);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', attach);
+  } else {
+    attach();
+  }
+})();

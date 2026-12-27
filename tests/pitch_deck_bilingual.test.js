@@ -19,7 +19,7 @@ const pitchHtml = fs.readFileSync(pitchHtmlPath, "utf8") + '\n<script>' + fs.rea
 // TEST 1: Language Switcher Element & Handlers
 console.log("▶ TEST 1: Language Switcher Element & Event Handlers");
 assert(pitchHtml.includes('id="btnLangToggle"'), 'btnLangToggle button must exist in header');
-assert(pitchHtml.includes('onclick="toggleDeckLang()"'), 'btnLangToggle must trigger toggleDeckLang()');
+assert(pitchHtml.includes('langToggleBtnEl.addEventListener("click"'), 'btnLangToggle must trigger toggleDeckLang()');
 assert(pitchHtml.includes('function toggleDeckLang()'), 'toggleDeckLang function must be defined');
 assert(pitchHtml.includes('function applyDeckLang('), 'applyDeckLang function must be defined');
 assert(pitchHtml.includes('function initDeckLanguage()'), 'initDeckLanguage function must be defined');

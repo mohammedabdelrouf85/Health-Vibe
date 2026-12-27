@@ -661,4 +661,20 @@
 
     // Initialize Deck with language and initial slide
     initDeckLanguage();
-  
+
+    // Attach header button listeners (no inline onclick required under strict CSP)
+const langToggleBtnEl = document.getElementById("btnLangToggle");
+if (langToggleBtnEl) {
+  langToggleBtnEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    toggleDeckLang();
+  });
+}
+
+const fullscreenBtnEl = document.getElementById("headerFullscreenBtn");
+if (fullscreenBtnEl) {
+  fullscreenBtnEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    toggleFullscreen();
+  });
+}

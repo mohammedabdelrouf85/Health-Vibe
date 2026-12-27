@@ -58,7 +58,8 @@ function loadModule(relativePath) {
       getElementById: () => null,
       querySelectorAll: () => []
     },
-    window: {},
+    // index.html loads the shared thresholds before every other module.
+    window: { HealthVibes: { ClinicalThresholds: require("../app/modules/core/clinical-thresholds.js") } },
     module: { exports: {} }
   };
   ctx.global = ctx;

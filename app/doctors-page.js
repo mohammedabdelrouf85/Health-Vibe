@@ -8,4 +8,6 @@
     function toggleMenu(){document.getElementById("mainNav").classList.toggle("open");}
     document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
     applyLanguage();
-  
+    // Listeners instead of onclick, which a strict content policy blocks.
+    document.getElementById("langToggle").addEventListener("click",toggleLanguage);
+    document.getElementById("menuButton").addEventListener("click",toggleMenu);

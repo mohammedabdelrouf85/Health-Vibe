@@ -16,7 +16,7 @@
  *    - URGENT_EMERGENCY (SpO2 < 90% or score >= 7) -> 123 Dispatch
  *    - HIGH_PRIORITY_CLINICIAN_REVIEW (SpO2 90-92% or score 3-6) -> Review within 2-4 hrs
  *    - ROUTINE_OUTPATIENT_CARE (SpO2 >= 93% & score 0-2) -> 24-48 hrs
- * 4. Certified by Pulmonologist & Internist Reviewer: Dr. Tarek Mahmoud, MD (EG-MED-44821).
+ * 4. Pending external review by a database-verified Pulmonologist & Internist.
  */
 
 const crypto = require('crypto');
@@ -156,18 +156,18 @@ const CLINICAL_SPEC_SEAL = {
     urgency: URGENCY_TIERS
   })).digest('hex'),
   reviewer: {
-    nameEn: 'Dr. Tarek Mahmoud, MD',
-    nameAr: 'د. طارق محمود السيد',
-    specialtyEn: 'Senior Consultant Pulmonologist & Internal Medicine Specialist',
-    syndicateId: 'EG-MED-44821',
-    status: 'active_verified'
+    nameEn: null,
+    nameAr: null,
+    specialtyEn: null,
+    syndicateId: null,
+    status: 'pending_external_review'
   },
   prdTraceability: {
-    page18: 'Critical Risk: لا يوجد طبيب يراجع المحتوى حالياً (Resolved via Consultant Pulmonologist Endorsement)',
-    page22: 'Exact Respiratory Use Case & Clinical Question Settled and Locked'
+    page18: 'Critical Risk: لا يوجد طبيب يراجع المحتوى حالياً (Pending verified external specialist review)',
+    page22: 'Respiratory Use Case & Clinical Question pending signed clinical review'
   },
-  status: 'SETTLED_AND_CERTIFIED',
-  effectiveDate: '2026-09-28'
+  status: 'PENDING_EXTERNAL_REVIEW',
+  effectiveDate: null
 };
 
 // =============================================================================

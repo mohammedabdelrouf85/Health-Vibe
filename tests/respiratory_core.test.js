@@ -64,11 +64,13 @@ assert(flagIds(withExt({ legEdema: 'one_leg' }, { chestPainKey: 'yes' })).includ
 assert(flagIds(withExt({ weightLoss: 'yes' }, { coughDurationDays: 60 })).includes('constitutional_chronic_cough'));
 assert(!flagIds(withExt({ weightLoss: 'yes' }, { coughDurationDays: 10 })).includes('constitutional_chronic_cough'));
 assert.strictEqual(core.combineTiers({ modelTier: 'normal', rulesTier: 'normal', redFlags: [{ tier: 'urgent' }] }).tier, 'urgent');
-assert.strictEqual(core.combineTiers({ modelTier: 'urgent', rulesTier: 'normal', redFlags: [{ tier: 'high' }] }).tier, 'urgent');
+// The model was trained on synthetic data only, so it does not move the priority until it is clinically approved.
+assert.strictEqual(core.combineTiers({ modelTier: 'urgent', rulesTier: 'normal', redFlags: [{ tier: 'high' }] }).tier, 'high');
+assert.strictEqual(core.combineTiers({ modelTier: 'urgent', rulesTier: 'normal', redFlags: [] }).modelExcluded, true);
 assert.strictEqual(core.combineTiers({}).tier, 'high', 'No usable input must not be reported as low risk.');
 for (const m of core.TIERS) for (const r of core.TIERS) for (const g of core.TIERS) {
   const out = core.combineTiers({ modelTier: m, rulesTier: r, redFlags: [{ tier: g }] }).tier;
-  assert.strictEqual(core.TIERS.indexOf(out), Math.max(...[m, r, g].map(t => core.TIERS.indexOf(t))));
+  assert.strictEqual(core.TIERS.indexOf(out), Math.max(...[r, g].map(t => core.TIERS.indexOf(t))));
 }
 
 // Asthma grading and CURB-65 (#158, #159)

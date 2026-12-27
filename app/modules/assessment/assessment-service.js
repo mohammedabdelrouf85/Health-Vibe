@@ -56,9 +56,11 @@
     const o2 = Number(input.oxygenLevel) || 0;
     const dyspnea = String(input.breathingDifficulty || "").toLowerCase();
     const chestPain = String(input.chestPain || "").toLowerCase();
+    const ct = (typeof window !== "undefined" && window.HealthVibes?.ClinicalThresholds) || null;
+    const spo2Class = ct ? ct.classifySpo2(o2) : null;
 
-    const isUrgent = (o2 > 0 && o2 < 90) || chestPain === "yes" || chestPain === "نعم";
-    const isHigh = (o2 >= 90 && o2 < 93) || dyspnea === "yes" || dyspnea === "نعم";
+    const isUrgent = Boolean(spo2Class && spo2Class.isUrgent) || chestPain === "yes" || chestPain === "نعم";
+    const isHigh = Boolean(spo2Class && spo2Class.isHigh) || dyspnea === "yes" || dyspnea === "نعم";
 
     if (isUrgent) {
       return { priority: "urgent", priorityAr: "عاجل جداً", priorityEn: "Emergency / Urgent" };

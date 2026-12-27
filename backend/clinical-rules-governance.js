@@ -30,13 +30,14 @@ const INITIAL_RULESETS = {
           timestamp: '2026-09-20T08:00:00.000Z'
         },
         approval: {
-          approved: true,
-          reviewerName: 'Dr. Tarek Mahmoud, MD & Dr. Mona El-Sayed, MD',
-          reviewerQualification: 'Consultant Pulmonology & Critical Care Panel',
-          licenseNumber: 'EG-MED-44821 / EG-MED-59102',
-          clinicalNotes: 'Evaluated on held-out dataset (N=80): 100% Sensitivity, 73.7% Specificity, ROC-AUC 0.9956, Brier 0.0395. Approved for advisory triage decision-support.',
-          approvedAt: '2026-09-28T14:00:00.000Z',
-          approvedByUid: 'DOC-EG-44821'
+          approved: false,
+          status: 'pending_external_review',
+          reviewerName: null,
+          reviewerQualification: null,
+          licenseNumber: null,
+          clinicalNotes: 'Pending external review and signed documentation from a database-verified specialist.',
+          approvedAt: null,
+          approvedByUid: null
         },
         changelog: {
           ar: 'إصدار تشغيلي أولي معتمد لفرز الجهاز التنفسي: عتبات SpO2، ضيق التنفس، شدة السعال، ومدة الأعراض مع أولوية عاجلة عند 6 نقاط أو SpO2 < 90%.',
@@ -57,8 +58,8 @@ const INITIAL_RULESETS = {
       },
       'HealthVibe-Rules-v1.1': {
         version: 'HealthVibe-Rules-v1.1',
-        status: 'approved', // Evaluated and approved candidate
-        effectiveFrom: '2026-10-01',
+        status: 'pending_external_review',
+        effectiveFrom: null,
         deprecatedAt: null,
         sha256: null,
         proposedBy: {
@@ -67,13 +68,14 @@ const INITIAL_RULESETS = {
           timestamp: '2026-09-27T10:00:00.000Z'
         },
         approval: {
-          approved: true,
-          reviewerName: 'Prof. Ahmed Hegazy, MD & Dr. Tarek Mahmoud, MD',
-          reviewerQualification: 'Chief Clinical Safety Officer & Pulmonology Reviewer',
-          licenseNumber: 'EG-MED-21943 / EG-MED-44821',
-          clinicalNotes: 'Evaluated on held-out dataset (N=80): 100% Sensitivity, 94.7% Specificity (80% reduction in false alarms), Brier 0.0395. Urgent point cutoff calibrated to 7 points for non-desaturating cases.',
-          approvedAt: '2026-09-28T17:30:00.000Z',
-          approvedByUid: 'DOC-EG-21943'
+          approved: false,
+          status: 'pending_external_review',
+          reviewerName: null,
+          reviewerQualification: null,
+          licenseNumber: null,
+          clinicalNotes: 'Pending external review and signed documentation from a database-verified specialist.',
+          approvedAt: null,
+          approvedByUid: null
         },
         changelog: {
           ar: 'تحديث معتمد سريرياً: ضبط عتبة النقاط العاجلة إلى 7 نقاط للحالات غير المصابة بنقص الأكسجين الحاد، مما يقلل الإنذارات الخاطئة بنسبة 80% مع الحفاظ على حساسية 100%.',
@@ -121,24 +123,8 @@ const rulesAuditLog = [
     action: 'INITIAL_REGISTRATION',
     version: 'HealthVibe-Rules-v1.0',
     actor: { name: 'System Setup', role: 'system' },
-    reason: 'Initial respiratory triage rule release',
+    reason: 'Initial respiratory triage rule registration (pending external clinical review)',
     timestamp: '2026-09-21T00:00:00.000Z'
-  },
-  {
-    auditId: 'RUL-AUD-002',
-    action: 'VERSION_APPROVED',
-    version: 'HealthVibe-Rules-v1.0',
-    actor: { name: 'Dr. Tarek Mahmoud, MD', role: 'specialist_reviewer', license: 'EG-MED-44821' },
-    reason: 'Held-out evaluation passed with 100% sensitivity',
-    timestamp: '2026-09-28T14:00:00.000Z'
-  },
-  {
-    auditId: 'RUL-AUD-003',
-    action: 'VERSION_APPROVED',
-    version: 'HealthVibe-Rules-v1.1',
-    actor: { name: 'Prof. Ahmed Hegazy, MD', role: 'chief_safety_officer', license: 'EG-MED-21943' },
-    reason: 'Held-out evaluation confirmed 80% reduction in false positives while maintaining 100% sensitivity',
-    timestamp: '2026-09-28T17:30:00.000Z'
   }
 ];
 

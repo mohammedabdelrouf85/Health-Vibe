@@ -26,6 +26,10 @@ const fs = require('fs');
 const path = require('path');
 
 const analyticsService = require('../backend/analytics-service');
+// index.html loads the shared thresholds before every other module.
+global.window = global.window || global;
+window.HealthVibes = window.HealthVibes || {};
+window.HealthVibes.ClinicalThresholds = require('../app/modules/core/clinical-thresholds');
 const AdminService = require('../app/modules/admin/admin-service');
 
 console.log('==================================================================');

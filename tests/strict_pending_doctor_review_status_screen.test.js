@@ -63,12 +63,12 @@ console.log('  ✓ Verified all core DOM elements, SLA card, reassurance notices
 
 // ── TEST 2: Expected Response Time (SLA) Specification ──
 console.log('▶ TEST 2: Expected Response Time (SLA) & Notification Reassurance');
-assert(indexHtml.includes('خلال 15 - 30 دقيقة') || indexHtml.includes('15 - 30'), 'SLA card must state 15 - 30 minutes response window');
+assert(!indexHtml.includes('15 - 30'), 'The card must not promise a response time that no doctor schedule supports');
 assert(indexHtml.includes('data-i18n="pending.expectedResponseBadge"'), 'Must bind expectedResponseBadge translation key');
 assert(indexHtml.includes('data-i18n="pending.expectedResponseTime"'), 'Must bind expectedResponseTime translation key');
 assert(indexHtml.includes('data-i18n="pending.expectedResponseDesc"'), 'Must bind expectedResponseDesc translation key');
 
-console.log('  ✓ Verified Expected Response Time (15-30 minutes) and automatic notification assurance.\n');
+console.log('  ✓ Verified that no response time is promised.\n');
 
 
 // ── TEST 3: Shielding Patient from Alarming Numbers ──
@@ -116,8 +116,8 @@ requiredPendingKeys.forEach(key => {
   assert(translations.en.pending[key], `English catalog missing pending.${key}`);
 });
 
-assert(translations.ar.pending.expectedResponseTime.includes('15 - 30 دقيقة'), 'Arabic SLA must state 15 - 30 minutes');
-assert(translations.en.pending.expectedResponseTime.includes('15 - 30 minutes'), 'English SLA must state 15 - 30 minutes');
+assert(translations.ar.pending.expectedResponseTime.includes('غير محدد'), 'Arabic must not promise a response time');
+assert(translations.en.pending.expectedResponseTime.includes('Not determined'), 'English must not promise a response time');
 
 console.log('  ✓ All 11 SLA and reassurance keys present in Arabic and English with 100% parity.\n');
 

@@ -24,6 +24,10 @@ const path = require('path');
 
 const schedulingService = require('../backend/scheduling-service');
 const appointmentSafetyService = require('../backend/appointment-safety-service');
+// index.html loads the shared thresholds before every other module.
+global.window = global.window || global;
+window.HealthVibes = window.HealthVibes || {};
+window.HealthVibes.ClinicalThresholds = require('../app/modules/core/clinical-thresholds');
 const AppointmentsUI = require('../app/modules/appointments/appointments-ui');
 
 console.log('==================================================================');

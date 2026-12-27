@@ -87,9 +87,9 @@
         nightWaking: 0, // 0: None, 1: 1-2 nights, 2: 3+ nights
         rescuePuffsWeek: 1, // Number of puffs this week
         activityLimitation: 0, // 0: None, 1: Slightly limited, 2: Very limited
-        spo2: 98,
-        fev1Percent: 82,
-        peakFlow: 440,
+        spo2: null,
+        fev1Percent: null,
+        peakFlow: null,
         notes: ""
       }
     };
@@ -639,7 +639,7 @@
             <div class="biometric-field">
               <label>
                 <span>🫀 ${isEn ? "Oxygen Saturation (SpO2 %):" : "نسبة الأكسجين في الدم (SpO2 %):"}</span>
-                <input type="number" min="70" max="100" value="${draft.spo2 || 98}" onchange="HealthVibes.ScheduledReassessmentUI.updateDraftField('spo2', Number(this.value))" />
+                <input type="number" min="${(global.HealthVibes?.ClinicalThresholds?.SPO2?.minValid) || 50}" max="${(global.HealthVibes?.ClinicalThresholds?.SPO2?.maxValid) || 100}" required value="${draft.spo2 !== null && draft.spo2 !== undefined ? draft.spo2 : ""}" placeholder="--" onchange="HealthVibes.ScheduledReassessmentUI.updateDraftField('spo2', this.value === '' ? null : Number(this.value))" />
               </label>
               <small class="field-hint">${isEn ? "Normal resting: 95% - 100%" : "المعدل الطبيعي أثناء الراحة: ٩٥٪ - ١٠٠٪"}</small>
             </div>

@@ -120,6 +120,21 @@ const activation = rulesGovernance.activateRuleVersion({
 assert.strictEqual(activation.success, true);
 assert.strictEqual(rulesGovernance.getRulesRegistry().activeVersion, 'HealthVibe-Rules-v1.2');
 
+// v1.0 has no signed external review, so it cannot be a rollback target until a specialist approves it.
+assert.throws(() => rulesGovernance.rollbackRuleVersion({
+  targetVersion: 'HealthVibe-Rules-v1.0',
+  rollbackReason: 'Reverting to baseline v1.0 release.',
+  authorizedBy: { name: 'Safety Lead' }
+}), /not an approved version/);
+rulesGovernance.reviewAndApproveRuleVersion({
+  version: 'HealthVibe-Rules-v1.0',
+  reviewerName: 'Test Reviewer',
+  reviewerQualification: 'Pulmonologist',
+  licenseNumber: 'TEST-LICENSE-1',
+  clinicalNotes: 'Approval recorded by this test only.',
+  approvedByUid: 'test-reviewer'
+});
+
 // 3E. Rollback to Previous Version with Mandatory Reason
 assert.throws(() => {
   // Must reject rollback without valid reason
@@ -207,6 +222,15 @@ console.log('  ✓ Reasoned human override enforced: Mandatory structured catego
 
 // ── TEST 5: Shadow Testing of Candidate Rules ─────────────────────────────────
 console.log('\n▶ TEST 5: Shadow Testing of Candidate Rules (Zero Decision Alteration)');
+// Shadow testing only runs against an approved version; approve v1.1 inside this test.
+rulesGovernance.reviewAndApproveRuleVersion({
+  version: 'HealthVibe-Rules-v1.1',
+  reviewerName: 'Test Reviewer',
+  reviewerQualification: 'Pulmonologist',
+  licenseNumber: 'TEST-LICENSE-1',
+  clinicalNotes: 'Approval recorded by this test only.',
+  approvedByUid: 'test-reviewer'
+});
 driftMonitoring.clearTelemetryForTesting();
 
 // Process 20 test cases through shadow testing pipeline

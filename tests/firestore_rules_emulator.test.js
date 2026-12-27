@@ -313,12 +313,203 @@ async function run(name, fn) {
       await assertFails(patientDb.collection("cases").doc("new-foreign-clinic-case").set(caseDoc("patient-a", "clinic-b")));
     });
 
+    await run("verified assigned doctor reads patients, medical_uploads, case_files, and diabetes_records without 1000-expression limit", async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        const d = ctx.firestore();
+        await d.collection("patients").doc("patient-a").set({
+          uid: "patient-a",
+          assignedDoctorId: "doctor-a",
+          clinicId: "clinic-a"
+        });
+        await d.collection("medical_uploads").doc("up-a-1").set({
+          patientId: "patient-a",
+          assignedDoctorId: "doctor-a",
+          clinicId: "clinic-a"
+        });
+        await d.collection("case_files").doc("cf-a-1").set({
+          patientId: "patient-a",
+          caseId: "case-a-assigned",
+          assignedDoctorId: "doctor-a",
+          clinicId: "clinic-a"
+        });
+        await d.collection("diabetes_records").doc("dr-a-1").set({
+          patientId: "patient-a",
+          assignedDoctorId: "doctor-a",
+          clinicId: "clinic-a"
+        });
+      });
+      const assignedDb = db(env, "doctor-a", { email_verified: true, role: "doctor", verifiedDoctor: true, clinicId: "clinic-a" });
+      const otherDb = db(env, "doctor-b", { email_verified: true, role: "doctor", verifiedDoctor: true, clinicId: "clinic-b" });
+
+      await assertSucceeds(assignedDb.collection("patients").doc("patient-a").get());
+      await assertSucceeds(assignedDb.collection("medical_uploads").doc("up-a-1").get());
+      await assertSucceeds(assignedDb.collection("case_files").doc("cf-a-1").get());
+      await assertSucceeds(assignedDb.collection("diabetes_records").doc("dr-a-1").get());
+
+      await assertFails(otherDb.collection("patients").doc("patient-a").get());
+      await assertFails(otherDb.collection("medical_uploads").doc("up-a-1").get());
+      await assertFails(otherDb.collection("case_files").doc("cf-a-1").get());
+      await assertFails(otherDb.collection("diabetes_records").doc("dr-a-1").get());
+    });
+
+    await run("appointments reject confirmed status, past dates, and nonexistent doctors", async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().collection("doctors").doc("doctor-a").set({
+          uid: "doctor-a",
+          verified: true,
+          clinicId: "clinic-a"
+        });
+      });
+      const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
+      const futureDate = "2099-05-15";
+
+      await assertFails(patientDb.collection("appointments").doc("appt-confirmed").set({
+        patientId: "patient-a",
+        doctorId: "doctor-a",
+        clinicId: "clinic-a",
+        date: futureDate,
+        status: "confirmed"
+      }));
+      await assertFails(patientDb.collection("appointments").doc("appt-past").set({
+        patientId: "patient-a",
+        doctorId: "doctor-a",
+        clinicId: "clinic-a",
+        date: "2020-01-01",
+        status: "pending"
+      }));
+      await assertFails(patientDb.collection("appointments").doc("appt-no-doc").set({
+        patientId: "patient-a",
+        doctorId: "non-existent-doctor",
+        clinicId: "clinic-a",
+        date: futureDate,
+        status: "pending"
+      }));
+      await assertSucceeds(patientDb.collection("appointments").doc("appt-valid").set({
+        patientId: "patient-a",
+        doctorId: "doctor-a",
+        clinicId: "clinic-a",
+        date: futureDate,
+        status: "pending"
+      }));
+    });
+
+    await run("clients cannot write to audit_logs (server-only)", async () => {
+      const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
+      const doctorDb = db(env, "doctor-a", { email_verified: true, role: "doctor", verifiedDoctor: true, clinicId: "clinic-a" });
+      const adminDb = db(env, "super-admin", { email_verified: true, role: "super_admin" });
+      const forged = { actor: "admin", action: "APPROVE", targetId: "case-a-assigned" };
+      await assertFails(patientDb.collection("audit_logs").doc("forged-p").set(forged));
+      await assertFails(doctorDb.collection("audit_logs").doc("forged-d").set(forged));
+      await assertFails(adminDb.collection("audit_logs").doc("forged-a").set(forged));
+    });
+
+    await run("patient B cannot read or list patient A case_status_history", async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.firestore().collection("case_status_history").doc("hist-a-1").set({
+          caseId: "case-a-assigned",
+          patientId: "patient-a",
+          assignedDoctorId: "doctor-a",
+          clinicId: "clinic-a",
+          status: "submitted"
+        });
+      });
+      const patientADb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
+      const patientBDb = db(env, "patient-b", { email_verified: true, role: "patient", clinicId: "clinic-b" });
+      const assignedDoctorDb = db(env, "doctor-a", { email_verified: true, role: "doctor", verifiedDoctor: true, clinicId: "clinic-a" });
+      const otherDoctorDb = db(env, "doctor-b", { email_verified: true, role: "doctor", verifiedDoctor: true, clinicId: "clinic-b" });
+      const adminDb = db(env, "super-admin", { email_verified: true, role: "super_admin" });
+
+      await assertSucceeds(patientADb.collection("case_status_history").doc("hist-a-1").get());
+      await assertSucceeds(assignedDoctorDb.collection("case_status_history").doc("hist-a-1").get());
+      await assertSucceeds(adminDb.collection("case_status_history").doc("hist-a-1").get());
+
+      await assertFails(patientBDb.collection("case_status_history").doc("hist-a-1").get());
+      await assertFails(patientBDb.collection("case_status_history").get());
+      await assertFails(otherDoctorDb.collection("case_status_history").doc("hist-a-1").get());
+      await assertFails(patientBDb.collection("case_status_history").doc("hist-forged").set({
+        caseId: "case-a-assigned",
+        patientId: "patient-a",
+        status: "approved"
+      }));
+      await assertFails(patientADb.collection("case_status_history").doc("hist-self-approve").set({
+        caseId: "case-a-assigned",
+        patientId: "patient-a",
+        to: "approved"
+      }));
+      await assertFails(patientADb.collection("case_status_history").doc("hist-self-approve-status").set({
+        caseId: "case-a-assigned",
+        patientId: "patient-a",
+        status: "approved"
+      }));
+      await assertSucceeds(patientADb.collection("case_status_history").doc("hist-self-submitted").set({
+        caseId: "case-a-assigned",
+        patientId: "patient-a",
+        to: "submitted"
+      }));
+    });
+
+    await run("patients cannot create or verify their own /doctors profile", async () => {
+      const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
+      const adminDb = db(env, "super-admin", { email_verified: true, role: "super_admin" });
+      await assertFails(patientDb.collection("doctors").doc("patient-a").set({
+        uid: "patient-a",
+        verified: true,
+        status: "approved",
+        verificationStatus: "approved"
+      }));
+      await assertSucceeds(adminDb.collection("doctors").doc("doctor-verified-test").set({
+        uid: "doctor-verified-test",
+        verified: false,
+        verificationStatus: "pending"
+      }));
+      const docSelfDb = db(env, "doctor-verified-test", { email_verified: true, role: "doctor", verifiedDoctor: true });
+      await assertFails(docSelfDb.collection("doctors").doc("doctor-verified-test").update({
+        verified: true
+      }));
+      await assertFails(docSelfDb.collection("doctors").doc("doctor-verified-test").update({
+        verificationStatus: "approved"
+      }));
+    });
+
+    await run("patients cannot downgrade priority below oxygen threshold", async () => {
+      const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
+      await assertFails(patientDb.collection("cases").doc("spo2-70-normal").set(caseDoc("patient-a", "clinic-a", {
+        oxygenLevel: 70,
+        priority: "normal"
+      })));
+      await assertFails(patientDb.collection("cases").doc("spo2-70-high").set(caseDoc("patient-a", "clinic-a", {
+        oxygenLevel: 70,
+        priority: "high"
+      })));
+      await assertFails(patientDb.collection("cases").doc("spo2-91-normal").set(caseDoc("patient-a", "clinic-a", {
+        oxygenLevel: 91,
+        priority: "normal"
+      })));
+      await assertSucceeds(patientDb.collection("cases").doc("spo2-70-urgent").set(caseDoc("patient-a", "clinic-a", {
+        oxygenLevel: 70,
+        priority: "urgent"
+      })));
+    });
+
     await run("patients cannot forge clinical results in cases", async () => {
       const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
       await assertFails(patientDb.collection("cases").doc("forged-clinical-result").set(caseDoc("patient-a", "clinic-a", {
         doctorApproved: true,
         clinicalImpression: "Forged"
       })));
+    });
+
+    await run("new user without role claim can create own case only and has least privilege", async () => {
+      const newPatientDb = db(env, "new-patient-no-claim", { email_verified: true });
+      await assertSucceeds(newPatientDb.collection("cases").doc("new-patient-own-case").set(caseDoc("new-patient-no-claim", "clinic-a")));
+      await assertFails(newPatientDb.collection("cases").doc("new-patient-other-case").set(caseDoc("patient-a", "clinic-a")));
+      await assertFails(newPatientDb.collection("cases").doc("case-a-assigned").get());
+      await assertFails(newPatientDb.collection("cases").doc("new-patient-forged").set(caseDoc("new-patient-no-claim", "clinic-a", {
+        doctorApproved: true,
+        clinicalImpression: "Forged"
+      })));
+      await assertFails(newPatientDb.collection("cases").doc("new-patient-own-case").delete());
+      await assertFails(newPatientDb.collection("users").doc("new-patient-no-claim").set({ role: "doctor" }, { merge: true }));
     });
 
     await run("patients can read released reports but not draft reports", async () => {

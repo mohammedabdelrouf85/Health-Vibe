@@ -4224,8 +4224,27 @@
    * @param {string} reportRef
    */
   async function renderVerificationView(container, reportRef) {
-    if (!container || !reportRef) return;
+    if (!container) return;
     const isEn = (global.currentLanguage === "en");
+    const cleanRef = String(reportRef || "").trim();
+    if (!cleanRef) {
+      container.innerHTML = `
+        <div class="panel" style="max-width: 600px; margin: 40px auto; padding: 32px 24px; text-align: center; border-radius: 16px; border: 1.5px solid #ef4444;">
+          <span style="font-size: 48px; display: block; margin-bottom: 12px;">❌</span>
+          <h2 style="color: #dc2626; margin: 0 0 10px;">${isEn ? "Report Reference Missing" : "رقم التقرير المرجعي غير موجود"}</h2>
+          <p style="font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 20px;">
+            ${isEn
+              ? "Please open the full QR verification link (e.g. /verify/HV-REP-XXXXXXXX) to verify a certified report."
+              : "يرجى فتح رابط التحقق الكامل الموجود في رمز QR (مثال: /verify/HV-REP-XXXXXXXX) للتحقق من صحة التقرير."}
+          </p>
+          <button type="button" class="solid-button" onclick="window.location.href='/'">
+            ${isEn ? "Return to Homepage" : "العودة للرئيسية"}
+          </button>
+        </div>
+      `;
+      return;
+    }
+    reportRef = cleanRef;
 
     container.innerHTML = `
       <div style="padding: 40px 16px; max-width: 620px; margin: 0 auto; text-align: center;">

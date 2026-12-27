@@ -179,8 +179,8 @@ console.log('==================================================================\
 
   assert.strictEqual(summary.isSettled, true, 'Specification must be flagged as settled');
   assert.strictEqual(summary.specVersion, '1.0.0');
-  assert.strictEqual(summary.certificationSeal.reviewer.syndicateId, 'EG-MED-44821');
-  assert.strictEqual(summary.certificationSeal.reviewer.status, 'active_verified');
+  assert.strictEqual(summary.certificationSeal.reviewer.syndicateId, null);
+  assert.strictEqual(summary.certificationSeal.reviewer.status, 'pending_external_review');
   assert.ok(summary.certificationSeal.specHashSha256 && summary.certificationSeal.specHashSha256.length === 64);
 
   console.log(`  ✓ Clinical Reviewer: ${summary.certificationSeal.reviewer.nameEn} (${summary.certificationSeal.reviewer.syndicateId})`);

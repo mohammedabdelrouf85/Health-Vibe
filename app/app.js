@@ -4760,10 +4760,11 @@ function getCasePriorityKey(c) {
   const o2 = getCaseOxygenValue(c);
   const core = typeof window !== "undefined" ? window.HealthVibes?.RespiratoryCore : null;
   const flagged = core && c ? core.detectRedFlags(core.readCase(c)) : [];
+  const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
   if (flagged.some(flag => flag.tier === "urgent")) return "urgent";
-  if (priority.includes("urgent") || priority.includes("emergency") || priority.includes("عاجل") || o2 > 0 && o2 < 90) return "urgent";
+  if (priority.includes("urgent") || priority.includes("emergency") || priority.includes("عاجل") || (spo2Class && spo2Class.isUrgent)) return "urgent";
   if (flagged.length) return "high";
-  if (priority.includes("high") || priority.includes("medium") || priority.includes("عالية") || o2 >= 90 && o2 < 93) return "high";
+  if (priority.includes("high") || priority.includes("medium") || priority.includes("عالية") || (spo2Class && spo2Class.isHigh)) return "high";
   return "normal";
 }
 
@@ -9455,6 +9456,36 @@ function isDemoEnvironmentProhibited() {
   return isProdConfig && (host === "healthvibes.com" || host === "www.healthvibes.com" || host === "healthvibes.app" || host === "www.healthvibes.app");
 }
 
+function syncDemoPreviewButtons() {
+  const hideDemo = isDemoEnvironmentProhibited();
+  try {
+    document.querySelectorAll("[data-preview-app]").forEach((btn) => {
+      if (hideDemo) {
+        btn.hidden = true;
+        btn.setAttribute("hidden", "true");
+        btn.style.display = "none";
+      } else {
+        btn.hidden = false;
+        btn.removeAttribute("hidden");
+        btn.style.display = "";
+      }
+    });
+    const demoSandboxOpts = document.getElementById("demoAuthSandboxOptions");
+    if (demoSandboxOpts && hideDemo) {
+      demoSandboxOpts.hidden = true;
+      demoSandboxOpts.style.display = "none";
+    }
+  } catch (e) {}
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncDemoPreviewButtons);
+  } else {
+    syncDemoPreviewButtons();
+  }
+}
+
 function getDeidentifiedDemoRecords(isEn) {
   return [
     {
@@ -9719,7 +9750,35 @@ window.enterDemoAdminMode = enterDemoAdminMode;
 window.resetDemoSandbox = resetDemoSandbox;
 window.renderDemoSandboxBanner = renderDemoSandboxBanner;
 
+function isPublicVerifyRoute() {
+  try {
+    const pathname = (window.location && window.location.pathname) || "";
+    if (pathname === "/verify" || pathname.startsWith("/verify/")) return true;
+    const params = new URLSearchParams((window.location && window.location.search) || "");
+    const screen = params.get("screen");
+    return screen === "verify-report" || screen === "verify";
+  } catch (e) {
+    return false;
+  }
+}
+
 function showSignedOutUI() {
+  if (isPublicVerifyRoute()) {
+    if (app) {
+      app.hidden = false;
+      app.removeAttribute("hidden");
+      app.style.display = "block";
+    }
+    if (publicSite) {
+      publicSite.hidden = true;
+      publicSite.setAttribute("hidden", "true");
+      publicSite.style.display = "none";
+      publicSite.classList.add("is-hidden");
+    }
+    if (typeof showScreen === "function") showScreen("verify-report");
+    if (typeof dismissLoader === "function") dismissLoader(true);
+    return;
+  }
   try {
     purgeSensitiveLegacyStorage();
     document.documentElement.classList.remove("hv-has-session");
@@ -9763,6 +9822,7 @@ function showSignedOutUI() {
     if (typeof setAuthMode === "function") setAuthMode("signin");
     if (typeof showSignInView === "function") showSignInView();
   }
+  if (typeof syncDemoPreviewButtons === "function") syncDemoPreviewButtons();
   if (typeof dismissLoader === "function") dismissLoader(true);
 }
 
@@ -22084,8 +22144,9 @@ function parseStrictOxygenInput(value) {
   if (!Number.isInteger(parsed)) {
     return { ok: false, value: null, reason: "format" };
   }
-  if (parsed < 50 || parsed > 100) {
-    return { ok: false, value: parsed, reason: parsed > 100 ? "above-range" : "below-range" };
+  const _spo2Bounds = window.HealthVibes?.ClinicalThresholds?.SPO2 || { minValid: 50, maxValid: 100 };
+  if (parsed < _spo2Bounds.minValid || parsed > _spo2Bounds.maxValid) {
+    return { ok: false, value: parsed, reason: parsed > _spo2Bounds.maxValid ? "above-range" : "below-range" };
   }
   return { ok: true, value: parsed, reason: null };
 }
@@ -22316,18 +22377,22 @@ function updateOxygenWarning() {
   const isEn = currentLanguage === "en";
   const parsedOxygen = parseStrictOxygenInput(readOxygenRawValue());
   const oxygen = parsedOxygen.value;
+  const ct = window.HealthVibes?.ClinicalThresholds;
+  const spo2Class = ct && parsedOxygen.ok ? ct.classifySpo2(oxygen) : null;
+  const uMax = ct ? ct.SPO2.urgentBelow : 90;
+  const hMax = ct ? ct.SPO2.highBelow : 93;
   if (classification) {
-    if (!parsedOxygen.ok) {
+    if (!parsedOxygen.ok || !spo2Class || !spo2Class.valid) {
       classification.textContent = "";
       classification.removeAttribute("data-severity");
-    } else if (oxygen < 92) {
-      classification.textContent = isEn ? "Critical low oxygen (SpO₂ < 92%) — seek urgent medical assessment." : "نقص أكسجة حرج (SpO₂ أقل من 92%) — اطلب تقييماً طبياً عاجلاً.";
+    } else if (spo2Class.isUrgent) {
+      classification.textContent = isEn ? `Critical low oxygen (SpO₂ < ${uMax}%) — seek urgent medical assessment.` : `نقص أكسجة حرج (SpO₂ أقل من ${uMax}%) — اطلب تقييماً طبياً عاجلاً.`;
       classification.dataset.severity = "critical";
-    } else if (oxygen < 95) {
-      classification.textContent = isEn ? "Moderately low oxygen (SpO₂ 92–94%) — prompt clinician review is advised." : "نقص أكسجة متوسط (SpO₂ من 92% إلى 94%) — يُنصح بمراجعة الطبيب سريعاً.";
+    } else if (spo2Class.isHigh) {
+      classification.textContent = isEn ? `Moderately low oxygen (SpO₂ ${uMax}–${hMax - 1}%) — prompt clinician review is advised.` : `نقص أكسجة متوسط (SpO₂ من ${uMax}% إلى ${hMax - 1}%) — يُنصح بمراجعة الطبيب سريعاً.`;
       classification.dataset.severity = "moderate";
     } else {
-      classification.textContent = isEn ? "SpO₂ in the expected range (95% or higher)." : "قراءة SpO₂ ضمن النطاق المتوقع (95% فأكثر).";
+      classification.textContent = isEn ? `SpO₂ in the expected range (${hMax}% or higher).` : `قراءة SpO₂ ضمن النطاق المتوقع (${hMax}% فأكثر).`;
       classification.dataset.severity = "normal";
     }
   }
@@ -22389,7 +22454,10 @@ function updateOxygenWarning() {
     return;
   }
 
-  if (oxygen >= 50 && oxygen < 92) {
+  const _ctBanner = window.HealthVibes?.ClinicalThresholds;
+  const _spo2BannerClass = _ctBanner ? _ctBanner.classifySpo2(oxygen) : null;
+  const _uBanner = _ctBanner ? _ctBanner.SPO2.urgentBelow : 90;
+  if (_spo2BannerClass && _spo2BannerClass.isUrgent) {
     warning.hidden = false;
     warning.className = "field-warning has-emergency-card";
     if (field) field.style.borderColor = "var(--red)";
@@ -22401,7 +22469,7 @@ function updateOxygenWarning() {
         </div>
         <p class="emergency-lead">
           ${isEn
-            ? 'Oxygen saturation below 92% is critically low and requires urgent medical assessment. Call emergency services for severe symptoms.'
+            ? `Oxygen saturation below ${_uBanner}% is critically low and requires urgent medical assessment. Call emergency services for severe symptoms.`
             : 'هذه النسبة مصنفة كحرجة وتحتاج إلى تقييم طبي عاجل. اتصل بالإسعاف عند وجود أعراض شديدة.'}
         </p>
         <ul class="emergency-actions-list">
@@ -22424,7 +22492,7 @@ function updateOxygenWarning() {
     return;
   }
 
-  if (oxygen >= 92 && oxygen < 95) {
+  if (_spo2BannerClass && _spo2BannerClass.isHigh) {
     warning.hidden = false;
     warning.className = "field-warning has-emergency-card";
     if (field) field.style.borderColor = "var(--amber)";
@@ -22521,14 +22589,17 @@ window.updateCriticalSymptomsCheck = function() {
   const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
   const detected = [];
 
-  // 1. SpO2 < 90%
+  // 1. SpO2 check using canonical ClinicalThresholds
   const parsedOxygen = parseStrictOxygenInput(readOxygenRawValue());
-  if (parsedOxygen.ok && parsedOxygen.value < 90 && parsedOxygen.value >= 50) {
+  const _ctCrit = window.HealthVibes?.ClinicalThresholds;
+  const _spo2Crit = _ctCrit && parsedOxygen.ok ? _ctCrit.classifySpo2(parsedOxygen.value) : null;
+  const _uCrit = _ctCrit ? _ctCrit.SPO2.urgentBelow : 90;
+  if (_spo2Crit && _spo2Crit.isUrgent) {
     detected.push({
       key: "spo2Low",
       icon: "🫁",
       label: isEn ? `Severe Hypoxemia: SpO2 ${parsedOxygen.value}%` : `نقص حاد بالأكسجين: نسبة الأكسجين ${parsedOxygen.value}%`,
-      desc: isEn ? "Dangerously low blood oxygen (< 90%). Immediate clinical hazard." : "نسبة الأكسجين بالدم أقل من 90%، مما يستدعي تدخلاً إسعافياً عاجلاً وفورياً دون أي تأخير."
+      desc: isEn ? `Dangerously low blood oxygen (< ${_uCrit}%). Immediate clinical hazard.` : `نسبة الأكسجين بالدم أقل من ${_uCrit}%، مما يستدعي تدخلاً إسعافياً عاجلاً وفورياً دون أي تأخير.`
     });
   }
 
@@ -23900,8 +23971,9 @@ function buildAssessmentModel({
       : "نسبة الأكسجين غير صحيحة: يجب أن تكون بين 50% و 100%.");
   }
   const o2 = parsedOxygen.value;
-  const isCritical = o2 !== null && o2 < 90;
-  const isHighRisk = o2 !== null && o2 < 93;
+  const _spo2ModelClass = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
+  const isCritical = Boolean(_spo2ModelClass && _spo2ModelClass.isUrgent);
+  const isHighRisk = Boolean(_spo2ModelClass && (_spo2ModelClass.isUrgent || _spo2ModelClass.isHigh));
 
   // 3. mMRC scale and legacy binary breathing flag
   const parsedMmrcScore = mmrcScore === null || mmrcScore === undefined || mmrcScore === "" ? null : Number(mmrcScore);
@@ -24700,10 +24772,16 @@ function updateAssessmentProgress() {
   ];
   const completed = checks.filter(Boolean).length;
   const pct = Math.round((completed / checks.length) * 100);
+  const totalSteps = 4;
+  const currentStep = pct >= 100 ? totalSteps : Math.min(totalSteps, Math.floor((completed / checks.length) * totalSteps) + 1);
   const bar = document.getElementById("assessmentProgressBar");
   const label = document.getElementById("assessmentProgressLabel");
   if (bar) bar.style.width = `${pct}%`;
-  if (label) label.textContent = currentLanguage === "en" ? `${pct}% complete` : `مكتمل ${pct}%`;
+  if (label) {
+    label.textContent = currentLanguage === "en"
+      ? `Step ${currentStep} of ${totalSteps} (${pct}%)`
+      : `الخطوة ${currentStep} من ${totalSteps} (${pct}%)`;
+  }
   return pct;
 }
 
@@ -25393,8 +25471,9 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
     const linkedDoctorName = linkedDoctorEl ? linkedDoctorEl.value.trim() : "";
     const clinicName = window._patientClinicName || "";
 
-    // حساب الأولوية المتوقعة
-    const priority = isCritical ? "urgent" : (oxygenLevel >= 92 && oxygenLevel < 95 ? "high" : "normal");
+    // حساب الأولوية المتوقعة باستخدام ملف الحدود الطبية الموحد
+    const _submitSpo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(oxygenLevel);
+    const priority = isCritical ? "urgent" : (_submitSpo2Class && _submitSpo2Class.isHigh ? "high" : "normal");
     const priorityAr = { urgent: "🚨 عاجل", high: "⚠️ عالية", normal: "✔️ عادية" };
     const smokingHistoryResult = buildSmokingHistory(smokingHistory).value;
     const smokingStatusLabel = { never: isEn ? "Never smoked" : "لم يدخن", current: isEn ? "Current smoker" : "مدخن حالياً", former: isEn ? "Former smoker" : "مدخن سابقاً", unknown: isEn ? "Not sure" : "غير معروف" }[smokingHistoryResult.cigaretteStatus];
@@ -25455,7 +25534,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       priorityAr: priorityAr[priority]
     }, async () => {
       if (_assessmentSubmitting) {
-        showToast(isEn ? "Analysis in progress. Please wait." : "جاري تحليل الأعراض بنموذج الذكاء الاصطناعي. يرجى الانتظار.");
+        showToast(isEn ? "Preparing your answers for the doctor. Please wait." : "بنجهز إجاباتك للدكتور. يرجى الانتظار.");
         return;
       }
       _assessmentSubmitting = true;
@@ -25465,19 +25544,17 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
       }
       submitBtn.disabled = true;
       submitBtn.setAttribute("aria-busy", "true");
-      submitBtn.textContent = isEn ? "Analyzing with AI..." : "⏳ جاري التحليل بنموذج الذكاء الاصطناعي...";
+      submitBtn.textContent = isEn ? "Preparing your answers for the doctor..." : "⏳ بنجهز إجاباتك للدكتور...";
 
       try {
         if (typeof window.updateAssessmentProcessingStep === "function") {
           window.updateAssessmentProcessingStep(1);
         }
-        await new Promise(r => setTimeout(r, 200));
 
-        // Step 2: Applying ML triage model and clinical rules engine
+        // Step 2: Preparing answers and checking unified clinical triage rules
         if (typeof window.updateAssessmentProcessingStep === "function") {
           window.updateAssessmentProcessingStep(2);
         }
-        await new Promise(r => setTimeout(r, 250));
 
         // ── بناء وثيقة الحالة عبر الـ Schema المعياري الموحد ────────────
         const predecessorId = window._independentAssessmentPredecessorCaseId || null;
@@ -25533,9 +25610,49 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
         const docRef = await db.collection("cases").add(caseDocument);
         respiratoryForm?.resetTimer();
         // The server assigns the patient's verified doctor and prepares the doctor-only analysis.
-        // The case is already saved, so a failure here must not look like a failed submission.
-        callBackend(`/api/respiratory/cases/${encodeURIComponent(docRef.id)}/submitted`, { method: "POST", body: "{}" })
-          .catch(e => console.warn("[Respiratory] case preparation will be retried by the clinic:", e.message));
+        // Never pretend the case reached a doctor if the dispatch call failed.
+        let dispatchedToDoctor = false;
+        let dispatchResult = null;
+        try {
+          dispatchResult = await callBackend(`/api/respiratory/cases/${encodeURIComponent(docRef.id)}/submitted`, { method: "POST", body: "{}" });
+          dispatchedToDoctor = Boolean(dispatchResult && dispatchResult.ok !== false && !dispatchResult.error);
+        } catch (dispatchErr) {
+          console.warn("[Respiratory] case dispatch failed — queueing retry:", dispatchErr && dispatchErr.message);
+          dispatchedToDoctor = false;
+        }
+        if (!dispatchedToDoctor) {
+          try {
+            const qKey = "hv_pending_dispatch_cases";
+            const queue = JSON.parse(localStorage.getItem(qKey) || "[]");
+            if (!queue.includes(docRef.id)) queue.push(docRef.id);
+            localStorage.setItem(qKey, JSON.stringify(queue));
+            if (typeof window !== "undefined" && !window._hvPendingDispatchListener) {
+              window._hvPendingDispatchListener = true;
+              const retryPending = async () => {
+                try {
+                  const items = JSON.parse(localStorage.getItem(qKey) || "[]");
+                  const remaining = [];
+                  for (const cid of items) {
+                    try {
+                      const r = await callBackend(`/api/respiratory/cases/${encodeURIComponent(cid)}/submitted`, { method: "POST", body: "{}" });
+                      if (!r || r.ok === false || r.error) remaining.push(cid);
+                    } catch (_) {
+                      remaining.push(cid);
+                    }
+                  }
+                  localStorage.setItem(qKey, JSON.stringify(remaining));
+                } catch (_) {}
+              };
+              window.addEventListener("online", retryPending);
+              setTimeout(retryPending, 30000);
+            }
+          } catch (_) {}
+          showToast(isEn
+            ? "Case saved, but it has NOT reached a doctor yet. We will retry automatically. In an emergency, call 123."
+            : "تم حفظ الحالة، لكنها لسه ماوصلتش لدكتور. سنعيد المحاولة تلقائياً — وفي حالة الطوارئ اتصل بـ 123.");
+        }
+        window._lastCaseDispatched = dispatchedToDoctor;
+        window._lastCaseDispatchResult = dispatchResult;
         console.log("✅ Standardized Case saved to Firestore:", docRef.id);
         if (window.HealthVibes?.AssessmentComparisonUI?.clearIndependentAssessmentContext) {
           window.HealthVibes.AssessmentComparisonUI.clearIndependentAssessmentContext();
@@ -25584,10 +25701,11 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
         }
         showScreen("pending");
 
-        // ── تفعيل بانر الطوارئ البارز في شاشة الانتظار ──────────────────
+        // ── تفعيل بانر الطوارئ البارز في شاشة الانتظار (بحدود clinical-thresholds.js) ──
         const pendingAlertEl = document.getElementById("pendingEmergencyAlert");
+        const _pendingSpo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(oxygenLevel);
         if (pendingAlertEl) {
-          if (oxygenLevel > 0 && oxygenLevel < 92) {
+          if (_pendingSpo2Class && _pendingSpo2Class.isUrgent) {
             pendingAlertEl.hidden = false;
             pendingAlertEl.className = "emergency-pending-banner critical";
             pendingAlertEl.innerHTML = `
@@ -25611,7 +25729,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
                 </button>
               </div>
             `;
-          } else if (oxygenLevel >= 92 && oxygenLevel < 95) {
+          } else if (_pendingSpo2Class && _pendingSpo2Class.isHigh) {
             pendingAlertEl.hidden = false;
             pendingAlertEl.className = "emergency-pending-banner warning";
             pendingAlertEl.innerHTML = `
@@ -25672,7 +25790,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
         }
 
         safeSet("pendingCaseTime", now);
-        safeSet("pendingExpectedResponse", isEn ? "Within 15 - 30 minutes" : "خلال 15 - 30 دقيقة");
+        safeSet("pendingExpectedResponse", isEn ? "Not determined — in an emergency call 123" : "غير محدد — في حالة الطوارئ اتصل بالإسعاف (123)");
 
         // حفظ caseId للاستخدام لاحقاً لمتابعة الحالة
         window._currentCaseId = docRef.id;

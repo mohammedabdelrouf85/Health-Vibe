@@ -29,7 +29,7 @@ const htmlContent = fs.readFileSync(clinicsHtmlPath, 'utf8') + '\n<script>' + fs
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 1: Header Language Toggle & Script Bindings');
 assert.ok(htmlContent.includes('id="clinicLangToggle"'), 'clinics.html must have #clinicLangToggle element');
-assert.ok(htmlContent.includes('onclick="toggleClinicLang()"'), 'Toggle button must invoke toggleClinicLang()');
+assert.ok(htmlContent.includes("langBtn.addEventListener('click', toggleClinicLang)"), 'Toggle button must invoke toggleClinicLang()');
 assert.ok(htmlContent.includes('function toggleClinicLang()'), 'toggleClinicLang function must be defined');
 assert.ok(htmlContent.includes('function applyClinicLang('), 'applyClinicLang function must be defined');
 assert.ok(htmlContent.includes('function initClinicLanguage()'), 'initClinicLanguage function must be defined');

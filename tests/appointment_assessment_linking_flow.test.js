@@ -17,6 +17,10 @@ const path = require('path');
 const fs = require('fs');
 
 // Load AppointmentsUI
+// index.html loads the shared thresholds before every other module.
+global.window = global.window || global;
+window.HealthVibes = window.HealthVibes || {};
+window.HealthVibes.ClinicalThresholds = require('../app/modules/core/clinical-thresholds');
 const AppointmentsUI = require('../app/modules/appointments/appointments-ui');
 
 // Load backend scheduling service

@@ -19,6 +19,10 @@ const { createRequire } = require('node:module');
 
 const serverPath = path.resolve(__dirname, '../backend/server.js');
 const backendRequire = createRequire(serverPath);
+// index.html loads the shared thresholds before every other module.
+global.window = global.window || global;
+window.HealthVibes = window.HealthVibes || {};
+window.HealthVibes.ClinicalThresholds = require('../app/modules/core/clinical-thresholds');
 const AdminService = require('../app/modules/admin/admin-service');
 
 console.log('==================================================================');

@@ -43,10 +43,16 @@
       font-family: 'HV Icons', Alexandria, 'Cairo', 'Tajawal', 'Plus Jakarta Sans', system-ui, sans-serif;
     }
 
+    html {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: radial-gradient(circle at top right, #272355 0%, #0d0b24 50%, #060515 100%);
       color: var(--text-main);
       min-height: 100vh;
+      max-width: 100%;
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
@@ -355,10 +361,40 @@
     }
 
     @media (max-width: 768px) {
-      .slide { padding: 24px 20px; }
+      .deck-header {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .deck-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .action-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .deck-container {
+        padding: 14px 12px;
+      }
+      .slide {
+        padding: 20px 16px;
+        border-radius: 18px;
+        overflow-wrap: break-word;
+      }
+      .info-card {
+        min-width: 0;
+        padding: 16px;
+        overflow-x: auto;
+      }
       .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .slide-title { font-size: 24px; }
+      .slide-dots { max-width: 100%; }
       .slide-dot { min-width: 24px; height: 24px; font-size: 11px; }
+      .deck-controls { padding: 14px 12px; gap: 12px; }
+      .progress-bar-wrap { max-width: 100%; }
     }
   </style>
   <link rel="stylesheet" href="./theme.css?v=1.2">
@@ -376,8 +412,8 @@
     </a>
 
     <div class="deck-actions">
-      <button class="action-btn" onclick="toggleDeckLang()" id="btnLangToggle" title="Switch language">English</button>
-      <button class="action-btn" onclick="toggleFullscreen()" id="headerFullscreenBtn" title="ملء الشاشة">⛶ Fullscreen</button>
+      <button class="action-btn" id="btnLangToggle" title="Switch language">English</button>
+      <button class="action-btn" id="headerFullscreenBtn" title="ملء الشاشة">⛶ Fullscreen</button>
       <a href="./clinics.html" class="action-btn" id="headerClinicPortal" style="background: var(--primary); color: #0d0b24;">🏥 بوابة العيادات</a>
     </div>
   </header>

@@ -65,17 +65,17 @@ console.log("  ✓ Glassmorphism, pulsing animations, micro-spinners, and dark-m
 console.log("\n▶ TEST 3: Bilingual i18n Localization (Arabic & English)");
 
 // Arabic keys
-assert.ok(i18nJs.includes('processingTitle: "جاري تحليل الأعراض بواسطة الذكاء الاصطناعي السريري..."'), "Arabic processingTitle required");
-assert.ok(i18nJs.includes('processingStep1: "تشفير وتأمين البيانات السريرية (End-to-End Encryption)"'), "Arabic processingStep1 required");
-assert.ok(i18nJs.includes('processingStep2: "معالجة الأعراض الحيوية ومستويات الأكسجين بنموذج الذكاء الاصطناعي"'), "Arabic processingStep2 required");
-assert.ok(i18nJs.includes('processingStep3: "إعداد وثيقة الحالة وإرسالها لقائمة الطبيب المعتمد"'), "Arabic processingStep3 required");
+assert.ok(i18nJs.includes('processingTitle: "بنجهز إجاباتك للدكتور..."'), "Arabic processingTitle required");
+assert.ok(i18nJs.includes('processingStep1: "التحقق من اكتمال الإجابات وتجهيزها للطبيب"'), "Arabic processingStep1 required");
+assert.ok(i18nJs.includes('processingStep2: "مراجعة نسبة الأكسجين والأعراض وفق قواعد الفرز الموحدة"'), "Arabic processingStep2 required");
+assert.ok(i18nJs.includes('processingStep3: "حفظ الحالة وإرسالها لقائمة الطبيب"'), "Arabic processingStep3 required");
 assert.ok(i18nJs.includes('antiDoubleSubmitNotice: "يرجى عدم إغلاق أو تحديث الصفحة حتى تكتمل المعالجة بأمان."'), "Arabic antiDoubleSubmitNotice required");
 
 // English keys
-assert.ok(i18nJs.includes('processingTitle: "Analyzing Respiratory Vitals with Clinical AI..."'), "English processingTitle required");
-assert.ok(i18nJs.includes('processingStep1: "Securing & encrypting clinical vitals (End-to-End Encryption)"'), "English processingStep1 required");
-assert.ok(i18nJs.includes('processingStep2: "Processing symptoms and SpO2 via clinical AI model"'), "English processingStep2 required");
-assert.ok(i18nJs.includes('processingStep3: "Generating clinical case document & dispatching to doctor"'), "English processingStep3 required");
+assert.ok(i18nJs.includes('processingTitle: "Preparing your answers for the doctor..."'), "English processingTitle required");
+assert.ok(i18nJs.includes('processingStep1: "Checking your responses and preparing them for the doctor"'), "English processingStep1 required");
+assert.ok(i18nJs.includes('processingStep2: "Applying unified SpO2 and symptom triage rules"'), "English processingStep2 required");
+assert.ok(i18nJs.includes('processingStep3: "Saving the case and sending it to the doctor queue"'), "English processingStep3 required");
 assert.ok(i18nJs.includes('antiDoubleSubmitNotice: "Please do not close or refresh this page while processing."'), "English antiDoubleSubmitNotice required");
 
 console.log("  ✓ Complete bilingual Arabic and English strings verified for all loading phases and safety notices.");

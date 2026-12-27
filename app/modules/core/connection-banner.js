@@ -52,6 +52,50 @@
   }
 
   /**
+   * Resolves the backend health URL using active environment config.
+   * @returns {string}
+   */
+  function getHealthUrl() {
+    const cfg = global.HEALTH_VIBE_CONFIG || {};
+    const base = typeof cfg.apiBaseUrl === "string" ? cfg.apiBaseUrl.replace(/\/+$/, "") : "";
+    return `${base}/api/health`;
+  }
+
+  /**
+   * Checks whether the backend API is actually responding with 200 JSON.
+   * Explicitly notifies the user with a server-unavailable banner when down (404/5xx/network error).
+   * @param {string} [healthUrl]
+   * @returns {Promise<{ok: boolean, status: number|null}>}
+   */
+  async function checkServerHealth(healthUrl) {
+    if (!isNavigatorOnline()) {
+      showBanner("offline");
+      return { ok: false, status: null };
+    }
+    const url = healthUrl || getHealthUrl();
+    try {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+      const resp = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeoutId) clearTimeout(timeoutId);
+      const contentType = (resp.headers && typeof resp.headers.get === "function" ? resp.headers.get("content-type") : "") || "";
+      const isJson = contentType.toLowerCase().includes("application/json");
+      if (resp.ok && isJson) {
+        if (currentStatus === "server-down") showBanner("online");
+        return { ok: true, status: resp.status };
+      }
+      showBanner("server-down", { status: resp.status });
+      return { ok: false, status: resp.status };
+    } catch (err) {
+      showBanner("server-down", { status: null });
+      return { ok: false, status: null };
+    }
+  }
+  /**
    * Probes network with real fetch ping to verify internet reachability.
    * @param {string} [pingUrl='/api/connection/ping']
    * @returns {Promise<boolean>}
@@ -251,9 +295,15 @@
       return banner;
     }
 
-    // Default: Offline State
+    // Default: Offline or Server-Down State
+    const isServerDown = status === "server-down";
     banner.className = "connection-banner connection-banner--offline";
-    const msg = options.message || t("connection.offline", ar ? "أنت غير متصل بالإنترنت حالياً — سيتم حفظ مسودة التقييم تلقائياً لحمايتها." : "You are currently offline. Your assessment draft will be saved automatically.");
+    const statusCodeSuffix = isServerDown && options.status ? ` (HTTP ${options.status})` : "";
+    const msg = options.message || (isServerDown
+      ? (ar
+        ? `الخدمة غير متاحة حالياً — تعذر الوصول للخادم${statusCodeSuffix}. بعض الميزات متوقفة مؤقتاً.`
+        : `Service unavailable — unable to reach the server${statusCodeSuffix}. Some features are temporarily paused.`)
+      : t("connection.offline", ar ? "أنت غير متصل بالإنترنت حالياً — سيتم حفظ مسودة التقييم تلقائياً لحمايتها." : "You are currently offline. Your assessment draft will be saved automatically."));
 
     banner.innerHTML = `
       <div class="connection-banner-content">
@@ -340,9 +390,11 @@
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
 
-    // Initial check
+    // Initial check: offline vs server unreachable
     if (!isNavigatorOnline()) {
       showBanner("offline");
+    } else if (typeof fetch === "function") {
+      checkServerHealth().catch(() => {});
     }
 
     protectFormsFromOfflineSubmission();
@@ -360,6 +412,8 @@
     hideBanner,
     retryConnection,
     probeNetwork,
+    checkServerHealth,
+    getHealthUrl,
     saveFormDraft,
     getSavedDrafts,
     clearFormDraft,

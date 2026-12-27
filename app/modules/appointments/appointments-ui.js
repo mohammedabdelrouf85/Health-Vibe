@@ -902,10 +902,11 @@
 
     el.style.display = "block";
     const spo2 = linked.oxygenLevel != null ? Number(linked.oxygenLevel) : null;
+    const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(spo2);
     let o2Class = "ok";
-    if (spo2 != null) {
-      if (spo2 < 90) o2Class = "danger";
-      else if (spo2 <= 94) o2Class = "warn";
+    if (spo2Class && spo2Class.valid) {
+      if (spo2Class.isUrgent) o2Class = "danger";
+      else if (spo2Class.isHigh) o2Class = "warn";
     }
 
     const diagnosisText = linked.diagnosis || (isEn ? "Clinically Certified Respiratory Assessment" : "تقييم تنفسي سريري معتمد");

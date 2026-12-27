@@ -34,8 +34,8 @@ async function runTests() {
   // ─────────────────────────────────────────────────────────────────
   console.log('▶ TEST 1: Security & Medical Review Pre-requisites Verification');
   const prereqReport = verifyPilotPrerequisites();
-  assert.strictEqual(prereqReport.ok, true, 'All technical prerequisites must be satisfied');
-  assert.strictEqual(prereqReport.allTechnicalSatisfied, true);
+  assert.strictEqual(prereqReport.ok, false, 'The pilot is not ready before a signed external clinical review');
+  assert.deepStrictEqual(prereqReport.checks.filter(c => !c.satisfied && !c.pendingKickoff).map(c => c.id), ['CLINICAL_REVIEWER_CERTIFICATION']);
 
   const checkIds = prereqReport.checks.map(c => c.id);
   assert.ok(checkIds.includes('RULES_EVALUATION'), 'Rules evaluation must be checked');
@@ -209,8 +209,8 @@ async function runTests() {
     const res = await fetch(`http://127.0.0.1:${port}/api/clinics/pilot/readiness`);
     assert.strictEqual(res.status, 200, 'GET /api/clinics/pilot/readiness must return 200');
     const data = await res.json();
-    assert.strictEqual(data.ok, true);
-    assert.strictEqual(data.allTechnicalSatisfied, true);
+    assert.strictEqual(data.ok, false);
+    assert.strictEqual(data.allTechnicalSatisfied, false);
     assert.ok(data.checks.length >= 10);
     console.log('  ✓ Express route /api/clinics/pilot/readiness returned active readiness report.');
   } finally {

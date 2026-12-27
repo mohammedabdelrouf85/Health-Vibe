@@ -67,16 +67,16 @@
 
       const lang = this.getLang();
       const vitals = Object.keys(customVitals).length > 0 ? customVitals : {
-        spo2: 98,
-        respiratoryRate: 16,
-        inhalerAdherence: 94,
-        systolic: 122,
-        diastolic: 78,
-        heartRate: 72,
-        fastingGlucose: 105,
-        postprandialGlucose: 135,
-        hba1c: 6.2,
-        bmi: 23.4
+        spo2: null,
+        respiratoryRate: null,
+        inhalerAdherence: null,
+        systolic: null,
+        diastolic: null,
+        heartRate: null,
+        fastingGlucose: null,
+        postprandialGlucose: null,
+        hba1c: null,
+        bmi: null
       };
 
       const tailored = this.service.resolveTailoredDashboard(
@@ -107,18 +107,24 @@
 
       const vitalCards = tailored.telemetry.map(vital => {
         const labelText = (vital.label[lang] || vital.label.ar || vital.key);
-        const valText = vital.value !== null ? vital.value : "--";
-        const unitText = vital.unit ? ` ${vital.unit}` : "";
+        const hasValue = vital.value !== null && vital.value !== undefined && vital.value !== "";
+        const valText = hasValue ? vital.value : "--";
+        const unitText = hasValue && vital.unit ? ` ${vital.unit}` : "";
         const targetText = vital.target ? `(${this.t('targetLabel', 'المستهدف')}: ${vital.target})` : "";
         
-        let statusClass = "status-normal";
-        let statusBadge = this.t('statusNormal', 'مثالي');
-        if (vital.status === "warning") {
-          statusClass = "status-warning";
-          statusBadge = this.t('statusWarning', 'تنبيه');
-        } else if (vital.status === "critical") {
-          statusClass = "status-critical";
-          statusBadge = this.t('statusCritical', 'حرج');
+        let statusClass = "status-unknown";
+        let statusBadge = this.t('statusNoData', lang === 'en' ? 'No reading' : 'لا توجد قراءة');
+        if (hasValue) {
+          if (vital.status === "warning") {
+            statusClass = "status-warning";
+            statusBadge = this.t('statusWarning', 'تنبيه');
+          } else if (vital.status === "critical") {
+            statusClass = "status-critical";
+            statusBadge = this.t('statusCritical', 'حرج');
+          } else {
+            statusClass = "status-normal";
+            statusBadge = this.t('statusNormal', 'مثالي');
+          }
         }
 
         return `

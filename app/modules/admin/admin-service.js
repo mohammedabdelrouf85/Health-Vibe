@@ -88,10 +88,11 @@
     if (priorityFilter && priorityFilter !== "all") {
       filtered = filtered.filter(c => {
         const o2 = Number(c.oxygenLevel) || Number(c.o2);
+        const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
         const prio = String(c.priority || c.risk || "").toLowerCase();
-        if (priorityFilter === "urgent") return (o2 > 0 && o2 < 90) || prio === "urgent";
-        if (priorityFilter === "high") return (o2 >= 90 && o2 < 93) || prio === "high";
-        if (priorityFilter === "normal") return o2 >= 93 || prio === "normal" || (!c.priority && o2 >= 90);
+        if (priorityFilter === "urgent") return Boolean(spo2Class && spo2Class.isUrgent) || prio === "urgent";
+        if (priorityFilter === "high") return Boolean(spo2Class && spo2Class.isHigh) || prio === "high";
+        if (priorityFilter === "normal") return Boolean(spo2Class && spo2Class.isNormal) || prio === "normal" || (!c.priority && (!spo2Class || !spo2Class.valid));
         return true;
       });
     }
@@ -127,7 +128,8 @@
         responseTimes.push(diffMin);
 
         const o2 = Number(c.oxygenLevel) || Number(c.o2);
-        if ((o2 > 0 && o2 < 90) || String(c.priority || c.risk || "").toLowerCase() === "urgent") {
+        const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
+        if ((spo2Class && spo2Class.isUrgent) || String(c.priority || c.risk || "").toLowerCase() === "urgent") {
           urgentResponseTimes.push(diffMin);
         }
       }
@@ -1345,9 +1347,10 @@
 
     filteredCases.forEach(c => {
       const o2 = Number(c.oxygenLevel) || Number(c.o2);
+      const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
       const prio = String(c.priority || c.risk || '').toLowerCase();
-      if ((o2 > 0 && o2 < 90) || prio === 'urgent') urgentCount++;
-      else if ((o2 >= 90 && o2 < 93) || prio === 'high') highCount++;
+      if ((spo2Class && spo2Class.isUrgent) || prio === 'urgent') urgentCount++;
+      else if ((spo2Class && spo2Class.isHigh) || prio === 'high') highCount++;
       else normalCount++;
     });
 
@@ -1383,7 +1386,8 @@
           reviewDurations.push(diffMin);
           docEntry.durations.push(diffMin);
           const o2 = Number(c.oxygenLevel) || Number(c.o2);
-          if ((o2 > 0 && o2 < 90) || String(c.priority || '').toLowerCase() === 'urgent') {
+          const spo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(o2);
+          if ((spo2Class && spo2Class.isUrgent) || String(c.priority || '').toLowerCase() === 'urgent') {
             urgentReviewDurations.push(diffMin);
           }
         }

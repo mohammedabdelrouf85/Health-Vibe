@@ -48,8 +48,8 @@ console.log('▶ TEST 1: Breathing / Respiratory Assessment Triage Mapping');
   // Verify Specialist Reviewer approval
   const activeVersionKey = reg.activeVersion;
   const activeVer = reg.versions[activeVersionKey];
-  assert.equal(activeVer.approval.approved, true);
-  assert.ok(activeVer.approval.reviewerName.includes('Dr. Tarek Mahmoud, MD'), 'Must be approved by Pulmonology panel');
+  assert.equal(activeVer.approval.approved, false, 'No signed external review exists yet');
+  assert.equal(activeVer.approval.reviewerName, null, 'No reviewer may be named without a signed review');
   assert.ok(activeVer.sha256, 'Must have cryptographic SHA-256 fingerprint');
 
   // Verify non-diagnostic decision support disclaimer

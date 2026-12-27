@@ -983,8 +983,8 @@
     </nav>
 
     <div class="nav-actions-group">
-      <button type="button" class="lang-btn" id="clinicThemeToggle" onclick="toggleClinicTheme()" aria-label="Toggle theme" title="Toggle theme">🌙</button>
-      <button type="button" class="lang-btn" id="clinicLangToggle" onclick="toggleClinicLang()">EN</button>
+      <button type="button" class="lang-btn" id="clinicThemeToggle" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+      <button type="button" class="lang-btn" id="clinicLangToggle">EN</button>
       <a href="#demoForm" class="cta-btn-primary" id="navBookDemo">
         <span>🩺</span>
         <span id="navBookDemoText">طلب ديمو تجريبي</span>
@@ -1413,7 +1413,7 @@
           <p style="font-size: 14.5px; color: var(--muted);" id="formDesc">املأ البيانات وسيقوم أخصائي التحول السريري بالتواصل معك هاتفياً أو عبر الواتساب لتجهيز حساب تجريبي كامل لعيادتك.</p>
         </div>
 
-        <form id="clinicLeadForm" onsubmit="handleClinicLeadSubmit(event)">
+        <form id="clinicLeadForm">
           <div class="form-grid">
             <div class="form-field full-span">
               <label for="leadPackage" id="labelPackage">
