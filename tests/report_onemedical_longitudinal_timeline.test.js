@@ -84,7 +84,7 @@ var sampleEncountersList = [
 ];
 
 console.log("\n===============================================================================");
-console.log(" One Medical™ Longitudinal Timeline — Template & Layout Tests (12 Tests) ");
+console.log(" HealthVibe Longitudinal Timeline — Template & Layout Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -102,7 +102,7 @@ function runTest(id, name, category, fn) {
 }
 
 // ONEMED-01: Module Exports Verification
-runTest("ONEMED-01", "ReportsUI exports all required One Medical Longitudinal Timeline methods", "Module Exports", function() {
+runTest("ONEMED-01", "ReportsUI exports all required HealthVibe Longitudinal Timeline methods", "Module Exports", function() {
   assert.strictEqual(typeof reportsUI.formatOneMedicalTimelineData, "function");
   assert.strictEqual(typeof reportsUI.renderOneMedicalLongitudinalTimeline, "function");
   assert.strictEqual(typeof reportsUI.validateOneMedicalLongitudinalTimeline, "function");
@@ -112,7 +112,7 @@ runTest("ONEMED-01", "ReportsUI exports all required One Medical Longitudinal Ti
 });
 
 // ONEMED-02: Container & Accessibility Semantics
-runTest("ONEMED-02", "Renders One Medical longitudinal container with correct classes and accessibility semantics", "Container & Accessibility", function() {
+runTest("ONEMED-02", "Renders HealthVibe longitudinal container with correct classes and accessibility semantics", "Container & Accessibility", function() {
   var html = reportsUI.renderOneMedicalLongitudinalTimeline(samplePatientRecord, { language: "ar" });
   assert.ok(html.indexOf("one-medical-longitudinal-timeline") !== -1, "Must contain .one-medical-longitudinal-timeline");
   assert.ok(html.indexOf('data-testid="onemedical-longitudinal-timeline"') !== -1, "Must include data-testid");
@@ -121,13 +121,13 @@ runTest("ONEMED-02", "Renders One Medical longitudinal container with correct cl
 });
 
 // ONEMED-03: Governance Banner & Brand Header
-runTest("ONEMED-03", "Renders signature One Medical header banner with ISO 27701 and HIPAA certification badges", "Governance Banner", function() {
+runTest("ONEMED-03", "Renders signature HealthVibe header banner without a certification claim", "Governance Banner", function() {
   var html = reportsUI.renderOneMedicalLongitudinalTimeline(samplePatientRecord, { language: "ar" });
   assert.ok(html.indexOf("onemedical-governance-banner") !== -1, "Must contain .onemedical-governance-banner");
-  assert.ok(html.indexOf("One Medical") !== -1, "Must mention One Medical brand");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "Must mention HealthVibe brand");
   assert.ok(html.indexOf("1Life Healthcare") !== -1, "Must reference 1Life Healthcare Integrated EHR");
-  assert.ok(html.indexOf("ISO 27701") !== -1, "Must include ISO 27701 standard");
-  assert.ok(html.indexOf("HIPAA") !== -1, "Must include HIPAA accreditation");
+  assert.ok(html.indexOf("تقرير يراعي الخصوصية") !== -1 || html.indexOf("Privacy-aware report") !== -1, "Must include the privacy badge");
+  assert.ok(html.indexOf("HIPAA") === -1 && html.indexOf("FDA") === -1 && html.indexOf("CE Mark") === -1, "Must not claim HIPAA, FDA or CE approval");
 });
 
 // ONEMED-04: Summary Metadata Strip
@@ -274,7 +274,7 @@ runTest("ONEMED-12", "Cross-platform rendering simulation (Android, iOS, Windows
 
   // 7. Mobile Parity
   var flutterDart = fs.readFileSync("mobile/lib/ui/screens/report_detail_screen.dart", "utf8");
-  assert.ok(flutterDart.indexOf("onemedical_timeline_badge") !== -1, "Flutter screen must include One Medical timeline badge");
+  assert.ok(flutterDart.indexOf("onemedical_timeline_badge") !== -1, "Flutter screen must include HealthVibe timeline badge");
 
   var flutterLoc = fs.readFileSync("mobile/lib/core/localization/app_localizations.dart", "utf8");
   assert.ok(flutterLoc.indexOf("onemedical_timeline_badge") !== -1, "Flutter localizations must include onemedical_timeline_badge");

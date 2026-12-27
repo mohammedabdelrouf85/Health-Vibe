@@ -251,7 +251,7 @@ runTest("NUVO-OX-14: Automated Usability & Accessibility audit achieves 100% com
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  NuvoAir Oximeter Guidance UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Oximeter Guidance UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

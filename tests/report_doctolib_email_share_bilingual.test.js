@@ -59,8 +59,8 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Doctolib™ Secure Clinical Email Notification — Bilingual & Typographic Tests");
-console.log(" Benchmark: Doctolib | Priority: P1 MVP Arabic/English Rendering Parity");
+console.log(" HealthVibe Secure Clinical Email Notification — Bilingual & Typographic Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Arabic/English Rendering Parity");
 console.log("===============================================================================\n");
 
 function runTest(id, title, testFn) {
@@ -75,23 +75,23 @@ function runTest(id, title, testFn) {
 }
 
 // DOCTOLIB-BI-01: Arabic Medical Terminology
-runTest("DOCTOLIB-BI-01", "Arabic clinical notification terminology conforms to Doctolib Standard", function () {
+runTest("DOCTOLIB-BI-01", "Arabic clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlAr = reportsUI.renderDoctolibEmailShareSection(sampleBilingualShare, false);
 
-  assert.ok(htmlAr.indexOf("إشعار اعتماد ومشاركة التقرير الطبي برابط آمن مشفر (Doctolib™)") !== -1, "Must include Arabic title");
+  assert.ok(htmlAr.indexOf("إشعار اعتماد ومشاركة التقرير الطبي برابط آمن مشفر (HealthVibe)") !== -1, "Must include Arabic title");
   assert.ok(htmlAr.indexOf("تحميل التقرير الطبي المعتمد (PDF مشفر)") !== -1, "Must include Arabic download button text");
   assert.ok(htmlAr.indexOf("الرابط صالح لمدة 72 ساعة فقط للحفاظ على خصوصيتك") !== -1, "Must include Arabic expiry notice");
   assert.ok(htmlAr.indexOf("البريد الإلكتروني للمستلم") !== -1, "Must include Arabic recipient email label");
   assert.ok(htmlAr.indexOf("الرمز المرجعي للتقرير") !== -1, "Must include Arabic report reference label");
   assert.ok(htmlAr.indexOf("تاريخ ووقت المصادقة الإكلينيكية") !== -1, "Must include Arabic approval timestamp label");
-  assert.ok(htmlAr.indexOf("حماية خصوصية بياناتك الصحية (GDPR/HIPAA)") !== -1, "Must include Arabic Zero-PHI privacy text");
+  assert.ok(htmlAr.indexOf("حماية خصوصية بياناتك الصحية") !== -1, "Must include Arabic Zero-PHI privacy text");
 });
 
 // DOCTOLIB-BI-02: English Medical Terminology
-runTest("DOCTOLIB-BI-02", "English clinical notification terminology conforms to Doctolib Standard", function () {
+runTest("DOCTOLIB-BI-02", "English clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlEn = reportsUI.renderDoctolibEmailShareSection(sampleBilingualShare, true);
 
-  assert.ok(htmlEn.indexOf("Doctolib™ Certified Clinical Report Notification") !== -1, "Must include English title");
+  assert.ok(htmlEn.indexOf("HealthVibe Certified Clinical Report Notification") !== -1, "Must include English title");
   assert.ok(htmlEn.indexOf("Download Certified Medical Report") !== -1, "Must include English download button text");
   assert.ok(htmlEn.indexOf("This link is valid for 72 hours only to guarantee patient data privacy") !== -1, "Must include English expiry notice");
   assert.ok(htmlEn.indexOf("Recipient Email Address") !== -1, "Must include English recipient label");
@@ -166,7 +166,7 @@ runTest("DOCTOLIB-BI-08", "BiDi isolation protects secure URL protocols and non-
 });
 
 // DOCTOLIB-BI-09: 100% Translation Key Parity
-runTest("DOCTOLIB-BI-09", "100% translation key parity exists between Arabic and English catalogs for Doctolib", function () {
+runTest("DOCTOLIB-BI-09", "100% translation key parity exists between Arabic and English catalogs for HealthVibe", function () {
   var doctolibKeys = [
     "doctolibEmailShareTitle",
     "doctolibEmailShareSubtitle",

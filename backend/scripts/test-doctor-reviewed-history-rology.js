@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('📚 Starting Doctor Reviewed Cases History & Archive Tests (Rology Benchmark)...\n');
+console.log('📚 Starting Doctor Reviewed Cases History & Archive Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -173,7 +173,7 @@ runTest('Clinical Risk Filtering and Multi-Option Sorting', () => {
 });
 
 // ── Test 5: Rology Clinical Card Component Rendering ─────────────────────────
-runTest('Rology Clinical Card Component Rendering (Vitals, Seal, Actions)', () => {
+runTest('HealthVibe Clinical Card Component Rendering (Vitals, Seal, Actions)', () => {
   const cardHtml = DoctorUI.renderArchivedCaseCardHtml(testCases[0], false);
 
   assert(cardHtml.includes('محمود عبد الفتاح'), 'Must include patient name');
@@ -187,7 +187,7 @@ runTest('Rology Clinical Card Component Rendering (Vitals, Seal, Actions)', () =
 });
 
 // ── Test 6: Rology Archive Station Header & Summary KPIs ─────────────────────
-runTest('Rology Archive Station Header & Summary KPI Strip', () => {
+runTest('HealthVibe Archive Station Header & Summary KPI Strip', () => {
   const archiveHtml = DoctorUI.renderDoctorReviewedHistoryHtml({
     cases: testCases,
     isEn: true
@@ -197,7 +197,7 @@ runTest('Rology Archive Station Header & Summary KPI Strip', () => {
   assert(archiveHtml.includes('Total Certified'), 'Must include Total KPI');
   assert(archiveHtml.includes("Today's Reports"), 'Must include Today KPI');
   assert(archiveHtml.includes('Critical Triage'), 'Must include Critical KPI');
-  assert(archiveHtml.includes('100%'), 'Must include 100% digital seal rate');
+  assert(archiveHtml.includes('Digitally Sealed'), 'Must include the sealed reports counter');
   assert(archiveHtml.includes('rology-archive-grid'), 'Must render cards grid');
 });
 

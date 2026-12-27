@@ -152,7 +152,7 @@ runTest("ADA-TTS-PRF-12: Continuous stress load test (500 full render + audit cy
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Ada Health TTS Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe TTS Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

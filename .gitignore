@@ -10,6 +10,8 @@ backend/.env
 # Build outputs
 dist/
 build/
+.firebase/
+
 
 # OS files
 .DS_Store
@@ -34,6 +36,8 @@ scratch/
 *.key
 *.pem
 
+# Local Python environment
+.venv/
 # Local temporary debug & extracted patch scripts
 scratch_*
 extracted_*

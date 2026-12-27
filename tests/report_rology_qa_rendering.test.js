@@ -38,7 +38,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Rology™ Clinical Governance — QA & Cross-Platform Rendering (12 Tests) ");
+console.log(" HealthVibe Clinical Governance — QA & Cross-Platform Rendering (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -89,7 +89,7 @@ runTest("ROLOGY-QA-03", "Corrupted / Malformed input data resilience (null, unde
     var html = reportsUI.renderRologyReportFooter(inp, { isEn: false });
     assert.ok(typeof html === 'string', "Output must be string");
     assert.ok(html.indexOf('rology-report-footer') !== -1, "Must render .rology-report-footer even for corrupted input");
-    assert.ok(html.indexOf('HV-AI-v2.4.1-RologySpec') !== -1, "Default fallback model version must remain intact");
+    assert.strictEqual(html.indexOf('HV-AI-v2.4.1-RologySpec'), -1, "A missing model version must not be invented");
     assert.ok(html.indexOf('<svg') !== -1, "Vector QR code must remain intact");
     var val = reportsUI.validateRologyReportFooter(html);
     assert.strictEqual(val.isValid, true, "Fallback output must remain valid");
@@ -228,7 +228,7 @@ runTest("ROLOGY-QA-12", "Full system parity across reports-ui.js, backend standa
 
   // 4. Flutter Dart mobile screen parity
   var flutterDart = fs.readFileSync('mobile/lib/ui/screens/report_detail_screen.dart', 'utf8');
-  assert.ok(flutterDart.indexOf("HV-AI-v2.4.1-RologySpec") !== -1, "Flutter screen must include Rology model version");
+  assert.strictEqual(flutterDart.indexOf("HV-AI-v2.4.1-RologySpec"), -1, "The mobile screen must not hard-code a model version");
   assert.ok(flutterDart.indexOf("rology_qr_verification_card") !== -1 || flutterDart.indexOf("Icons.qr_code_2") !== -1, "Flutter screen must include QR card");
 });
 

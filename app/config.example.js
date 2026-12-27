@@ -16,11 +16,6 @@ window.HEALTH_VIBE_CONFIG = {
   // Debug logging
   debug: true,
 
-  // Account verification overrides. Administrative access is assigned by backend custom claims only.
-  adminAccess: {
-    revokedVerificationEmails: []
-  },
-
   // Local Firebase Emulators (development only)
   emulators: {
     enabled: true,

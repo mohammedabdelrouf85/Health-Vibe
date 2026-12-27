@@ -38,10 +38,12 @@ assert(firestoreRules.includes("data.availability == 'quarantined'"), 'clients m
 assert(firestoreRules.includes('hasBlockedExecutableExtension'), 'Firestore metadata rules must block executable extensions');
 
 assert(storageRules.includes('match /case_files/{patientId}/{caseId}/{fileId}/{fileName}'), 'Storage must protect case file objects by patient/case/file path');
-assert(storageRules.includes("fileDoc(fileId).data.scanStatus == 'clean'"), 'Storage reads must require clean scan status');
-assert(storageRules.includes("fileDoc(fileId).data.availability == 'available'"), 'Storage reads must require available status');
+// Storage rules may read two Firestore documents per request, so the inspection result is read from the
+// object's own metadata, which only the server can write. The rules emulator test checks the behavior.
+assert(/function canReadCleanCaseFile\([^)]*\) \{\s*return passedServerInspection\(\)/.test(storageRules), 'Storage reads must require a passed server inspection');
+assert(storageRules.includes("resource.metadata.actualMimeValidated == 'true'"), 'The inspection result must come from server-written metadata');
 assert(storageRules.includes('isAssignedDoctorForCase(caseId)'), 'Storage reads must allow only assigned doctors for doctor access');
-assert(storageRules.includes('caseDoc(caseId).data.patientId == patientId'), 'Storage writes must require case ownership');
+assert(storageRules.includes('fileDoc(fileId).data.patientId == patientId'), 'Storage writes must require ownership of the linked file record');
 assert(storageRules.includes('request.resource.size <= 10 * 1024 * 1024'), 'Storage writes must enforce size limit');
 assert(storageRules.includes('hasBlockedExecutableExtension(fileName)'), 'Storage writes must block executable extensions');
 

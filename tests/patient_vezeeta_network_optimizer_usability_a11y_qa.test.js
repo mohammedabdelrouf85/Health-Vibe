@@ -282,7 +282,7 @@ runTest("VEZ-UQA-14: Comprehensive 16-scenario simulation matrix (4 Network Tier
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Vezeeta Speed Optimizer Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Speed Optimizer Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

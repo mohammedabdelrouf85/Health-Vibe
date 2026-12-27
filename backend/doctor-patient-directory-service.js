@@ -332,8 +332,8 @@ async function recordDirectoryAudit(db, {
       clinicId,
       details: {
         doctorId,
-        doctorName: doctorIdentity.name || 'Verified Doctor',
-        licenseNumber: doctorIdentity.licenseNumber || 'Active Syndicate License',
+        doctorName: doctorIdentity.name || null,
+        licenseNumber: doctorIdentity.licenseNumber || null,
         searchQuery: hasSearch ? String(search).substring(0, 80) : null,
         filtersApplied: {
           status: filters.status || 'all',

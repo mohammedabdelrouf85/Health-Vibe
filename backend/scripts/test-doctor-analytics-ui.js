@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('📊 Starting Doctor Analytics & Upcoming Appointments Tests (TabeebHub Benchmark)...\n');
+console.log('📊 Starting Doctor Analytics & Upcoming Appointments Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -202,15 +202,12 @@ runTest('buildDoctorUpcomingAppointments filters slots and consultations accurat
 });
 
 // TEST 3: Fallback Appointments Generation
-runTest('buildDoctorUpcomingAppointments synthesizes clinic queue when appointments array is empty', () => {
+runTest('buildDoctorUpcomingAppointments invents no appointment when none is booked', () => {
   const pendingCases = [
     { id: 'p-1', patientName: 'طارق علي', age: 40, gender: 'ذكر', o2: 95, chiefComplaint: 'ألم بالصدر' }
   ];
   const synthesized = DoctorUI.buildDoctorUpcomingAppointments([], pendingCases, { apptFilter: 'all' });
-  assert.ok(synthesized.length >= 1, 'Should synthesize at least 1 appointment from pending cases');
-  assert.strictEqual(synthesized[0].patientName, 'طارق علي');
-  assert.strictEqual(synthesized[0].caseId, 'p-1');
-  assert.ok(synthesized[0].time, 'Synthesized appointment should have an assigned time');
+  assert.strictEqual(synthesized.length, 0, 'A pending case is not an appointment and gets no invented time');
 });
 
 // TEST 4: Bilingual Dictionary Coverage (Arabic vs English)
@@ -265,7 +262,7 @@ runTest('renderDoctorAnalyticsDashboardHtml renders cards, charts, and 1-click a
 });
 
 // TEST 6: Responsive CSS Rules in app/styles.css
-runTest('app/styles.css includes TabeebHub responsive layout & touch target rules', () => {
+runTest('app/styles.css includes HealthVibe responsive layout & touch target rules', () => {
   const cssPath = path.join(__dirname, '../../app/styles.css');
   const cssContent = fs.readFileSync(cssPath, 'utf8');
 
@@ -282,7 +279,7 @@ runTest('app/styles.css includes TabeebHub responsive layout & touch target rule
   assert.ok(cssContent.includes('@media (max-width: 768px)'), 'CSS must include Mobile media query');
 
   // Touch Target >= 44px on mobile buttons
-  assert.ok(cssContent.includes('min-height: 44px; /* Touch target requirement >= 44px */'),
+  assert.ok(/min-height: 44px;\s*\/\* Touch target requirement >= 44px \*\//.test(cssContent),
     'CSS must enforce >= 44px touch targets on mobile for clinic usability');
 });
 

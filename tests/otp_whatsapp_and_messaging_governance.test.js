@@ -404,7 +404,8 @@ async function runTests() {
             assert.strictEqual(body.activeProvider, 'sandbox');
 
             // Test 10B: GET /api/bot/webhook challenge handshake
-            const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN || 'health_vibe_bot_verify_token';
+            const verifyToken = 'test-verify-token';
+            process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN = verifyToken; // there is no built-in default any more
             http.get(`http://127.0.0.1:${port}/api/bot/webhook?hub.mode=subscribe&hub.verify_token=${verifyToken}&hub.challenge=test_challenge_12345`, (res2) => {
               let data2 = '';
               res2.on('data', c => { data2 += c; });

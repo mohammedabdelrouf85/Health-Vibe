@@ -28,13 +28,18 @@ console.log('==================================================================\
 const i18nJsPath = path.resolve(__dirname, '../app/i18n.js');
 const appJsPath = path.resolve(__dirname, '../app/app.js');
 const indexHtmlPath = path.resolve(__dirname, '../app/index.html');
+let indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
+const modulesDir = path.resolve(__dirname, '../app/modules');
+['auth/auth-view.html', 'patient/patient-view.html'].forEach(f => {
+  const fp = path.join(modulesDir, f);
+  if (fs.existsSync(fp)) indexHtmlContent += fs.readFileSync(fp, 'utf8');
+});
 
 assert(fs.existsSync(i18nJsPath), 'app/i18n.js must exist');
 const i18nModule = require(i18nJsPath);
 const { I18nEngine, translations, defaultI18n } = i18nModule;
 
 const appJsContent = fs.readFileSync(appJsPath, 'utf8');
-const indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
 
 // -----------------------------------------------------------------------------
 // TEST 1: Catalog Integrity & Namespace Parity Across All 18 Namespaces
@@ -218,7 +223,7 @@ console.log('  ✓ Declarative translateDOM() translates textContent, HTML, plac
 // -----------------------------------------------------------------------------
 console.log('▶ TEST 7: HTML Script Loading & Declarative Attribute Coverage');
 assert(
-  indexHtmlContent.includes('<script src="./i18n.js?v=4.6"></script>'),
+  /<script src="\.\/i18n\.js\?v=[\d.]+"><\/script>/.test(indexHtmlContent),
   'app/index.html must load i18n.js before config.js and app.js'
 );
 
@@ -315,7 +320,8 @@ assert.ok(reportCenter.includes('مركز هيلث فايب الطبي التخ�
 assert.ok(reportTitle.includes('التقرير الطبي السريري المعتمد'), 'Formal certified report title');
 assert.ok(reportDiag.includes('التشخيص الإكلينيكي المعتمد'), 'Formal certified clinical diagnosis label');
 assert.ok(reportDisclaimer.includes('إخلاء مسؤولية سريري معتمد'), 'Formal certified clinical disclaimer');
-assert.ok(reportDigital.includes('مشفر ضد التلاعب برمجياً'), 'Formal digital verification notice');
+assert.ok(reportDigital.includes('البصمة الرقمية'), 'Digital verification notice');
+assert.ok(!reportDigital.includes('مشفر'), 'A checksum is not described as encryption');
 
 console.log('  ✓ Patient namespace verified with simple Arabic and Report namespace with formal clinical Arabic.\n');
 

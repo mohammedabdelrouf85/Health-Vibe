@@ -1,0 +1,51 @@
+{
+  "registry": [
+    {
+      "version": "resp_rf_v1.0.1",
+      "name": "Respiratory Random Forest - Baseline",
+      "framework": "scikit-learn / Random Forest",
+      "accuracy": null,
+      "f1Score": null,
+      "status": "archived_stable",
+      "deployedAt": "2026-08-15T10:00:00.000Z",
+      "retiredAt": "2026-09-20T12:00:00.000Z",
+      "description": "Previous version, kept as the rollback target. No measured accuracy on record.",
+      "checksum": null
+    },
+    {
+      "version": "resp_rf_v1.0.2",
+      "name": "Respiratory Random Forest - Pre-Triage Model",
+      "framework": "scikit-learn / Random Forest",
+      "accuracy": null,
+      "f1Score": null,
+      "status": "active",
+      "deployedAt": "2026-09-20T12:05:00.000Z",
+      "description": "Rule-based pre-triage. No measured accuracy on record.",
+      "checksum": null
+    },
+    {
+      "version": "resp_rf_v2.0.0-rc1",
+      "name": "Respiratory Gradient Boosted Trees - Experimental Staged",
+      "framework": "XGBoost / LightGBM",
+      "accuracy": null,
+      "f1Score": null,
+      "status": "staged",
+      "deployedAt": null,
+      "description": "Planned candidate. No trained model or measured accuracy on record.",
+      "checksum": null
+    }
+  ],
+  "activeVersion": "resp_rf_v1.0.2",
+  "auditLog": [
+    {
+      "id": "audit_init_001",
+      "action": "MODEL_DEPLOYED",
+      "version": "resp_rf_v1.0.2",
+      "timestamp": "2026-09-20T12:05:00.000Z",
+      "actor": "system_ci_cd",
+      "reason": "Initial registry entry"
+    }
+  ],
+  "doctorObjections": [],
+  "updatedAt": "2026-10-18T17:14:35.375Z"
+}

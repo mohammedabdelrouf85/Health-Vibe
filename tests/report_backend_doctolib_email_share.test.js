@@ -26,8 +26,8 @@ var totalTests = 13;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Doctolib™ Secure Clinical Email Notification & Dispatch — Backend Tests");
-console.log(" Benchmark: Doctolib | Priority: P1 MVP Backend Generation & Table Linking");
+console.log(" HealthVibe Secure Clinical Email Notification & Dispatch — Backend Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Backend Generation & Table Linking");
 console.log("===============================================================================\n");
 
 function runTest(testNum, testName, testFn) {
@@ -74,7 +74,7 @@ var supportAuth = {
 };
 
 // 1. DOCTOLIB-BE-01: Exports verification
-runTest("DOCTOLIB-BE-01", "Backend service exports all Doctolib dispatch & query methods", function() {
+runTest("DOCTOLIB-BE-01", "Backend service exports all HealthVibe dispatch & query methods", function() {
   assert.strictEqual(typeof ReportGenerationService.buildDoctolibEmailShareReportData, "function");
   assert.strictEqual(typeof ReportGenerationService.buildBackendDoctolibEmailShareSection, "function");
   assert.strictEqual(typeof ReportGenerationService.dispatchDoctolibEmailShare, "function");
@@ -105,7 +105,7 @@ runTest("DOCTOLIB-BE-02", "generateReport constructs structured doctolibEmailSha
   assert(rep.doctolibEmailShare, "Report must contain doctolibEmailShare property");
   assert.strictEqual(rep.doctolibEmailShare.recipientEmail, patientA.email);
   assert.strictEqual(rep.doctolibEmailShare.expiresInHours, 72);
-  assert.strictEqual(rep.doctolibEmailShare.status, "delivered");
+  assert.strictEqual(rep.doctolibEmailShare.status, "not_sent");
   assert(rep.doctolibEmailShare.downloadUrl.indexOf("token=") !== -1, "Must contain tokenized download URL");
 });
 
@@ -130,7 +130,7 @@ runTest("DOCTOLIB-BE-04", "Atomically links doctolibEmailShareSnapshot into pati
   assert(historyEntry.doctolibEmailShareSnapshot, "History entry must contain doctolibEmailShareSnapshot");
   assert.strictEqual(historyEntry.doctolibEmailShareSnapshot.recipientEmail, patientA.email);
   assert.strictEqual(historyEntry.doctolibEmailShareSnapshot.expiresInHours, 72);
-  assert.strictEqual(historyEntry.doctolibEmailShareSnapshot.status, "delivered");
+  assert.strictEqual(historyEntry.doctolibEmailShareSnapshot.status, "not_sent");
 });
 
 // 5. DOCTOLIB-BE-05: Bidirectional cross-referencing
@@ -144,7 +144,7 @@ runTest("DOCTOLIB-BE-05", "Verifies bidirectional cross-referencing between repo
 });
 
 // 6. DOCTOLIB-BE-06: Compiles standalone documentHtml
-runTest("DOCTOLIB-BE-06", "Compiles standalone documentHtml containing Doctolib email notification card", function() {
+runTest("DOCTOLIB-BE-06", "Compiles standalone documentHtml containing HealthVibe email notification card", function() {
   var html = generatedReportResult.report.documentHtml;
   assert(html, "documentHtml must be generated");
   assert(html.indexOf("doctolib-email-section") !== -1, "documentHtml must include doctolib-email-section");

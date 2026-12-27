@@ -92,7 +92,7 @@ runTest("PRACTO-NTF-BIL-07: Zero raw placeholders, undefined, NaN, or [object Ob
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Practo Notification Center Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Notification Center Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

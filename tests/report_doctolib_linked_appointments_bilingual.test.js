@@ -61,8 +61,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #107: Doctolib™ Care Journey & Linked Appointments — Bilingual Tests ");
-console.log(" Benchmark: Doctolib | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #107: HealthVibe Care Journey & Linked Appointments — Bilingual Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockBilingualAppointmentData = {
@@ -109,8 +109,8 @@ runTest("DOC-BI-02", "English mode applies dir='ltr', lang='en', doctolib-appoin
   assert.ok(htmlEn.indexOf('dir="ltr"') !== -1, "Must contain dir='ltr'");
   assert.ok(htmlEn.indexOf('lang="en"') !== -1, "Must contain lang='en'");
   assert.ok(htmlEn.indexOf("doctolib-appointments-en") !== -1, "Must contain doctolib-appointments-en class");
-  assert.ok(htmlEn.indexOf("Doctolib™ Care Journey: Linked Clinic Visits & Scheduled Consultations") !== -1, "English title must be rendered");
-  assert.ok(htmlEn.indexOf("Coordinated Care Pathway (Doctolib Mon Parcours de Soins)") !== -1, "English badge text must be rendered");
+  assert.ok(htmlEn.indexOf("HealthVibe Care Journey: Linked Clinic Visits & Scheduled Consultations") !== -1, "English title must be rendered");
+  assert.ok(htmlEn.indexOf("Coordinated Care Pathway (HealthVibe Mon Parcours de Soins)") !== -1, "English badge text must be rendered");
 });
 
 // DOC-BI-03: BiDi isolation strictly isolates Appointment Date and Time preventing reversal in RTL
@@ -159,7 +159,7 @@ runTest("DOC-BI-07", "4-phase Care Journey Stepper typography and localized mile
 });
 
 // DOC-BI-08: Translation catalog parity in app/i18n.js for all Doctolib appointment keys
-runTest("DOC-BI-08", "Translation catalog parity in app/i18n.js for all Doctolib appointment keys with zero missing keys", function () {
+runTest("DOC-BI-08", "Translation catalog parity in app/i18n.js for all HealthVibe appointment keys with zero missing keys", function () {
   var requiredKeys = [
     "doctolibAppointmentsTitle",
     "doctolibAppointmentsSubtitle",

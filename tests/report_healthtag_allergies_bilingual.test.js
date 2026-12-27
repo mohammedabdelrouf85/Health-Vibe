@@ -97,16 +97,16 @@ function runTest(testId, description, fn) {
 }
 
 console.log('\n===============================================================================');
-console.log(' HealthTag™ Verified Allergies Alert — Bilingual & Typographic Parity Tests');
-console.log(' Benchmark: HealthTag | Priority: P1 MVP Product/Frontend | Node v8.11.1 ES5');
+console.log(' HealthVibe Verified Allergies Alert — Bilingual & Typographic Parity Tests');
+console.log(' Benchmark: HealthVibe | Priority: P1 MVP Product/Frontend | Node v8.11.1 ES5');
 console.log('===============================================================================\n');
 
 // HTAG-BI-01: Arabic Medical Terminology
-runTest('HTAG-BI-01', 'Arabic clinical and allergy terminology conforms to HealthTag medical standard', function () {
+runTest('HTAG-BI-01', 'Arabic clinical and allergy terminology conforms to HealthVibe medical standard', function () {
   var htmlAr = reportsUI.renderHealthTagAllergiesSection(sampleAllergiesData, false);
 
   assert.ok(htmlAr.indexOf('سجل الحساسية الدوائية والغذائية') !== -1, 'Must include Arabic section header');
-  assert.ok(htmlAr.indexOf('هيلث تاج') !== -1, 'Must include Arabic HealthTag branding');
+  assert.ok(htmlAr.indexOf('هيلث فايب') !== -1, 'Must include Arabic HealthVibe branding');
   assert.ok(htmlAr.indexOf('تحذير الصندوق الأسود') !== -1 || htmlAr.indexOf('Black Box') !== -1, 'Must include Black Box warning in Arabic');
   assert.ok(htmlAr.indexOf('بنسلين') !== -1, 'Must contain Penicillin in Arabic');
   assert.ok(htmlAr.indexOf('أسبرين') !== -1, 'Must contain Aspirin in Arabic');
@@ -116,10 +116,10 @@ runTest('HTAG-BI-01', 'Arabic clinical and allergy terminology conforms to Healt
 });
 
 // HTAG-BI-02: English Medical Terminology
-runTest('HTAG-BI-02', 'English clinical terminology conforms to HealthTag medical standard', function () {
+runTest('HTAG-BI-02', 'English clinical terminology conforms to HealthVibe medical standard', function () {
   var htmlEn = reportsUI.renderHealthTagAllergiesSection(sampleAllergiesData, true);
 
-  assert.ok(htmlEn.indexOf('HealthTag™ Verified Allergies') !== -1, 'Must include English section header');
+  assert.ok(htmlEn.indexOf('HealthVibe Verified Allergies') !== -1, 'Must include English section header');
   assert.ok(htmlEn.indexOf('CRITICAL CLINICAL WARNING') !== -1, 'Must include Black Box warning in English');
   assert.ok(htmlEn.indexOf('ANAPHYLAXIS RISK') !== -1, 'Must include ANAPHYLAXIS RISK in English');
   assert.ok(htmlEn.indexOf('Observed Clinical Manifestation') !== -1, 'Must contain reaction header in English');
@@ -183,14 +183,14 @@ runTest('HTAG-BI-08', 'BiDi isolation protects mixed allergen names, counts, and
   var htmlAr = reportsUI.renderHealthTagAllergiesSection(sampleAllergiesData, false);
   var htmlEn = reportsUI.renderHealthTagAllergiesSection(sampleAllergiesData, true);
 
-  assert.ok(htmlAr.indexOf('HealthTag-VERIFIED') !== -1, 'Arabic must include HealthTag-VERIFIED seal');
-  assert.ok(htmlEn.indexOf('HealthTag-VERIFIED') !== -1, 'English must include HealthTag-VERIFIED seal');
+  assert.ok(htmlAr.indexOf('HealthVibe-VERIFIED') !== -1, 'Arabic must include HealthVibe-VERIFIED seal');
+  assert.ok(htmlEn.indexOf('HealthVibe-VERIFIED') !== -1, 'English must include HealthVibe-VERIFIED seal');
   assert.ok(htmlAr.indexOf('Penicillin V (بنسلين)') !== -1, 'Arabic must preserve mixed name Penicillin V (بنسلين)');
   assert.ok(htmlAr.indexOf('Aspirin (أسبرين)') !== -1, 'Arabic must preserve mixed name Aspirin (أسبرين)');
 });
 
 // HTAG-BI-09: 100% Translation Key Parity in app/i18n.js
-runTest('HTAG-BI-09', 'Translation key parity exists between Arabic and English catalogs for HealthTag Allergies', function () {
+runTest('HTAG-BI-09', 'Translation key parity exists between Arabic and English catalogs for HealthVibe Allergies', function () {
   var healthTagKeys = [
     'healthtagAllergiesTitle',
     'healthtagAllergiesSubtitle',
@@ -260,7 +260,7 @@ runTest('HTAG-BI-11', 'Backend standalone HTML compilation maintains bilingual e
   assert.ok(backendHtmlAr.indexOf('healthtag-ar') !== -1, 'Backend AR must include healthtag-ar');
   assert.ok(backendHtmlEn.indexOf('healthtag-en') !== -1, 'Backend EN must include healthtag-en');
   assert.ok(backendHtmlAr.indexOf('سجل الحساسية الدوائية والغذائية') !== -1, 'Backend AR must include Arabic title');
-  assert.ok(backendHtmlEn.indexOf('HealthTag™ Verified Allergies') !== -1, 'Backend EN must include English title');
+  assert.ok(backendHtmlEn.indexOf('HealthVibe Verified Allergies') !== -1, 'Backend EN must include English title');
 });
 
 // HTAG-BI-12: Full Cross-Platform Typographic Integrity

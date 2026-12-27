@@ -83,7 +83,7 @@ runTest("KRY-FSC-BIL-06: Zero raw placeholders, undefined, NaN, or [object Objec
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Kry Font Scaling Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Font Scaling Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

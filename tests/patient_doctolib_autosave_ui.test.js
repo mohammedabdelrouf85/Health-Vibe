@@ -327,7 +327,7 @@ runTest("DOC-AS-14: Automated accessibility & usability audit (auditAutosaveUI) 
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Doctolib Autosave Drafts UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Autosave Drafts UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

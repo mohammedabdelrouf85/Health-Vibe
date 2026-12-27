@@ -7,11 +7,13 @@
  * 
  * Strategies:
  * - Cache-First / Stale-While-Revalidate: App shell, icons, stylesheets, and core scripts.
- * - Network-First with Cache Fallback: Patient profiles, clinical guides, and triage records.
+ * - Network-First with Cache Fallback: Page shell only.
+ * - Never cached: API responses, links with a query string, and anything from another origin,
+ *   so no patient data stays on a shared device and no vital sign is shown stale.
  * - Offline Fallback: Returns cached assessment form and offline status when disconnected.
  */
 
-var CACHE_NAME = "healthvibe-pwa-v1.0.0";
+var CACHE_NAME = "healthvibe-pwa-v1.1.0";
 
 var STATIC_ASSETS = [
   "./",
@@ -71,32 +73,17 @@ self.addEventListener("fetch", function (event) {
     return;
   }
 
-  // Handle HTML navigation requests — Network-First with Cache Fallback
-  if (request.mode === "navigate" || request.headers.get("accept").indexOf("text/html") !== -1) {
-    event.respondWith(
-      fetch(request)
-        .then(function (networkResponse) {
-          var responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(request, responseClone);
-          });
-          return networkResponse;
-        })
-        .catch(function () {
-          return caches.match(request).then(function (cachedResponse) {
-            return cachedResponse || caches.match("./index.html");
-          });
-        })
-    );
+  var url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.indexOf("/api/") !== -1) {
     return;
   }
 
-  // Static Assets — Cache-First with Background Revalidation
-  event.respondWith(
-    caches.match(request).then(function (cachedResponse) {
-      var fetchPromise = fetch(request)
+  // Page shell — Network-First; report links carry tokens in the query, so they are not stored
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
         .then(function (networkResponse) {
-          if (networkResponse && networkResponse.status === 200) {
+          if (networkResponse.ok && !url.search && !/^\/verify/.test(url.pathname)) {
             var responseClone = networkResponse.clone();
             caches.open(CACHE_NAME).then(function (cache) {
               cache.put(request, responseClone);
@@ -105,11 +92,32 @@ self.addEventListener("fetch", function (event) {
           return networkResponse;
         })
         .catch(function () {
-          // Offline fallback
-        });
+          return caches.match("./index.html");
+        })
+    );
+    return;
+  }
 
-      return cachedResponse || fetchPromise;
-    })
+  // Static Assets — Network-First so a clinical fix reaches everyone at once; cache only when offline
+  if (!/\.(js|css|webp|png|jpg|svg|ico|woff2?)$|\/manifest\.json$/.test(url.pathname)) {
+    return;
+  }
+  event.respondWith(
+    fetch(request)
+      .then(function (networkResponse) {
+        if (networkResponse.ok) {
+          var responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then(function (cache) {
+            cache.put(request, responseClone);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(function () {
+        return caches.match(request, { ignoreSearch: true }).then(function (cached) {
+          return cached || Response.error();
+        });
+      })
   );
 });
 

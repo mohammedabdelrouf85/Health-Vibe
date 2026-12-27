@@ -47,6 +47,25 @@
       "respiratoryRateUnit": "breaths/min",
       "respiratoryRateStatus": "recorded"
     },
+    "exposures": {
+      "smokingHistory": {
+        "cigaretteStatus": "former",
+        "cigarettePacksPerDay": 0.5,
+        "cigaretteYearsSmoked": 10,
+        "cigarettePackYears": 5,
+        "shisha": "no",
+        "vaping": "unknown",
+        "passiveSmoke": "yes"
+      },
+      "environmental": ["traffic_exhaust", "rice_straw_burning"],
+      "atopyHistory": {
+        "nasalAllergy": "yes",
+        "eczema": "no",
+        "childhoodAsthma": "unknown",
+        "familyAsthma": "no",
+        "familyPulmonaryFibrosis": "unknown"
+      }
+    },
     "symptoms": {
       "breathingDifficulty": "no",
       "breathingDifficultyLabelAr": "لا (تنفس طبيعي)",
@@ -106,7 +125,10 @@
       "ruleEngineReviewStatus": "pending-qualified-clinical-and-regulatory-review",
       "ruleScoreValidated": false,
       "confidence": "not-validated-rule-score",
-      "modelVersion": "HealthVibe-AI-v1.0"
+      "modelVersion": "resp_rf_v1.0.2",
+      "model_version": "resp_rf_v1.0.2",
+      "model_run_at": "2026-10-16T12:00:00.000Z",
+      "modelRunAt": "2026-10-16T12:00:00.000Z"
     }
   },
 
@@ -162,7 +184,10 @@
   "ruleScoreValidated": false,
   "confidence": "not-validated-rule-score",
   "reportVersion": "1.0.0",
-  "modelVersion": "HealthVibe-AI-v1.0",
+  "modelVersion": "resp_rf_v1.0.2",
+  "model_version": "resp_rf_v1.0.2",
+  "model_run_at": "2026-10-16T12:00:00.000Z",
+  "modelRunAt": "2026-10-16T12:00:00.000Z",
   "generatedAt": null,
   "approvedAt": null,
 
@@ -238,9 +263,28 @@
 * `recentInfection`: حقل إلزامي كاختيار مغلق `"yes"` | `"no"` | `"unknown"`.
 * `asthmaCopd`: حقل إلزامي كاختيار مغلق `"yes"` | `"no"` | `"unknown"`، مستقل عن عامل الخطورة القديم `asthma` للحفاظ على وضوح الربو/COPD وعدم افتراض التشخيص.
 
-### 2.1 الأدوية والملاحظات التي يقدمها المريض (`assessment.medications` / `assessment.notes`):
+### 2.1 التعرض للتدخين والدخان (`assessment.exposures.smokingHistory`):
+* `cigaretteStatus`: إحدى القيم `"never"` | `"current"` | `"former"` | `"unknown"`.
+* للمدخن الحالي أو السابق، `cigarettePacksPerDay` (من `0.01` إلى `10` علب/يوم) و`cigaretteYearsSmoked` (من `0.1` إلى `120` سنة) مطلوبان؛ سنة-العلبة تُحسب آلياً: `cigarettePacksPerDay × cigaretteYearsSmoked` وتُحفظ في `cigarettePackYears` إلى منزلتين عشريتين.
+* إن لم يكن المريض قد دخن السجائر، تكون سنوات العلبة `0`. إذا كانت الحالة مجهولة، تبقى السنوات `null` ولا تُستنتج.
+* `shisha` و`vaping` و`passiveSmoke` خيارات مغلقة: `"yes"` | `"no"` | `"unknown"`.
+
+### 2.2 التعرض المهني والبيئي (`assessment.exposures.environmental`):
+* مصفوفة متعددة الاختيار من `"dust"`، `"traffic_exhaust"`، `"rice_straw_burning"`، `"factory_fumes"`، و`"household_birds"`.
+* استخدم `"none"` عند نفي جميع مصادر التعرض، أو `"unknown"` عندما لا يعرف المريض. هاتان القيمتان حصريتان ولا تجتمعان مع مصادر تعرض أخرى.
+* الحقل يسجل تاريخ التعرض المبلغ عنه للمراجعة الطبية؛ لا يغير درجة الفرز تلقائياً.
+
+### 2.3 التاريخ الشخصي والعائلي للحساسية (`assessment.exposures.atopyHistory`):
+* `nasalAllergy`, `eczema`, `childhoodAsthma`, `familyAsthma`, و`familyPulmonaryFibrosis` حقول إلزامية بخيارات مغلقة: `"yes"` | `"no"` | `"unknown"`.
+* يسجل هذا القسم ما أفاد به المريض للمراجعة الطبية، ولا يثبت تشخيصاً ولا يغير درجة الفرز تلقائياً.
+
+### 2.4 الأدوية والملاحظات التي يقدمها المريض (`assessment.medications` / `assessment.notes`):
 * `assessment.medications.current`: نص اختياري حتى `500` حرف، أو `null` عند عدم تقديم بيانات.
 * `assessment.medications.status`: `"provided"` أو `"not-provided"`، ويجب عدم عرض `not-provided` كأنه ينفي استخدام الأدوية.
+* `assessment.medications.rescueInhalerUsageLast7Days`: عدد صحيح غير سالب لاستخدام بخاخ الإنقاذ خلال آخر 7 أيام، أو `null` إذا لم يُقدّم.
+* `assessment.medications.rescueInhalerUsageStatus`: `"recorded"` أو `"unknown"` أو `"not-provided"` لتمييز الصفر المؤكد عن المجهول وعدم الإجابة. لا يؤثر الحقل على درجة الفرز تلقائياً.
+* `assessment.medications.rescueInhalerUsageLast7Days`: عدد صحيح غير سالب لاستخدام بخاخ الإنقاذ خلال آخر 7 أيام، أو `null` إذا لم يُقدّم.
+* `assessment.medications.rescueInhalerUsageStatus`: `"recorded"` أو `"unknown"` أو `"not-provided"` لتمييز الصفر المؤكد عن المجهول وعدم الإجابة. لا يؤثر الحقل على درجة الفرز تلقائياً.
 * `assessment.notes`: نص اختياري حتى `1000` حرف، أو `null`.
 * `calculatedAge`: عمر محسوب من `dateOfBirth` عند توفره؛ إن لم يقدّم المريض تاريخ ميلاد صالحاً يبقى `null` ولا يستبدل بعمر مفترض.
 
@@ -414,3 +458,25 @@ stateDiagram-v2
   تمنع قواعد أمان Firestore أي تعديل لحقول `patientId` أو `assignedDoctorId` أو `clinicId` عند تحديث الحالة الطبية من قبل الأطباء.
 * **أصالة وتتبع الحالة (Audit & Traceability)**:
   حفظ مصفوفة `statusHistory` التراكمية يمنع التلاعب بأصل الحالات ويوثق بدقة من قام بمراجعة أو اعتماد كل حالة وفي أي وقت مع حفظ الملاحظات السريرية المقترنة في كل خطوة.
+
+## الأسئلة التنفسية الإضافية (#117–#130، #156، #157، #167، #174)
+
+كل الحقول اختيارية. غير المُجاب يُحفظ `"unknown"` أو `null`، ولا يتحول أبداً إلى «لا» أو قيمة طبيعية.
+
+| الحقل | القيم |
+|---|---|
+| `assessment.extended.orthopnea`, `pnd`, `weightLoss`, `appetiteLoss`, `severeFatigue`, `confusion` | `yes` / `no` / `unknown` |
+| `assessment.extended.legEdema` | `none` / `one_leg` / `both_legs` / `unknown` |
+| `assessment.extended.speechAbility` | `sentences` / `phrases` / `words` / `unable` / `unknown` |
+| `assessment.extended.act` | `{status, score 5–25, band, items[5]}` |
+| `assessment.extended.cat` | `{status, score 0–40, band, items[8]}` |
+| `assessment.extended.pef` | `{measured, predicted, percent, zone}` أو `null`؛ النسبة `null` إذا نقص السن أو الجنس أو الطول |
+| `assessment.extended.spirometry` | `{fev1Percent, fvcPercent, ratioPercent, pattern, goldGrade}` أو `null` |
+| `assessment.extended.heightCm`, `weightKg`, `bmi`, `heartRate` | سم، كجم، `{value, category}`، نبضة/دقيقة |
+| `assessment.redFlags` | معرّفات علامات الخطر؛ ترفع الأولوية فقط ولا تخفضها |
+| `criticalSymptoms` | `cyanosis`, `acuteChestPain`, `hemoptysis`, `severeDyspnea` |
+| `oxygenStatus` | `recorded` أو `not-measured`؛ عند عدم القياس لا يُكتب `oxygenLevel` ولا `o2` |
+| `formCompletionSeconds` | الوقت من أول تفاعل مع النموذج حتى الإرسال |
+
+الحرارة تُحفظ بالمئوية دائماً؛ القراءة بين 93.2 و109.4 تُعامل كفهرنهايت وتُحوّل.
+صياغة ACT وCAT هنا مبسطة وليست النص الرسمي. استخدام النص الرسمي يحتاج ترخيصاً من أصحاب الحقوق.

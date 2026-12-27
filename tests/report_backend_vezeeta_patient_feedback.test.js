@@ -46,8 +46,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #111: Vezeeta™ Patient Feedback — Backend Tests ");
-console.log(" Benchmark: Vezeeta | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #111: HealthVibe Patient Feedback — Backend Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var doctorAuth = {
@@ -105,7 +105,7 @@ var testCase = {
 };
 
 // VZT-BE-01: Backend service exports all required Vezeeta Patient Feedback methods
-runTest("VZT-BE-01", "Backend service exports all required Vezeeta Patient Feedback methods", function () {
+runTest("VZT-BE-01", "Backend service exports all required HealthVibe Patient Feedback methods", function () {
   assert.strictEqual(typeof backendService.sanitizeVezeetaFeedbackBackendText, "function");
   assert.strictEqual(typeof backendService.generateVezeetaFeedbackId, "function");
   assert.strictEqual(typeof backendService.buildVezeetaFeedbackData, "function");
@@ -121,7 +121,7 @@ runTest("VZT-BE-02", "buildVezeetaFeedbackData constructs full feedback payload 
   assert.ok(data.feedbackId, "feedbackId must exist");
   assert.strictEqual(data.rating, 5, "Rating must be 5");
   assert.strictEqual(data.ratingLabel, "ممتاز وواضح جداً", "Rating label in Arabic must match");
-  assert.strictEqual(data.csatScore, "98.4%", "CSAT score must match standard");
+  assert.strictEqual(data.csatScore, null, "CSAT stays empty until it is measured");
   assert.strictEqual(data.patientId, "pat_vezeeta_101", "Patient ID must match");
   assert.strictEqual(data.patientMrn, "HV-VZT-101-ALPHA", "MRN must match");
   assert.strictEqual(data.isSubmitted, true, "isSubmitted must be true");

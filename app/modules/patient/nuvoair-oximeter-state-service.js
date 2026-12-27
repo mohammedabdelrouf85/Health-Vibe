@@ -258,7 +258,7 @@
       certifiedReady: Boolean(cleanData.certifiedReady),
       certifiedSqi: typeof cleanData.certifiedSqi === "number" ? cleanData.certifiedSqi : 98,
       pitfallsReviewed: Array.isArray(cleanData.pitfallsReviewed) ? cleanData.pitfallsReviewed : [],
-      deviceModel: cleanData.deviceModel || "NuvoAir Medical™ Air Next & CMS50D-BT",
+      deviceModel: cleanData.deviceModel || "HealthVibe Air Next & CMS50D-BT",
       clinicalNotes: cleanData.clinicalNotes || "",
       createdAt: now,
       updatedAt: now

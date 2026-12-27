@@ -139,7 +139,7 @@ function runTest(name, fn) {
 
 console.log('='.repeat(80));
 console.log('🩺 HEALTH VIBE AI: DOCTOR RECOMMEND FOLLOW-UP WINDOW TEST SUITE');
-console.log('   Doctolib Interactive Scheduling, Target Date Sync & Mobile UX');
+console.log('   HealthVibe Interactive Scheduling, Target Date Sync & Mobile UX');
 console.log('='.repeat(80));
 
 // -----------------------------------------------------------------------------
@@ -283,7 +283,7 @@ runTest('linkToAppointmentBooking transitions screen, selects date, and pre-fill
   assert.strictEqual(global._lastApptType, 'clinic', 'Must match clinic mode');
 
   // 4. Verifies pre-filled clinical reason in notes
-  assert.ok(mockNotesInput.value.includes('Doctolib'), 'Notes must contain Doctolib tag');
+  assert.ok(mockNotesInput.value.includes('HealthVibe'), 'Notes must contain HealthVibe tag');
   assert.ok(mockNotesInput.value.includes('999'), 'Notes must reference case ID');
   assert.ok(mockNotesInput.value.includes('Re-auscultate chest'), 'Notes must include doctor instructions');
 
@@ -306,7 +306,7 @@ runTest('renderFollowUpSchedulingStationHtml generates accessible, responsive ma
   assert.ok(htmlAr.includes('خلال 24 ساعة'), 'Must display Arabic 24h window');
   assert.ok(htmlAr.includes('خلال 3 أيام'), 'Must display Arabic 3d window');
   assert.ok(htmlAr.includes('Alt+F'), 'Must display keyboard shortcut badge');
-  assert.ok(htmlAr.includes('btn-book-calendar-sync'), 'Must include Doctolib sync button');
+  assert.ok(htmlAr.includes('btn-book-calendar-sync'), 'Must include HealthVibe sync button');
 
   // 2. English Station Markup
   const htmlEn = DoctorUI.renderFollowUpSchedulingStationHtml(mockCase, true);

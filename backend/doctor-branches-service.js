@@ -13,267 +13,6 @@
 
 'use strict';
 
-const INITIAL_BRANCHES_BY_DOCTOR = {
-  default: [
-    {
-      id: "branch_cairo_main",
-      clinicId: "clinic_cairo_main",
-      nameAr: "مستشفى كليوباترا - مصر الجديدة (المركز الرئيسي)",
-      nameEn: "Cleopatra Hospital - Heliopolis (Main Branch)",
-      facilityType: "hospital",
-      cityAr: "القاهرة",
-      cityEn: "Cairo",
-      addressAr: "شارع كليوباترا، ميدان صلاح الدين، مصر الجديدة",
-      addressEn: "Cleopatra St, Salah El-Din Sq, Heliopolis",
-      phone: "+20 2 2414 3930",
-      consultationFee: 450,
-      slotDurationMinutes: 20,
-      workingDaysAr: "السبت، الإثنين، الأربعاء",
-      workingDaysEn: "Sat, Mon, Wed",
-      shifts: [
-        { id: "shift_cairo_morning", labelAr: "صباحي", labelEn: "Morning", hours: "10:00 AM - 02:00 PM" },
-        { id: "shift_cairo_evening", labelAr: "مسائي", labelEn: "Evening", hours: "06:00 PM - 10:00 PM" }
-      ],
-      bookingsActive: true,
-      occupancyRate: 85,
-      appointments: [
-        {
-          id: "appt_cairo_101",
-          patientId: "patient_cairo_1",
-          assignedDoctorId: "doc_vezeeta_101",
-          patientNameAr: "أحمد محمود كمال",
-          patientNameEn: "Ahmed Mahmoud Kamal",
-          phone: "+20 100 123 4567",
-          time: "10:30 AM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "متابعة دورية لحساسية الصدر وضيق التنفس",
-          reasonEn: "Routine follow-up for chest allergy and dyspnea",
-          fee: 450
-        },
-        {
-          id: "appt_cairo_102",
-          patientId: "patient_cairo_2",
-          assignedDoctorId: "doc_vezeeta_101",
-          patientNameAr: "مريم عبد العزيز حسن",
-          patientNameEn: "Mariam Abdelaziz Hassan",
-          phone: "+20 109 876 5432",
-          time: "11:00 AM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "in_progress",
-          reasonAr: "استشارة بعد نوبة ربو شعبي حادة وسعال مستمر",
-          reasonEn: "Post-asthma exacerbation consult with persistent cough",
-          fee: 450
-        },
-        {
-          id: "appt_cairo_103",
-          patientId: "patient_cairo_3",
-          assignedDoctorId: "doc_vezeeta_101",
-          patientNameAr: "كريم سامي إبراهيم",
-          patientNameEn: "Karim Sami Ibrahim",
-          phone: "+20 114 555 7890",
-          time: "11:30 AM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "telehealth",
-          status: "pending",
-          reasonAr: "مراجعة نتائج وظائف التنفس والأشعة المقطعية أونلاين",
-          reasonEn: "Online spirometry and CT scan review",
-          fee: 400
-        },
-        {
-          id: "appt_cairo_104",
-          patientId: "patient_cairo_4",
-          assignedDoctorId: "doc_vezeeta_101",
-          patientNameAr: "ياسر فؤاد مرزوق",
-          patientNameEn: "Yasser Fouad Marzouk",
-          phone: "+20 122 345 6789",
-          time: "06:30 PM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "فحص التهاب شعبي حاد وارتفاع حرارة",
-          reasonEn: "Acute bronchitis exam and fever assessment",
-          fee: 450
-        },
-        {
-          id: "appt_cairo_105",
-          patientId: "patient_cairo_5",
-          assignedDoctorId: "doc_vezeeta_101",
-          patientNameAr: "هدى فتحي سليمان",
-          patientNameEn: "Hoda Fathi Soliman",
-          phone: "+20 106 789 0123",
-          time: "10:00 AM",
-          date: "2026-10-28",
-          isToday: false,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "مراجعة علاجية للربو التحسسي",
-          reasonEn: "Allergic asthma treatment review",
-          fee: 450
-        },
-        {
-          id: "appt_cairo_colleague_88",
-          patientId: "patient_cairo_88",
-          assignedDoctorId: "doc_tarek_colleague",
-          patientNameAr: "عمرو عزت شاكر",
-          patientNameEn: "Amr Ezzat Shaker",
-          phone: "+20 102 987 6543",
-          time: "12:30 PM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "استشارة قلب وأوعية دموية مع د. طارق",
-          reasonEn: "Cardiology consultation with Dr. Tarek",
-          fee: 600
-        },
-        {
-          id: "appt_cairo_unassigned_99",
-          patientId: "patient_cairo_99",
-          assignedDoctorId: null,
-          patientNameAr: "سامح عبد الرؤوف",
-          patientNameEn: "Sameh Abdel-Raouf",
-          phone: "+20 101 234 5678",
-          time: "01:00 PM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "pending",
-          reasonAr: "كشف أولي غير معين لطبيب محدد في مجمع العيادات",
-          reasonEn: "Initial unassigned triage appointment in clinic pool",
-          fee: 450
-        }
-      ]
-    },
-    {
-      id: "branch_new_cairo",
-      clinicId: "clinic_new_cairo",
-      nameAr: "مجمع عيادات التجمع الخامس الاستشاري",
-      nameEn: "5th Settlement Consultant Clinics Complex",
-      facilityType: "complex",
-      cityAr: "القاهرة الجديدة",
-      cityEn: "New Cairo",
-      addressAr: "شارع التسعين الشمالي، التجمع الخامس، القاهرة الجديدة",
-      addressEn: "North 90th St, 5th Settlement, New Cairo",
-      phone: "+20 2 2810 5000",
-      consultationFee: 500,
-      slotDurationMinutes: 25,
-      workingDaysAr: "الأحد، الثلاثاء، الخميس",
-      workingDaysEn: "Sun, Tue, Thu",
-      shifts: [
-        { id: "shift_tagamoa_evening", labelAr: "مسائي", labelEn: "Evening", hours: "05:00 PM - 09:30 PM" }
-      ],
-      bookingsActive: true,
-      occupancyRate: 75,
-      appointments: [
-        {
-          id: "appt_nc_201",
-          patientId: "patient_nc_1",
-          patientNameAr: "طارق سليم غنيم",
-          patientNameEn: "Tarek Selim Ghoneim",
-          phone: "+20 101 234 5678",
-          time: "05:30 PM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "تقييم انقطاع التنفس أثناء النوم والشخير المزمن",
-          reasonEn: "Sleep apnea and chronic snoring evaluation",
-          fee: 500
-        },
-        {
-          id: "appt_nc_202",
-          patientId: "patient_nc_2",
-          patientNameAr: "نهى شريف زكي",
-          patientNameEn: "Noha Sherif Zaki",
-          phone: "+20 111 888 9900",
-          time: "06:00 PM",
-          date: "2026-10-26",
-          isToday: true,
-          type: "telehealth",
-          status: "confirmed",
-          reasonAr: "متابعة الخطة الدوائية لبخاخات الكورتيزون المستنشقة",
-          reasonEn: "Inhaled corticosteroid regimen follow-up",
-          fee: 450
-        },
-        {
-          id: "appt_nc_203",
-          patientId: "patient_nc_3",
-          patientNameAr: "حازم عادل صبحي",
-          patientNameEn: "Hazem Adel Sobhy",
-          phone: "+20 120 777 6655",
-          time: "07:00 PM",
-          date: "2026-10-27",
-          isToday: false,
-          type: "in_person",
-          status: "pending",
-          reasonAr: "استشارة تشخيصية لألم القفص الصدري وضيق التنفس",
-          reasonEn: "Diagnostic consultation for chest pain & dyspnea",
-          fee: 500
-        }
-      ]
-    },
-    {
-      id: "branch_alex_smouha",
-      clinicId: "clinic_alex_smouha",
-      nameAr: "مركز الإسكندرية التخصصي للصدر والحساسية - سموحة",
-      nameEn: "Alexandria Specialty Chest Center - Smouha",
-      facilityType: "clinic",
-      cityAr: "الإسكندرية",
-      cityEn: "Alexandria",
-      addressAr: "طريق 14 مايو، برج الأطباء، سموحة، الإسكندرية",
-      addressEn: "14th May Rd, Doctors Tower, Smouha, Alexandria",
-      phone: "+20 3 420 8800",
-      consultationFee: 400,
-      slotDurationMinutes: 20,
-      workingDaysAr: "الجمعة فقط",
-      workingDaysEn: "Friday only",
-      shifts: [
-        { id: "shift_alex_afternoon", labelAr: "فترة بعد الظهر", labelEn: "Afternoon", hours: "01:00 PM - 07:00 PM" }
-      ],
-      bookingsActive: true,
-      occupancyRate: 92,
-      appointments: [
-        {
-          id: "appt_alex_301",
-          patientId: "patient_alex_1",
-          patientNameAr: "عمر خالد الجندي",
-          patientNameEn: "Omar Khaled El-Gendy",
-          phone: "+20 102 333 4455",
-          time: "01:30 PM",
-          date: "2026-10-30",
-          isToday: false,
-          type: "in_person",
-          status: "confirmed",
-          reasonAr: "اختبار حساسية الصدر والأنف الشامل",
-          reasonEn: "Comprehensive chest and nasal allergy prick test",
-          fee: 400
-        },
-        {
-          id: "appt_alex_302",
-          patientId: "patient_alex_2",
-          patientNameAr: "سارة مصطفى رضوان",
-          patientNameEn: "Sara Moustafa Radwan",
-          phone: "+20 115 444 3322",
-          time: "02:00 PM",
-          date: "2026-10-30",
-          isToday: false,
-          type: "telehealth",
-          status: "pending",
-          reasonAr: "استشارة متابعة عن بعد لنتائج التحاليل المناعية",
-          reasonEn: "Telehealth follow-up on immunological lab tests",
-          fee: 350
-        }
-      ]
-    }
-  ]
-};
 
 // In-memory store: doctorId -> { branches: Array, activeBranchId: String }
 const doctorBranchStore = new Map();
@@ -281,19 +20,8 @@ const doctorBranchStore = new Map();
 function ensureDoctorBranches(doctorId) {
   const dId = doctorId || "default";
   if (!doctorBranchStore.has(dId)) {
-    const branches = JSON.parse(JSON.stringify(INITIAL_BRANCHES_BY_DOCTOR[dId] || INITIAL_BRANCHES_BY_DOCTOR.default));
-    for (var b = 0; b < branches.length; b++) {
-      var appts = branches[b].appointments || [];
-      for (var a = 0; a < appts.length; a++) {
-        if (appts[a].assignedDoctorId === "doc_vezeeta_101") {
-          appts[a].assignedDoctorId = dId;
-        }
-      }
-    }
-    doctorBranchStore.set(dId, {
-      branches: branches,
-      activeBranchId: branches[0] ? branches[0].id : "branch_cairo_main"
-    });
+    // A doctor has no branches until they add one.
+    doctorBranchStore.set(dId, { branches: [], activeBranchId: null });
   }
   return doctorBranchStore.get(dId);
 }
@@ -306,7 +34,7 @@ function getDoctorBranches(doctorId) {
   return {
     doctorId: doctorId,
     activeBranchId: data.activeBranchId,
-    activeBranch: data.branches.find(function(b) { return b.id === data.activeBranchId; }) || data.branches[0],
+    activeBranch: data.branches.find(function(b) { return b.id === data.activeBranchId; }) || data.branches[0] || null,
     totalBranches: data.branches.length,
     branches: data.branches.map(function(b) {
       const appts = b.appointments || [];
@@ -331,7 +59,7 @@ function getDoctorBranches(doctorId) {
         workingDaysEn: b.workingDaysEn,
         shifts: b.shifts || [],
         bookingsActive: Boolean(b.bookingsActive),
-        occupancyRate: b.occupancyRate || 80,
+        occupancyRate: typeof b.occupancyRate === "number" ? b.occupancyRate : null,
         totalAppointments: appts.length,
         todayAppointments: todayCount
       };
@@ -422,8 +150,11 @@ function linkNewDoctorBranch(doctorId, payload) {
   }
 
   const newId = "branch_" + Date.now();
-  const fee = Number(payload.consultationFee || 400);
-  const slotMinutes = Number(payload.slotDurationMinutes || 20);
+  const fee = Number(payload.consultationFee);
+  const slotMinutes = Number(payload.slotDurationMinutes);
+  const shifts = [];
+  if (payload.morningHours) shifts.push({ id: "shift_m_" + Date.now(), labelAr: "صباحي", labelEn: "Morning", hours: payload.morningHours });
+  if (payload.eveningHours) shifts.push({ id: "shift_e_" + Date.now(), labelAr: "مسائي", labelEn: "Evening", hours: payload.eveningHours });
 
   const newBranch = {
     id: newId,
@@ -431,21 +162,18 @@ function linkNewDoctorBranch(doctorId, payload) {
     nameAr: String(payload.nameAr).trim(),
     nameEn: payload.nameEn ? String(payload.nameEn).trim() : String(payload.nameAr).trim(),
     facilityType: payload.facilityType || "clinic",
-    cityAr: payload.cityAr || "القاهرة",
-    cityEn: payload.cityEn || "Cairo",
+    cityAr: payload.cityAr || null,
+    cityEn: payload.cityEn || null,
     addressAr: String(payload.addressAr).trim(),
     addressEn: payload.addressEn ? String(payload.addressEn).trim() : String(payload.addressAr).trim(),
     phone: String(payload.phone).trim(),
-    consultationFee: fee > 0 ? fee : 400,
-    slotDurationMinutes: slotMinutes > 0 ? slotMinutes : 20,
-    workingDaysAr: payload.workingDaysAr || "السبت إلى الأربعاء",
-    workingDaysEn: payload.workingDaysEn || "Sat to Wed",
-    shifts: (payload.shifts && Array.isArray(payload.shifts)) ? payload.shifts : [
-      { id: "shift_m_" + Date.now(), labelAr: "صباحي", labelEn: "Morning", hours: payload.morningHours || "10:00 AM - 02:00 PM" },
-      { id: "shift_e_" + Date.now(), labelAr: "مسائي", labelEn: "Evening", hours: payload.eveningHours || "06:00 PM - 10:00 PM" }
-    ],
+    consultationFee: fee > 0 ? fee : null,
+    slotDurationMinutes: slotMinutes > 0 ? slotMinutes : null,
+    workingDaysAr: payload.workingDaysAr || null,
+    workingDaysEn: payload.workingDaysEn || null,
+    shifts: (payload.shifts && Array.isArray(payload.shifts)) ? payload.shifts : shifts,
     bookingsActive: true,
-    occupancyRate: 0,
+    occupancyRate: null,
     appointments: []
   };
 
@@ -578,7 +306,7 @@ function updateBranchAppointmentStatus(doctorId, branchId, appointmentId, newSta
 }
 
 /**
- * 7. DISPATCH APPOINTMENT REMINDER (WHATSAPP / SMS)
+ * 7. APPOINTMENT REMINDER (no messaging channel connected yet)
  */
 function dispatchAppointmentReminder(doctorId, branchId, appointmentId) {
   const data = ensureDoctorBranches(doctorId);
@@ -606,16 +334,17 @@ function dispatchAppointmentReminder(doctorId, branchId, appointmentId) {
     throw err;
   }
 
-  appt.reminderDispatchedAt = new Date().toISOString();
-  appt.reminderStatus = "sent";
+  // No WhatsApp or SMS provider is connected, so nothing is sent and nothing is reported as sent.
+  appt.reminderStatus = "not_sent";
 
   return {
-    success: true,
-    channel: "whatsapp",
+    success: false,
+    delivered: false,
+    error: "REMINDER_CHANNEL_NOT_CONNECTED",
+    message: "The reminder was not sent: no messaging channel is connected. Contact the patient directly.",
+    channel: null,
     appointmentId: appointmentId,
-    patientName: appt.patientNameAr || appt.patientNameEn,
-    phone: appt.phone,
-    dispatchedAt: appt.reminderDispatchedAt
+    patientName: appt.patientNameAr || appt.patientNameEn
   };
 }
 

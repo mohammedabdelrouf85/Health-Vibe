@@ -61,8 +61,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #110: Vezeeta™ Patient Feedback & 5-Star Clarity — Layout Tests ");
-console.log(" Benchmark: Vezeeta | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #110: HealthVibe Patient Feedback & 5-Star Clarity — Layout Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockFeedbackData = {
@@ -78,7 +78,7 @@ var mockFeedbackData = {
 };
 
 // VZT-FB-01: ReportsUI exports all required Vezeeta Patient Feedback methods
-runTest("VZT-FB-01", "ReportsUI exports all required Vezeeta Patient Feedback layout and formatting methods", function () {
+runTest("VZT-FB-01", "ReportsUI exports all required HealthVibe Patient Feedback layout and formatting methods", function () {
   assert.strictEqual(typeof reportsUI.sanitizeVezeetaFeedbackText, "function", "sanitizeVezeetaFeedbackText must be exported");
   assert.strictEqual(typeof reportsUI.formatVezeetaFeedbackData, "function", "formatVezeetaFeedbackData must be exported");
   assert.strictEqual(typeof reportsUI.renderVezeetaFeedbackSection, "function", "renderVezeetaFeedbackSection must be exported");
@@ -87,13 +87,13 @@ runTest("VZT-FB-01", "ReportsUI exports all required Vezeeta Patient Feedback la
 });
 
 // VZT-FB-02: Renders container (.vezeeta-feedback-section) with brand gradient, logo badge, and CSAT pill
-runTest("VZT-FB-02", "Renders container (.vezeeta-feedback-section) with Vezeeta brand gradient, logo badge, and CSAT pill", function () {
+runTest("VZT-FB-02", "Renders container (.vezeeta-feedback-section) with HealthVibe brand gradient, logo badge, and CSAT pill", function () {
   var html = reportsUI.renderVezeetaFeedbackSection(mockFeedbackData, { isEn: false });
   assert.ok(html.indexOf('class="vezeeta-feedback-section vezeeta-feedback-ar"') !== -1, "Must contain section with vezeeta-feedback-ar");
   assert.ok(html.indexOf('data-testid="vezeeta-feedback-section"') !== -1, "Must include testid attribute");
   assert.ok(html.indexOf('class="vezeeta-feedback-logo-badge"') !== -1, "Must contain logo badge");
   assert.ok(html.indexOf('class="vezeeta-csat-pill"') !== -1, "Must contain CSAT pill");
-  assert.ok(html.indexOf('98.4%') !== -1, "Must display CSAT primary percentage");
+  assert.strictEqual(html.indexOf('98.4%'), -1, "An unmeasured satisfaction score must not be shown");
 });
 
 // VZT-FB-03: Renders 5-Star interactive rating widget with all 5 stars and dynamic score label (5 / 5)
@@ -254,7 +254,7 @@ runTest("VZT-FB-14", "Complete system parity across reports-ui.js, styles.css, i
   assert.ok(cssContent.indexOf(".vezeeta-feedback-section") !== -1, "Styles must define .vezeeta-feedback-section");
   assert.ok(cssContent.indexOf(".vezeeta-stars-widget") !== -1, "Styles must define .vezeeta-stars-widget");
   assert.ok(cssContent.indexOf(".vezeeta-star-btn") !== -1, "Styles must define .vezeeta-star-btn");
-  assert.ok(cssContent.indexOf("#0070cd") !== -1, "Styles must use Vezeeta blue #0070cd");
+  assert.ok(cssContent.indexOf("#0070cd") !== -1, "Styles must use HealthVibe blue #0070cd");
 
   // Check i18n catalog
   assert.ok(i18n.translations.ar.report.vezeetaFeedbackTitle, "Arabic translation for vezeetaFeedbackTitle must exist");

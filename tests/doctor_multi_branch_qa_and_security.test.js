@@ -23,10 +23,10 @@ var fs = require('fs');
 
 console.log('================================================================================');
 console.log('🛡️ HEALTH VIBE AI: DOCTOR MULTI-BRANCH QA & SECURITY TEST SUITE');
-console.log('   Vezeeta Benchmark | Patient Data Segregation & Permission Isolation');
+console.log('   HealthVibe Benchmark | Patient Data Segregation & Permission Isolation');
 console.log('================================================================================\n');
 
-var doctorBranchesBackend = require('../backend/doctor-branches-service');
+var doctorBranchesBackend = require('./fixtures/doctor-demo-data').withDemoBranches(require('../backend/doctor-branches-service'));
 
 var testsPassed = 0;
 var totalTests = 0;
@@ -80,8 +80,8 @@ runTest('Multi-Doctor Patient Data Isolation & Cross-Physician Access Defense', 
 
   // 2. Doctor Ahmed dispatches reminder for his own patient -> MUST SUCCEED
   var ownReminder = doctorBranchesBackend.dispatchAppointmentReminder(doctorAhmedId, branchId, 'appt_cairo_101');
-  assert.strictEqual(ownReminder.success, true);
-  assert.strictEqual(ownReminder.channel, 'whatsapp');
+  assert.strictEqual(ownReminder.success, false, 'Not reported as sent: no messaging provider is connected');
+  assert.strictEqual(ownReminder.delivered, false);
 
   // 3. Doctor Ahmed attempts to modify Dr. Tarek's assigned patient (appt_cairo_colleague_88) -> STRICTLY BLOCKED (403)
   assert.throws(function() {

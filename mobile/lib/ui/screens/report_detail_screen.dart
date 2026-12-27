@@ -260,7 +260,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'https://healthvibe.ai${_report!.verificationUrl}',
+                                      'https://healthvibes.app${_report!.verificationUrl}',
                                       style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -385,7 +385,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                           borderRadius: BorderRadius.circular(4),
                                         ),
                                         child: Text(
-                                          'HV-AI-v2.4.1-RologySpec',
+                                          l10n.isRtl ? 'غير مسجل' : 'Not recorded',
                                           style: const TextStyle(
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.bold,
@@ -914,7 +914,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: const Text(
-                                  'NuvoAir™',
+                                  'HealthVibe',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
@@ -925,7 +925,7 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                             ],
                           ),
                           Text(
-                            isAr ? 'معايير تقييم الجهاز التنفسي ATS/ERS' : 'ATS/ERS Respiratory Standards',
+                            isAr ? 'القراءات المسجلة' : 'Recorded readings',
                             style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted),
                           ),
                         ],
@@ -1168,13 +1168,13 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
                   children: [
                     Text(
                       isAr
-                          ? 'الخطة العلاجية والتوصيات السريرية المعتمدة'
-                          : 'Clinician-Approved Personalized Care Plan',
+                          ? 'خطة الطبيب وإرشادات عامة'
+                          : 'Doctor plan and general guidance',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '⚡ K Health Clinical Care™',
+                      '⚡ HealthVibe',
                       style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                     ),
                   ],
@@ -1183,12 +1183,14 @@ class _ReportDetailScreenState extends State<ReportDetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: report.isClinicianApproved ? Colors.green.shade50 : Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.green.shade300),
                 ),
                 child: Text(
-                  isAr ? '✓ معتمد: ${report.doctorName}' : '✓ Approved: ${report.doctorName}',
+                  !report.isClinicianApproved
+                      ? (isAr ? 'لم يُعتمد بعد' : 'Not approved yet')
+                      : (isAr ? '✓ معتمد: ${report.doctorName}' : '✓ Approved: ${report.doctorName}'),
                   style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: Colors.green.shade800),
                 ),
               ),

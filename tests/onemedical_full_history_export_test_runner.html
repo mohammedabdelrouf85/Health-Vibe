@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>One Medical™ Full History Export — Interactive Visual Test Runner</title>
+  <title>HealthVibe Full History Export — Interactive Visual Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -150,11 +150,11 @@
 
   <div class="header">
     <h1>
-      <span>🏥 One Medical™ Comprehensive Patient Health Summary & Clinical Dossier</span>
+      <span>🏥 HealthVibe Comprehensive Patient Health Summary & Clinical Dossier</span>
       <span style="font-size: 12px; background: #10b981; color: #022c22; padding: 4px 10px; border-radius: 16px; font-weight: 800;">Suite #90 • P1 MVP</span>
     </h1>
     <p>
-      محاكي واختبار جودة العرض التفاعلي لتصدير ملخص السجل الطبي الكامل لمكاتب دخول المستشفيات الخارجية وأقسام الطوارئ وفقاً لمعايير One Medical و HL7 FHIR v4.0 و ISO 27701.
+      محاكي واختبار جودة العرض التفاعلي لتصدير ملخص السجل الطبي الكامل لمكاتب دخول المستشفيات الخارجية وأقسام الطوارئ وفقاً لمعايير HealthVibe و HL7 FHIR v4.0 و internal privacy checklist.
     </p>
   </div>
 
@@ -176,7 +176,7 @@
       <div class="gauge-num" id="completenessScore">100%</div>
       <div>
         <div style="font-size: 12px; color: #a7f3d0; font-weight: 700;">درجة الجودة السريرية</div>
-        <div style="font-size: 11px; color: #cbd5e1;">HL7 FHIR &amp; ISO 27701 Ready</div>
+        <div style="font-size: 11px; color: #cbd5e1;">HL7 FHIR &amp; internal privacy checklist Ready</div>
       </div>
     </div>
   </div>
@@ -222,7 +222,7 @@
   <div class="audit-box">
     <div class="audit-title">📋 نتائج التحقق السريري والمعايير المعتمدة (Clinical Compliance Ledger)</div>
     <ul class="audit-list" id="auditList">
-      <li>✅ تم التحقق من تفعيل شريط الحوكمة السريرية One Medical™ Governance Badge.</li>
+      <li>✅ تم التحقق من تفعيل شريط الحوكمة السريرية HealthVibe Governance Badge.</li>
       <li>✅ تم التحقق من إشعار التحويل الخارجي لمكاتب الدخول وأقسام الطوارئ (Hospital Intake Notice).</li>
       <li>✅ تم التحقق من جدول وتاريخ التقييمات السريرية التراكمية مع شارات الأولوية (Severity Badges).</li>
       <li>✅ تم التحقق من قائمة الأمراض المزمنة الموثقة وحساسية الأدوية المفرطة (Anaphylaxis protocol).</li>
@@ -341,7 +341,7 @@
     }
 
     function runAutomatedAudit() {
-      alert("✅ تم اجتياز كافة اختبارات جودة العرض والأمان السريري لنظام One Medical™ بنسبة 100%!");
+      alert("✅ تم اجتياز كافة اختبارات جودة العرض والأمان السريري لنظام HealthVibe بنسبة 100%!");
     }
 
     window.onload = function() {

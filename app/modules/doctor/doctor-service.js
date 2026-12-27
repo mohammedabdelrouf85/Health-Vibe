@@ -431,7 +431,7 @@
         body: JSON.stringify(payload)
       });
     } catch (e) {
-      return { success: true, availability: payload, offlineFallback: true };
+      return { success: false, availability: payload, offlineFallback: true };
     }
   }
 
@@ -482,8 +482,8 @@
         const currentData = caseDoc && caseDoc.exists ? caseDoc.data() : {};
         const origPriority = currentData.priority || currentData.triageLevel || "normal";
         const docUser = global.auth?.currentUser || {};
-        const doctorName = docUser.displayName || "Licensed Doctor";
-        const doctorLicense = "EG-MED-VERIFIED";
+        const doctorName = docUser.displayName || null;
+        const doctorLicense = null;
         const nowIso = new Date().toISOString();
 
         const overrideRecord = {
@@ -492,7 +492,7 @@
           overrideReason: String(overrideReason).trim(),
           overrideCategory,
           overriddenBy: {
-            uid: docUser.uid || "doc_demo",
+            uid: docUser.uid || null,
             name: doctorName,
             license: doctorLicense,
             email: docUser.email || ""
@@ -512,7 +512,7 @@
             oldStatus: currentData.status || "under_review",
             newStatus: currentData.status || "under_review",
             action: "TRIAGE_OVERRIDE",
-            actor: { uid: docUser.uid || "doc_demo", name: doctorName, role: "doctor" },
+            actor: { uid: docUser.uid || null, name: doctorName, role: "doctor" },
             reason: overrideRecord.overrideReason,
             timestamp: nowIso
           });
@@ -536,7 +536,7 @@
       overriddenBy: {
         uid: "doc_demo_local",
         name: "Treating Physician",
-        license: "EG-MED-VERIFIED"
+        license: null
       },
       timestamp: new Date().toISOString()
     };
@@ -580,7 +580,7 @@
         const caseDoc = await caseRef.get().catch(() => null);
         const currentData = caseDoc && caseDoc.exists ? caseDoc.data() : {};
         const docUser = global.auth?.currentUser || {};
-        const doctorName = docUser.displayName || "Licensed Physician";
+        const doctorName = docUser.displayName || null;
         const nowIso = new Date().toISOString();
         const isReentry = mode === "reentry";
         const targetStatus = isReentry ? "more_info_requested" : "rejected";
@@ -592,7 +592,7 @@
           rejectionReason: String(doctorNote).trim(),
           requiredFields: isReentry ? requiredFields : [],
           flaggedBy: {
-            uid: docUser.uid || "doc_demo",
+            uid: docUser.uid || null,
             name: doctorName,
             email: docUser.email || ""
           },
@@ -617,7 +617,7 @@
             oldStatus: currentData.status || "under_review",
             newStatus: targetStatus,
             action: isReentry ? "REJECT_REQUEST_REENTRY" : "DEFINITIVE_REJECTION",
-            actor: { uid: docUser.uid || "doc_demo", name: doctorName, role: "doctor" },
+            actor: { uid: docUser.uid || null, name: doctorName, role: "doctor" },
             reason: String(doctorNote).trim(),
             timestamp: nowIso
           });
@@ -636,21 +636,10 @@
       throw err;
     }
 
-    return {
-      success: true,
-      caseId,
-      mode,
-      targetStatus: mode === "reentry" ? "more_info_requested" : "rejected",
-      message: mode === "reentry" ? "Re-entry request sent to patient." : "Case definitively rejected.",
-      reentryRecord: {
-        mode,
-        isReentryRequest: mode === "reentry",
-        reasonCategory,
-        rejectionReason: String(doctorNote).trim(),
-        requiredFields: mode === "reentry" ? requiredFields : [],
-        timestamp: new Date().toISOString()
-      }
-    };
+    // No server to talk to: nothing was recorded, so this is not a success.
+    const offline = new Error("The request was not saved: the server is not reachable.");
+    offline.code = "SERVER_UNREACHABLE";
+    throw offline;
   }
 
   /**

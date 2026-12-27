@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Traffic-Light Risk Badge: Backend Generation Tests');
+console.log('  HealthVibe Traffic-Light Risk Badge: Backend Generation Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -124,7 +124,7 @@ runTest('Standalone HTML document (documentHtml) embeds .ada-risk-badge-card mar
   assert(html.indexOf('class="ada-risk-badge-card risk-caution"') !== -1, 'Must include .risk-caution class in HTML');
   assert(html.indexOf('data-risk-level="medium"') !== -1, 'Must have data-risk-level="medium"');
   assert(html.indexOf('⚠️') !== -1, 'Must have caution icon');
-  assert(html.indexOf('Ada Health Triage Standard') !== -1, 'Must mention Ada Health standard');
+  assert(html.indexOf('HealthVibe Triage Standard') !== -1, 'Must mention HealthVibe standard');
 });
 
 // Test 5: Primary table persistence in reports table

@@ -112,7 +112,7 @@ runTest("KRY-FSC-10: Automated Accessibility & Security audit scores 100% in AR 
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Kry Font Scaling UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Font Scaling UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

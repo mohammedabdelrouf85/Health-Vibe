@@ -55,15 +55,15 @@ var sampleKryData = {
   doctorSpecialty: "Specialist General Medicine",
   approvalDate: "2026-11-01 10:30 UTC",
   shortLinkId: "k7x9m2",
-  shortLink: "https://kry.care/r/k7x9m2",
+  shortLink: "https://healthvibes.app/verify?s=k7x9m2",
   securityToken: "kry_sec_token_882233",
   downloadUrl: "https://healthvibe.app/reports/download?token=kry_sec_token_882233",
   expiresInHours: 72,
   expiryDate: "2026-11-04 10:30 UTC",
-  clinicName: "Kry / HealthVibe Clinical Center",
+  clinicName: "HealthVibe Clinical Center",
   status: "delivered",
   smsGateway: "TeleSign / Sinch EU Carrier",
-  governanceBadge: "🛡️ Kry™ Secure SMS Notification & Authenticated Link • European Telehealth Standard"
+  governanceBadge: "🛡️ HealthVibe Secure SMS Notification & Authenticated Link • European Telehealth Standard"
 };
 
 var testsPassed = 0;
@@ -85,12 +85,12 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Kry™ Official Secure SMS Share — QA & Cross-Platform Rendering Tests");
-console.log(" Benchmark: Kry | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" HealthVibe Official Secure SMS Share — QA & Cross-Platform Rendering Tests");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // KRY-QA-01: Mandatory fields completeness audit
-runTest("KRY-QA-01", "Mandatory fields completeness audit achieves 100% score on certified Kry SMS share section", function () {
+runTest("KRY-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthVibe SMS share section", function () {
   var html = reportsUI.renderKrySmsShareSection(sampleKryData, false);
   var validation = reportsUI.validateKrySmsShareSection(html);
 
@@ -186,7 +186,7 @@ runTest("KRY-QA-05", "Simulates Google Chrome on Android (412x915px, 420 DPI) wi
   assert.strictEqual(sim.profile.isMobile, true);
   assert.ok(sim.profile.primaryFont.indexOf("Cairo") !== -1, "Android AR must prioritize Cairo font");
   assert.ok(sim.renderedHtml.indexOf("kry-sms-preview-card") !== -1, "Must render responsive SMS preview card");
-  assert.ok(sim.renderedHtml.indexOf("kry-sms-cta-btn") !== -1, "Must render thumb-friendly Kry CTA button");
+  assert.ok(sim.renderedHtml.indexOf("kry-sms-cta-btn") !== -1, "Must render thumb-friendly HealthVibe CTA button");
 });
 
 // KRY-QA-06: Simulates Mobile Safari on Apple iPhone 15 Pro
@@ -343,13 +343,13 @@ runTest("KRY-QA-12", "Zero-PHI compliance and Multi-Factor (BankID / 2FA) valida
 });
 
 // KRY-QA-13: High-contrast WCAG AA accessibility verification for action colors
-runTest("KRY-QA-13", "High-contrast WCAG AA accessibility verification for Kry violet brand colors (#6d28d9, #7c3aed), expiry badges, and Zero-PHI alerts", function () {
+runTest("KRY-QA-13", "High-contrast WCAG AA accessibility verification for HealthVibe violet brand colors (#6d28d9, #7c3aed), expiry badges, and Zero-PHI alerts", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   // Kry violet CTA button (#6d28d9) and accent (#7c3aed)
-  assert.ok(cssContent.indexOf("#6d28d9") !== -1, "CSS must define #6d28d9 violet for Kry CTA button");
-  assert.ok(cssContent.indexOf("#7c3aed") !== -1, "CSS must define #7c3aed violet for Kry accent");
+  assert.ok(cssContent.indexOf("#6d28d9") !== -1, "CSS must define #6d28d9 violet for HealthVibe CTA button");
+  assert.ok(cssContent.indexOf("#7c3aed") !== -1, "CSS must define #7c3aed violet for HealthVibe accent");
   assert.ok(cssContent.indexOf(".kry-sms-cta-btn") !== -1, "CSS must define .kry-sms-cta-btn");
 
   // Zero-PHI alert notice

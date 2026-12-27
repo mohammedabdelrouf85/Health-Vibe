@@ -16,7 +16,7 @@
 
 const assert = require('assert');
 
-console.log('🔒 Starting Doctor Patient Directory Backend & Security Tests (Practo Benchmark)...\n');
+console.log('🔒 Starting Doctor Patient Directory Backend & Security Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -257,7 +257,7 @@ runTest('Multi-Dimension Status and Clinical Risk/Priority Filtering', () => {
 });
 
 // 4. Quick Triage Filter Engine & Dynamic Counters
-runTest('Practo Quick Triage Filter Engine & Live Counter Badges', () => {
+runTest('HealthVibe Quick Triage Filter Engine & Live Counter Badges', () => {
   const options = { doctorId: 'doc-101', doctorEmail: 'dr.tamer@healthvibe.ai' };
 
   const baseline = directoryService.filterAndSortAssignedPatients(mockDataset, options);

@@ -61,8 +61,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #102: HealthTag™ Fast Emergency ID — Bilingual & Typographic Tests ");
-console.log(" Benchmark: HealthTag | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #102: HealthVibe Fast Emergency ID — Bilingual & Typographic Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockEmergencyBilingualData = {
@@ -115,7 +115,7 @@ runTest("HT-BI-02", "English mode applies dir='ltr', lang='en', healthtag-emerge
   assert.ok(htmlEn.indexOf("healthtag-emergency-id-en") !== -1, "Must attach healthtag-emergency-id-en class");
   assert.ok(htmlEn.indexOf("Inter") !== -1, "Must specify Inter font stack");
   assert.ok(htmlEn.indexOf("text-align: left") !== -1, "Must align text to left");
-  assert.ok(htmlEn.indexOf("HealthTag™ Emergency Health ID") !== -1, "English title must appear");
+  assert.ok(htmlEn.indexOf("HealthVibe Emergency Health ID") !== -1, "English title must appear");
   assert.ok(htmlEn.indexOf("Blood Type") !== -1, "English blood type label must appear");
 });
 
@@ -173,7 +173,7 @@ runTest("HT-BI-07", "BiDi isolation strictly isolates Medication Dosages and Uni
 });
 
 // HT-BI-08: Translation catalog parity in app/i18n.js
-runTest("HT-BI-08", "Translation catalog parity in app/i18n.js for all 15 HealthTag Emergency ID keys with zero missing keys", function () {
+runTest("HT-BI-08", "Translation catalog parity in app/i18n.js for all 15 HealthVibe Emergency ID keys with zero missing keys", function () {
   assert.ok(i18n && i18n.translations, "i18n translations must exist");
   var ar = i18n.translations.ar.report;
   var en = i18n.translations.en.report;

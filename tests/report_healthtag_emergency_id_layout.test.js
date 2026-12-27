@@ -63,8 +63,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #100: HealthTag™ Fast Emergency Health ID — Layout & Template Tests ");
-console.log(" Benchmark: HealthTag | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #100: HealthVibe Fast Emergency Health ID — Layout & Template Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockPatientEmergencyData = {
@@ -98,7 +98,7 @@ var mockPatientEmergencyData = {
 };
 
 // HT-EMERG-01: Module exports verification
-runTest("HT-EMERG-01", "ReportsUI module exports all required HealthTag Emergency ID functions", function () {
+runTest("HT-EMERG-01", "ReportsUI module exports all required HealthVibe Emergency ID functions", function () {
   assert.strictEqual(typeof reportsUI.renderHealthTagEmergencyIdSection, "function", "renderHealthTagEmergencyIdSection must be a function");
   assert.strictEqual(typeof reportsUI.validateHealthTagEmergencyIdSection, "function", "validateHealthTagEmergencyIdSection must be a function");
   assert.strictEqual(typeof reportsUI.formatHealthTagEmergencyIdData, "function", "formatHealthTagEmergencyIdData must be a function");
@@ -107,12 +107,12 @@ runTest("HT-EMERG-01", "ReportsUI module exports all required HealthTag Emergenc
 });
 
 // HT-EMERG-02: Emergency Header verification
-runTest("HT-EMERG-02", "Emergency Header renders red glowing badge, official HealthTag branding, and triage governance ribbon", function () {
+runTest("HT-EMERG-02", "Emergency Header renders red glowing badge, official HealthVibe branding, and triage governance ribbon", function () {
   var html = reportsUI.renderHealthTagEmergencyIdSection(mockPatientEmergencyData, { isEn: false });
   assert.ok(html.indexOf("healthtag-emergency-header") !== -1, "Header wrapper must exist");
   assert.ok(html.indexOf("healthtag-emergency-badge-icon") !== -1, "Emergency badge icon must exist");
   assert.ok(html.indexOf("healthtag-emergency-title") !== -1, "Title must exist");
-  assert.ok(html.indexOf("HealthTag") !== -1, "HealthTag brand name must appear");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "HealthVibe brand name must appear");
   assert.ok(html.indexOf("healthtag-emergency-gov-badge") !== -1, "Governance badge must exist");
 });
 

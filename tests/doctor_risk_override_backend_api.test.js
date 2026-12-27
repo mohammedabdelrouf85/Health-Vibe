@@ -42,6 +42,11 @@ class MockFirestoreCollection {
         if (!this.docs.has(id)) throw new Error('Document does not exist');
         const current = this.docs.get(id);
         const updated = { ...current, ...patch };
+        // Behave like Firestore for FieldValue.arrayUnion().
+        Object.keys(patch).forEach((key) => {
+          const value = patch[key];
+          if (value && Array.isArray(value.elements)) updated[key] = [...(current[key] || []), ...value.elements];
+        });
         this.docs.set(id, updated);
         return { writeTime: new Date().toISOString() };
       },

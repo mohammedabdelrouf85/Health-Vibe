@@ -35,7 +35,7 @@ var validCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Buoy Health™ Clinical Governance — QA & Cross-Platform Rendering (12 Tests) ");
+console.log(" HealthVibe Clinical Governance — QA & Cross-Platform Rendering (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -92,6 +92,7 @@ runTest("BUOY-QA-04", "Neutralizes XSS payloads (<script>, onerror, onload, java
     reportRef: "REF-XSS<img src=x onerror=alert(2)>",
     patientName: "<script>document.cookie</script>",
     doctorName: "Dr. Hacker<svg onload=alert(3)>",
+    status: "approved",
     doctorLicense: "LIC-XSS' OR '1'='1"
   };
 

@@ -41,7 +41,7 @@ var samplePatient = {
 var supportUser = {
   uid: "usr_support_teladoc_01",
   role: "support",
-  name: "Teladoc Technical Support Agent",
+  name: "HealthVibe Technical Support Agent",
   isSupport: true
 };
 
@@ -122,12 +122,12 @@ function runTest(id, title, testFn) {
 }
 
 console.log("===============================================================================");
-console.log(" Teladoc Health™ Chronic Conditions & Surgical History Backend Tests");
-console.log(" Benchmark: Teladoc Health | Priority: P1 MVP Backend Generation & Linking");
+console.log(" HealthVibe Chronic Conditions & Surgical History Backend Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Backend Generation & Linking");
 console.log("===============================================================================\n");
 
 // TELADOC-BE-01: Module exports
-runTest("TELADOC-BE-01", "Backend service exports Teladoc history data builders and mutation APIs", function() {
+runTest("TELADOC-BE-01", "Backend service exports HealthVibe history data builders and mutation APIs", function() {
   assert.strictEqual(typeof backendService.buildTeladocHistoryReportData, "function", "Must export buildTeladocHistoryReportData");
   assert.strictEqual(typeof backendService.buildBackendTeladocHistorySection, "function", "Must export buildBackendTeladocHistorySection");
   assert.strictEqual(typeof backendService.getPatientTeladocHistory, "function", "Must export getPatientTeladocHistory");
@@ -146,7 +146,7 @@ runTest("TELADOC-BE-02", "generateReport constructs structured teladocHistory ob
   assert.strictEqual(rep.teladocHistory.monitoredCount, 1, "Monitored count must equal 1");
   assert.strictEqual(rep.teladocHistory.uncontrolledCount, 1, "Uncontrolled count must equal 1");
   assert.strictEqual(rep.teladocHistory.controlIndex, "33%", "Control index must equal 33%");
-  assert(rep.teladocHistory.governanceBadge.indexOf("Teladoc Health™") !== -1, "Governance badge must reference Teladoc Health™");
+  assert(rep.teladocHistory.governanceBadge.indexOf("HealthVibe") !== -1, "Governance badge must reference HealthVibe");
   assert(rep.teladocHistory.conditions.some(function(c) { return c.name.indexOf("الربو") !== -1; }), "Must include Asthma");
   assert(rep.teladocHistory.surgeries.some(function(s) { return s.procedure.indexOf("المرارة") !== -1; }), "Must include Cholecystectomy");
 });
@@ -192,7 +192,7 @@ runTest("TELADOC-BE-05", "Verifies bidirectional cross-referencing between 'repo
 });
 
 // TELADOC-BE-06: Compiles standalone documentHtml with chronic history section
-runTest("TELADOC-BE-06", "Compiles standalone documentHtml containing Teladoc Health™ chronic conditions section", function() {
+runTest("TELADOC-BE-06", "Compiles standalone documentHtml containing HealthVibe chronic conditions section", function() {
   var result = backendService.generateReport(sampleCaseData, sampleDoctor, { isEn: false });
   var html = result.report.documentHtml;
   assert(html, "Standalone documentHtml must be generated");

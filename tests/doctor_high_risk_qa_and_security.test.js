@@ -25,7 +25,7 @@ var doctorHighRiskService = require('../backend/doctor-high-risk-service');
 
 console.log('================================================================================');
 console.log('🛡️ HEALTH VIBE AI: DOCTOR HIGH-RISK QA & SECURITY TEST SUITE');
-console.log('   NuvoAir Benchmark | Patient Data Segregation & Permission Isolation');
+console.log('   HealthVibe Benchmark | Patient Data Segregation & Permission Isolation');
 console.log('================================================================================\n');
 
 var testsPassed = 0;
@@ -57,7 +57,7 @@ var mockAuditService = {
 
 // ── Test 1: Multi-Doctor Patient Segregation ─────────────────────────────────
 runTest('Multi-Doctor Patient Data Segregation & Cross-Physician Access Defense', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
 
   var doctorA = 'dr_sarah_cleopatra';
   var doctorB = 'dr_tarek_external';
@@ -100,7 +100,7 @@ runTest('Multi-Doctor Patient Data Segregation & Cross-Physician Access Defense'
 
 // ── Test 2: Unassigned Emergency Intake Claiming ─────────────────────────────
 runTest('Unassigned Emergency Intake Claiming (Patient Safety & Atomic Ownership)', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var clinicId = 'clinic_cairo_main';
   var doctorA = 'dr_sarah';
   var doctorB = 'dr_mona';
@@ -131,7 +131,7 @@ runTest('Unassigned Emergency Intake Claiming (Patient Safety & Atomic Ownership
 
 // ── Test 3: Cross-Clinic Multi-Tenant Boundary Isolation ─────────────────────
 runTest('Cross-Clinic / Cross-Hospital Multi-Tenant Boundary Isolation', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
 
   var cairoDoctor = 'dr_cairo_1';
   var alexDoctor = 'dr_alex_1';
@@ -196,7 +196,7 @@ runTest('Expired License & Suspended Doctor Privilege Quarantine', function() {
 
 // ── Test 6: Clinical Governance State Machine Integrity & Anti-Tampering ─────
 runTest('Clinical Governance State Machine Integrity & Anti-Tampering', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah';
 
   // 1. Attempting to ingest case with missing MRN or Name
@@ -228,7 +228,7 @@ runTest('Clinical Governance State Machine Integrity & Anti-Tampering', function
 
 // ── Test 7: Emergency Email Anti-Spoofing & PII Protection ───────────────────
 runTest('Emergency Email Dispatch Anti-Spoofing & PII Protection', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah';
 
   // Attempting to set an invalid email
@@ -240,7 +240,7 @@ runTest('Emergency Email Dispatch Anti-Spoofing & PII Protection', function() {
 
   // Email preview verifies PII minimization: only clinical indicators included
   var preview = doctorHighRiskService.getHighRiskEmailAuditPreview(doctorId, 'alert_hr_201');
-  assert(preview.headers.from.indexOf('nuvoair-alerts@healthvibe.ai') !== -1);
+  assert.strictEqual(preview.headers.from, undefined, 'No invented sender address');
   assert(preview.headers.subject.indexOf('🚨 [URGENT]') !== -1);
   assert(preview.patientSnapshot.vitals.spO2 !== undefined);
   // National ID or financial data must NOT be present in emergency email
@@ -250,7 +250,7 @@ runTest('Emergency Email Dispatch Anti-Spoofing & PII Protection', function() {
 
 // ── Test 8: Clinical Handover & Safe Escalation across On-Duty Doctors ────────
 runTest('Clinical Handover & Safe Escalation across On-Duty Doctors', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorA = 'dr_sarah';
   var doctorB = 'dr_mona_covering';
 
@@ -317,5 +317,5 @@ runTest('Frontend UI Contextual Security State & Permission Gatekeeping', functi
 
 console.log('================================================================================');
 console.log('🎉 ALL ' + testsPassed + '/' + testsTotal + ' QA & SECURITY TESTS PASSED! (100% SUCCESS)');
-console.log('   Multi-Doctor Patient Data Isolation & NuvoAir Security are certified bulletproof.');
+console.log('   Multi-Doctor Patient Data Isolation & HealthVibe Security are certified bulletproof.');
 console.log('================================================================================\n');

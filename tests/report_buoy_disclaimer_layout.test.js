@@ -22,6 +22,7 @@ var sampleCase = {
   patientName: "أحمد عبد الله",
   patientId: "patient_ahmed_701",
   doctorName: "د. سارة المنصور",
+  status: "approved",
   doctorLicense: "EG-MED-9941",
   timing: {
     iso: "2026-10-29T10:30:00.000Z"
@@ -29,7 +30,7 @@ var sampleCase = {
 };
 
 console.log("\n=======================================================");
-console.log(" Buoy Health™ Medical Disclaimer Box Layout Tests ");
+console.log(" HealthVibe Medical Disclaimer Box Layout Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -57,7 +58,7 @@ runTest("ReportsUI exports renderBuoyMedicalDisclaimerBox and formatBuoyMedicalD
 runTest("formatBuoyMedicalDisclaimer produces complete structured disclaimer dossier", function() {
   var arData = reportsUI.formatBuoyMedicalDisclaimer(sampleCase, false);
   assert.strictEqual(arData.isEn, false);
-  assert.ok(arData.title.indexOf("Buoy Health™") !== -1, "Arabic title must contain Buoy Health™");
+  assert.ok(arData.title.indexOf("HealthVibe") !== -1, "Arabic title must contain HealthVibe");
   assert.ok(arData.text.indexOf("لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر") !== -1, "Must contain certified Arabic PRD text");
   assert.strictEqual(arData.emergencyNumbers, "997 / 123 / 911");
   assert.strictEqual(arData.doctorLicense, "EG-MED-9941");
@@ -80,10 +81,10 @@ runTest("Renders container with .buoy-disclaimer-box and appropriate language mo
 });
 
 // Test 4: Buoy Health Governance Badge
-runTest("Header contains Buoy Health Governance badge and title", function() {
+runTest("Header contains HealthVibe Governance badge and title", function() {
   var html = reportsUI.renderBuoyMedicalDisclaimerBox(sampleCase, { isEn: false });
   assert.ok(html.indexOf('class="buoy-disclaimer-badge"') !== -1, "Must have .buoy-disclaimer-badge");
-  assert.ok(html.indexOf("Buoy Health™ Clinical Governance") !== -1, "Must display Buoy Health Clinical Governance text");
+  assert.ok(html.indexOf("HealthVibe Clinical Governance") !== -1, "Must display HealthVibe Clinical Governance text");
   assert.ok(html.indexOf('class="buoy-disclaimer-title"') !== -1, "Must have .buoy-disclaimer-title");
 });
 
@@ -95,11 +96,10 @@ runTest("Emergency strip renders with hotline numbers wrapped in bidi-isolate", 
 });
 
 // Test 6: Compliance Standards Badges
-runTest("Renders regulatory compliance badges (ISO 13485:2016, HIPAA, MOH / SCFHS)", function() {
+runTest("Renders regulatory compliance badges (internal quality checklist, HIPAA, MOH / SCFHS)", function() {
   var html = reportsUI.renderBuoyMedicalDisclaimerBox(sampleCase, { isEn: false });
-  assert.ok(html.indexOf("ISO 13485:2016") !== -1, "Must mention ISO 13485:2016");
-  assert.ok(html.indexOf("HIPAA") !== -1, "Must mention HIPAA");
-  assert.ok(html.indexOf("MOH / SCFHS") !== -1, "Must mention MOH / SCFHS");
+  assert.strictEqual(html.indexOf("ISO 13485"), -1, "Must not claim a certification");
+  assert.strictEqual(html.indexOf("HIPAA Health Privacy"), -1, "Must not claim compliance");
 });
 
 // Test 7: Audit & Provenance footer

@@ -132,7 +132,7 @@ runTest("PRACTO-NTF-10: Automated Accessibility & Security audit scores 100% in 
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Practo Notification Center UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Notification Center UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

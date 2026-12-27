@@ -87,7 +87,7 @@ runTest('backend/index.js and backend/package.json configure Functions & Express
   const backendIndexPath = path.join(rootDir, 'backend', 'index.js');
   assert(fs.existsSync(backendIndexPath), 'backend/index.js must exist');
   const indexSrc = fs.readFileSync(backendIndexPath, 'utf8');
-  assert(indexSrc.includes('exports.api = functions.https.onRequest(app)'), 'Must export api HTTPS function');
+  assert(/exports\.api = onRequest\(/.test(indexSrc), 'Must export api HTTPS function');
   assert(indexSrc.includes('exports.onUserCreated'), 'Must export onUserCreated trigger');
 });
 

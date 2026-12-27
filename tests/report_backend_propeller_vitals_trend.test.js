@@ -90,7 +90,7 @@ var sampleCaseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Propeller Health™ Vitals Trend Charts — Backend Generation Tests (12 Tests) ");
+console.log(" HealthVibe Vitals Trend Charts — Backend Generation Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -133,7 +133,7 @@ runTest("PROP-BE-02", "generateReport constructs structured propellerVitalsTrend
   assert.strictEqual(rep.propellerVitalsTrend.baselineDyspnea, 3, "Baseline dyspnea should be Grade 3");
   assert.strictEqual(rep.propellerVitalsTrend.currentDyspnea, 1, "Current dyspnea should be Grade 1");
   assert.strictEqual(rep.propellerVitalsTrend.dyspneaDelta, 2, "Dyspnea delta should be 2 grades reduction");
-  assert.ok(rep.propellerVitalsTrend.therapeuticStatus.indexOf("Significant Positive Response") !== -1);
+  assert.ok(rep.propellerVitalsTrend.therapeuticStatus.indexOf("Oxygen reading is higher") !== -1);
   assert.strictEqual(rep.propellerVitalsTrend.totalAssessments, 3);
   assert.ok(Array.isArray(rep.propellerVitalsTrend.points));
 });
@@ -174,7 +174,7 @@ runTest("PROP-BE-05", "Verifies bidirectional cross-referencing between reports 
 });
 
 // PROP-BE-06: Standalone HTML Compilation
-runTest("PROP-BE-06", "Compiles standalone documentHtml containing Propeller Health longitudinal vitals trend section with SVG chart and table", "Standalone HTML Compilation", function() {
+runTest("PROP-BE-06", "Compiles standalone documentHtml containing HealthVibe longitudinal vitals trend section with SVG chart and table", "Standalone HTML Compilation", function() {
   var rep = genResult.report;
   assert.ok(rep.documentHtml, "Report must include documentHtml");
   assert.ok(rep.documentHtml.indexOf("propeller-vitals-trend-section") !== -1, "Must contain .propeller-vitals-trend-section");
@@ -237,7 +237,7 @@ runTest("PROP-BE-11", "Security audit trail records trend generation, history li
 });
 
 // PROP-BE-12: saveReportToFile File Persistence
-runTest("PROP-BE-12", "saveReportToFile persists HTML and JSON containing Propeller Health longitudinal vitals trend to disk securely", "File Persistence", function() {
+runTest("PROP-BE-12", "saveReportToFile persists HTML and JSON containing HealthVibe longitudinal vitals trend to disk securely", "File Persistence", function() {
   var patientAuth = { uid: sampleCaseData.patientId, role: "patient" };
   var saveRes = backend.saveReportToFile(genResult.report, null, patientAuth);
   assert.strictEqual(saveRes.success, true);

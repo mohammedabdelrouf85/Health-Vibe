@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Traffic-Light Risk Badge: QA & Cross-Platform Tests');
+console.log('  HealthVibe Traffic-Light Risk Badge: QA & Cross-Platform Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;

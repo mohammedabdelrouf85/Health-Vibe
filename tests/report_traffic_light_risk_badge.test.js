@@ -21,7 +21,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18n = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Traffic-Light Risk Badge (شارة درجة الخطورة الملونة) Tests');
+console.log('  HealthVibe Traffic-Light Risk Badge (شارة درجة الخطورة الملونة) Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -121,7 +121,7 @@ runTest('Accessibility & WCAG AAA: role="status", aria-label, data-risk-level, a
   assert(html.indexOf('aria-label="خطر مرتفع (تدخل عاجل)"') !== -1, 'Must include descriptive aria-label');
   assert(html.indexOf('data-risk-level="high"') !== -1, 'Must include data-risk-level');
   assert(html.indexOf('🚨') !== -1, 'Must include distinct shape/icon not relying on color alone');
-  assert(html.indexOf('Ada Health Triage Protocol') !== -1 || html.indexOf('بروتوكول فرز آدا هيلث') !== -1);
+  assert(html.indexOf('HealthVibe Triage Protocol') !== -1 || html.indexOf('بروتوكول فرز آدا هيلث') !== -1);
 });
 
 // Test 7: Mobile simulation

@@ -204,8 +204,8 @@ runTest("ALTI-BIL-12: Mobile Flutter localization parity in mobile/lib/core/loca
 
   assert.ok(dartContent.indexOf("altibbi_pwa_install_badge") !== -1, "Must contain altibbi_pwa_install_badge in Dart");
   assert.ok(dartContent.indexOf("altibbi_pwa_install_watermark") !== -1, "Must contain altibbi_pwa_install_watermark in Dart");
-  assert.ok(dartContent.indexOf("تطبيق الويب التقدمي (Altibbi™ PWA Support)") !== -1, "Must contain Arabic badge translation");
-  assert.ok(dartContent.indexOf("Altibbi™ Mobile Progressive Web App (PWA)") !== -1, "Must contain English badge translation");
+  assert.ok(dartContent.indexOf("تطبيق الويب التقدمي (HealthVibe PWA Support)") !== -1, "Must contain Arabic badge translation");
+  assert.ok(dartContent.indexOf("HealthVibe Mobile Progressive Web App (PWA)") !== -1, "Must contain English badge translation");
 });
 
 // ALTI-BIL-13: CSS Bidirectional Rules
@@ -234,7 +234,7 @@ runTest("ALTI-BIL-14: Zero raw template placeholders, untranslated keys, or unde
 });
 
 console.log("-------------------------------------------------------------------------------");
-console.log("  Altibbi PWA Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe PWA Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================");
 
 if (passedCount === totalCount) {

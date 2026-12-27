@@ -86,7 +86,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Propeller Health™ Vitals Trend Charts — Bilingual Arabic/English Tests (12 Tests) ");
+console.log(" HealthVibe Vitals Trend Charts — Bilingual Arabic/English Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -104,11 +104,11 @@ function runTest(id, name, category, fn) {
 }
 
 // PROP-BI-01: Arabic Clinical Text Parity
-runTest("PROP-BI-01", "Arabic layout matches official Propeller Health clinical & trajectory terminology", "Arabic Terminology", function() {
+runTest("PROP-BI-01", "Arabic layout matches official HealthVibe clinical & trajectory terminology", "Arabic Terminology", function() {
   var arData = reportsUI.formatPropellerVitalsTrendData(sampleCase, false, false);
   assert.strictEqual(arData.direction, "rtl");
   assert.strictEqual(arData.language, "ar");
-  assert.ok(arData.governanceBadge.indexOf("بروبيلر هيلث") !== -1, "Governance badge must be Arabic");
+  assert.ok(arData.governanceBadge.indexOf("هيلث فايب") !== -1, "Governance badge must be Arabic");
 
   var htmlAr = reportsUI.renderPropellerVitalsTrendSection(sampleCase, { language: "ar", isEn: false });
   assert.ok(htmlAr.indexOf("رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي") !== -1, "Arabic banner must appear");
@@ -122,14 +122,14 @@ runTest("PROP-BI-01", "Arabic layout matches official Propeller Health clinical 
 });
 
 // PROP-BI-02: English Clinical Text Parity
-runTest("PROP-BI-02", "English layout matches official Propeller Health clinical & trajectory terminology", "English Terminology", function() {
+runTest("PROP-BI-02", "English layout matches official HealthVibe clinical & trajectory terminology", "English Terminology", function() {
   var enData = reportsUI.formatPropellerVitalsTrendData(sampleCase, true, false);
   assert.strictEqual(enData.direction, "ltr");
   assert.strictEqual(enData.language, "en");
-  assert.ok(enData.governanceBadge.indexOf("Propeller Health") !== -1, "Governance badge must be English");
+  assert.ok(enData.governanceBadge.indexOf("HealthVibe") !== -1, "Governance badge must be English");
 
   var htmlEn = reportsUI.renderPropellerVitalsTrendSection(sampleCase, { language: "en", isEn: true });
-  assert.ok(htmlEn.indexOf("Propeller Health™ Longitudinal Biomarkers & Vitals Trajectory") !== -1, "English banner must appear");
+  assert.ok(htmlEn.indexOf("HealthVibe Longitudinal Biomarkers & Vitals Trajectory") !== -1, "English banner must appear");
   assert.ok(htmlEn.indexOf("Patient Name:") !== -1, "English patient label must appear");
   assert.ok(htmlEn.indexOf("MRN:") !== -1, "English MRN label must appear");
   assert.ok(htmlEn.indexOf("Current Oxygenation:") !== -1, "English oxygen label must appear");
@@ -201,7 +201,7 @@ runTest("PROP-BI-08", "BiDi isolation isolates SpO2 values (98 %), delta percent
 });
 
 // PROP-BI-09: 100% Translation Key Parity in app/i18n.js
-runTest("PROP-BI-09", "100% Translation key parity in app/i18n.js between Arabic and English Propeller Health catalog", "Catalog Parity", function() {
+runTest("PROP-BI-09", "100% Translation key parity in app/i18n.js between Arabic and English HealthVibe catalog", "Catalog Parity", function() {
   var ar = i18n.translations ? i18n.translations.ar.report : (i18n.ar ? i18n.ar.report : {});
   var en = i18n.translations ? i18n.translations.en.report : (i18n.en ? i18n.en.report : {});
 

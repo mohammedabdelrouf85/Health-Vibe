@@ -61,8 +61,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #112: Vezeeta™ Patient Feedback & 5-Star Clarity — Bilingual Tests ");
-console.log(" Benchmark: Vezeeta | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #112: HealthVibe Patient Feedback & 5-Star Clarity — Bilingual Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockBilingualFeedbackData = {
@@ -84,7 +84,7 @@ runTest("VZT-BI-01", "Arabic RTL mode applies dir='rtl', lang='ar', vezeeta-feed
   assert.ok(htmlAr.indexOf('dir="rtl"') !== -1, "Must contain dir='rtl'");
   assert.ok(htmlAr.indexOf('lang="ar"') !== -1, "Must contain lang='ar'");
   assert.ok(htmlAr.indexOf("vezeeta-feedback-ar") !== -1, "Must contain vezeeta-feedback-ar class");
-  assert.ok(htmlAr.indexOf("تقييم المريض لوضوح التقرير والخدمة الطبية") !== -1 || htmlAr.indexOf("Vezeeta Patient Feedback") !== -1, "Arabic title must render");
+  assert.ok(htmlAr.indexOf("تقييم المريض لوضوح التقرير والخدمة الطبية") !== -1 || htmlAr.indexOf("HealthVibe Patient Feedback") !== -1, "Arabic title must render");
 });
 
 // VZT-BI-02: English LTR mode applies dir='ltr', lang='en', vezeeta-feedback-en, and left-to-right layout
@@ -94,7 +94,7 @@ runTest("VZT-BI-02", "English LTR mode applies dir='ltr', lang='en', vezeeta-fee
   assert.ok(htmlEn.indexOf('dir="ltr"') !== -1, "Must contain dir='ltr'");
   assert.ok(htmlEn.indexOf('lang="en"') !== -1, "Must contain lang='en'");
   assert.ok(htmlEn.indexOf("vezeeta-feedback-en") !== -1, "Must contain vezeeta-feedback-en class");
-  assert.ok(htmlEn.indexOf("Patient Feedback: Report Clarity & Clinical Service (Vezeeta Standard)") !== -1, "English title must render");
+  assert.ok(htmlEn.indexOf("Patient Feedback: Report Clarity & Clinical Service (HealthVibe Standard)") !== -1, "English title must render");
 });
 
 // VZT-BI-03: BiDi isolation strictly isolates rating score preventing slash inversion in RTL
@@ -116,7 +116,7 @@ runTest("VZT-BI-04", "BiDi isolation strictly isolates feedback ID (VZT-FB-8842)
 // VZT-BI-05: BiDi isolation strictly isolates CSAT percentage ('98.4%') and dates ('2026-11-03')
 runTest("VZT-BI-05", "BiDi isolation strictly isolates CSAT percentage ('98.4%') and dates ('2026-11-03')", function () {
   var htmlAr = reportsUI.renderVezeetaFeedbackSection(mockBilingualFeedbackData, { isEn: false });
-  assert.ok(htmlAr.indexOf("98.4%") !== -1, "CSAT percentage must be present");
+  assert.strictEqual(htmlAr.indexOf("98.4%"), -1, "An unmeasured satisfaction score must not be shown");
 
   var formattedDataAr = reportsUI.formatVezeetaFeedbackData(mockBilingualFeedbackData, false);
   assert.ok(formattedDataAr.feedbackDate, "Feedback date must be present");
@@ -177,7 +177,7 @@ runTest("VZT-BI-08", "4 clinical clarity dimensions render with localized labels
 });
 
 // VZT-BI-09: 100% translation catalog parity in app/i18n.js across all 23 Vezeeta feedback keys
-runTest("VZT-BI-09", "100% translation catalog parity in app/i18n.js across all 23 Vezeeta feedback keys", function () {
+runTest("VZT-BI-09", "100% translation catalog parity in app/i18n.js across all 23 HealthVibe feedback keys", function () {
   var requiredFeedbackKeys = [
     "vezeetaFeedbackTitle",
     "vezeetaFeedbackSubtitle",
@@ -228,7 +228,7 @@ runTest("VZT-BI-10", "Backend HTML generator (buildBackendVezeetaFeedbackSection
   assert.ok(htmlEn.indexOf('dir="ltr"') !== -1, "Backend English HTML must have dir='ltr'");
   assert.ok(htmlEn.indexOf('lang="en"') !== -1, "Backend English HTML must have lang='en'");
   assert.ok(htmlEn.indexOf("vezeeta-feedback-en") !== -1, "Backend English HTML must have vezeeta-feedback-en");
-  assert.ok(htmlEn.indexOf("Patient Feedback: Report Clarity & Clinical Service (Vezeeta Standard)") !== -1, "Backend English HTML must render English title");
+  assert.ok(htmlEn.indexOf("Patient Feedback: Report Clarity & Clinical Service (HealthVibe Standard)") !== -1, "Backend English HTML must render English title");
 });
 
 // VZT-BI-11: Flutter mobile localization in mobile/lib/core/localization/app_localizations.dart contains badge & watermark in AR and EN

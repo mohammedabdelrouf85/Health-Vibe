@@ -77,14 +77,14 @@ var supportUser = {
   uid: "sup_tech_htag_55",
   role: "support",
   isSupport: true,
-  name: "HealthTag Technical Support Specialist"
+  name: "HealthVibe Technical Support Specialist"
 };
 
 var adminUser = {
   uid: "adm_htag_compliance_01",
   role: "admin",
   isAdmin: true,
-  name: "HealthTag Platform Compliance Officer"
+  name: "HealthVibe Platform Compliance Officer"
 };
 
 var caseData = {
@@ -145,8 +145,8 @@ function runTest(testName, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" HealthTag™ Verified Allergies Alert — Privacy & Access Control Tests (14 Tests)");
-console.log(" Benchmark: HealthTag | Priority: P2 High Priority Backend/Security | Node v8.11.1");
+console.log(" HealthVibe Verified Allergies Alert — Privacy & Access Control Tests (14 Tests)");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority Backend/Security | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Reset backend stores and generate certified report
@@ -157,7 +157,7 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing HealthTag allergies alert (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe allergies alert (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
@@ -165,7 +165,7 @@ runTest("1. Owning patient can open certified report containing HealthTag allerg
   assert.strictEqual(openRes.access.code, "OWNING_PATIENT_ACCESS");
 
   var allergies = openRes.report.healthTagAllergies;
-  assert.ok(allergies, "HealthTag allergies alert ledger must exist on opened report");
+  assert.ok(allergies, "HealthVibe allergies alert ledger must exist on opened report");
   assert.strictEqual(allergies.patientName, owningPatient.name);
   assert.strictEqual(allergies.patientMrn, owningPatient.mrn);
   assert.strictEqual(allergies.totalAllergies, 2);
@@ -175,11 +175,11 @@ runTest("1. Owning patient can open certified report containing HealthTag allerg
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified HealthTag allergies report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe allergies report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("healthtag-allergies-section") !== -1, "Payload must contain .healthtag-allergies-section");
-  assert.ok(downRes.payload.indexOf("HealthTag") !== -1, "Payload must contain HealthTag governance banner");
+  assert.ok(downRes.payload.indexOf("HealthVibe") !== -1, "Payload must contain HealthVibe governance banner");
   assert.ok(downRes.payload.indexOf(reportRef) !== -1, "Payload must contain reportRef");
   assert.ok(downRes.payload.indexOf("download-provenance-watermark") !== -1, "Payload must contain provenance watermark");
   assert.ok(downRes.payload.indexOf(owningPatient.uid) !== -1, "Watermark must include patient UID");

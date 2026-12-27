@@ -87,7 +87,7 @@ runTest("OM-EMP-UQA-05: Smartphone viewport CSS stacks CTA buttons full-width", 
   assert.ok(section.indexOf("width: 100%;") !== -1);
 });
 
-runTest("OM-EMP-UQA-06: High contrast One Medical palette and focus-visible outline", function () {
+runTest("OM-EMP-UQA-06: High contrast HealthVibe palette and focus-visible outline", function () {
   assert.ok(stylesCss.indexOf("#081f1b") !== -1);
   assert.ok(stylesCss.indexOf("#10b981") !== -1);
   assert.ok(stylesCss.indexOf(".onemedical-empty-touch-target:focus-visible") !== -1);
@@ -120,7 +120,7 @@ runTest("OM-EMP-UQA-08: 16-scenario matrix (2 Languages x 4 Screens x 2 Dismisse
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  One Medical Empty States Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Empty States Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

@@ -202,8 +202,8 @@ runTest("NUVO-BIL-12: Mobile Flutter localization parity in mobile/lib/core/loca
 
   assert(dartContent.indexOf("nuvoair_oximeter_guide_badge") !== -1, "Must contain nuvoair_oximeter_guide_badge in Dart");
   assert(dartContent.indexOf("nuvoair_oximeter_guide_watermark") !== -1, "Must contain nuvoair_oximeter_guide_watermark in Dart");
-  assert(dartContent.indexOf("دليل قياس الأكسجين البصري (NuvoAir™ Oximeter Guide)") !== -1, "Must contain Arabic badge translation");
-  assert(dartContent.indexOf("NuvoAir Medical™ Visual Oximeter Guidance") !== -1, "Must contain English badge translation");
+  assert(dartContent.indexOf("دليل قياس الأكسجين البصري (HealthVibe Oximeter Guide)") !== -1, "Must contain Arabic badge translation");
+  assert(dartContent.indexOf("HealthVibe Visual Oximeter Guidance") !== -1, "Must contain English badge translation");
 });
 
 // NUVO-BIL-13: CSS Bidirectional Rules Verification
@@ -233,7 +233,7 @@ runTest("NUVO-BIL-14: Zero raw template placeholders, untranslated keys, or unde
 });
 
 console.log("-------------------------------------------------------------------------------");
-console.log("  NuvoAir Oximeter Guidance Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Oximeter Guidance Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================");
 
 if (passedCount === totalCount) {

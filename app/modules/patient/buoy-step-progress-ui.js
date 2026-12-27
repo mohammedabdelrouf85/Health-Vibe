@@ -189,7 +189,7 @@
         <div class="buoy-progress-header">
           <div class="buoy-header-branding">
             <span class="buoy-brand-dot"></span>
-            <strong>Buoy Health™</strong>
+            <strong>HealthVibe</strong>
             <span class="buoy-standard-pill">${isEn ? "AI Clinical Intake" : "التقييم السريري الذكي"}</span>
           </div>
           <div class="buoy-header-pills">

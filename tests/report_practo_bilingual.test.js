@@ -125,10 +125,10 @@ function runTest(testName, fn) {
   }
 }
 
-console.log('Running Practo Ray™ Bilingual Rendering & Typographic Parity Test Suite...');
+console.log('Running HealthVibe Bilingual Rendering & Typographic Parity Test Suite...');
 
 // PRAC-BI-01: Arabic clinical and medication terminology matches Practo Ray standard
-runTest('PRAC-BI-01: Arabic clinical terminology conforms to Practo Ray medical standard', function () {
+runTest('PRAC-BI-01: Arabic clinical terminology conforms to HealthVibe medical standard', function () {
   var htmlAr = reportsUI.renderPractoMedicationsSection(sampleMedicationsData, false);
   assert.ok(htmlAr.indexOf('سجل الأدوية المزمنة والبخاخات التنفسية') !== -1, 'Must include Arabic section header');
   assert.ok(htmlAr.indexOf('بخاخ وقائي مستمر') !== -1, 'Must include Arabic controller category');
@@ -139,9 +139,9 @@ runTest('PRAC-BI-01: Arabic clinical terminology conforms to Practo Ray medical 
 });
 
 // PRAC-BI-02: English clinical and medication terminology matches Practo Ray standard
-runTest('PRAC-BI-02: English clinical terminology conforms to Practo Ray medical standard', function () {
+runTest('PRAC-BI-02: English clinical terminology conforms to HealthVibe medical standard', function () {
   var htmlEn = reportsUI.renderPractoMedicationsSection(sampleMedicationsData, true);
-  assert.ok(htmlEn.indexOf('Practo Ray™ Chronic Medications & Inhalers Ledger') !== -1, 'Must include English header');
+  assert.ok(htmlEn.indexOf('HealthVibe Chronic Medications & Inhalers Ledger') !== -1, 'Must include English header');
   assert.ok(htmlEn.indexOf('Controller Inhaler') !== -1, 'Must include English controller category');
   assert.ok(htmlEn.indexOf('Rescue Inhaler') !== -1, 'Must include English rescue category');
   assert.ok(htmlEn.indexOf('Oral Tablet') !== -1, 'Must include English oral tablet category');
@@ -209,7 +209,7 @@ runTest('PRAC-BI-08: BiDi isolation isolates dosage strengths and adherence perc
 });
 
 // PRAC-BI-09: 100% Translation key parity in app/i18n.js between Arabic and English Practo catalog
-runTest('PRAC-BI-09: Translation key parity exists between Arabic and English catalogs for Practo', function () {
+runTest('PRAC-BI-09: Translation key parity exists between Arabic and English catalogs for HealthVibe', function () {
   var practoKeys = [
     'practoMedicationsTitle',
     'practoMedicationsSubtitle',
@@ -265,7 +265,7 @@ runTest('PRAC-BI-11: Backend standalone HTML compilation maintains bilingual equ
   assert.ok(backendHtmlAr.indexOf('dir="rtl"') !== -1, 'Backend Arabic must have dir="rtl"');
   assert.ok(backendHtmlEn.indexOf('dir="ltr"') !== -1, 'Backend English must have dir="ltr"');
   assert.ok(backendHtmlAr.indexOf('سجل الأدوية المزمنة والبخاخات التنفسية') !== -1, 'Backend Arabic must have correct title');
-  assert.ok(backendHtmlEn.indexOf('Practo Ray™ Chronic Medications & Inhalers Ledger') !== -1, 'Backend English must have correct title');
+  assert.ok(backendHtmlEn.indexOf('HealthVibe Chronic Medications & Inhalers Ledger') !== -1, 'Backend English must have correct title');
   assert.ok(backendHtmlAr.indexOf('<bdi class="practo-bidi-token">') !== -1, 'Backend Arabic must preserve BiDi tokens');
   assert.ok(backendHtmlEn.indexOf('<bdi class="practo-bidi-token">') !== -1, 'Backend English must preserve BiDi tokens');
 });

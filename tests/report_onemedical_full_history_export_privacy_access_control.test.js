@@ -78,7 +78,7 @@ var testsPassed = 0;
 var totalTests = 0;
 
 console.log("\n===============================================================================");
-console.log(" Suite #93: One Medical™ Full History Export — Privacy & Access Control Tests ");
+console.log(" Suite #93: HealthVibe Full History Export — Privacy & Access Control Tests ");
 console.log("===============================================================================\n");
 
 function runTest(id, name, fn) {

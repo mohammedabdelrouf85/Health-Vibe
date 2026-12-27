@@ -48,7 +48,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" One Medical™ Longitudinal Timeline — Bilingual Arabic/English Tests (12 Tests) ");
+console.log(" HealthVibe Longitudinal Timeline — Bilingual Arabic/English Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -66,11 +66,11 @@ function runTest(id, name, category, fn) {
 }
 
 // ONEMED-BI-01: Arabic Clinical Text Parity
-runTest("ONEMED-BI-01", "Arabic layout matches official One Medical clinical & timeline terminology", "Arabic Terminology", function() {
+runTest("ONEMED-BI-01", "Arabic layout matches official HealthVibe clinical & timeline terminology", "Arabic Terminology", function() {
   var arData = reportsUI.formatOneMedicalTimelineData(sampleCase, false, false);
   assert.strictEqual(arData.direction, "rtl");
   assert.strictEqual(arData.language, "ar");
-  assert.ok(arData.governanceBadge.indexOf("ون ميديكال") !== -1, "Governance badge must be Arabic");
+  assert.ok(arData.governanceBadge.indexOf("هيلث فايب") !== -1, "Governance badge must be Arabic");
 
   var htmlAr = reportsUI.renderOneMedicalLongitudinalTimeline(sampleCase, { language: "ar", isEn: false });
   assert.ok(htmlAr.indexOf("الخط الزمني السريري وتاريخ المريض الطبي المعتمد") !== -1, "Arabic banner must appear");
@@ -83,14 +83,14 @@ runTest("ONEMED-BI-01", "Arabic layout matches official One Medical clinical & t
 });
 
 // ONEMED-BI-02: English Clinical Text Parity
-runTest("ONEMED-BI-02", "English layout matches official One Medical clinical & timeline terminology", "English Terminology", function() {
+runTest("ONEMED-BI-02", "English layout matches official HealthVibe clinical & timeline terminology", "English Terminology", function() {
   var enData = reportsUI.formatOneMedicalTimelineData(sampleCase, true, false);
   assert.strictEqual(enData.direction, "ltr");
   assert.strictEqual(enData.language, "en");
-  assert.ok(enData.governanceBadge.indexOf("One Medical") !== -1, "Governance badge must be English");
+  assert.ok(enData.governanceBadge.indexOf("HealthVibe") !== -1, "Governance badge must be English");
 
   var htmlEn = reportsUI.renderOneMedicalLongitudinalTimeline(sampleCase, { language: "en", isEn: true });
-  assert.ok(htmlEn.indexOf("One Medical™ Longitudinal Clinical History & Patient Health Timeline") !== -1, "English banner must appear");
+  assert.ok(htmlEn.indexOf("HealthVibe Longitudinal Clinical History & Patient Health Timeline") !== -1, "English banner must appear");
   assert.ok(htmlEn.indexOf("Patient Name:") !== -1, "English patient label must appear");
   assert.ok(htmlEn.indexOf("Medical Record Number (MRN):") !== -1, "English MRN label must appear");
   assert.ok(htmlEn.indexOf("Total Assessments:") !== -1, "English total count label must appear");
@@ -140,7 +140,7 @@ runTest("ONEMED-BI-05", "Continuous vertical timeline rail alternates position s
 runTest("ONEMED-BI-06", "BiDi isolation (<bdi class='onemedical-bidi-token'>) isolates assessment dates preventing numeric flipping", "BiDi Dates", function() {
   var htmlAr = reportsUI.renderOneMedicalLongitudinalTimeline(sampleCase, { language: "ar", isEn: false });
   assert.ok(htmlAr.indexOf('<bdi class="onemedical-bidi-token" style="font-size: 13.5px; color: #00473e; font-weight: 700;">2026-10-30') !== -1, "Date must be wrapped in BiDi token");
-  assert.ok(htmlAr.indexOf('2026-03-10 → 2026-10-30</bdi>') !== -1, "Date span must be wrapped in BiDi token");
+  assert.ok(htmlAr.indexOf('2026-10-30</bdi>') !== -1, "Date span must be wrapped in BiDi token");
 });
 
 // ONEMED-BI-07: BiDi Isolation for Identifiers
@@ -160,7 +160,7 @@ runTest("ONEMED-BI-08", "BiDi isolation isolates vitals and range tokens (SpO2, 
 });
 
 // ONEMED-BI-09: 100% Translation Key Parity in app/i18n.js
-runTest("ONEMED-BI-09", "100% Translation key parity in app/i18n.js between Arabic and English One Medical catalog", "Catalog Parity", function() {
+runTest("ONEMED-BI-09", "100% Translation key parity in app/i18n.js between Arabic and English HealthVibe catalog", "Catalog Parity", function() {
   var ar = i18n.translations ? i18n.translations.ar.report : (i18n.ar ? i18n.ar.report : {});
   var en = i18n.translations ? i18n.translations.en.report : (i18n.en ? i18n.en.report : {});
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>One Medical™ Longitudinal Timeline — Privacy & Access Control Interactive Test Runner</title>
+  <title>HealthVibe Longitudinal Timeline — Privacy & Access Control Interactive Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -158,10 +158,10 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
       <div>
         <h1 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
-          <span>🌲</span> One Medical™ Longitudinal Timeline — Privacy & Access Control Suite
+          <span>🌲</span> HealthVibe Longitudinal Timeline — Privacy & Access Control Suite
         </h1>
         <p style="margin: 0; opacity: 0.9; font-size: 14px;">
-          P2 High Priority Security Verification • HIPAA / ISO 27701 Longitudinal Record Exclusivity & Role-Based Access Control
+          P2 High Priority Security Verification • HIPAA / internal privacy checklist Longitudinal Record Exclusivity & Role-Based Access Control
         </p>
       </div>
       <div style="text-align: right;">
@@ -175,7 +175,7 @@
   <!-- RBAC Exclusivity Matrix -->
   <div class="matrix-card">
     <h2 style="margin: 0 0 8px 0; font-size: 17px; color: #00473e; display: flex; align-items: center; gap: 8px;">
-      <span>🔒</span> Longitudinal Medical Record Access Control Policy (HIPAA / One Medical Standard)
+      <span>🔒</span> Longitudinal Medical Record Access Control Policy (HIPAA / HealthVibe Standard)
     </h2>
     <p style="margin: 0 0 14px 0; color: #64748b; font-size: 13.5px;">
       Strict exclusivity rules: Only the owning patient and their verified assigned attending physician / care team can view or download the longitudinal timeline history.
@@ -259,7 +259,7 @@
       <span>🧪</span> Interactive Security & Role-Based Access Simulator
     </h2>
     <p style="margin: 0 0 16px 0; color: #64748b; font-size: 13.5px;">
-      Click a role below to simulate real-time access evaluation and inspect the rendered One Medical timeline or security rejection:
+      Click a role below to simulate real-time access evaluation and inspect the rendered HealthVibe timeline or security rejection:
     </p>
 
     <div class="sim-controls">
@@ -284,7 +284,7 @@
 
     <!-- Terminal Audit Trail -->
     <div class="audit-terminal" id="audit-log">
-      <div>[AUDIT 2026-10-31T20:10:00Z] System initialized. One Medical security engine active.</div>
+      <div>[AUDIT 2026-10-31T20:10:00Z] System initialized. HealthVibe security engine active.</div>
       <div>[AUDIT 2026-10-31T20:10:01Z] ONEMEDICAL_REPORT_ACCESS_GRANTED actor=pat_onemed_sec_01 role=patient ref=HV-20261031-77412</div>
     </div>
   </div>
@@ -384,7 +384,7 @@
         status.style.color = "#991b1b";
         status.textContent = "Access Denied: 403 Forbidden - Patients cannot access other patients' records (FORBIDDEN_CROSS_PATIENT_ACCESS)";
         logAudit("ONEMEDICAL_REPORT_ACCESS_DENIED", { actor: "pat_onemed_stranger_99", role: "patient", reason: "FORBIDDEN_CROSS_PATIENT_ACCESS" });
-        renderBlockedPreview("403 Forbidden: Cross-Patient Access Prohibited", "Patients are strictly forbidden from opening or downloading reports belonging to other patients under HIPAA § 164.530 and ISO 27701.");
+        renderBlockedPreview("403 Forbidden: Cross-Patient Access Prohibited", "Patients are strictly forbidden from opening or downloading reports belonging to other patients under HIPAA § 164.530 and internal privacy checklist.");
       } else if (role === 'unassigned_doc') {
         status.style.background = "#fee2e2";
         status.style.color = "#991b1b";
@@ -419,8 +419,8 @@
         '<div class="one-medical-longitudinal-timeline onemedical-en ' + (isSupport ? 'onemedical-support-shielded' : '') + '" ' +
         (isSupport ? 'data-support-redacted="true"' : '') + ' style="border: 1.5px solid #00473e; border-radius: 12px; padding: 20px; background: white;">',
         '  <div style="background: linear-gradient(135deg, #00473e, #02594f); color: white; padding: 14px 18px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">',
-        '    <div><strong>🌲 One Medical™ Longitudinal Clinical History & Patient Health Timeline</strong></div>',
-        '    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 4px;">ISO 27701 & HIPAA Certified</span>',
+        '    <div><strong>🌲 HealthVibe Longitudinal Clinical History & Patient Health Timeline</strong></div>',
+        '    <span style="font-size: 11px; background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 4px;">internal privacy checklist & HIPAA Certified</span>',
         '  </div>',
         '  <div style="background: #f4f8f6; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; gap: 20px; font-size: 12.5px;">',
         '    <div><span style="color: #64748b;">Patient:</span> <strong>' + patName + '</strong></div>',
@@ -450,8 +450,8 @@
     }
 
     var tests = [
-      "1. Owning patient can open certified report containing One Medical timeline (200 OWNING_PATIENT_ACCESS)",
-      "2. Owning patient can download certified One Medical report (200 OWNING_PATIENT_ACCESS)",
+      "1. Owning patient can open certified report containing HealthVibe timeline (200 OWNING_PATIENT_ACCESS)",
+      "2. Owning patient can download certified HealthVibe report (200 OWNING_PATIENT_ACCESS)",
       "3. Assigned attending physician can open and download report (200 ASSIGNED_DOCTOR_ACCESS)",
       "4. Care team physician in careTeamDoctorIds can access report (200 ASSIGNED_DOCTOR_ACCESS)",
       "5. Third-party stranger patient is strictly blocked with 403 ACCESS_DENIED",

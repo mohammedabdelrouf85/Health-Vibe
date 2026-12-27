@@ -20,7 +20,7 @@ const assert = require('assert');
 const doctorAnalyticsService = require('../doctor-analytics-service');
 const auditService = require('../audit-service');
 
-console.log('🛡️ Starting QA & Security Test Suite: Doctor Analytics & Patient Data Isolation (TabeebHub Benchmark)...\n');
+console.log('🛡️ Starting QA & Security Test Suite: Doctor Analytics & Patient Data Isolation (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;

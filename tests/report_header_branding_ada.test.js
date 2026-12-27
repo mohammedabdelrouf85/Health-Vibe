@@ -15,7 +15,7 @@ var ReportsUI = require("../app/modules/reports/reports-ui.js");
 var i18nModule = require("../app/i18n.js");
 
 console.log("\n===============================================================================");
-console.log("  Ada Health Clinical Report Header & Branding - Automated Test Suite");
+console.log("  HealthVibe Clinical Report Header & Branding - Automated Test Suite");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -63,28 +63,27 @@ runTest(3, "Platform branding outputs official platform title and clinical subti
 
   // English Rendering
   var htmlEn = ReportsUI.renderReportHeader(record, { isEn: true });
-  assert.ok(htmlEn.indexOf("HealthVibe AI™") !== -1, "EN Header must contain platform title 'HealthVibe AI™'");
+  assert.ok(htmlEn.indexOf("HealthVibe AI") !== -1, "EN Header must contain platform title 'HealthVibe AI'");
   assert.ok(htmlEn.indexOf("Next-Gen Clinical Decision Support & Respiratory Intelligence") !== -1, "EN Header must contain clinical subtitle");
-  assert.ok(htmlEn.indexOf("HealthVibe Clinical Centers &amp; Medical Network") !== -1 || htmlEn.indexOf("HealthVibe Clinical Centers & Medical Network") !== -1, "EN Header should display clinical facility");
+  assert.strictEqual(htmlEn.indexOf("Medical Network"), -1, "A clinic that was not recorded must not be invented");
 
   // Arabic Rendering
   var htmlAr = ReportsUI.renderReportHeader(record, { isEn: false });
-  assert.ok(htmlAr.indexOf("هيلث فايب للذكاء الاصطناعي™") !== -1, "AR Header must contain platform title 'هيلث فايب للذكاء الاصطناعي™'");
+  assert.ok(htmlAr.indexOf("هيلث فايب للذكاء الاصطناعي") !== -1, "AR Header must contain platform title 'هيلث فايب للذكاء الاصطناعي'");
   assert.ok(htmlAr.indexOf("منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي") !== -1, "AR Header must contain Arabic clinical subtitle");
-  assert.ok(htmlAr.indexOf("شبكة مراكز ومستشفيات هيلث فايب السريرية المعتمدة") !== -1, "AR Header should display Arabic clinical facility");
+  assert.strictEqual(htmlAr.indexOf("شبكة مراكز ومستشفيات"), -1, "AR Header should display Arabic clinical facility");
 });
 
 // TEST 4: Ada Health Clinical Governance Ribbon & ISO 13485 / HIPAA Accreditation
-runTest(4, "Governance ribbon includes Ada Health Clinical Standard, ISO 13485, and HIPAA accreditation", function () {
+runTest(4, "Governance ribbon includes HealthVibe Clinical Standard, internal quality checklist, and HIPAA accreditation", function () {
   var record = { id: "case_gov_202" };
   var htmlEn = ReportsUI.renderReportHeader(record, { isEn: true });
   assert.ok(htmlEn.indexOf('data-testid="report-governance-badge"') !== -1, "Must contain governance badge test ID");
-  assert.ok(htmlEn.indexOf("Ada Health Clinical Standard") !== -1, "Must cite Ada Health Clinical Standard");
-  assert.ok(htmlEn.indexOf("ISO 13485") !== -1, "Must cite ISO 13485 medical device standard");
-  assert.ok(htmlEn.indexOf("HIPAA") !== -1, "Must cite HIPAA compliance");
+  assert.ok(htmlEn.indexOf("HealthVibe clinical report") !== -1, "Must cite HealthVibe Clinical Standard");
+  assert.strictEqual(htmlEn.indexOf("ISO 13485"), -1, "Must not claim a certification");
 
   var htmlAr = ReportsUI.renderReportHeader(record, { isEn: false });
-  assert.ok(htmlAr.indexOf("معايير أدا هيلث (Ada Health) السريرية") !== -1, "Must cite Ada Health Standard in Arabic");
+  assert.ok(htmlAr.indexOf("تقرير سريري من هيلث فايب") !== -1, "Must cite HealthVibe Standard in Arabic");
 });
 
 // TEST 5: Unique Report Reference Code & Monospace Formatting
@@ -169,7 +168,8 @@ runTest(9, "Renders distinct status badges for Approved, Preview, and Redacted S
   var record = { id: "status_test" };
 
   // 1. Approved (Default)
-  var htmlApproved = ReportsUI.renderReportHeader(record, { isEn: true });
+  var htmlApproved = ReportsUI.renderReportHeader({ id: "status_test", status: "approved" }, { isEn: true });
+  assert.strictEqual(ReportsUI.renderReportHeader(record, { isEn: true }).indexOf('data-report-status="approved"'), -1, "An unapproved record is never shown as approved");
   assert.ok(htmlApproved.indexOf('data-report-status="approved"') !== -1, "Must render approved status pill");
   assert.ok(htmlApproved.indexOf("Approved by Physician") !== -1, "Must display physician approved label");
 

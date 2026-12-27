@@ -23,7 +23,7 @@
   // 1. CONSTANTS & STANDARDS
   // =========================================================================
 
-  var MIN_TOUCH_TARGET_SIZE = 48; // px (Kry & WCAG 2.5.5)
+  var MIN_TOUCH_TARGET_SIZE = 48; // px (HealthVibe & WCAG 2.5.5)
   var IDEAL_EMERGENCY_TARGET_SIZE = 56; // px
 
   var DYSPNEA_LEVELS = [
@@ -111,7 +111,7 @@
             <span class="kry-pulse-dot"></span>
             <strong>${isEn ? "Emergency Respiratory Protocol" : "بروتوكول الطوارئ التنفسية العاجلة"}</strong>
           </div>
-          <span class="kry-standard-pill">⭐ Kry™ Target Size ≥ 48px</span>
+          <span class="kry-standard-pill">⭐ HealthVibe Target Size ≥ 48px</span>
         </div>
         <p class="kry-emergency-sub">
           ${isEn ? "One-tap large touch controls designed for rapid access during acute breathlessness or tremors." : "عناصر تحكم كبيرة بنقرة واحدة لتسهيل الاتصال السريع عند الإجهاد التنفسي أو رجفة اليدين."}
@@ -194,7 +194,7 @@
       <div class="kry-quick-actions-section" role="region" aria-label="${isEn ? "Quick Patient Actions" : "الإجراءات السريعة للمريض"}">
         <div class="kry-section-heading">
           <h4 class="kry-heading-text">${isEn ? "Essential Patient Controls" : "عناصر التحكم الأساسية للمريض"}</h4>
-          <span class="kry-a11y-badge">♿ Kry Accessibility Standard</span>
+          <span class="kry-a11y-badge">♿ HealthVibe Accessibility Standard</span>
         </div>
         <div class="kry-actions-grid" role="group">
           ${buttonsHtml}
@@ -260,7 +260,7 @@
   }
 
   /**
-   * Complete showcase component integrating all Kry large touch elements.
+   * Complete showcase component integrating all HealthVibe large touch elements.
    */
   function renderKryTouchControlsShowcase(state, options) {
     var st = state || {};
@@ -275,7 +275,7 @@
         <div class="kry-banner-strip">
           <div class="kry-banner-branding">
             <span class="kry-banner-dot"></span>
-            <strong>Kry™ High-Accessibility Touch Interface</strong>
+            <strong>HealthVibe High-Accessibility Touch Interface</strong>
           </div>
           <div class="kry-badge-48px">
             <span>🛡️ Min Target 48×48px</span>

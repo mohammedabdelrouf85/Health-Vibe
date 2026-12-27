@@ -79,7 +79,7 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("\n===============================================================================");
-console.log(" Suite #92: One Medical™ Full History Export — Bilingual & Typographic Tests ");
+console.log(" Suite #92: HealthVibe Full History Export — Bilingual & Typographic Tests ");
 console.log("===============================================================================\n");
 
 function runTest(id, name, fn) {
@@ -111,7 +111,7 @@ runTest("ONEMED-BI-02", "English mode applies dir='ltr', lang='en', onemedical-e
   assert.ok(htmlEn.indexOf("onemedical-en") !== -1, "Must contain onemedical-en class");
   assert.ok(htmlEn.indexOf("Inter") !== -1, "Must include Inter font in inline styles");
   assert.ok(htmlEn.indexOf("text-align: left") !== -1, "Must align text to the left for LTR");
-  assert.ok(htmlEn.indexOf("One Medical™ Comprehensive Patient Health Summary") !== -1, "Must render English title");
+  assert.ok(htmlEn.indexOf("HealthVibe Comprehensive Patient Health Summary") !== -1, "Must render English title");
 });
 
 // Test 3: BiDi text isolation for MRN
@@ -144,7 +144,7 @@ runTest("ONEMED-BI-06", "BiDi isolation isolates SHA-256 cryptographic verificat
 });
 
 // Test 7: Translation catalog parity in app/i18n.js
-runTest("ONEMED-BI-07", "Translation catalog parity in app/i18n.js for all 15 One Medical Full History keys", function() {
+runTest("ONEMED-BI-07", "Translation catalog parity in app/i18n.js for all 15 HealthVibe Full History keys", function() {
   var ar = i18n.translations.ar.report;
   var en = i18n.translations.en.report;
 
@@ -197,12 +197,12 @@ runTest("ONEMED-BI-09", "External hospital intake notice and HL7 FHIR compliance
   var htmlAr = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: false });
   assert.ok(htmlAr.indexOf("إشعار التحويل الخارجي") !== -1, "Arabic notice must include header");
   assert.ok(htmlAr.indexOf("HL7 FHIR") !== -1, "Arabic notice must cite HL7 FHIR");
-  assert.ok(htmlAr.indexOf("ISO 27701") !== -1, "Arabic notice must cite ISO 27701");
+  assert.ok(htmlAr.indexOf("internal privacy checklist") !== -1, "Arabic notice must cite internal privacy checklist");
 
   var htmlEn = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: true });
   assert.ok(htmlEn.indexOf("External Hospital Intake Notice") !== -1, "English notice must include header");
   assert.ok(htmlEn.indexOf("HL7 FHIR") !== -1, "English notice must cite HL7 FHIR");
-  assert.ok(htmlEn.indexOf("ISO 27701") !== -1, "English notice must cite ISO 27701");
+  assert.ok(htmlEn.indexOf("internal privacy checklist") !== -1, "English notice must cite internal privacy checklist");
 });
 
 // Test 10: Backend HTML generation maintains identical bilingual typography

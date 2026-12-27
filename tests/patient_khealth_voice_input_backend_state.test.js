@@ -164,7 +164,7 @@ runTest("KH-VOI-STA-10: Audit trail logs initialize, retrieve, dictation, and pr
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  K Health Voice Input Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Voice Input Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

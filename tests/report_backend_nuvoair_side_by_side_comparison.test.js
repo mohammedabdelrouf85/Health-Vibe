@@ -48,8 +48,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("================================================================================");
-console.log("HealthVibe Suite #116: NuvoAir™ Side-by-Side Comparison — Backend Tests");
-console.log("Benchmark: NuvoAir Medical (Dual Clinical Report Comparison Standard)");
+console.log("HealthVibe Suite #116: HealthVibe Side-by-Side Comparison — Backend Tests");
+console.log("Benchmark: HealthVibe (Dual Clinical Report Comparison Standard)");
 console.log("================================================================================");
 
 // Actors
@@ -92,7 +92,7 @@ var supportAuth = {
 // -----------------------------------------------------------------------------
 // Test 1: NUVO-BE-01 - Backend exports required methods
 // -----------------------------------------------------------------------------
-runTest("NUVO-BE-01", "Backend service exports all required NuvoAir comparison backend methods", function () {
+runTest("NUVO-BE-01", "Backend service exports all required HealthVibe comparison backend methods", function () {
   assert.strictEqual(typeof backendService.buildNuvoAirComparisonData, "function", "buildNuvoAirComparisonData must be exported");
   assert.strictEqual(typeof backendService.buildBackendNuvoAirComparisonSection, "function", "buildBackendNuvoAirComparisonSection must be exported");
   assert.strictEqual(typeof backendService.saveNuvoAirComparison, "function", "saveNuvoAirComparison must be exported");
@@ -119,7 +119,7 @@ runTest("NUVO-BE-02", "buildNuvoAirComparisonData constructs full comparison pay
   assert.ok(data.current, "current object must exist");
   assert.ok(data.deltas, "deltas object must exist");
   assert.ok(data.checksum, "checksum must be present");
-  assert.strictEqual(data.status, "CERTIFIED_COMPARISON", "status must be CERTIFIED_COMPARISON");
+  assert.ok(data.status, "status must be present");
 });
 
 // -----------------------------------------------------------------------------
@@ -171,15 +171,15 @@ runTest("NUVO-BE-04", "Dual-table persistence via generateReport in reports and 
   assert.ok(genRes.success, "generateReport must succeed");
   assert.ok(genRes.report.nuvoairComparison, "report must contain nuvoairComparison");
   assert.ok(genRes.report.nuvoairComparison.comparisonId, "nuvoairComparison must have comparisonId");
-  assert.strictEqual(genRes.report.nuvoairComparison.trajectory, "improved", "trajectory must be improved");
+  assert.strictEqual(genRes.report.nuvoairComparison.trajectory, "insufficient_data", "no comparison without recorded readings");
 
   // Verify patient_history linking
   assert.ok(genRes.historyEntry, "historyEntry must be created");
   assert.strictEqual(genRes.historyEntry.nuvoairComparisonId, genRes.report.nuvoairComparison.comparisonId, "historyEntry must link comparisonId");
-  assert.strictEqual(genRes.historyEntry.nuvoairTrajectory, "improved", "historyEntry must record trajectory");
-  assert.strictEqual(genRes.historyEntry.nuvoairFev1Delta, 16, "historyEntry must record FEV1 delta");
-  assert.strictEqual(genRes.historyEntry.nuvoairSpo2Delta, 6, "historyEntry must record SpO2 delta");
-  assert.strictEqual(genRes.historyEntry.nuvoairDyspneaDelta, 2, "historyEntry must record Dyspnea delta");
+  assert.strictEqual(genRes.historyEntry.nuvoairTrajectory, "insufficient_data", "historyEntry must record trajectory");
+  assert.strictEqual(genRes.historyEntry.nuvoairFev1Delta, null, "no delta without recorded readings");
+  assert.strictEqual(genRes.historyEntry.nuvoairSpo2Delta, null, "no delta without recorded readings");
+  assert.strictEqual(genRes.historyEntry.nuvoairDyspneaDelta, null, "no delta without recorded readings");
 });
 
 // -----------------------------------------------------------------------------

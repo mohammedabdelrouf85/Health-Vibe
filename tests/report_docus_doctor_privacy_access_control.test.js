@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Docus AI Reviewing Doctor: Privacy & Access Control Tests');
+console.log('  HealthVibe Reviewing Doctor: Privacy & Access Control Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;

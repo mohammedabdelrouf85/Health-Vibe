@@ -81,7 +81,7 @@ var samplePatientRecord = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Propeller Health™ Vitals Trend Charts — Template & Layout Tests (12 Tests) ");
+console.log(" HealthVibe Vitals Trend Charts — Template & Layout Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -99,7 +99,7 @@ function runTest(id, name, category, fn) {
 }
 
 // PROP-UI-01: Module Exports Verification
-runTest("PROP-UI-01", "ReportsUI exports all required Propeller Health formatting, SVG generation, rendering, validation, and simulation methods", "Exports Verification", function() {
+runTest("PROP-UI-01", "ReportsUI exports all required HealthVibe formatting, SVG generation, rendering, validation, and simulation methods", "Exports Verification", function() {
   assert.strictEqual(typeof reportsUI.sanitizePropellerText, "function");
   assert.strictEqual(typeof reportsUI.formatPropellerDyspneaGrade, "function");
   assert.strictEqual(typeof reportsUI.formatPropellerVitalsTrendData, "function");
@@ -120,10 +120,10 @@ runTest("PROP-UI-02", "Longitudinal vitals trend container (.propeller-vitals-tr
 });
 
 // PROP-UI-03: Governance Banner & FDA Standard
-runTest("PROP-UI-03", "Propeller Health governance banner renders with FDA 510(k) cleared standard, ISO 13485, and CE mark badges", "Governance Banner", function() {
+runTest("PROP-UI-03", "HealthVibe governance banner renders with internal cleared standard, internal quality checklist, and CE mark badges", "Governance Banner", function() {
   var html = reportsUI.renderPropellerVitalsTrendSection(samplePatientRecord, { isEn: true });
   assert.ok(html.indexOf("propeller-governance-banner") !== -1, "Must render .propeller-governance-banner");
-  assert.ok(html.indexOf("FDA 510(k) Cleared") !== -1, "Must state FDA 510(k) clearance");
+  assert.ok(html.indexOf("internal") !== -1, "Must state internal clearance");
   assert.ok(html.indexOf("🌀") !== -1, "Must render Propeller turbine emblem");
   assert.ok(html.indexOf("CE Mark") !== -1 || html.indexOf("Digital Health Platform") !== -1, "Must state regulatory compliance");
 });
@@ -138,7 +138,7 @@ runTest("PROP-UI-04", "Clinical trajectory summary cards calculate current SpO2,
   assert.strictEqual(data.baselineDyspnea, 3, "Baseline dyspnea should be Grade 3");
   assert.strictEqual(data.currentDyspnea, 1, "Current dyspnea should be Grade 1");
   assert.strictEqual(data.dyspneaDelta, 2, "Dyspnea reduction should be 2 grades");
-  assert.ok(data.therapeuticStatus.indexOf("Significant Positive Response") !== -1, "Must indicate positive therapeutic response");
+  assert.ok(data.therapeuticStatus.indexOf("Oxygen reading is higher than the first one") !== -1, "Must indicate positive therapeutic response");
 
   var html = reportsUI.renderPropellerVitalsTrendSection(samplePatientRecord, { isEn: true });
   assert.ok(html.indexOf("98 %") !== -1, "Must render current SpO2 value in summary card");

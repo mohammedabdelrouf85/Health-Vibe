@@ -41,7 +41,7 @@ const DoctorService = require('../app/modules/doctor/doctor-service');
 
 console.log('================================================================================');
 console.log('🧪 HEALTH VIBE AI: DOCTOR REJECT & RE-ENTRY QA, SECURITY & RESEARCH TEST SUITE');
-console.log('   Clinical Scenarios, Patient Isolation, Security Gates & UI Controls (K Health)');
+console.log('   Clinical Scenarios, Patient Isolation, Security Gates & UI Controls (HealthVibe)');
 console.log('================================================================================\n');
 
 // Mock In-Memory Firestore Database
@@ -173,7 +173,7 @@ global.document = {
   // ─────────────────────────────────────────────────────────────────────────────
   // SECTION 1: CLINICAL RESEARCH USAGE SCENARIOS (K HEALTH PATTERN)
   // ─────────────────────────────────────────────────────────────────────────────
-  console.log('▶ SECTION 1: Clinical Research & Real-World Usage Scenarios (K Health Pattern) ...');
+  console.log('▶ SECTION 1: Clinical Research & Real-World Usage Scenarios (HealthVibe Pattern) ...');
   {
     const db = new MockFirestoreDb();
     const attendingDoctor = {

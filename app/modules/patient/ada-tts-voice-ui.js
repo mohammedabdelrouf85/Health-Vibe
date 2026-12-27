@@ -97,7 +97,7 @@
     if (lang === "en") {
       return {
         brandTag: "Voice Accessibility™",
-        mainTitle: "Ada Health™ Arabic & English Voice Reader (TTS)",
+        mainTitle: "HealthVibe Arabic & English Voice Reader (TTS)",
         mainSubtitle: "One-tap audio reading for medical questions, reports, and doctor recommendations",
         listenLabel: "Listen",
         stopLabel: "Stop",
@@ -112,12 +112,12 @@
         sampleHeading: "Medical Questions & Report Reader",
         voiceBadgeAr: "Arabic Voice (ar-EG)",
         voiceBadgeEn: "English Voice (en-US)",
-        footerNote: "Designed for low-vision, elderly, and low-literacy patients following Ada Health accessibility standards."
+        footerNote: "Designed for low-vision, elderly, and low-literacy patients following HealthVibe accessibility standards."
       };
     }
     return {
       brandTag: "سهولة الوصول الصوتي™",
-      mainTitle: "القارئ الصوتي الطبي باللغة العربية (Ada Health™ TTS)",
+      mainTitle: "القارئ الصوتي الطبي باللغة العربية (HealthVibe TTS)",
       mainSubtitle: "زر استماع صوتي واضح لقراءة الأسئلة الطبية والتقارير وتوصيات الطبيب بسهولة",
       listenLabel: "استمع",
       stopLabel: "إيقاف",
@@ -132,7 +132,7 @@
       sampleHeading: "قراءة الأسئلة والتقرير والتوصيات الطبية",
       voiceBadgeAr: "الصوت العربي (ar-EG)",
       voiceBadgeEn: "الصوت الإنجليزي (en-US)",
-      footerNote: "مصمم لضعاف البصر وكبار السن وغير القادرين على القراءة وفق معايير إتاحة Ada Health."
+      footerNote: "مصمم لضعاف البصر وكبار السن وغير القادرين على القراءة وفق معايير إتاحة HealthVibe."
     };
   }
 
@@ -589,7 +589,7 @@
       failures.push("POTENTIAL_XSS_DETECTED");
     }
 
-    if (html.indexOf("Ada Health") !== -1) {
+    if (html.indexOf("HealthVibe") !== -1) {
       checks.push("ADA_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_ADA_BRANDING");

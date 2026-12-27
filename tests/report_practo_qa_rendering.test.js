@@ -98,7 +98,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Practo Ray™ Chronic Medications — QA & Rendering Tests (14 Tests) ");
+console.log(" HealthVibe Chronic Medications — QA & Rendering Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;

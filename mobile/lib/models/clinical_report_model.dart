@@ -49,14 +49,14 @@ class ClinicalReportModel {
     this.asthmaCopd,
     this.recentInfection,
     this.patientNotes,
-    this.followUpTimeline = 'خلال 48 إلى 72 ساعة (48-72h)',
-    this.emergencyHotline = '937 / 911',
-    this.isClinicianApproved = true,
+    this.followUpTimeline = 'غير مسجل',
+    this.emergencyHotline = '123',
+    this.isClinicianApproved = false,
     this.actionSteps = const [
-      'ابدأ الخطة العلاجية والدوائية اليوم',
-      'سجل القياسات الحيوية اليومية في التطبيق',
-      'طبق بروتوكول الترطيب والراحة والنوم المرتفع',
-      'احجز موعد إعادة التقييم السريري خلال 48-72 ساعة',
+      'اقرأ خطة الطبيب واتبعها',
+      'انتبه لعلامات الخطر',
+      'احضر موعد المتابعة',
+      'لا تبدأ أو توقف أو تغيّر أي دواء بدون سؤال طبيبك',
     ],
     DateTime? approvedAt,
     this.verificationUrl,
@@ -125,9 +125,9 @@ class ClinicalReportModel {
           report['notes']?.toString(),
       followUpTimeline: report['followUpTime']?.toString() ??
           report['nextFollowUp']?.toString() ??
-          'خلال 48 إلى 72 ساعة (48-72h)',
-      emergencyHotline: report['emergencyHotline']?.toString() ?? '937 / 911',
-      isClinicianApproved: report['doctorReviewed'] != false && report['status'] != 'pending',
+          'غير مسجل',
+      emergencyHotline: report['emergencyHotline']?.toString() ?? '123',
+      isClinicianApproved: report['doctorReviewed'] == true || report['doctorApproved'] == true || report['status'] == 'approved' || report['approvedAt'] != null,
       approvedAt: report['approvedAt'] != null
           ? DateTime.tryParse(report['approvedAt'].toString()) ?? DateTime.now()
           : DateTime.now(),

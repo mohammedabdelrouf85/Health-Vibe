@@ -122,11 +122,11 @@ function runTest(testId, description, fn) {
 }
 
 console.log("\n===============================================================================");
-console.log(" HealthTag™ Verified Allergies Alert — Template & Layout Test Suite (12 Tests) ");
+console.log(" HealthVibe Verified Allergies Alert — Template & Layout Test Suite (12 Tests) ");
 console.log("===============================================================================\n");
 
 // HTAG-AL-01: Module exports verification
-runTest("HTAG-AL-01", "ReportsUI exports all required HealthTag allergies layout and formatting helpers", function() {
+runTest("HTAG-AL-01", "ReportsUI exports all required HealthVibe allergies layout and formatting helpers", function() {
   assert.strictEqual(typeof reportsUI.renderHealthTagAllergiesSection, "function");
   assert.strictEqual(typeof reportsUI.formatHealthTagAllergiesData, "function");
   assert.strictEqual(typeof reportsUI.formatHealthTagAllergySeverity, "function");
@@ -136,12 +136,12 @@ runTest("HTAG-AL-01", "ReportsUI exports all required HealthTag allergies layout
 });
 
 // HTAG-AL-02: Governance header banner & ISO 27001
-runTest("HTAG-AL-02", "Signature HealthTag governance header banner, ISO 27001 accreditation, and demographics strip", function() {
+runTest("HTAG-AL-02", "Signature HealthVibe governance header banner, no compliance claim, and demographics strip", function() {
   var html = reportsUI.renderHealthTagAllergiesSection(samplePatientWithAllergies, { isEn: false });
   assert.ok(html.indexOf("healthtag-allergies-section") !== -1, "Must contain main section container");
   assert.ok(html.indexOf("healthtag-allergy-governance-banner") !== -1, "Must contain governance banner");
-  assert.ok(html.indexOf("HealthTag™") !== -1, "Must contain HealthTag brand mark");
-  assert.ok(html.indexOf("ISO 27001") !== -1, "Must include ISO 27001 security accreditation");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "Must contain HealthVibe brand mark");
+  assert.ok(html.indexOf("HIPAA") === -1 && html.indexOf("Certified") === -1, "Must not claim an accreditation");
   assert.ok(html.indexOf("healthtag-allergy-patient-strip") !== -1, "Must include demographics quick-strip");
   assert.ok(html.indexOf("MRN-HTAG-88421") !== -1, "Must render patient MRN");
 });

@@ -112,7 +112,7 @@ runTest("OM-EMP-10: Automated Accessibility & Security audit scores 100% in AR &
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  One Medical Empty States UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Empty States UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

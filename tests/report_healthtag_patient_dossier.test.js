@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  HealthTag Clinical Patient Demographics & Dossier Block Tests');
+console.log('  HealthVibe Clinical Patient Demographics & Dossier Block Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -108,7 +108,7 @@ runTest('Formats Age and Date of Birth with bilingual localized strings', functi
   const htmlEn = reportsUI.renderHealthTagPatientDossier(record, { language: 'en' });
 
   assert(htmlAr.indexOf('29 سنة') !== -1, 'Must render Arabic age string');
-  assert(htmlAr.indexOf('1997') !== -1, 'Must render DOB year');
+  assert(/1997|١٩٩٧/.test(htmlAr), 'Must render DOB year');
   assert(htmlEn.indexOf('29 yrs') !== -1, 'Must render English age string');
   assert(htmlEn.indexOf('1997') !== -1, 'Must render English DOB year');
 });
@@ -140,7 +140,7 @@ runTest('Renders prominent blood group badge (🩸 O+, A+, etc.)', function () {
 });
 
 // Test 8: Masked emergency contact phone and HealthTag insurance coverage
-runTest('Renders masked emergency contact phone and HealthTag insurance coverage tag', function () {
+runTest('Renders masked emergency contact phone and HealthVibe insurance coverage tag', function () {
   const record = {
     patientName: 'عمر التميمي',
     phone: '+966 50 123 4567',
@@ -151,7 +151,7 @@ runTest('Renders masked emergency contact phone and HealthTag insurance coverage
 
   assert(html.indexOf('+966 50 123 4567') !== -1, 'Must display phone in LTR container');
   assert(html.indexOf('تأمين بوبا الذهبي') !== -1, 'Must display insurance coverage');
-  assert(html.indexOf('HealthTag™ Clinical Dossier') !== -1, 'Must display HealthTag authority tag');
+  assert(html.indexOf('HealthVibe Clinical Dossier') !== -1, 'Must display HealthVibe authority tag');
 });
 
 // Test 9: Medical allergy alerts (NKDA vs active alert)
@@ -162,7 +162,7 @@ runTest('Distinguishes between NKDA (clear) and active medical allergy alerts', 
   const clearHtml = reportsUI.renderHealthTagPatientDossier(clearRecord, { language: 'ar' });
   const allergicHtml = reportsUI.renderHealthTagPatientDossier(allergicRecord, { language: 'ar' });
 
-  assert(clearHtml.indexOf('لا توجد حساسيات دوائية مسجلة') !== -1 || clearHtml.indexOf('NKDA') !== -1);
+  assert(clearHtml.indexOf('الحساسية غير مسجلة') !== -1 && clearHtml.indexOf('NKDA') === -1);
   assert(allergicHtml.indexOf('⚠️') !== -1, 'Must show alert triangle for active allergies');
   assert(allergicHtml.indexOf('حساسية شديدة من البنسلين') !== -1, 'Must display specific allergen');
   assert(allergicHtml.indexOf('allergy-alert') !== -1, 'Must apply allergy-alert class');

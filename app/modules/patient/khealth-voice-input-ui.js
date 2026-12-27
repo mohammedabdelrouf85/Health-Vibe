@@ -99,7 +99,7 @@
     if (lang === "en") {
       return {
         brandTag: "Voice Intake™",
-        mainTitle: "K Health™ Egyptian Arabic Voice Symptom Input",
+        mainTitle: "HealthVibe Egyptian Arabic Voice Symptom Input",
         mainSubtitle: "Speak naturally in Egyptian Arabic or English to transcribe symptoms and auto-select form options",
         micStartLabel: "Tap to Speak",
         micStopLabel: "Stop Recording",
@@ -119,7 +119,7 @@
     }
     return {
       brandTag: "إدخال صوتي™",
-      mainTitle: "إدخال الأعراض بالصوت باللهجة المصرية (K Health™ Voice)",
+      mainTitle: "إدخال الأعراض بالصوت باللهجة المصرية (HealthVibe Voice)",
       mainSubtitle: "احكي أعراضك بطبيعتك بالعامية المصرية لتحويل كلامك لنص وتحديد الخيارات المقابلة تلقائياً",
       micStartLabel: "اضغط واتكلم",
       micStopLabel: "إيقاف التسجيل",
@@ -523,7 +523,7 @@
       failures.push("POTENTIAL_XSS_DETECTED");
     }
 
-    if (html.indexOf("K Health") !== -1) {
+    if (html.indexOf("HealthVibe") !== -1) {
       checks.push("KHEALTH_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_KHEALTH_BRANDING");

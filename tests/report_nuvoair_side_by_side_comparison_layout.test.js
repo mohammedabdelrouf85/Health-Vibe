@@ -67,8 +67,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("================================================================================");
-console.log("HealthVibe Suite #115: NuvoAir™ Side-by-Side Comparison Layout Tests");
-console.log("Benchmark: NuvoAir Medical (Longitudinal Respiratory Assessment Standard)");
+console.log("HealthVibe Suite #115: HealthVibe Side-by-Side Comparison Layout Tests");
+console.log("Benchmark: HealthVibe (Longitudinal Respiratory Assessment Standard)");
 console.log("================================================================================");
 
 // Sample Comparison Test Data
@@ -99,7 +99,7 @@ var mockNuvoAirComparisonData = {
 // -----------------------------------------------------------------------------
 // Test 1: NUVO-CMP-01 - ReportsUI and Backend export all required methods
 // -----------------------------------------------------------------------------
-runTest("NUVO-CMP-01", "ReportsUI and Backend export all required NuvoAir comparison methods", function () {
+runTest("NUVO-CMP-01", "ReportsUI and Backend export all required HealthVibe comparison methods", function () {
   assert.strictEqual(typeof reportsUI.renderNuvoAirComparisonSection, "function", "renderNuvoAirComparisonSection must be exported");
   assert.strictEqual(typeof reportsUI.validateNuvoAirComparisonSection, "function", "validateNuvoAirComparisonSection must be exported");
   assert.strictEqual(typeof reportsUI.simulateNuvoAirComparisonPlatformRendering, "function", "simulateNuvoAirComparisonPlatformRendering must be exported");
@@ -113,13 +113,13 @@ runTest("NUVO-CMP-01", "ReportsUI and Backend export all required NuvoAir compar
 // -----------------------------------------------------------------------------
 // Test 2: NUVO-CMP-02 - Container with NuvoAir teal branding, logo badge, and hero
 // -----------------------------------------------------------------------------
-runTest("NUVO-CMP-02", "Renders container (.nuvoair-comparison-section) with NuvoAir teal branding, logo badge, and hero header", function () {
+runTest("NUVO-CMP-02", "Renders container (.nuvoair-comparison-section) with HealthVibe teal branding, logo badge, and hero header", function () {
   var htmlAr = reportsUI.renderNuvoAirComparisonSection(mockNuvoAirComparisonData, { isEn: false });
   assert.ok(htmlAr.indexOf('class="nuvoair-comparison-section nuvoair-comparison-ar"') !== -1, "Should have Arabic comparison section class");
   assert.ok(htmlAr.indexOf('dir="rtl"') !== -1, "Should have RTL direction");
   assert.ok(htmlAr.indexOf('data-testid="nuvoair-comparison-hero"') !== -1, "Should have hero container");
   assert.ok(htmlAr.indexOf('data-testid="nuvoair-logo-badge"') !== -1, "Should have logo badge");
-  assert.ok(htmlAr.indexOf("NuvoAir™ Medical") !== -1, "Should contain NuvoAir brand name");
+  assert.ok(htmlAr.indexOf("HealthVibe Medical") !== -1, "Should contain HealthVibe brand name");
   assert.ok(htmlAr.indexOf("مقارنة التقارير السريرية جنباً إلى جنب") !== -1, "Should have Arabic title");
 
   var htmlEn = reportsUI.renderNuvoAirComparisonSection(mockNuvoAirComparisonData, { isEn: true });
@@ -146,7 +146,7 @@ runTest("NUVO-CMP-03", "Clinical trajectory pill (.nuvoair-trajectory-pill) dyna
   var htmlStable = reportsUI.renderNuvoAirComparisonSection(stableData, { isEn: true });
   assert.ok(htmlStable.indexOf('class="nuvoair-trajectory-pill stable"') !== -1, "Should have stable pill class");
   assert.ok(htmlStable.indexOf("⚖️") !== -1, "Should have stable scale icon");
-  assert.ok(htmlStable.indexOf("Clinical Stability & Maintenance") !== -1, "Should state stable trajectory in EN");
+  assert.ok(htmlStable.indexOf("Readings unchanged") !== -1, "Should state stable trajectory in EN");
 
   // 3. Deteriorated trajectory
   var detData = {
@@ -156,7 +156,7 @@ runTest("NUVO-CMP-03", "Clinical trajectory pill (.nuvoair-trajectory-pill) dyna
   var htmlDet = reportsUI.renderNuvoAirComparisonSection(detData, { isEn: true });
   assert.ok(htmlDet.indexOf('class="nuvoair-trajectory-pill deteriorated"') !== -1, "Should have deteriorated pill class");
   assert.ok(htmlDet.indexOf("⚠️") !== -1, "Should have warning icon");
-  assert.ok(htmlDet.indexOf("Deterioration Noted") !== -1, "Should state clinical deterioration in EN");
+  assert.ok(htmlDet.indexOf("Readings declined") !== -1, "Should state clinical deterioration in EN");
 });
 
 // -----------------------------------------------------------------------------

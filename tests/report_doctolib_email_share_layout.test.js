@@ -26,7 +26,7 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("==================================================");
-console.log("Suite #75: Doctolib™ Email Notification & Encrypted Dispatch Layout");
+console.log("Suite #75: HealthVibe Email Notification & Encrypted Dispatch Layout");
 console.log("==================================================");
 
 // Test 1: Module exports verification
@@ -37,7 +37,7 @@ try {
   assert.strictEqual(typeof ReportsUI.validateDoctolibEmailShareSection, "function", "validateDoctolibEmailShareSection must be exported");
   assert.strictEqual(typeof ReportsUI.simulateDoctolibEmailPlatformRendering, "function", "simulateDoctolibEmailPlatformRendering must be exported");
 
-  console.log("✓ Test 1 Passed: Doctolib UI methods successfully exported.");
+  console.log("✓ Test 1 Passed: HealthVibe UI methods successfully exported.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 1 Failed:", e.message);
@@ -50,12 +50,12 @@ try {
 
   assert.ok(htmlAr.indexOf("doctolib-header-banner") !== -1, "AR banner must have doctolib-header-banner class");
   assert.ok(htmlAr.indexOf("doctolib-governance-badge") !== -1, "AR banner must have governance badge");
-  assert.ok(htmlAr.indexOf("Doctolib") !== -1 || htmlAr.indexOf("دوكتوليب") !== -1, "AR must include Doctolib branding");
+  assert.ok(htmlAr.indexOf("HealthVibe") !== -1 || htmlAr.indexOf("هيلث فايب") !== -1, "AR must include HealthVibe branding");
 
   assert.ok(htmlEn.indexOf("doctolib-header-banner") !== -1, "EN banner must have doctolib-header-banner class");
-  assert.ok(htmlEn.indexOf("Doctolib™ Secure Clinical Dispatch") !== -1, "EN banner must reference Doctolib Standard");
+  assert.ok(htmlEn.indexOf("HealthVibe Secure Clinical Dispatch") !== -1, "EN banner must reference HealthVibe Standard");
 
-  console.log("✓ Test 2 Passed: Governance banner and Doctolib accreditation verified.");
+  console.log("✓ Test 2 Passed: Governance banner and HealthVibe accreditation verified.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 2 Failed:", e.message);
@@ -97,7 +97,7 @@ try {
 
   assert.ok(html.indexOf("doctolib-zero-phi-notice") !== -1, "Zero-PHI notice element must exist");
   assert.ok(html.indexOf("Zero-PHI") !== -1, "Zero-PHI label must be present");
-  assert.ok(html.indexOf("GDPR") !== -1 || html.indexOf("HIPAA") !== -1, "Notice must reference GDPR/HIPAA privacy standard");
+  assert.ok(html.indexOf("GDPR") === -1 && html.indexOf("HIPAA") === -1, "Notice must not claim GDPR/HIPAA compliance");
 
   console.log("✓ Test 5 Passed: Zero-PHI in-transit compliance notice verified.");
   testsPassed++;

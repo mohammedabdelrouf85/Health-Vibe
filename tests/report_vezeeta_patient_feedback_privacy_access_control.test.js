@@ -46,8 +46,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #113: Vezeeta™ Patient Feedback — Privacy & Access Control Tests ");
-console.log(" Benchmark: Vezeeta | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #113: HealthVibe Patient Feedback — Privacy & Access Control Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Setup Test Mock Data

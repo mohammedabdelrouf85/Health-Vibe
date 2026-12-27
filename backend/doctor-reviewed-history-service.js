@@ -7,7 +7,7 @@
  * 2. Multi-Field Bilingual Deep Search (Patient Name AR/EN, MRN, National ID, Diagnosis, Rx, Recs)
  * 3. Multi-Dimension Filtering (Date Periods: Today, Week, Month; Clinical Risk: Urgent, High, Normal)
  * 4. Clinical Sorting (Newest, Oldest, Lowest SpO2, Patient Name A-Z)
- * 5. Summary Metrics / KPI Strip (Total Certified, Today, Critical Triage, 100% Digital Seal)
+ * 5. Summary Metrics / KPI Strip (Total Certified, Today, Critical Triage, Digital Seal)
  * 6. Zero-Trust Cross-Doctor Data Isolation & Sandbox Partitioning
  * 7. Certified PDF Preview & Clinical Document Sheet Data Generation
  * 8. Authoritative Enterprise Audit Trail Logging (DOCTOR_REVIEWED_HISTORY_ACCESSED, DOCTOR_REVIEWED_CASE_VIEWED, DOCTOR_ARCHIVED_REPORT_PDF_ACCESSED)
@@ -98,13 +98,13 @@ function calculateReviewedArchiveKpi(cases = []) {
       criticalCount++;
     }
 
-    if (c.signatureSeal || c.signatureHash || c.doctorApproved || c.status === 'approved') {
+    if (c.signatureSeal || c.signatureHash) {
       sealedCount++;
     }
   });
 
   const totalCertified = cases.length;
-  const sealedRate = totalCertified > 0 ? Math.round((sealedCount / totalCertified) * 100) : 100;
+  const sealedRate = totalCertified > 0 ? Math.round((sealedCount / totalCertified) * 100) : 0;
 
   return {
     totalCertified,
@@ -281,13 +281,13 @@ function getArchivedCasePdfData(caseRecord, options = {}) {
   const o2 = getCaseOxygen(caseRecord);
 
   const doctorName = (doctorIdentity && doctorIdentity.name) ||
-    caseRecord.doctorName || caseRecord.approvingDoctorName || (isEn ? 'Dr. Verified Physician' : 'د. طبيب معتمد وموثق');
+    caseRecord.doctorName || caseRecord.approvingDoctorName || (isEn ? 'Not recorded' : 'غير مسجل');
   const specialty = (doctorIdentity && doctorIdentity.specialty) ||
-    caseRecord.doctorSpecialty || caseRecord.specialty || (isEn ? 'Pulmonary & Critical Care' : 'أمراض الصدر والعناية المركزة');
+    caseRecord.doctorSpecialty || caseRecord.specialty || (isEn ? 'Not recorded' : 'غير مسجل');
   const licenseNumber = (doctorIdentity && doctorIdentity.licenseNumber) ||
-    caseRecord.doctorLicense || caseRecord.licenseNumber || 'EGY-MED-VERIFIED';
+    caseRecord.doctorLicense || caseRecord.licenseNumber || (isEn ? 'Not recorded' : 'غير مسجل');
   const clinic = (doctorIdentity && doctorIdentity.clinic) ||
-    caseRecord.clinicName || caseRecord.clinic || 'Health Vibe Clinical Center';
+    caseRecord.clinicName || caseRecord.clinic || (isEn ? 'Not recorded' : 'غير مسجل');
 
   return {
     caseId: id,
@@ -295,7 +295,7 @@ function getArchivedCasePdfData(caseRecord, options = {}) {
     documentTitle: isEn ? 'Certified Medical Report & Clinical Evaluation' : 'التقرير الطبي السريري المعتمد',
     clinicHeader: {
       brand: 'HealthVibes Telemedicine & Clinical Diagnostics',
-      tagline: isEn ? 'Certified Pulmonary & Emergency Triage Network' : 'الشبكة المعتمدة للرعاية التنفسية والتشخيص السريري',
+      tagline: isEn ? 'Clinical decision support for doctors' : 'منصة دعم القرار السريري للأطباء',
       governance: 'HEALTH VIBE AI • CLINICAL GOVERNANCE',
       officialJurisdiction: 'OFFICIAL MEDICAL SEAL'
     },
@@ -328,11 +328,11 @@ function getArchivedCasePdfData(caseRecord, options = {}) {
         specialty,
         licenseNumber,
         clinic,
-        verificationBadge: isEn ? 'Certified & Verified Syndicate Physician' : 'طبيب معتمد وموثق من نقابة الأطباء'
+        verificationBadge: isEn ? 'Approved by the attending doctor' : 'معتمد من الطبيب المعالج'
       },
       digitalSignature: {
         hash: sigHash,
-        algorithm: 'HMAC-SHA256',
+        algorithm: 'SHA-256',
         signedAt: approvedAt,
         style: caseRecord.signatureStyle || 'calligraphy'
       },
@@ -392,7 +392,7 @@ async function recordReviewedHistoryAudit(db, params = {}) {
     clinicId,
     details: {
       doctorId,
-      doctorName: doctorIdentity.name || 'Verified Physician',
+      doctorName: doctorIdentity.name || null,
       licenseNumber: doctorIdentity.licenseNumber || null,
       specialty: doctorIdentity.specialty || null,
       searchQuery: search ? String(search).trim() : null,

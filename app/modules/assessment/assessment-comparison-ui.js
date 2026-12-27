@@ -183,7 +183,7 @@
               </p>
             </div>
           </div>
-          <button type="button" class="soft-button" style="border-radius: 50%; width: 34px; height: 34px; padding: 0; font-size: 16px; cursor: pointer;" onclick="HealthVibes.AssessmentComparisonUI.closeComparisonModal()">✕</button>
+          <button type="button" class="soft-button" style="border-radius: 50%; width: 34px; height: 34px; padding: 0; font-size: 16px; cursor: pointer;" onclick="HealthVibes.AssessmentComparisonUI.closeComparisonModal()" aria-label="${isEn ? 'Close comparison modal' : 'إغلاق نافذة المقارنة'}">✕</button>
         </div>
 
         <div id="comparisonLoadingState" style="text-align: center; padding: 50px 20px;">
@@ -402,7 +402,7 @@
           const color = isFavorable ? "#16a34a" : "#dc2626";
           const bg = isFavorable ? "rgba(22, 163, 74, 0.1)" : "rgba(239, 68, 68, 0.1)";
           deltaBadge = `<span class="pill" style="background: ${bg}; color: ${color}; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 6px;">
-            ${sign}${deltaObj.delta} ${unit} (${isEn ? deltaObj.direction : (isFavorable ? 'تحسن' : 'تراجع')})
+            <bdi class="bidi-isolate">${sign}${deltaObj.delta} ${unit}</bdi> (${isEn ? deltaObj.direction : (isFavorable ? 'تحسن' : 'تراجع')})
           </span>`;
         }
 
@@ -416,10 +416,10 @@
               <small style="color: var(--muted); font-size: 11px;">${isEn ? 'Unit: ' : 'الوحدة: '}<strong>${unit}</strong></small>
             </td>
             <td style="padding: 12px 14px; font-weight: 700; color: var(--teal, #0d9488);">
-              ${curVal}
+              <bdi class="bidi-isolate">${curVal}</bdi>
             </td>
             <td style="padding: 12px 14px; color: var(--muted);">
-              ${prevVal}
+              <bdi class="bidi-isolate">${prevVal}</bdi>
             </td>
             <td style="padding: 12px 14px;">
               ${deltaBadge}
@@ -507,7 +507,7 @@
             </div>
             <div style="font-size: 11.5px; color: var(--muted);">
               ${isEn ? "Attending Physician: " : "الطبيب المعالج: "}
-              <strong>${latest?.assignedDoctorName || latest?.reviewedBy || (isEn ? "Dr. Attending" : "طبيب الرعاية")}</strong>
+              <strong>${latest?.assignedDoctorName || latest?.reviewedBy || (isEn ? "Not provided" : "غير محدد")}</strong>
             </div>
           </div>
 
@@ -600,7 +600,7 @@
                     • ${isEn ? "Interval: " : "التكرار: "}${p.interval || "24h"}
                   </div>
                   <div style="font-size: 11.5px; color: var(--teal); margin-top: 2px;">
-                    👨‍⚕️ ${isEn ? "Approving Doctor: " : "الطبيب المعتمد: "}${p.doctorName || "Dr. Attending"}
+                    👨‍⚕️ ${isEn ? "Approving Doctor: " : "الطبيب المعتمد: "}${p.doctorName || (isEn ? "Not provided" : "غير محدد")}
                   </div>
                 </div>
                 <div>
@@ -770,7 +770,7 @@
           interval,
           priority,
           instructions,
-          doctorName: user?.displayName || user?.email || "Attending Physician"
+          doctorName: user?.displayName || user?.email || null
         })
       });
 

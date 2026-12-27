@@ -92,7 +92,7 @@
     if (lang === "en") {
       return {
         brandTag: "Unified Inbox™",
-        mainTitle: "Practo™ In-App Notification Center",
+        mainTitle: "HealthVibe In-App Notification Center",
         mainSubtitle: "Doctor review updates, follow-up appointments, and newly released reports in one place",
         bellLabel: "Notifications",
         markAllReadBtn: "Mark All Read",
@@ -101,12 +101,12 @@
         emptyState: "No notifications in this category yet.",
         newBadge: "New",
         closePanelBtn: "Close",
-        footerNote: "Real-time clinical alerts following Practo patient engagement standards."
+        footerNote: "Real-time clinical alerts following HealthVibe patient engagement standards."
       };
     }
     return {
       brandTag: "إشعارات موحدة™",
-      mainTitle: "لوحة الإشعارات الموحدة داخل التطبيق (Practo™)",
+      mainTitle: "لوحة الإشعارات الموحدة داخل التطبيق (HealthVibe)",
       mainSubtitle: "تحديثات مراجعة الطبيب ومواعيد المتابعة والتقارير الجديدة في مكان واحد",
       bellLabel: "التنبيهات",
       markAllReadBtn: "تحديد الكل كمقروء",
@@ -115,7 +115,7 @@
       emptyState: "لا توجد إشعارات في هذا التصنيف حالياً.",
       newBadge: "جديد",
       closePanelBtn: "إغلاق",
-      footerNote: "تنبيهات سريرية فورية وفق معايير Practo لتجربة المريض."
+      footerNote: "تنبيهات سريرية فورية وفق معايير HealthVibe لتجربة المريض."
     };
   }
 
@@ -446,7 +446,7 @@
       failures.push("POTENTIAL_XSS_DETECTED");
     }
 
-    if (html.indexOf("Practo") !== -1) {
+    if (html.indexOf("HealthVibe") !== -1) {
       checks.push("PRACTO_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_PRACTO_BRANDING");

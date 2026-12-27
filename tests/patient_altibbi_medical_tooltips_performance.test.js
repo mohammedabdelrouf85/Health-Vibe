@@ -148,7 +148,7 @@ runTest("ALTI-TIP-PRF-12: Continuous stress load test (500 full render + audit c
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi Medical Tooltips Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Medical Tooltips Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

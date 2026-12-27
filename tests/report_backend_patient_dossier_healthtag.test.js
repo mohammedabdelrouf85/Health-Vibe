@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  HealthTag Patient Dossier Backend Generation & Dual-Table Security Tests');
+console.log('  HealthVibe Patient Dossier Backend Generation & Dual-Table Security Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -51,7 +51,7 @@ const doctorAuth = {
 };
 
 // Test 1: generateReport embeds complete HealthTag patient dossier metadata
-runTest('generateReport embeds complete HealthTag patient dossier metadata', function () {
+runTest('generateReport embeds complete HealthVibe patient dossier metadata', function () {
   const caseData = {
     id: 'case_ht_001',
     patientId: 'pat_omar_101',
@@ -64,7 +64,8 @@ runTest('generateReport embeds complete HealthTag patient dossier metadata', fun
     dateOfBirth: '1980-04-12',
     phone: '+966 50 123 4567',
     insurance: 'تأمين بوبا الذهبي • Bupa Gold',
-    allergies: 'حساسية البنسلين'
+    allergies: 'حساسية البنسلين',
+    identityVerified: true
   };
 
   const res = reportService.generateReport(caseData, doctorAuth);
@@ -138,7 +139,7 @@ runTest('Standalone HTML report documentHtml embeds .healthtag-patient-card mark
   const html = res.report.documentHtml;
 
   assert(html.indexOf('healthtag-patient-card') !== -1, 'Must contain healthtag-patient-card container');
-  assert(html.indexOf('HealthTag™ Clinical Dossier') !== -1, 'Must contain HealthTag brand title');
+  assert(html.indexOf('HealthVibe Clinical Dossier') !== -1, 'Must contain HealthVibe brand title');
   assert(html.indexOf('1088776655') !== -1, 'Must contain National ID in HTML');
   assert(html.indexOf('A+') !== -1, 'Must contain Blood Group in HTML');
   assert(html.indexOf('healthtag-fields-grid') !== -1, 'Must contain structured fields grid');
@@ -185,7 +186,7 @@ runTest('Dual-table atomic linking: patient_history table stores patientDossierS
   assert.strictEqual(milestone.nationalId, '1044332211');
   assert.strictEqual(milestone.bloodGroup, 'B+');
   assert(milestone.patientDossierSummary, 'Must contain patientDossierSummary');
-  assert.strictEqual(milestone.patientDossierSummary.standard, 'HealthTag');
+  assert.strictEqual(milestone.patientDossierSummary.standard, 'HealthVibe');
 });
 
 // Test 7: Cryptographic checksum binds National ID & MRN, detecting demographic tampering
@@ -270,7 +271,7 @@ runTest('Cross-patient boundary defense rejects unauthorized patient access', fu
 });
 
 // Test 10: Reverse query and timeline verification
-runTest('getPatientHistoryReports returns full timeline with HealthTag demographics', function () {
+runTest('getPatientHistoryReports returns full timeline with HealthVibe demographics', function () {
   const patientId = 'pat_timeline_110';
   const case1 = { id: 'case_ht_110a', patientId: patientId, patientName: 'نادية إبراهيم', nationalId: '1011223344', bloodGroup: 'AB+' };
   const case2 = { id: 'case_ht_110b', patientId: patientId, patientName: 'نادية إبراهيم', nationalId: '1011223344', bloodGroup: 'AB+' };

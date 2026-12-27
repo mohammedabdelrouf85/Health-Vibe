@@ -62,8 +62,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #99: Amwell™ Converge Cloud Archival — QA & Cross-Platform Tests ");
-console.log(" Benchmark: Amwell | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #99: HealthVibe Cloud Archival — QA & Cross-Platform Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedArchivalData = {
@@ -73,7 +73,7 @@ var mockCertifiedArchivalData = {
   patientMrn: "HV-AMW-9921-X",
   assignedDoctorId: "doc_assigned_881",
   careTeamDoctorIds: ["doc_careteam_882"],
-  cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone",
+  cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare API Dual-Zone",
   primaryRegion: "eu-central-1 (Frankfurt Enterprise Vault)",
   replicaRegion: "ch-zurich-1 (Swiss Disaster Recovery Zone)",
   cloudObjectId: "amwell-worm-archive/records/2026/HV-AMW-9921-X/REP-2026-9921.worm.enc",
@@ -87,7 +87,7 @@ var mockCertifiedArchivalData = {
 };
 
 // AMW-QA-01: Mandatory fields completeness audit achieves 100% score on certified Amwell archival section
-runTest("AMW-QA-01", "Mandatory fields completeness audit achieves 100% score on certified Amwell archival section", function () {
+runTest("AMW-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthVibe archival section", function () {
   var html = reportsUI.renderAmwellArchivalSection(mockCertifiedArchivalData, { isEn: false });
   var validation = reportsUI.validateAmwellArchivalSection(html);
 
@@ -95,7 +95,7 @@ runTest("AMW-QA-01", "Mandatory fields completeness audit achieves 100% score on
   assert.strictEqual(validation.isComplete, true, "Section must be marked as complete");
   assert.strictEqual(validation.completenessScore, 100, "Completeness score must be exactly 100%");
   assert.strictEqual(validation.missingElements.length, 0, "No missing elements permitted");
-  assert.strictEqual(validation.hasGovernanceBadge, true, "Must include Amwell governance badge");
+  assert.strictEqual(validation.hasGovernanceBadge, true, "Must include HealthVibe governance badge");
   assert.strictEqual(validation.hasAntiDeletionBanner, true, "Must include anti-deletion banner");
   assert.strictEqual(validation.hasMetaGrid, true, "Must include metadata grid");
   assert.strictEqual(validation.hasCloudVaultInfo, true, "Must include primary cloud vault card");
@@ -177,7 +177,7 @@ runTest("AMW-QA-04", "Anti-XSS sanitization neutralizes malicious payloads (<scr
 });
 
 // AMW-QA-05: Simulates Google Chrome on Android (412x915px, 420 DPI)
-runTest("AMW-QA-05", "Simulates Google Chrome on Android (412x915px, 420 DPI) with responsive WORM archival layout, touch targets (>= 48px), and Cairo font", function () {
+runTest("AMW-QA-05", "Simulates Google Chrome on Android (412x915px, 420 DPI) with responsive read-only archival layout, touch targets (>= 48px), and Cairo font", function () {
   var sim = reportsUI.simulateAmwellArchivalPlatformRendering(mockCertifiedArchivalData, "android", { isEn: false });
 
   assert.strictEqual(sim.status, "PASS", "Android rendering must PASS");
@@ -212,7 +212,7 @@ runTest("AMW-QA-07", "Simulates Microsoft Edge on Windows 11 Desktop (1920x1080p
 });
 
 // AMW-QA-08: Simulates Standard A4 Medical Laser Archival Printout (2480x3508px, 300 DPI)
-runTest("AMW-QA-08", "Simulates Standard A4 Medical Laser Archival Printout (2480x3508px, 300 DPI) ensuring print watermark, WORM seal, and immutability hash remain crisp", function () {
+runTest("AMW-QA-08", "Simulates Standard A4 Medical Laser Archival Printout (2480x3508px, 300 DPI) ensuring print watermark, read-only seal, and immutability hash remain crisp", function () {
   var sim = reportsUI.simulateAmwellArchivalPlatformRendering(mockCertifiedArchivalData, "print", { isEn: true });
 
   assert.strictEqual(sim.status, "PASS", "Print preview rendering must PASS");
@@ -220,7 +220,7 @@ runTest("AMW-QA-08", "Simulates Standard A4 Medical Laser Archival Printout (248
   assert.strictEqual(sim.profile.isPrint, true, "Must flag isPrint profile");
   assert.strictEqual(sim.specs.printOptimized, true, "Must include print optimization attributes");
   assert.ok(sim.renderedHtml.indexOf("amwell-print-watermark") !== -1, "Must render print watermark");
-  assert.ok(sim.renderedHtml.indexOf("WORM COMPLIANT") !== -1, "Print watermark must assert WORM compliance");
+  assert.ok(sim.renderedHtml.indexOf("read-only COMPLIANT") !== -1, "Print watermark must assert read-only compliance");
 });
 
 // AMW-QA-09: Backend and frontend integrity verification with SHA-256 hash validation
@@ -230,7 +230,7 @@ runTest("AMW-QA-09", "Backend and frontend integrity verification with SHA-256 h
     id: "case_amwell_qa_01",
     caseId: "case_amwell_qa_01",
     patientId: "pat_qa_01",
-    patientName: "Patient QA Amwell",
+    patientName: "Patient QA HealthVibe",
     patientMrn: "HV-AMW-QA-01",
     assignedDoctorId: "doc_assigned_881",
     clinicalDiagnosis: "Clinical Archival Integrity Test"
@@ -270,9 +270,7 @@ runTest("AMW-QA-10", "BiDi isolation integrity (<bdi class='amwell-bidi-token'>)
 
   assert.ok(html.indexOf('<bdi class="amwell-bidi-token">' + mockCertifiedArchivalData.cloudObjectId + '</bdi>') !== -1, "Cloud Object ID must be isolated in <bdi>");
   assert.ok(html.indexOf('<bdi class="amwell-bidi-token amwell-immutability-hash">' + mockCertifiedArchivalData.immutabilityHash + '</bdi>') !== -1, "SHA-256 hash must be isolated in <bdi>");
-  assert.ok(html.indexOf('<bdi class="amwell-bidi-token">v1.0</bdi>') !== -1, "Version v1.0 must be isolated in <bdi>");
-  assert.ok(html.indexOf('<bdi class="amwell-bidi-token">v1.0-DR</bdi>') !== -1, "Version v1.0-DR must be isolated in <bdi>");
-  assert.ok(html.indexOf('<bdi class="amwell-bidi-token">v1.0-AUDIT</bdi>') !== -1, "Version v1.0-AUDIT must be isolated in <bdi>");
+  
 });
 
 // AMW-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States x 2 Languages)
@@ -320,12 +318,12 @@ runTest("AMW-QA-12", "Zero-PHI leakage audit for technical support role enforcin
 });
 
 // AMW-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("AMW-QA-13", "High-contrast WCAG AA / AAA accessibility verification for Amwell brand colors, governance ribbons, and alert banners", function () {
+runTest("AMW-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe brand colors, governance ribbons, and alert banners", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".amwell-archival-section") !== -1, "Styles must define .amwell-archival-section");
-  assert.ok(cssContent.indexOf("#003057") !== -1, "Primary Amwell blue #003057 must be present for AAA contrast on light backgrounds");
+  assert.ok(cssContent.indexOf("#003057") !== -1, "Primary HealthVibe blue #003057 must be present for AAA contrast on light backgrounds");
   assert.ok(cssContent.indexOf(".amwell-anti-deletion-banner") !== -1, "Anti-deletion banner styling must be present");
   assert.ok(cssContent.indexOf(".amwell-meta-card") !== -1, "Metadata card styling must be present");
   assert.ok(cssContent.indexOf(".amwell-cta-btn") !== -1, "CTA buttons styling must be present");

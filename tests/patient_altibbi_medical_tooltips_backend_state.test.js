@@ -156,7 +156,7 @@ runTest("ALTI-TIP-STA-10: Audit trail logs view, bookmark, and preference events
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi Medical Tooltips Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Medical Tooltips Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

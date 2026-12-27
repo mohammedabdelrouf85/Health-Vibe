@@ -26,8 +26,8 @@ var totalTests = 13;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Kry™ Secure Clinical SMS Notification & Dispatch — Backend Tests");
-console.log(" Benchmark: Kry (European Telehealth Standard) | Priority: P1 MVP Generation & Linking");
+console.log(" HealthVibe Secure Clinical SMS Notification & Dispatch — Backend Tests");
+console.log(" Benchmark: HealthVibe (European Telehealth Standard) | Priority: P1 MVP Generation & Linking");
 console.log("===============================================================================\n");
 
 function runTest(testNum, testName, testFn) {
@@ -74,7 +74,7 @@ var supportAuth = {
 };
 
 // 1. KRY-BE-01: Exports verification
-runTest("KRY-BE-01", "Backend service exports all Kry dispatch & query methods", function() {
+runTest("KRY-BE-01", "Backend service exports all HealthVibe dispatch & query methods", function() {
   assert.strictEqual(typeof ReportGenerationService.buildKrySmsShareReportData, "function");
   assert.strictEqual(typeof ReportGenerationService.buildBackendKrySmsShareSection, "function");
   assert.strictEqual(typeof ReportGenerationService.dispatchKrySmsShare, "function");
@@ -105,9 +105,9 @@ runTest("KRY-BE-02", "generateReport constructs structured krySmsShare object up
   assert(rep.krySmsShare, "Report must contain krySmsShare property");
   assert.strictEqual(rep.krySmsShare.recipientPhone, patientA.phone);
   assert.strictEqual(rep.krySmsShare.expiresInHours, 72);
-  assert.strictEqual(rep.krySmsShare.status, "delivered");
+  assert.strictEqual(rep.krySmsShare.status, "not_sent");
   assert(rep.krySmsShare.downloadUrl.indexOf("token=kry_") !== -1, "Must contain tokenized download URL with kry_");
-  assert(rep.krySmsShare.shortLink.indexOf("https://kry.care/r/") !== -1, "Must contain Kry secure short link");
+  assert(rep.krySmsShare.shortLink.indexOf("https://healthvibes.app/verify?s=") !== -1, "Must contain HealthVibe secure short link");
 });
 
 // 3. KRY-BE-03: Persists complete report with krySmsShare in reports table
@@ -131,8 +131,8 @@ runTest("KRY-BE-04", "Atomically links krySmsShareSnapshot into patient_history 
   assert(historyEntry.krySmsShareSnapshot, "History entry must contain krySmsShareSnapshot");
   assert.strictEqual(historyEntry.krySmsShareSnapshot.recipientPhone, patientA.phone);
   assert.strictEqual(historyEntry.krySmsShareSnapshot.expiresInHours, 72);
-  assert.strictEqual(historyEntry.krySmsShareSnapshot.status, "delivered");
-  assert(historyEntry.krySmsShareSnapshot.shortLink.indexOf("https://kry.care/r/") !== -1, "Snapshot must have shortLink");
+  assert.strictEqual(historyEntry.krySmsShareSnapshot.status, "not_sent");
+  assert(historyEntry.krySmsShareSnapshot.shortLink.indexOf("https://healthvibes.app/verify?s=") !== -1, "Snapshot must have shortLink");
 });
 
 // 5. KRY-BE-05: Verifies bidirectional cross-referencing between reports and patient_history
@@ -146,7 +146,7 @@ runTest("KRY-BE-05", "Verifies bidirectional cross-referencing between reports a
 });
 
 // 6. KRY-BE-06: Compiles standalone documentHtml
-runTest("KRY-BE-06", "Compiles standalone documentHtml containing Kry SMS notification card and CTA", function() {
+runTest("KRY-BE-06", "Compiles standalone documentHtml containing HealthVibe SMS notification card and CTA", function() {
   var html = generatedReportResult.report.documentHtml;
   assert(html, "documentHtml must be generated");
   assert(html.indexOf("kry-sms-section") !== -1, "documentHtml must include kry-sms-section");
@@ -173,7 +173,7 @@ runTest("KRY-BE-07", "dispatchKrySmsShare generates time-limited 72h token link 
   assert(res.shareId, "Must return shareId");
   assert(res.downloadUrl, "Must return downloadUrl");
   assert(res.downloadUrl.indexOf("token=kry_") !== -1, "Download link must contain encrypted token kry_");
-  assert(res.shortLink.indexOf("https://kry.care/r/") !== -1, "Must contain secure short link");
+  assert(res.shortLink.indexOf("https://healthvibes.app/verify?s=") !== -1, "Must contain secure short link");
   assert.strictEqual(res.share.expiresInHours, 72);
 });
 

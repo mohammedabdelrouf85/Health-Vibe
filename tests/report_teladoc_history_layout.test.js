@@ -72,7 +72,7 @@ var mockRecord = {
 var testsPassed = 0;
 var totalTests = 12;
 
-console.log("=== Running Suite #70: Teladoc Health™ Chronic Conditions & Surgical History Ledger Tests ===");
+console.log("=== Running Suite #70: HealthVibe Chronic Conditions & Surgical History Ledger Tests ===");
 
 // Test 1: Module exports verification
 try {
@@ -82,7 +82,7 @@ try {
   assert.strictEqual(typeof ReportsUI.formatTeladocHistoryData, "function", "formatTeladocHistoryData must be exported");
   assert.strictEqual(typeof ReportsUI.formatTeladocConditionControl, "function", "formatTeladocConditionControl must be exported");
   assert.strictEqual(typeof ReportsUI.sanitizeTeladocText, "function", "sanitizeTeladocText must be exported");
-  console.log("✓ Test 1 Passed: Teladoc Health™ exports verified.");
+  console.log("✓ Test 1 Passed: HealthVibe exports verified.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 1 Failed:", e.message);
@@ -93,7 +93,7 @@ try {
   var html = ReportsUI.renderTeladocHistorySection(mockRecord, { isEn: false });
   assert(html.indexOf("teladoc-history-section") !== -1, "Root container missing");
   assert(html.indexOf("teladoc-governance-banner") !== -1, "Governance banner missing");
-  assert(html.indexOf("ISO 13485 / JCI Chronic Whole-Person Care") !== -1, "ISO/JCI badge missing");
+  assert(html.indexOf("internal quality checklist / HealthVibe Chronic Whole-Person Care") !== -1, "ISO/HealthVibe badge missing");
   assert(html.indexOf("teladoc-patient-strip") !== -1, "Patient strip missing");
   assert(html.indexOf("أحمد منصور النعيمي") !== -1, "Patient name missing");
   assert(html.indexOf("TEL-MRN-90241") !== -1, "File number missing");
@@ -189,7 +189,7 @@ try {
   assert(enHtml.indexOf('dir="ltr"') !== -1, "English must have dir='ltr'");
   assert(enHtml.indexOf('lang="en"') !== -1, "English must have lang='en'");
   assert(enHtml.indexOf("teladoc-history-en") !== -1, "English class missing");
-  assert(enHtml.indexOf("Teladoc Health™ Chronic Conditions & Surgical History Ledger") !== -1, "English title missing");
+  assert(enHtml.indexOf("HealthVibe Chronic Conditions & Surgical History Ledger") !== -1, "English title missing");
   console.log("✓ Test 7 Passed: Arabic RTL and English LTR typographic parity verified.");
   testsPassed++;
 } catch (e) {

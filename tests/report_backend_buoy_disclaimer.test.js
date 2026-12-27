@@ -60,7 +60,7 @@ var sampleCase = {
 };
 
 console.log("\n=======================================================");
-console.log(" Buoy Health™ Backend Generation & Dual-Table Linking ");
+console.log(" HealthVibe Backend Generation & Dual-Table Linking ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -149,7 +149,7 @@ runTest("Embedded standalone documentHtml contains Buoy Disclaimer Box and PRD l
   var rep = reportGen.findReport(genResult.report.reportRef);
   assert.ok(rep.documentHtml, "rep.documentHtml must be generated");
   assert.ok(rep.documentHtml.indexOf("buoy-disclaimer-box") !== -1, "Must contain .buoy-disclaimer-box");
-  assert.ok(rep.documentHtml.indexOf("Buoy Health™ Clinical Governance") !== -1, "Must contain Buoy Health Governance");
+  assert.ok(rep.documentHtml.indexOf("HealthVibe Clinical Governance") !== -1, "Must contain HealthVibe Governance");
   assert.ok(rep.documentHtml.indexOf("997 / 123 / 911") !== -1, "Must contain emergency dispatch hotline");
 });
 

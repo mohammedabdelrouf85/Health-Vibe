@@ -47,7 +47,7 @@ var assignedDoctor = {
   name: "Dr. Tariq Al-Ghamdi, MD, FCCP",
   licenseNumber: "ONEMED-MD-8841 / SCFHS-771249",
   specialty: "Consultant Pulmonology & Preventive Care",
-  facility: "One Medical Center for Advanced Primary Care"
+  facility: "HealthVibe Center for Advanced Primary Care"
 };
 
 var careTeamDoctor = {
@@ -114,7 +114,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" One Medical™ Timeline — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Timeline — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -140,14 +140,14 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing One Medical timeline (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe timeline (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
   assert.strictEqual(openRes.access.actorRole, "patient");
   assert.strictEqual(openRes.access.code, "OWNING_PATIENT_ACCESS");
   var timeline = openRes.report.oneMedicalTimeline;
-  assert.ok(timeline, "One Medical timeline must exist on opened report");
+  assert.ok(timeline, "HealthVibe timeline must exist on opened report");
   assert.strictEqual(timeline.patientName, owningPatient.name);
   assert.strictEqual(timeline.patientMrn, owningPatient.mrn);
   assert.ok(Array.isArray(timeline.milestones), "Milestones must be an array");
@@ -155,12 +155,12 @@ runTest("1. Owning patient can open certified report containing One Medical time
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified One Medical report (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe report (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("one-medical-longitudinal-timeline") !== -1, "Payload must contain .one-medical-longitudinal-timeline");
   assert.ok(downRes.payload.indexOf("onemedical-timeline-rail") !== -1, "Payload must contain timeline rail");
-  assert.ok(downRes.payload.indexOf("One Medical") !== -1, "Payload must contain One Medical brand title");
+  assert.ok(downRes.payload.indexOf("HealthVibe") !== -1, "Payload must contain HealthVibe brand title");
   assert.ok(downRes.payload.indexOf(reportRef) !== -1, "Payload must contain reportRef");
 });
 
@@ -281,7 +281,7 @@ runTest("10. Security audit trail records access and download events (ONEMEDICAL
             l.eventType === "ONEMEDICAL_REPORT_ACCESS_GRANTED" || l.eventType === "ONEMEDICAL_REPORT_DOWNLOAD_GRANTED") &&
            (l.reportRef === reportRef || l.targetRef === reportRef);
   });
-  assert.ok(grantLogs.length >= 1, "Must record One Medical grant security events");
+  assert.ok(grantLogs.length >= 1, "Must record HealthVibe grant security events");
 });
 
 // TEST 11: Security audit trail records denial events
@@ -304,7 +304,7 @@ runTest("11. Security audit trail records denial events (ONEMEDICAL_REPORT_ACCES
             l.eventType === "ONEMEDICAL_REPORT_ACCESS_DENIED" || l.eventType === "ONEMEDICAL_REPORT_DOWNLOAD_DENIED") &&
            (l.reportRef === reportRef || l.targetRef === reportRef);
   });
-  assert.ok(denyLogs.length >= 1, "Must record One Medical denial security events");
+  assert.ok(denyLogs.length >= 1, "Must record HealthVibe denial security events");
 });
 
 // TEST 12: Cryptographic checksum validation

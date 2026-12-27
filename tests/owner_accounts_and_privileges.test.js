@@ -10,8 +10,8 @@
  * 2. Backend hasTrustedOwnerClaim & hasTrustedAdminClaim recognize all 4 accounts.
  * 3. Middleware requireVerifiedEmail, requireAdmin, and requireSuperAdmin grant immediate access.
  * 4. sync-role assigns role: 'super_admin', isOwner: true, verifiedDoctor: true, emailVerified: true without quarantine.
- * 5. Frontend isOwnerUser recognizes all 4 accounts whether passed as string email or user object.
- * 6. Frontend isUserVerified automatically verifies all 4 accounts on everything.
+ * 5. Frontend isOwnerUser recognizes owners from their token claims, and no public file lists their emails.
+ * 6. Frontend isUserVerified automatically verifies owners.
  * 7. Permission enforcement grants owners supreme access.
  */
 
@@ -38,15 +38,18 @@ console.log("▶ TEST 1: Owner Allowlist Verification across Configs and Environ
 const devEnvContent = fs.readFileSync(path.join(__dirname, '../backend/.env.development'), 'utf8');
 const prodEnvContent = fs.readFileSync(path.join(__dirname, '../backend/.env.production'), 'utf8');
 const stagingEnvContent = fs.readFileSync(path.join(__dirname, '../backend/.env.staging'), 'utf8');
-const appConfigContent = fs.readFileSync(path.join(__dirname, '../app/config.js'), 'utf8');
+const publicFiles = ['config.js', 'config.example.js', 'app.js', 'pitch.html'];
 
 for (const email of TARGET_EMAILS) {
   assert(devEnvContent.includes(email), `.env.development must include ${email}`);
   assert(prodEnvContent.includes(email), `.env.production must include ${email}`);
   assert(stagingEnvContent.includes(email), `.env.staging must include ${email}`);
-  assert(appConfigContent.includes(email), `app/config.js must include ${email}`);
+  for (const file of publicFiles) {
+    const content = fs.readFileSync(path.join(__dirname, '../app', file), 'utf8');
+    assert(!content.includes(email), `app/${file} is public and must not contain an owner email`);
+  }
 }
-console.log("  ✓ All 4 accounts configured in .env.development, .env.production, .env.staging, and app/config.js.");
+console.log("  ✓ All 4 accounts are configured on the server only, and appear in no public file.");
 
 // -----------------------------------------------------------------------------
 // TEST 2: Backend Server hasTrustedOwnerClaim & hasTrustedAdminClaim
@@ -77,14 +80,7 @@ const vm = require('vm');
 
 // Create sandbox context with browser/app globals
 const sandbox = {
-  window: {
-    HEALTH_VIBE_CONFIG: {
-      adminAccess: {
-        ownerEmails: TARGET_EMAILS,
-        revokedVerificationEmails: ["devilunderurwater@gmail.com"]
-      }
-    }
-  },
+  window: { HEALTH_VIBE_CONFIG: {} },
   console: { log: () => {}, warn: () => {}, error: () => {} },
   auth: { currentUser: null },
   selectedRole: 'patient',
@@ -101,7 +97,7 @@ vm.createContext(sandbox);
 
 // Execute owner helper functions from app.js in sandbox
 const ownerHelpersSlice = appJs.slice(
-  appJs.indexOf('const DEFAULT_REVOKED_VERIFICATION_EMAILS'),
+  appJs.indexOf('let signedInTokenClaims'),
   appJs.indexOf('const roleLabels =')
 );
 vm.runInContext(ownerHelpersSlice, sandbox);
@@ -114,21 +110,22 @@ const isUserVerifiedSlice = appJs.slice(
 vm.runInContext(isUserVerifiedSlice, sandbox);
 
 for (const email of TARGET_EMAILS) {
-  // 1. Pass as raw string email
-  const isOwnerStr = sandbox.isOwnerUser(email);
-  assert.strictEqual(isOwnerStr, true, `isOwnerUser('${email}') string must return true`);
+  const userObj = { uid: `uid_${email.split('@')[0]}`, email, emailVerified: false };
 
-  // 2. Pass as user object
-  const userObj = { uid: 'u123', email, emailVerified: false };
-  const isOwnerObj = sandbox.isOwnerUser(userObj);
-  assert.strictEqual(isOwnerObj, true, `isOwnerUser(userObj) for ${email} must return true`);
+  // 1. An email alone never makes an owner in the browser
+  sandbox.rememberSignedInClaims(userObj, {});
+  assert.strictEqual(Boolean(sandbox.isOwnerUser(email)), false, 'A bare email must not count as an owner');
+  assert.strictEqual(Boolean(sandbox.isOwnerUser(userObj)), false, 'An account without owner claims must not count as an owner');
 
-  // 3. Check isUserVerified returns true for owners automatically
-  const verified = sandbox.isUserVerified(userObj);
-  assert.strictEqual(verified, true, `isUserVerified must return true for ${email} even if emailVerified is false`);
+  // 2. The claims signed into the account's token do
+  sandbox.rememberSignedInClaims(userObj, { isOwner: true, role: 'super_admin' });
+  assert.strictEqual(sandbox.isOwnerUser(userObj), true, 'An account with owner claims must count as an owner');
+  assert.strictEqual(sandbox.isUserVerified(userObj), true, 'isUserVerified must return true for an owner');
+
+  // 3. One account's claims never carry over to another
+  assert.strictEqual(Boolean(sandbox.isOwnerUser({ uid: 'someone-else', email: 'x@example.com' })), false, 'Claims belong to one account only');
 }
-console.log("  ✓ Frontend isOwnerUser returns true for all 4 accounts as string or object.");
-console.log("  ✓ Frontend isUserVerified automatically verifies all 4 accounts on everything.");
+console.log("  ✓ Frontend recognizes owners from their signed token claims, never from an email list.");
 
 // -----------------------------------------------------------------------------
 // TEST 4: Provisioning Script Architecture

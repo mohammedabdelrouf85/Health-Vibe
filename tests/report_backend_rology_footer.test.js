@@ -21,7 +21,7 @@ var path = require('path');
 var backend = require('../backend/report-generation-service.js');
 
 console.log("\n=======================================================");
-console.log(" Rology™ Backend Generation & Dual-Table Linking Tests ");
+console.log(" HealthVibe Backend Generation & Dual-Table Linking Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -62,7 +62,7 @@ var unauthorizedPatient = {
 
 var supportUser = {
   uid: "sup_tech_801",
-  name: "دعم فني رولوجي",
+  name: "دعم فني هيلث فايب",
   role: "support",
   isSupport: true
 };
@@ -81,7 +81,7 @@ var sampleCaseData = {
 };
 
 // Test 1: Service Exports
-runTest("1. Backend service exports Rology methods and generation helpers", function() {
+runTest("1. Backend service exports HealthVibe methods and generation helpers", function() {
   assert.strictEqual(typeof backend.buildRologyFooterData, 'function');
   assert.strictEqual(typeof backend.buildBackendRologyFooterSection, 'function');
   assert.strictEqual(typeof backend.getReportRologyFooter, 'function');
@@ -102,8 +102,8 @@ runTest("2. generateReport creates structured rologyReportFooter object", functi
   assert.strictEqual(generatedReport.rologyReportFooter.modelVersion, "HV-AI-v2.4.1-RologySpec", "Model version must match");
   assert.strictEqual(generatedReport.rologyReportFooter.ruleEngineVersion, "RuleEngine-v3.2-MENA", "Rule engine must match");
   assert.ok(generatedReport.rologyReportFooter.qrCodeSvg.indexOf('rology-qr-svg') !== -1, "Must contain vector SVG QR code");
-  assert.ok(generatedReport.rologyReportFooter.verificationUrl.indexOf('verify.healthvibe.ai') !== -1, "Must contain secure verification URL");
-  assert.ok(generatedReport.rologyReportFooter.governanceBadge.indexOf('Rology™') !== -1 || generatedReport.rologyReportFooter.governanceBadge.indexOf('رولوجي') !== -1, "Must contain Rology standard badge");
+  assert.ok(generatedReport.rologyReportFooter.verificationUrl.indexOf('healthvibes.app/verify') !== -1, "Must contain secure verification URL");
+  assert.ok(generatedReport.rologyReportFooter.governanceBadge.indexOf('HealthVibe') !== -1 || generatedReport.rologyReportFooter.governanceBadge.indexOf('هيلث فايب') !== -1, "Must contain HealthVibe standard badge");
 });
 
 // Test 3: Dual-Table Persistence (Reports Table)
@@ -150,7 +150,7 @@ runTest("5. Verifies bidirectional cross-referencing between reports table and p
 });
 
 // Test 6: Embedded Standalone HTML
-runTest("6. Compiles standalone documentHtml containing Rology footer, vector QR, and print CSS", function() {
+runTest("6. Compiles standalone documentHtml containing HealthVibe footer, vector QR, and print CSS", function() {
   assert.ok(generatedReport.documentHtml, "Must compile documentHtml");
   var html = generatedReport.documentHtml;
   assert.ok(html.indexOf('rology-report-footer') !== -1, "HTML must contain .rology-report-footer");
@@ -161,7 +161,7 @@ runTest("6. Compiles standalone documentHtml containing Rology footer, vector QR
 });
 
 // Test 7: File Persistence to Disk
-runTest("7. saveReportToFile persists HTML and JSON to disk with Rology footer embedded", function() {
+runTest("7. saveReportToFile persists HTML and JSON to disk with HealthVibe footer embedded", function() {
   var tempDir = path.resolve(__dirname, 'test_output_rology');
   var fileRes = backend.saveReportToFile(generatedReport, tempDir, sampleDoctor);
 
@@ -171,7 +171,7 @@ runTest("7. saveReportToFile persists HTML and JSON to disk with Rology footer e
   assert.ok(fs.existsSync(fileRes.jsonFilePath), "JSON file must exist on disk");
 
   var savedHtml = fs.readFileSync(fileRes.htmlFilePath, 'utf8');
-  assert.ok(savedHtml.indexOf("rology-report-footer") !== -1, "Saved HTML file must contain Rology footer");
+  assert.ok(savedHtml.indexOf("rology-report-footer") !== -1, "Saved HTML file must contain HealthVibe footer");
   assert.ok(savedHtml.indexOf("HV-AI-v2.4.1-RologySpec") !== -1, "Saved HTML file must contain model version");
   assert.ok(savedHtml.indexOf("rology-qr-svg") !== -1, "Saved HTML file must contain SVG QR code");
 
@@ -218,7 +218,7 @@ runTest("10. getReportRologyFooter permits support role with PHI redaction and p
 });
 
 console.log("\n-------------------------------------------------------");
-console.log(" Rology Backend Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
+console.log(" HealthVibe Backend Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
 console.log("-------------------------------------------------------\n");
 
 if (testsPassed !== totalTests) {

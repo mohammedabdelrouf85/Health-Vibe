@@ -23,7 +23,7 @@ var reportService = require('../backend/report-generation-service');
 var reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  NuvoAir Medical™ Privacy & Access Control Automated Tests');
+console.log('  HealthVibe Privacy & Access Control Automated Tests');
 console.log('===============================================================================\n');
 
 var passedTests = 0;
@@ -95,22 +95,22 @@ var generated = reportService.generateReport(caseData, doctorAttending);
 var report = generated.report;
 
 // TEST 1: Owning patient can open report containing NuvoAir summary
-runTest('Owning patient can open certified report containing NuvoAir summary (200 OWNING_PATIENT_ACCESS)', function () {
+runTest('Owning patient can open certified report containing HealthVibe summary (200 OWNING_PATIENT_ACCESS)', function () {
   var res = reportService.openReport(report.reportRef, patientOwner);
   assert.strictEqual(res.success, true);
   assert.strictEqual(res.access.allowed, true);
   assert.strictEqual(res.access.code, 'OWNING_PATIENT_ACCESS');
   assert.strictEqual(res.report.patientId, patientOwner.uid);
-  assert.ok(res.report.nuvoairAssessment, 'NuvoAir assessment must be attached');
+  assert.ok(res.report.nuvoairAssessment, 'HealthVibe assessment must be attached');
   assert.strictEqual(res.report.nuvoairAssessment.vitals.spO2.value, 91);
 });
 
 // TEST 2: Owning patient can download report containing NuvoAir summary with digital watermark
-runTest('Owning patient can download certified NuvoAir report with digital watermark (200 OWNING_PATIENT_ACCESS)', function () {
+runTest('Owning patient can download certified HealthVibe report with digital watermark (200 OWNING_PATIENT_ACCESS)', function () {
   var resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
   assert.strictEqual(resHtml.success, true);
   assert.strictEqual(resHtml.contentType, 'text/html; charset=utf-8');
-  assert.ok(resHtml.payload.indexOf('NuvoAir') !== -1, 'Must include NuvoAir section');
+  assert.ok(resHtml.payload.indexOf('HealthVibe') !== -1, 'Must include HealthVibe section');
   assert.ok(resHtml.watermark.indexOf(patientOwner.uid) !== -1, 'Watermark must include patient UID');
 
   var resJson = reportService.downloadReport(report.reportRef, patientOwner, { format: 'json' });
@@ -234,7 +234,7 @@ runTest('getReportNuvoAirSummary strictly enforces access control and shields PH
     assert.strictEqual(err.statusCode, 403);
     assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
   }
-  assert.strictEqual(unassignedBlocked, true, 'Unassigned doctor must be blocked from NuvoAir summary');
+  assert.strictEqual(unassignedBlocked, true, 'Unassigned doctor must be blocked from HealthVibe summary');
 
   // Support role receives redacted summary
   var supportSummary = reportService.getReportNuvoAirSummary(report.reportRef, { uid: 'agent_support_1', role: 'support' });
@@ -355,7 +355,7 @@ runTest('saveReportToFile enforces caller authorization and rejects unauthorized
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  NuvoAir Privacy Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe Privacy Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('===============================================================================\n');
 
 if (passedTests !== totalTests) {

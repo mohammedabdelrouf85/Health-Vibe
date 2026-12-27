@@ -53,11 +53,44 @@
     ].join('\n');
   }
 
+  // Shows a stored reading, or a dash when nothing was recorded.
+  function showReading(value, unit) {
+    return (value === null || value === undefined || value === "") ? "—" : String(value) + (unit || "");
+  }
+
+  // Compares a stored reading with the reference range printed next to it.
+  // It never states "normal" when there is no reading.
+  function readingStatusCell(value, low, high, isEn) {
+    var n = (value === null || value === undefined || value === "") ? NaN : Number(value);
+    var text = isEn ? "Not recorded" : "غير مسجل";
+    var color = "#64748b";
+    if (!isNaN(n) && low !== null) {
+      var inside = n >= low && n <= high;
+      text = inside ? (isEn ? "Within reference range" : "داخل المدى المرجعي") : (isEn ? "Outside reference range" : "خارج المدى المرجعي");
+      color = inside ? "#16a34a" : "#b45309";
+    } else if (low === null && value && !/^(Not recorded|غير مسجل)$/.test(String(value))) {
+      text = isEn ? "For the doctor to interpret" : "يفسّرها الطبيب";
+    }
+    return '          <td style="color: ' + color + '; font-weight: 600;">' + text + '</td>';
+  }
+
+  function readingOrNull() {
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v === null || v === undefined || v === "") continue;
+      var n = Number(v);
+      if (!isNaN(n)) return n;
+    }
+    return null;
+  }
+
+
+
   /**
    * Generates crisp vector SVG barcode bars based on report reference string.
    */
   function generateSvgBarcode(refStr) {
-    var code = String(refStr || "HV-REP-DEFAULT").toUpperCase();
+    var code = String(refStr || "UNREGISTERED").toUpperCase();
     var hash = 0;
     for (var i = 0; i < code.length; i++) {
       hash = ((hash << 5) - hash) + code.charCodeAt(i);
@@ -99,12 +132,12 @@
     if (dateInput instanceof Date) {
       dateObj = dateInput;
     } else if (dateInput) {
-      dateObj = new Date(dateInput);
-    } else {
-      dateObj = new Date();
+      dateObj = typeof dateInput.toDate === "function" ? dateInput.toDate() : new Date(dateInput);
     }
-    if (isNaN(dateObj.getTime())) {
-      dateObj = new Date();
+    // A missing date stays missing; today's date would look like a real approval time.
+    if (!dateObj || isNaN(dateObj.getTime())) {
+      var missingDate = isEn ? "Not recorded" : "غير مسجل";
+      return { dateOnly: missingDate, timeOnly: missingDate, displayString: missingDate };
     }
 
     var year = dateObj.getFullYear();
@@ -157,21 +190,22 @@
     var isSupport = Boolean(options.isSupport);
 
     var snap = record.reportSnapshot || {};
+    var isDoctorApproved = record.doctorApproved === true || record.doctorReviewed === true || record.status === "approved" || Boolean(record.approvedAt || snap.approvedAt || snap.doctorApproved);
 
     var reportRef = options.reportRef ||
                     record.reportRef ||
                     snap.reportRef ||
-                    (record.id ? ("HV-REP-" + (String(record.id).length > 8 ? String(record.id).slice(-8) : String(record.id)).toUpperCase()) : "HV-REP-2026-0001");
+                    (record.id ? ("HV-REP-" + (String(record.id).length > 8 ? String(record.id).slice(-8) : String(record.id)).toUpperCase()) : (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientMrn = record.patientMrn ||
                      record.mrn ||
                      snap.patientMrn ||
-                     (record.id ? ("MRN-" + (String(record.id).length > 6 ? String(record.id).slice(-6) : String(record.id)).toUpperCase()) : "MRN-10029");
+                     (isEn ? "Not recorded" : "غير مسجل");
     var patientName = options.patientName ||
                       record.patientName ||
                       record.name ||
                       snap.patientName ||
-                      (isEn ? "Patient Clinical Assessment" : "تقييم المريض السريري");
+                      (isEn ? "Not recorded" : "غير مسجل");
 
     var patientAge = options.patientAge || record.patientAge || record.age || snap.patientAge || "";
     var patientGender = options.patientGender || record.patientGender || record.gender || snap.patientGender || "";
@@ -193,27 +227,27 @@
     if (genderLabel) {
       ageGenderParts.push(escapeHtml(genderLabel));
     }
-    var ageGenderStr = ageGenderParts.length > 0 ? ageGenderParts.join(" • ") : (isEn ? "Adult" : "بالغ");
+    var ageGenderStr = ageGenderParts.length > 0 ? ageGenderParts.join(" • ") : (isEn ? "Not recorded" : "غير مسجل");
 
     var doctorName = options.doctorName ||
                      (record.doctor && record.doctor.name) ||
                      record.doctorName ||
                      (snap.doctor && snap.doctor.name) ||
-                     (isEn ? "Attending Physician" : "الطبيب المعتمد");
+                     (isEn ? "Not recorded" : "غير مسجل");
     var doctorSpecialty = options.doctorSpecialty ||
                           (record.doctor && record.doctor.specialty) ||
                           record.doctorSpecialty ||
                           (snap.doctor && snap.doctor.specialty) ||
-                          (isEn ? "Pulmonary Medicine & Critical Care" : "أمراض الصدر والعناية المركزة");
+                          (isEn ? "Not recorded" : "غير مسجل");
     var doctorLicense = options.doctorLicense ||
                         (record.doctor && record.doctor.licenseNumber) ||
                         record.doctorLicense ||
                         (snap.doctor && snap.doctor.licenseNumber) ||
-                        "MED-8849-HV";
+                        (isEn ? "Not recorded" : "غير مسجل");
     var clinicName = options.clinicName ||
                      record.clinic ||
                      snap.clinic ||
-                     (isEn ? "HealthVibe Clinical Centers & Medical Network" : "شبكة مراكز ومستشفيات هيلث فايب السريرية المعتمدة");
+                     (isEn ? "Not recorded" : "غير مسجل");
 
     var rawIssueDate = record.issuedAt ||
                        record.approvalTime ||
@@ -221,20 +255,17 @@
                        snap.issuedAt ||
                        record.timestamp ||
                        record.createdAt ||
-                       new Date();
+                       null;
     var issuedTiming = formatExactIssuedTimestamp(rawIssueDate, isEn);
 
-    var rawEncounterDate = record.submittedAt || record.createdAt || record.timestamp || new Date();
-    var encounterDateObj = (rawEncounterDate instanceof Date) ? rawEncounterDate : new Date(rawEncounterDate);
-    if (isNaN(encounterDateObj.getTime())) {
-      encounterDateObj = new Date();
-    }
+    var rawEncounterDate = record.submittedAt || record.createdAt || record.timestamp || null;
+    var encounterDateObj = rawEncounterDate ? new Date(rawEncounterDate.toDate ? rawEncounterDate.toDate() : rawEncounterDate) : new Date(NaN);
     var submittedDateFormatted = options.submittedDateFormatted ||
-      encounterDateObj.toLocaleDateString(isEn ? "en-US" : "ar-EG", {
+      (isNaN(encounterDateObj.getTime()) ? (isEn ? "Not recorded" : "غير مسجل") : encounterDateObj.toLocaleDateString(isEn ? "en-US" : "ar-EG", {
         year: "numeric",
         month: "short",
         day: "numeric"
-      });
+      }));
 
     var checkHash = 0;
     var hashInput = reportRef + "_" + patientMrn;
@@ -249,7 +280,7 @@
       statusPillHtml = '<span class="report-status-pill support" data-report-status="support" style="background: rgba(245, 158, 11, 0.15); border: 1.5px solid #f59e0b; color: #b45309; border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">' +
         '<span>🔒</span> <span>' + (isEn ? "Support View (Redacted)" : "نسخة دعم فني (محجوبة سريرياً)") + '</span>' +
         '</span>';
-    } else if (isPreview) {
+    } else if (isPreview || !isDoctorApproved) {
       statusPillHtml = '<span class="report-status-pill preview" data-report-status="preview" style="background: rgba(14, 165, 233, 0.15); border: 1.5px solid #0284c7; color: #0284c7; border-radius: 20px; padding: 6px 14px; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;">' +
         '<span>👁️</span> <span>' + (isEn ? "Draft Preview" : "معاينة مسودة") + '</span>' +
         '</span>';
@@ -267,7 +298,7 @@
       '      ' + getHealthVibeVectorLogo(),
       '      <div>',
       '        <div style="display: flex; align-items: center; gap: 8px;">',
-      '          <h1 class="report-platform-title" style="font-size: 21px; font-weight: 800; color: var(--ink, #0f172a); margin: 0; line-height: ' + (isEn ? '1.2' : '1.3') + ';">' + (isEn ? "HealthVibe AI™" : "هيلث فايب للذكاء الاصطناعي™") + '</h1>',
+      '          <h1 class="report-platform-title" style="font-size: 21px; font-weight: 800; color: var(--ink, #0f172a); margin: 0; line-height: ' + (isEn ? '1.2' : '1.3') + ';">' + (isEn ? "HealthVibe AI" : "هيلث فايب للذكاء الاصطناعي") + '</h1>',
       '          <span class="platform-edition-tag" style="font-size: 10px; background: #0284c7; color: #fff; padding: 2px 7px; border-radius: 10px; font-weight: 700; text-transform: uppercase;">' + (isEn ? "Clinical Suite" : "النسخة السريرية") + '</span>',
       '        </div>',
       '        <span class="report-platform-tagline" style="font-size: 12px; color: var(--teal, #0d9488); font-weight: 700; display: block; margin-top: 2px;">' + (isEn ? "Next-Gen Clinical Decision Support & Respiratory Intelligence" : "منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي") + '</span>',
@@ -290,7 +321,7 @@
       '      ' + statusPillHtml,
       '      <div class="report-governance-badge" data-testid="report-governance-badge" style="background: rgba(14, 165, 233, 0.08); border: 1.5px solid rgba(14, 165, 233, 0.35); border-radius: 8px; padding: 4px 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #0369a1; font-weight: 700;">',
       '        <span>🛡️</span>',
-      '        <span>' + (isEn ? "Ada Health Clinical Standard • ISO 13485 / HIPAA" : "معايير أدا هيلث (Ada Health) السريرية • ISO 13485 / HIPAA") + '</span>',
+      '        <span>' + (isEn ? "HealthVibe clinical report" : "تقرير سريري من هيلث فايب") + '</span>',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -300,7 +331,7 @@
       '    <div class="report-ref-block" style="display: flex; flex-direction: column; gap: 2px;">',
       '      <span class="report-ref-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Unique Report Reference" : "الرقم المرجعي الموحد") + '</span>',
       '      <span class="report-ref-code"><bdi class="bidi-isolate" data-report-ref="' + escapeHtml(reportRef) + '" dir="ltr" style="font-family: \'JetBrains Mono\', \'SF Mono\', Consolas, monospace; font-size: 14px; font-weight: 800; color: var(--ink, #0f172a); letter-spacing: 0.8px; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums;">' + escapeHtml(reportRef) + '</bdi></span>',
-      '      <span class="doc-verification-seal" style="font-size: 10px; color: #16a34a; font-weight: 600;">✓ ' + (isEn ? "Verified by Licensed Attending Physician" : "معتمد ومراجع من طبيب سريري مرخص") + '</span>',
+      (isSupport || isPreview || !isDoctorApproved) ? '' : '      <span class="doc-verification-seal" style="font-size: 10px; color: #16a34a; font-weight: 600;">✓ ' + (isEn ? "Approved by the attending physician" : "معتمد من الطبيب المعالج") + '</span>',
       '    </div>',
       '    <div class="report-barcode-container" data-report-checksum="' + escapeHtml(checksum) + '" style="display: flex; flex-direction: column; align-items: center; gap: 2px;">',
       '      <div class="report-barcode-strip" style="background: #ffffff; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1;">',
@@ -355,6 +386,7 @@
   function validateReportHeaderCompleteness(record, options) {
     options = options || {};
     record = record || {};
+    var isEn = options.language ? options.language === "en" : (typeof options.isEn === "boolean" ? options.isEn : global.currentLanguage === "en");
     var snap = record.reportSnapshot || {};
 
     var results = {
@@ -401,18 +433,18 @@
     // 1. Platform Branding & Authority
     checkField("platformTitle", "HealthVibe AI™", true, false);
     checkField("platformLogo", "VECTOR_SVG_LOGO", true, false);
-    checkField("governanceRibbon", "Ada Health Clinical Standard • ISO 13485 / HIPAA", true, false);
+    checkField("governanceRibbon", "HealthVibe Clinical Standard • internal quality checklist", true, false);
 
     // 2. Unique Report Reference
     var rawRef = record.reportRef || snap.reportRef || options.reportRef;
     var hasOriginalRef = Boolean(rawRef);
-    var effectiveRef = rawRef || (record.id ? ("HV-REP-" + (String(record.id).length > 8 ? String(record.id).slice(-8) : String(record.id)).toUpperCase()) : "HV-REP-2026-0001");
+    var effectiveRef = rawRef || (record.id ? ("HV-REP-" + (String(record.id).length > 8 ? String(record.id).slice(-8) : String(record.id)).toUpperCase()) : (isEn ? "Not recorded" : "غير مسجل"));
     checkField("reportRef", effectiveRef, true, !hasOriginalRef);
 
     // 3. Cryptographic Verification Checksum
     var effectiveMrn = record.patientMrn || record.mrn || snap.patientMrn;
     var hasOriginalMrn = Boolean(effectiveMrn);
-    var finalMrn = effectiveMrn || (record.id ? ("MRN-" + (String(record.id).length > 6 ? String(record.id).slice(-6) : String(record.id)).toUpperCase()) : "MRN-10029");
+    var finalMrn = effectiveMrn || (isEn ? "Not recorded" : "غير مسجل");
     checkField("patientMrn", finalMrn, true, !hasOriginalMrn);
 
     // 4. Issue Timestamp
@@ -430,8 +462,8 @@
     // 6. Patient Demographics: Age & Gender
     var rawAge = record.patientAge || record.age || snap.patientAge || options.patientAge;
     var rawGender = record.patientGender || record.gender || snap.patientGender || options.patientGender;
-    checkField("patientAge", rawAge || "Adult/بالغ", true, !rawAge);
-    checkField("patientGender", rawGender || "Unspecified", true, !rawGender);
+    checkField("patientAge", rawAge || "Not recorded", true, !rawAge);
+    checkField("patientGender", rawGender || "Not recorded", true, !rawGender);
 
     // 7. Attending Physician
     var rawDocName = (record.doctor && record.doctor.name) || record.doctorName || (snap.doctor && snap.doctor.name) || options.doctorName;
@@ -442,7 +474,7 @@
     // 8. Doctor Medical License
     var rawLicense = (record.doctor && record.doctor.licenseNumber) || record.doctorLicense || (snap.doctor && snap.doctor.licenseNumber) || options.doctorLicense;
     var hasOriginalLicense = Boolean(rawLicense);
-    var finalLicense = rawLicense || "MED-8849-HV";
+    var finalLicense = rawLicense || "Not recorded";
     checkField("doctorLicense", finalLicense, true, !hasOriginalLicense);
 
     // Calculate score
@@ -564,7 +596,7 @@
    */
   function generatePatientAvatarSvg(patientName, gender, customAvatarUrl, options) {
     options = options || {};
-    var name = patientName || "Patient";
+    var name = patientName || "Not recorded";
     var initials = extractPatientInitials(name);
     var gLower = String(gender || "").toLowerCase();
     var isFemale = (gLower === "female" || gLower === "f" || gLower === "أنثى");
@@ -586,7 +618,7 @@
       '  <rect width="68" height="68" rx="20" fill="url(#' + gradId + ')"/>',
       '  <circle cx="34" cy="34" r="30" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="none"/>',
       '  <text x="34" y="41" text-anchor="middle" font-family="\'Cairo\', \'Inter\', -apple-system, sans-serif" font-size="21" font-weight="800" fill="#ffffff" letter-spacing="0.5">' + escapeHtml(initials) + '</text>',
-      '  <!-- HealthTag Verified Checkmark Badge -->',
+      '  <!-- HealthVibe Verified Checkmark Badge -->',
       '  <circle cx="54" cy="54" r="10" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>',
       '  <path d="M50 54 L53 57 L58 51" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
       '</svg>'
@@ -629,16 +661,16 @@
     var rawName = options.patientName || record.patientName || record.name || snap.patientName;
     var patientName = isSupport
       ? (isEn ? "Patient Identity Redacted (Support View)" : "اسم المريض محجوب (وضع الدعم الفني)")
-      : (rawName || (isEn ? "Clinical Patient" : "المريض السريري"));
+      : (rawName || (isEn ? "Not recorded" : "غير مسجل"));
 
     // Identifiers: National / Civil ID & MRN
     var nationalId = options.nationalId || record.nationalId || record.civilId || record.idNumber || snap.nationalId;
     var displayNationalId = nationalId
       ? escapeHtml(nationalId)
-      : (record.id ? ("ID-" + String(record.id).slice(-8).toUpperCase()) : "N/A");
+      : (isEn ? "Not recorded" : "غير مسجل");
 
     var patientMrn = options.patientMrn || record.patientMrn || record.mrn || snap.patientMrn ||
-      (record.id ? ("MRN-" + String(record.id).slice(-6).toUpperCase()) : "MRN-10029");
+      (isEn ? "Not recorded" : "غير مسجل");
 
     // Age & Date of Birth
     var rawAge = options.patientAge || record.patientAge || record.age || snap.patientAge;
@@ -659,20 +691,21 @@
     } else if (formattedDob) {
       ageStr = formattedDob;
     } else {
-      ageStr = isEn ? "Adult (Age not specified)" : "بالغ (السن غير محدد)";
+      ageStr = isEn ? "Not recorded" : "غير مسجل";
     }
 
     // Gender
     var rawGender = options.patientGender || record.patientGender || record.gender || snap.patientGender || "";
     var gLower = String(rawGender).toLowerCase();
     var isFemale = (gLower === "female" || gLower === "f" || gLower === "أنثى");
-    var genderLabel = isFemale ? (isEn ? "Female ♀" : "أنثى ♀") : (isEn ? "Male ♂" : "ذكر ♂");
+    var isMale = (gLower === "male" || gLower === "m" || gLower === "ذكر");
+    var genderLabel = isFemale ? (isEn ? "Female ♀" : "أنثى ♀") : (isMale ? (isEn ? "Male ♂" : "ذكر ♂") : (isEn ? "Not recorded" : "غير مسجل"));
     var genderPillBg = isFemale ? "rgba(219, 39, 119, 0.1)" : "rgba(2, 132, 199, 0.1)";
     var genderPillBorder = isFemale ? "#db2777" : "#0284c7";
     var genderPillColor = isFemale ? "#9d174d" : "#0369a1";
 
     // Blood Type
-    var rawBlood = options.bloodGroup || record.bloodGroup || record.bloodType || snap.bloodGroup || snap.bloodType || "O+";
+    var rawBlood = options.bloodGroup || record.bloodGroup || record.bloodType || snap.bloodGroup || snap.bloodType || (isEn ? "Not recorded" : "غير مسجل");
     var bloodType = escapeHtml(rawBlood);
 
     // Avatar
@@ -683,29 +716,29 @@
     var rawPhone = options.phone || record.patientPhone || record.phone || snap.patientPhone;
     var displayPhone = isSupport
       ? "🔒 Redacted"
-      : (rawPhone ? escapeHtml(rawPhone) : "+966 50 *** 7829");
+      : (rawPhone ? escapeHtml(rawPhone) : (isEn ? "Not recorded" : "غير مسجل"));
 
     // Insurance / Health Coverage Tag
     var rawInsurance = options.insurance || record.insurance || record.coverage || snap.insurance;
     var insuranceTag = isSupport
       ? (isEn ? "🔒 Redacted" : "🔒 محجوب")
-      : (rawInsurance ? escapeHtml(rawInsurance) : (isEn ? "HealthTag Verified Coverage • Tier A" : "تغطية معتمدة • شبكة هيلث تاج (فئة أ)"));
+      : (rawInsurance ? escapeHtml(rawInsurance) : (isEn ? "Not recorded" : "غير مسجل"));
 
     // Allergies & Medical Warnings
     var rawAllergies = options.allergies || record.allergies || record.allergyAlerts || snap.allergies;
     var hasActiveAllergy = Boolean(rawAllergies && rawAllergies !== "NKDA" && rawAllergies !== "None" && rawAllergies !== "لا توجد");
     var allergyTag = hasActiveAllergy
       ? ("⚠️ " + escapeHtml(rawAllergies))
-      : (isEn ? "✓ NKDA (No Known Allergies)" : "✓ لا توجد حساسيات دوائية مسجلة (NKDA)");
+      : (record.hasDocumentedAllergies === false || record.isNkda === true ? (isEn ? "No known allergies (recorded)" : "لا توجد حساسية معروفة (مسجل)") : (isEn ? "Allergies not recorded: ask the patient" : "الحساسية غير مسجلة: اسأل المريض"));
 
     return [
       '<section class="healthtag-patient-card ' + (isEn ? 'dossier-en' : 'dossier-ar') + '" data-testid="healthtag-patient-card" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? 'Patient Identification and Demographics' : 'بيانات وهوية المريض الأساسية') + '">',
-      '  <!-- HealthTag Top Authority & Verification Bar -->',
+      '  <!-- HealthVibe Top Authority & Verification Bar -->',
       '  <div class="healthtag-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 8px;">',
       '      <span style="font-size: 15px;">🏷️</span>',
-      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">HealthTag™ Clinical Dossier</span>',
-      '      <span class="healthtag-verified-pill" style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; color: #15803d; border-radius: 12px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">✓ ' + (isEn ? "Verified Patient Identity" : "هوية مريض موثقة سريرياً") + '</span>',
+      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">HealthVibe Clinical Dossier</span>',
+      (record.identityVerified === true) ? '      <span class="healthtag-verified-pill" style="background: rgba(22, 163, 74, 0.12); border: 1px solid #16a34a; color: #15803d; border-radius: 12px; padding: 2px 8px; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">✓ ' + (isEn ? "Identity verified" : "تم التحقق من الهوية") + '</span>' : '',
       '    </div>',
       '    <div style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">',
       '      <span>' + (isEn ? "Clinical Record Authority" : "سلطة السجل السريري") + '</span>',
@@ -719,7 +752,7 @@
       '    <div class="healthtag-fields-grid" style="flex: 1; min-width: 280px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px;">',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Full Name" : "اسم المريض") + '</div>',
-      '        <div class="field-value healthtag-patient-name" style="font-size: 14px; font-weight: 800; color: var(--text, #0f172a);">' + escapeHtml(patientName) + '</div>',
+      '        <div class="field-value healthtag-patient-name" style="font-size: 14px; font-weight: 800; color: var(--ink, #0f172a);">' + escapeHtml(patientName) + '</div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Medical Record # (MRN)" : "رقم الملف الطبي (MRN)") + '</div>',
@@ -727,11 +760,11 @@
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "National / Civil ID" : "رقم الهوية الوطنية / الإقامة") + '</div>',
-      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--text, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + displayNationalId + '</bdi></div>',
+      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace; font-variant-numeric: tabular-nums;">' + displayNationalId + '</bdi></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Age & Date of Birth" : "العمر وتاريخ الميلاد") + '</div>',
-      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--text, #0f172a);">' + ageStr + '</div>',
+      '        <div class="field-value" style="font-size: 13px; font-weight: 700; color: var(--ink, #0f172a);">' + ageStr + '</div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Gender" : "الجنس") + '</div>',
@@ -743,7 +776,7 @@
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Contact / Phone" : "هاتف التواصل المعتمد") + '</div>',
-      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--text, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace;">' + displayPhone + '</bdi></div>',
+      '        <div class="field-value" style="font-size: 12.5px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr" style="font-family: \'JetBrains Mono\', monospace;">' + displayPhone + '</bdi></div>',
       '      </div>',
       '      <div class="healthtag-field-item">',
       '        <div class="field-label" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Insurance / Coverage" : "التأمين الصحي / التغطية") + '</div>',
@@ -898,9 +931,9 @@
    * @param {boolean} isEn
    */
   function generateDocusDoctorStampSvg(doctorName, licenseNumber, approvalDate, isEn) {
-    var name = doctorName || (isEn ? "Dr. Attending Physician" : "د. الطبيب المعتمد");
-    var lic = licenseNumber || "MOH-DOC-9921";
-    var dateStr = approvalDate || new Date().toISOString().split("T")[0];
+    var name = doctorName || (isEn ? "Not recorded" : "غير مسجل");
+    var lic = licenseNumber || (isEn ? "Not recorded" : "غير مسجل");
+    var dateStr = approvalDate || "";
 
     return [
       '<svg class="docus-doctor-stamp-svg" width="130" height="130" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (isEn ? "Official Medical Certification Stamp" : "ختم الاعتماد الطبي الرسمي") + '">',
@@ -920,7 +953,7 @@
       '  <circle cx="70" cy="42" r="14" fill="#0d9488"/>',
       '  <path d="M70 33 L70 51 M61 42 L79 42" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>',
       '  <!-- Physician Designation -->',
-      '  <text x="70" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0f766e" letter-spacing="0.5">DOCUS AI • CERTIFIED</text>',
+      '  <text x="70" y="68" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#0f766e" letter-spacing="0.5">HEALTHVIBE • CLINICAL</text>',
       '  <!-- Doctor License Code -->',
       '  <text x="70" y="82" text-anchor="middle" font-family="Courier, monospace" font-size="9" font-weight="bold" fill="#0f172a" letter-spacing="0.8">LIC: ' + escapeHtml(lic) + '</text>',
       '  <!-- Verification Star Ribbon -->',
@@ -960,14 +993,14 @@
                      doc.name ||
                      record.doctorName ||
                      snap.doctorName ||
-                     (isEn ? "Dr. Sarah Al-Mansoor" : "د. سارة المنصور");
+                     (isEn ? "Not recorded" : "غير مسجل");
 
     // 2. Specialty & Clinical Department
     var doctorSpecialty = options.doctorSpecialty ||
                           doc.specialty ||
                           record.doctorSpecialty ||
                           snap.doctorSpecialty ||
-                          (isEn ? "Senior Consultant Pulmonologist & Critical Respiratory Care" : "استشاري أول أمراض الصدر والجهاز التنفسي والعناية السريرية");
+                          (isEn ? "Not recorded" : "غير مسجل");
 
     // 3. Clinical Facility / Hospital Network
     var clinicName = options.clinicName ||
@@ -975,7 +1008,7 @@
                      record.clinicName ||
                      record.issuingFacility ||
                      snap.clinicName ||
-                     (isEn ? "HealthVibe Specialized Medical Center" : "مركز هيلث فايب الطبي التخصصي");
+                     (isEn ? "Not recorded" : "غير مسجل");
 
     // 4. Medical Syndicate Registration / License Number
     var doctorLicense = options.doctorLicense ||
@@ -983,7 +1016,7 @@
                         doc.license ||
                         record.doctorLicense ||
                         snap.doctorLicense ||
-                        "MOH-DOC-99214";
+                        (isEn ? "Not recorded" : "غير مسجل");
 
     // 5. Verification Status
     var isVerified = (options.isVerified !== undefined)
@@ -997,7 +1030,7 @@
                           doc.approvedAt ||
                           snap.approvedAt ||
                           record.timestamp ||
-                          new Date();
+                          null;
 
     var timing = formatExactIssuedTimestamp(rawApprovalTime, isEn);
 
@@ -1042,13 +1075,13 @@
       '  <div class="docus-card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 8px;">',
       '      <span style="font-size: 16px;">🩺</span>',
-      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">' + (isEn ? "Docus AI™ Clinical Physician Review" : "مراجعة واعتماد الطبيب السريري • Docus AI™") + '</span>',
+      '      <span style="font-size: 12.5px; font-weight: 800; color: var(--teal, #0d9488); letter-spacing: 0.3px;">' + (isEn ? "HealthVibe Clinical Physician Review" : "مراجعة واعتماد الطبيب السريري • HealthVibe") + '</span>',
       '      <span class="docus-verified-badge" data-doctor-verified="' + (isVerified ? "true" : "false") + '" style="background: rgba(22, 163, 74, 0.12); border: 1.5px solid #16a34a; color: #15803d; border-radius: 14px; padding: 2px 10px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;">',
       '        <span>✓</span> <span>' + (isEn ? "Verified Attending Physician" : "طبيب سريري معتمد وموثق") + '</span>',
       '      </span>',
       '    </div>',
       '    <div class="docus-accreditation-tag" style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">',
-      '      <span>🛡️</span> <span>' + (isEn ? "GCP / Telemedicine Certified" : "مطابق لمعايير الحوكمة السريرية GCP") + '</span>',
+      '      <span>🛡️</span> <span>' + (isEn ? "Doctor review" : "مراجعة الطبيب") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -1095,7 +1128,7 @@
       '',
       '      <!-- Governance & Clinical Compliance Statement -->',
       '      <div class="docus-compliance-note" style="font-size: 10.5px; color: var(--muted, #64748b); line-height: 1.4; border-inline-start: 3px solid var(--teal, #0d9488); padding-inline-start: 8px;">',
-      '        ' + (isEn ? "This medical record has been independently evaluated and certified by the licensed attending physician in compliance with Docus AI Telemedicine Governance standards." : "تمت مراجعة واعتماد هذا السجل الطبي بدقة من قبل الطبيب المعالج المرخص وفقاً لأصول الممارسة السريرية ومعايير الحوكمة لمنصة Docus AI.") + '',
+      '        ' + (isEn ? "Doctor details as recorded in this report." : "بيانات الطبيب كما هي مسجلة في هذا التقرير.") + '',
       '      </div>',
       '    </div>',
       '',
@@ -1372,7 +1405,7 @@
       '      </div>',
       '    </div>',
       '    <div class="risk-ada-standard" style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; opacity: 0.9;">',
-      '      <span>🚥</span> <span>' + (isEn ? "Ada Health Triage Protocol" : "بروتوكول فرز آدا هيلث (Ada Health)") + '</span>',
+      '      <span>🚥</span> <span>' + (isEn ? "HealthVibe Triage Protocol" : "بروتوكول فرز آدا هيلث (HealthVibe)") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -1515,8 +1548,15 @@
   }
 
   function formatNuvoAirSymptomSeverity(val, isEn) {
-    if (!val) return { label: "", pillClass: "", color: "", bg: "" };
-    var s = String(val).toLowerCase();
+    var s = String(val || "").toLowerCase().trim();
+    if (!s || s === "not recorded" || s === "غير مسجل") {
+      return {
+        label: isEn ? "Not recorded" : "غير مسجل",
+        pillClass: "severity-unrecorded",
+        color: "#64748b",
+        bg: "rgba(100, 116, 139, 0.12)"
+      };
+    }
     if (s === "severe" || s === "high" || s === "حادة" || s === "شديدة" || s === "شديد" || s === "حرج") {
       return {
         label: isEn ? "Severe (Grade 3)" : "شديد (درجة 3)",
@@ -1559,11 +1599,11 @@
     // 1. Support view redaction (PHI Protected Health Information shield)
     if (isSupport) {
       return [
-        '<section class="nuvoair-vitals-symptoms-card nuvoair-support-redacted ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" data-support-redacted="true" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "NuvoAir Medical Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من نيوفوإير") + '">',
+        '<section class="nuvoair-vitals-symptoms-card nuvoair-support-redacted ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" data-support-redacted="true" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "HealthVibe Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من هيلث فايب") + '">',
         '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 14px;">',
         '    <div style="display: flex; align-items: center; gap: 8px;">',
         '      <span style="font-size: 20px;">🫁</span>',
-        '      <strong class="nuvoair-brand-title" style="font-size: 14px; color: var(--teal, #0d9488); font-weight: 800;">' + (isEn ? "NuvoAir Medical™ Respiratory Protocol" : "بروتوكول نيوفوإير الطبي لتقييم الجهاز التنفسي") + '</strong>',
+        '      <strong class="nuvoair-brand-title" style="font-size: 14px; color: var(--teal, #0d9488); font-weight: 800;">' + (isEn ? "HealthVibe Respiratory Protocol" : "بروتوكول هيلث فايب لتقييم الجهاز التنفسي") + '</strong>',
         '      <span class="nuvoair-standard-pill" style="font-size: 10.5px; background: rgba(13, 148, 136, 0.1); color: var(--teal, #0d9488); padding: 2px 8px; border-radius: 10px; font-weight: 700;">' + (isEn ? "ATS/ERS Standards" : "معايير ATS / ERS السريرية") + '</span>',
         '    </div>',
         '    <span class="nuvoair-redacted-badge" style="background: rgba(245, 158, 11, 0.15); border: 1.5px solid #f59e0b; color: #b45309; border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 11.5px; display: inline-flex; align-items: center; gap: 4px;">🔒 ' + (isEn ? "[REDACTED - SUPPORT] PHI Redacted" : "[REDACTED - وضع الدعم] بيانات سريرية محجوبة") + '</span>',
@@ -1571,7 +1611,7 @@
         '  <div class="nuvoair-redacted-body" style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🫁</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Clinical Vitals & Symptoms Redacted" : "القياسات الحيوية والأعراض السريرية محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy in compliance with ISO 27701 and HIPAA standards." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية طبقاً لمعايير ISO 27701 و HIPAA.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Protected Health Information (PHI) is hidden in support view to safeguard patient privacy." : "تم حجب القياسات الحيوية وأعراض المريض في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -1615,12 +1655,11 @@
     var bpVal = vitals.bloodPressure || vitals.bp || record.bloodPressure || record.bp || null;
 
     // Timestamp
-    var rawEvalDate = record.submittedAt || record.timestamp || record.createdAt || snap.submittedAt || new Date();
-    var evalDateObj = (rawEvalDate instanceof Date) ? rawEvalDate : new Date(rawEvalDate);
-    if (isNaN(evalDateObj.getTime())) evalDateObj = new Date();
+    var rawEvalDate = record.submittedAt || record.timestamp || record.createdAt || snap.submittedAt || null;
+    var evalDateObj = rawEvalDate ? new Date(rawEvalDate.toDate ? rawEvalDate.toDate() : rawEvalDate) : new Date(NaN);
     var localizedEvalTime = evalDateObj.toLocaleTimeString(isEn ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" });
     var localizedEvalDate = evalDateObj.toLocaleDateString(isEn ? "en-US" : "ar-EG", { year: "numeric", month: "short", day: "numeric" });
-    var evalMomentFormatted = localizedEvalDate + " • " + localizedEvalTime;
+    var evalMomentFormatted = isNaN(evalDateObj.getTime()) ? (isEn ? "Not recorded" : "غير مسجل") : localizedEvalDate + " • " + localizedEvalTime;
 
     // Physiological Tiering: SpO2
     var spo2StatusText = "";
@@ -1710,32 +1749,39 @@
     // 3. Extract Symptoms and Encounter Details
     var symptoms = record.symptoms || snap.symptoms || (record.clinicalSummary && record.clinicalSummary.symptoms) || {};
 
-    var dyspneaVal = symptoms.breathingDifficulty || symptoms.dyspnea || symptoms.shortnessOfBreath || record.breathingDifficulty || record.dyspnea || record.shortnessOfBreath || "none";
-    var coughVal = symptoms.coughLevel || symptoms.cough || symptoms.coughSeverity || record.coughLevel || record.cough || record.coughSeverity || "none";
-    var chestPainVal = symptoms.chestPain || symptoms.chestTightness || record.chestPain || record.chestTightness || "none";
-    var durationVal = symptoms.duration || symptoms.symptomDuration || record.duration || record.symptomDuration || (isEn ? "1-3 days" : "1-3 أيام");
-    var progressionVal = symptoms.progression || record.progression || (isEn ? "Gradual increase on exertion" : "تفاقم تدريجي عند بذل مجهود");
+    var dyspneaVal = symptoms.breathingDifficulty || symptoms.dyspnea || symptoms.shortnessOfBreath || record.breathingDifficulty || record.dyspnea || record.shortnessOfBreath || (isEn ? "Not recorded" : "غير مسجل");
+    var coughVal = symptoms.coughLevel || symptoms.cough || symptoms.coughSeverity || record.coughLevel || record.cough || record.coughSeverity || (isEn ? "Not recorded" : "غير مسجل");
+    var chestPainVal = symptoms.chestPain || symptoms.chestTightness || record.chestPain || record.chestTightness || (isEn ? "Not recorded" : "غير مسجل");
+    var durationVal = symptoms.duration || symptoms.symptomDuration || record.duration || record.symptomDuration || (isEn ? "Not recorded" : "غير مسجل");
+    var progressionVal = symptoms.progression || record.progression || (isEn ? "Not recorded" : "غير مسجل");
 
     var dyspneaInfo = formatNuvoAirSymptomSeverity(dyspneaVal, isEn);
+    // What the patient recorded about each symptom, and nothing more.
+    var labelSuffix = isEn ? "LabelEn" : "LabelAr";
+    var coughContext = ["coughNature" + labelSuffix, "sputumColor" + labelSuffix].map(function (key) {
+      return symptoms[key] || record[key] || "";
+    }).filter(Boolean).join(" • ") || (isEn ? "Not recorded" : "غير مسجل");
+    var chestPainContext = symptoms["chestPainType" + labelSuffix] || record["chestPainType" + labelSuffix] || (isEn ? "Not recorded" : "غير مسجل");
+
     var coughInfo = formatNuvoAirSymptomSeverity(coughVal, isEn);
     var chestPainInfo = formatNuvoAirSymptomSeverity(chestPainVal, isEn);
 
     // Optional Additional Context / Triggers
-    var asthmaCopdVal = record.asthmaCopd || symptoms.asthmaCopd || record.chronicHistory || (isEn ? "No chronic pulmonary disease" : "لا يوجد تاريخ ربو أو سدة رئوية");
-    var infectionVal = record.infection || symptoms.infection || (isEn ? "No recent severe infection" : "لا توجد عدوى تنفسية سابقة حديثة");
-    var medicationsVal = record.currentMedications || record.medications || (isEn ? "No current inhalers recorded" : "لا توجد بخاخات أو أدوية مسجلة");
-    var patientNotesVal = record.patientNotes || symptoms.patientNotes || record.notes || (isEn ? "None reported" : "لا توجد ملاحظات إضافية");
+    var asthmaCopdVal = record.asthmaCopd || symptoms.asthmaCopd || record.chronicHistory || (isEn ? "Not recorded" : "غير مسجل");
+    var infectionVal = record.infection || symptoms.infection || (isEn ? "Not recorded" : "غير مسجل");
+    var medicationsVal = record.currentMedications || record.medications || (isEn ? "Not recorded" : "غير مسجل");
+    var patientNotesVal = record.patientNotes || symptoms.patientNotes || record.notes || (isEn ? "Not recorded" : "غير مسجل");
 
     return [
-      '<section class="nuvoair-vitals-symptoms-card ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "NuvoAir Medical Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من نيوفوإير") + '">',
-      '  <!-- NuvoAir Header Strip & Evaluation Moment -->',
+      '<section class="nuvoair-vitals-symptoms-card ' + (isEn ? 'nuvoair-en' : 'nuvoair-ar') + '" data-testid="nuvoair-vitals-symptoms-summary" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "HealthVibe Symptoms and Vitals Summary" : "ملخص الأعراض والقياسات الحيوية من هيلث فايب") + '">',
+      '  <!-- HealthVibe Header Strip & Evaluation Moment -->',
       '  <div class="nuvoair-header-strip" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1.5px solid var(--line, #e2e8f0); padding-bottom: 12px; margin-bottom: 16px;">',
       '    <div style="display: flex; align-items: center; gap: 10px;">',
       '      <span style="font-size: 22px; line-height: 1;">🫁</span>',
       '      <div>',
       '        <div style="display: flex; align-items: center; gap: 8px;">',
       '          <h3 class="nuvoair-section-title" style="margin: 0; font-size: 15px; font-weight: 800; color: var(--ink, #0f172a);">' + (isEn ? "Symptoms & Physiological Measurements Summary" : "ملخص الأعراض والقياسات الحيوية المسجلة") + '</h3>',
-      '          <span class="nuvoair-brand-pill" style="font-size: 10px; background: rgba(13, 148, 136, 0.12); color: var(--teal, #0d9488); border: 1px solid rgba(13, 148, 136, 0.3); border-radius: 12px; padding: 2px 7px; font-weight: 700;">NuvoAir Medical™</span>',
+      '          <span class="nuvoair-brand-pill" style="font-size: 10px; background: rgba(13, 148, 136, 0.12); color: var(--teal, #0d9488); border: 1px solid rgba(13, 148, 136, 0.3); border-radius: 12px; padding: 2px 7px; font-weight: 700;">HealthVibe</span>',
       '        </div>',
       '        <span class="nuvoair-subtitle" style="font-size: 11px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "ATS/ERS Respiratory Clinical Standard • Moment of Assessment" : "المعايير السريرية لجمعية الصدر الأمريكية والأوروبية ATS / ERS • لحظة التقييم") + '</span>',
       '      </div>',
@@ -1825,12 +1871,12 @@
       '  </div>',
       '',
       '  <!-- Clean Structured Symptoms & Encounter Inputs Table -->',
-      '  <div class="nuvoair-symptoms-table-container" style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; overflow: hidden; margin-bottom: 16px;">',
+      '  <div class="nuvoair-symptoms-table-container" style="background: var(--surface, #ffffff); border: 1px solid var(--line, #e2e8f0); border-radius: 12px; overflow-x: auto; margin-bottom: 16px;">',
       '    <div class="table-header-strip" style="background: var(--surface-2, #f8fafc); border-bottom: 1px solid var(--line, #e2e8f0); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">',
       '      <span style="font-size: 12.5px; font-weight: 800; color: var(--ink, #0f172a); display: flex; align-items: center; gap: 6px;">',
       '        <span>📋</span> ' + (isEn ? "Patient Encounter Symptoms & Reported Clinical Inputs" : "الأعراض السريرية والمدخلات المسجلة من قِبل المريض") + '',
       '      </span>',
-      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "NuvoAir Clean-Table™ Standard" : "معيار جدول نيوفوإير الطبي™") + '</span>',
+      '      <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "HealthVibe Clean-Table™ Standard" : "معيار جدول هيلث فايب™") + '</span>',
       '    </div>',
       '    <table class="nuvoair-symptoms-table" data-testid="nuvoair-symptoms-table" style="width: 100%; border-collapse: collapse; text-align: ' + (isEn ? 'left' : 'right') + '; font-size: 12.5px;">',
       '      <thead>',
@@ -1863,13 +1909,13 @@
       '            <strong style="color: var(--ink, #0f172a); display: flex; align-items: center; gap: 8px;">',
       '              <span>🗣️</span> ' + (isEn ? "Cough Severity & Character" : "السعال ودرجة الكحة") + '',
       '            </strong>',
-      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "Dry / Productive / Nocturnal" : "جاف / مصحوب ببلغم / يزداد ليلاً") + '</span>',
+      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّلها المريض") + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px;">',
       '            <span class="severity-pill ' + coughInfo.pillClass + '" style="background: ' + coughInfo.bg + '; color: ' + coughInfo.color + '; border: 1px solid ' + coughInfo.color + '; border-radius: 12px; padding: 3px 9px; font-weight: 700; font-size: 11px; display: inline-block;">' + escapeHtml(coughInfo.label) + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
-      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + (isEn ? "Frequent irritation with airway hyperreactivity" : "تهيج متكرر في الشعب الهوائية مع تغير الطقس") + '</td>',
+      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + escapeHtml(coughContext) + '</td>',
       '        </tr>',
       '',
       '        <!-- Chest Pain Row -->',
@@ -1878,13 +1924,13 @@
       '            <strong style="color: var(--ink, #0f172a); display: flex; align-items: center; gap: 8px;">',
       '              <span>🫀</span> ' + (isEn ? "Chest Pain / Tightness" : "ألم أو انقباض الصدر") + '',
       '            </strong>',
-      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "Pleuritic / Oppressive sensation" : "ألم جنبي / شعور بضغط وثقل صدري") + '</span>',
+      '            <span style="font-size: 11px; color: var(--muted, #64748b); display: block; margin-top: 2px;">' + (isEn ? "As reported by the patient" : "كما سجّله المريض") + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px;">',
       '            <span class="severity-pill ' + chestPainInfo.pillClass + '" style="background: ' + chestPainInfo.bg + '; color: ' + chestPainInfo.color + '; border: 1px solid ' + chestPainInfo.color + '; border-radius: 12px; padding: 3px 9px; font-weight: 700; font-size: 11px; display: inline-block;">' + escapeHtml(chestPainInfo.label) + '</span>',
       '          </td>',
       '          <td style="padding: 12px 14px; font-weight: 600; color: var(--ink, #0f172a);"><bdi class="bidi-isolate" dir="ltr">' + escapeHtml(durationVal) + '</bdi></td>',
-      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + (chestPainVal !== "none" ? (isEn ? "Associated with deep respiration" : "يزداد حدة مع التنفس العميق والجهد") : (isEn ? "No pleuritic pain reported" : "لم يُسجل ألم جنبي بالصدر")) + '</td>',
+      '          <td style="padding: 12px 14px; color: var(--muted, #64748b);">' + escapeHtml(chestPainContext) + '</td>',
       '        </tr>',
       '      </tbody>',
       '    </table>',
@@ -2136,8 +2182,8 @@
   }
 
   /* ==========================================================================
-     K Health Clinical Care Standard™ — Recommendations & Next Steps
-     Benchmark: K Health Clinician-Approved Personalized Care Plan
+     HealthVibe Standard™ — Recommendations & Next Steps
+     Benchmark: HealthVibe Clinician-Approved Personalized Care Plan
      4-Pillar Layout (Medications, Monitoring, Lifestyle, Timeline) +
      Emergency Red Flags Callout + Step-by-Step Patient Action Checklist
      ========================================================================== */
@@ -2180,10 +2226,11 @@
     // 1. Doctor Approval Metadata
     var doctor = (record.doctor && typeof record.doctor === "object") ? record.doctor : ((record.doctorReviewedBy && typeof record.doctorReviewedBy === "object") ? record.doctorReviewedBy : ((snap.doctor && typeof snap.doctor === "object") ? snap.doctor : {}));
     var rawDocName = doctor.name || record.attendingPhysician || record.doctorName || snap.doctorName;
-    var doctorName = sanitizeKHealthText(rawDocName, isEn ? "Dr. Sarah Al-Otaibi, MD" : "د. سارة العتيبي");
+    var doctorName = sanitizeKHealthText(rawDocName, isEn ? "Not recorded" : "غير مسجل");
     var rawDocLicense = doctor.licenseNo || doctor.license || record.doctorLicense || snap.doctorLicense;
-    var doctorLicense = sanitizeKHealthText(rawDocLicense, "SCFHS-784291");
+    var doctorLicense = sanitizeKHealthText(rawDocLicense, isEn ? "Not recorded" : "غير مسجل");
     var isApproved = Boolean(
+      record.doctorApproved === true ||
       record.doctorReviewed === true ||
       record.status === "approved" ||
       record.approvedAt ||
@@ -2192,11 +2239,14 @@
       snap.status === "approved"
     );
     var rawTimestamp = record.doctorReviewedAt || record.approvedAt || record.updatedAt || snap.approvedAt;
-    var approvalTimestamp = sanitizeKHealthText(rawTimestamp, new Date().toISOString());
+    var approvalTimestamp = sanitizeKHealthText(rawTimestamp, isEn ? "Not recorded" : "غير مسجل");
 
     // 2. Medication Pillar (💊)
     var rawMeds = record.prescribedMedications || record.medications || snap.prescribedMedications || summary.prescribedMedications || summary.medications || recObj.medications || [];
     var medItems = [];
+    if (typeof rawMeds === "string") {
+      rawMeds = rawMeds.split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+    }
 
     if (Array.isArray(rawMeds) && rawMeds.length > 0) {
       rawMeds.forEach(function (m) {
@@ -2205,7 +2255,7 @@
           if (cleanMedStr) {
             medItems.push({
               title: cleanMedStr,
-              detail: isEn ? "Take strictly as prescribed with a full glass of water." : "تناول الدواء بدقة مع كوب ماء كامل وفقاً للجرعة الموصوفة.",
+              detail: isEn ? "As prescribed by your doctor." : "كما وصفه طبيبك.",
               badge: isEn ? "Prescribed" : "موصوف سريرياً"
             });
           }
@@ -2214,7 +2264,7 @@
           var dose = sanitizeKHealthText(m.dosage || m.dose, "");
           var freq = sanitizeKHealthText(m.frequency || m.schedule, "");
           var dur = sanitizeKHealthText(m.duration, "");
-          var instr = sanitizeKHealthText(m.instructions || m.directions, isEn ? "Take with food and maintain hydration." : "تناول بعد الأكل مع الحفاظ على الترطيب الكافي.");
+          var instr = sanitizeKHealthText(m.instructions || m.directions, isEn ? "As prescribed by your doctor." : "كما وصفه طبيبك.");
           
           var detailParts = [];
           if (dose) detailParts.push(escapeHtml(dose));
@@ -2227,88 +2277,43 @@
             frequency: freq,
             duration: dur,
             detail: (detailParts.length ? ('<bdi class="bidi-isolate" dir="ltr">' + detailParts.join(' • ') + '</bdi> — ') : '') + escapeHtml(instr),
-            badge: isEn ? "Active Rx" : "علاج نشط"
+            badge: isEn ? "Prescribed" : "موصوف"
           });
         }
       });
     }
 
     if (medItems.length === 0) {
-      medItems.push({
-        title: isEn ? "Maintenance & Symptom Relief Protocol" : "بروتوكول الراحة وتسكين الأعراض",
-        detail: isEn
-          ? "No new antibiotic or corticosteroid prescription is required at this stage. Continue your chronic daily medications and use paracetamol (<bdi class=\"bidi-isolate\" dir=\"ltr\">500mg - 1000mg</bdi> every <bdi class=\"bidi-isolate\" dir=\"ltr\">6-8h</bdi> as needed, max <bdi class=\"bidi-isolate\" dir=\"ltr\">4000mg/day</bdi>) for fever or mild pain."
-          : "لا حاجة لمضادات حيوية أو كورتيزون جديد في هذه المرحلة. واصل أدويتك المزمنة بانتظام، مع استخدام الباراسيتامول (<bdi class=\"bidi-isolate\" dir=\"ltr\">500 - 1000 ملغم</bdi> كل <bdi class=\"bidi-isolate\" dir=\"ltr\">6-8 ساعات</bdi> عند اللزوم، بحد أقصى <bdi class=\"bidi-isolate\" dir=\"ltr\">4000 ملغم/يوم</bdi>) للحرارة والألم الخفيف.",
-        badge: isEn ? "Supportive" : "داعم ومسكن"
-      });
+      medItems.push({ title: isEn ? "No medicines recorded in this report" : "لا توجد أدوية مسجلة في هذا التقرير", detail: isEn ? "Ask your doctor if you expected a prescription." : "اسأل طبيبك إذا كنت تتوقع وصفة علاجية." });
     }
 
     // 3. Home Monitoring Pillar (🩺)
     var monitoringItems = [
-      {
-        title: isEn ? "Pulse Oximetry (SpO2) Tracking" : "قياس تشبع الأكسجين (SpO2)",
-        detail: isEn
-          ? "Measure SpO2 twice daily at rest (<bdi class=\"bidi-isolate\" dir=\"ltr\">morning & evening</bdi>). Expected baseline is <bdi class=\"bidi-isolate\" dir=\"ltr\">&gt;= 95%</bdi>. If readings drop below <bdi class=\"bidi-isolate\" dir=\"ltr\">92%</bdi>, notify your care team immediately."
-          : "قس نسبة الأكسجين مرتين يومياً في وقت الراحة (<bdi class=\"bidi-isolate\" dir=\"ltr\">صباحاً ومساءً</bdi>). المعدل المستهدف <bdi class=\"bidi-isolate\" dir=\"ltr\">&gt;= 95%</bdi>. إذا انخفضت القراءة عن <bdi class=\"bidi-isolate\" dir=\"ltr\">92%</bdi> بادر بالتواصل فوراً."
-      },
-      {
-        title: isEn ? "Body Temperature Surveillance" : "مراقبة درجة حرارة الجسم",
-        detail: isEn
-          ? "Check temperature morning and night or upon feeling chills. Normal is <bdi class=\"bidi-isolate\" dir=\"ltr\">&lt; 37.5°C</bdi>. Report any fever persisting above <bdi class=\"bidi-isolate\" dir=\"ltr\">38.5°C</bdi> for more than <bdi class=\"bidi-isolate\" dir=\"ltr\">48 hours</bdi>."
-          : "قس الحرارة صباحاً ومساءً وعند الشعور بقشعريرة. المعدل الطبيعي <bdi class=\"bidi-isolate\" dir=\"ltr\">&lt; 37.5°م</bdi>. بلغ عن أي حمى تتجاوز <bdi class=\"bidi-isolate\" dir=\"ltr\">38.5°م</bdi> لأكثر من <bdi class=\"bidi-isolate\" dir=\"ltr\">48 ساعة</bdi>."
-      },
-      {
-        title: isEn ? "Respiratory Workload Observation" : "مراقبة المجهود التنفسي وحركة الصدر",
-        detail: isEn
-          ? "Count breaths per minute while seated. Normal resting rate is <bdi class=\"bidi-isolate\" dir=\"ltr\">12 - 20 breaths/min</bdi>. Note any wheezing or retraction."
-          : "راقب عدد الأنفاس في الدقيقة أثناء الجلوس في وضع الاسترخاء. المعدل الطبيعي <bdi class=\"bidi-isolate\" dir=\"ltr\">12 - 20 نفس/دقيقة</bdi>. لاحظ أي صفير أو صعوبة أثناء التحدث."
-      }
+      { metric: "General", title: isEn ? "Home readings" : "القياسات المنزلية", target: "", frequency: "",
+        guidance: isEn ? "If your doctor asked for home readings, write them down with the date and time." : "إذا طلب منك الطبيب قياسات منزلية، فسجّلها مع التاريخ والوقت.",
+        detail: isEn ? "If your doctor asked for home readings, write them down with the date and time." : "إذا طلب منك الطبيب قياسات منزلية، فسجّلها مع التاريخ والوقت." }
     ];
 
     // 4. Lifestyle, Hydration & Recovery Pillar (🌿)
     var lifestyleItems = [
-      {
-        title: isEn ? "Hydration & Secretion Thinning" : "الترطيب المكثف وإذابة الإفرازات",
-        detail: isEn
-          ? "Drink <bdi class=\"bidi-isolate\" dir=\"ltr\">2.0 - 2.5 Liters</bdi> of warm fluids daily (water, warm broths, thyme/mint infusions) to maintain mucous membrane moisture and facilitate natural clearance."
-          : "اشرب <bdi class=\"bidi-isolate\" dir=\"ltr\">2.0 - 2.5 لتر</bdi> من السوائل الدافئة يومياً (ماء، حساء دافئ، أعشاب البابونج أو الزعتر) لترطيب الأغشية المخاطية وتسهيل التخلص من الإفرازات."
-      },
-      {
-        title: isEn ? "Rest & Sleep Elevation" : "الراحة التامة ورفع الرأس أثناء النوم",
-        detail: isEn
-          ? "Elevate your upper body with 2 pillows at a <bdi class=\"bidi-isolate\" dir=\"ltr\">30° - 45°</bdi> angle during sleep to optimize diaphragmatic excursion and ease nighttime coughing fits."
-          : "ارفع الجزء العلوي من الجسم بوسادتين بزاوية <bdi class=\"bidi-isolate\" dir=\"ltr\">30° - 45°</bdi> أثناء النوم لتوسيع مجرى الهواء ومنع ارتداد الإفرازات ونوبات السعال الليلي."
-      },
-      {
-        title: isEn ? "Environmental Trigger Avoidance" : "تجنب المثيرات البيئية والغبار",
-        detail: isEn
-          ? "Strictly avoid cigarette/vape smoke, incense (Bakhour), perfumes, and abrupt exposure to cold AC drafts. Use an ultrasonic room humidifier if air is dry."
-          : "تجنب تماماً التدخين والتدخين السلبي، والبخور، والعطور النفاذة، وتيارات التكييف الباردة المباشرة. يُنصح بترطيب هواء الغرفة بجهاز ترطيب رذاذي."
-      }
+      { category: "General", title: isEn ? "Smoke and irritants" : "الدخان والمهيّجات", target: "",
+        instructions: isEn ? "Avoid smoking, second-hand smoke and anything that triggers your symptoms." : "تجنّب التدخين والتدخين السلبي وأي شيء يثير الأعراض لديك.",
+        detail: isEn ? "Avoid smoking, second-hand smoke and anything that triggers your symptoms." : "تجنّب التدخين والتدخين السلبي وأي شيء يثير الأعراض لديك." },
+      { category: "General", title: isEn ? "Rest and fluids" : "الراحة والسوائل", target: "",
+        instructions: isEn ? "Rest, and ask your doctor how much fluid suits you, especially with heart or kidney disease." : "ارتَح، واسأل طبيبك عن كمية السوائل المناسبة لك، خصوصًا مع أمراض القلب أو الكلى.",
+        detail: isEn ? "Rest, and ask your doctor how much fluid suits you, especially with heart or kidney disease." : "ارتَح، واسأل طبيبك عن كمية السوائل المناسبة لك، خصوصًا مع أمراض القلب أو الكلى." }
     ];
 
     // 5. Timeline & Next Steps Pillar (🗓️)
     var rawFollowUpTime = record.followUpTime || record.nextFollowUp || snap.nextFollowUp || recObj.timeline;
-    var followUpTime = sanitizeKHealthText(rawFollowUpTime, isEn ? "Within 48 - 72 Hours" : "خلال 48 إلى 72 ساعة");
+    var followUpTime = sanitizeKHealthText(rawFollowUpTime, isEn ? "Not recorded" : "غير مسجل");
     var timelineItems = [
-      {
-        title: isEn ? "Scheduled Clinical Re-Evaluation" : "إعادة التقييم السريري المجدول",
-        detail: isEn
-          ? "Schedule an in-app follow-up or clinic check-in <bdi class=\"bidi-isolate\" dir=\"ltr\">" + escapeHtml(followUpTime) + "</bdi> if symptoms do not significantly improve or if cough worsens."
-          : "قم بإجراء جلسة متابعة سريرية عبر التطبيق أو بالعيادة <bdi class=\"bidi-isolate\" dir=\"ltr\">" + escapeHtml(followUpTime) + "</bdi> في حال عدم تحسن الأعراض الملحوظ أو زيادة حدة السعال."
-      },
-      {
-        title: isEn ? "Prescription Completion & Review" : "استكمال الخطة الدوائية ومراجعة الفعالية",
-        detail: isEn
-          ? "Complete the full prescribed course even if symptoms subside early. Do not stop bronchodilators without consulting your doctor."
-          : "أكمل الجرعات الموصوفة كاملة حتى لو شعرت بتحسن مبكر. لا توقف موسعات الشعب أو العلاج دون استشارة الطبيب المعالج."
-      },
-      {
-        title: isEn ? "Specialist Referral Pathway" : "مسار التحويل التخصصي إذا لزم",
-        detail: isEn
-          ? "If dyspnea recurs during minimal exertion, referral to Pulmonology for spirometry and high-resolution imaging will be initiated."
-          : "في حال تكرار ضيق التنفس مع المجهود البسيط، سيتم تحويل الحالة إلى استشاري الصدرية لعمل فحص وظائف الرئة (Spirometry)."
-      }
+      { event: "ReEvaluation", title: isEn ? "Follow-up recorded by the doctor" : "المتابعة المسجلة من الطبيب", timeframe: followUpTime,
+        instructions: isEn ? "Contact a doctor sooner if symptoms do not improve or get worse." : "تواصل مع الطبيب قبل ذلك إذا لم تتحسن الأعراض أو ازدادت.",
+        detail: escapeHtml(followUpTime) + ". " + (isEn ? "Contact a doctor sooner if symptoms do not improve or get worse." : "تواصل مع الطبيب قبل ذلك إذا لم تتحسن الأعراض أو ازدادت.") },
+      { event: "AdherenceCheck", title: isEn ? "Prescribed medicines" : "الأدوية الموصوفة", timeframe: "",
+        instructions: isEn ? "Do not stop or change a prescribed medicine without asking your doctor." : "لا توقف أو تغيّر دواءً موصوفًا بدون سؤال طبيبك.",
+        detail: isEn ? "Do not stop or change a prescribed medicine without asking your doctor." : "لا توقف أو تغيّر دواءً موصوفًا بدون سؤال طبيبك." }
     ];
 
     // 6. Emergency Red Flags (🚨) + Physiological Critical Vitals Check
@@ -2344,38 +2349,10 @@
 
     // 7. Step-by-Step Action Checklist (1-4)
     var actionSteps = [
-      {
-        stepNumber: 1,
-        heading: isEn ? "Initiate Treatment Regimen Today" : "ابدأ الخطة العلاجية والدوائية اليوم",
-        description: isEn
-          ? "Take all prescribed medications with food and plenty of water according to the schedule."
-          : "تناول الأدوية المحددة في مواعيدها بانتظام مع كوب ماء كامل بعد الأكل.",
-        timeframe: isEn ? "Day 1 (Immediate)" : "اليوم الأول (فوري)"
-      },
-      {
-        stepNumber: 2,
-        heading: isEn ? "Log Daily Home Vitals" : "سجل القياسات الحيوية اليومية في التطبيق",
-        description: isEn
-          ? "Record your morning and evening SpO2 and temperature in the HealthVibes monitoring portal."
-          : "قس نسبة الأكسجين والحرارة مرتين يومياً وسجل الأرقام مباشرة في ملفك بالتطبيق.",
-        timeframe: isEn ? "Daily (Morning & Evening)" : "يومياً (صباحاً ومساءً)"
-      },
-      {
-        stepNumber: 3,
-        heading: isEn ? "Apply Supportive Recovery Protocol" : "طبق بروتوكول الترطيب والراحة والنوم المرتفع",
-        description: isEn
-          ? "Maintain <bdi class=\"bidi-isolate\" dir=\"ltr\">2-2.5L</bdi> warm fluids, elevate head 30-45°, and stay away from smoke, dust, and drafts."
-          : "حافظ على شرب <bdi class=\"bidi-isolate\" dir=\"ltr\">2-2.5 لتر</bdi> سوائل دافئة، وارفع رأسك أثناء النوم 30-45 درجة، وتجنب الدخان والغبار.",
-        timeframe: isEn ? "Ongoing (Days 1 - 5)" : "مستمر (الأيام 1 إلى 5)"
-      },
-      {
-        stepNumber: 4,
-        heading: isEn ? "Check In for Follow-Up Evaluation" : "احجز موعد إعادة التقييم السريري",
-        description: isEn
-          ? "Review symptom progress with your clinician in 48-72 hours or earlier if warning signs arise."
-          : "قم بمراجعة الطبيب عبر التطبيق أو في العيادة بعد 48 إلى 72 ساعة لتقييم مدى الاستجابة.",
-        timeframe: isEn ? "In 48 - 72 Hours" : "بعد 48 إلى 72 ساعة"
-      }
+      { stepNumber: 1, heading: isEn ? "Read the doctor's plan" : "اقرأ خطة الطبيب", text: isEn ? "Read the doctor's plan" : "اقرأ خطة الطبيب", description: isEn ? "Follow the medicines and instructions your doctor recorded in this report." : "اتبع الأدوية والتعليمات التي سجّلها طبيبك في هذا التقرير.", timeframe: "", urgent: false, priority: "ROUTINE" },
+      { stepNumber: 2, heading: isEn ? "Watch for warning signs" : "انتبه لعلامات الخطر", text: isEn ? "Watch for warning signs" : "انتبه لعلامات الخطر", description: isEn ? "Go to the emergency department if any of the warning signs above appears." : "توجه للطوارئ إذا ظهرت أي من علامات الخطر المذكورة.", timeframe: "", urgent: false, priority: "ROUTINE" },
+      { stepNumber: 3, heading: isEn ? "Attend your follow-up" : "احضر موعد المتابعة", text: isEn ? "Attend your follow-up" : "احضر موعد المتابعة", description: isEn ? "Bring this report and any home readings with you." : "أحضر معك هذا التقرير وأي قياسات منزلية.", timeframe: followUpTime, urgent: false, priority: "ROUTINE" },
+      { stepNumber: 4, heading: isEn ? "Keep your medicines as prescribed" : "حافظ على أدويتك كما وُصفت", text: isEn ? "Keep your medicines as prescribed" : "حافظ على أدويتك كما وُصفت", description: isEn ? "Do not start, stop or change a medicine without asking your doctor." : "لا تبدأ أو توقف أو تغيّر أي دواء بدون سؤال طبيبك.", timeframe: "", urgent: false, priority: "ROUTINE" }
     ];
 
     return {
@@ -2431,13 +2408,13 @@
     // 1. Support View Redaction (PHI Privacy Shield)
     if (isSupport) {
       return [
-        '<section class="khealth-recommendations-card khealth-support-redacted ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-support-redacted="true" lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "K Health Personalized Care Plan" : "خطة الرعاية والتوصيات السريرية من K Health") + '">',
+        '<section class="khealth-recommendations-card khealth-support-redacted ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-support-redacted="true" lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" role="region" aria-label="' + (isEn ? "HealthVibe Personalized Care Plan" : "خطة الرعاية والتوصيات السريرية من HealthVibe") + '">',
         '  <div class="khealth-header-strip">',
         '    <div style="display: flex; align-items: center; gap: 8px;">',
         '      <span style="font-size: 20px;">🔒📋</span>',
         '      <div>',
-        '        <strong style="font-size: 14px; color: #b45309; font-weight: 800;">' + (isEn ? "K Health Clinical Care™ — Personalized Care Directives" : "خطة وتوصيات الرعاية السريرية المخصصة (K Health Care™)") + '</strong>',
-        '        <span class="khealth-brand-badge" style="margin-inline-start: 8px;">⚡ K Health Clinical Care™</span>',
+        '        <strong style="font-size: 14px; color: #b45309; font-weight: 800;">' + (isEn ? "HealthVibe — Personalized Care Directives" : "خطة وتوصيات الرعاية السريرية المخصصة (HealthVibe)") + '</strong>',
+        '        <span class="khealth-brand-badge" style="margin-inline-start: 8px;">⚡ HealthVibe</span>',
         '      </div>',
         '    </div>',
         '    <span class="khealth-approval-pill" style="background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #b45309;" data-khealth-approved="false">🔒 ' + (isEn ? "[REDACTED - SUPPORT] PHI Redacted" : "[REDACTED - وضع الدعم] بيانات سريرية محجوبة") + '</span>',
@@ -2445,7 +2422,7 @@
         '  <div style="background: rgba(245, 158, 11, 0.05); border: 1.5px dashed #f59e0b; border-radius: 12px; padding: 28px 20px; text-align: center;">',
         '    <span style="font-size: 32px; display: block; margin-bottom: 8px;">🔒🩺</span>',
         '    <h4 style="margin: 0 0 6px 0; color: #b45309; font-size: 15px; font-weight: 800;">' + (isEn ? "Care Directives & Next Steps Redacted" : "الخطة العلاجية وتوصيات الطبيب محجوبة") + '</h4>',
-        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy in compliance with ISO 27701 and HIPAA standards." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية طبقاً لمعايير ISO 27701 و HIPAA.") + '</p>',
+        '    <p style="margin: 0; font-size: 12.5px; color: var(--muted, #64748b); line-height: 1.6; max-width: 540px; margin-inline: auto;">' + (isEn ? "Personalized clinical recommendations, medications, and next steps are hidden in support view to safeguard patient privacy." : "تم حجب التوصيات العلاجية والوصفة الدوائية في نمط الدعم الفني لحماية خصوصية البيانات الصحية.") + '</p>',
         '  </div>',
         '</section>'
       ].join('\n');
@@ -2456,16 +2433,16 @@
 
     // 3. Assemble HTML Markup
     var html = [
-      '<section class="khealth-recommendations-card ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-khealth-approved="' + (plan.isApproved ? 'true' : 'false') + '" lang="' + (isEn ? 'en' : 'ar') + '" data-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" style="' + (isEn ? "font-family: 'Inter', 'Roboto', sans-serif; direction: ltr; text-align: left;" : "font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; text-align: right;") + '" role="region" aria-label="' + (isEn ? "K Health Personalized Care Plan & Actionable Next Steps" : "خطة الرعاية والتوصيات السريرية المخصصة والخطوات التالية من K Health") + '">',
-      '  <!-- Header Strip with K Health Branding & Clinician Approval Pill -->',
+      '<section class="khealth-recommendations-card ' + (isEn ? 'khealth-en' : 'khealth-ar') + '" data-testid="khealth-recommendations-section" data-khealth-approved="' + (plan.isApproved ? 'true' : 'false') + '" lang="' + (isEn ? 'en' : 'ar') + '" data-lang="' + (isEn ? 'en' : 'ar') + '" dir="' + (isEn ? 'ltr' : 'rtl') + '" style="' + (isEn ? "font-family: 'Inter', 'Roboto', sans-serif; direction: ltr; text-align: left;" : "font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; text-align: right;") + '" role="region" aria-label="' + (isEn ? "HealthVibe Personalized Care Plan & Actionable Next Steps" : "خطة الرعاية والتوصيات السريرية المخصصة والخطوات التالية من HealthVibe") + '">',
+      '  <!-- Header Strip with HealthVibe Branding & Clinician Approval Pill -->',
       '  <div class="khealth-header-strip">',
       '    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">',
       '      <span style="font-size: 22px;">📋</span>',
       '      <div>',
-      '        <strong style="font-size: 14.5px; color: var(--ink, #0f172a); font-weight: 800;">' + (isEn ? "Clinician-Approved Personalized Care Plan" : "الخطة العلاجية والتوصيات السريرية المعتمدة") + '</strong>',
+      '        <strong style="font-size: 14.5px; color: var(--ink, #0f172a); font-weight: 800;">' + (isEn ? "Doctor's plan and general guidance" : "خطة الطبيب وإرشادات عامة") + '</strong>',
       '        <div style="display: flex; align-items: center; gap: 6px; margin-top: 3px;">',
-      '          <span class="khealth-brand-badge">⚡ K Health Clinical Care™</span>',
-      '          <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "4-Pillar Clinical Framework" : "معيار الأعمدة الأربعة للتعافي السريري") + '</span>',
+      '          <span class="khealth-brand-badge">⚡ HealthVibe</span>',
+      '          <span style="font-size: 10.5px; color: var(--muted, #64748b); font-weight: 600;">' + (isEn ? "Medicines and follow-up are from the doctor; the rest is general guidance" : "الأدوية والمتابعة من الطبيب، والباقي إرشادات عامة") + '</span>',
       '        </div>',
       '      </div>',
       '    </div>',
@@ -2609,7 +2586,7 @@
         '    <div class="khealth-step-item" data-step="' + step.stepNumber + '">',
         '      <span class="khealth-step-badge"><bdi class="bidi-isolate" dir="ltr">' + step.stepNumber + '</bdi></span>',
         '      <div class="khealth-step-content">',
-        '        <div class="khealth-step-heading">' + escapeHtml(step.heading) + ' <span style="font-size: 10px; color: var(--teal, #0d9488); font-weight: 700; margin-inline-start: 6px;">⏱️ ' + escapeHtml(step.timeframe) + '</span></div>',
+        '        <div class="khealth-step-heading">' + escapeHtml(step.heading) + (step.timeframe ? ' <span style="font-size: 10px; color: var(--teal, #0d9488); font-weight: 700; margin-inline-start: 6px;">⏱️ ' + escapeHtml(step.timeframe) + '</span>' : '') + '</div>',
         '        <div class="khealth-step-desc">' + (step.description.indexOf('<bdi') !== -1 ? step.description : escapeHtml(step.description)) + '</div>',
         '      </div>',
         '    </div>'
@@ -2937,12 +2914,80 @@
   }
 
   /**
-   * Triggers bilingual PDF export matching the approved report version.
-   * Configures document typography, pagination metadata, and print layout.
-   * @param {object} record
+   * Opens the self-contained certified PDF report in a new printable window,
+   * with automatic fallback to high-fidelity modal preview if popups are blocked.
+   * @param {object|string} recordOrId
    * @param {'ar'|'en'} language
+   * @returns {Window|null}
    */
-  function exportReportToPdf(record, language = "ar") {
+  function openCertifiedPdfReport(recordOrId, language = "ar") {
+    if (typeof window === "undefined") return null;
+    let record = recordOrId;
+    if (typeof recordOrId === "string") {
+      record = (global._currentViewingCase && global._currentViewingCase.id === recordOrId)
+        ? global._currentViewingCase
+        : (global.__selectedHistoryRecord && global.__selectedHistoryRecord.id === recordOrId)
+          ? global.__selectedHistoryRecord
+          : (global._patientHistoryCache && global._patientHistoryCache[recordOrId])
+            ? global._patientHistoryCache[recordOrId]
+            : { id: recordOrId };
+    }
+    const reportService = global.HealthVibes?.ReportsService;
+    if (!reportService || typeof reportService.generateCertifiedReportPdfHtml !== "function") {
+      exportReportToPdfFallback(record, language);
+      return null;
+    }
+
+    const html = reportService.generateCertifiedReportPdfHtml(record, language);
+    let printWin = null;
+    try {
+      printWin = window.open("", "_blank");
+    } catch (e) {
+      printWin = null;
+    }
+
+    if (printWin && printWin.document) {
+      printWin.document.open();
+      printWin.document.write(html);
+      printWin.document.close();
+      try {
+        printWin.focus();
+      } catch (e) {}
+      return printWin;
+    }
+
+    // Fallback: If popup was blocked by browser, render inline preview modal
+    let modal = document.getElementById("certifiedPdfPreviewModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "certifiedPdfPreviewModal";
+      modal.className = "modal-overlay no-print";
+      modal.style.cssText = "position:fixed; inset:0; z-index:99999; background:rgba(0,0,0,0.7); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:15px;";
+      document.body.appendChild(modal);
+    }
+    const isEn = language === "en";
+    modal.style.display = "flex";
+    modal.innerHTML = `
+      <div style="background:#fff; width:100%; max-width:900px; max-height:92vh; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 50px rgba(0,0,0,0.3);">
+        <div style="background:#0f172a; color:#fff; padding:12px 20px; display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:15px;">📄 ${isEn ? "Certified Medical Report PDF Preview" : "معاينة التقرير الطبي المعتمد"}</strong>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="solid-button" style="padding:6px 14px; font-size:13px; background:#0284c7; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;" onclick="window.downloadCertifiedPdf ? window.downloadCertifiedPdf('${record.id}', '${language}') : (function(){ const f = document.getElementById('certifiedPdfIframe'); if(f && f.contentWindow) f.contentWindow.print(); else window.print(); })()">
+              📥 ${isEn ? "Download PDF" : "تحميل PDF"}
+            </button>
+            <button type="button" class="solid-button" style="padding:6px 14px; font-size:13px; background:#10b981; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;" onclick="const f = document.getElementById('certifiedPdfIframe'); if(f && f.contentWindow) f.contentWindow.print(); else window.print();">
+              🖨️ ${isEn ? "Print / Save PDF" : "طباعة / حفظ PDF"}
+            </button>
+            <button type="button" class="icon-button" style="color:#fff; font-size:22px; border:none; background:none; cursor:pointer;" onclick="document.getElementById('certifiedPdfPreviewModal').style.display='none';">&times;</button>
+          </div>
+        </div>
+        <iframe id="certifiedPdfIframe" style="width:100%; flex:1; border:none; min-height:550px;" srcdoc="${html.replace(/"/g, '&quot;')}"></iframe>
+      </div>
+    `;
+    return modal;
+  }
+
+  function exportReportToPdfFallback(record, language = "ar") {
     if (typeof window === "undefined" || !record) return;
     const isEn = language === "en";
     const reportService = global.HealthVibes && global.HealthVibes.ReportsService;
@@ -2962,7 +3007,7 @@
     }
 
     // Set page title for saved PDF file name
-    const reportRef = reportData.reportRef || `HV-REP-${reportData.id.slice(-8).toUpperCase()}`;
+    const reportRef = reportData.reportRef || `HV-REP-${reportData.id ? reportData.id.slice(-8).toUpperCase() : "RECORD"}`;
     const originalTitle = document.title;
     document.title = `HealthVibes_Report_${reportRef}_${language.toUpperCase()}`;
 
@@ -3003,6 +3048,20 @@
       document.body.classList.remove("printing-pdf-mode", "print-lang-en", "print-lang-ar");
       document.title = originalTitle;
     }
+  }
+
+  /**
+   * Triggers bilingual PDF export matching the approved report version.
+   * Configures document typography, pagination metadata, and print layout.
+   * @param {object} record
+   * @param {'ar'|'en'} language
+   */
+  function exportReportToPdf(record, language = "ar") {
+    const reportService = global.HealthVibes?.ReportsService;
+    if (reportService && typeof reportService.generateCertifiedReportPdfHtml === "function") {
+      return openCertifiedPdfReport(record, language);
+    }
+    return exportReportToPdfFallback(record, language);
   }
 
   function renderReportSecurityBadge(record, isEn = false) {
@@ -3055,29 +3114,31 @@
     var snap = (record.reportSnapshot && typeof record.reportSnapshot === "object") ? record.reportSnapshot : {};
     var doctor = (record.doctor && typeof record.doctor === "object") ? record.doctor : ((snap.doctor && typeof snap.doctor === "object") ? snap.doctor : {});
 
-    var doctorName = doctor.name || record.attendingPhysician || record.doctorName || snap.doctorName || (isEn ? "Dr. Sarah Al-Otaibi, MD" : "د. سارة العتيبي");
-    var doctorLicense = doctor.licenseNo || doctor.license || record.doctorLicense || snap.doctorLicense || "SCFHS-784291";
+    var doctorName = doctor.name || record.attendingPhysician || record.doctorName || snap.doctorName || (isEn ? "Not recorded" : "غير مسجل");
+    var doctorLicense = doctor.licenseNo || doctor.license || record.doctorLicense || snap.doctorLicense || (isEn ? "Not recorded" : "غير مسجل");
     var reportRef = record.reportRef || snap.reportRef || record.reference || ("HV-REP-" + (record.id ? record.id.slice(-6).toUpperCase() : "BUOY"));
 
     var title = isEn
-      ? "Mandatory Medical & Legal Disclaimer (Buoy Health™ Clinical Governance)"
-      : "إخلاء مسؤولية طبي وقانوني إلزامي (Buoy Health™ Clinical Governance)";
+      ? "Mandatory Medical & Legal Disclaimer (HealthVibe Clinical Governance)"
+      : "إخلاء مسؤولية طبي وقانوني إلزامي (HealthVibe Clinical Governance)";
 
-    var standardBadge = "Buoy Health™ Clinical Governance Standard";
+    var standardBadge = "HealthVibe Clinical Governance Standard";
 
     var jurisdictionNotice = isEn
-      ? "Compliant with ISO 13485:2016, HIPAA Privacy Rule, and MOH / SCFHS Clinical Telehealth Directives."
-      : "مطابق لمعايير الجودة الطبية ISO 13485:2016 وقواعد الخصوصية HIPAA ولائحة الممارسة السريرية بوزارة الصحة والهيئة السعودية للتخصصات الصحية (MOH / SCFHS).";
+      ? "This tool has no regulatory certification."
+      : "هذه الأداة غير حاصلة على اعتماد تنظيمي.";
 
     var primaryLegalText = isEn
-      ? "This clinical assessment report is compiled and certified for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. Clinical decisions must always be made in consultation with a licensed medical practitioner."
+      ? "This clinical assessment report is prepared for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. Clinical decisions must always be made in consultation with a licensed medical practitioner."
       : "هذا التقرير الطبي وسجل التقييم السريري مُعد ومُعتمد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).";
 
     var emergencyInstruction = isEn
       ? "🚨 Medical Emergency Warning: If you experience acute shortness of breath, severe crushing chest pain, sudden cyanosis (blue lips/skin), loss of consciousness, or any life-threatening symptoms, immediately proceed to the nearest emergency department or call emergency medical dispatch (<bdi class=\"bidi-isolate\" dir=\"ltr\">997 / 123 / 911</bdi>)."
       : "🚨 تحذير الطوارئ الطبية الحرجة: في حال شعرت بضيق تنفس حاد ومفاجئ، ألم شديد ضاغط بالصدر، زرقة بالشفاه أو الأطراف، إغماء، أو أي أعراض تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (<bdi class=\"bidi-isolate\" dir=\"ltr\">997 / 123 / 911</bdi>).";
 
-    var physicianStatement = isEn
+    var physicianStatement = !(record.doctorApproved === true || record.doctorReviewed === true || record.status === "approved" || record.approvedAt || snap.approvedAt)
+      ? (isEn ? "Not yet approved by a doctor. Report reference " + reportRef + "." : "لم يعتمده طبيب بعد. مرجع التقرير " + reportRef + ".")
+      : isEn
       ? "Certified by attending physician " + doctorName + " (" + doctorLicense + ") under clinical audit reference " + reportRef + "."
       : "معتمد سريرياً بواسطة الطبيب المراجع " + doctorName + " (ترخيص: " + doctorLicense + ") تحت الرقم المرجعي للتدقيق " + reportRef + ".";
 
@@ -3122,19 +3183,19 @@
     // Support Role View (PHI Protected Legal Shield)
     if (isSupport) {
       return [
-        '<div class="buoy-disclaimer-box buoy-support-redacted ' + (isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar') + '" data-testid="buoy-disclaimer-box" data-support-redacted="true" lang="' + langAttr + '" data-lang="' + langAttr + '" dir="' + dirAttr + '" style="' + typoStyle + '" role="note" aria-label="' + (isEn ? "Buoy Health Legal Disclaimer" : "صندوق إخلاء المسؤولية الطبية من بوي هيلث") + '">',
+        '<div class="buoy-disclaimer-box buoy-support-redacted ' + (isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar') + '" data-testid="buoy-disclaimer-box" data-support-redacted="true" lang="' + langAttr + '" data-lang="' + langAttr + '" dir="' + dirAttr + '" style="' + typoStyle + '" role="note" aria-label="' + (isEn ? "HealthVibe Legal Disclaimer" : "صندوق إخلاء المسؤولية الطبية من بوي هيلث") + '">',
         '  <div class="buoy-disclaimer-header">',
         '    <div style="display: flex; align-items: center; gap: 8px;">',
         '      <span style="font-size: 18px;">🔒⚖️</span>',
-        '      <strong style="font-size: 13.5px; color: #b45309;">' + (isEn ? "Buoy Health™ Clinical Governance — Support Legal Notice" : "إخلاء المسؤولية القانونية لدور الدعم الفني (Buoy Health™)") + '</strong>',
+        '      <strong style="font-size: 13.5px; color: #b45309;">' + (isEn ? "HealthVibe Clinical Governance — Support Legal Notice" : "إخلاء المسؤولية القانونية لدور الدعم الفني (HealthVibe)") + '</strong>',
         '    </div>',
         '    <span class="buoy-disclaimer-badge" style="background: rgba(245, 158, 11, 0.15); border-color: #f59e0b; color: #b45309;">🛡️ ' + (isEn ? "[REDACTED - SUPPORT] PHI Redacted" : "[REDACTED - وضع الدعم] بيانات سريرية محجوبة") + '</span>',
         '  </div>',
         '  <div class="buoy-disclaimer-body" style="color: #78350f; font-size: 11.5px; line-height: 1.6; margin-top: 8px;">',
-        '    ' + (isEn ? "This record is accessed under Technical Support credentials. Detailed physiological measurements and clinical directives are redacted in compliance with ISO 27701 and HIPAA standards. This administrative notice does not constitute medical advice or a substitute for hospital emergency care." : "يتم استعراض هذا السجل بصلاحية الدعم الفني والتشغيلي. تم حجب القياسات الفسيولوجية والتوجيهات السريرية التفصيلية طبقاً لمعايير ISO 27701 و HIPAA. هذا الإشعار الإداري لا يمثل استشارة طبية ولا يُغني عن الفحص السريري المباشر أو الإسعاف الفوري.") + '',
+        '    ' + (isEn ? "This record is accessed under Technical Support credentials. Detailed physiological measurements and clinical directives are redacted. This administrative notice does not constitute medical advice or a substitute for hospital emergency care." : "يتم استعراض هذا السجل بصلاحية الدعم الفني والتشغيلي. تم حجب القياسات الفسيولوجية والتوجيهات السريرية التفصيلية. هذا الإشعار الإداري لا يمثل استشارة طبية ولا يُغني عن الفحص السريري المباشر أو الإسعاف الفوري.") + '',
         '  </div>',
         '  <div class="buoy-compliance-footer" style="margin-top: 8px; font-size: 10.5px; color: #92400e; border-top: 1px dashed rgba(245, 158, 11, 0.4); padding-top: 6px;">',
-        '    <span>' + (isEn ? "Clinical Telehealth Governance Standard • ISO 13485:2016 & ISO 27701 Certified" : "معيار الحوكمة الطبية السريرية • مطابق للمواصفات القياسية ISO 13485:2016 و ISO 27701") + '</span>',
+        '    <span>' + (isEn ? "This tool has no regulatory certification" : "هذه الأداة غير حاصلة على اعتماد تنظيمي") + '</span>',
         '  </div>',
         '</div>'
       ].join('\n');
@@ -3144,14 +3205,14 @@
 
     var html = [
       '<div class="buoy-disclaimer-box ' + (isEn ? 'buoy-disclaimer-en' : 'buoy-disclaimer-ar') + '" data-testid="buoy-disclaimer-box" lang="' + langAttr + '" data-lang="' + langAttr + '" dir="' + dirAttr + '" style="' + typoStyle + '" role="note" aria-label="' + escapeHtml(model.title) + '">',
-      '  <!-- Header Strip with Icon, Title, and Buoy Health Badge -->',
+      '  <!-- Header Strip with Icon, Title, and HealthVibe Badge -->',
       '  <div class="buoy-disclaimer-header">',
       '    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">',
       '      <span style="font-size: 20px;">⚖️</span>',
       '      <strong class="buoy-disclaimer-title">' + escapeHtml(model.title) + '</strong>',
       '      <span class="buoy-disclaimer-badge">⚡ ' + escapeHtml(model.standardBadge) + '</span>',
       '    </div>',
-      '    <span class="buoy-jurisdiction-tag">' + (isEn ? "Official Legal Notice" : "إشعار قانوني معتمد") + '</span>',
+      '    <span class="buoy-jurisdiction-tag">' + (isEn ? "Legal Notice" : "إشعار قانوني") + '</span>',
       '  </div>',
       '',
       '  <!-- Main Legal Disclaimer Body Text -->',
@@ -3222,8 +3283,8 @@
       errors.push("MISSING_HEADER: Must render disclaimer header .buoy-disclaimer-header");
       missingElements.push("header");
     }
-    if (html.indexOf('Buoy Health™ Clinical Governance Standard') === -1) {
-      errors.push("MISSING_BUOY_BADGE: Must contain signature Buoy Health™ Clinical Governance badge");
+    if (html.indexOf('HealthVibe Clinical Governance Standard') === -1) {
+      errors.push("MISSING_BUOY_BADGE: Must contain signature HealthVibe Clinical Governance badge");
       missingElements.push("buoyBadge");
     }
 
@@ -3665,21 +3726,21 @@
     record = (record && typeof record === "object") ? record : {};
     var snap = (record.reportSnapshot && typeof record.reportSnapshot === "object") ? record.reportSnapshot : {};
 
-    var modelVersion = record.modelVersion || snap.modelVersion || record.aiModelVersion || "HV-AI-v2.4.1-RologySpec";
-    var ruleEngineVersion = record.ruleEngineVersion || snap.ruleEngineVersion || "RuleEngine-v3.2-MENA";
-    var modelDisplayName = record.modelDisplayName || (isEn
-      ? "HealthVibe MedVision-RespiNet v2.4.1 (Rology Tele-AI Suite)"
-      : "نظام هيلث فايب ميد فيجن ريسبينت v2.4.1 (معتمد رولوجي للذكاء السريري)");
+    var versions = snap.versions || {};
+    var modelVersion = record.modelVersion || record.model_version || snap.modelVersion || versions.modelVersion || versions.model_version || record.aiModelVersion || (isEn ? "Not recorded" : "غير مسجل");
+    var ruleEngineVersion = record.ruleEngineVersion || snap.ruleEngineVersion || versions.ruleEngineVersion || (isEn ? "Not recorded" : "غير مسجل");
+    var modelDisplayName = record.modelDisplayName || (isEn ? "HealthVibe assessment model" : "نموذج التقييم في هيلث فايب");
 
     var reportRef = record.reportRef || snap.reportRef || record.reference || ("HV-REP-" + (record.id ? String(record.id).slice(-8).toUpperCase() : "ROLOGY01"));
-    var checksum = record.checksum || snap.checksum || (record.digitalSignature ? record.digitalSignature.sha256 : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    var checksum = record.checksum || snap.checksum || (record.digitalSignature ? (record.digitalSignature.sha256 || record.digitalSignature.hash || (isEn ? "Not recorded" : "غير مسجل")) : (isEn ? "Not recorded" : "غير مسجل"));
 
-    var verificationBase = record.verificationBaseUrl || "https://verify.healthvibe.ai/reports/";
-    var verificationUrl = record.verificationUrl || (verificationBase + encodeURIComponent(reportRef) + "?chk=" + encodeURIComponent(String(checksum).slice(0, 16)));
+    var checksumRecorded = checksum !== (isEn ? "Not recorded" : "غير مسجل");
+    var verificationBase = record.verificationBaseUrl || "https://healthvibes.app/verify?ref=";
+    var verificationUrl = record.verificationUrl || (verificationBase + encodeURIComponent(reportRef) + (checksumRecorded ? "&chk=" + encodeURIComponent(String(checksum).slice(0, 16)) : ""));
 
     var governanceBadge = isEn
-      ? "⚡ Rology™ Telemedicine & AI Teleradiology Standard"
-      : "⚡ معيار رولوجي (Rology™) لحوكمة الذكاء الاصطناعي والأشعة السلكية";
+      ? "⚡ HealthVibe Telemedicine & AI Teleradiology Standard"
+      : "⚡ معيار هيلث فايب لحوكمة الذكاء الاصطناعي والأشعة السلكية";
 
     var qrCodeSvg = generateSvgQrCode(verificationUrl, {
       size: 130,
@@ -3697,14 +3758,9 @@
       verificationUrl: verificationUrl,
       governanceBadge: governanceBadge,
       qrCodeSvg: qrCodeSvg,
-      complianceStandards: [
-        "ISO 13485:2016 (Medical AI Quality Management)",
-        "CE-MDR Class IIa SaMD Clinical Protocol",
-        "HIPAA Security Rule & PHI Shield Enforced",
-        "SCFHS / MOH Digital Telehealth Verified"
-      ],
+      complianceStandards: [],
       supportRedacted: Boolean(isSupport),
-      issuedAt: (record.timing && record.timing.iso) ? record.timing.iso : new Date().toISOString()
+      issuedAt: (record.timing && record.timing.iso) || record.approvedAt || snap.approvedAt || (isEn ? "Not recorded" : "غير مسجل")
     };
   }
 
@@ -3760,8 +3816,8 @@
       '      <div class="rology-model-desc">',
       '        <strong>' + escapeHtml(dossier.modelDisplayName) + '</strong>',
       '        <p class="rology-note">' + (isEn
-        ? "Assistive clinical AI diagnostic model calibrated for multi-parameter clinical assessment and triage decision support under Rology clinical governance."
-        : "نموذج ذكاء اصطناعي سريري معاون للتقييم متعدد المعايير ودعم القرار السريري معتمد وفق حوكمة رولوجي.") + '</p>',
+        ? "An assistive tool for the doctor. It does not diagnose."
+        : "أداة مساعدة للطبيب ولا تقوم بالتشخيص.") + '</p>',
       '      </div>',
       (isSupport ? [
         '      <div class="rology-support-shield" style="margin-top: 8px; font-size: 11px; background: #fffbeb; border: 1px solid #fef3c7; color: #b45309; padding: 6px 10px; border-radius: 6px;">',
@@ -3813,7 +3869,7 @@
       '        </div>',
       '      </div>',
       '      <div class="rology-tamper-evident">',
-      '        <span>✅</span> ' + (isEn ? "Cryptographically sealed & tamper-evident record." : "سجل موثق رقمياً ومحمي بالختم التشفيري ضد التلاعب.") + '',
+      '        <span>✅</span> ' + (isEn ? "The checksum helps detect changes to this record." : "البصمة الرقمية تساعد في اكتشاف أي تعديل على السجل.") + '',
       '      </div>',
       '    </div>',
       '  </div>',
@@ -3821,8 +3877,8 @@
       '  <div class="rology-footer-bottom">',
       '    <div class="rology-legal-copy">',
       '      ' + (isEn
-        ? "Certified Medical AI Teleradiology & Diagnostic Verification Protocol — ISO 13485:2016 & CE-MDR SaMD compliant. All diagnostic findings are confirmed by licensed clinical reviewer."
-        : "بروتوكول التحقق الرقمي والذكاء الاصطناعي للأشعة التشخيصية — متوافق مع مواصفات ISO 13485:2016 ولائحة الأجهزة الطبية CE-MDR. كافة النتائج معتمدة من طبيب سريري مرخص.") + '',
+        ? "This report supports the doctor\'s decision. It is not a certified medical device output."
+        : "هذا التقرير يساعد الطبيب في قراره، وليس ناتج جهاز طبي معتمد.") + '',
       '    </div>',
       '  </div>',
       '</footer>'
@@ -3855,7 +3911,7 @@
       missingElements.push("qrCodeSvg");
     }
 
-    if (html.indexOf('rology-verification-url') === -1 && html.indexOf('verify.healthvibe.ai') === -1) {
+    if (html.indexOf('rology-verification-url') === -1 && html.indexOf('healthvibes.app/verify') === -1) {
       errors.push("MISSING_VERIFICATION_URL: Must include electronic verification URL link");
       missingElements.push("verificationUrl");
     }
@@ -3865,8 +3921,8 @@
       missingElements.push("checksum");
     }
 
-    if (html.indexOf('Rology™') === -1 && html.indexOf('رولوجي') === -1) {
-      errors.push("MISSING_ROLOGY_BRANDING: Must include Rology Clinical Governance Standard badge");
+    if (html.indexOf('HealthVibe') === -1 && html.indexOf('هيلث فايب') === -1) {
+      errors.push("MISSING_ROLOGY_BRANDING: Must include HealthVibe Clinical Governance Standard badge");
       missingElements.push("governanceBadge");
     }
 
@@ -4220,7 +4276,7 @@
               </div>
               <div style="margin-bottom: 8px;">
                 <span style="color: var(--muted);">${isEn ? "Withdrawal Reason:" : "سبب السحب السريري:"}</span>
-                <strong style="margin-inline-start: 6px; color: #dc2626;">${escapeHtml(data.withdrawalReason || "Clinical update required")}</strong>
+                <strong style="margin-inline-start: 6px; color: #dc2626;">${escapeHtml(data.withdrawalReason || (isEn ? "Not recorded" : "غير مسجل"))}</strong>
               </div>
               <div style="margin-bottom: 8px;">
                 <span style="color: var(--muted);">${isEn ? "Withdrawn At:" : "تاريخ السحب:"}</span>
@@ -4228,7 +4284,7 @@
               </div>
               <div>
                 <span style="color: var(--muted);">${isEn ? "Attending Doctor:" : "الطبيب المعتمد:"}</span>
-                <strong style="margin-inline-start: 6px;">${escapeHtml((data.doctor && data.doctor.name) || "Verified Physician")} (${escapeHtml((data.doctor && data.doctor.licenseNumber) || "")})</strong>
+                <strong style="margin-inline-start: 6px;">${escapeHtml((data.doctor && data.doctor.name) || (isEn ? "Not recorded" : "غير مسجل"))} (${escapeHtml((data.doctor && data.doctor.licenseNumber) || "")})</strong>
               </div>
             </div>
 
@@ -4259,15 +4315,15 @@
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Attending Physician:" : "الطبيب المعتمد:"}</span>
-              <strong style="margin-inline-start: 6px; color: var(--teal);">${escapeHtml((data.doctor && data.doctor.name) || "Verified Physician")}</strong>
+              <strong style="margin-inline-start: 6px; color: var(--teal);">${escapeHtml((data.doctor && data.doctor.name) || (isEn ? "Not recorded" : "غير مسجل"))}</strong>
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Specialty & License:" : "التخصص وترخيص النقابة:"}</span>
-              <strong style="margin-inline-start: 6px;">${escapeHtml((data.doctor && data.doctor.specialty) || "Pulmonology")} • ${escapeHtml((data.doctor && data.doctor.licenseNumber) || "")}</strong>
+              <strong style="margin-inline-start: 6px;">${escapeHtml((data.doctor && data.doctor.specialty) || (isEn ? "Not recorded" : "غير مسجل"))} • ${escapeHtml((data.doctor && data.doctor.licenseNumber) || "")}</strong>
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Issuing Medical Center:" : "المركز الطبي المصدر:"}</span>
-              <strong style="margin-inline-start: 6px;">${escapeHtml(data.clinic || "Health Vibe Medical Center")}</strong>
+              <strong style="margin-inline-start: 6px;">${escapeHtml(data.clinic || (isEn ? "Not recorded" : "غير مسجل"))}</strong>
             </div>
             <div>
               <span style="color: var(--muted);">${isEn ? "Approval Timestamp:" : "تاريخ وتوقيت الاعتماد:"}</span>
@@ -4294,6 +4350,267 @@
     }
   }
 
+  function safeEscape(str) {
+    if (str === null || str === undefined) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  /**
+   * Opens the Doctor Inbox Delivery Confirmation Modal with detailed tracking and payload breakdown.
+   * @param {object} dispatchResult
+   * @param {boolean} isEn
+   */
+  function openDoctorInboxDeliveryModal(dispatchResult, isEn = false) {
+    if (!dispatchResult || typeof document === "undefined") return;
+
+    const trackingRef = safeEscape(dispatchResult.trackingRef || `HV-DISP-${Date.now().toString(36).toUpperCase()}`);
+    const reportRef = safeEscape(dispatchResult.reportRef || (dispatchResult.caseId ? `HV-REP-${dispatchResult.caseId.slice(-8).toUpperCase()}` : ""));
+    const doctor = dispatchResult.recipientDoctor || {};
+    const patient = dispatchResult.patientProfile || {};
+    const metrics = dispatchResult.assessmentMetrics || {};
+    const o2Val = metrics.oxygenLevel ?? "--";
+    const dateFormatted = dispatchResult.timestamp ? new Date(dispatchResult.timestamp).toLocaleString(isEn ? "en-US" : "ar-EG") : new Date().toLocaleString(isEn ? "en-US" : "ar-EG");
+
+    let modal = document.getElementById("doctorInboxDeliveryModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "doctorInboxDeliveryModal";
+      modal.className = "modal-overlay";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.style.cssText = "position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 10000; padding: 20px;";
+      document.body.appendChild(modal);
+    }
+
+    modal.innerHTML = `
+      <div class="modal-card panel" style="width: 100%; max-width: 560px; background: var(--surface); border-radius: 18px; border: 1.5px solid var(--teal); padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.3); text-align: ${isEn ? 'left' : 'right'}; max-height: 90vh; overflow-y: auto;">
+        
+        <!-- Header Banner with Success Badge -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; background: rgba(16, 185, 129, 0.12); border: 2px solid #10b981; display: flex; align-items: center; justify-content: center; font-size: 22px;">
+              ✓
+            </div>
+            <div>
+              <h3 style="margin: 0; font-size: 17px; color: var(--teal); font-weight: 800;">
+                ${isEn ? "Medical Report Delivered to Doctor" : "تم تسليم التقرير الطبي لصندوق وارد الطبيب بنجاح"}
+              </h3>
+              <span class="pill ok" style="font-size: 11px; margin-top: 4px; display: inline-flex; align-items: center; gap: 4px;">
+                <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>
+                ${isEn ? "Delivered to Doctor Inbox ✓" : "تم التسليم إلى صندوق الوارد وقائمة الانتظار ✓"}
+              </span>
+            </div>
+          </div>
+          <button type="button" class="icon-button" onclick="document.getElementById('doctorInboxDeliveryModal').style.display='none'" style="font-size: 20px; border: none; background: none; cursor: pointer; color: var(--muted);">&times;</button>
+        </div>
+
+        <p style="font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 16px;">
+          ${isEn
+            ? "Your generated clinical report, vital metrics, and patient profile have been formatted according to clinical governance standards and placed into the attending physician's active review queue."
+            : "تم تشكيل وتنسيق ملف المريض وتقرير التقييم السريري وقياسات الأكسجين وإرسالها مباشرة إلى صندوق وارد الطبيب المعالج للمراجعة والاعتماد السريري."}
+        </p>
+
+        <!-- Tracking Reference & Timestamp Bar -->
+        <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Dispatch Tracking Reference:" : "الرقم المرجعي لتسليم التقرير:"}</span>
+            <strong style="font-family: monospace; font-size: 13.5px; color: var(--ink);">${trackingRef}</strong>
+          </div>
+          <div style="text-align: ${isEn ? 'right' : 'left'};">
+            <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Delivery Timestamp:" : "وقت وتاريخ التسليم:"}</span>
+            <span style="font-size: 12px; font-weight: 600; color: var(--teal);">${dateFormatted}</span>
+          </div>
+        </div>
+
+        <!-- Recipient Doctor Card -->
+        <div style="background: rgba(14, 165, 164, 0.05); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+          <strong style="font-size: 12.5px; color: var(--teal); display: block; margin-bottom: 8px;">
+            🩺 ${isEn ? "Recipient Attending Physician:" : "الطبيب المعالج المستلم (صندوق الوارد):"}
+          </strong>
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;">
+            <div>
+              <strong style="color: var(--ink); font-size: 14px;">${safeEscape(doctor.name || (isEn ? "Not recorded" : "غير مسجل"))}</strong>
+              <div style="color: var(--muted); font-size: 12px; margin-top: 2px;">${safeEscape(doctor.specialty || (isEn ? "Not recorded" : "غير مسجل"))}</div>
+            </div>
+            <span class="pill pending" style="font-size: 11px;">${safeEscape(doctor.clinic || (isEn ? "Not recorded" : "غير مسجل"))}</span>
+          </div>
+        </div>
+
+        <!-- Dispatched Payload Summary (Patient Profile & Assessment Metrics) -->
+        <div style="border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 16px;">
+          <strong style="font-size: 12.5px; color: var(--ink); display: block; margin-bottom: 8px;">
+            📑 ${isEn ? "Dispatched Payload Summary:" : "ملخص حزمة البيانات المرسلة للطبيب:"}
+          </strong>
+          
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; font-size: 12px; margin-bottom: 10px;">
+            <div style="background: var(--surface-2); padding: 8px 10px; border-radius: 8px;">
+              <span style="color: var(--muted); display: block;">${isEn ? "Patient Name" : "اسم المريض"}</span>
+              <strong style="color: var(--ink);">${safeEscape(patient.fullName || (isEn ? "Not recorded" : "غير مسجل"))}</strong>
+            </div>
+            <div style="background: var(--surface-2); padding: 8px 10px; border-radius: 8px;">
+              <span style="color: var(--muted); display: block;">${isEn ? "Oxygen Saturation" : "نسبة الأكسجين SpO2"}</span>
+              <strong style="color: #10b981; font-size: 13px;">${o2Val}%</strong>
+            </div>
+            <div style="background: var(--surface-2); padding: 8px 10px; border-radius: 8px;">
+              <span style="color: var(--muted); display: block;">${isEn ? "Breathing Difficulty" : "ضيق التنفس"}</span>
+              <strong style="color: var(--ink);">${safeEscape(metrics.breathingDifficulty || "--")}</strong>
+            </div>
+            <div style="background: var(--surface-2); padding: 8px 10px; border-radius: 8px;">
+              <span style="color: var(--muted); display: block;">${isEn ? "Symptom Duration" : "مدة الأعراض"}</span>
+              <strong style="color: var(--ink);">${safeEscape(metrics.symptomDuration || "--")}</strong>
+            </div>
+          </div>
+
+          ${metrics.temperature ? `
+            <div style="font-size: 11.5px; color: var(--muted); margin-bottom: 4px;">
+              🌡️ ${isEn ? "Recorded Temperature:" : "درجة الحرارة المسجلة:"} <strong>${safeEscape(metrics.temperature)} ${safeEscape(metrics.temperatureUnit || '°C')}</strong>
+              ${metrics.respiratoryRate ? ` • 🫁 ${isEn ? "Resp Rate:" : "معدل التنفس:"} <strong>${safeEscape(metrics.respiratoryRate)}</strong>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- 3-Stage Progress Tracker -->
+        <div style="background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; position: relative;">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 1;">
+              <div style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800;">✓</div>
+              <span style="font-size: 10.5px; font-weight: 700; color: var(--ink);">${isEn ? "1. Report Built" : "1. تجهيز التقرير"}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 1;">
+              <div style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800;">✓</div>
+              <span style="font-size: 10.5px; font-weight: 700; color: #10b981;">${isEn ? "2. In Doctor Inbox" : "2. بصندوق الوارد"}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; z-index: 1;">
+              <div style="width: 22px; height: 22px; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 800;">⏳</div>
+              <span style="font-size: 10.5px; font-weight: 700; color: #d97706;">${isEn ? "3. Doctor Review" : "3. الفحص والاعتماد"}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" class="outline-button" onclick="document.getElementById('doctorInboxDeliveryModal').style.display='none'" style="font-size: 13px; padding: 8px 18px;">
+            ${isEn ? "Back to Medical Report" : "العودة للتقرير الطبي"}
+          </button>
+          <button type="button" class="solid-button" onclick="document.getElementById('doctorInboxDeliveryModal').style.display='none'; if(typeof showScreen==='function') showScreen('patient');" style="background: var(--teal); font-size: 13px; padding: 8px 18px;">
+            <span>🏠</span> ${isEn ? "Patient Dashboard" : "لوحة متابعة الحالة"}
+          </button>
+        </div>
+
+      </div>
+    `;
+
+    modal.style.display = "flex";
+  }
+
+  /**
+   * Renders a live Doctor Inbox Delivery Status Badge / Banner for the report view.
+   * Provides immediate visual feedback that the report is in the doctor's queue.
+   * @param {object} caseData
+   * @param {boolean} isEn
+   * @returns {string}
+   */
+  function renderDoctorInboxDeliveryStatusBadge(caseData, isEn = false) {
+    if (!caseData) return "";
+    const delivery = (global.HealthVibes?.ReportsService?.getDoctorInboxDeliveryStatus)
+      ? global.HealthVibes.ReportsService.getDoctorInboxDeliveryStatus(caseData.id, caseData)
+      : (caseData.latestReportDispatch || (caseData.deliveryStatus === "delivered_to_doctor_inbox" ? caseData : null));
+
+    if (!delivery) return "";
+
+    const trackingRef = safeEscape(delivery.trackingRef || (caseData.doctorInboxDelivery?.trackingRef) || `HV-DISP-${caseData.id.slice(-6).toUpperCase()}`);
+    const doctorName = safeEscape(delivery.recipientDoctor?.name || caseData.assignedDoctorName || caseData.approvingDoctorName || (isEn ? "Not recorded" : "غير مسجل"));
+    const dateFormatted = delivery.timestamp ? new Date(delivery.timestamp).toLocaleString(isEn ? "en-US" : "ar-EG") : "";
+
+    return `
+      <div class="doctor-inbox-delivery-banner no-print" style="margin-bottom: 20px; background: rgba(16, 185, 129, 0.08); border: 1.5px solid #10b981; border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 38px; height: 38px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800;">
+            ✓
+          </div>
+          <div>
+            <strong style="color: #065f46; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+              <span>📨</span> ${isEn ? "Dispatched to Doctor Inbox — Delivered" : "تم تسليم التقرير بنجاح إلى صندوق وارد الطبيب المعالج"}
+            </strong>
+            <span style="font-size: 12.5px; color: var(--ink); display: block; margin-top: 2px;">
+              ${isEn
+                ? `Delivered to <strong>${doctorName}</strong> • Tracking Ref: <code style="font-family:monospace; background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:4px;">${trackingRef}</code>`
+                : `تم التسليم إلى: <strong>${doctorName}</strong> • الرقم المرجعي: <code style="font-family:monospace; background:rgba(0,0,0,0.06); padding:2px 6px; border-radius:4px;">${trackingRef}</code>`}
+              ${dateFormatted ? ` • <small style="color:var(--muted);">${dateFormatted}</small>` : ''}
+            </span>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <span class="pill ok" style="font-size: 11px;">
+            ${isEn ? "In Review Queue" : "في قائمة انتظار الطبيب"}
+          </span>
+          <button type="button" class="soft-button" style="padding: 5px 12px; font-size: 12px;" onclick="if(window.HealthVibes?.ReportsUI?.openDoctorInboxDeliveryModal){window.HealthVibes.ReportsUI.openDoctorInboxDeliveryModal(window._currentViewingCase?.latestReportDispatch || {trackingRef:'${trackingRef}', caseId:'${caseData.id}'}, ${isEn});}">
+            <span>ℹ️</span> ${isEn ? "View Delivery Details" : "تفاصيل التسليم"}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * Directly downloads the certified report as a PDF file,
+   * leveraging backend Chromium HTML-to-PDF if available, or print-to-PDF fallback.
+   */
+  async function downloadCertifiedPdfReport(recordOrId, language = "ar") {
+    let record = recordOrId;
+    if (typeof recordOrId === "string") {
+      record = (global._currentViewingCase && global._currentViewingCase.id === recordOrId)
+        ? global._currentViewingCase
+        : (global.__selectedHistoryRecord && global.__selectedHistoryRecord.id === recordOrId)
+          ? global.__selectedHistoryRecord
+          : (global._patientHistoryCache && global._patientHistoryCache[recordOrId])
+            ? global._patientHistoryCache[recordOrId]
+            : { id: recordOrId };
+    }
+    const reportService = global.HealthVibes?.ReportsService;
+    if (!reportService || typeof reportService.generateCertifiedReportPdfHtml !== "function") {
+      return openCertifiedPdfReport(record, language);
+    }
+
+    const html = reportService.generateCertifiedReportPdfHtml(record, language);
+    if (typeof fetch === "function") {
+      try {
+        const send = typeof authenticatedFetch === "function" ? authenticatedFetch : fetch;
+        const resp = await send("/api/reports/html-to-pdf", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ html, reportId: record.id || record.caseId, language })
+        });
+        if (resp.ok) {
+          const blob = await resp.blob();
+          if (typeof window !== "undefined" && window.URL && document.createElement) {
+            const blobUrl = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = blobUrl;
+            a.download = `HealthVibe_Report_${record.reportRef || record.id || "Certified"}_${language}.pdf`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+              if (a.parentNode) a.parentNode.removeChild(a);
+              window.URL.revokeObjectURL(blobUrl);
+            }, 1000);
+            return true;
+          }
+        }
+      } catch (e) {
+        console.warn("[ReportsUI] Backend Chromium PDF generation skipped, falling back to client print.", e);
+      }
+    }
+
+    return openCertifiedPdfReport(record, language);
+  }
+
   /**
    * ============================================================================
    * ALTIBBI™ ARABIC RTL PDF REPORT BUILDER & CLINICAL TEMPLATE
@@ -4318,6 +4635,13 @@
       .replace(/javascript:/gi, "blocked-js:");
   }
 
+// A record counts as approved only when a doctor's approval was stored with it.
+  function isDoctorApprovedRecord(r) {
+    r = r || {};
+    var snap = r.reportSnapshot || {};
+    return Boolean(r.doctorApproved === true || r.doctorReviewed === true || r.approvedAt || snap.approvedAt || r.status === "approved" || snap.status === "approved");
+  }
+
   function formatAltibbiArabicReportData(record, isEn, isSupport) {
     record = record || {};
     var snap = record.reportSnapshot || {};
@@ -4326,34 +4650,34 @@
     var clinicalSummary = record.clinicalSummary || snap.clinicalSummary || {};
     var triageRisk = record.triageRisk || snap.triageRisk || {};
 
-    var reportRef = record.reportRef || (record.id ? ("HV-ALTIBBI-" + String(record.id).slice(-8).toUpperCase()) : "HV-ALTIBBI-2026-9042");
-    var patientName = isSupport ? "[محجوب - دعم فني]" : (sanitizeAltibbiText(record.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Nadia Abdulaziz Al-Mansour" : "نادية عبد العزيز المنصور"));
-    var patientMrn = isSupport ? "[محجوب - دعم فني]" : (record.patientMrn || dossier.mrn || "MRN-ALTIBBI-55421");
-    var nationalId = isSupport ? "[محجوب - دعم فني]" : (record.nationalId || dossier.nationalId || "1098273645");
-    var patientAge = record.patientAge || dossier.age || "38";
-    var patientGender = record.patientGender || dossier.gender || (isEn ? "Female" : "أنثى");
-    var bloodGroup = record.bloodGroup || dossier.bloodGroup || "B+";
+    var reportRef = record.reportRef || (record.id ? ("HV-ALTIBBI-" + String(record.id).slice(-8).toUpperCase()) : "UNREGISTERED");
+    var patientName = isSupport ? "[محجوب - دعم فني]" : (sanitizeAltibbiText(record.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Not recorded" : "غير مسجل"));
+    var patientMrn = isSupport ? "[محجوب - دعم فني]" : (record.patientMrn || dossier.mrn || (isEn ? "Not recorded" : "غير مسجل"));
+    var nationalId = isSupport ? "[محجوب - دعم فني]" : (record.nationalId || dossier.nationalId || (isEn ? "Not recorded" : "غير مسجل"));
+    var patientAge = record.patientAge || dossier.age || (isEn ? "Not recorded" : "غير مسجل");
+    var patientGender = record.patientGender || dossier.gender || (isEn ? "Not recorded" : "غير مسجل");
+    var bloodGroup = record.bloodGroup || dossier.bloodGroup || (isEn ? "Not recorded" : "غير مسجل");
 
-    var doctorName = sanitizeAltibbiText((doctor && doctor.name) || record.doctorName) || (isEn ? "Dr. Youssef Al-Tamimi, MD" : "د. يوسف التميمي");
-    var doctorLicense = (doctor && doctor.licenseNumber) || record.doctorLicense || "SCFHS-882190";
-    var doctorSpecialty = (doctor && doctor.specialty) || record.doctorSpecialty || (isEn ? "Pulmonology & Respiratory Medicine" : "أمراض الجهاز التنفسي وطب الرئة");
+    var doctorName = sanitizeAltibbiText((doctor && doctor.name) || record.doctorName) || (isEn ? "Not recorded" : "غير مسجل");
+    var doctorLicense = (doctor && doctor.licenseNumber) || record.doctorLicense || (isEn ? "Not recorded" : "غير مسجل");
+    var doctorSpecialty = (doctor && doctor.specialty) || record.doctorSpecialty || (isEn ? "Not recorded" : "غير مسجل");
 
     var vitals = record.vitals || (record.nuvoairAssessment && record.nuvoairAssessment.vitals) || {};
-    var spo2 = vitals.spO2 !== undefined ? (vitals.spO2.value !== undefined ? vitals.spO2.value : vitals.spO2) : 97;
-    var heartRate = vitals.pulse !== undefined ? vitals.pulse : (vitals.heartRate !== undefined ? (vitals.heartRate.value !== undefined ? vitals.heartRate.value : vitals.heartRate) : 74);
-    var respRate = vitals.respiratoryRate !== undefined ? (vitals.respiratoryRate.value !== undefined ? vitals.respiratoryRate.value : vitals.respiratoryRate) : 18;
-    var temperature = vitals.temperature !== undefined ? (vitals.temperature.value !== undefined ? vitals.temperature.value : vitals.temperature) : 36.9;
-    var bp = vitals.bloodPressure || "120/78";
+    var spo2 = vitals.spO2 !== undefined ? (vitals.spO2.value !== undefined ? vitals.spO2.value : vitals.spO2) : null;
+    var heartRate = vitals.pulse !== undefined ? vitals.pulse : (vitals.heartRate !== undefined ? (vitals.heartRate.value !== undefined ? vitals.heartRate.value : vitals.heartRate) : null);
+    var respRate = vitals.respiratoryRate !== undefined ? (vitals.respiratoryRate.value !== undefined ? vitals.respiratoryRate.value : vitals.respiratoryRate) : null;
+    var temperature = vitals.temperature !== undefined ? (vitals.temperature.value !== undefined ? vitals.temperature.value : vitals.temperature) : null;
+    var bp = vitals.bloodPressure || (isEn ? "Not recorded" : "غير مسجل");
 
     var diagnosis = isSupport
       ? (isEn ? "[REDACTED - TECHNICAL SUPPORT]" : "[محجوب - دعم فني] التشخيص الطبي محجوب لدواعي الخصوصية والسرية.")
-      : (sanitizeAltibbiText(clinicalSummary.diagnosis || record.clinicalDiagnosis) || (isEn ? "Acute Bronchitis (Resolving, Vital Signs Normal)" : "نزلة شعبية حادة متماثلة للشفاء مع استقرار كامل للعلامات الحيوية"));
+      : (sanitizeAltibbiText(clinicalSummary.diagnosis || record.clinicalDiagnosis) || (isEn ? "Not recorded" : "غير مسجل"));
 
     var treatmentPlan = isSupport
       ? (isEn ? "[REDACTED - TECHNICAL SUPPORT]" : "[محجوب - دعم فني] الخطة العلاجية محجوبة لدور الدعم الفني.")
-      : (sanitizeAltibbiText(clinicalSummary.treatmentPlan || record.treatmentPlan) || (isEn ? "Continue warm fluids, rest, Paracetamol as needed." : "الاستمرار على المشروبات الدافئة، واستخدام الباراسيتامول عند الحاجة فقط."));
+      : (sanitizeAltibbiText(clinicalSummary.treatmentPlan || record.treatmentPlan) || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var issuedAt = record.issuedAt || record.approvedAt || new Date().toISOString();
+    var issuedAt = record.issuedAt || record.approvedAt || (isEn ? "Not recorded" : "غير مسجل");
 
     return {
       reportRef: reportRef,
@@ -4402,33 +4726,33 @@
     var vitalsRows = [
       '        <tr>',
       '          <td style="font-weight: 700;">' + (isEn ? "Oxygen Saturation (SpO2)" : "تشبع الأكسجين (SpO2)") + '</td>',
-      '          <td><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.vitals.spo2) + ' %</bdi></td>',
+      '          <td><bdi class="altibbi-bidi-ltr">' + showReading(d.vitals.spo2) + (d.vitals.spo2 === null ? '' : ' %') + '</bdi></td>',
       '          <td>' + (isEn ? "95 - 100%" : "المدى الطبيعي 95 - 100%") + '</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">' + (isEn ? "Optimal Normal" : "طبيعي ومستقر") + '</td>',
+      readingStatusCell(d.vitals.spo2, 95, 100, isEn),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700;">' + (isEn ? "Respiratory Rate (RR)" : "معدل التنفس (RR)") + '</td>',
-      '          <td><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.vitals.respRate) + ' ' + (isEn ? "bpm" : "نفس/د") + '</bdi></td>',
+      '          <td><bdi class="altibbi-bidi-ltr">' + showReading(d.vitals.respRate) + (d.vitals.respRate === null ? '' : ' ' + (isEn ? "bpm" : "نفس/د")) + '</bdi></td>',
       '          <td>' + (isEn ? "12 - 20 bpm" : "12 - 20 نفس/دقيقة") + '</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">' + (isEn ? "Normal Eupnea" : "طبيعي وهادئ") + '</td>',
+      readingStatusCell(d.vitals.respRate, 12, 20, isEn),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700;">' + (isEn ? "Body Temperature" : "درجة حرارة الجسم") + '</td>',
-      '          <td><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.vitals.temperature) + ' °C</bdi></td>',
+      '          <td><bdi class="altibbi-bidi-ltr">' + showReading(d.vitals.temperature) + (d.vitals.temperature === null ? '' : ' °C') + '</bdi></td>',
       '          <td>' + (isEn ? "36.5 - 37.5 °C" : "36.5 - 37.5 مئوية") + '</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">' + (isEn ? "Afebrile" : "طبيعي وغير محموم") + '</td>',
+      readingStatusCell(d.vitals.temperature, 36.5, 37.5, isEn),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700;">' + (isEn ? "Heart Rate (Pulse)" : "معدل نبضات القلب") + '</td>',
-      '          <td><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.vitals.heartRate) + ' ' + (isEn ? "bpm" : "نبضة/دقيقة") + '</bdi></td>',
+      '          <td><bdi class="altibbi-bidi-ltr">' + showReading(d.vitals.heartRate) + (d.vitals.heartRate === null ? '' : ' ' + (isEn ? "bpm" : "نبضة/دقيقة")) + '</bdi></td>',
       '          <td>' + (isEn ? "60 - 100 bpm" : "60 - 100 نبضة/دقيقة") + '</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">' + (isEn ? "Normal Resting" : "طبيعي أثناء الراحة") + '</td>',
+      readingStatusCell(d.vitals.heartRate, 60, 100, isEn),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700;">' + (isEn ? "Blood Pressure" : "ضغط الدم الشرياني") + '</td>',
-      '          <td><bdi class="altibbi-bidi-ltr">' + escapeHtml(d.vitals.bloodPressure) + ' mmHg</bdi></td>',
+      '          <td><bdi class="altibbi-bidi-ltr">' + showReading(d.vitals.bloodPressure) + (d.vitals.bloodPressure === null ? '' : ' mmHg') + '</bdi></td>',
       '          <td>' + (isEn ? "120/80 mmHg" : "120/80 ملم زئبق") + '</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">' + (isEn ? "Normotensive" : "طبيعي ومعياري") + '</td>',
+      readingStatusCell(d.vitals.bloodPressure, null, null, isEn),
       '        </tr>'
     ].join('\n');
 
@@ -4437,13 +4761,13 @@
         'data-testid="altibbi-arabic-pdf-layout" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', 'Almarai', Tahoma, sans-serif") + '; direction: ' + dir + '; text-align: ' + textAlign + ';">',
-      '  <!-- Altibbi Governance & Top Quality Banner -->',
+      '  <!-- HealthVibe Governance & Top Quality Banner -->',
       '  <div class="altibbi-rtl-governance-banner" style="background: linear-gradient(135deg, #047857 0%, #065f46 100%); color: #ffffff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">',
       '    <div style="display: flex; align-items: center; gap: 10px;">',
       '      <span style="font-size: 22px;">⚡</span>',
       '      <div>',
       '        <strong style="font-size: 14px; display: block; letter-spacing: 0.3px;">' +
-               (isEn ? "⚡ Altibbi™ Certified Arabic RTL Medical PDF Standard" : "⚡ اعتماد الطبي (Altibbi™) للتقارير والطباعة باللغة العربية (RTL)") + '</strong>',
+               (isEn ? "Arabic report" : "HealthVibe: تقرير باللغة العربية") + '</strong>',
       '        <span style="font-size: 11px; opacity: 0.9;">' +
                (isEn ? "High-Readability Ligature Preservation • ATS/ERS Compliant" : "ضمان اتصال الحروف العربية وعدم تكسر الكلمات • معتمد للمستشفيات والطباعة") + '</span>',
       '      </div>',
@@ -4510,7 +4834,7 @@
       '  <!-- Footer Compliance & Ligature Guarantee -->',
       '  <footer class="altibbi-pdf-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 8px;">',
       '    <div>',
-      '      <span>🛡️ ' + (isEn ? "Altibbi™ Telehealth Certified RTL Layout • SCFHS Compliant" : "تقرير معتمد طبقاً لمعايير الطبي (Altibbi™) للسجلات الطبية العربية • متوافق مع هيئة التخصصات الصحية") + '</span>',
+      '      <span>🛡️ ' + (isEn ? "Arabic version of the report" : "النسخة العربية من التقرير") + '</span>',
       '    </div>',
       '    <div>',
       '      <span>' + (isEn ? "Issued: " : "تاريخ الإصدار: ") + '</span>',
@@ -4696,43 +5020,43 @@
     var doctor = record.doctor || snap.doctor || {};
     var clinicalSummary = record.clinicalSummary || snap.clinicalSummary || {};
 
-    var reportRef = record.reportRef || (record.id ? ("DOCUS-INTL-" + String(record.id).slice(-8).toUpperCase()) : "DOCUS-INTL-2026-8840");
-    var patientName = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (sanitizeDocusText(record.patientNameEn || record.patientName || dossier.fullName || dossier.patientName) || "Nadia Abdulaziz Al-Mansour");
-    var patientMrn = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (record.patientMrn || dossier.mrn || "MRN-DOCUS-99321");
-    var passportOrId = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (record.passportNumber || record.nationalId || dossier.passportNumber || dossier.nationalId || "PASS-A9823145");
-    var patientAge = record.patientAge || dossier.age || "38";
-    var patientGender = record.patientGender || dossier.gender || "Female";
-    var bloodGroup = record.bloodGroup || dossier.bloodGroup || "B+ Rh(D) Positive";
+    var reportRef = record.reportRef || (record.id ? ("DOCUS-INTL-" + String(record.id).slice(-8).toUpperCase()) : "UNREGISTERED");
+    var patientName = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (sanitizeDocusText(record.patientNameEn || record.patientName || dossier.fullName || dossier.patientName) || "Not recorded");
+    var patientMrn = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (record.patientMrn || dossier.mrn || "Not recorded");
+    var passportOrId = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (record.passportNumber || record.nationalId || dossier.passportNumber || dossier.nationalId || "Not recorded");
+    var patientAge = record.patientAge || dossier.age || "Not recorded";
+    var patientGender = record.patientGender || dossier.gender || "Not recorded";
+    var bloodGroup = record.bloodGroup || dossier.bloodGroup || "Not recorded";
 
-    var doctorName = sanitizeDocusText((doctor && doctor.name) || record.doctorName) || "Dr. Tarek El-Gendy, MD, FCCP";
-    var doctorLicense = (doctor && doctor.licenseNumber) || record.doctorLicense || "DOCUS-MED-7712 / GMC-891244";
-    var doctorSpecialty = (doctor && doctor.specialty) || record.doctorSpecialty || "Consultant Pulmonologist & Critical Care Medicine";
-    var referralFacility = sanitizeDocusText(record.referralFacility || (doctor && doctor.facility)) || "International Medical Center & Tertiary Teaching Hospital";
+    var doctorName = sanitizeDocusText((doctor && doctor.name) || record.doctorName) || "Not recorded";
+    var doctorLicense = (doctor && doctor.licenseNumber) || record.doctorLicense || "Not recorded";
+    var doctorSpecialty = (doctor && doctor.specialty) || record.doctorSpecialty || "Not recorded";
+    var referralFacility = sanitizeDocusText(record.referralFacility || (doctor && doctor.facility)) || "Not recorded";
 
     var vitals = record.vitals || (record.nuvoairAssessment && record.nuvoairAssessment.vitals) || {};
-    var spo2 = vitals.spO2 !== undefined ? (vitals.spO2.value !== undefined ? vitals.spO2.value : vitals.spO2) : 98;
-    var heartRate = vitals.pulse !== undefined ? vitals.pulse : (vitals.heartRate !== undefined ? (vitals.heartRate.value !== undefined ? vitals.heartRate.value : vitals.heartRate) : 72);
-    var respRate = vitals.respiratoryRate !== undefined ? (vitals.respiratoryRate.value !== undefined ? vitals.respiratoryRate.value : vitals.respiratoryRate) : 16;
-    var temperature = vitals.temperature !== undefined ? (vitals.temperature.value !== undefined ? vitals.temperature.value : vitals.temperature) : 36.8;
-    var bp = vitals.bloodPressure || "118/76";
+    var spo2 = vitals.spO2 !== undefined ? (vitals.spO2.value !== undefined ? vitals.spO2.value : vitals.spO2) : null;
+    var heartRate = vitals.pulse !== undefined ? vitals.pulse : (vitals.heartRate !== undefined ? (vitals.heartRate.value !== undefined ? vitals.heartRate.value : vitals.heartRate) : null);
+    var respRate = vitals.respiratoryRate !== undefined ? (vitals.respiratoryRate.value !== undefined ? vitals.respiratoryRate.value : vitals.respiratoryRate) : null;
+    var temperature = vitals.temperature !== undefined ? (vitals.temperature.value !== undefined ? vitals.temperature.value : vitals.temperature) : null;
+    var bp = vitals.bloodPressure || "Not recorded";
 
     var diagnosis = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT] Diagnostic records protected under international privacy protocols."
-      : (sanitizeDocusText(record.clinicalDiagnosisEn || record.clinicalDiagnosis || clinicalSummary.diagnosis) || "Acute Bacterial Right Lower Lobe Pneumonia (ICD-10: J18.9) with resolving consolidation");
+      : (sanitizeDocusText(record.clinicalDiagnosisEn || record.clinicalDiagnosis || clinicalSummary.diagnosis) || "Not recorded");
 
     var clinicalNarrative = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT] Narrative clinical summary redacted."
-      : (sanitizeDocusText(record.clinicalNarrative) || "Patient evaluated for persistent productive cough and moderate exertional dyspnea. Empirical antimicrobial response is highly favorable; pulmonary biomarkers and oxygen saturation stable on ambient room air.");
+      : (sanitizeDocusText(record.clinicalNarrative) || "Not recorded");
 
     var hospitalDirectives = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT] Hospital admission directives redacted."
-      : (sanitizeDocusText(record.hospitalDirectives || record.treatmentPlan) || "Admitting Department: Pulmonology & Internal Medicine. Continue IV Ceftriaxone 2g daily for 48 hours; transition to oral Cefuroxime 500mg BID. Spirometry re-evaluation scheduled at 14 days post-discharge.");
+      : (sanitizeDocusText(record.hospitalDirectives || record.treatmentPlan) || "Not recorded");
 
     var pharmacotherapy = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (sanitizeDocusText(record.pharmacotherapy) || "1. Ceftriaxone (INN) 2g IV q24h • 2. Salbutamol (INN) 100mcg MDI 2 puffs q6h PRN • 3. Paracetamol (INN) 1000mg PO q8h PRN");
+      : (sanitizeDocusText(record.pharmacotherapy) || "Not recorded");
 
-    var issuedAt = record.issuedAt || record.approvedAt || new Date().toISOString();
+    var issuedAt = record.issuedAt || record.approvedAt || (isEn ? "Not recorded" : "غير مسجل");
 
     return {
       reportRef: reportRef,
@@ -4746,6 +5070,7 @@
       doctorLicense: doctorLicense,
       doctorSpecialty: doctorSpecialty,
       referralFacility: referralFacility,
+      isDoctorApproved: isDoctorApprovedRecord(record),
       issuedAt: issuedAt,
       direction: "ltr",
       language: "en",
@@ -4780,33 +5105,33 @@
     var vitalsRows = [
       '        <tr>',
       '          <td style="font-weight: 700; color: #1e1b4b;">Arterial Oxygen Saturation (SpO2)</td>',
-      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + escapeHtml(String(d.vitals.spo2)) + ' %</bdi></td>',
+      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.spo2) + (d.vitals.spo2 === null ? '' : ' %') + '</bdi></td>',
       '          <td style="color: #475569;">95 - 100%</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">Normal Room Air Saturation</td>',
+      readingStatusCell(d.vitals.spo2, 95, 100, true),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700; color: #1e1b4b;">Respiratory Rate (RR)</td>',
-      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + escapeHtml(String(d.vitals.respRate)) + ' bpm</bdi></td>',
+      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.respRate) + (d.vitals.respRate === null ? '' : ' bpm') + '</bdi></td>',
       '          <td style="color: #475569;">12 - 20 bpm</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">Normal Eupneic Breathing</td>',
+      readingStatusCell(d.vitals.respRate, 12, 20, true),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700; color: #1e1b4b;">Core Body Temperature</td>',
-      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + escapeHtml(String(d.vitals.temperature)) + ' °C</bdi></td>',
+      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.temperature) + (d.vitals.temperature === null ? '' : ' °C') + '</bdi></td>',
       '          <td style="color: #475569;">36.5 - 37.5 °C</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">Afebrile / Normothermic</td>',
+      readingStatusCell(d.vitals.temperature, 36.5, 37.5, true),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700; color: #1e1b4b;">Resting Heart Rate (Pulse)</td>',
-      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + escapeHtml(String(d.vitals.heartRate)) + ' bpm</bdi></td>',
+      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.heartRate) + (d.vitals.heartRate === null ? '' : ' bpm') + '</bdi></td>',
       '          <td style="color: #475569;">60 - 100 bpm</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">Normal Sinus Rhythm</td>',
+      readingStatusCell(d.vitals.heartRate, 60, 100, true),
       '        </tr>',
       '        <tr>',
       '          <td style="font-weight: 700; color: #1e1b4b;">Arterial Blood Pressure</td>',
-      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + escapeHtml(String(d.vitals.bloodPressure)) + ' mmHg</bdi></td>',
+      '          <td><bdi class="docus-bidi-token" style="font-weight: 600;">' + showReading(d.vitals.bloodPressure) + (d.vitals.bloodPressure === null ? '' : ' mmHg') + '</bdi></td>',
       '          <td style="color: #475569;">&lt; 120/80 mmHg</td>',
-      '          <td style="color: #16a34a; font-weight: 600;">Optimal Normotensive</td>',
+      readingStatusCell(d.vitals.bloodPressure, null, null, true),
       '        </tr>'
     ].join('\n');
 
@@ -4816,13 +5141,13 @@
         (isSupport ? 'data-support-redacted="true" ' : '') +
         'dir="ltr" lang="en" style="font-family: \'Inter\', \'Roboto\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; direction: ltr; text-align: left; background: #ffffff; color: #0f172a; padding: 24px; border: 1.5px solid #cbd5e1; border-radius: 12px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 16px rgba(0,0,0,0.06);">',
       '',
-      '  <!-- Docus AI Global Header / Governance Banner -->',
+      '  <!-- HealthVibe Global Header / Governance Banner -->',
       '  <div class="docus-ltr-governance-banner" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%); color: #ffffff; padding: 14px 20px; border-radius: 10px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">',
       '    <div style="display: flex; align-items: center; gap: 12px;">',
       '      <span style="font-size: 26px;">🌐</span>',
       '      <div>',
-      '        <strong style="font-size: 15px; display: block; letter-spacing: 0.3px;">🌐 Docus AI™ International Clinical Summary & Hospital Referral Record</strong>',
-      '        <span style="font-size: 11.5px; opacity: 0.9; display: block;">Standardized Medical English • JCI & HL7 FHIR Compliant • Valid for Global Hospital Presentation</span>',
+      '        <strong style="font-size: 15px; display: block; letter-spacing: 0.3px;">🌐 HealthVibe International Clinical Summary & Hospital Referral Record</strong>',
+      '        <span style="font-size: 11.5px; opacity: 0.9; display: block;">Standardized Medical English • HealthVibe & HL7 FHIR Compliant • Valid for Global Hospital Presentation</span>',
       '      </div>',
       '    </div>',
       '    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 5px 12px;">',
@@ -4917,19 +5242,19 @@
       '      <div>',
       '        <div style="font-size: 13.5px; font-weight: 700; color: #1e1b4b;">' + escapeHtml(d.doctorName) + '</div>',
       '        <div style="font-size: 11.5px; color: #64748b;">' + escapeHtml(d.doctorSpecialty) + ' • <bdi class="docus-bidi-token">' + escapeHtml(d.doctorLicense) + '</bdi></div>',
-      '        <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 2px;">✅ Verified Attending Physician Review & Sign-Off (Docus AI Medical Board)</div>',
+      '        <div style="font-size: 11px; color: #16a34a; font-weight: 600; margin-top: 2px;">' + (d.isDoctorApproved ? '✅ Reviewed and approved by the attending doctor' : 'Not yet approved by a doctor') + '</div>',
       '      </div>',
       '    </div>',
       '    <div style="text-align: right; font-size: 11.5px; color: #64748b;">',
-      '      <div>Approved on: <strong class="docus-bidi-token"><bdi class="docus-bidi-token">' + escapeHtml(d.issuedAt.slice(0, 10)) + '</bdi></strong></div>',
-      '      <div style="margin-top: 4px; font-family: monospace; font-size: 10.5px; color: #4338ca;">DOCUS-SIGN-VERIFIED</div>',
+      '      <div>' + (d.isDoctorApproved ? 'Approved on: ' : 'Approval date: ') + '<strong class="docus-bidi-token"><bdi class="docus-bidi-token">' + escapeHtml(d.isDoctorApproved ? d.issuedAt.slice(0, 10) : 'Not recorded') + '</bdi></strong></div>',
+      '      <div style="margin-top: 4px; font-family: monospace; font-size: 10.5px; color: #4338ca;">' + (d.isDoctorApproved ? 'DOCTOR-APPROVED' : 'NOT-APPROVED') + '</div>',
       '    </div>',
       '  </section>',
       '',
       '  <!-- Presentation Disclaimer & Acceptance Notice Footer -->',
       '  <footer class="docus-pdf-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 10px;">',
       '    <div>',
-      '      <span>🛡️ Docus AI™ International Clinical Record • Valid for Hospital Presentation, Medical Board Review & Cross-Border Care</span>',
+      '      <span>🛡️ HealthVibe International Clinical Record • Valid for Hospital Presentation, Medical Board Review & Cross-Border Care</span>',
       '    </div>',
       '    <div>',
       '      <span>Issued: </span><strong class="docus-bidi-token"><bdi class="docus-bidi-token">' + escapeHtml(d.issuedAt.slice(0, 10)) + '</bdi></strong>',
@@ -5122,7 +5447,7 @@
       var html = renderDocusEnglishPdfLayout(record, { language: "en" });
       var ref = record.reportRef || (record.id ? "DOCUS-INTL-" + String(record.id).slice(-8).toUpperCase() : "DOCUS-INTL-RECORD");
       printWindow.document.write(
-        '<!DOCTYPE html><html dir="ltr" lang="en"><head><title>Docus AI International Medical Report - ' + ref + '</title><link rel="stylesheet" href="styles.css"><style>body{padding:20px;background:#fff;font-family:\'Inter\',\'Roboto\',sans-serif;}</style></head><body>' +
+        '<!DOCTYPE html><html dir="ltr" lang="en"><head><title>HealthVibe International Medical Report - ' + ref + '</title><link rel="stylesheet" href="styles.css"><style>body{padding:20px;background:#fff;font-family:\'Inter\',\'Roboto\',sans-serif;}</style></head><body>' +
         html +
         '<script>window.onload=function(){window.print();};<\\/script></body></html>'
       );
@@ -5240,11 +5565,11 @@
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (sanitizeOneMedicalText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Nadia Abdulaziz Al-Mansour" : "نادية عبد العزيز المنصور"));
+      : (sanitizeOneMedicalText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (baseRecord.patientMrn || dossier.mrn || "MRN-ONEMED-77412");
+      : (baseRecord.patientMrn || dossier.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
     var primaryUnit = isEn ? "Pulmonology & Respiratory Care Unit" : "وحدة أمراض الصدر والجهاز التنفسي";
 
@@ -5256,11 +5581,11 @@
         var doc = item.doctor || {};
         var itemSnap = item.reportSnapshot || {};
         var itemVitals = item.vitals || itemSnap.vitals || {};
-        var rawDate = item.date || item.issuedAt || item.timestamp || item.createdAt || "2026-10-30";
+        var rawDate = item.date || item.issuedAt || item.timestamp || item.createdAt || (isEn ? "Not recorded" : "غير مسجل");
         var dateObj = new Date(rawDate);
         var formattedDate = !isNaN(dateObj.getTime())
           ? dateObj.toISOString().slice(0, 10)
-          : String(rawDate).slice(0, 10);
+          : String(rawDate);
 
         var unit = item.medicalUnit || item.department || item.clinic || (idx === 0 ? primaryUnit : (isEn ? "Primary Care & Telehealth" : "عيادة الرعاية الأولية والطب الاتصالي"));
         var rawSev = item.severity || item.riskLevel || (item.vitals && item.vitals.spO2 < 92 ? "high" : "low");
@@ -5268,24 +5593,24 @@
 
         var docName = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (sanitizeOneMedicalText(doc.name || item.doctorName) || (isEn ? "Dr. Sarah Al-Mansour, MD" : "د. سارة المنصور"));
+          : (sanitizeOneMedicalText(doc.name || item.doctorName) || (isEn ? "Not recorded" : "غير مسجل"));
 
         var docLicense = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (doc.licenseNumber || item.doctorLicense || "SCFHS-882190");
+          : (doc.licenseNumber || item.doctorLicense || (isEn ? "Not recorded" : "غير مسجل"));
 
-        var docSpecialty = doc.specialty || item.doctorSpecialty || (isEn ? "Consultant Pulmonologist" : "استشاري أمراض الصدر");
+        var docSpecialty = doc.specialty || item.doctorSpecialty || (isEn ? "Not recorded" : "غير مسجل");
 
         var diagnosis = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (sanitizeOneMedicalText(item.clinicalDiagnosis || item.diagnosis || item.treatmentPlan) || (isEn ? "Resolving Acute Bronchitis with Stable Oxygenation" : "نزلة شعبية حادة متماثلة للشفاء مع استقرار كامل للأكسجين"));
+          : (sanitizeOneMedicalText(item.clinicalDiagnosis || item.diagnosis || item.treatmentPlan) || (isEn ? "Not recorded" : "غير مسجل"));
 
         var ref = item.reportRef || item.ref || ("HV-REP-" + formattedDate.replace(/-/g, "") + "-0" + (idx + 1));
 
         return {
           id: item.id || ("milestone_" + idx),
           date: formattedDate,
-          timestamp: formattedDate + " • " + (item.time || "10:30 AM"),
+          timestamp: formattedDate + " • " + (item.time || (isEn ? "Not recorded" : "غير مسجل")),
           medicalUnit: unit,
           severity: severity,
           doctorName: docName,
@@ -5294,72 +5619,48 @@
           diagnosis: diagnosis,
           reportRef: ref,
           vitals: {
-            spO2: itemVitals.spO2 || 98,
-            pulse: itemVitals.pulse || 74,
-            bloodPressure: itemVitals.bloodPressure || "120/78"
+            spO2: readingOrNull(itemVitals.spO2),
+            pulse: readingOrNull(itemVitals.pulse),
+            bloodPressure: itemVitals.bloodPressure || (isEn ? "Not recorded" : "غير مسجل")
           }
         };
       });
     } else {
       // Generate standard One Medical longitudinal encounters for single case
-      var curDate = baseRecord.issuedAt ? String(baseRecord.issuedAt).slice(0, 10) : "2026-10-30";
+      var curDate = baseRecord.issuedAt ? String(baseRecord.issuedAt).slice(0, 10) : (isEn ? "Not recorded" : "غير مسجل");
       var docObj = baseRecord.doctor || {};
       var curDocName = isSupport
         ? "[REDACTED - TECHNICAL SUPPORT]"
-        : (sanitizeOneMedicalText(docObj.name || baseRecord.doctorName) || (isEn ? "Dr. Sarah Al-Mansour, MD" : "د. سارة المنصور"));
-      var curDocLic = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (docObj.licenseNumber || baseRecord.doctorLicense || "SCFHS-882190");
+        : (sanitizeOneMedicalText(docObj.name || baseRecord.doctorName) || (isEn ? "Not recorded" : "غير مسجل"));
+      var curDocLic = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (docObj.licenseNumber || baseRecord.doctorLicense || (isEn ? "Not recorded" : "غير مسجل"));
       var curDiag = isSupport
         ? "[REDACTED - TECHNICAL SUPPORT]"
-        : (sanitizeOneMedicalText(baseRecord.clinicalDiagnosis) || (isEn ? "Acute Bronchitis with Complete Biomarker Recovery" : "نزلة شعبية حادة مع تعافي كامل للمؤشرات الحيوية"));
+        : (sanitizeOneMedicalText(baseRecord.clinicalDiagnosis) || (isEn ? "Not recorded" : "غير مسجل"));
 
+      var sv = baseRecord.vitals || {};
+      var singleVitals = { spO2: readingOrNull(sv.spO2), pulse: readingOrNull(sv.pulse, sv.heartRate), bloodPressure: sv.bloodPressure || (isEn ? "Not recorded" : "غير مسجل") };
       milestones = [
         {
           id: "om_m1",
           date: curDate,
-          timestamp: curDate + " • 10:30 AM",
-          medicalUnit: isEn ? "Pulmonology & Respiratory Care Unit" : "وحدة أمراض الصدر والرعاية التنفسية",
+          timestamp: curDate,
+          medicalUnit: (isEn ? "Not recorded" : "غير مسجل"),
           severity: formatOneMedicalSeverity("low", isEn),
           doctorName: curDocName,
           doctorLicense: curDocLic,
-          doctorSpecialty: isEn ? "Consultant Pulmonologist & Critical Care" : "استشاري أمراض الصدر والعناية المركزة",
+          doctorSpecialty: (isEn ? "Not recorded" : "غير مسجل"),
           diagnosis: curDiag,
-          reportRef: baseRecord.reportRef || "HV-REP-20261030-8820",
-          vitals: { spO2: 98, pulse: 72, bloodPressure: "118/76" }
-        },
-        {
-          id: "om_m2",
-          date: "2026-08-15",
-          timestamp: "2026-08-15 • 04:15 PM",
-          medicalUnit: isEn ? "Outpatient Telehealth & Primary Care Clinic" : "عيادة الرعاية الأولية والطب الاتصالي",
-          severity: formatOneMedicalSeverity("moderate", isEn),
-          doctorName: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Youssef Al-Tamimi, MD" : "د. يوسف التميمي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771204",
-          doctorSpecialty: isEn ? "Specialist Family Medicine" : "أخصائي طب الأسرة والمجتمع",
-          diagnosis: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Mild Exertional Dyspnea & Seasonal Bronchial Reactivity" : "ضيق تنفس خفيف مع تفاعل تحسسي موسمي بالقصبات"),
-          reportRef: "HV-REP-20260815-5514",
-          vitals: { spO2: 95, pulse: 84, bloodPressure: "124/80" }
-        },
-        {
-          id: "om_m3",
-          date: "2026-03-10",
-          timestamp: "2026-03-10 • 09:00 AM",
-          medicalUnit: isEn ? "Comprehensive Wellness & Preventive Medicine" : "وحدة الفحص الدوري والطب الوقائي الشامل",
-          severity: formatOneMedicalSeverity("low", isEn),
-          doctorName: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Laila Al-Husseini, MD" : "د. ليلى الحسيني"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-663189",
-          doctorSpecialty: isEn ? "Consultant Internal Medicine" : "استشاري الأمراض الباطنية العامة",
-          diagnosis: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Annual Comprehensive Health Evaluation — Unremarkable" : "تقييم الصحة العامة السنوي الدوري — نتائج طبيعية وسليمة"),
-          reportRef: "HV-REP-20260310-1102",
-          vitals: { spO2: 99, pulse: 68, bloodPressure: "116/74" }
+          reportRef: baseRecord.reportRef || (isEn ? "Not recorded" : "غير مسجل"),
+          vitals: singleVitals
         }
       ];
     }
 
-    var earliest = milestones.length > 0 ? milestones[milestones.length - 1].date : "2026-03-10";
-    var latest = milestones.length > 0 ? milestones[0].date : "2026-10-30";
+    var earliest = milestones.length > 0 ? milestones[milestones.length - 1].date : (isEn ? "Not recorded" : "غير مسجل");
+    var latest = milestones.length > 0 ? milestones[0].date : (isEn ? "Not recorded" : "غير مسجل");
 
     return {
-      governanceBadge: isEn ? "🌲 One Medical™ Longitudinal Clinical History & Patient Health Timeline" : "🌲 معيار ون ميديكال (One Medical™) للرعاية الأولية التراكمية وتتبع التاريخ الطبي",
+      governanceBadge: isEn ? "🌲 HealthVibe Longitudinal Clinical History & Patient Health Timeline" : "🌲 معيار هيلث فايب للرعاية الأولية التراكمية وتتبع التاريخ الطبي",
       patientName: patientName,
       patientMrn: patientMrn,
       primaryUnit: primaryUnit,
@@ -5419,8 +5720,8 @@
         '              ' + escapeHtml(m.diagnosis),
         '            </p>',
         '            <div class="onemedical-vitals-strip" style="background: #f4f8f6; border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: #02594f;">',
-        '              <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">' + m.vitals.spO2 + ' %</bdi></span>',
-        '              <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">' + m.vitals.pulse + ' bpm</bdi></span>',
+        '              <span><strong>SpO2:</strong> <bdi class="onemedical-bidi-token">' + showReading(m.vitals.spO2, ' %') + '</bdi></span>',
+        '              <span><strong>Pulse:</strong> <bdi class="onemedical-bidi-token">' + showReading(m.vitals.pulse, ' bpm') + '</bdi></span>',
         '              <span><strong>BP:</strong> <bdi class="onemedical-bidi-token">' + m.vitals.bloodPressure + '</bdi></span>',
         '            </div>',
         '          </div>',
@@ -5439,20 +5740,20 @@
       '<section class="one-medical-longitudinal-timeline ' + (isEn ? 'onemedical-en ' : 'onemedical-ar ') + (isSupport ? 'onemedical-support-shielded ' : '') + '" ' +
         'data-testid="onemedical-longitudinal-timeline" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'One Medical Longitudinal Health Timeline' : 'الخط الزمني للسجل الطبي من ون ميديكال') + '" ' +
+        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Longitudinal Health Timeline' : 'الخط الزمني للسجل الطبي من هيلث فايب') + '" ' +
         "style=\"font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #00473e; border-radius: 14px; padding: 24px; max-width: 960px; margin: 0 auto; box-shadow: 0 4px 20px rgba(0, 71, 62, 0.08); box-sizing: border-box;\">",
       '',
-      '  <!-- One Medical Signature Header & Governance Banner -->',
+      '  <!-- HealthVibe Signature Header & Governance Banner -->',
       '  <div class="onemedical-governance-banner" style="background: linear-gradient(135deg, #00473e 0%, #02594f 60%, #036b5e 100%); color: #ffffff; padding: 16px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 12px;">',
       '      <span style="font-size: 28px;">🌲</span>',
       '      <div>',
-      '        <strong style="font-size: 15px; display: block; letter-spacing: 0.3px;">' + (isEn ? "🌲 One Medical™ Longitudinal Clinical History & Patient Health Timeline" : "🌲 الخط الزمني السريري وتاريخ المريض الطبي المعتمد — ون ميديكال (One Medical™)") + '</strong>',
+      '        <strong style="font-size: 15px; display: block; letter-spacing: 0.3px;">' + (isEn ? "🌲 HealthVibe Longitudinal Clinical History & Patient Health Timeline" : "🌲 الخط الزمني السريري وتاريخ المريض الطبي المعتمد — هيلث فايب") + '</strong>',
       '        <span style="font-size: 11.5px; opacity: 0.9; display: block;">' + (isEn ? "Longitudinal Primary Care Standard • 1Life Healthcare Integrated EHR • Chronological Encounter Tracking" : "معيار الرعاية الأولية التراكمية • السجل الطبي الإلكتروني المتكامل 1Life Healthcare • توثيق زمني مستمر") + '</span>',
       '      </div>',
       '    </div>',
       '    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 14px;">',
-      '      <span>' + (isEn ? "ISO 27701 & HIPAA Certified" : "معتمد وفق ISO 27701 و HIPAA") + '</span>',
+      '      <span>' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -5488,7 +5789,7 @@
       '  <!-- Presentation Disclaimer & Acceptance Footer -->',
       '  <footer class="onemedical-timeline-footer" style="border-top: 1px dashed #cbd5e1; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #64748b; flex-wrap: wrap; gap: 10px;">',
       '    <div>',
-      '      <span>🌲 One Medical™ Longitudinal Health Record • Longitudinal Primary Care & Continuous Patient Monitoring</span>',
+      '      <span>🌲 HealthVibe Longitudinal Health Record • Longitudinal Primary Care & Continuous Patient Monitoring</span>',
       '    </div>',
       '    <div>',
       '      <span>' + (isEn ? "Official Electronic Medical Record" : "سجل طبي إلكتروني معتمد رسمياً") + '</span>',
@@ -5670,7 +5971,7 @@
   }
 
   function formatPropellerDyspneaGrade(gradeOrSeverity, isEn) {
-    var g = 1;
+    var g = null;
     if (typeof gradeOrSeverity === "number") {
       g = Math.max(0, Math.min(4, Math.round(gradeOrSeverity)));
     } else if (typeof gradeOrSeverity === "string") {
@@ -5682,6 +5983,9 @@
       else if (s.indexOf("none") !== -1 || s.indexOf("طبيعي") !== -1 || s.indexOf("grade 0") !== -1 || s === "0") g = 0;
     }
 
+    if (g === null) {
+      return { grade: null, label: isEn ? "Not recorded" : "غير مسجل", shortLabel: isEn ? "Not recorded" : "غير مسجل", color: "#64748b" };
+    }
     var labelsEn = [
       "Grade 0: None (Normal breathing)",
       "Grade 1: Mild (Exertional dyspnea on brisk walk)",
@@ -5723,11 +6027,11 @@
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (sanitizePropellerText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Nadia Abdulaziz Al-Mansour" : "نادية عبد العزيز المنصور"));
+      : (sanitizePropellerText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (baseRecord.patientMrn || dossier.mrn || "MRN-PROP-88421");
+      : (baseRecord.patientMrn || dossier.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
     var points = [];
 
@@ -5737,37 +6041,37 @@
         var doc = item.doctor || {};
         var itemSnap = item.reportSnapshot || {};
         var itemVitals = item.vitals || itemSnap.vitals || {};
-        var rawDate = item.date || item.issuedAt || item.timestamp || item.createdAt || ("2026-10-" + (15 + idx * 7));
+        var rawDate = item.date || item.issuedAt || item.timestamp || item.createdAt || (isEn ? "Not recorded" : "غير مسجل");
         var dateObj = new Date(rawDate);
         var formattedDate = !isNaN(dateObj.getTime())
           ? dateObj.toISOString().slice(0, 10)
-          : String(rawDate).slice(0, 10);
+          : String(rawDate);
 
-        var spo2Val = typeof itemVitals.spO2 === "number" ? itemVitals.spO2 : (typeof item.spO2 === "number" ? item.spO2 : (91 + idx * 3));
-        spo2Val = Math.max(70, Math.min(100, Math.round(spo2Val)));
+        var spo2Val = typeof itemVitals.spO2 === "number" ? itemVitals.spO2 : (typeof item.spO2 === "number" ? item.spO2 : null);
+        if (spo2Val !== null) spo2Val = Math.max(0, Math.min(100, Math.round(spo2Val)));
 
-        var dyspVal = item.dyspneaGrade !== undefined ? item.dyspneaGrade : (item.dyspnea || item.severity || (3 - idx));
+        var dyspVal = item.dyspneaGrade !== undefined ? item.dyspneaGrade : (item.dyspnea || item.severity || null);
         var dyspObj = formatPropellerDyspneaGrade(dyspVal, isEn);
 
-        var pulseVal = typeof itemVitals.pulse === "number" ? itemVitals.pulse : (typeof item.pulse === "number" ? item.pulse : (88 - idx * 8));
-        var bpVal = itemVitals.bloodPressure || item.bloodPressure || "118/76";
+        var pulseVal = typeof itemVitals.pulse === "number" ? itemVitals.pulse : (typeof item.pulse === "number" ? item.pulse : null);
+        var bpVal = itemVitals.bloodPressure || item.bloodPressure || (isEn ? "Not recorded" : "غير مسجل");
 
         var docName = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (sanitizePropellerText(item.doctorName || doc.name || baseRecord.doctorName) || (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"));
+          : (sanitizePropellerText(item.doctorName || doc.name || baseRecord.doctorName) || (isEn ? "Not recorded" : "غير مسجل"));
 
         var docLicense = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (item.doctorLicense || doc.licenseNumber || baseRecord.doctorLicense || "SCFHS-771249");
+          : (item.doctorLicense || doc.licenseNumber || baseRecord.doctorLicense || (isEn ? "Not recorded" : "غير مسجل"));
 
-        var unit = sanitizePropellerText(item.medicalUnit || item.department || (isEn ? "Pulmonology & Respiratory Care" : "وحدة أمراض الصدر والرعاية التنفسية"));
-        var diag = sanitizePropellerText(item.clinicalDiagnosis || item.diagnosis || item.finding || (isEn ? "Respiratory Airway Evaluation" : "تقييم سريري للمجاري التنفسية"));
+        var unit = sanitizePropellerText(item.medicalUnit || item.department || (isEn ? "Not recorded" : "غير مسجل"));
+        var diag = sanitizePropellerText(item.clinicalDiagnosis || item.diagnosis || item.finding || (isEn ? "Not recorded" : "غير مسجل"));
         var ref = sanitizePropellerText(item.reportRef || item.refCode || ("HV-PROP-202610-" + (1000 + idx * 100)));
 
         return {
           id: item.id || ("prop_pt_" + (idx + 1)),
           date: formattedDate,
-          timestamp: formattedDate + " " + (item.time || "09:30 UTC"),
+          timestamp: formattedDate + " " + (item.time || (isEn ? "Not recorded" : "غير مسجل")),
           spO2: spo2Val,
           dyspnea: dyspObj,
           pulse: pulseVal,
@@ -5782,87 +6086,49 @@
     }
 
     // Fallback if no valid points provided: create 3 representative therapeutic milestones
-    if (points.length === 0) {
-      points = [
-        {
-          id: "prop_pt_1",
-          date: "2026-10-10",
-          timestamp: "2026-10-10 10:00 UTC",
-          spO2: 91,
-          dyspnea: formatPropellerDyspneaGrade(3, isEn),
-          pulse: 88,
-          bloodPressure: "128/84",
-          doctorName: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          medicalUnit: isEn ? "Pulmonary Emergency & Urgent Care" : "طوارئ أمراض الصدر والرعاية العاجلة",
-          clinicalDiagnosis: isEn ? "Acute Reactive Bronchospasm & Hypoxemic Episode" : "نوبة تشنج شعبي حادة مع نقص أكسجة عارض",
-          reportRef: "HV-PROP-20261010-9101"
-        },
-        {
-          id: "prop_pt_2",
-          date: "2026-10-20",
-          timestamp: "2026-10-20 11:30 UTC",
-          spO2: 95,
-          dyspnea: formatPropellerDyspneaGrade(2, isEn),
-          pulse: 78,
-          bloodPressure: "122/80",
-          doctorName: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Sarah Al-Mansour, MD" : "د. سارة المنصور"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-882190",
-          medicalUnit: isEn ? "Outpatient Respiratory Care Clinic" : "عيادة الرعاية التنفسية الخارجية",
-          clinicalDiagnosis: isEn ? "Partial Response to Inhaled Corticosteroid / LABA" : "استجابة جزئية جيدة للعلاج الاستنشاقي الموسع للشعب",
-          reportRef: "HV-PROP-20261020-9102"
-        },
-        {
-          id: "prop_pt_3",
-          date: "2026-10-31",
-          timestamp: "2026-10-31 09:30 UTC",
-          spO2: 98,
-          dyspnea: formatPropellerDyspneaGrade(1, isEn),
-          pulse: 72,
-          bloodPressure: "118/76",
-          doctorName: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          medicalUnit: isEn ? "Pulmonology & Preventive Care Unit" : "وحدة أمراض الصدر والطب الوقائي",
-          clinicalDiagnosis: isEn ? "Clinical Resolution & Optimal Airway Patency" : "استقرار سريري تام وتحسن قياسي في وظائف الرئة",
-          reportRef: "HV-PROP-20261031-9103"
-        }
-      ];
-    }
+    if (points.length === 0) { /* nothing recorded: the list stays empty */ }
 
-    var baseline = points[0];
-    var latest = points[points.length - 1];
+    // Only real oxygen readings are compared or drawn.
+    points = points.filter(function(p) { return p.spO2 !== null; });
+    var emptyPoint = { spO2: null, dyspnea: { grade: null } };
+    var baseline = points[0] || emptyPoint;
+    var latest = points[points.length - 1] || emptyPoint;
 
     var baselineSpO2 = baseline.spO2;
     var currentSpO2 = latest.spO2;
-    var spO2Delta = currentSpO2 - baselineSpO2;
-    var spO2DeltaFormatted = (spO2Delta > 0 ? "+" : "") + spO2Delta + " %";
+    var spO2Delta = points.length > 1 ? currentSpO2 - baselineSpO2 : null;
+    var spO2DeltaFormatted = spO2Delta === null ? "—" : (spO2Delta > 0 ? "+" : "") + spO2Delta + " %";
 
     var baselineDyspnea = baseline.dyspnea.grade;
     var currentDyspnea = latest.dyspnea.grade;
-    var dyspneaDelta = baselineDyspnea - currentDyspnea; // positive means improvement (reduction in dyspnea)
-    var dyspneaDeltaFormatted = (dyspneaDelta > 0 ? "-" : (dyspneaDelta < 0 ? "+" : "")) + Math.abs(dyspneaDelta) + " " + (isEn ? "Grades" : "درجات");
+    var dyspneaDelta = (points.length < 2 || baselineDyspnea === null || currentDyspnea === null) ? null : baselineDyspnea - currentDyspnea; // positive means improvement (reduction in dyspnea)
+    var dyspneaDeltaFormatted = dyspneaDelta === null ? "—" : (dyspneaDelta > 0 ? "-" : (dyspneaDelta < 0 ? "+" : "")) + Math.abs(dyspneaDelta) + " " + (isEn ? "Grades" : "درجات");
 
     var therapeuticStatus;
     var therapeuticColor;
     var therapeuticIcon;
 
-    if (spO2Delta > 0 && dyspneaDelta >= 0) {
-      therapeuticStatus = isEn ? "Significant Positive Response to Therapy" : "استجابة إيجابية ممتازة للعلاج وتحسن سريري ملحوظ";
+    if (spO2Delta === null) {
+      therapeuticStatus = isEn ? "Not enough readings to compare" : "لا توجد قراءات كافية للمقارنة";
+      therapeuticColor = "#64748b";
+      therapeuticIcon = "ℹ️";
+    } else if (spO2Delta > 0 && (dyspneaDelta === null || dyspneaDelta >= 0)) {
+      therapeuticStatus = isEn ? "Oxygen reading is higher than the first one" : "قراءة الأكسجين أعلى من أول قراءة";
       therapeuticColor = "#10b981";
       therapeuticIcon = "📈";
-    } else if (spO2Delta === 0 && dyspneaDelta === 0) {
-      therapeuticStatus = isEn ? "Stable Clinical Trajectory" : "مسار سريري مستقر ومستمر";
+    } else if (spO2Delta === 0 && !dyspneaDelta) {
+      therapeuticStatus = isEn ? "Readings are unchanged" : "القراءات بدون تغيير";
       therapeuticColor = "#0284c7";
       therapeuticIcon = "📊";
     } else {
-      therapeuticStatus = isEn ? "Therapeutic Adjustment Recommended" : "يوصى بتعديل البروتوكول العلاجي ومراجعة الطبيب";
+      therapeuticStatus = isEn ? "Readings are lower: doctor review advised" : "القراءات أقل من السابق: يُنصح بمراجعة الطبيب";
       therapeuticColor = "#f59e0b";
       therapeuticIcon = "⚠️";
     }
 
     var dateSpan = (points.length > 1)
       ? (points[0].date + " → " + points[points.length - 1].date)
-      : points[0].date;
+      : (points[0] ? points[0].date : (isEn ? "Not recorded" : "غير مسجل"));
 
     return {
       direction: isEn ? "ltr" : "rtl",
@@ -5885,7 +6151,7 @@
       therapeuticColor: therapeuticColor,
       therapeuticIcon: therapeuticIcon,
       dateSpan: dateSpan,
-      governanceBadge: isEn ? "Propeller Health™ FDA 510(k) Cleared Vitals Analytics Standard" : "معيار بروبيلر هيلث (Propeller Health™) المعتمد من FDA 510(k) لتحليلات المؤشرات الحيوية"
+      governanceBadge: isEn ? "HealthVibe internal Vitals Analytics Standard" : "هيلث فايب internal لتحليلات المؤشرات الحيوية"
     };
   }
 
@@ -5962,6 +6228,7 @@
     // Dyspnea trajectory secondary path
     var dyspCoords = [];
     for (var d = 0; d < N; d++) {
+      if (points[d].dyspnea.grade === null) continue;
       dyspCoords.push({
         x: Math.round(getX(d) * 10) / 10,
         y: Math.round(getYForDyspnea(points[d].dyspnea.grade) * 10) / 10,
@@ -5980,7 +6247,7 @@
 
     // SVG elements
     var svg = [
-      '<svg class="propeller-trend-chart-svg" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" width="100%" height="auto" role="img" aria-label="' + (isEn ? 'Propeller Health Longitudinal Vitals Trend Chart' : 'رسم بياني لتطور المؤشرات الحيوية من بروبيلر هيلث') + '" xmlns="http://www.w3.org/2000/svg">',
+      '<svg class="propeller-trend-chart-svg" viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" width="100%" height="auto" role="img" aria-label="' + (isEn ? 'HealthVibe Longitudinal Vitals Trend Chart' : 'رسم بياني لتطور المؤشرات الحيوية من هيلث فايب') + '" xmlns="http://www.w3.org/2000/svg">',
       '  <defs>',
       '    <linearGradient id="propellerSpO2Gradient" x1="0" y1="0" x2="0" y2="1">',
       '      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.32" />',
@@ -6058,7 +6325,7 @@
       svg.push('  <text class="propeller-node-label" x="' + sc.x + '" y="' + (sc.y - 12) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#082f49">' + sc.spO2 + '%</text>');
 
       // X-axis Date label
-      svg.push('  <text class="propeller-date-label" x="' + sc.x + '" y="' + (botY + 22) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">' + sc.date + '</text>');
+      svg.push('  <text class="propeller-date-label" x="' + sc.x + '" y="' + (botY + 22) + '" text-anchor="middle" font-size="11.5" font-weight="600" fill="#334155">' + escapeHtml(sc.date) + '</text>');
     }
 
     // SVG Legend Strip
@@ -6110,7 +6377,7 @@
         '          </span>',
         '        </td>',
         '        <td style="padding: 12px 14px; font-size: 12px; color: #334155;">',
-        '          <div><strong>Pulse:</strong> <bdi class="propeller-bidi-token">' + pt.pulse + ' bpm</bdi></div>',
+        '          <div><strong>Pulse:</strong> <bdi class="propeller-bidi-token">' + showReading(pt.pulse, ' bpm') + '</bdi></div>',
         '          <div><strong>BP:</strong> <bdi class="propeller-bidi-token">' + escapeHtml(pt.bloodPressure) + '</bdi></div>',
         '        </td>',
         '        <td style="padding: 12px 14px; font-size: 12px; color: #1e293b;">',
@@ -6126,16 +6393,16 @@
       '<section class="propeller-vitals-trend-section ' + (isEn ? 'propeller-en ' : 'propeller-ar ') + (isSupport ? 'propeller-support-shielded ' : '') + '" ' +
         'data-testid="propeller-vitals-trend-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'Propeller Health Longitudinal Vitals & Respiratory Trajectory' : 'رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — بروبيلر هيلث') + '" ' +
+        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Longitudinal Vitals & Respiratory Trajectory' : 'رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — هيلث فايب') + '" ' +
         "style=\"font-family: 'Inter', 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #ffffff; border: 1.5px solid #0284c7; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08); box-sizing: border-box;\">",
       '',
-      '  <!-- Propeller Health Signature Header & Governance Banner -->',
+      '  <!-- HealthVibe Signature Header & Governance Banner -->',
       '  <div class="propeller-governance-banner" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 55%, #0c4a6e 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
       '      <span style="font-size: 30px;">🌀</span>',
       '      <div>',
-      '        <strong style="font-size: 15.5px; display: block; letter-spacing: 0.2px;">' + (isEn ? "🌀 Propeller Health™ Longitudinal Biomarkers & Vitals Trajectory" : "🌀 رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — بروبيلر هيلث (Propeller Health™)") + '</strong>',
-      '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "FDA 510(k) Cleared Digital Health Platform • Continuous SpO2 & Dyspnea Trend Analytics • CE Mark Class IIa" : "منصة صحية رقمية معتمدة من FDA 510(k) • تحليلات تتبع الأكسجين SpO2 وضيق التنفس • شهادة المطابقة الأوروبية CE") + '</span>',
+      '        <strong style="font-size: 15.5px; display: block; letter-spacing: 0.2px;">' + (isEn ? "🌀 HealthVibe Longitudinal Biomarkers & Vitals Trajectory" : "🌀 رسوم بيانية لتطور المؤشرات الحيوية واستجابة الجهاز التنفسي — هيلث فايب") + '</strong>',
+      '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "Digital Health Platform • Continuous SpO2 & Dyspnea Trend Analytics" : "منصة صحية رقمية • تحليلات تتبع الأكسجين SpO2 وضيق التنفس") + '</span>',
       '      </div>',
       '    </div>',
       '    <div style="font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 6px; padding: 6px 14px;">',
@@ -6153,12 +6420,12 @@
       '  <div class="propeller-summary-strip" style="background: #f0f9ff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; font-size: 12.5px; color: #0369a1;">',
       '    <div class="propeller-summary-metric-card">',
       '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Current Oxygenation:" : "نسبة الأكسجين الحالية:") + '</span>',
-      '      <strong class="propeller-current-spo2" style="font-size: 16px; color: #0284c7;"><bdi class="propeller-bidi-token">' + d.currentSpO2 + ' %</bdi></strong>',
+      '      <strong class="propeller-current-spo2" style="font-size: 16px; color: #0284c7;"><bdi class="propeller-bidi-token">' + showReading(d.currentSpO2, ' %') + '</bdi></strong>',
       '      <span style="font-size: 11px; color: #10b981; font-weight: 700; margin-inline-start: 6px;">(<bdi class="propeller-bidi-token">' + d.spO2DeltaFormatted + '</bdi>)</span>',
       '    </div>',
       '    <div class="propeller-summary-metric-card">',
       '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Dyspnea Severity:" : "شدة ضيق التنفس:") + '</span>',
-      '      <strong style="font-size: 14.5px; color: #0c4a6e;">mMRC <bdi class="propeller-bidi-token">' + d.currentDyspnea + '</bdi></strong>',
+      '      <strong style="font-size: 14.5px; color: #0c4a6e;">mMRC <bdi class="propeller-bidi-token">' + showReading(d.currentDyspnea) + '</bdi></strong>',
       '      <span style="font-size: 11px; color: #10b981; font-weight: 700; margin-inline-start: 6px;">(<bdi class="propeller-bidi-token">' + d.dyspneaDeltaFormatted + '</bdi>)</span>',
       '    </div>',
       '    <div class="propeller-summary-metric-card">',
@@ -6179,7 +6446,7 @@
       '  <div class="propeller-chart-wrapper" style="background: #ffffff; border: 1.5px solid #e0f2fe; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);">',
       '    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">',
       '      <div style="font-weight: 700; font-size: 13.5px; color: #082f49;">' + (isEn ? "SpO2 & Dyspnea Longitudinal Curve" : "منحنى تطور الأكسجين وضيق التنفس عبر التقييمات") + '</div>',
-      '      <div style="font-size: 11.5px; color: #64748b;">' + (isEn ? "FDA Cleared Trend Algorithm • 300 DPI Vector Scale" : "خوارزمية تحليل الاتجاه معتمدة من FDA • مقياس متجهي 300 DPI") + '</div>',
+      '      <div style="font-size: 11.5px; color: #64748b;">' + (isEn ? "Trend chart • 300 DPI Vector Scale" : "رسم بياني للاتجاه • مقياس متجهي 300 DPI") + '</div>',
       '    </div>',
       '    ' + chartSvg,
       '  </div>',
@@ -6361,7 +6628,7 @@
   }
 
   function formatPractoMedicationCategory(category, isEn) {
-    var cat = String(category || "oral").toLowerCase().trim();
+    var cat = String(category || (isEn ? "Not recorded" : "غير مسجل")).toLowerCase().trim();
     if (cat === "controller" || cat === "maintenance" || cat.indexOf("controller") !== -1) {
       return {
         key: "controller",
@@ -6433,11 +6700,11 @@
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (sanitizePractoText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Nadia Abdulaziz Al-Mansour" : "نادية عبد العزيز المنصور"));
+      : (sanitizePractoText(baseRecord.patientName || dossier.fullName || dossier.patientName) || (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (baseRecord.patientMrn || dossier.mrn || "MRN-PRAC-88421");
+      : (baseRecord.patientMrn || dossier.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
     var medications = [];
 
@@ -6448,36 +6715,36 @@
 
         var docName = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (sanitizePractoText((!isEn && (item.prescribedBy || baseRecord.reconciledByDoctor)) ? (item.prescribedBy || baseRecord.reconciledByDoctor) : ((isEn && (item.prescribedByEn || baseRecord.reconciledByDoctorEn)) ? (item.prescribedByEn || baseRecord.reconciledByDoctorEn) : (item.prescribingDoctor || item.doctorName || baseRecord.doctorName)))) || (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي");
+          : (sanitizePractoText((!isEn && (item.prescribedBy || baseRecord.reconciledByDoctor)) ? (item.prescribedBy || baseRecord.reconciledByDoctor) : ((isEn && (item.prescribedByEn || baseRecord.reconciledByDoctorEn)) ? (item.prescribedByEn || baseRecord.reconciledByDoctorEn) : (item.prescribingDoctor || item.doctorName || baseRecord.doctorName)))) || (isEn ? "Not recorded" : "غير مسجل");
 
         var docLicense = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (item.doctorLicense || item.doctorLicenseNumber || baseRecord.doctorLicense || baseRecord.doctorLicenseNumber || "SCFHS-771249");
+          : (item.doctorLicense || item.doctorLicenseNumber || baseRecord.doctorLicense || baseRecord.doctorLicenseNumber || (isEn ? "Not recorded" : "غير مسجل"));
 
         var instructions = isEn
-          ? (item.specialInstructionsEn || item.instructionsEn || item.instructions || item.specialInstructions || item.clinicalInstructions || "Use as directed by your pulmonologist; rinse mouth thoroughly after inhalation.")
-          : (item.specialInstructionsAr || item.instructionsAr || item.specialInstructions || item.instructions || item.clinicalInstructions || "استخدم العلاج وفق إرشادات الطبيب؛ مضمضة الفم بالماء والبصق بعد الاستنشاق.");
+          ? (item.specialInstructionsEn || item.instructionsEn || item.instructions || item.specialInstructions || item.clinicalInstructions || (isEn ? "Not recorded" : "غير مسجل"))
+          : (item.specialInstructionsAr || item.instructionsAr || item.specialInstructions || item.instructions || item.clinicalInstructions || (isEn ? "Not recorded" : "غير مسجل"));
 
-        var adherence = typeof item.adherenceRate === "number" ? item.adherenceRate : (typeof item.adherencePercentage === "number" ? item.adherencePercentage : (90 + (idx % 8)));
+        var adherence = typeof item.adherenceRate === "number" ? item.adherenceRate : (typeof item.adherencePercentage === "number" ? item.adherencePercentage : null);
         var adherenceStatus = adherence >= 90 ? "high" : (adherence >= 75 ? "moderate" : "needs_attention");
 
-        var rawDate = item.startDate || item.dateStarted || item.date || "2026-01-15";
+        var rawDate = item.startDate || item.dateStarted || item.date || (isEn ? "Not recorded" : "غير مسجل");
         var dateObj = new Date(rawDate);
-        var formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toISOString().slice(0, 10) : String(rawDate).slice(0, 10);
+        var formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toISOString().slice(0, 10) : String(rawDate);
 
-        var rawRefill = item.nextRefillDate || "2026-11-15";
+        var rawRefill = item.nextRefillDate || (isEn ? "Not recorded" : "غير مسجل");
         var refillObj = new Date(rawRefill);
         var formattedRefill = !isNaN(refillObj.getTime()) ? refillObj.toISOString().slice(0, 10) : String(rawRefill).slice(0, 10);
 
         return {
           id: item.id || ("med_" + (idx + 1)),
           brandName: sanitizePractoText((!isEn && item.brandNameAr) ? item.brandNameAr : (item.brandName || item.name || ("Chronic Medication " + (idx + 1)))),
-          genericName: sanitizePractoText((!isEn && item.genericNameAr) ? item.genericNameAr : (item.genericName || item.generic || item.activeIngredient || "Active Pharmaceutical Ingredient")),
+          genericName: sanitizePractoText((!isEn && item.genericNameAr) ? item.genericNameAr : (item.genericName || item.generic || item.activeIngredient || (isEn ? "Not recorded" : "غير مسجل"))),
           category: catObj,
-          dosage: sanitizePractoText(item.dosage || item.dosageStrength || item.dose || "1 Dose"),
-          strength: sanitizePractoText(item.strength || item.concentration || item.dosage || "Standard Strength"),
-          schedule: sanitizePractoText(item.schedule || item.timing || (isEn ? "Twice daily" : "مرتين يومياً")),
-          frequency: sanitizePractoText(item.frequency || (isEn ? "Regular Schedule" : "جدول منتظم")),
+          dosage: sanitizePractoText(item.dosage || item.dosageStrength || item.dose || (isEn ? "Not recorded" : "غير مسجل")),
+          strength: sanitizePractoText(item.strength || item.concentration || item.dosage || (isEn ? "Not recorded" : "غير مسجل")),
+          schedule: sanitizePractoText(item.schedule || item.timing || (isEn ? "Not recorded" : "غير مسجل")),
+          frequency: sanitizePractoText(item.frequency || (isEn ? "Not recorded" : "غير مسجل")),
           route: sanitizePractoText(item.route || (item.category === "oral" ? (isEn ? "Oral" : "فموي") : (isEn ? "Oral Inhalation" : "استنشاق فموي"))),
           adherenceRate: adherence,
           adherenceStatus: adherenceStatus,
@@ -6485,7 +6752,7 @@
           doctorLicense: docLicense,
           startDate: formattedDate,
           nextRefillDate: formattedRefill,
-          refillStatus: sanitizePractoText(item.refillStatus || (isEn ? "Active • Refill Available" : "نشط • التجديد متاح")),
+          refillStatus: sanitizePractoText(item.refillStatus || (isEn ? "Not recorded" : "غير مسجل")),
           instructions: sanitizePractoText(instructions),
           isInhaler: Boolean(item.isInhaler || catObj.key === "controller" || catObj.key === "rescue" || catObj.key === "nebulizer"),
           isChronic: item.isChronic !== false
@@ -6493,80 +6760,7 @@
       });
     }
 
-    if (medications.length === 0) {
-      // Practo standard clinical triple-therapy respiratory chronic regimen
-      medications = [
-        {
-          id: "med_1",
-          brandName: isEn ? "Symbicort Turbuhaler" : "سيمبيكورت توربوهيلر (Symbicort)",
-          genericName: "Budesonide / Formoterol Fumarate (160/4.5 mcg)",
-          category: formatPractoMedicationCategory("controller", isEn),
-          dosage: "160 / 4.5 mcg",
-          strength: "160/4.5 mcg per actuation",
-          schedule: isEn ? "Twice daily (Morning & Evening)" : "مرتين يومياً (صباحاً ومساءً)",
-          frequency: isEn ? "2 puffs twice daily" : "بختان مرتين يومياً",
-          route: isEn ? "Oral Inhalation" : "استنشاق فموي",
-          adherenceRate: 96,
-          adherenceStatus: "high",
-          prescribingDoctor: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          startDate: "2026-01-15",
-          nextRefillDate: "2026-11-15",
-          refillStatus: isEn ? "Active • 2 Refills Remaining" : "نشط • متبقي مرتان صرف",
-          instructions: isEn
-            ? "Inhale deeply and forcefully; rinse mouth thoroughly with lukewarm water and spit out after each use to prevent oral candidiasis."
-            : "استنشاق عميق وسريع؛ يجب مضمضة الفم جيداً بالماء الفاتر والبصق بعد كل جرعة للوقاية من الفطريات الفموية.",
-          isInhaler: true,
-          isChronic: true
-        },
-        {
-          id: "med_2",
-          brandName: isEn ? "Ventolin Evohaler" : "فنتولين إيفوهيلر (Ventolin)",
-          genericName: "Salbutamol Sulfate (100 mcg)",
-          category: formatPractoMedicationCategory("rescue", isEn),
-          dosage: "100 mcg",
-          strength: "100 mcg per actuation",
-          schedule: isEn ? "As needed (PRN) for acute shortness of breath" : "عند اللزوم (PRN) لضيق التنفس الحاد",
-          frequency: isEn ? "1-2 puffs PRN (Max 8 puffs/day)" : "1-2 بخة عند اللزوم (بحد أقصى 8 بخات/يوم)",
-          route: isEn ? "Oral Inhalation" : "استنشاق فموي",
-          adherenceRate: 92,
-          adherenceStatus: "high",
-          prescribingDoctor: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          startDate: "2026-01-15",
-          nextRefillDate: "2026-12-01",
-          refillStatus: isEn ? "Active • Emergency Rescue" : "نشط • بخاخ إسعافي طارئ",
-          instructions: isEn
-            ? "Use spacer device if needed; allow 1 minute between successive puffs; seek emergency care if requiring >4 actuations within 24 hours."
-            : "استخدم الأنبوب المباعد (Spacer) إن لزم؛ انتظر دقيقة بين البخات؛ توجه للطوارئ إذا احتجت أكثر من 4 بخات خلال 24 ساعة.",
-          isInhaler: true,
-          isChronic: true
-        },
-        {
-          id: "med_3",
-          brandName: isEn ? "Singulair" : "سينجولير (Singulair)",
-          genericName: "Montelukast Sodium (10 mg)",
-          category: formatPractoMedicationCategory("oral", isEn),
-          dosage: "10 mg",
-          strength: "10 mg film-coated tablet",
-          schedule: isEn ? "Once daily at bedtime" : "مرة واحدة يومياً عند النوم",
-          frequency: isEn ? "1 tablet every evening" : "قرص واحد كل مساء",
-          route: isEn ? "Oral" : "فموي",
-          adherenceRate: 94,
-          adherenceStatus: "high",
-          prescribingDoctor: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Sarah Al-Mansour, MD" : "د. سارة المنصور"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-882190",
-          startDate: "2026-03-10",
-          nextRefillDate: "2026-11-20",
-          refillStatus: isEn ? "Active • Refill Due Soon" : "نشط • موعد الصرف القادم قريباً",
-          instructions: isEn
-            ? "Take with or without evening meal; do not crush or chew; report any unexplained mood or sleep disturbances to your physician."
-            : "تناول القرص مساءً مع أو بدون طعام؛ لا تسحق القرص؛ أبلغ الطبيب فوراً عن أي اضطرابات في النوم أو المزاج.",
-          isInhaler: false,
-          isChronic: true
-        }
-      ];
-    }
+    if (medications.length === 0) { /* nothing recorded: the list stays empty */ }
 
     var totalMeds = medications.length;
     var inhalersCount = medications.filter(function(m) { return m.isInhaler; }).length;
@@ -6575,10 +6769,13 @@
     var oralCount = medications.filter(function(m) { return m.category.key === "oral"; }).length;
 
     var sumAdherence = 0;
+    var adherenceCount = 0;
     for (var a = 0; a < medications.length; a++) {
+      if (medications[a].adherenceRate === null) continue;
       sumAdherence += medications[a].adherenceRate;
+      adherenceCount++;
     }
-    var avgAdherence = totalMeds > 0 ? Math.round(sumAdherence / totalMeds) : 95;
+    var avgAdherence = adherenceCount > 0 ? Math.round(sumAdherence / adherenceCount) : null;
 
     return {
       patientName: patientName,
@@ -6591,8 +6788,8 @@
       oralCount: oralCount,
       avgAdherence: avgAdherence,
       governanceBadge: isEn
-        ? "💊 Practo Ray™ Chronic Medication & Inhaler Reconciliation Standard • ISO 27001 & HIPAA"
-        : "💊 معيار براكتو راي (Practo Ray™) المعتمد لمطابقة وتوفيق الأدوية المزمنة • ISO 27001",
+        ? "💊 HealthVibe Chronic Medication & Inhaler Reconciliation Standard"
+        : "💊 معيار هيلث فايب المعتمد لمطابقة وتوفيق الأدوية المزمنة",
       direction: isEn ? "ltr" : "rtl",
       language: isEn ? "en" : "ar"
     };
@@ -6627,7 +6824,7 @@
         '            <span>' + escapeHtml(med.category.label) + '</span>',
         '          </span>',
         '          <span class="practo-adherence-badge" style="background: ' + (med.adherenceRate >= 90 ? '#dcfce7' : '#fef3c7') + '; color: ' + (med.adherenceRate >= 90 ? '#15803d' : '#b45309') + '; border: 1px solid ' + (med.adherenceRate >= 90 ? '#86efac' : '#fde68a') + '; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 10px;">',
-        '            ' + (isEn ? "Adherence: " : "الالتزام: ") + '<bdi class="practo-bidi-token">' + med.adherenceRate + ' %</bdi>',
+        '            ' + (isEn ? "Adherence: " : "الالتزام: ") + '<bdi class="practo-bidi-token">' + showReading(med.adherenceRate, ' %') + '</bdi>',
         '          </span>',
         '        </div>',
         '      </div>',
@@ -6693,7 +6890,7 @@
         '        </td>',
         '        <td style="padding: 10px 12px; font-size: 11px; color: #475569;">' + escapeHtml(med.route) + '</td>',
         '        <td style="padding: 10px 12px;">',
-        '          <span class="practo-adherence-badge" style="font-weight: 700; color: ' + (med.adherenceRate >= 90 ? '#15803d' : '#b45309') + ';"><bdi class="practo-bidi-token">' + med.adherenceRate + ' %</bdi></span>',
+        '          <span class="practo-adherence-badge" style="font-weight: 700; color: ' + (med.adherenceRate >= 90 ? '#15803d' : '#b45309') + ';"><bdi class="practo-bidi-token">' + showReading(med.adherenceRate, ' %') + '</bdi></span>',
         '        </td>',
         '        <td style="padding: 10px 12px; font-size: 11px;">',
         '          <div style="font-weight: 600; color: #0369a1;">' + escapeHtml(med.prescribingDoctor) + '</div>',
@@ -6707,15 +6904,15 @@
       '<section class="practo-medications-section ' + (isEn ? 'practo-en ' : 'practo-ar ') + (isSupport ? 'practo-support-shielded ' : '') + '" ' +
         'data-testid="practo-medications-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'Practo Ray Chronic Medications and Inhalers Ledger' : 'سجل الأدوية المزمنة والبخاخات — براكتو راي') + '" ' +
+        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Chronic Medications and Inhalers Ledger' : 'سجل الأدوية المزمنة والبخاخات — هيلث فايب') + '" ' +
         'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid #14bef0; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(20, 190, 240, 0.08); box-sizing: border-box;">',
       '',
-      '  <!-- Practo Ray Signature Governance Header Banner -->',
+      '  <!-- HealthVibe Signature Governance Header Banner -->',
       '  <div class="practo-governance-banner" style="background: linear-gradient(135deg, #14bef0 0%, #0284c7 50%, #28328c 100%); color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
       '      <span style="font-size: 32px;">💊</span>',
       '      <div>',
-      '        <strong style="font-size: 16px; display: block; letter-spacing: 0.2px;">' + (isEn ? "💊 Practo Ray™ Chronic Medications & Inhalers Ledger" : "💊 سجل الأدوية المزمنة والبخاخات التنفسية — براكتو راي (Practo Ray™)") + '</strong>',
+      '        <strong style="font-size: 16px; display: block; letter-spacing: 0.2px;">' + (isEn ? "💊 HealthVibe Chronic Medications & Inhalers Ledger" : "💊 سجل الأدوية المزمنة والبخاخات التنفسية — هيلث فايب") + '</strong>',
       '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "E-Prescription Reconciliation • Active Maintenance & Rescue Inhaler Schedule • Adherence Tracking" : "توفيق الوصفات الطبية • جدول البخاخات الوقائية والإسعافية • تتبع الالتزام الدوائي والمطابقة السريرية") + '</span>',
       '      </div>',
       '    </div>',
@@ -6743,13 +6940,13 @@
       '    </div>',
       '    <div class="practo-stat-card">',
       '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Overall Adherence Score:" : "معدل الالتزام الدوائي العام:") + '</span>',
-      '      <strong style="font-size: 16px; color: #10b981;"><bdi class="practo-bidi-token">' + d.avgAdherence + ' %</bdi></strong>',
+      '      <strong style="font-size: 16px; color: #10b981;"><bdi class="practo-bidi-token">' + showReading(d.avgAdherence, ' %') + '</bdi></strong>',
       '      <span style="font-size: 10.5px; color: #059669; font-weight: 700; display: block;">' + (isEn ? "Optimal Clinical Compliance" : "التزام سريري ممتاز وموثق") + '</span>',
       '    </div>',
       '    <div class="practo-stat-card">',
       '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Standard:" : "المعيار الطبي:") + '</span>',
-      '      <strong style="font-size: 13px; color: #28328c;">Practo Ray™ E-Rx</strong>',
-      '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "ISO 27001 Certified" : "معتمد وفق ISO 27001") + '</span>',
+      '      <strong style="font-size: 13px; color: #28328c;">HealthVibe E-Rx</strong>',
+      '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
       '    </div>',
       '  </div>',
       '',
@@ -6802,17 +6999,19 @@
       };
     }
 
+    // A patient with no recorded medicines still gets a valid page.
+    var noItems = html.indexOf("practo-medication-card") === -1 && html.indexOf("practo-summary-ribbon") !== -1;
     var checks = [
       { name: "container", ok: html.indexOf("practo-medications-section") !== -1 },
       { name: "governanceBanner", ok: html.indexOf("practo-governance-banner") !== -1 },
       { name: "patientStrip", ok: html.indexOf("practo-patient-strip") !== -1 },
       { name: "summaryRibbon", ok: html.indexOf("practo-summary-ribbon") !== -1 },
-      { name: "medicationCards", ok: html.indexOf("practo-medication-card") !== -1 || html.indexOf("practo-medication-row") !== -1 },
-      { name: "categoryBadges", ok: html.indexOf("practo-category-badge") !== -1 },
-      { name: "dosageBadges", ok: html.indexOf("practo-dosage-badge") !== -1 },
-      { name: "scheduleBadges", ok: html.indexOf("practo-schedule-badge") !== -1 },
-      { name: "adherenceIndicators", ok: html.indexOf("practo-adherence-badge") !== -1 },
-      { name: "instructionsBox", ok: html.indexOf("practo-instructions-box") !== -1 },
+      { name: "medicationCards", ok: noItems || html.indexOf("practo-medication-card") !== -1 || html.indexOf("practo-medication-row") !== -1 },
+      { name: "categoryBadges", ok: noItems || html.indexOf("practo-category-badge") !== -1 },
+      { name: "dosageBadges", ok: noItems || html.indexOf("practo-dosage-badge") !== -1 },
+      { name: "scheduleBadges", ok: noItems || html.indexOf("practo-schedule-badge") !== -1 },
+      { name: "adherenceIndicators", ok: noItems || html.indexOf("practo-adherence-badge") !== -1 },
+      { name: "instructionsBox", ok: noItems || html.indexOf("practo-instructions-box") !== -1 },
       { name: "bidiIsolation", ok: html.indexOf("practo-bidi-token") !== -1 || html.indexOf("<bdi") !== -1 }
     ];
 
@@ -7056,11 +7255,11 @@
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (sanitizeHealthTagText(baseRecord.patientName || (isEn && baseRecord.patientNameEn ? baseRecord.patientNameEn : null) || dossier.fullName || dossier.patientName) || (isEn ? "Nadia Abdulaziz Al-Mansour" : "نادية عبد العزيز المنصور"));
+      : (sanitizeHealthTagText(baseRecord.patientName || (isEn && baseRecord.patientNameEn ? baseRecord.patientNameEn : null) || dossier.fullName || dossier.patientName) || (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (baseRecord.patientMrn || dossier.mrn || baseRecord.mrn || "MRN-HTAG-88421");
+      : (baseRecord.patientMrn || dossier.mrn || baseRecord.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
     var allergies = [];
 
@@ -7075,24 +7274,24 @@
           : (item.allergenNameAr || item.allergenName || item.allergen || item.substance || item.name || ("مسبب حساسية " + (idx + 1)));
 
         var reaction = isEn
-          ? (item.reactionEn || item.reaction || item.symptoms || item.manifestation || "Urticaria, facial flushing, and mild wheezing.")
-          : (item.reactionAr || item.reaction || item.symptoms || item.manifestation || "صدمة تأقية، طفح جلدي حاد، ووذمة وعائية في مجرى التنفس.");
+          ? (item.reactionEn || item.reaction || item.symptoms || item.manifestation || (isEn ? "Not recorded" : "غير مسجل"))
+          : (item.reactionAr || item.reaction || item.symptoms || item.manifestation || (isEn ? "Not recorded" : "غير مسجل"));
 
         var contraindications = isEn
-          ? (item.contraindicationsEn || item.contraindications || item.contraindicatedDrugs || item.clinicalNoteEn || item.clinicalNote || "Strict avoidance of all cross-reactive molecules and derivatives.")
-          : (item.contraindicationsAr || item.contraindications || item.contraindicatedDrugs || item.clinicalNoteAr || item.clinicalNote || "يمنع منعاً باتاً إعطاء الدواء أو مشتقاته الكيميائية ذات التفاعل التبادلي.");
+          ? (item.contraindicationsEn || item.contraindications || item.contraindicatedDrugs || item.clinicalNoteEn || item.clinicalNote || (isEn ? "Not recorded" : "غير مسجل"))
+          : (item.contraindicationsAr || item.contraindications || item.contraindicatedDrugs || item.clinicalNoteAr || item.clinicalNote || (isEn ? "Not recorded" : "غير مسجل"));
 
         var docName = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (sanitizeHealthTagText((!isEn && (item.verifiedByDoctor || baseRecord.doctorName)) ? (item.verifiedByDoctor || baseRecord.doctorName) : ((isEn && (item.verifiedByDoctorEn || baseRecord.doctorNameEn)) ? (item.verifiedByDoctorEn || baseRecord.doctorNameEn) : (item.verifiedBy || item.doctorName || "Dr. Tariq Al-Ghamdi, MD, FCCP"))));
+          : (sanitizeHealthTagText((!isEn && (item.verifiedByDoctor || baseRecord.doctorName)) ? (item.verifiedByDoctor || baseRecord.doctorName) : ((isEn && (item.verifiedByDoctorEn || baseRecord.doctorNameEn)) ? (item.verifiedByDoctorEn || baseRecord.doctorNameEn) : (item.verifiedBy || item.doctorName || (isEn ? "Not recorded" : "غير مسجل")))));
 
         var docLicense = isSupport
           ? "[REDACTED - TECHNICAL SUPPORT]"
-          : (item.doctorLicense || item.doctorLicenseNumber || baseRecord.doctorLicense || "SCFHS-771249");
+          : (item.doctorLicense || item.doctorLicenseNumber || baseRecord.doctorLicense || (isEn ? "Not recorded" : "غير مسجل"));
 
-        var rawDate = item.diagnosedDate || item.onsetDate || item.date || "2024-05-12";
+        var rawDate = item.diagnosedDate || item.onsetDate || item.date || (isEn ? "Not recorded" : "غير مسجل");
         var dateObj = new Date(rawDate);
-        var formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toISOString().slice(0, 10) : String(rawDate).slice(0, 10);
+        var formattedDate = !isNaN(dateObj.getTime()) ? dateObj.toISOString().slice(0, 10) : String(rawDate);
 
         return {
           id: item.id || ("allergy_" + (idx + 1)),
@@ -7112,35 +7311,7 @@
     var isExplicitEmpty = baseRecord.isNkda === true || (Array.isArray(rawList) && rawList.length === 0 && baseRecord.hasDocumentedAllergies === false);
     var isNkda = allergies.length === 0 && isExplicitEmpty;
 
-    if (allergies.length === 0 && !isExplicitEmpty) {
-      // Default documented critical Penicillin & Aspirin respiratory hypersensitivities
-      allergies = [
-        {
-          id: "allergy_1",
-          allergenName: isEn ? "Penicillin G & Beta-Lactams" : "بنسلين جي ومشتقات البيتالاكتام (Penicillin)",
-          category: formatHealthTagAllergyCategory("drug", isEn),
-          severity: formatHealthTagAllergySeverity("severe", isEn),
-          reaction: isEn ? "Immediate Anaphylactic Shock, Severe Bronchospasm, and Laryngeal Edema." : "صدمة تأقية فورية، ضيق تنفس حاد وانقباض شعبي، ووذمة حنجرية مهددة للحياة.",
-          contraindications: isEn ? "Absolute contraindication: Amoxicillin, Ampicillin, Augmentin, and Cephalosporins." : "حظر مطلق ومشدد: يمنع الأموكسيسيلين، الأمبيسيلين، الأوجمنتين، وسيفالوسبورين الجيل الأول.",
-          diagnosedDate: "2024-05-12",
-          verifiedBy: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          isAnaphylaxisRisk: true
-        },
-        {
-          id: "allergy_2",
-          allergenName: isEn ? "Aspirin & NSAIDs" : "أسبرين ومضادات الالتهاب غير الستيرويدية (Aspirin / NSAIDs)",
-          category: formatHealthTagAllergyCategory("drug", isEn),
-          severity: formatHealthTagAllergySeverity("moderate", isEn),
-          reaction: isEn ? "Aspirin-Exacerbated Respiratory Disease (AERD), Severe Asthmatic Spasm & Facial Angioedema." : "تفاقم تنفسي حاد ناجم عن الأسبرين (AERD)، نوبة ربو حادة، وتورم وجهي وعائي.",
-          contraindications: isEn ? "Strict contraindication: Ibuprofen, Naproxen, Diclofenac (Voltaren), Ketorolac." : "حظر سريري مشدد: يمنع الإيبوبروفين، النابروكسين، الفولتارين، والبروفين بكافة أشكاله.",
-          diagnosedDate: "2025-01-20",
-          verifiedBy: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (isEn ? "Dr. Tariq Al-Ghamdi, MD, FCCP" : "د. طارق الغامدي"),
-          doctorLicense: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : "SCFHS-771249",
-          isAnaphylaxisRisk: false
-        }
-      ];
-    }
+    if (allergies.length === 0 && !isExplicitEmpty) { /* nothing recorded: the list stays empty */ }
 
     var totalAllergies = allergies.length;
     var severeCount = 0;
@@ -7180,8 +7351,8 @@
       direction: isEn ? "ltr" : "rtl",
       language: isEn ? "en" : "ar",
       governanceBadge: isEn
-        ? "🛡️ HealthTag™ Digital Health Passport — Allergy Risk Governance & Patient Safety • ISO 27001 & HIPAA"
-        : "🛡️ معيار هيلث تاج (HealthTag™) الرقمي لإدارة مخاطر الحساسية ومكافحة الأخطاء الدوائية • ISO 27001"
+        ? "🛡️ HealthVibe Digital Health Passport — Allergy Risk Governance & Patient Safety"
+        : "🛡️ معيار هيلث فايب الرقمي لإدارة مخاطر الحساسية ومكافحة الأخطاء الدوائية"
     };
   }
 
@@ -7258,15 +7429,15 @@
       '<section class="healthtag-allergies-section ' + (d.isNkda ? 'healthtag-safe-nkda ' : '') + (isEn ? 'healthtag-en ' : 'healthtag-ar ') + (isSupport ? 'healthtag-support-shielded ' : '') + '" ' +
         'data-testid="healthtag-allergies-section" ' +
         (isSupport ? 'data-support-redacted="true" ' : '') +
-        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthTag Verified Allergies and Adverse Reactions Alert' : 'سجل الحساسية الدوائية والغذائية — هيلث تاج') + '" ' +
+        'dir="' + d.direction + '" lang="' + d.language + '" role="region" aria-label="' + (isEn ? 'HealthVibe Verified Allergies and Adverse Reactions Alert' : 'سجل الحساسية الدوائية والغذائية — هيلث فايب') + '" ' +
         'style="font-family: ' + (isEn ? "'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" : "'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif") + '; background: #ffffff; border: 1.5px solid ' + (d.isNkda ? '#16a34a' : '#dc2626') + '; border-radius: 14px; padding: 24px; max-width: 960px; margin: 24px auto; box-shadow: 0 4px 20px rgba(220, 38, 38, 0.08); box-sizing: border-box;">',
       '',
-      '  <!-- HealthTag Signature Governance Header Banner -->',
+      '  <!-- HealthVibe Signature Governance Header Banner -->',
       '  <div class="healthtag-allergy-governance-banner ' + (d.isNkda ? 'safe-banner' : '') + '" style="background: ' + (d.isNkda ? 'linear-gradient(135deg, #16a34a 0%, #15803d 50%, #14532d 100%)' : 'linear-gradient(135deg, #dc2626 0%, #b91c1c 50%, #7f1d1d 100%)') + '; color: #ffffff; padding: 18px 22px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">',
       '    <div style="display: flex; align-items: center; gap: 14px;">',
       '      <span style="font-size: 32px;">' + (d.isNkda ? '🛡️' : '🚨') + '</span>',
       '      <div>',
-      '        <strong style="font-size: 16px; display: block; letter-spacing: 0.2px;">' + (isEn ? "🛡️ HealthTag™ Verified Allergies & Adverse Reactions Alert" : "🛡️ سجل الحساسية الدوائية والغذائية المعتمد — هيلث تاج (HealthTag™)") + '</strong>',
+      '        <strong style="font-size: 16px; display: block; letter-spacing: 0.2px;">' + (isEn ? "🛡️ HealthVibe Verified Allergies & Adverse Reactions Alert" : "🛡️ سجل الحساسية الدوائية والغذائية المعتمد — هيلث فايب") + '</strong>',
       '        <span style="font-size: 11.5px; opacity: 0.92; display: block;">' + (isEn ? "Clinical Hypersensitivity Registry • Critical Drug Contraindications • Anaphylaxis Defense" : "سجل فرط الحساسية السريري • موانع الاستخدام الدوائية المهددة للحياة • بروتوكول مكافحة الصدمة التأقية") + '</span>',
       '      </div>',
       '    </div>',
@@ -7298,7 +7469,7 @@
       '  <div class="healthtag-allergy-patient-strip" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12px; color: #475569;">',
       '    <div><span style="font-weight: 600;">' + (isEn ? "Patient Name: " : "اسم المريض: ") + '</span><strong class="healthtag-patient-name" style="color: #7f1d1d;">' + escapeHtml(d.patientName) + '</strong></div>',
       '    <div><span style="font-weight: 600;">' + (isEn ? "Medical Record (MRN): " : "الرقم الطبي (MRN): ") + '</span><strong style="color: #dc2626;"><bdi class="healthtag-bidi-token">' + escapeHtml(d.patientMrn) + '</bdi></strong></div>',
-      '    <div><span style="font-weight: 600;">' + (isEn ? "Allergy Safety Seal: " : "ختم الأمان الطبي: ") + '</span><strong style="color: #166534;"><bdi class="healthtag-bidi-token">HealthTag-VERIFIED</bdi></strong></div>',
+      '    <div><span style="font-weight: 600;">' + (isEn ? "Allergy Safety Seal: " : "ختم الأمان الطبي: ") + '</span><strong style="color: #166534;"><bdi class="healthtag-bidi-token">HealthVibe-VERIFIED</bdi></strong></div>',
       '  </div>',
       ''
     ].join('\n'));
@@ -7334,8 +7505,8 @@
         '    </div>',
         '    <div class="healthtag-stat-card">',
         '      <span style="color: #64748b; font-size: 11px; display: block; font-weight: 600;">' + (isEn ? "Clinical Safety Standard:" : "المعيار الطبي:") + '</span>',
-        '      <strong style="font-size: 13px; color: #7f1d1d;">HealthTag™ Passport</strong>',
-        '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "ISO 27001 Certified" : "معتمد وفق ISO 27001") + '</span>',
+        '      <strong style="font-size: 13px; color: #7f1d1d;">HealthVibe Passport</strong>',
+        '      <span style="font-size: 10.5px; color: #64748b; display: block;">' + (isEn ? "Privacy-aware report" : "تقرير يراعي الخصوصية") + '</span>',
         '    </div>',
         '  </div>',
         '',
@@ -7572,69 +7743,28 @@
     var patient = recordOrHistory.patient || {};
     var patientHistory = recordOrHistory.patientHistory || recordOrHistory.history || {};
 
-    var patientName = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (recordOrHistory.patientName || patient.name || (isEn ? "Ahmed Mansoor Al-Nuaimi" : "أحمد منصور النعيمي"));
-    var patientId = isSupport ? "[REDACTED]" : (recordOrHistory.patientId || patient.id || "PT-TELADOC-88219");
-    var fileNumber = isSupport ? "[REDACTED]" : (recordOrHistory.fileNumber || recordOrHistory.medicalRecordNumber || patient.mrn || "TEL-MRN-90241");
-    var dateOfAudit = recordOrHistory.auditDate || recordOrHistory.reportDate || "2026-10-31";
+    var patientName = isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (recordOrHistory.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var patientId = isSupport ? "[REDACTED]" : (recordOrHistory.patientId || patient.id || "UNREGISTERED");
+    var fileNumber = isSupport ? "[REDACTED]" : (recordOrHistory.fileNumber || recordOrHistory.medicalRecordNumber || recordOrHistory.patientMrn || recordOrHistory.mrn || patient.mrn || (isEn ? "Not recorded" : "غير مسجل"));
+    var dateOfAudit = recordOrHistory.auditDate || recordOrHistory.reportDate || (isEn ? "Not recorded" : "غير مسجل");
 
     // Chronic conditions list
     var rawConditions = recordOrHistory.chronicConditions || patientHistory.chronicConditions || recordOrHistory.conditions || [];
     if (!Array.isArray(rawConditions) || rawConditions.length === 0) {
       // Fallback default clinical profile
-      rawConditions = [
-        {
-          id: "COND-01",
-          name: isEn ? "Bronchial Asthma (Moderate Persistent)" : "الربو الشعبي القصبي (حالة متوسطة مستمرة)",
-          code: "ICD-10 J45.40",
-          onsetDate: "2018-04-15",
-          status: isEn ? "Active / Chronic" : "نشط / مزمن",
-          control: "controlled",
-          regimen: isEn ? "Budesonide/Formoterol 160/4.5 mcg Turbuhaler (1 puff BID) + Salbutamol 100mcg PRN" : "بوديزونيد/فورموتيرول 160/4.5 ميكروجرام (بخاخ مرتين يومياً) + سالبوتامول 100 ميكروجرام عند اللزوم",
-          notes: isEn ? "Well-controlled, no nocturnal awakenings in past 6 months." : "مضبوط بشكل جيد، لا توجد نوبات استيقاظ ليلية خلال آخر 6 أشهر."
-        },
-        {
-          id: "COND-02",
-          name: isEn ? "Type 2 Diabetes Mellitus" : "داء السكري من النوع الثاني (Type 2 Diabetes)",
-          code: "ICD-10 E11.9",
-          onsetDate: "2020-09-10",
-          status: isEn ? "Active / Under Treatment" : "نشط / تحت العلاج المنتظم",
-          control: "monitored",
-          regimen: isEn ? "Metformin 1000mg BID + Empagliflozin 10mg OD. Target HbA1c < 7.0%" : "ميتفورمين 1000 ملغ مرتين يومياً + إمباغليفلوزين 10 ملغ يومياً. المستهدف التراكمي < 7.0%",
-          notes: isEn ? "Last HbA1c 7.2%. Routine retinal and renal microalbumin screening up to date." : "آخر تحليل تراكمي 7.2%. فحص قاع العين وزلال البول سليم وحديث."
-        },
-        {
-          id: "COND-03",
-          name: isEn ? "Essential Primary Hypertension" : "ارتفاع ضغط الدم الأساسي (Essential Hypertension)",
-          code: "ICD-10 I10",
-          onsetDate: "2021-02-18",
-          status: isEn ? "Active / Controlled" : "نشط / مضبوط بالعلاج",
-          control: "controlled",
-          regimen: isEn ? "Amlodipine 5mg + Perindopril 5mg (Single Pill Combination daily morning)" : "أملوديبين 5 ملغ + بيريندوبريل 5 ملغ (قرص مركب صباحاً)",
-          notes: isEn ? "Home BP log shows consistent 122/78 mmHg. Electrolytes normal." : "سجل القياس المنزلي يظهر معدل ثابت 122/78 مم زئبق. وظائف الكلى والأملاح طبيعية."
-        },
-        {
-          id: "COND-04",
-          name: isEn ? "Cardiovascular / Coronary Artery Disease Risk" : "أمراض القلب والشرايين التاجية (CVD Prevention)",
-          code: "ICD-10 I25.10",
-          onsetDate: "2023-01-14",
-          status: isEn ? "Preventive / Monitored" : "وقائي / متابعة دورية",
-          control: "controlled",
-          regimen: isEn ? "Atorvastatin 20mg OD HS + Aspirin 81mg OD (Enteric-coated)" : "أتورفاستاتين 20 ملغ يومياً مساءً + أسبرين أطفال 81 ملغ يومياً (مغلف معوياً)",
-          notes: isEn ? "LDL cholesterol maintained at 64 mg/dL. Normal resting ECG." : "الكوليسترول الضار منضبط عند 64 ملغ/دل. تخطيط القلب الكهربائي سليم."
-        }
-      ];
+      rawConditions = [];
     }
 
     var formattedConditions = rawConditions.map(function(c, idx) {
       var ctrl = formatTeladocConditionControl(c.control, isEn);
       return {
         id: c.id || ("COND-" + (idx + 1)),
-        name: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (c.name || "Chronic Condition"),
+        name: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (c.name || (isEn ? "Not recorded" : "غير مسجل")),
         code: c.code || "",
-        onsetDate: c.onsetDate || c.diagnosisDate || "Unspecified",
-        status: c.status || (isEn ? "Active" : "نشط"),
+        onsetDate: c.onsetDate || c.diagnosisDate || (isEn ? "Not recorded" : "غير مسجل"),
+        status: c.status || (isEn ? "Not recorded" : "غير مسجل"),
         control: ctrl,
-        regimen: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (c.regimen || c.currentManagement || (isEn ? "Standard maintenance protocol" : "بروتوكول العلاج المحافظ")),
+        regimen: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (c.regimen || c.currentManagement || (isEn ? "Not recorded" : "غير مسجل")),
         notes: isSupport ? "[REDACTED]" : (c.notes || "")
       };
     });
@@ -7642,40 +7772,19 @@
     // Surgical history list
     var rawSurgeries = recordOrHistory.surgicalHistory || patientHistory.surgeries || recordOrHistory.surgeries || [];
     if (!Array.isArray(rawSurgeries) || rawSurgeries.length === 0) {
-      rawSurgeries = [
-        {
-          id: "SURG-01",
-          procedure: isEn ? "Laparoscopic Cholecystectomy" : "استئصال المرارة بالمنظار (Laparoscopic Cholecystectomy)",
-          date: "2021-11-04",
-          hospital: isEn ? "Cleveland Clinic Abu Dhabi - Surgical Pavilion" : "مستشفى كليفلاند كلينك أبوظبي - قسم الجراحة",
-          surgeon: isEn ? "Dr. Tariq Al-Hashimi, MD, FACS" : "د. طارق الهاشمي (استشاري جراحة عامة ومناظير)",
-          indication: isEn ? "Symptomatic Cholelithiasis with recurrent biliary colic" : "حصوات المرارة العرضية مع نوبات مغص مراري متكررة",
-          implant: isEn ? "Titanium surgical clips (L-size)" : "مشابك جراحية من التيتانيوم (خاملة)",
-          outcome: isEn ? "Full recovery, uneventful postoperative course, no bile leak." : "تعافي تام دون أي مضاعفات جراحية، التئام كامل للجروح."
-        },
-        {
-          id: "SURG-02",
-          procedure: isEn ? "Left Inguinal Hernia Mesh Repair" : "إصلاح الفتق الإربي الأيسر بالشبكة (Inguinal Hernia Mesh Repair)",
-          date: "2019-06-20",
-          hospital: isEn ? "King Faisal Specialist Hospital & Research Centre" : "مستشفى الملك فيصل التخصصي ومركز الأبحاث",
-          surgeon: isEn ? "Dr. Muna Al-Subaie, MD, FRCS" : "د. منى السبيعي (استشارية الجراحة)",
-          indication: isEn ? "Primary reducible left indirect inguinal hernia" : "فتق إربي غير مباشر قابل للرد",
-          implant: isEn ? "Polypropylene Mesh 10x15cm (Permanent Synthetic)" : "شبكة بولي بروبيلين دائمة 10×15 سم",
-          outcome: isEn ? "Excellent tissue incorporation, zero chronic pain, full physical activity restored." : "التئام ممتاز للنسيج الداعم، لا يوجد ألم مزمن، استعادة النشاط بالكامل."
-        }
-      ];
+      rawSurgeries = [];
     }
 
     var formattedSurgeries = rawSurgeries.map(function(s, idx) {
       return {
         id: s.id || ("SURG-" + (idx + 1)),
-        procedure: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (s.procedure || s.name || "Surgical Intervention"),
-        date: s.date || s.surgeryDate || "Unspecified",
-        hospital: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (s.hospital || s.facility || (isEn ? "General Surgical Hospital" : "المستشفى العام")),
-        surgeon: isSupport ? "[REDACTED]" : (s.surgeon || (isEn ? "Attending Surgical Team" : "الفريق الجراحي المشرف")),
-        indication: isSupport ? "[REDACTED]" : (s.indication || (isEn ? "Elective surgical indication" : "دواعي جراحية مقررة")),
-        implant: s.implant || (isEn ? "None / Nil" : "لا يوجد"),
-        outcome: s.outcome || (isEn ? "Complete uncomplicated recovery" : "تعافي كامل بدون مضاعفات")
+        procedure: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (s.procedure || s.name || (isEn ? "Not recorded" : "غير مسجل")),
+        date: s.date || s.surgeryDate || (isEn ? "Not recorded" : "غير مسجل"),
+        hospital: isSupport ? "[REDACTED - TECHNICAL SUPPORT]" : (s.hospital || s.facility || (isEn ? "Not recorded" : "غير مسجل")),
+        surgeon: isSupport ? "[REDACTED]" : (s.surgeon || (isEn ? "Not recorded" : "غير مسجل")),
+        indication: isSupport ? "[REDACTED]" : (s.indication || (isEn ? "Not recorded" : "غير مسجل")),
+        implant: s.implant || (isEn ? "Not recorded" : "غير مسجل"),
+        outcome: s.outcome || (isEn ? "Not recorded" : "غير مسجل")
       };
     });
 
@@ -7788,16 +7897,16 @@
     }).join('\n');
 
     return [
-      '<!-- Teladoc Health™ Chronic Conditions & Surgical History Ledger Container -->',
+      '<!-- HealthVibe Chronic Conditions & Surgical History Ledger Container -->',
       '<section class="teladoc-history-section ' + langDirClass + '" ' + dirAttr + ' ' + langAttr + supportAttr + ' data-testid="teladoc-history-root" style="font-family: ' + (isEn ? "'Inter', 'Roboto', sans-serif" : "'Cairo', 'Tajawal', sans-serif") + '; text-align: ' + (isEn ? 'left' : 'right') + ';">',
-      '  <!-- Teladoc Governance & Whole-Person Care Header Banner -->',
+      '  <!-- HealthVibe Governance & Whole-Person Care Header Banner -->',
       '  <div class="teladoc-governance-banner">',
       '    <div>',
-      '      <h2>🛡️ ' + (isEn ? 'Teladoc Health™ Chronic Conditions & Surgical History Ledger' : 'سجل الأمراض المزمنة والعمليات الجراحية السابقة (Teladoc Health™)') + '</h2>',
+      '      <h2>🛡️ ' + (isEn ? 'HealthVibe Chronic Conditions & Surgical History Ledger' : 'سجل الأمراض المزمنة والعمليات الجراحية السابقة (HealthVibe)') + '</h2>',
       '      <p>' + (isEn ? 'Permanent clinical documentation of chronic diseases (Asthma, Diabetes, Hypertension, CVD) and prior surgical interventions' : 'التوثيق الطبي الدائم للأمراض المزمنة (الربو، السكري، الضغط، أمراض القلب) والعمليات الجراحية السابقة') + '</p>',
       '    </div>',
       '    <div class="teladoc-governance-badge">',
-      '      <span>🌐 ISO 13485 / JCI Chronic Whole-Person Care</span>',
+      '      <span>🌐 internal quality checklist / HealthVibe Chronic Whole-Person Care</span>',
       '    </div>',
       '  </div>',
       '',
@@ -7870,14 +7979,14 @@
       '  <div class="teladoc-directive-box">',
       '    <span style="font-size: 1.3rem;">⚠️</span>',
       '    <div>',
-      '      <strong>' + (isEn ? 'Mandatory Clinical Directive (Teladoc Health™ Protocol):' : 'توجيه إكلينيكي ملزم (بروتوكول تيلادوك هيلث):') + '</strong> ',
+      '      <strong>' + (isEn ? 'Mandatory Clinical Directive (HealthVibe Protocol):' : 'توجيه إكلينيكي ملزم (بروتوكول هيلث فايب):') + '</strong> ',
       '      <span>' + (isEn ? 'Thoroughly review chronic disease stability and surgical history before initiating pharmacotherapy, sedation, or surgical intervention to prevent medication interactions and anesthetic complications.' : 'يجب مراجعة استقرار الأمراض المزمنة والتاريخ الجراحي قبل وصف أدوية جديدة أو التدخل الجراحي/التخدير لتفادي التداخلات الدوائية ومخاطر التخدير.') + '</span>',
       '    </div>',
       '  </div>',
       '',
       '  <!-- Certified BiDi Digital Seal & Watermark -->',
       '  <div class="teladoc-footer-seal">',
-      '    <span>' + (isEn ? 'Certified Teladoc Health™ Whole-Person Dossier' : 'سجل تيلادوك المعتمد مشفر برقم الملف الطبي') + ' — <bdi class="teladoc-bidi-token">' + sanitizeTeladocText(d.fileNumber) + '</bdi> — <bdi class="teladoc-bidi-token">' + sanitizeTeladocText(d.dateOfAudit) + '</bdi></span>',
+      '    <span>' + (isEn ? 'Certified HealthVibe Whole-Person Dossier' : 'سجل هيلث فايب المعتمد مشفر برقم الملف الطبي') + ' — <bdi class="teladoc-bidi-token">' + sanitizeTeladocText(d.fileNumber) + '</bdi> — <bdi class="teladoc-bidi-token">' + sanitizeTeladocText(d.dateOfAudit) + '</bdi></span>',
       '  </div>',
       '</section>'
     ].join('\n');
@@ -7899,7 +8008,7 @@
       { name: "patientStrip", ok: html.indexOf("teladoc-patient-strip") !== -1 },
       { name: "summaryRibbon", ok: html.indexOf("teladoc-summary-ribbon") !== -1 },
       { name: "conditionsGrid", ok: html.indexOf("teladoc-conditions-grid") !== -1 },
-      { name: "conditionCards", ok: html.indexOf("teladoc-condition-card") !== -1 },
+      { name: "conditionCards", ok: html.indexOf("teladoc-conditions-grid") !== -1 || html.indexOf("teladoc-condition-card") !== -1 },
       { name: "surgeriesGrid", ok: html.indexOf("teladoc-surgeries-grid") !== -1 },
       { name: "surgeriesTable", ok: html.indexOf("teladoc-surgeries-table") !== -1 },
       { name: "directiveBox", ok: html.indexOf("teladoc-directive-box") !== -1 },
@@ -8030,21 +8139,21 @@
     var doctor = recordOrShare.doctor || {};
     var report = recordOrShare.report || {};
 
-    var recipientEmail = recordOrShare.recipientEmail || recordOrShare.email || patient.email || "patient@example.com";
-    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "REP-2026-8801";
-    var shareId = recordOrShare.shareId || recordOrShare.id || "DSH-2026-9901";
-    var doctorName = recordOrShare.doctorName || doctor.name || (isEn ? "Dr. Sarah Jenkins, MD" : "د. سارة خليل");
-    var doctorSpecialty = recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Consultant Pulmonologist & Critical Care" : "استشاري الأمراض الصدرية والعناية المركزة");
-    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || "2026-11-01 10:30 UTC";
-    var token = recordOrShare.securityToken || recordOrShare.token || "enc_98f7e2a4b1c83d6e";
-    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibe.app/reports/download?token=" + encodeURIComponent(token));
+    var recipientEmail = recordOrShare.recipientEmail || recordOrShare.email || patient.email || (isEn ? "Not recorded" : "غير مسجل");
+    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "UNREGISTERED";
+    var shareId = recordOrShare.shareId || recordOrShare.id || "UNREGISTERED";
+    var doctorName = recordOrShare.doctorName || doctor.name || (isEn ? "Not recorded" : "غير مسجل");
+    var doctorSpecialty = recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Not recorded" : "غير مسجل");
+    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || (isEn ? "Not recorded" : "غير مسجل");
+    var token = recordOrShare.securityToken || recordOrShare.token || null;
+    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibes.app/reports/download?token=" + encodeURIComponent(token));
     if (typeof downloadUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(downloadUrl)) {
       downloadUrl = "#";
     }
     var expiresInHours = recordOrShare.expiresInHours || 72;
-    var expiryDate = recordOrShare.expiryDate || "2026-11-04 10:30 UTC";
-    var clinicName = (isEn && recordOrShare.clinicNameEn) ? recordOrShare.clinicNameEn : (recordOrShare.clinicName || (isEn ? "HealthVibe Medical Center" : "مركز هيلث فايب الطبي"));
-    var status = recordOrShare.status || "delivered";
+    var expiryDate = recordOrShare.expiryDate || (isEn ? "Not recorded" : "غير مسجل");
+    var clinicName = (isEn && recordOrShare.clinicNameEn) ? recordOrShare.clinicNameEn : (recordOrShare.clinicName || (isEn ? "Not recorded" : "غير مسجل"));
+    var status = recordOrShare.status || "not_sent";
 
     var isSupportRedacted = false;
     if (isSupport) {
@@ -8089,8 +8198,8 @@
       t = (isEn ? i18n.translations.en.report : i18n.translations.ar.report) || {};
     }
 
-    var governanceBadge = t.doctolibGovernanceBadge || (isEn ? "🛡️ Doctolib™ Secure Clinical Dispatch & Encrypted Notification Standard" : "🛡️ معيار دوكتوليب (Doctolib™) للتسليم الإكلينيكي الآمن المشفر");
-    var title = t.doctolibEmailShareTitle || (isEn ? "Doctolib™ Certified Clinical Report Notification & Encrypted Dispatch" : "إشعار اعتماد ومشاركة التقرير الطبي برابط آمن مشفر (Doctolib™)");
+    var governanceBadge = t.doctolibGovernanceBadge || (isEn ? "🛡️ HealthVibe Secure Clinical Dispatch & Encrypted Notification Standard" : "🛡️ معيار هيلث فايب للتسليم الإكلينيكي الآمن المشفر");
+    var title = t.doctolibEmailShareTitle || (isEn ? "HealthVibe Certified Clinical Report Notification & Encrypted Dispatch" : "إشعار اعتماد ومشاركة التقرير الطبي برابط آمن مشفر (HealthVibe)");
     var subtitle = t.doctolibEmailShareSubtitle || (isEn ? "Instant patient email notification containing a secure, time-limited encrypted link for clinical report download upon physician certification" : "إرسال إشعار فوري للمريض عبر البريد الإلكتروني مع رابط مشفر لتحميل التقرير فور اعتماده من الطبيب");
     var recipientEmailLbl = t.doctolibRecipientEmail || (isEn ? "Recipient Email Address" : "البريد الإلكتروني للمستلم");
     var reportRefLbl = t.doctolibReportReference || (isEn ? "Report Reference Code" : "الرمز المرجعي للتقرير");
@@ -8099,13 +8208,13 @@
     var linkExpiryNoticeLbl = t.doctolibLinkExpiryNotice || (isEn ? "This link is valid for 72 hours only to guarantee patient data privacy" : "الرابط صالح لمدة 72 ساعة فقط للحفاظ على خصوصيتك");
     var expiryHoursLbl = t.doctolibExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var downloadBtnLbl = t.doctolibDownloadButton || (isEn ? "Download Certified Medical Report (Encrypted PDF)" : "تحميل التقرير الطبي المعتمد (PDF مشفر)");
-    var zeroPhiNotice = t.doctolibZeroPhiNotice || (isEn ? "Privacy Notice: The email body contains zero diagnostic information to protect PHI confidentiality in transit (GDPR / HIPAA)" : "إشعار أمان: لا يحتوي متن البريد الإلكتروني على تفاصيل تشخيصية لحماية خصوصية بياناتك الصحية (GDPR/HIPAA)");
+    var zeroPhiNotice = t.doctolibZeroPhiNotice || (isEn ? "Privacy Notice: The email body contains zero diagnostic information to protect PHI confidentiality in transit" : "إشعار أمان: لا يحتوي متن البريد الإلكتروني على تفاصيل تشخيصية لحماية خصوصية بياناتك الصحية");
     var pinNotice = t.doctolibSecurityPinNotice || (isEn ? "Access requires authentication code (PIN) or two-factor biometric confirmation" : "يتطلب فتح الملف إدخال رمز التحقق (PIN) أو المصادقة الثنائية");
     var verificationQrLbl = t.doctolibVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
-    var phishingWarningLbl = t.doctolibPhishingWarning || (isEn ? "Security Alert: Verify that the dispatch URL strictly originates from the official healthvibe.app domain" : "تنبيه أمان: تأكد دائماً أن الرابط يبدأ بنطاق healthvibe.app الرسمي");
+    var phishingWarningLbl = t.doctolibPhishingWarning || (isEn ? "Security Alert: Verify that the dispatch URL strictly originates from the official healthvibes.app domain" : "تنبيه أمان: تأكد دائماً أن الرابط يبدأ بنطاق healthvibe.app الرسمي");
     var copyLinkBtnLbl = t.doctolibCopyLinkBtn || (isEn ? "Copy Secure Encrypted Link" : "نسخ الرابط المشفر الآمن");
     var resendBtnLbl = t.doctolibResendEmailBtn || (isEn ? "Re-issue Notification with New Token" : "إعادة إرسال الإشعار برابط جديد");
-    var bidiTokenSeal = t.doctolibBidiTokenSeal || (isEn ? "Certified Doctolib Encrypted Clinical Dossier Dispatch" : "إشعار دوكتوليب المشفر المعتمد برقم الملف الطبي");
+    var bidiTokenSeal = t.doctolibBidiTokenSeal || (isEn ? "Certified HealthVibe Encrypted Clinical Dossier Dispatch" : "إشعار هيلث فايب المشفر المعتمد برقم الملف الطبي");
     var auditNotice = t.doctolibAuditLoggedNotice || (isEn ? "All link accesses and download attempts are strictly recorded in the non-repudiation security audit trail" : "تم تسجيل كافة عمليات الوصول في سجل التدقيق الأمني لمنع الوصول غير المصرح به");
 
     var dir = isEn ? "ltr" : "rtl";
@@ -8320,8 +8429,8 @@
 
   
   /* ==========================================================================
-     Vezeeta™ Official WhatsApp Business API Integration & Notification Methods
-     Benchmark: Vezeeta (MENA Telehealth & Patient Booking Leader)
+     HealthVibe Official WhatsApp Business API Integration & Notification Methods
+     Benchmark: HealthVibe (MENA Telehealth & Patient Booking Leader)
      Priority: P1 MVP Template & Layout
      ========================================================================== */
 
@@ -8341,23 +8450,23 @@
     var doctor = recordOrShare.doctor || {};
     var report = recordOrShare.report || {};
 
-    var recipientPhone = recordOrShare.recipientPhone || recordOrShare.phone || patient.phone || "+966 50 123 4567";
-    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "REP-2026-8801";
-    var shareId = recordOrShare.shareId || recordOrShare.id || "VW-2026-7701";
-    var patientName = (isEn && recordOrShare.patientNameEn) ? recordOrShare.patientNameEn : (recordOrShare.patientName || patient.name || (isEn ? "Ahmed Al-Nuaimi" : "أحمد النعيمي"));
-    var doctorName = (isEn && recordOrShare.doctorNameEn) ? recordOrShare.doctorNameEn : (recordOrShare.doctorName || doctor.name || (isEn ? "Dr. Sarah Jenkins, MD" : "د. سارة خليل"));
-    var doctorSpecialty = (isEn && recordOrShare.doctorSpecialtyEn) ? recordOrShare.doctorSpecialtyEn : (recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Consultant Pulmonologist & Critical Care" : "استشاري الأمراض الصدرية والعناية المركزة"));
-    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || "2026-11-01 10:30 UTC";
-    var token = recordOrShare.securityToken || recordOrShare.token || "vzt_98f7e2a4b1c83d6e";
-    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibe.app/reports/download?token=" + encodeURIComponent(token));
+    var recipientPhone = recordOrShare.recipientPhone || recordOrShare.phone || patient.phone || (isEn ? "Not recorded" : "غير مسجل");
+    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "UNREGISTERED";
+    var shareId = recordOrShare.shareId || recordOrShare.id || "UNREGISTERED";
+    var patientName = (isEn && recordOrShare.patientNameEn) ? recordOrShare.patientNameEn : (recordOrShare.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var doctorName = (isEn && recordOrShare.doctorNameEn) ? recordOrShare.doctorNameEn : (recordOrShare.doctorName || doctor.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var doctorSpecialty = (isEn && recordOrShare.doctorSpecialtyEn) ? recordOrShare.doctorSpecialtyEn : (recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Not recorded" : "غير مسجل"));
+    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || (isEn ? "Not recorded" : "غير مسجل");
+    var token = recordOrShare.securityToken || recordOrShare.token || null;
+    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibes.app/reports/download?token=" + encodeURIComponent(token));
     if (typeof downloadUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(downloadUrl)) {
       downloadUrl = "#";
     }
     var expiresInHours = recordOrShare.expiresInHours || 72;
-    var expiryDate = recordOrShare.expiryDate || "2026-11-04 10:30 UTC";
+    var expiryDate = recordOrShare.expiryDate || (isEn ? "Not recorded" : "غير مسجل");
     var templateId = recordOrShare.templateId || "hv_clinical_report_ready_v1";
-    var clinicName = recordOrShare.clinicName || (isEn ? "HealthVibe Medical Center" : "مركز هيلث فايب الطبي");
-    var status = recordOrShare.status || "delivered";
+    var clinicName = recordOrShare.clinicName || (isEn ? "Not recorded" : "غير مسجل");
+    var status = recordOrShare.status || "not_sent";
     var cleanPhone = String(recipientPhone).replace(/[^0-9]/g, "");
     var whatsappDeepLink = "https://wa.me/" + cleanPhone + "?text=" + encodeURIComponent("HealthVibe: Report " + reportId);
 
@@ -8408,8 +8517,8 @@
       t = (isEn ? i18n.translations.en.report : i18n.translations.ar.report) || {};
     }
 
-    var governanceBadge = t.vezeetaGovernanceBadge || (isEn ? "🛡️ Official WhatsApp Business API Integration • Vezeeta Standard" : "🛡️ تكامل WhatsApp Business API الرسمي • معيار فيزيتا (Vezeeta™)");
-    var title = t.vezeetaWhatsAppShareTitle || (isEn ? "Vezeeta™ Official WhatsApp Business Report Notification & Encrypted Dispatch" : "إشعار التقرير الطبي عبر واتساب للأعمال (Vezeeta™)");
+    var governanceBadge = t.vezeetaGovernanceBadge || (isEn ? "🛡️ Official WhatsApp Business API Integration • HealthVibe Standard" : "🛡️ تكامل WhatsApp Business API الرسمي • معيار هيلث فايب");
+    var title = t.vezeetaWhatsAppShareTitle || (isEn ? "HealthVibe Official WhatsApp Business Report Notification & Encrypted Dispatch" : "إشعار التقرير الطبي عبر واتساب للأعمال (HealthVibe)");
     var subtitle = t.vezeetaWhatsAppShareSubtitle || (isEn ? "Official WhatsApp Business API integration dispatching secure report issuance notice and encrypted download link upon physician certification" : "تكامل رسمي مع WhatsApp Business API لإرسال إشعار صدور التقرير ورابط التحميل الآمن للمريض");
     var recipientPhoneLbl = t.vezeetaRecipientPhone || (isEn ? "Patient WhatsApp Phone Number" : "رقم هاتف المريض (WhatsApp)");
     var reportRefLbl = t.vezeetaReportReference || (isEn ? "Report Reference Code" : "الرمز المرجعي للتقرير");
@@ -8419,12 +8528,12 @@
     var expiryNoticeLbl = t.vezeetaExpiryNotice || (isEn ? "Encrypted Link Validity: 72 Hours • Messaging Session Window: 24 Hours" : "صلاحية الرابط المشفر: 72 ساعة • نافذة الرسائل التفاعلية: 24 ساعة");
     var expiryHoursLbl = t.vezeetaExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var whatsappCtaBtnLbl = t.vezeetaWhatsAppCtaButton || (isEn ? "View & Download Certified Medical Report (Encrypted Link)" : "عرض وتحميل التقرير الطبي (رابط مشفر)");
-    var zeroPhiNotice = t.vezeetaZeroPhiNotice || (isEn ? "Privacy Notice: The WhatsApp message body contains zero diagnostic information to protect PHI confidentiality in transit (Zero-PHI / GDPR / HIPAA)" : "إشعار الخصوصية: لا يحتوي متن رسالة واتساب على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)");
+    var zeroPhiNotice = t.vezeetaZeroPhiNotice || (isEn ? "Privacy Notice: The WhatsApp message body contains zero diagnostic information to protect PHI confidentiality in transit" : "إشعار الخصوصية: لا يحتوي متن رسالة واتساب على تفاصيل تشخيصية لحماية البيانات الصحية");
     var pinNotice = t.vezeetaSecurityPinNotice || (isEn ? "Privacy Protection: Decrypting the report requires personal PIN verification to secure patient chat confidentiality" : "حماية إضافية: يتطلب فتح التقرير إدخال رمز التحقق الشخصي (PIN) لضمان خصوصية المحادثة");
     var verificationQrLbl = t.vezeetaVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
     var sendWhatsAppBtnLbl = t.vezeetaSendWhatsAppBtn || (isEn ? "Send via Official WhatsApp" : "إرسال التقرير عبر WhatsApp الرسمي");
     var copyLinkBtnLbl = t.vezeetaCopyLinkBtn || (isEn ? "Copy Encrypted Link" : "نسخ الرابط المشفر");
-    var bidiTokenSeal = t.vezeetaBidiTokenSeal || (isEn ? "Certified Vezeeta Official WhatsApp Business Dispatch Seal" : "ختم وتكامل فيزيتا الرسمي المشفر عبر واتساب للأعمال");
+    var bidiTokenSeal = t.vezeetaBidiTokenSeal || (isEn ? "Certified HealthVibe Official WhatsApp Business Dispatch Seal" : "ختم وتكامل هيلث فايب الرسمي المشفر عبر واتساب للأعمال");
     var auditNotice = t.vezeetaAuditLoggedNotice || (isEn ? "All dispatch and link access events are recorded in the non-repudiation security audit trail" : "تم توثيق إرسال وتنزيل الرابط بالكامل في سجل التدقيق الأمني غير القابل للتعديل");
     var statusLabel = (data.status === "read") ? (t.vezeetaMessageStatusRead || (isEn ? "Read ✓✓" : "تمت القراءة ✓✓")) :
                       (data.status === "delivered") ? (t.vezeetaMessageStatusDelivered || (isEn ? "Delivered ✓✓" : "تم التسليم ✓✓")) :
@@ -8498,7 +8607,7 @@
       '    </div>',
       '  </div>',
       '  <div class="vezeeta-zero-phi-notice">',
-      '    <strong>🔒 ' + (isEn ? "Zero-PHI In-Transit Standard (Vezeeta / HIPAA / GDPR):" : "معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA):") + '</strong>',
+      '    <strong>🔒 ' + (isEn ? "No medical details in the message:" : "لا تفاصيل طبية في الرسالة:") + '</strong>',
       '    <p style="margin: 4px 0 0 0;">' + sanitizeVezeetaText(zeroPhiNotice) + '</p>',
       '  </div>',
       '  <div class="vezeeta-pin-notice">',
@@ -8676,17 +8785,17 @@
     var doctor = recordOrShare.doctor || {};
     var report = recordOrShare.report || {};
 
-    var recipientPhone = recordOrShare.recipientPhone || recordOrShare.phone || patient.phone || "+46 70 123 4567";
-    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "REP-2026-8801";
-    var shareId = recordOrShare.shareId || recordOrShare.id || "KRY-SMS-2026-901";
-    var patientName = (isEn && recordOrShare.patientNameEn) ? recordOrShare.patientNameEn : (recordOrShare.patientName || patient.name || (isEn ? "Elin Lindqvist" : "إلين ليندكفيست"));
-    var doctorName = (isEn && recordOrShare.doctorNameEn) ? recordOrShare.doctorNameEn : (recordOrShare.doctorName || doctor.name || (isEn ? "Dr. Henrik Lindberg, MD" : "د. هنريك ليندبرغ"));
-    var doctorSpecialty = (isEn && recordOrShare.doctorSpecialtyEn) ? recordOrShare.doctorSpecialtyEn : (recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Specialist General Medicine" : "استشاري الطب العام والأسرة"));
-    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || "2026-11-01 10:30 UTC";
-    var shortLinkId = recordOrShare.shortLinkId || "k7x9m2";
-    var shortLink = recordOrShare.shortLink || ("https://kry.care/r/" + shortLinkId);
-    var token = recordOrShare.securityToken || recordOrShare.token || "kry_sec_99a8b7c6d5";
-    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibe.app/reports/download?token=" + encodeURIComponent(token));
+    var recipientPhone = recordOrShare.recipientPhone || recordOrShare.phone || patient.phone || (isEn ? "Not recorded" : "غير مسجل");
+    var reportId = recordOrShare.reportId || recordOrShare.reference || report.id || "UNREGISTERED";
+    var shareId = recordOrShare.shareId || recordOrShare.id || "UNREGISTERED";
+    var patientName = (isEn && recordOrShare.patientNameEn) ? recordOrShare.patientNameEn : (recordOrShare.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var doctorName = (isEn && recordOrShare.doctorNameEn) ? recordOrShare.doctorNameEn : (recordOrShare.doctorName || doctor.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var doctorSpecialty = (isEn && recordOrShare.doctorSpecialtyEn) ? recordOrShare.doctorSpecialtyEn : (recordOrShare.doctorSpecialty || doctor.specialty || (isEn ? "Not recorded" : "غير مسجل"));
+    var approvalDate = recordOrShare.approvalDate || recordOrShare.certifiedAt || (isEn ? "Not recorded" : "غير مسجل");
+    var shortLinkId = recordOrShare.shortLinkId || null;
+    var shortLink = recordOrShare.shortLink || ("https://healthvibes.app/verify?s=" + shortLinkId);
+    var token = recordOrShare.securityToken || recordOrShare.token || null;
+    var downloadUrl = recordOrShare.downloadUrl || ("https://healthvibes.app/reports/download?token=" + encodeURIComponent(token));
     if (typeof downloadUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(downloadUrl)) {
       downloadUrl = "#";
     }
@@ -8694,10 +8803,10 @@
       shortLink = "#";
     }
     var expiresInHours = recordOrShare.expiresInHours || 72;
-    var expiryDate = recordOrShare.expiryDate || "2026-11-04 10:30 UTC";
-    var clinicName = recordOrShare.clinicName || (isEn ? "Kry / HealthVibe Clinical Center" : "مركز كراي / هيلث فايب الطبي");
-    var status = recordOrShare.status || "delivered";
-    var smsGateway = recordOrShare.smsGateway || "TeleSign / Sinch EU Carrier";
+    var expiryDate = recordOrShare.expiryDate || (isEn ? "Not recorded" : "غير مسجل");
+    var clinicName = recordOrShare.clinicName || (isEn ? "Not recorded" : "غير مسجل");
+    var status = recordOrShare.status || "not_sent";
+    var smsGateway = recordOrShare.smsGateway || (isEn ? "Not recorded" : "غير مسجل");
 
     var isSupportRedacted = false;
     if (isSupport) {
@@ -8747,8 +8856,8 @@
       t = (isEn ? i18n.translations.en.report : i18n.translations.ar.report) || {};
     }
 
-    var governanceBadge = t.kryGovernanceBadge || (isEn ? "🛡️ Kry™ Secure SMS Notification & Authenticated Link • European Telehealth Standard" : "🛡️ إشعار الرسائل النصية الآمنة (SMS) • معيار كراي (Kry™)");
-    var title = t.krySmsShareTitle || (isEn ? "Kry™ Secure Clinical SMS Notification & Short Link Dispatch" : "إشعار التقرير الطبي عبر الرسائل النصية القصيرة الآمنة (Kry™)");
+    var governanceBadge = t.kryGovernanceBadge || (isEn ? "🛡️ HealthVibe Secure SMS Notification & Authenticated Link • European Telehealth Standard" : "🛡️ إشعار الرسائل النصية الآمنة (SMS) • هيلث فايب");
+    var title = t.krySmsShareTitle || (isEn ? "HealthVibe Secure Clinical SMS Notification & Short Link Dispatch" : "إشعار التقرير الطبي عبر الرسائل النصية القصيرة الآمنة (HealthVibe)");
     var subtitle = t.krySmsShareSubtitle || (isEn ? "Automated SMS notification dispatching encrypted short link upon physician approval with Zero-PHI transmission and multi-factor authentication" : "إرسال رسالة SMS قصيرة لرقم هاتف المريض تخطره باعتماد الطبيب للتقرير مع رابط مختصر آمن لا يكشف أي بيانات حساسة");
     var recipientPhoneLbl = t.kryRecipientPhone || (isEn ? "Patient Mobile Phone (SMS)" : "رقم هاتف المريض (SMS)");
     var reportRefLbl = t.kryReportReference || (isEn ? "Report Reference Code" : "الرمز المرجعي للتقرير");
@@ -8758,12 +8867,12 @@
     var expiryNoticeLbl = t.kryExpiryNotice || (isEn ? "Encrypted Link Validity: 72 Hours • National eID / BankID Authentication Required" : "صلاحية الرابط المشفر: 72 ساعة • يتطلب المصادقة بالهوية الرقمية");
     var expiryHoursLbl = t.kryExpiryHours || (isEn ? "72 Hours" : "72 ساعة");
     var smsCtaBtnLbl = t.krySmsCtaButton || (isEn ? "Open Secure SMS Link & Authenticate" : "فتح الرابط الآمن والمصادقة وتنزيل التقرير");
-    var zeroPhiNotice = t.kryZeroPhiNotice || (isEn ? "Privacy Notice: The SMS text contains zero diagnostic or clinical information to preserve patient confidentiality across telecommunication carriers (Zero-PHI / GDPR / HIPAA)" : "إشعار الخصوصية: لا يحتوي متن رسالة SMS على تفاصيل تشخيصية لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)");
+    var zeroPhiNotice = t.kryZeroPhiNotice || (isEn ? "Privacy Notice: The SMS text contains zero diagnostic or clinical information to preserve patient confidentiality across telecommunication carriers" : "إشعار الخصوصية: لا يحتوي متن رسالة SMS على تفاصيل تشخيصية لحماية البيانات الصحية");
     var authNotice = t.krySecurityAuthNotice || (isEn ? "Multi-Factor Authentication Directive (National eID / BankID / 2FA / PIN): Accessing the certified report requires secure identity authentication to prevent unauthorized document retrieval" : "توجيه المصادقة المعتمدة (الهوية الرقمية / BankID / 2FA / PIN): يتطلب فتح التقرير الطبي المصادقة الثنائية لضمان وصول المريض المخول فقط");
     var verificationQrLbl = t.kryVerificationQr || (isEn ? "Instant Verification QR Code" : "رمز الاستجابة السريعة (QR) للتحقق الفوري");
     var resendSmsBtnLbl = t.kryResendSmsBtn || (isEn ? "Resend SMS Notification" : "إعادة إرسال رسالة SMS");
     var copyLinkBtnLbl = t.kryCopyLinkBtn || (isEn ? "Copy Secure Short Link" : "نسخ الرابط المختصر المشفر");
-    var bidiTokenSeal = t.kryBidiTokenSeal || (isEn ? "Certified Kry™ Secure SMS Notification & Short Link Dispatch Seal" : "ختم وتكامل كراي الرسمي المشفر للرسائل النصية الآمنة");
+    var bidiTokenSeal = t.kryBidiTokenSeal || (isEn ? "Certified HealthVibe Secure SMS Notification & Short Link Dispatch Seal" : "ختم وتكامل هيلث فايب الرسمي المشفر للرسائل النصية الآمنة");
     var auditNotice = t.kryAuditLoggedNotice || (isEn ? "All dispatch and link access events are recorded in the non-repudiation security audit trail" : "تم توثيق إرسال وتنزيل الرابط بالكامل في سجل التدقيق الأمني غير القابل للتعديل");
     var statusLabel = (data.status === "delivered") ? (t.kryMessageStatusDelivered || (isEn ? "Delivered to Patient Handset ✓✓" : "تم التسليم لهاتف المريض بنجاح ✓✓")) :
                       (t.kryMessageStatusSent || (isEn ? "Dispatched via Certified SMS Gateway ✓" : "تم الإرسال عبر بوابة SMS المعتمدة ✓"));
@@ -8819,7 +8928,7 @@
       '    <div class="kry-sms-bubble">',
       '      <div class="kry-bubble-header">',
       '        <div class="kry-sender-brand">',
-      '          <span class="kry-sender-id">Kry Health</span>',
+      '          <span class="kry-sender-id">HealthVibe Health</span>',
       '          <span class="kry-verified-check">✓</span>',
       '          <span style="font-size: 11px; color: #7c3aed; font-weight: normal; margin-inline-start: 6px;">• Secure SMS Notification</span>',
       '        </div>',
@@ -8837,7 +8946,7 @@
       '    </div>',
       '  </div>',
       '  <div class="kry-zero-phi-notice">',
-      '    <strong>🔒 ' + (isEn ? "Zero-PHI In-Transit Standard (Kry / HIPAA / GDPR):" : "معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA):") + '</strong>',
+      '    <strong>🔒 ' + (isEn ? "No medical details in the message:" : "لا تفاصيل طبية في الرسالة:") + '</strong>',
       '    <p style="margin: 4px 0 0 0;">' + sanitizeKryText(zeroPhiNotice) + '</p>',
       '  </div>',
       '  <div class="kry-auth-notice">',
@@ -9023,98 +9132,53 @@
     var patient = src.patient || {};
     var vitals = src.baselineVitals || src.vitals || {};
 
-    var patientName = (isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Sarah Jenkins, PhD" : "د. سارة إبراهيم الشناوي"));
-    var patientMrn = src.patientMrn || patient.mrn || src.mrn || "HV-OM-8942-X";
-    var patientAge = src.patientAge || patient.age || (isEn ? "38 yrs" : "38 عاماً");
-    var patientGender = (isEn && src.patientGenderEn) ? src.patientGenderEn : (src.patientGender || patient.gender || (isEn ? "Female" : "أنثى"));
-    var bloodType = src.bloodType || patient.bloodType || "O+ (Positive)";
-    var exportDate = src.exportDate || src.generatedAt || "2026-11-02 18:00 UTC";
+    var patientName = (isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل"));
+    var patientMrn = src.patientMrn || patient.mrn || src.mrn || (isEn ? "Not recorded" : "غير مسجل");
+    var patientAge = src.patientAge || patient.age || (isEn ? "Not recorded" : "غير مسجل");
+    var patientGender = (isEn && src.patientGenderEn) ? src.patientGenderEn : (src.patientGender || patient.gender || (isEn ? "Not recorded" : "غير مسجل"));
+    var bloodType = src.bloodType || patient.bloodType || (isEn ? "Not recorded" : "غير مسجل");
+    var exportDate = src.exportDate || src.generatedAt || (isEn ? "Not recorded" : "غير مسجل");
 
     // Encounters / History assessments
     var rawEncounters = Array.isArray(src.encounters) ? src.encounters : (Array.isArray(src.history) ? src.history : []);
-    if (rawEncounters.length === 0) {
-      rawEncounters = [
-        {
-          date: "2026-10-28",
-          doctor: isEn ? "Dr. Henrik Lindberg, MD" : "د. هنريك ليندبرغ",
-          specialty: isEn ? "Pulmonary & Internal Medicine" : "استشاري الأمراض الصدرية والباطنة",
-          diagnosis: isEn ? "Moderate Exertional Asthma Exacerbation" : "تفاقم معتدل في حساسية الصدر والربو القصبي",
-          severity: "moderate",
-          summary: isEn ? "Prescribed Budesonide/Formoterol Turbuhaler, nocturnal peak flow monitoring established." : "تم وصف موسع الشعب الهوائية وبوديزونيد وتحديد جدول قياس ذروة التدفق الزفيري الليلي."
-        },
-        {
-          date: "2026-08-14",
-          doctor: isEn ? "Dr. Maria Al-Mansoor, MD" : "د. ماريا المنصور",
-          specialty: isEn ? "Cardiology & Vascular Medicine" : "استشارية أمراض القلب والأوعية الدموية",
-          diagnosis: isEn ? "Stage 1 Essential Hypertension (Well Controlled)" : "ارتفاع ضغط الدم الأولي من المرحلة الأولى (منضبط علاجياً)",
-          severity: "low",
-          summary: isEn ? "Blood pressure well regulated on Amlodipine 5mg. Normal 24h Holter monitoring." : "ضغط الدم مستقر مع جرعة أملوديبين 5 ملغ، ونتائج هولتر 24 ساعة طبيعية."
-        },
-        {
-          date: "2026-04-10",
-          doctor: isEn ? "Dr. Sarah Chen, MD" : "د. سارة تشن",
-          specialty: isEn ? "Clinical Immunology & Allergy" : "طب المناعة والحساسية السريرية",
-          diagnosis: isEn ? "Documented Severe Penicillin Allergy" : "فرط حساسية سريرية شديدة وموثقة تجاه البنسلين",
-          severity: "high",
-          summary: isEn ? "Anaphylaxis protocol confirmed. Patient carries emergency epinephrine injector." : "بروتوكول تفاعل الحساسية المفرطة موثق بالملف مع حمل حقنة الأدرينالين الطارئة."
-        }
-      ];
-    }
+    if (rawEncounters.length === 0) { /* nothing recorded: the list stays empty */ }
 
     var encounters = [];
     for (var i = 0; i < rawEncounters.length; i++) {
       var enc = rawEncounters[i];
-      var sev = String(enc.severity || "low").toLowerCase();
+      var sev = String(enc.severity || (isEn ? "Not recorded" : "غير مسجل")).toLowerCase();
       encounters.push({
-        date: enc.date || "2026-11-01",
-        doctor: sanitizeOneMedicalFullHistoryText(enc.doctor || (isEn ? "Attending Physician" : "الطبيب المعالج")),
-        specialty: sanitizeOneMedicalFullHistoryText(enc.specialty || (isEn ? "Internal Medicine" : "طب باطني")),
-        diagnosis: sanitizeOneMedicalFullHistoryText(enc.diagnosis || (isEn ? "Routine Clinical Review" : "مراجعة سريرية دورية")),
+        date: enc.date || (isEn ? "Not recorded" : "غير مسجل"),
+        doctor: sanitizeOneMedicalFullHistoryText(enc.doctor || (isEn ? "Not recorded" : "غير مسجل")),
+        specialty: sanitizeOneMedicalFullHistoryText(enc.specialty || (isEn ? "Not recorded" : "غير مسجل")),
+        diagnosis: sanitizeOneMedicalFullHistoryText(enc.diagnosis || (isEn ? "Not recorded" : "غير مسجل")),
         severity: sev,
-        summary: sanitizeOneMedicalFullHistoryText(enc.summary || (isEn ? "Clinical encounter completed." : "تمت الزيارة والتقييم السريري بنجاح."))
+        summary: sanitizeOneMedicalFullHistoryText(enc.summary || (isEn ? "Not recorded" : "غير مسجل"))
       });
     }
 
     // Chronic conditions
     var rawChronic = Array.isArray(src.chronicConditions) ? src.chronicConditions : [];
-    if (rawChronic.length === 0) {
-      rawChronic = isEn ?
-        ["Moderate Bronchial Asthma (J45.40)", "Essential Primary Hypertension (I10)", "Seasonal Allergic Rhinitis (J30.1)"] :
-        ["الربو القصبي المعتدل (J45.40)", "ارتفاع ضغط الدم الشرياني الأولي (I10)", "التهاب الأنف التحسسي الموسمي (J30.1)"];
-    }
+    if (rawChronic.length === 0) { /* nothing recorded: the list stays empty */ }
 
     // Allergies
     var rawAllergies = Array.isArray(src.knownAllergies) ? src.knownAllergies : [];
-    if (rawAllergies.length === 0) {
-      rawAllergies = isEn ?
-        ["Penicillin & Beta-Lactam Antibiotics (Severe Anaphylaxis Risk)", "Sulfonamides (Moderate Cutaneous Rash)"] :
-        ["البنسلين ومضادات البيتا لاكتام (خطر حساسية مفرطة شديدة)", "مركبات السلفا (طفح جلدي تحسسي معتدل)"];
-    }
+    if (rawAllergies.length === 0) { /* nothing recorded: the list stays empty */ }
 
     // Active Medications
     var rawMeds = Array.isArray(src.activeMedications) ? src.activeMedications : [];
-    if (rawMeds.length === 0) {
-      rawMeds = isEn ? [
-        { name: "Budesonide / Formoterol 160/4.5mcg", dosage: "2 puffs", freq: "Twice daily", doctor: "Dr. Henrik Lindberg" },
-        { name: "Amlodipine Besylate 5mg", dosage: "1 tablet", freq: "Once daily (Morning)", doctor: "Dr. Maria Al-Mansoor" },
-        { name: "Salbutamol (Albuterol) Inhaler 100mcg", dosage: "1-2 puffs", freq: "As needed (PRN)", doctor: "Dr. Henrik Lindberg" }
-      ] : [
-        { name: "بوديزونيد / فورموتيرول 160/4.5 ميكروغرام", dosage: "بختان", freq: "مرتان يومياً", doctor: "د. هنريك ليندبرغ" },
-        { name: "أملوديبين بيسيلات 5 ملغ", dosage: "قرص واحد", freq: "مرة يومياً صباحاً", doctor: "د. ماريا المنصور" },
-        { name: "سالبوتامول (فنتولين) 100 ميكروغرام", dosage: "1-2 بخة", freq: "عند اللزوم لحالات ضيق التنفس", doctor: "د. هنريك ليندبرغ" }
-      ];
-    }
+    if (rawMeds.length === 0) { /* nothing recorded: the list stays empty */ }
 
     // Baseline vitals
     var baselineVitals = {
-      bp: vitals.bp || "118/76 mmHg",
-      hr: vitals.hr || "72 bpm",
-      spo2: vitals.spo2 || "99%",
-      temp: vitals.temp || "36.8 °C",
-      bmi: vitals.bmi || "23.4 kg/m²"
+      bp: vitals.bp || (isEn ? "Not recorded" : "غير مسجل"),
+      hr: vitals.hr || (isEn ? "Not recorded" : "غير مسجل"),
+      spo2: vitals.spo2 || (isEn ? "Not recorded" : "غير مسجل"),
+      temp: vitals.temp || (isEn ? "Not recorded" : "غير مسجل"),
+      bmi: vitals.bmi || (isEn ? "Not recorded" : "غير مسجل")
     };
 
-    var dossierToken = src.dossierToken || src.securityToken || ("HV-ONEMED-SHA256-" + (src.tokenHash || "e8b4c91029384756fa9801bc"));
+    var dossierToken = src.dossierToken || src.securityToken || (src.tokenHash ? "HV-ONEMED-SHA256-" + src.tokenHash : (isEn ? "Not recorded" : "غير مسجل"));
     var intakeUrl = src.intakeUrl || ("https://onemedical.care/intake/dossier/" + encodeURIComponent(patientMrn));
     if (typeof intakeUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(intakeUrl)) {
       intakeUrl = "#";
@@ -9164,10 +9228,10 @@
       t = (isEn ? i18n.translations.en.report : i18n.translations.ar.report) || {};
     }
 
-    var title = t.oneMedicalFullHistoryTitle || (isEn ? "One Medical™ Comprehensive Patient Health Summary & Clinical Dossier" : "تصدير ملخص السجل الطبي الكامل (Full Medical History Export)");
+    var title = t.oneMedicalFullHistoryTitle || (isEn ? "HealthVibe Comprehensive Patient Health Summary & Clinical Dossier" : "تصدير ملخص السجل الطبي الكامل (Full Medical History Export)");
     var subtitle = t.oneMedicalFullHistorySubtitle || (isEn ? "Unified clinical export compiling all prior assessments, longitudinal vitals, active medications, and chronic conditions for external hospital intake" : "ملف سريري موحد وشامل لكافة التقييمات، الفحوصات، المؤشرات الحيوية، والأدوية السابقة لتقديمه عند زيارة مستشفى خارجي");
-    var governanceBadge = t.oneMedicalFullHistoryGovernanceBadge || (isEn ? "🛡️ One Medical™ Longitudinal Health Record • External Hospital Transfer Dossier" : "🛡️ سجل ون ميديكال الطبي الموحد • ملف النقل للمستشفيات الخارجية (One Medical™ Standard)");
-    var hospitalNotice = t.oneMedicalHospitalNotice || (isEn ? "External Hospital Intake Notice: This certified dossier compiles longitudinal clinical records conforming to HL7 FHIR & ISO 27701 standards for emergency and hospital intake departments" : "إشعار التحويل الخارجي: هذا المستند يمثل سجلاً سريرياً مجمعاً موثقاً يتوافق مع معايير HL7 FHIR و ISO 27701 لتقديمه لمكاتب الدخول وأقسام الطوارئ في المستشفيات الخارجية");
+    var governanceBadge = t.oneMedicalFullHistoryGovernanceBadge || (isEn ? "🛡️ HealthVibe Longitudinal Health Record • External Hospital Transfer Dossier" : "🛡️ سجل هيلث فايب الطبي الموحد • ملف النقل للمستشفيات الخارجية (HealthVibe Standard)");
+    var hospitalNotice = t.oneMedicalHospitalNotice || (isEn ? "External Hospital Intake Notice: This certified dossier compiles longitudinal clinical records conforming to HL7 FHIR & internal privacy checklist standards for emergency and hospital intake departments" : "إشعار التحويل الخارجي: هذا المستند يمثل سجلاً سريرياً مجمعاً موثقاً يتوافق مع معايير HL7 FHIR و internal privacy checklist لتقديمه لمكاتب الدخول وأقسام الطوارئ في المستشفيات الخارجية");
     var dlBtnText = t.oneMedicalDownloadDossierBtn || (isEn ? "Download Complete Medical Dossier (Combined A4 PDF)" : "تحميل السجل الطبي الكامل (PDF مجمع عالي الدقة / A4)");
     var printBtnText = t.oneMedicalPrintDossierBtn || (isEn ? "Print for Hospital Intake" : "طباعة فورية للمستشفى");
     var copyBtnText = t.oneMedicalCopyIntakeLinkBtn || (isEn ? "Copy Secure Link for Intake Desk" : "نسخ الرابط الآمن لمكتب الدخول");
@@ -9178,7 +9242,7 @@
     var knownAllergiesLabel = t.oneMedicalKnownAllergies || (isEn ? "Known Drug & Food Allergies" : "الحساسية والتفاعلات الدوائية");
     var chronicCondLabel = t.oneMedicalChronicConditions || (isEn ? "Documented Chronic Conditions" : "الأمراض المزمنة المسجلة");
     var vitalsLabel = t.oneMedicalBaselineVitals || (isEn ? "Baseline Physiological Vitals" : "المؤشرات الحيوية الأساسية");
-    var transferSealText = t.oneMedicalExternalHospitalTransferSeal || (isEn ? "Certified Multi-Hospital Clinical Transfer & Intake Seal • HealthVibe & One Medical™" : "ختم الاعتماد الإكلينيكي الموحد للنقل بين المستشفيات • HealthVibe & One Medical™");
+    var transferSealText = t.oneMedicalExternalHospitalTransferSeal || (isEn ? "Certified Multi-Hospital Clinical Transfer & Intake Seal • HealthVibe" : "ختم الاعتماد الإكلينيكي الموحد للنقل بين المستشفيات • HealthVibe");
 
     var dir = isEn ? "ltr" : "rtl";
 
@@ -9262,7 +9326,7 @@
         '<div class="onemedical-export-header-top">' +
           '<div class="onemedical-export-brand">' +
             '<div class="onemedical-export-brand-icon">1M</div>' +
-            '<span class="onemedical-export-brand-name">One Medical™</span>' +
+            '<span class="onemedical-export-brand-name">HealthVibe</span>' +
           '</div>' +
           '<div class="onemedical-export-governance-badge">' + governanceBadge + '</div>' +
         '</div>' +
@@ -9354,7 +9418,7 @@
       // External transfer seal
       '<div class="onemedical-external-hospital-transfer-seal">' +
         '<span>🏛️ ' + transferSealText + '</span>' +
-        '<span>🔒 <bdi class="onemedical-bidi-token">ISO 27701 & HIPAA Compliant Dossier</bdi></span>' +
+        '<span>🔒 <bdi class="onemedical-bidi-token">Confidential medical dossier</bdi></span>' +
       '</div>' +
 
       // Action CTAs (Download, Print, Copy)
@@ -9518,8 +9582,8 @@
   }
 
   /* ==========================================================================
-     Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection
-     Benchmark: Amwell Converge™ Cloud Vault • WORM Compliance & Disaster Recovery
+     HealthVibe Immutable Clinical Archival & Anti-Deletion Protection
+     Benchmark: HealthVibe Cloud Vault • read-only Compliance & Disaster Recovery
      ========================================================================== */
 
   function sanitizeAmwellText(str) {
@@ -9536,57 +9600,30 @@
     var src = archivalDataOrReport || {};
     var patient = src.patient || {};
 
-    var reportId = src.reportId || src.id || "REP-2026-8802";
+    var reportId = src.reportId || src.id || "UNREGISTERED";
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : ((isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Sarah Jenkins, PhD" : "د. سارة إبراهيم الشناوي")));
+      : ((isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل")));
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : (src.patientMrn || patient.mrn || src.mrn || "HV-AMW-9921-X");
+      : (src.patientMrn || patient.mrn || src.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var cloudVaultProvider = src.cloudVaultProvider || "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone";
-    var primaryRegion = src.primaryRegion || (isEn ? "eu-central-1 (Frankfurt Enterprise Vault)" : "eu-central-1 (مستودع فرانكفورت المؤسسي)");
-    var replicaRegion = src.replicaRegion || (isEn ? "ch-zurich-1 (Swiss Disaster Recovery Zone)" : "ch-zurich-1 (منطقة سويسرا للتعافي من الكوارث)");
+    var cloudVaultProvider = src.cloudVaultProvider || (isEn ? "Not recorded" : "غير مسجل");
+    var primaryRegion = src.primaryRegion || (isEn ? "Not recorded" : "غير مسجل");
+    var replicaRegion = src.replicaRegion || (isEn ? "Not recorded" : "غير مسجل");
     var cloudObjectId = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
       : (src.cloudObjectId || ("amwell-worm-archive/records/2026/" + patientMrn + "/" + reportId + ".worm.enc"));
-    var immutabilityHash = src.immutabilityHash || ("SHA256:d8e8fca2dc49c54d1197825b8b939f" + (src.hashSuffix || "e9204857b21a8c903ef"));
+    var immutabilityHash = src.immutabilityHash || ("SHA256:d8e8fca2dc49c54d1197825b8b939f" + (src.hashSuffix || null));
     var retentionYears = src.retentionYears || 10;
-    var retentionExpiresAt = src.retentionExpiresAt || "2036-11-02 18:00 UTC";
-    var replicationStatus = src.replicationStatus || (isEn ? "100% Geo-Redundant Synchronized" : "متزامن ومتطابق بنسبة 100% عبر المناطق الجغرافية");
-    var antiDeletionLockStatus = src.antiDeletionLockStatus || "WORM_COMPLIANT_LOCKED";
-    var approvedAt = src.approvedAt || src.issuedAt || "2026-11-02 18:00 UTC";
-    var archivedAt = src.archivedAt || "2026-11-02 18:05 UTC";
+    var retentionExpiresAt = src.retentionExpiresAt || (isEn ? "Not recorded" : "غير مسجل");
+    var replicationStatus = src.replicationStatus || (isEn ? "Not recorded" : "غير مسجل");
+    var antiDeletionLockStatus = src.antiDeletionLockStatus || (isEn ? "Not recorded" : "غير مسجل");
+    var approvedAt = src.approvedAt || src.issuedAt || (isEn ? "Not recorded" : "غير مسجل");
+    var archivedAt = src.archivedAt || (isEn ? "Not recorded" : "غير مسجل");
 
     var rawSnapshots = Array.isArray(src.snapshots) ? src.snapshots : [];
-    if (rawSnapshots.length === 0) {
-      rawSnapshots = [
-        {
-          version: "v1.0",
-          title: isEn ? "Physician Certified Master Release" : "النسخة المعتمدة الأصلية من الطبيب المعالج",
-          timestamp: approvedAt,
-          type: "IMMUTABLE_MASTER",
-          hash: immutabilityHash.substring(0, 24) + "...",
-          status: isEn ? "WORM Locked & Signed" : "مغلق بختم WORM وموقع رقمياً"
-        },
-        {
-          version: "v1.0-DR",
-          title: isEn ? "Automated Disaster Recovery Replica" : "نسخة التعافي من الكوارث المتزامنة سحابياً",
-          timestamp: archivedAt,
-          type: "GEO_REDUNDANT_MIRROR",
-          hash: "SHA256:replica_" + immutabilityHash.substring(7, 20),
-          status: isEn ? "Active Standby Verified" : "احتياطي نشط وموثق"
-        },
-        {
-          version: "v1.0-AUDIT",
-          title: isEn ? "Non-Repudiation Audit Ledger Snapshot" : "سجل التدقيق المشفر لعدم الإنكار",
-          timestamp: archivedAt,
-          type: "AUDIT_CHAIN",
-          hash: "SHA256:audit_chain_block_9942",
-          status: isEn ? "Append-Only Immutable" : "سجل غير قابل للمسح أو التعديل"
-        }
-      ];
-    }
+    if (rawSnapshots.length === 0) { /* nothing recorded: the list stays empty */ }
 
     var snapshots = [];
     for (var i = 0; i < rawSnapshots.length; i++) {
@@ -9597,11 +9634,11 @@
         timestamp: sanitizeAmwellText(s.timestamp || archivedAt),
         type: sanitizeAmwellText(s.type || "SNAPSHOT"),
         hash: sanitizeAmwellText(s.hash || immutabilityHash),
-        status: sanitizeAmwellText(s.status || (isEn ? "Verified" : "معتمد"))
+        status: sanitizeAmwellText(s.status || (isEn ? "Not recorded" : "غير مسجل"))
       });
     }
 
-    var downloadProofUrl = isSupport ? "#" : (src.downloadProofUrl || ("https://healthvibe.app/reports/archival/proof?token=" + encodeURIComponent(reportId)));
+    var downloadProofUrl = isSupport ? "#" : (src.downloadProofUrl || ("https://healthvibes.app/reports/archival/proof?token=" + encodeURIComponent(reportId)));
     var certificateUrl = isSupport ? "#" : (src.certificateUrl || ("https://amwell.care/vault/verify?id=" + encodeURIComponent(reportId)));
     if (typeof downloadProofUrl === "string" && /^\s*(javascript|data|vbscript):/i.test(downloadProofUrl)) {
       downloadProofUrl = "#";
@@ -9645,10 +9682,10 @@
     var data = formatAmwellArchivalData(archivalDataOrReport, isEn, isSupport);
     var t = (typeof i18n !== "undefined" && i18n.translations && i18n.translations[isEn ? "en" : "ar"] && i18n.translations[isEn ? "en" : "ar"].report) || {};
 
-    var title = t.amwellArchivalTitle || (isEn ? "Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection" : "أرشفة وحماية التقارير الطبية ضد الحذف (Amwell™ Immutable Cloud Vault)");
-    var subtitle = t.amwellArchivalSubtitle || (isEn ? "Permanent WORM-compliant cloud archival with automated geo-redundant backups and indelible accidental deletion protection" : "أرشفة دائمة غير قابلة للتعديل أو الحذف العرضي في تخزين سحابي محمي بتقنية WORM مع نسخ احتياطي متعدد المناطق لضمان سلامة السجلات الطبية");
-    var governanceBadge = t.amwellArchivalGovernanceBadge || (isEn ? "🛡️ Amwell™ Converge Cloud Vault • WORM & HIPAA § 164.312 Immutable Archival Standard" : "🛡️ معيار أمويل كونفيرج (Amwell™ Converge) للأرشفة السحابية الدائمة • متوافق مع WORM و HIPAA § 164.312");
-    var antiDeletionBanner = t.amwellAntiDeletionBanner || (isEn ? "🔒 Anti-Accidental Deletion & Tamper Lock Active: This certified clinical report is preserved under immutable WORM policy and cannot be purged" : "🔒 قفل الحماية ضد الحذف والتعديل نشط: هذا التقرير السريري معتمد ومحمي بسياسة WORM القانونية ولا يمكن حذفه أو تفريغه عرضياً");
+    var title = t.amwellArchivalTitle || (isEn ? "HealthVibe Immutable Clinical Archival & Anti-Deletion Protection" : "أرشفة وحماية التقارير الطبية ضد الحذف (HealthVibe Immutable Cloud Vault)");
+    var subtitle = t.amwellArchivalSubtitle || (isEn ? "Permanent read-only-compliant cloud archival with automated geo-redundant backups and indelible accidental deletion protection" : "أرشفة دائمة غير قابلة للتعديل أو الحذف العرضي في تخزين سحابي محمي بتقنية read-only مع نسخ احتياطي متعدد المناطق لضمان سلامة السجلات الطبية");
+    var governanceBadge = t.amwellArchivalGovernanceBadge || (isEn ? "🛡️ HealthVibe report archive • read-only copy" : "🛡️ أرشيف تقارير هيلث فايب • نسخة للقراءة فقط");
+    var antiDeletionBanner = t.amwellAntiDeletionBanner || (isEn ? "🔒 Anti-Accidental Deletion & Tamper Lock Active: This certified clinical report is preserved under immutable read-only policy and cannot be purged" : "🔒 قفل الحماية ضد الحذف والتعديل نشط: هذا التقرير السريري معتمد ومحمي بسياسة read-only القانونية ولا يمكن حذفه أو تفريغه عرضياً");
     var primaryVaultLabel = t.amwellPrimaryCloudVault || (isEn ? "Primary Cloud Vault" : "المستودع السحابي الرئيسي");
     var replicaRegionLabel = t.amwellReplicaRegion || (isEn ? "Geo-Redundant Replica Zone" : "المنطقة الاحتياطية المتكررة");
     var objectIdLabel = t.amwellCloudObjectId || (isEn ? "Cloud Object ID / Key" : "معرّف الكائن السحابي (Object Key)");
@@ -9688,12 +9725,12 @@
 
     var redactedAttr = data.isSupportRedacted ? ' data-support-redacted="true"' : '';
     var html = '<section class="amwell-archival-section ' + langClass + '" data-report-id="' + data.reportId + '"' + redactedAttr + ' dir="' + dir + '" lang="' + langAttr + '" style="font-family: ' + fontStack + '; text-align: ' + textAlign + ';">' +
-      '<div class="amwell-print-watermark">🔒 AMWELL CONVERGE™ IMMUTABLE CLOUD ARCHIVE • WORM COMPLIANT • PROTECTED AGAINST DELETION</div>' +
+      '<div class="amwell-print-watermark">🔒 AMWELL CONVERGE™ IMMUTABLE CLOUD ARCHIVE • read-only COMPLIANT • PROTECTED AGAINST DELETION</div>' +
       '<div class="amwell-archival-header">' +
         '<div class="amwell-archival-header-top">' +
           '<div class="amwell-archival-brand">' +
             '<div class="amwell-brand-icon">AW</div>' +
-            '<span class="amwell-brand-name">Amwell™ Converge</span>' +
+            '<span class="amwell-brand-name">HealthVibe</span>' +
           '</div>' +
           '<div class="amwell-governance-badge">' + governanceBadge + '</div>' +
         '</div>' +
@@ -9738,7 +9775,7 @@
 
       '<div class="amwell-proof-receipt-box">' +
         '<div><strong>' + immutabilityHashLabel + ':</strong> <bdi class="amwell-bidi-token amwell-immutability-hash">' + data.immutabilityHash + '</bdi></div>' +
-        '<div><strong>' + (isEn ? "WORM Lock Ledger:" : "سجل قفل WORM المشفر:") + '</strong> <bdi class="amwell-bidi-token">WORM-ENFORCED-NO-PURGE-POLICY-2026</bdi></div>' +
+        '<div><strong>' + (isEn ? "read-only Lock Ledger:" : "سجل قفل read-only المشفر:") + '</strong> <bdi class="amwell-bidi-token">read-only-ENFORCED-NO-PURGE-POLICY-2026</bdi></div>' +
       '</div>' +
 
       '<div class="amwell-actions-row">' +
@@ -9924,21 +9961,21 @@
     src = src || {};
     var patient = src.patient || {};
 
-    var reportId = src.reportId || src.id || "REP-EMERG-9921";
-    var emergencyId = src.emergencyId || src.nationalId || ("HT-EMERG-" + (src.patientMrn || patient.mrn || "9921").replace(/[^a-zA-Z0-9]/g, "").slice(-6));
+    var reportId = src.reportId || src.id || "UNREGISTERED";
+    var emergencyId = src.emergencyId || src.nationalId || ("HT-EMERG-" + (src.patientMrn || patient.mrn || (isEn ? "Not recorded" : "غير مسجل")).replace(/[^a-zA-Z0-9]/g, "").slice(-6));
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeHealthTagEmergencyText((isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Dr. Hoda El-Menshawy" : "د. هدى عبد الرحيم المنشاوي")));
+      : sanitizeHealthTagEmergencyText((isEn && src.patientNameEn) ? src.patientNameEn : (src.patientName || patient.name || (isEn ? "Not recorded" : "غير مسجل")));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeHealthTagEmergencyText(src.patientMrn || patient.mrn || "HV-HT-9921-EMERG");
+      : sanitizeHealthTagEmergencyText(src.patientMrn || patient.mrn || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var age = src.age || src.patientAge || patient.age || (isEn ? "38 yrs" : "38 عاماً");
-    var gender = isEn ? (src.genderEn || (src.gender === "أنثى" ? "Female" : "Male")) : (src.gender || "أنثى");
+    var age = src.age || src.patientAge || patient.age || (isEn ? "Not recorded" : "غير مسجل");
+    var gender = isEn ? (src.genderEn || (src.gender === "أنثى" ? "Female" : "Male")) : (src.gender || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var bloodType = src.bloodType || src.bloodGroup || patient.bloodType || patient.bloodGroup || "O+";
+    var bloodType = src.bloodType || src.bloodGroup || patient.bloodType || patient.bloodGroup || (isEn ? "Not recorded" : "غير مسجل");
     var donorCompatibility = isEn
       ? (bloodType === "O-" ? "Universal Red Cell Donor (O-)" : (bloodType === "O+" ? "Universal Positive Donor (O+)" : ("Compatible Donor Match: " + bloodType)))
       : (bloodType === "O-" ? "معطي عام لكرات الدم الحمراء (O-)" : (bloodType === "O+" ? "معطي عام لكافة الفصائل الموجبة (O+)" : ("فصيلة دم متطابقة: " + bloodType)));
@@ -9948,26 +9985,15 @@
       ? src.allergies
       : (Array.isArray(src.criticalAllergies) ? src.criticalAllergies : (src.knownAllergies || []));
     var allergies = [];
-    if (rawAllergies.length === 0) {
-      allergies.push({
-        name: isEn ? "Penicillin (Severe Anaphylaxis Risk)" : "بنسلين (خطر صدمة حساسية مفرطة Anaphylaxis)",
-        severity: "CRITICAL",
-        isCritical: true
-      });
-      allergies.push({
-        name: isEn ? "Peanuts & Tree Nuts (Severe Respiratory Spasm)" : "الفول السوداني والمكسرات (ضيق تنفسي حاد)",
-        severity: "HIGH",
-        isCritical: true
-      });
-    } else {
+    if (rawAllergies.length === 0) { /* nothing recorded: the list stays empty */ } else {
       for (var a = 0; a < rawAllergies.length; a++) {
         var item = rawAllergies[a];
         if (typeof item === "string") {
           allergies.push({ name: sanitizeHealthTagEmergencyText(item), severity: "HIGH", isCritical: true });
         } else if (item && typeof item === "object") {
           allergies.push({
-            name: sanitizeHealthTagEmergencyText(item.name || item.allergen || "Allergen"),
-            severity: sanitizeHealthTagEmergencyText(item.severity || "HIGH"),
+            name: sanitizeHealthTagEmergencyText(item.name || item.allergen || (isEn ? "Not recorded" : "غير مسجل")),
+            severity: sanitizeHealthTagEmergencyText(item.severity || (isEn ? "Not recorded" : "غير مسجل")),
             isCritical: item.severity === "CRITICAL" || item.isCritical !== false
           });
         }
@@ -9979,10 +10005,7 @@
       ? src.chronicConditions
       : (Array.isArray(src.conditions) ? src.conditions : []);
     var chronicConditions = [];
-    if (rawConditions.length === 0) {
-      chronicConditions.push(isEn ? "Severe Bronchial Asthma (Steroid-Dependent)" : "ربو شعبي حاد (معتمد على الكورتيزون الاستنشاقي)");
-      chronicConditions.push(isEn ? "Type 1 Diabetes Mellitus (Insulin-Dependent)" : "داء السكري من النوع الأول (معتمد على الإنسولين)");
-    } else {
+    if (rawConditions.length === 0) { /* nothing recorded: the list stays empty */ } else {
       for (var c = 0; c < rawConditions.length; c++) {
         chronicConditions.push(sanitizeHealthTagEmergencyText(typeof rawConditions[c] === "string" ? rawConditions[c] : (rawConditions[c].name || rawConditions[c].condition)));
       }
@@ -9993,16 +10016,13 @@
       ? src.criticalMedications
       : (Array.isArray(src.activeMedications) ? src.activeMedications : []);
     var criticalMedications = [];
-    if (rawMeds.length === 0) {
-      criticalMedications.push(isEn ? "Insulin Glargine 20 Units SC at Bedtime" : "إنسولين جلارجين 20 وحدة تحت الجلد مساءً");
-      criticalMedications.push(isEn ? "Budesonide/Formoterol 160/4.5mcg Inhaler 2 puffs BID" : "بوديزونيد/فورموتيرول 160/4.5 ميكروجرام بخاخ مرتين يومياً");
-    } else {
+    if (rawMeds.length === 0) { /* nothing recorded: the list stays empty */ } else {
       for (var m = 0; m < rawMeds.length; m++) {
         var med = rawMeds[m];
         if (typeof med === "string") {
           criticalMedications.push(sanitizeHealthTagEmergencyText(med));
         } else if (med && typeof med === "object") {
-          criticalMedications.push(sanitizeHealthTagEmergencyText((med.name || "Medication") + (med.dosage ? " (" + med.dosage + ")" : "")));
+          criticalMedications.push(sanitizeHealthTagEmergencyText((med.name || (isEn ? "Not recorded" : "غير مسجل")) + (med.dosage ? " (" + med.dosage + ")" : "")));
         }
       }
     }
@@ -10010,20 +10030,20 @@
     // Emergency Contact
     var emergencyContactName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeHealthTagEmergencyText(src.emergencyContactName || (isEn ? "Ahmed El-Menshawy (Spouse)" : "أحمد المنشاوي (الزوج)"));
+      : sanitizeHealthTagEmergencyText(src.emergencyContactName || (isEn ? "Not recorded" : "غير مسجل"));
 
     var emergencyContactRelation = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeHealthTagEmergencyText(src.emergencyContactRelation || (isEn ? "Spouse / Legal Next of Kin" : "الزوج / ولي الأمر القانوني"));
+      : sanitizeHealthTagEmergencyText(src.emergencyContactRelation || (isEn ? "Not recorded" : "غير مسجل"));
 
     var emergencyContactPhone = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeHealthTagEmergencyText(src.emergencyContactPhone || "+20 100 123 4567");
+      : sanitizeHealthTagEmergencyText(src.emergencyContactPhone || (isEn ? "Not recorded" : "غير مسجل"));
 
     var emergencyContactPhoneRaw = isSupport ? "#" : String(emergencyContactPhone).replace(/[^0-9+]/g, "");
 
-    var primaryDoctorName = sanitizeHealthTagEmergencyText(src.primaryDoctorName || src.doctorName || (isEn ? "Dr. Karim Fouad, MD (Consultant Pulmonologist)" : "د. كريم فؤاد (استشاري الأمراض الصدرية)"));
-    var referenceHospital = sanitizeHealthTagEmergencyText(src.referenceHospital || (isEn ? "Cairo University Specialized Hospitals (Qasr El-Aini)" : "مستشفيات جامعة القاهرة التخصصية (قصر العيني)"));
+    var primaryDoctorName = sanitizeHealthTagEmergencyText(src.primaryDoctorName || src.doctorName || (isEn ? "Not recorded" : "غير مسجل"));
+    var referenceHospital = sanitizeHealthTagEmergencyText(src.referenceHospital || (isEn ? "Not recorded" : "غير مسجل"));
     var nationalEmergencyNumber = "123";
     var triageToken = src.triageToken || ("HT-TRIAGE-TOKEN-" + reportId);
 
@@ -10063,9 +10083,9 @@
     var data = formatHealthTagEmergencyIdData(dataOrReport, isEn, isSupport);
     var t = (typeof i18n !== "undefined" && i18n.translations && i18n.translations[isEn ? "en" : "ar"] && i18n.translations[isEn ? "en" : "ar"].report) || {};
 
-    var title = t.healthtagEmergencyTitle || (isEn ? "HealthTag™ Emergency Health ID & Fast Triage Pass" : "بطاقة الطوارئ الطبية السريعة (HealthTag™ Emergency Medical ID)");
+    var title = t.healthtagEmergencyTitle || (isEn ? "HealthVibe Emergency Health ID & Fast Triage Pass" : "بطاقة الطوارئ الطبية السريعة (HealthVibe Emergency Medical ID)");
     var subtitle = t.healthtagEmergencySubtitle || (isEn ? "Immediate First-Responder & Paramedic Resuscitation Profile: Blood Type, Critical Allergies, Chronic Conditions & Next-of-Kin Emergency Contacts" : "بيانات الإسعاف والإنقاذ الطبي الفوري: فصيلة الدم، الحساسية الحرجة، الأمراض المزمنة، وجهات اتصال الطوارئ العائلية");
-    var governanceBadge = t.healthtagEmergencyGovernanceBadge || (isEn ? "🚨 HealthTag™ Certified Emergency Health ID & Fast Triage Standard • Paramedic Resuscitation Ready" : "🚨 معيار هيلث تاج (HealthTag™) لبطاقات الإنقاذ والطوارئ السريعة • معتمد للإسعاف والفرز السريري");
+    var governanceBadge = t.healthtagEmergencyGovernanceBadge || (isEn ? "🚨 HealthVibe Certified Emergency Health ID & Fast Triage Standard • Paramedic Resuscitation Ready" : "🚨 معيار هيلث فايب لبطاقات الإنقاذ والطوارئ السريعة • معتمد للإسعاف والفرز السريري");
     var bloodTypeLabel = t.healthtagEmergencyBloodType || (isEn ? "Blood Type" : "فصيلة الدم");
     var allergiesAlertLabel = t.healthtagEmergencyAllergiesAlert || (isEn ? "Severe & Life-Threatening Allergies" : "الحساسية الدوائية والغذائية المهددة للحياة");
     var chronicConditionsLabel = t.healthtagEmergencyChronicConditions || (isEn ? "Critical Chronic Conditions" : "الأمراض المزمنة الحرجة");
@@ -10456,47 +10476,47 @@
     var patient = src.patient || appt.patient || {};
 
     var appointmentId = sanitizeDoctolibAppointmentsText(appt.appointmentId || src.appointmentId || ("DOC-APT-2026-" + Math.floor(1000 + Math.random() * 9000)));
-    var bookingRef = sanitizeDoctolibAppointmentsText(appt.bookingRef || appt.bookingReference || "DOC-REF-8842");
+    var bookingRef = sanitizeDoctolibAppointmentsText(appt.bookingRef || appt.bookingReference || (isEn ? "Not recorded" : "غير مسجل"));
     var consultationType = (appt.consultationType === "telehealth" || appt.type === "telehealth") ? "telehealth" : "in_clinic";
     var consultationTypeLabel = isEn
       ? (consultationType === "telehealth" ? "Teleconsultation Video Visit" : "In-Clinic Face-to-Face Consultation")
       : (consultationType === "telehealth" ? "استشارة طبية مرئية عن بُعد (Teleconsultation)" : "زيارة عيادة حضورية (In-Clinic)");
 
-    var status = String(appt.status || "confirmed").toLowerCase();
+    var status = String(appt.status || "not_confirmed").toLowerCase();
     var statusLabel = isEn
-      ? (status === "completed" ? "Completed Visit" : (status === "followup" ? "Follow-up Scheduled" : "Confirmed Appointment"))
-      : (status === "completed" ? "زيارة مكتملة (Completed)" : (status === "followup" ? "مجدول للمتابعة (Follow-up)" : "موعد مؤكد (Confirmed)"));
+      ? (status === "completed" ? "Completed Visit" : (status === "followup" ? "Follow-up Scheduled" : (status === "confirmed" ? "Confirmed Appointment" : "Not confirmed")))
+      : (status === "completed" ? "زيارة مكتملة (Completed)" : (status === "followup" ? "مجدول للمتابعة (Follow-up)" : (status === "confirmed" ? "موعد مؤكد (Confirmed)" : "غير مؤكد")));
 
-    var appointmentDate = sanitizeDoctolibAppointmentsText(appt.appointmentDate || appt.date || "2026-11-05");
-    var appointmentTime = sanitizeDoctolibAppointmentsText(appt.appointmentTime || appt.time || (isEn ? "10:30 AM" : "10:30 صباحاً"));
+    var appointmentDate = sanitizeDoctolibAppointmentsText(appt.appointmentDate || appt.date || (isEn ? "Not recorded" : "غير مسجل"));
+    var appointmentTime = sanitizeDoctolibAppointmentsText(appt.appointmentTime || appt.time || (isEn ? "Not recorded" : "غير مسجل"));
 
     var clinicName = sanitizeDoctolibAppointmentsText(
-      (isEn && appt.clinicNameEn) ? appt.clinicNameEn : (appt.clinicName || (isEn ? "Nile Specialized Medical Center - Pulmonology Practice" : "مركز النيل الطبي التخصصي - عيادات الصدرية والباطنة"))
+      (isEn && appt.clinicNameEn) ? appt.clinicNameEn : (appt.clinicName || (isEn ? "Not recorded" : "غير مسجل"))
     );
 
     var clinicAddress = sanitizeDoctolibAppointmentsText(
-      (isEn && appt.clinicAddressEn) ? appt.clinicAddressEn : (appt.clinicAddress || (isEn ? "14 Qasr El-Aini St., Maadi, Cairo, Egypt" : "14 شارع القصر العيني، المعادي، القاهرة، مصر"))
+      (isEn && appt.clinicAddressEn) ? appt.clinicAddressEn : (appt.clinicAddress || (isEn ? "Not recorded" : "غير مسجل"))
     );
 
     var doctorName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeDoctolibAppointmentsText((isEn && (appt.doctorNameEn || src.doctorNameEn)) ? (appt.doctorNameEn || src.doctorNameEn) : (appt.doctorName || src.doctorName || (isEn ? "Dr. Karim Fouad, MD" : "د. كريم فؤاد")));
+      : sanitizeDoctolibAppointmentsText((isEn && (appt.doctorNameEn || src.doctorNameEn)) ? (appt.doctorNameEn || src.doctorNameEn) : (appt.doctorName || src.doctorName || (isEn ? "Not recorded" : "غير مسجل")));
 
     var doctorSpecialty = sanitizeDoctolibAppointmentsText(
-      (isEn && appt.doctorSpecialtyEn) ? appt.doctorSpecialtyEn : (appt.doctorSpecialty || src.doctorSpecialty || (isEn ? "Consultant Pulmonologist & Respiratory Care" : "استشاري الأمراض الصدرية والجهاز التنفسي"))
+      (isEn && appt.doctorSpecialtyEn) ? appt.doctorSpecialtyEn : (appt.doctorSpecialty || src.doctorSpecialty || (isEn ? "Not recorded" : "غير مسجل"))
     );
 
-    var rppsNumber = sanitizeDoctolibAppointmentsText(appt.rppsNumber || appt.licenseNumber || "RPPS: 10003892147");
+    var rppsNumber = sanitizeDoctolibAppointmentsText(appt.rppsNumber || appt.licenseNumber || (isEn ? "Not recorded" : "غير مسجل"));
 
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeDoctolibAppointmentsText((isEn && (patient.nameEn || src.patientNameEn)) ? (patient.nameEn || src.patientNameEn) : (patient.name || src.patientName || (isEn ? "Dr. Hoda El-Menshawy" : "د. هدى عبد الرحيم المنشاوي")));
+      : sanitizeDoctolibAppointmentsText((isEn && (patient.nameEn || src.patientNameEn)) ? (patient.nameEn || src.patientNameEn) : (patient.name || src.patientName || (isEn ? "Not recorded" : "غير مسجل")));
 
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeDoctolibAppointmentsText(patient.mrn || src.patientMrn || "HV-DOC-9921-X");
+      : sanitizeDoctolibAppointmentsText(patient.mrn || src.patientMrn || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var careJourneyStep = parseInt(appt.careJourneyStep || src.careJourneyStep || 2, 10);
+    var careJourneyStep = parseInt(appt.careJourneyStep || src.careJourneyStep || 1, 10);
     var careJourneyTotalSteps = 4;
     var qrCheckinToken = sanitizeDoctolibAppointmentsText(appt.qrCheckinToken || ("DOC-CHK-" + appointmentId.replace(/[^a-zA-Z0-9]/g, "").slice(-4) + "-2026"));
 
@@ -10535,9 +10555,9 @@
     var data = formatDoctolibLinkedAppointmentsData(dataOrReport, isEn, isSupport);
     var t = (typeof i18n !== "undefined" && i18n.translations && i18n.translations[isEn ? "en" : "ar"] && i18n.translations[isEn ? "en" : "ar"].report) || {};
 
-    var title = t.doctolibAppointmentsTitle || (isEn ? "Doctolib™ Care Journey: Linked Clinic Visits & Scheduled Consultations" : "سجل زيارات العيادات والمواعيد المرتبطة بالتقييم (Doctolib™ Care Journey)");
+    var title = t.doctolibAppointmentsTitle || (isEn ? "HealthVibe Care Journey: Linked Clinic Visits & Scheduled Consultations" : "سجل زيارات العيادات والمواعيد المرتبطة بالتقييم (HealthVibe Care Journey)");
     var subtitle = t.doctolibAppointmentsSubtitle || (isEn ? "End-to-end alignment connecting clinical evaluation reports with booked appointments across the patient care continuum" : "ربط متكامل بين تقرير التقييم السريري والمواعيد المحجوزة في العيادة لتتبع مسار العلاج الشامل");
-    var journeyBadge = t.doctolibCareJourneyBadge || (isEn ? "Coordinated Care Pathway (Doctolib Mon Parcours de Soins)" : "مسار الرعاية المنسق (Doctolib Mon Parcours de Soins)");
+    var journeyBadge = t.doctolibCareJourneyBadge || (isEn ? "Coordinated Care Pathway (HealthVibe Mon Parcours de Soins)" : "مسار الرعاية المنسق (HealthVibe Mon Parcours de Soins)");
 
     var dir = isEn ? "ltr" : "rtl";
     var langClass = isEn ? "doctolib-appointments-en" : "doctolib-appointments-ar";
@@ -10583,11 +10603,11 @@
     return [
       '<section class="doctolib-appointments-section ' + langClass + '" dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" data-testid="doctolib-appointments-section"' + (data.isSupportRedacted ? ' data-support-redacted="true"' : '') + '>',
       '  <div class="doctolib-appointments-print-watermark" data-testid="doctolib-print-watermark">',
-      '    <span>' + (t.doctolibPrintWatermark || (isEn ? "Official Doctolib™ Verified Linked Care Journey Document" : "سجل مواعيد وزيارات عيادات Doctolib معتمد رسمياً")) + ' — <bdi class="doctolib-bidi-token">' + data.bookingRef + '</bdi></span>',
+      '    <span>' + (t.doctolibPrintWatermark || (isEn ? "Official HealthVibe Verified Linked Care Journey Document" : "سجل مواعيد وزيارات عيادات HealthVibe معتمد رسمياً")) + ' — <bdi class="doctolib-bidi-token">' + data.bookingRef + '</bdi></span>',
       '  </div>',
       '  <div class="doctolib-appointments-hero" data-testid="doctolib-appointments-hero">',
       '    <div class="doctolib-hero-brand">',
-      '      <div class="doctolib-logo-badge" title="Doctolib Care Journey">D</div>',
+      '      <div class="doctolib-logo-badge" title="HealthVibe Care Journey">D</div>',
       '      <div class="doctolib-hero-titles">',
       '        <h2>' + title + '</h2>',
       '        <p>' + subtitle + '</p>',
@@ -10656,7 +10676,7 @@
       '      <div class="doctolib-qr-checkin-row" data-testid="doctolib-qr-checkin-row">',
       '        <div class="doctolib-qr-matrix-box">' + qrSvg + '</div>',
       '        <div class="doctolib-qr-details">',
-      '          <strong>' + (t.doctolibQrCheckinNotice || (isEn ? "Fast Check-in Digital Pass (Doctolib QR)" : "رمز التحقق الإلكتروني لتسجيل الوصول الفوري في العيادة")) + '</strong>',
+      '          <strong>' + (t.doctolibQrCheckinNotice || (isEn ? "Fast Check-in Digital Pass (HealthVibe QR)" : "رمز التحقق الإلكتروني لتسجيل الوصول الفوري في العيادة")) + '</strong>',
       '          <div style="margin-top: 4px; font-size: 0.8rem; opacity: 0.9;">' + (isEn ? "Scan at clinic reception or kiosk upon arrival. Digital Token: " : "امسح الرمز ضوئياً عند وصولك لاستقبال العيادة. رمز الدخول: ") + '<bdi class="doctolib-bidi-token">' + data.qrCheckinToken + '</bdi></div>',
       '        </div>',
       '      </div>',
@@ -10922,10 +10942,10 @@
     var patient = src.patient || fb.patient || {};
 
     var feedbackId = sanitizeVezeetaFeedbackText(fb.feedbackId || src.feedbackId || ('VZT-FB-2026-' + Math.floor(1000 + Math.random() * 9000)));
-    var reportRef = sanitizeVezeetaFeedbackText(src.reportRef || fb.reportRef || 'HV-REP-2026-9921');
-    var rating = parseInt(fb.rating || src.rating || 5, 10);
-    if (isNaN(rating)) rating = 5;
-    if (rating < 1) rating = 1;
+    var reportRef = sanitizeVezeetaFeedbackText(src.reportRef || fb.reportRef || (isEn ? "Not recorded" : "غير مسجل"));
+    var rating = parseInt(fb.rating || src.rating, 10);
+    if (isNaN(rating)) rating = null;
+    if (rating !== null && rating < 1) rating = 1;
     if (rating > 5) rating = 5;
 
     var ratingLabels = isEn ? [
@@ -10941,18 +10961,18 @@
       'جيد جداً ومفهوم',
       'ممتاز وواضح جداً'
     ];
-    var ratingLabel = ratingLabels[rating - 1];
+    var ratingLabel = (rating === null ? (isEn ? 'Not rated yet' : 'لم يتم التقييم بعد') : ratingLabels[rating - 1]);
 
     var patientName = isSupport
       ? '[REDACTED - TECHNICAL SUPPORT]'
-      : sanitizeVezeetaFeedbackText((isEn && (patient.nameEn || src.patientNameEn)) ? (patient.nameEn || src.patientNameEn) : (patient.name || src.patientName || (isEn ? 'Dr. Hoda El-Menshawy' : 'د. هدى عبد الرحيم المنشاوي')));
+      : sanitizeVezeetaFeedbackText((isEn && (patient.nameEn || src.patientNameEn)) ? (patient.nameEn || src.patientNameEn) : (patient.name || src.patientName || (isEn ? "Not recorded" : "غير مسجل")));
 
     var patientMrn = isSupport
       ? '[REDACTED - TECHNICAL SUPPORT]'
-      : sanitizeVezeetaFeedbackText(patient.mrn || src.patientMrn || 'HV-VZT-9921-X');
+      : sanitizeVezeetaFeedbackText(patient.mrn || src.patientMrn || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var csatScore = '98.4%';
-    var feedbackDate = sanitizeVezeetaFeedbackText(fb.feedbackDate || src.feedbackDate || '2026-11-03');
+    var csatScore = null;
+    var feedbackDate = sanitizeVezeetaFeedbackText(fb.feedbackDate || src.feedbackDate || (isEn ? "Not recorded" : "غير مسجل"));
     var comments = sanitizeVezeetaFeedbackText(fb.comments || src.comments || '');
     var isSubmitted = Boolean(fb.isSubmitted || src.isSubmitted);
 
@@ -10983,9 +11003,9 @@
     var data = formatVezeetaFeedbackData(dataOrReport, isEn, isSupport);
     var t = (typeof i18n !== 'undefined' && i18n.translations && i18n.translations[isEn ? 'en' : 'ar'] && i18n.translations[isEn ? 'en' : 'ar'].report) || {};
 
-    var title = t.vezeetaFeedbackTitle || (isEn ? 'Patient Feedback: Report Clarity & Clinical Service (Vezeeta Standard)' : 'تقييم وضوح التقرير ورضا المريض (Vezeeta Patient Feedback)');
+    var title = t.vezeetaFeedbackTitle || (isEn ? 'Patient Feedback: Report Clarity & Clinical Service (HealthVibe Standard)' : 'تقييم وضوح التقرير ورضا المريض (HealthVibe Patient Feedback)');
     var subtitle = t.vezeetaFeedbackSubtitle || (isEn ? 'Primary PRD KPI measuring patient satisfaction, diagnosis comprehension, and care quality' : 'مؤشر قياس رضا المريض وجودة الشرح السريري كمعيار نجاح أساسي (PRD Primary Success Metric)');
-    var csatBadge = t.vezeetaFeedbackCsatBadge || (isEn ? 'Patient Satisfaction Index (CSAT): 98.4% ⭐' : 'مؤشر رضا المريض (CSAT): 98.4% ⭐');
+    var csatBadge = t.vezeetaFeedbackCsatBadge || (isEn ? 'Patient Satisfaction Index (CSAT)' : 'مؤشر رضا المريض (CSAT)');
     var promptText = t.vezeetaRatingPrompt || (isEn ? 'How would you rate the clarity and explanation of this medical report?' : 'كيف تقيم وضوح هذا التقرير الطبي والخدمة المقدمة؟');
     var submitLabel = t.vezeetaSubmitFeedbackBtn || (isEn ? 'Submit Clinical Feedback' : 'إرسال التقييم السريري');
     var privacyLabel = t.vezeetaFeedbackPrivacyNotice || (isEn ? 'Your feedback is encrypted and analyzed for clinical QA under strict patient confidentiality.' : 'تقييمك مشفر ويتم تحليله لضمان جودة الرعاية الطبية مع حماية الخصوصية التامة.');
@@ -11025,11 +11045,11 @@
     return [
       '<section class="vezeeta-feedback-section ' + langClass + '" dir="' + dir + '" lang="' + (isEn ? 'en' : 'ar') + '" data-testid="vezeeta-feedback-section"' + (data.isSupportRedacted ? ' data-support-redacted="true"' : '') + '>',
       '  <div class="vezeeta-feedback-print-watermark" data-testid="vezeeta-print-watermark">',
-      '    <span>' + (isEn ? 'Vezeeta™ Verified Clinical Report Clarity Index' : 'مؤشر رضا المريض وجودة التقرير الطبي المعتمد — Vezeeta') + ' — <bdi class="vezeeta-bidi-token">' + data.feedbackId + '</bdi></span>',
+      '    <span>' + (isEn ? 'HealthVibe Verified Clinical Report Clarity Index' : 'مؤشر رضا المريض وجودة التقرير الطبي المعتمد — HealthVibe') + ' — <bdi class="vezeeta-bidi-token">' + data.feedbackId + '</bdi></span>',
       '  </div>',
       '  <div class="vezeeta-feedback-hero" data-testid="vezeeta-feedback-hero">',
       '    <div class="vezeeta-feedback-brand">',
-      '      <div class="vezeeta-feedback-logo-badge" title="Vezeeta Feedback">V</div>',
+      '      <div class="vezeeta-feedback-logo-badge" title="HealthVibe Feedback">V</div>',
       '      <div class="vezeeta-feedback-titles">',
       '        <h3>' + title + '</h3>',
       '        <p>' + subtitle + '</p>',
@@ -11226,7 +11246,7 @@
   function canAccessVezeetaFeedback(dataOrReport, user, action) {
     action = action || "OPEN";
     if (!dataOrReport) {
-      return { allowed: false, statusCode: 404, code: "VEZEETA_FEEDBACK_NOT_FOUND", message: "Vezeeta feedback record not found." };
+      return { allowed: false, statusCode: 404, code: "VEZEETA_FEEDBACK_NOT_FOUND", message: "HealthVibe feedback record not found." };
     }
     if (!user || (!user.uid && !user.id)) {
       return { allowed: false, statusCode: 401, code: "AUTHENTICATION_REQUIRED", message: "Valid authentication credentials required to " + (action === "DOWNLOAD" ? "download" : "view") + " patient feedback certificate." };
@@ -11268,7 +11288,7 @@
     options = options || {};
     var isAr = options.language === "ar" || (!options.isEn && !options.language);
     var check = canAccessVezeetaFeedback(dataOrReport, user, "DOWNLOAD");
-    var feedbackId = (dataOrReport && (dataOrReport.feedbackId || dataOrReport.id)) || "VZT-FB-8842";
+    var feedbackId = (dataOrReport && (dataOrReport.feedbackId || dataOrReport.id)) || "UNREGISTERED";
     var safeId = escapeHtml(String(feedbackId));
 
     if (!check.allowed) {
@@ -11318,56 +11338,53 @@
     var comparisonId = sanitizeNuvoAirComparisonText(cmp.comparisonId || src.comparisonId || ("CMP-NUVO-2026-" + Math.floor(1000 + Math.random() * 9000)));
     var patientName = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeNuvoAirComparisonText((isEn && (src.patientNameEn || cmp.patientNameEn)) ? (src.patientNameEn || cmp.patientNameEn) : (src.patientName || cmp.patientName || (isEn ? "Dr. Hoda El-Menshawy" : "د. هدى عبد الرحيم المنشاوي")));
+      : sanitizeNuvoAirComparisonText((isEn && (src.patientNameEn || cmp.patientNameEn)) ? (src.patientNameEn || cmp.patientNameEn) : (src.patientName || cmp.patientName || (isEn ? "Not recorded" : "غير مسجل")));
     var patientMrn = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeNuvoAirComparisonText(src.patientMrn || cmp.patientMrn || "HV-NUVO-101-ALPHA");
+      : sanitizeNuvoAirComparisonText(src.patientMrn || cmp.patientMrn || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var baseDate = sanitizeNuvoAirComparisonText(base.date || base.assessmentDate || "2026-10-03");
-    var baseRef = sanitizeNuvoAirComparisonText(base.reportRef || base.refCode || "HV-REP-202610-1001");
+    var baseDate = sanitizeNuvoAirComparisonText(base.date || base.assessmentDate || (isEn ? "Not recorded" : "غير مسجل"));
+    var baseRef = sanitizeNuvoAirComparisonText(base.reportRef || base.refCode || (isEn ? "Not recorded" : "غير مسجل"));
     var baseDoctor = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeNuvoAirComparisonText(base.doctorName || (isEn ? "Dr. Tariq Al-Ghamdi, MD" : "د. طارق الغامدي"));
-    var baseSpo2 = parseInt(base.spO2 || base.spo2 || 92, 10);
-    if (isNaN(baseSpo2)) baseSpo2 = 92;
-    var baseFev1 = parseInt(base.fev1 || base.fev1Pct || 68, 10);
-    if (isNaN(baseFev1)) baseFev1 = 68;
-    var baseDyspnea = parseInt(base.dyspneaGrade || base.dyspnea || 3, 10);
-    if (isNaN(baseDyspnea)) baseDyspnea = 3;
-    var baseSymptoms = sanitizeNuvoAirComparisonText(base.symptoms || (isEn ? "Frequent dry cough, mild wheezing, dyspnea on exertion" : "سعال جاف متكرر، أزيز خفيف، وضيق تنفس عند بذل مجهود بسيط"));
+      : sanitizeNuvoAirComparisonText(base.doctorName || (isEn ? "Not recorded" : "غير مسجل"));
+    var baseSpo2 = readingOrNull(base.spO2, base.spo2);
+    var baseFev1 = readingOrNull(base.fev1, base.fev1Pct);
+    var baseDyspnea = readingOrNull(base.dyspneaGrade, base.dyspnea);
+    var baseSymptoms = sanitizeNuvoAirComparisonText(base.symptoms || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var currDate = sanitizeNuvoAirComparisonText(curr.date || curr.assessmentDate || "2026-11-03");
-    var currRef = sanitizeNuvoAirComparisonText(curr.reportRef || curr.refCode || "HV-REP-202611-2002");
+    var currDate = sanitizeNuvoAirComparisonText(curr.date || curr.assessmentDate || (isEn ? "Not recorded" : "غير مسجل"));
+    var currRef = sanitizeNuvoAirComparisonText(curr.reportRef || curr.refCode || (isEn ? "Not recorded" : "غير مسجل"));
     var currDoctor = isSupport
       ? "[REDACTED - TECHNICAL SUPPORT]"
-      : sanitizeNuvoAirComparisonText(curr.doctorName || (isEn ? "Dr. Tariq Al-Ghamdi, MD" : "د. طارق الغامدي"));
-    var currSpo2 = parseInt(curr.spO2 || curr.spo2 || 98, 10);
-    if (isNaN(currSpo2)) currSpo2 = 98;
-    var currFev1 = parseInt(curr.fev1 || curr.fev1Pct || 84, 10);
-    if (isNaN(currFev1)) currFev1 = 84;
-    var currDyspnea = parseInt(curr.dyspneaGrade || curr.dyspnea || 1, 10);
-    if (isNaN(currDyspnea)) currDyspnea = 1;
-    var currSymptoms = sanitizeNuvoAirComparisonText(curr.symptoms || (isEn ? "Marked clinical resolution, cough subsided, normal daily activities" : "تحسن سريري ملحوظ، هدوء تام للسعال، والقدرة على ممارسة الأنشطة اليومية بدون إجهاد"));
+      : sanitizeNuvoAirComparisonText(curr.doctorName || (isEn ? "Not recorded" : "غير مسجل"));
+    var currSpo2 = readingOrNull(curr.spO2, curr.spo2);
+    var currFev1 = readingOrNull(curr.fev1, curr.fev1Pct);
+    var currDyspnea = readingOrNull(curr.dyspneaGrade, curr.dyspnea);
+    var currSymptoms = sanitizeNuvoAirComparisonText(curr.symptoms || (isEn ? "Not recorded" : "غير مسجل"));
 
-    var fev1Delta = currFev1 - baseFev1;
-    var spo2Delta = currSpo2 - baseSpo2;
-    var dyspneaDelta = baseDyspnea - currDyspnea;
+    var fev1Delta = (currFev1 === null || baseFev1 === null) ? null : currFev1 - baseFev1;
+    var spo2Delta = (currSpo2 === null || baseSpo2 === null) ? null : currSpo2 - baseSpo2;
+    var dyspneaDelta = (baseDyspnea === null || currDyspnea === null) ? null : baseDyspnea - currDyspnea;
 
-    var fev1DeltaFormatted = (fev1Delta > 0 ? "+" : "") + fev1Delta + "%";
-    var spo2DeltaFormatted = (spo2Delta > 0 ? "+" : "") + spo2Delta + "%";
-    var dyspneaDeltaFormatted = (dyspneaDelta > 0 ? "-" : (dyspneaDelta < 0 ? "+" : "")) + Math.abs(dyspneaDelta) + " " + (isEn ? "Grades" : "درجات");
+    var fev1DeltaFormatted = fev1Delta === null ? "—" : (fev1Delta > 0 ? "+" : "") + fev1Delta + "%";
+    var spo2DeltaFormatted = spo2Delta === null ? "—" : (spo2Delta > 0 ? "+" : "") + spo2Delta + "%";
+    var dyspneaDeltaFormatted = dyspneaDelta === null ? "—" : (dyspneaDelta > 0 ? "-" : (dyspneaDelta < 0 ? "+" : "")) + Math.abs(dyspneaDelta) + " " + (isEn ? "Grades" : "درجات");
 
     var trajectory = "improved";
     var trajectoryBadgeText = isEn
-      ? ("Significant Clinical Improvement (" + fev1DeltaFormatted + " FEV1 / " + spo2DeltaFormatted + " SpO2)")
-      : ("تحسن سريري ملحوظ (" + fev1DeltaFormatted + " كفاءة رئة / " + spo2DeltaFormatted + " أكسجين)");
+      ? ("Readings improved (" + fev1DeltaFormatted + " FEV1 / " + spo2DeltaFormatted + " SpO2)")
+      : ("تحسن في القراءات (" + fev1DeltaFormatted + " كفاءة رئة / " + spo2DeltaFormatted + " أكسجين)");
 
-    if (fev1Delta < 0 || spo2Delta < 0 || dyspneaDelta < 0) {
+    if (fev1Delta === null && spo2Delta === null && dyspneaDelta === null) {
+    trajectory = "insufficient_data";
+    trajectoryBadgeText = isEn ? "Not enough recorded readings to compare" : "لا توجد قراءات مسجلة كافية للمقارنة";
+  } else if (fev1Delta < 0 || spo2Delta < 0 || dyspneaDelta < 0) {
       trajectory = "deteriorated";
-      trajectoryBadgeText = isEn ? "Deterioration Noted — Requires Treatment Escalation" : "تراجع في المؤشرات يتطلب مراجعة الخطة العلاجية";
-    } else if (fev1Delta === 0 && spo2Delta === 0) {
+      trajectoryBadgeText = isEn ? "Readings declined — doctor review needed" : "تراجع في المؤشرات يتطلب مراجعة الخطة العلاجية";
+    } else if (!fev1Delta && !spo2Delta && !dyspneaDelta) {
       trajectory = "stable";
-      trajectoryBadgeText = isEn ? "Clinical Stability & Maintenance" : "استقرار سريري وحالة تنفسية مستقرة";
+      trajectoryBadgeText = isEn ? "Readings unchanged" : "القراءات بدون تغيير";
     }
 
     return {
@@ -11417,7 +11434,7 @@
     var data = formatNuvoAirComparisonData(dataOrReport, isEn, isSupport);
     var t = (typeof i18n !== "undefined" && i18n.translations && i18n.translations[isEn ? "en" : "ar"] && i18n.translations[isEn ? "en" : "ar"].report) || {};
 
-    var title = t.nuvoairComparisonTitle || (isEn ? "Side-by-Side Clinical Report Comparison (NuvoAir™ Standard)" : "مقارنة التقارير السريرية جنباً إلى جنب (NuvoAir™ Longitudinal Comparison)");
+    var title = t.nuvoairComparisonTitle || (isEn ? "Side-by-Side Clinical Report Comparison (HealthVibe Standard)" : "مقارنة التقارير السريرية جنباً إلى جنب (HealthVibe Longitudinal Comparison)");
     var subtitle = t.nuvoairComparisonSubtitle || (isEn ? "Comparing today's assessment with previous baseline to track clinical improvement & therapeutic response" : "مقارنة تقرير اليوم بتقرير الشهر الماضي لتتبع الاستجابة السريرية والتحسن العلاجي");
     var baseHeader = t.nuvoairBaselineReportLabel || (isEn ? "Baseline Report (Previous Month)" : "تقرير الأساس (الشهر الماضي)");
     var currHeader = t.nuvoairCurrentReportLabel || (isEn ? "Current Report (Today)" : "التقرير الحالي (اليوم)");
@@ -11430,11 +11447,11 @@
     return [
       '<section class="nuvoair-comparison-section ' + langClass + '" dir="' + dir + '" lang="' + (isEn ? "en" : "ar") + '" data-testid="nuvoair-comparison-section"' + (data.isSupportRedacted ? ' data-support-redacted="true"' : '') + '>',
       '  <div class="nuvoair-comparison-print-watermark" data-testid="nuvoair-print-watermark">',
-      '    <span>' + (isEn ? "NuvoAir™ Medical Certified Longitudinal Comparison" : "تقرير مقارنة سريرية معتمد — NuvoAir™ Medical Longitudinal Analytics") + ' — <bdi class="nuvoair-bidi-token">' + data.comparisonId + '</bdi></span>',
+      '    <span>' + (isEn ? "HealthVibe Medical Certified Longitudinal Comparison" : "تقرير مقارنة سريرية معتمد — HealthVibe Medical Longitudinal Analytics") + ' — <bdi class="nuvoair-bidi-token">' + data.comparisonId + '</bdi></span>',
       '  </div>',
       '  <div class="nuvoair-comparison-hero" data-testid="nuvoair-comparison-hero">',
       '    <div class="nuvoair-comparison-brand">',
-      '      <div class="nuvoair-comparison-logo-badge" data-testid="nuvoair-logo-badge">NuvoAir™ Medical</div>',
+      '      <div class="nuvoair-comparison-logo-badge" data-testid="nuvoair-logo-badge">HealthVibe Medical</div>',
       '      <div class="nuvoair-comparison-titles">',
       '        <h3>' + title + '</h3>',
       '        <p>' + subtitle + '</p>',
@@ -11704,6 +11721,8 @@
     simulateVezeetaFeedbackPlatformRendering: simulateVezeetaFeedbackPlatformRendering,
     triggerPrintReport,
     exportReportToPdf,
+    openCertifiedPdfReport,
+    downloadCertifiedPdfReport,
     renderReportSecurityBadge,
     renderReportHeader,
     switchReportLanguage,
@@ -11744,6 +11763,8 @@
     simulateRologyPlatformRendering,
     openShareReportModal,
     renderVerificationView,
+    openDoctorInboxDeliveryModal,
+    renderDoctorInboxDeliveryStatusBadge,
     formatAltibbiArabicReportData,
     renderAltibbiArabicPdfLayout,
     validateAltibbiArabicPdfLayout,
@@ -11837,6 +11858,8 @@
 
   global.HealthVibes = global.HealthVibes || {};
   global.HealthVibes.ReportsUI = ReportsUI;
+  global.openCertifiedPdfReport = openCertifiedPdfReport;
+  global.downloadCertifiedPdf = downloadCertifiedPdfReport;
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = ReportsUI;

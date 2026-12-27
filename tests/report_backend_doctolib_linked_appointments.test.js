@@ -45,8 +45,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #106: Doctolib™ Care Journey & Linked Clinic Appointments — Backend Tests ");
-console.log(" Benchmark: Doctolib | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #106: HealthVibe Care Journey & Linked Clinic Appointments — Backend Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var doctorAuth = {
@@ -115,7 +115,7 @@ var sampleAppointmentCase = {
 };
 
 // DOC-BE-01: Backend service exports all required Doctolib Linked Appointments methods
-runTest("DOC-BE-01", "Backend service exports all required Doctolib Linked Appointments methods", function () {
+runTest("DOC-BE-01", "Backend service exports all required HealthVibe Linked Appointments methods", function () {
   assert.strictEqual(typeof backendService.buildDoctolibLinkedAppointmentsData, "function");
   assert.strictEqual(typeof backendService.buildBackendDoctolibLinkedAppointmentsSection, "function");
   assert.strictEqual(typeof backendService.saveDoctolibLinkedAppointment, "function");

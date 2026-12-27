@@ -192,7 +192,7 @@ runTest("ADA-TTS-12: switchLanguage switches active language and cancels any ong
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Ada Health TTS Voice Reader UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe TTS Voice Reader UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

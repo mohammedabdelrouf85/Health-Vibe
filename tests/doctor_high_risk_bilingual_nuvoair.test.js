@@ -23,7 +23,7 @@ const vm = require('vm');
 function runTests() {
   console.log('================================================================================');
   console.log('🚨 HEALTH VIBE AI: NUVOAIR HIGH-RISK BILINGUAL & CLINICAL DIRECTIVES TEST SUITE');
-  console.log('   NuvoAir Benchmark | Clinical English & Medical Arabic Triage Experience');
+  console.log('   HealthVibe Benchmark | Clinical English & Medical Arabic Triage Experience');
   console.log('================================================================================\n');
 
   // Load files
@@ -146,6 +146,7 @@ function runTests() {
   const context = vm.createContext(mockWin);
   vm.runInContext(doctorUiCode, context);
   const DoctorUI = mockWin.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
   assert(DoctorUI, 'DoctorUI must be exported');
 
   // Load i18n
@@ -205,7 +206,7 @@ function runTests() {
       assert(enVal.length > 0, `Empty English translation for: ${k}`);
     });
 
-    console.log(`   ✓ Passed: 100% Bilingual Parity across all ${requiredKeys.length} NuvoAir high-risk keys`);
+    console.log(`   ✓ Passed: 100% Bilingual Parity across all ${requiredKeys.length} HealthVibe high-risk keys`);
   }
 
   // ---------------------------------------------------------------------------
@@ -216,7 +217,7 @@ function runTests() {
     const bannerEn = DoctorUI.renderDoctorHighRiskAlertBanner(true);
     assert(bannerEn.includes('dir="ltr"'), 'English banner must specify dir="ltr"');
     assert(bannerEn.includes('Immediate Clinical Alert: High-Risk Red Case'), 'English banner must render English title');
-    assert(bannerEn.includes('NuvoAir Medical Triage'), 'English banner must display NuvoAir tag');
+    assert(bannerEn.includes('HealthVibe Triage'), 'English banner must display HealthVibe tag');
     assert(bannerEn.includes('Ahmed Mahmoud Kamal'), 'English banner must use English patient name');
     assert(bannerEn.includes('Severe Acute Asthma Exacerbation'), 'English banner must render English condition');
     assert(bannerEn.includes('Cleopatra Hospital - Heliopolis'), 'English banner must render English facility');
@@ -246,11 +247,11 @@ function runTests() {
   // ---------------------------------------------------------------------------
   // Test 4: NuvoAir Emergency Triage Station Modal in Clinical English
   // ---------------------------------------------------------------------------
-  console.log('\n🧪 Test 4: NuvoAir Emergency Triage Station Modal in Clinical English (LTR Hierarchy)');
+  console.log('\n🧪 Test 4: HealthVibe Emergency Triage Station Modal in Clinical English (LTR Hierarchy)');
   {
     const modalEn = DoctorUI.renderHighRiskEmergencyModalHtml('alert_hr_201', true);
     assert(modalEn.includes('dir="ltr"'), 'Modal must specify dir="ltr" for English');
-    assert(modalEn.includes('NuvoAir Emergency Clinical Triage Station'), 'Modal must render English triage header');
+    assert(modalEn.includes('HealthVibe Emergency Clinical Triage Station'), 'Modal must render English triage header');
     assert(modalEn.includes('🔴 Level 1 Emergent'), 'Modal must render Level 1 Emergent badge');
     assert(modalEn.includes('Critical Hypoxemia'), 'Modal must render Critical Hypoxemia warning');
     assert(modalEn.includes('Clinical Red Flag Indicators:'), 'Modal must render English Red Flags header');
@@ -260,17 +261,17 @@ function runTests() {
     assert(modalEn.includes('Escalate to ICU / RRT'), 'Modal must render Escalate to ICU button');
     assert(modalEn.includes('Immediate Doctor Examination'), 'Modal must render Examination button');
 
-    console.log('   ✓ Passed: NuvoAir Emergency Triage Station Modal in Clinical English');
+    console.log('   ✓ Passed: HealthVibe Emergency Triage Station Modal in Clinical English');
   }
 
   // ---------------------------------------------------------------------------
   // Test 5: NuvoAir Emergency Triage Station Modal in Medical Arabic
   // ---------------------------------------------------------------------------
-  console.log('\n🧪 Test 5: NuvoAir Emergency Triage Station Modal in Medical Arabic (RTL Layout)');
+  console.log('\n🧪 Test 5: HealthVibe Emergency Triage Station Modal in Medical Arabic (RTL Layout)');
   {
     const modalAr = DoctorUI.renderHighRiskEmergencyModalHtml('alert_hr_201', false);
     assert(modalAr.includes('dir="rtl"'), 'Modal must specify dir="rtl" for Arabic');
-    assert(modalAr.includes('غرفة الفرز السريري الطارئ للحالات الحمراء (NuvoAir)'), 'Modal must render Arabic triage header');
+    assert(modalAr.includes('غرفة الفرز السريري الطارئ للحالات الحمراء (HealthVibe)'), 'Modal must render Arabic triage header');
     assert(modalAr.includes('🔴 المستوى 1 طوارئ'), 'Modal must render Arabic Level 1 badge');
     assert(modalAr.includes('نقص أكسجة حاد'), 'Modal must render Arabic hypoxemia warning');
     assert(modalAr.includes('علامات الخطورة السريرية (Red Flags):'), 'Modal must render Arabic Red Flags header');
@@ -279,7 +280,7 @@ function runTests() {
     assert(modalAr.includes('موسعات وجلسات كورتيزون'), 'Modal must render Arabic Nebulizer button');
     assert(modalAr.includes('تصعيد للعناية المركزة / RRT'), 'Modal must render Arabic ICU escalation button');
 
-    console.log('   ✓ Passed: NuvoAir Emergency Triage Station Modal in Medical Arabic');
+    console.log('   ✓ Passed: HealthVibe Emergency Triage Station Modal in Medical Arabic');
   }
 
   // ---------------------------------------------------------------------------
@@ -399,14 +400,14 @@ function runTests() {
     // English Email Preview
     const emailEn = DoctorUI.renderHighRiskEmailPreviewModalHtml('alert_hr_201', true);
     assert(emailEn.includes('dir="ltr"'), 'Email preview English must have dir="ltr"');
-    assert(emailEn.includes('Verified Clinical Email Dispatch (Audit Copy)'));
+    assert(emailEn.includes('Alert E-mail Preview (not sent)'));
     assert(emailEn.includes('Dear Doctor,'));
     assert(emailEn.includes('Access Patient Emergency Dossier in Doctor Workspace'));
 
     // Arabic Email Preview
     const emailAr = DoctorUI.renderHighRiskEmailPreviewModalHtml('alert_hr_201', false);
     assert(emailAr.includes('dir="rtl"'), 'Email preview Arabic must have dir="rtl"');
-    assert(emailAr.includes('إشعار البريد الإلكتروني الطبي المعتمد (Email Alert)'));
+    assert(emailAr.includes('معاينة نص التنبيه (لم يُرسل)'));
     assert(emailAr.includes('سعادة الطبيب الاستشاري المحترم،'));
     assert(emailAr.includes('فتح ملف الحالة الطارئة في لوحة الطبيب'));
 

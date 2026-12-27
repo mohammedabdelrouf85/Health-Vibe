@@ -113,26 +113,26 @@
     if (lang === "en") {
       return {
         brandTag: "Plain Language™",
-        mainTitle: "Altibbi™ Plain-Language Medical Glossary",
+        mainTitle: "HealthVibe Plain-Language Medical Glossary",
         mainSubtitle: "Simple explanations for medical terms like SpO2, Dyspnea, and Tachypnea",
         searchPlaceholder: "Search a term (e.g. SpO2 or oxygen)...",
         normalRangeLabel: "Reference",
         activeTooltipLabel: "Simplified Meaning",
         closeTooltipBtn: "Close",
         emptyResults: "No matching medical terms found.",
-        footerNote: "Educational explanations following Altibbi plain-language health literacy standards."
+        footerNote: "Educational explanations following HealthVibe plain-language health literacy standards."
       };
     }
     return {
       brandTag: "شرح مبسط™",
-      mainTitle: "قاموس المصطلحات الطبية المبسط (Altibbi™)",
+      mainTitle: "قاموس المصطلحات الطبية المبسط (HealthVibe)",
       mainSubtitle: "استبدال المصطلحات المعقدة بشرح عربي بسيط وواضح مثل معنى SpO2 بأنه نسبة الأكسجين في الدم",
       searchPlaceholder: "ابحث عن مصطلح (مثال: SpO2 أو أكسجين)...",
       normalRangeLabel: "المعدل المرجعي",
       activeTooltipLabel: "المعنى المبسط",
       closeTooltipBtn: "إغلاق",
       emptyResults: "لا توجد مصطلحات مطابقة لبحثك.",
-      footerNote: "شروحات تثقيفية مبسطة وفق معايير Altibbi لتسهيل فهم المريض."
+      footerNote: "شروحات تثقيفية مبسطة وفق معايير HealthVibe لتسهيل فهم المريض."
     };
   }
 
@@ -366,7 +366,7 @@
       failures.push("POTENTIAL_XSS_DETECTED");
     }
 
-    if (html.indexOf("Altibbi") !== -1) {
+    if (html.indexOf("HealthVibe") !== -1) {
       checks.push("ALTIBBI_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_ALTIBBI_BRANDING");

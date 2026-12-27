@@ -13,7 +13,7 @@
 
 const assert = require('assert');
 
-console.log('🔍 Starting Doctor Patient Directory Search & Filter (Practo Benchmark) Tests...\n');
+console.log('🔍 Starting Doctor Patient Directory Search & Filter (HealthVibe Benchmark) Tests...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -180,7 +180,7 @@ runTest('Multi-Dimension Status and Clinical Priority Filtering', () => {
 });
 
 // 3. Practo Quick Triage Filter Chips
-runTest('Practo Quick Triage Filter Chips (Critical SpO2, Replied, Awaiting, Private Notes)', () => {
+runTest('HealthVibe Quick Triage Filter Chips (Critical SpO2, Replied, Awaiting, Private Notes)', () => {
   // Quick Chip: critical_spo2 (SpO2 < 90% or Urgent)
   const critical = DoctorUI.filterAndSortDoctorCases(mockCases, { quickFilter: 'critical_spo2' });
   assert.strictEqual(critical.length, 1);
@@ -225,7 +225,7 @@ runTest('Advanced Clinical Sorting (Lowest SpO2, Longest Waiting, Alphabetical, 
 });
 
 // 5. Practo Zero-Results Card & Reset Filters Logic
-runTest('Practo Zero-Results Query Handling & Search Reset Logic', () => {
+runTest('HealthVibe Zero-Results Query Handling & Search Reset Logic', () => {
   const nonExistent = DoctorUI.filterAndSortDoctorCases(mockCases, { search: 'NonExistentPatient123' });
   assert.strictEqual(nonExistent.length, 0);
 
@@ -270,6 +270,6 @@ console.log('   - Instant Multi-Field Search: VERIFIED (Name, MRN, National ID, 
 console.log('   - Multi-Dimension Filtering: VERIFIED (Status, Risk/Priority)');
 console.log('   - Quick Triage Chips: VERIFIED (Critical SpO2, Awaiting, Replied, Private Notes)');
 console.log('   - Advanced Clinical Sorting: VERIFIED (Lowest SpO2, Longest Waiting, Name, Newest)');
-console.log('   - Practo Zero-Results State: VERIFIED (Live query readout and reset)');
+console.log('   - HealthVibe Zero-Results State: VERIFIED (Live query readout and reset)');
 console.log('   - Keyboard Accessibility: VERIFIED (Ctrl+K and / shortcuts)');
 console.log('----------------------------------------------------------------------\n');

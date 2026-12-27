@@ -100,7 +100,7 @@ var samplePatientRecord = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Practo Ray™ Chronic Medications & Inhalers Ledger — Tests (12 Tests) ");
+console.log(" HealthVibe Chronic Medications & Inhalers Ledger — Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -118,7 +118,7 @@ function runTest(id, name, category, fn) {
 }
 
 // PRAC-UI-01: Exports Verification
-runTest("PRAC-UI-01", "ReportsUI exports all required Practo formatting, rendering, validation, and simulation methods", "Exports Verification", function() {
+runTest("PRAC-UI-01", "ReportsUI exports all required HealthVibe formatting, rendering, validation, and simulation methods", "Exports Verification", function() {
   assert.strictEqual(typeof reportsUI.sanitizePractoText, "function");
   assert.strictEqual(typeof reportsUI.formatPractoMedicationCategory, "function");
   assert.strictEqual(typeof reportsUI.formatPractoMedicationsData, "function");
@@ -138,12 +138,12 @@ runTest("PRAC-UI-02", "Container (.practo-medications-section) renders with ARIA
 });
 
 // PRAC-UI-03: Governance Banner
-runTest("PRAC-UI-03", "Practo Ray governance banner renders with ISO 27001, HIPAA compliance, and E-Prescription standard", "Governance Banner", function() {
+runTest("PRAC-UI-03", "HealthVibe governance banner renders without a compliance claim", "Governance Banner", function() {
   var html = reportsUI.renderPractoMedicationsSection(samplePatientRecord, { language: "en", isEn: true });
   assert.ok(html.indexOf("practo-governance-banner") !== -1);
-  assert.ok(html.indexOf("Practo Ray") !== -1);
-  assert.ok(html.indexOf("ISO 27001") !== -1);
-  assert.ok(html.indexOf("HIPAA") !== -1);
+  assert.ok(html.indexOf("HealthVibe") !== -1);
+  assert.ok(html.indexOf("Inhaler Reconciliation") !== -1 || html.indexOf("لمطابقة وتوفيق الأدوية المزمنة") !== -1);
+  assert.ok(html.indexOf("HIPAA") === -1);
 });
 
 // PRAC-UI-04: Summary Statistics Ribbon

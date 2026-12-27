@@ -40,7 +40,7 @@
     if (lang === "en") {
       return {
         brandTag: "Vision Care™",
-        mainTitle: "Kry™ High-Contrast & Font Scaling (A+ / A-)",
+        mainTitle: "HealthVibe High-Contrast & Font Scaling (A+ / A-)",
         mainSubtitle: "Resize text across screens and medical reports for comfortable reading",
         decreaseBtn: "A-",
         increaseBtn: "A+",
@@ -51,12 +51,12 @@
         contrastOff: "Off",
         previewHeading: "Live Report Text Preview",
         previewSample: "Oxygen saturation (SpO2) is 97%. Breathing rate is normal and stable. Continue prescribed care and follow up in 48 hours.",
-        footerNote: "Designed for seniors and low-vision patients following Kry WCAG accessibility standards."
+        footerNote: "Designed for seniors and low-vision patients following HealthVibe WCAG accessibility standards."
       };
     }
     return {
       brandTag: "وضوح بصري™",
-      mainTitle: "وضع التباين العالي وتكبير الخط (Kry™ A+ / A-)",
+      mainTitle: "وضع التباين العالي وتكبير الخط (HealthVibe A+ / A-)",
       mainSubtitle: "أزرار سهلة لتكبير أو تصغير حجم الخط داخل التطبيق والتقارير للمرضى كبار السن",
       decreaseBtn: "A-",
       increaseBtn: "A+",
@@ -67,7 +67,7 @@
       contrastOff: "متوقف",
       previewHeading: "معاينة مباشرة لنص التقرير الطبي",
       previewSample: "نسبة الأكسجين في الدم (SpO2) هي 97%. معدل التنفس طبيعي ومستقر. استمر على الخطة العلاجية مع المتابعة خلال 48 ساعة.",
-      footerNote: "مصمم لكبار السن وضعاف البصر وفق معايير Kry لإتاحة الرعاية الصحية."
+      footerNote: "مصمم لكبار السن وضعاف البصر وفق معايير HealthVibe لإتاحة الرعاية الصحية."
     };
   }
 

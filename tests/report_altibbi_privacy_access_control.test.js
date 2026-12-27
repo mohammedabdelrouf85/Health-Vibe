@@ -101,7 +101,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Altibbi™ Arabic RTL PDF — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Arabic RTL PDF — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -127,20 +127,20 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing Altibbi Arabic RTL layout (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe Arabic RTL layout (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
   assert.strictEqual(openRes.access.actorRole, "patient");
   var layout = openRes.report.altibbiArabicLayout;
-  assert.ok(layout, "Altibbi Arabic layout must exist on opened report");
+  assert.ok(layout, "HealthVibe Arabic layout must exist on opened report");
   assert.strictEqual(layout.direction, "rtl");
   assert.strictEqual(layout.vitals.spo2, 98);
   assert.strictEqual(layout.patientName, owningPatient.name);
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified Altibbi report with RTL medical table (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe report with RTL medical table (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("altibbi-arabic-pdf-report") !== -1, "Payload must contain .altibbi-arabic-pdf-report");

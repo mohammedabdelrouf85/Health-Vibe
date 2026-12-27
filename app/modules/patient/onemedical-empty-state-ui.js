@@ -96,24 +96,24 @@
     if (lang === "en") {
       return {
         brandTag: "Welcome Care™",
-        mainTitle: "One Medical™ Guided Empty States",
+        mainTitle: "HealthVibe Guided Empty States",
         mainSubtitle: "Warm, reassuring onboarding cards guiding new patients to their first respiratory check",
         howItWorksHeading: "How your first check works",
         skipBtn: "Maybe later",
         restoreBtn: "Show welcome guide",
         dismissedNotice: "Welcome guide hidden. You can restore it anytime.",
-        footerNote: "Designed for calm, stress-free first visits following One Medical UX standards."
+        footerNote: "Designed for calm, stress-free first visits following HealthVibe UX standards."
       };
     }
     return {
       brandTag: "بداية ترحيبية™",
-      mainTitle: "شاشات الحالة الفارغة الترحيبية (One Medical™)",
+      mainTitle: "شاشات الحالة الفارغة الترحيبية (HealthVibe)",
       mainSubtitle: "شاشات إرشادية ودودة توجه المستخدم الجديد لإجراء أول تقييم تنفسي بضغطة زر",
       howItWorksHeading: "كيف تتم خطواتك الأولى؟",
       skipBtn: "لاحقاً",
       restoreBtn: "إظهار الدليل الترحيبي",
       dismissedNotice: "تم إخفاء الدليل الترحيبي. يمكنك إظهاره في أي وقت.",
-      footerNote: "تجربة هادئة وواضحة للزيارة الأولى وفق معايير One Medical."
+      footerNote: "تجربة هادئة وواضحة للزيارة الأولى وفق معايير HealthVibe."
     };
   }
 
@@ -333,7 +333,7 @@
       failures.push("POTENTIAL_XSS_DETECTED");
     }
 
-    if (html.indexOf("One Medical") !== -1) {
+    if (html.indexOf("HealthVibe") !== -1) {
       checks.push("ONEMEDICAL_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_ONEMEDICAL_BRANDING");

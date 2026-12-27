@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Traffic-Light Risk Badge: Privacy & Access Control Tests');
+console.log('  HealthVibe Traffic-Light Risk Badge: Privacy & Access Control Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -157,7 +157,7 @@ runTest('Care team physician listed in careTeamDoctorIds can open and download r
 
   const dlRes = reportService.downloadReport(urgentRep.reportRef, careTeamDoctorAuth);
   assert.strictEqual(dlRes.success, true);
-  assert(dlRes.payload.indexOf('DOCUS-SIG-') !== -1 || dlRes.payload.indexOf('Ada Health') !== -1);
+  assert(dlRes.payload.indexOf('DOCUS-SIG-') !== -1 || dlRes.payload.indexOf('HealthVibe') !== -1);
 });
 
 // Test 6: Unrelated patient is strictly blocked from High Risk report

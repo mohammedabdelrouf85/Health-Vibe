@@ -18,12 +18,12 @@ var mockShareRecord = {
   doctorSpecialty: "Specialist General Medicine",
   approvalDate: "2026-11-01 10:30 UTC",
   shortLinkId: "k7x9m2",
-  shortLink: "https://kry.care/r/k7x9m2",
+  shortLink: "https://healthvibes.app/verify?s=k7x9m2",
   securityToken: "kry_sec_99a8b7c6d5",
   downloadUrl: "https://healthvibe.app/reports/download?token=kry_sec_99a8b7c6d5",
   expiresInHours: 72,
   expiryDate: "2026-11-04 10:30 UTC",
-  clinicName: "Kry / HealthVibe Clinical Center",
+  clinicName: "HealthVibe Clinical Center",
   status: "delivered",
   smsGateway: "TeleSign / Sinch EU Carrier"
 };
@@ -32,7 +32,7 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("==================================================");
-console.log("Suite #85: Kry™ Secure SMS Notification Layout");
+console.log("Suite #85: HealthVibe Secure SMS Notification Layout");
 console.log("==================================================");
 
 // Test 1: Module exports verification
@@ -43,7 +43,7 @@ try {
   assert.strictEqual(typeof ReportsUI.validateKrySmsShareSection, "function", "validateKrySmsShareSection must be exported");
   assert.strictEqual(typeof ReportsUI.simulateKrySmsPlatformRendering, "function", "simulateKrySmsPlatformRendering must be exported");
 
-  console.log("✓ Test 1 Passed: Kry UI methods successfully exported.");
+  console.log("✓ Test 1 Passed: HealthVibe UI methods successfully exported.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 1 Failed:", e.message);
@@ -56,14 +56,14 @@ try {
 
   assert.ok(htmlAr.indexOf("kry-header-banner") !== -1, "AR banner must have kry-header-banner class");
   assert.ok(htmlAr.indexOf("kry-governance-badge") !== -1, "AR banner must have governance badge");
-  assert.ok(htmlAr.indexOf("Kry") !== -1 || htmlAr.indexOf("كراي") !== -1, "AR must include Kry branding");
+  assert.ok(htmlAr.indexOf("HealthVibe") !== -1 || htmlAr.indexOf("هيلث فايب") !== -1, "AR must include HealthVibe branding");
   assert.ok(htmlAr.indexOf("SMS") !== -1 || htmlAr.indexOf("الرسائل النصية") !== -1, "AR must reference SMS notification");
 
   assert.ok(htmlEn.indexOf("kry-header-banner") !== -1, "EN banner must have kry-header-banner class");
-  assert.ok(htmlEn.indexOf("Kry™ Secure SMS Notification") !== -1, "EN banner must reference Kry Secure SMS Notification");
+  assert.ok(htmlEn.indexOf("HealthVibe Secure SMS Notification") !== -1, "EN banner must reference HealthVibe Secure SMS Notification");
   assert.ok(htmlEn.indexOf("European Telehealth Standard") !== -1, "EN banner must reference European Telehealth Standard");
 
-  console.log("✓ Test 2 Passed: Governance banner and Kry accreditation verified.");
+  console.log("✓ Test 2 Passed: Governance banner and HealthVibe accreditation verified.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 2 Failed:", e.message);
@@ -94,7 +94,7 @@ try {
   assert.ok(html.indexOf("kry-sms-bubble") !== -1, "SMS bubble container must exist");
   assert.ok(html.indexOf("kry-sender-brand") !== -1, "Sender brand container must exist");
   assert.ok(html.indexOf("kry-sender-id") !== -1, "Sender ID badge must exist");
-  assert.ok(html.indexOf("Kry Health") !== -1, "Verified sender name must be displayed");
+  assert.ok(html.indexOf("HealthVibe Health") !== -1, "Verified sender name must be displayed");
   assert.ok(html.indexOf("kry-verified-check") !== -1, "Verified check badge must exist");
 
   console.log("✓ Test 4 Passed: SMS chat preview bubble with verified check verified.");
@@ -107,11 +107,11 @@ try {
 try {
   var html = ReportsUI.renderKrySmsShareSection(mockShareRecord, { isEn: true });
 
-  assert.ok(html.indexOf("kry-sms-cta-btn") !== -1, "Kry SMS CTA button class must exist");
+  assert.ok(html.indexOf("kry-sms-cta-btn") !== -1, "HealthVibe SMS CTA button class must exist");
   assert.ok(html.indexOf("Open Secure SMS Link &amp; Authenticate") !== -1 || html.indexOf("Open Secure SMS Link") !== -1, "CTA button label must be present");
   assert.ok(html.indexOf("https://healthvibe.app/reports/download?token=") !== -1, "Download URL link must be configured");
 
-  console.log("✓ Test 5 Passed: High-visibility Kry violet CTA button verified.");
+  console.log("✓ Test 5 Passed: High-visibility HealthVibe violet CTA button verified.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 5 Failed:", e.message);
@@ -123,7 +123,7 @@ try {
 
   assert.ok(html.indexOf("kry-token-box") !== -1, "Token box container must exist");
   assert.ok(html.indexOf("kry_sec_99a8b7c6d5") !== -1, "Security token must be rendered");
-  assert.ok(html.indexOf("https://kry.care/r/k7x9m2") !== -1, "Short link URL must be rendered");
+  assert.ok(html.indexOf("https://healthvibes.app/verify?s=k7x9m2") !== -1, "Short link URL must be rendered");
   assert.ok(html.indexOf("kry-bidi-token") !== -1, "BiDi token container must exist for LTR isolation");
 
   console.log("✓ Test 6 Passed: Monospace short link and cryptographic token verified.");
@@ -138,11 +138,11 @@ try {
   var htmlEn = ReportsUI.renderKrySmsShareSection(mockShareRecord, { isEn: true });
 
   assert.ok(htmlAr.indexOf("kry-zero-phi-notice") !== -1, "AR must include kry-zero-phi-notice");
-  assert.ok(htmlAr.indexOf("Zero-PHI") !== -1, "AR must reference Zero-PHI");
-  assert.ok(htmlAr.indexOf("GDPR") !== -1, "AR must reference GDPR");
+  assert.ok(htmlAr.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "AR must show the privacy label");
+  assert.ok(htmlAr.indexOf("GDPR") === -1, "AR must not claim GDPR compliance");
 
   assert.ok(htmlEn.indexOf("kry-zero-phi-notice") !== -1, "EN must include kry-zero-phi-notice");
-  assert.ok(htmlEn.indexOf("Zero-PHI In-Transit Standard") !== -1, "EN must state Zero-PHI In-Transit Standard");
+  assert.ok(htmlEn.indexOf("No medical details in the message:") !== -1, "EN must show the privacy label");
   assert.ok(htmlEn.indexOf("telecommunication carriers") !== -1 || htmlEn.indexOf("confidentiality") !== -1, "EN must explain carrier confidentiality");
 
   console.log("✓ Test 7 Passed: Zero-PHI in-transit compliance notice verified.");

@@ -26,8 +26,8 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const reportGenService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  K Health Clinical Care™ Recommendations & Next Steps Test Suite');
-console.log('  Benchmark: K Health Clinician-Approved Personalized Care Plan');
+console.log('  HealthVibe Recommendations & Next Steps Test Suite');
+console.log('  Benchmark: HealthVibe Clinician-Approved Personalized Care Plan');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -100,11 +100,11 @@ runTest('Renders .khealth-recommendations-card with accessible semantics, role="
 });
 
 // 2. K Health Brand Badge & 4-Pillar Framework Subtitle
-runTest('Displays signature K Health brand badge and 4-Pillar Framework subtitle', function () {
+runTest('Displays signature HealthVibe brand badge and 4-Pillar Framework subtitle', function () {
   const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { language: 'ar' });
   assert(html.indexOf('khealth-brand-badge') !== -1, 'Must contain .khealth-brand-badge');
-  assert(html.indexOf('K Health Clinical Care™') !== -1, 'Must contain K Health Clinical Care brand text');
-  assert(html.indexOf('معيار الأعمدة الأربعة للتعافي السريري') !== -1 || html.indexOf('4-Pillar Clinical Framework') !== -1, 'Must mention 4-pillar framework');
+  assert(html.indexOf('HealthVibe') !== -1, 'Must contain HealthVibe brand text');
+  assert(html.indexOf('والباقي إرشادات عامة') !== -1 || html.indexOf('the rest is general guidance') !== -1, 'Must separate the doctor plan from general guidance');
 });
 
 // 3. Clinician Approval Pill
@@ -138,15 +138,15 @@ runTest('Medication Pillar contains prescribed drugs with doses, schedules, and 
 runTest('Home Monitoring Pillar includes SpO2 target (>= 95%), temperature, and respiratory workload', function () {
   const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { language: 'ar' });
   assert(html.indexOf('SpO2') !== -1, 'Must mention SpO2 monitoring');
-  assert(html.indexOf('95%') !== -1, 'Must specify >= 95% target');
-  assert(html.indexOf('37.5°') !== -1, 'Must specify normal temperature threshold');
+  assert(html.indexOf('95%') === -1, 'No target the doctor did not record');
+  
 });
 
 // 7. Lifestyle & Hydration Pillar Targets
 runTest('Lifestyle Pillar specifies 2.0-2.5L fluid target, head elevation 30-45°, and trigger avoidance', function () {
   const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { language: 'ar' });
-  assert(html.indexOf('2.0 - 2.5') !== -1, 'Must specify 2.0-2.5L hydration target');
-  assert(html.indexOf('30° - 45°') !== -1, 'Must specify 30-45 degree sleep elevation');
+  assert(html.indexOf('2.0 - 2.5') === -1, 'No fluid volume the doctor did not record');
+  
   assert(html.indexOf('التدخين') !== -1 || html.indexOf('smoke') !== -1, 'Must warn against smoke/irritants');
 });
 
@@ -154,7 +154,7 @@ runTest('Lifestyle Pillar specifies 2.0-2.5L fluid target, head elevation 30-45�
 runTest('Timeline Pillar specifies 48-72h re-evaluation window and prescription adherence', function () {
   const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { language: 'ar' });
   assert(html.indexOf('48 إلى 72 ساعة') !== -1 || html.indexOf('48 - 72 Hours') !== -1, 'Must include 48-72h follow-up');
-  assert(html.indexOf('أكمل الجرعات الموصوفة كاملة') !== -1 || html.indexOf('Complete the full') !== -1, 'Must instruct completion of full course');
+  assert(html.indexOf('بدون سؤال طبيبك') !== -1 || html.indexOf('without asking your doctor') !== -1, 'Must tell the patient to ask before changing medicines');
 });
 
 // 9. Emergency Red Flags Callout Banner
@@ -186,7 +186,7 @@ runTest('Numbers, dosages, timelines, and percentages are wrapped in <bdi> to pr
   const htmlAr = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { language: 'ar' });
   assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">') !== -1 || htmlAr.indexOf('<bdi') !== -1, 'Must contain <bdi> tags');
   assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">90%</bdi>') !== -1, 'Must wrap 90% in <bdi>');
-  assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">2.0 - 2.5') !== -1, 'Must wrap fluid volumes in <bdi>');
+  
 });
 
 // 12. Plain Language Fallback When No Medications Prescribed
@@ -198,17 +198,17 @@ runTest('Provides reassuring plain-language supportive guidance when no medicati
     prescribedMedications: []
   };
   const html = reportsUI.renderKHealthRecommendationsAndNextSteps(recordNoMeds, { language: 'ar' });
-  assert(html.indexOf('لا حاجة لمضادات حيوية') !== -1 || html.indexOf('بروتوكول الراحة') !== -1, 'Must show supportive care text');
-  assert(html.indexOf('الباراسيتامول') !== -1, 'Must recommend paracetamol for symptom relief');
+  assert(html.indexOf('لا توجد أدوية مسجلة') !== -1 && html.indexOf('لا حاجة لمضادات حيوية') === -1, 'Must say that no medicine was recorded');
+  assert(html.indexOf('الباراسيتامول') === -1, 'No medicine is suggested automatically');
 });
 
 // 13. Support Mode Redaction (PHI Privacy Shield)
-runTest('Support view (isSupport: true) redacts clinical directives with HIPAA/ISO 27701 compliant shield', function () {
+runTest('Support view (isSupport: true) redacts clinical directives without a compliance claim', function () {
   const htmlSupport = reportsUI.renderKHealthRecommendationsAndNextSteps(mockKHealthRecord, { isSupport: true, language: 'ar' });
   assert(htmlSupport.indexOf('data-support-redacted="true"') !== -1, 'Must have data-support-redacted="true"');
   assert(htmlSupport.indexOf('khealth-support-redacted') !== -1, 'Must have .khealth-support-redacted');
   assert(htmlSupport.indexOf('Augmentin') === -1, 'Must NOT leak medication names in support mode');
-  assert(htmlSupport.indexOf('ISO 27701') !== -1, 'Must cite ISO 27701 compliance');
+  assert(htmlSupport.indexOf('HIPAA') === -1, 'Must not claim HIPAA compliance');
 
   const validation = reportsUI.validateKHealthRecommendations(htmlSupport);
   assert(validation.isValid === true, 'Redacted support view must be deemed valid');
@@ -247,7 +247,7 @@ runTest('Cross-platform simulation passes across Android, iOS, Windows Edge, and
 });
 
 // 16. Backend Standalone Report Integration (buildBackendKHealthSection)
-runTest('Backend standalone report engine builds valid K Health section with 4 pillars and emergency banner', function () {
+runTest('Backend standalone report engine builds valid HealthVibe section with 4 pillars and emergency banner', function () {
   const backendHtmlAr = reportGenService.buildBackendKHealthSection(mockKHealthRecord, false);
   assert(backendHtmlAr.indexOf('class="khealth-recommendations-card khealth-ar"') !== -1, 'Backend Arabic must have khealth-ar');
   assert(backendHtmlAr.indexOf('data-pillar="medication"') !== -1, 'Backend must contain medication pillar');
@@ -264,7 +264,7 @@ runTest('Backend standalone report engine builds valid K Health section with 4 p
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  K Health Test Execution Summary: ' + passedTests + ' / ' + totalTests + ' passed (' + Math.round((passedTests / totalTests) * 100) + '%)');
+console.log('  HealthVibe Test Execution Summary: ' + passedTests + ' / ' + totalTests + ' passed (' + Math.round((passedTests / totalTests) * 100) + '%)');
 console.log('-------------------------------------------------------------------------------\n');
 
 if (passedTests !== totalTests) {

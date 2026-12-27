@@ -75,7 +75,7 @@ var unassignedDoctor = {
 var supportUser = {
   uid: "usr_support_teladoc_01",
   role: "support",
-  name: "Teladoc Technical Support Agent",
+  name: "HealthVibe Technical Support Agent",
   isSupport: true
 };
 
@@ -139,8 +139,8 @@ function runTest(testName, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Teladoc Health™ Chronic & Surgical History — Privacy & Access Control Tests (14 Tests)");
-console.log(" Benchmark: Teladoc Health | Priority: P2 High Priority Backend/Security | Node v8.11.1");
+console.log(" HealthVibe Chronic & Surgical History — Privacy & Access Control Tests (14 Tests)");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority Backend/Security | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Reset stores and generate certified test report
@@ -150,7 +150,7 @@ var reportRef = genResult.report.reportRef;
 var reportId = genResult.report.id;
 
 // TEST 1: Owning patient can open report
-runTest("1. Owning patient can open certified report containing Teladoc chronic history (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe chronic history (200 OWNING_PATIENT_ACCESS)", function() {
   var res = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(res.success, true);
   assert.strictEqual(res.access.allowed, true);
@@ -164,7 +164,7 @@ runTest("1. Owning patient can open certified report containing Teladoc chronic 
 });
 
 // TEST 2: Owning patient can download report
-runTest("2. Owning patient can download certified Teladoc report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
   var res = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(res.success, true);
   assert.ok(res.payload, "Download payload must exist");

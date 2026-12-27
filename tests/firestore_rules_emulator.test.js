@@ -216,8 +216,28 @@ async function seed(env) {
       downloadURL: "emulator://doctor_applications/patient-a/app_patient-a/license.pdf"
     });
 
+    batch.set(adb.collection("appointments").doc("appt-cancel"), {
+      patientId: "patient-a", doctorId: "doctor-a", clinicId: "clinic-a", status: "confirmed", date: futureDate(5)
+    });
+    batch.set(adb.collection("users").doc("patient-linked"), user("patient-linked", { latestCaseId: "case-linked" }));
+    batch.set(adb.collection("cases").doc("case-linked"), caseDoc("patient-linked", "clinic-a", {
+      assignedDoctorId: "doctor-a"
+    }));
+    batch.set(adb.collection("patients").doc("patient-linked"), { bloodType: "O+" });
+    batch.set(adb.collection("medical_uploads").doc("upload-a"), { patientId: "patient-a", caseId: "case-a-assigned" });
+    batch.set(adb.collection("diabetes_records").doc("diabetes-a"), { patientId: "patient-a", doctorId: "doctor-a" });
+    batch.set(adb.collection("case_files").doc("file-a"), {
+      patientId: "patient-a", caseId: "case-a-assigned", scanStatus: "upload_pending", availability: "quarantined",
+      uploadStatus: "uploading", storagePath: "case_files/patient-a/case-a-assigned/file-a/scan.pdf"
+    });
+
     await batch.commit();
   });
+}
+
+/** YYYY-MM-DD, the given number of days from now. */
+function futureDate(days) {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 async function run(name, fn) {
@@ -378,6 +398,12 @@ async function run(name, fn) {
       }));
     });
 
+    await run("patients can send feedback about their visit", async () => {
+      await assertSucceeds(db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" })
+        .collection("feedbacks").doc("own-feedback")
+        .set({ userId: "patient-a", clinicId: "clinic-a", role: "patient", rating: 5, comment: "Clear explanation" }));
+    });
+
     await run("support role has no privileged clinical access", async () => {
       const supportDb = db(env, "support-a", { email_verified: true, role: "support", clinicId: "clinic-a" });
       await assertFails(supportDb.collection("cases").doc("case-a-assigned").get());
@@ -396,12 +422,100 @@ async function run(name, fn) {
       await assertFails(suspendedDb.collection("cases").doc("suspended-case").set(caseDoc("suspended-patient", "clinic-a")));
     });
 
+    const patientAuth = { email_verified: true, role: "patient", clinicId: "clinic-a" };
+    const doctorAuth = { email_verified: true, role: "doctor", verifiedDoctor: true };
+
+    await run("patients can request an appointment but cannot confirm one or book in the past", async () => {
+      const appointments = db(env, "patient-a", patientAuth).collection("appointments");
+      const request = { patientId: "patient-a", doctorId: "doctor-a", clinicId: "clinic-a", date: futureDate(3), status: "pending" };
+      await assertSucceeds(appointments.doc("request-ok").set(request));
+      await assertFails(appointments.doc("request-confirmed").set({ ...request, status: "confirmed" }));
+      await assertFails(appointments.doc("request-past").set({ ...request, date: "2020-01-01" }));
+      await assertFails(appointments.doc("request-no-date").set({ patientId: "patient-a", status: "pending" }));
+      await assertFails(appointments.doc("request-ok").update({ status: "confirmed" }));
+    });
+
+    await run("patients can move or cancel only their own appointment", async () => {
+      const own = db(env, "patient-a", patientAuth).collection("appointments").doc("appt-cancel");
+      await assertFails(own.update({ date: futureDate(8) })); // still 'confirmed' for the new date
+      await assertSucceeds(own.update({ date: futureDate(8), status: "pending" }));
+      await assertFails(own.update({ doctorId: "doctor-b" }));
+      const other = db(env, "patient-b", { ...patientAuth, clinicId: "clinic-b" }).collection("appointments").doc("appt-cancel");
+      await assertFails(other.update({ status: "cancelled" }));
+      await assertFails(other.delete());
+      await assertSucceeds(db(env, "doctor-a", doctorAuth).collection("appointments").doc("appt-cancel").update({ status: "confirmed" }));
+      await assertSucceeds(own.update({ status: "cancelled", cancelledAt: "now" }));
+      await assertSucceeds(own.delete());
+    });
+
+    await run("verified doctors open their own patients' records and nobody else's", async () => {
+      const assigned = db(env, "doctor-a", doctorAuth);
+      const other = db(env, "doctor-b", doctorAuth);
+      const unapproved = db(env, "doctor-unapproved", { email_verified: true, role: "doctor", verifiedDoctor: true });
+      for (const [collection, id] of [
+        ["patients", "patient-linked"], ["medical_uploads", "upload-a"], ["case_files", "file-a"], ["diabetes_records", "diabetes-a"]
+      ]) {
+        await assertSucceeds(assigned.collection(collection).doc(id).get());
+        await assertFails(other.collection(collection).doc(id).get());
+        await assertFails(unapproved.collection(collection).doc(id).get());
+      }
+    });
+
+    await run("the public clinic form accepts a complete small request and nothing else", async () => {
+      const leads = env.unauthenticatedContext().firestore().collection("clinic_leads");
+      const lead = {
+        leadId: "LEAD-MF3K2A9Z-AB12", clinicName: "Test clinic", contactName: "Test person", email: "clinic@example.com",
+        phone: "+20 100 000 0000", packageType: "pilot", specialty: "pulmonology", doctorCount: "1-5", city: "Cairo",
+        notes: "", licenseFileName: null, status: "pending_contact", source: "clinic_landing_client",
+        createdAt: new Date().toISOString()
+      };
+      await assertSucceeds(leads.doc(lead.leadId).set(lead));
+      await assertFails(leads.doc(lead.leadId).get());
+      await assertFails(leads.doc(lead.leadId).set({ ...lead, clinicName: "Changed" }));
+      const next = (fields) => ({ ...lead, leadId: "LEAD-MF3K2A9Z-CD34", ...fields });
+      await assertFails(leads.doc("LEAD-MF3K2A9Z-CD34").set(next({ notes: "x".repeat(200 * 1024) })));
+      await assertFails(leads.doc("LEAD-MF3K2A9Z-CD34").set(next({ junk: "x" })));
+      await assertFails(leads.doc("LEAD-MF3K2A9Z-CD34").set(next({ status: "approved" })));
+      await assertFails(leads.doc("random-id").set(next({ leadId: "random-id" })));
+    });
+
+    await run("report files open only for the patient and the doctor on the report", async () => {
+      const path = "reports/approved-a/report.pdf";
+      await env.withSecurityRulesDisabled(async (server) => {
+        await server.firestore().collection("reports").doc("approved-a").update({ doctorId: "doctor-a" });
+        await server.storage(`gs://${STORAGE_BUCKET}`).ref(path).put(Buffer.from("%PDF-"), { contentType: "application/pdf" });
+      });
+      await assertSucceeds(bucket(env, "patient-a", patientAuth).ref(path).getMetadata());
+      await assertSucceeds(bucket(env, "doctor-a", doctorAuth).ref(path).getMetadata());
+      await assertFails(bucket(env, "patient-b", patientAuth).ref(path).getMetadata());
+      await assertFails(bucket(env, "doctor-b", doctorAuth).ref(path).getMetadata());
+    });
+
+    await run("case files open only after the server has inspected them", async () => {
+      const path = "case_files/patient-a/case-a-assigned/file-a/scan.pdf";
+      const own = bucket(env, "patient-a", patientAuth).ref(path);
+      await assertFails(own.put(Buffer.from("%PDF-"), {
+        contentType: "application/pdf", customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" }
+      }));
+      await assertSucceeds(own.put(Buffer.from("%PDF-"), { contentType: "application/pdf" }));
+      await assertFails(own.getMetadata());
+      await env.withSecurityRulesDisabled((server) => server.storage(`gs://${STORAGE_BUCKET}`).ref(path)
+        .updateMetadata({ customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" } }));
+      await assertSucceeds(own.getMetadata());
+      await assertSucceeds(bucket(env, "doctor-a", doctorAuth).ref(path).getMetadata());
+      await assertFails(bucket(env, "doctor-b", doctorAuth).ref(path).getMetadata());
+      await assertFails(bucket(env, "patient-b", patientAuth).ref(path).getMetadata());
+    });
+
     await run("doctor application files enforce owner, admin clinic, type, and suspended checks", async () => {
       const ownerStorage = bucket(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
       const pathOk = "doctor_applications/patient-a/app_patient-a/license.pdf";
       const fileRef = ownerStorage.ref(pathOk);
 
-      await assertSucceeds(fileRef.put(Buffer.from("valid"), { contentType: "application/pdf" }));
+      await assertSucceeds(fileRef.put(Buffer.from("valid"), {
+        contentType: "application/pdf",
+        customMetadata: { appId: "app_patient-a", userId: "patient-a" }
+      }));
       await assertSucceeds(fileRef.getMetadata());
 
       const otherStorage = bucket(env, "patient-b", { email_verified: true, role: "patient", clinicId: "clinic-b" });
@@ -414,6 +528,13 @@ async function run(name, fn) {
         role: "clinic_admin",
         clinicId: "clinic-a"
       });
+      // Reviewers see the file only after the server has checked its real type.
+      await assertFails(clinicAdminStorage.ref(pathOk).getMetadata());
+      await assertFails(fileRef.updateMetadata({
+        customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" }
+      }));
+      await env.withSecurityRulesDisabled((server) => server.storage(`gs://${STORAGE_BUCKET}`).ref(pathOk)
+        .updateMetadata({ customMetadata: { actualMimeValidated: "true", detectedMimeType: "application/pdf" } }));
       await assertSucceeds(clinicAdminStorage.ref(pathOk).getMetadata());
 
       const suspendedAdminStorage = bucket(env, "suspended-admin", {

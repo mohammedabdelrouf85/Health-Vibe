@@ -132,7 +132,7 @@ const i18n = require('../app/i18n');
 
 console.log('================================================================================');
 console.log('🩺 HEALTH VIBE AI: DOCTOR RECOMMEND FOLLOW-UP QA, SECURITY & RESEARCH SUITE');
-console.log('   Doctolib Interactive Scheduling, Patient Isolation, RBAC & Audit Trails');
+console.log('   HealthVibe Interactive Scheduling, Patient Isolation, RBAC & Audit Trails');
 console.log('================================================================================\n');
 
 // Mock In-Memory Firestore Database
@@ -324,7 +324,7 @@ const nurseUser = {
   // ===========================================================================
   // SECTION 1: MEDICAL RESEARCH & REAL-WORLD CLINICAL SCENARIOS (DOCTOLIB)
   // ===========================================================================
-  console.log('▶ SECTION 1: Medical Research & Clinical Guideline Scenarios (Doctolib Model)\n');
+  console.log('▶ SECTION 1: Medical Research & Clinical Guideline Scenarios (HealthVibe Model)\n');
 
   const db = new MockFirestoreDb();
 
@@ -628,7 +628,7 @@ const nurseUser = {
     }
   );
   markPassed(
-    'Security 2C: Unassigned Doctor Blocked from Doctolib Calendar Booking',
+    'Security 2C: Unassigned Doctor Blocked from HealthVibe Calendar Booking',
     'Slot tampering and unassigned calendar mutation prevented'
   );
 
@@ -931,7 +931,7 @@ const nurseUser = {
   // ===========================================================================
   // SECTION 5: DOCTOLIB CALENDAR SYNCHRONIZATION & BOOKING INTEGRATION
   // ===========================================================================
-  console.log('▶ SECTION 5: Doctolib Calendar Synchronization & Slot Allocation\n');
+  console.log('▶ SECTION 5: HealthVibe Calendar Synchronization & Slot Allocation\n');
 
   // Test 5A: 1-Click Calendar Booking for Recommended Follow-up Plan
   const syncRes = await doctorFollowUpService.syncFollowUpWithCalendar(
@@ -964,7 +964,7 @@ const nurseUser = {
   assert.strictEqual(linkedAppt.patientName, 'Ahmed Mahmoud');
   assert.strictEqual(linkedAppt.clinicId, 'clinic_cairo_central');
   markPassed(
-    'Doctolib 5A: 1-Click Calendar Slot Synchronization',
+    'HealthVibe 5A: 1-Click Calendar Slot Synchronization',
     `Appointment ${syncRes.appointmentId} confirmed and linked to Case ${caseId1}`
   );
 
@@ -997,7 +997,7 @@ const nurseUser = {
     }
   );
   markPassed(
-    'Doctolib 5B: Guard Against Syncing Unplanned Cases',
+    'HealthVibe 5B: Guard Against Syncing Unplanned Cases',
     '400 FOLLOW_UP_PLAN_MISSING strictly enforced\n'
   );
 
@@ -1058,7 +1058,7 @@ const nurseUser = {
   // ===========================================================================
   // SECTION 7: FRONTEND UI HELPERS, 1-CLICK NAVIGATION & BILINGUAL LOCALISATION
   // ===========================================================================
-  console.log('▶ SECTION 7: Frontend UI Helpers, Doctolib 1-Click Sync & Bilingual Parity\n');
+  console.log('▶ SECTION 7: Frontend UI Helpers, HealthVibe 1-Click Sync & Bilingual Parity\n');
 
   // Test 7A: UI Preset Catalog Parity with Backend
   assert.ok(Array.isArray(DoctorUI.FOLLOW_UP_WINDOWS), 'DoctorUI.FOLLOW_UP_WINDOWS must be an array');
@@ -1094,7 +1094,7 @@ const nurseUser = {
   assert.strictEqual(global._lastApptType, 'video', 'Appointment type must match consultation mode');
   assert.ok(mockNotesInput.value.includes('Evaluate antibiotic response.'), 'Mock notes input must include clinical instructions');
   markPassed(
-    'UI 7B: Doctolib 1-Click Booking Transition Helper',
+    'UI 7B: HealthVibe 1-Click Booking Transition Helper',
     'Sets active date, matches consultation mode, pre-fills clinical directives'
   );
 

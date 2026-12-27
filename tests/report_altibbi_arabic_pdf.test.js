@@ -59,7 +59,7 @@ var sampleAltibbiCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Altibbi™ Arabic RTL Medical PDF Report & Clinical Table - Test Suite ");
+console.log(" HealthVibe Arabic RTL Medical PDF Report & Clinical Table - Test Suite ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -83,7 +83,7 @@ function runTest(id, name, category, fn) {
 // ---------------------------------------------------------------------------
 // TEST 1: ReportsUI Module Exports
 // ---------------------------------------------------------------------------
-runTest("ALTIBBI-PDF-01", "ReportsUI module exports all 4 Altibbi functions", "Module Exports", function () {
+runTest("ALTIBBI-PDF-01", "ReportsUI module exports all 4 HealthVibe functions", "Module Exports", function () {
   assert.strictEqual(typeof reportsUI.formatAltibbiArabicReportData, "function", "formatAltibbiArabicReportData must be a function");
   assert.strictEqual(typeof reportsUI.renderAltibbiArabicPdfLayout, "function", "renderAltibbiArabicPdfLayout must be a function");
   assert.strictEqual(typeof reportsUI.validateAltibbiArabicPdfLayout, "function", "validateAltibbiArabicPdfLayout must be a function");
@@ -105,13 +105,13 @@ runTest("ALTIBBI-PDF-02", "Strictly enforces dir='rtl', lang='ar', and .altibbi-
 // ---------------------------------------------------------------------------
 // TEST 3: Altibbi Clinical Governance Badge
 // ---------------------------------------------------------------------------
-runTest("ALTIBBI-PDF-03", "Contains signature Altibbi Clinical Governance badge", "Clinical Governance", function () {
+runTest("ALTIBBI-PDF-03", "Contains signature HealthVibe Clinical Governance badge", "Clinical Governance", function () {
   var htmlAr = reportsUI.renderAltibbiArabicPdfLayout(sampleAltibbiCase, { isEn: false });
-  assert.ok(htmlAr.indexOf("اعتماد الطبي (Altibbi™)") !== -1, "Arabic layout must mention Altibbi Arabic certification");
+  assert.ok(htmlAr.indexOf("HealthVibe") !== -1, "Arabic layout must mention HealthVibe Arabic certification");
   assert.ok(htmlAr.indexOf("altibbi-rtl-governance-banner") !== -1, "Must contain .altibbi-rtl-governance-banner");
 
   var htmlEn = reportsUI.renderAltibbiArabicPdfLayout(sampleAltibbiCase, { isEn: true });
-  assert.ok(htmlEn.indexOf("Altibbi™ Certified Arabic RTL Medical PDF Standard") !== -1, "English layout must mention Altibbi standard");
+  assert.ok(htmlEn.indexOf("Arabic report") !== -1, "English layout must mention HealthVibe standard");
 });
 
 // ---------------------------------------------------------------------------

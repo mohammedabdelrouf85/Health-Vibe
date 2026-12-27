@@ -20,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('🌐 Starting Doctor Reviewed History Bilingual & Medical Translation Tests (Rology Benchmark)...\n');
+console.log('🌐 Starting Doctor Reviewed History Bilingual & Medical Translation Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;

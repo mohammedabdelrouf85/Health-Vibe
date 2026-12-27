@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amwell™ Converge Cloud Archival — Backend Generation Test Runner</title>
+  <title>HealthVibe Cloud Archival — Backend Generation Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -161,15 +161,15 @@
   <div class="header-card">
     <h1>
       <span>⚙️</span>
-      <span>Amwell™ Converge Cloud Archival — Backend Generation & Dual-Table Linking Runner</span>
+      <span>HealthVibe Cloud Archival — Backend Generation & Dual-Table Linking Runner</span>
     </h1>
     <p>
-      محاكاة واختبار الربط الخلفي لتخزين التقارير المعتمدة في المستودع السحابي WORM، وحمايتها ضد الحذف العرضي (Accidental Deletion Protection) عبر جداول <code>reports</code> و <code>patient_history</code>.
+      محاكاة واختبار الربط الخلفي لتخزين التقارير المعتمدة في المستودع السحابي read-only، وحمايتها ضد الحذف العرضي (Accidental Deletion Protection) عبر جداول <code>reports</code> و <code>patient_history</code>.
     </p>
 
     <div class="test-grid">
       <div class="test-pill">✓ AMW-BE-01: Module Exports Verification</div>
-      <div class="test-pill">✓ AMW-BE-02: WORM Record with SHA-256 & 10Y Retention</div>
+      <div class="test-pill">✓ AMW-BE-02: read-only Record with SHA-256 & 10Y Retention</div>
       <div class="test-pill">✓ AMW-BE-03: Dual-Table Linking (reports & patient_history)</div>
       <div class="test-pill">✓ AMW-BE-04: Accidental Deletion Blocked (423 Locked)</div>
       <div class="test-pill">✓ AMW-BE-05: archiveReportWithAmwellProtection Integration</div>
@@ -190,7 +190,7 @@
       <span class="audit-score">100% (جاهز ومفعل بالكامل)</span>
     </div>
     <div style="font-size: 0.82rem; color: #0077c8;">
-      Dual-Table Synchronized • WORM Policy Active • HTTP 423 Deletion Shield • SHA-256 Verified
+      Dual-Table Synchronized • read-only Policy Active • HTTP 423 Deletion Shield • SHA-256 Verified
     </div>
   </div>
 
@@ -222,7 +222,7 @@
       patientName: "د. سارة إبراهيم الشناوي",
       patientNameEn: "Sarah Jenkins, PhD",
       patientMrn: "HV-AMW-9921-X",
-      cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare Dual-Zone",
+      cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare Dual-Zone",
       primaryRegion: "eu-central-1 (Frankfurt Enterprise Vault)",
       replicaRegion: "ch-zurich-1 (Swiss Disaster Recovery Zone)",
       cloudObjectId: "amwell-worm-archive/records/2026/HV-AMW-9921-X/REP-2026-9921.worm.enc",
@@ -249,7 +249,7 @@
 
     function testGenerateReport() {
       var badge = document.getElementById('operationStatus');
-      badge.textContent = '✓ تم توليد التقرير وربطه بجدول reports و patient_history مع قفل WORM';
+      badge.textContent = '✓ تم توليد التقرير وربطه بجدول reports و patient_history مع قفل read-only';
       badge.style.color = '#059669';
       renderView();
     }

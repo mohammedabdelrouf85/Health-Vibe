@@ -23,7 +23,7 @@ var fs = require('fs');
 
 console.log('================================================================================');
 console.log('🌐 HEALTH VIBE AI: DOCTOR BRANCHES BILINGUAL & BIDIRECTIONAL TEST SUITE');
-console.log('   Vezeeta Benchmark | Clinical English UI & Bilingual Patient Directives');
+console.log('   HealthVibe Benchmark | Clinical English UI & Bilingual Patient Directives');
 console.log('================================================================================\n');
 
 // Mock Browser Environment
@@ -174,6 +174,7 @@ vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 
 var DoctorUI = doctorUiContext.module.exports || doctorUiContext.window.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 var i18n = HealthVibesI18n;
 
 var testsPassed = 0;

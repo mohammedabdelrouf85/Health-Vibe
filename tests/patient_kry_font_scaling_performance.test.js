@@ -153,7 +153,7 @@ runTest("KRY-FSC-PRF-12: Continuous stress load test (500 full render + audit cy
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Kry Font Scaling Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Font Scaling Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

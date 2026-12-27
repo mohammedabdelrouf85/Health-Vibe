@@ -15,7 +15,7 @@ var ReportsUI = require("../app/modules/reports/reports-ui.js");
 var i18nModule = require("../app/i18n.js");
 
 console.log("\n===============================================================================");
-console.log("  Ada Health Report Header Bilingual & Typographic Rendering Test Suite");
+console.log("  HealthVibe Report Header Bilingual & Typographic Rendering Test Suite");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -121,14 +121,14 @@ runTest(7, "Includes interactive bilingual switcher buttons and switchReportLang
 // TEST 8: Authority Branding & Ada Health Standard Parity
 runTest(8, "Provides official bilingual branding and Ada standard governance badge in both languages", function () {
   var htmlAr = ReportsUI.renderReportHeader(sampleRecord, { isEn: false });
-  assert.ok(htmlAr.indexOf("هيلث فايب للذكاء الاصطناعي™") !== -1, "Must render Arabic platform name");
+  assert.ok(htmlAr.indexOf("هيلث فايب للذكاء الاصطناعي") !== -1, "Must render Arabic platform name");
   assert.ok(htmlAr.indexOf("منظومة دعم القرار السريري والذكاء الاصطناعي التنفسي") !== -1, "Must render Arabic tagline");
-  assert.ok(htmlAr.indexOf("معايير أدا هيلث (Ada Health) السريرية • ISO 13485 / HIPAA") !== -1, "Must render Arabic Ada standard ribbon");
+  assert.ok(htmlAr.indexOf("تقرير سريري من هيلث فايب") !== -1, "Must render Arabic Ada standard ribbon");
 
   var htmlEn = ReportsUI.renderReportHeader(sampleRecord, { isEn: true });
-  assert.ok(htmlEn.indexOf("HealthVibe AI™") !== -1, "Must render English platform name");
+  assert.ok(htmlEn.indexOf("HealthVibe AI") !== -1, "Must render English platform name");
   assert.ok(htmlEn.indexOf("Next-Gen Clinical Decision Support & Respiratory Intelligence") !== -1, "Must render English tagline");
-  assert.ok(htmlEn.indexOf("Ada Health Clinical Standard • ISO 13485 / HIPAA") !== -1, "Must render English Ada standard ribbon");
+  assert.ok(htmlEn.indexOf("HealthVibe clinical report") !== -1, "Must render English Ada standard ribbon");
 });
 
 // TEST 9: Print Media Bilingual Rules in Stylesheet

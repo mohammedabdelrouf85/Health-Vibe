@@ -95,7 +95,7 @@ runTest("KH-VOI-BIL-07: Zero raw placeholders, undefined, NaN, or [object Object
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  K Health Voice Input Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Voice Input Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

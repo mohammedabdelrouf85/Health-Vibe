@@ -1,0 +1,141 @@
+{
+  "active_production_version": "resp_rf_v1.0.2",
+  "candidate_version": "resp_rf_v2.0.0",
+  "reproducibility": {
+    "random_seed": 42,
+    "lock_file": "requirements.txt",
+    "determinism_policy": "Strict zero-variance output across repeated patient evaluations",
+    "pinned_libraries": {
+      "numpy": "1.26.4",
+      "scipy": "1.13.1",
+      "scikit-learn": "1.4.2",
+      "pandas": "2.2.2",
+      "joblib": "1.4.0",
+      "threadpoolctl": "3.5.0",
+      "pytest": "8.1.1"
+    }
+  },
+  "models": {
+    "resp_rf_v1.0.2": {
+      "model_id": "resp_rf_v1.0.2",
+      "model_type": "RandomForestClassifier",
+      "specialty": "Pulmonology / Respiratory Triage",
+      "release_date": "2026-09-15T00:00:00Z",
+      "reproducibility": {
+        "random_seed": 42,
+        "is_deterministic": true,
+        "feature_digest_algorithm": "SHA-256"
+      },
+      "hyperparameters": {
+        "n_estimators": 100,
+        "max_depth": 12,
+        "min_samples_split": 4,
+        "min_samples_leaf": 2,
+        "class_weight": "balanced_subsample",
+        "random_state": 42
+      },
+      "validation_metrics": {
+        "status": "withdrawn",
+        "note": "Earlier published figures had no supporting data or training code and were withdrawn on 2026-12-22. See MODEL_CARD.md."
+      },
+      "features": [
+        "age",
+        "oxygen_saturation",
+        "respiratory_rate",
+        "systolic_bp",
+        "diastolic_bp",
+        "temperature_c",
+        "dyspnea_severity",
+        "cough_duration_days",
+        "hemoptysis_flag",
+        "chest_pain_flag",
+        "smoking_pack_years",
+        "chronic_asthma_history",
+        "chronic_copd_history",
+        "allergy_history"
+      ],
+      "risk_classes": [
+        "LOW_RISK",
+        "MODERATE_RISK",
+        "HIGH_RISK",
+        "EMERGENCY"
+      ],
+      "sha256": "4b92b67812c3498e7df5692019b8849c3029177a667b2d589e4726f98276f55e",
+      "clinically_validated": false
+    },
+    "resp_rf_v1.0.3": {
+      "model_id": "resp_rf_v1.0.3",
+      "model_type": "RandomForestClassifier_Calibrated",
+      "specialty": "Pulmonology / Multi-Specialty Staging",
+      "release_date": "2026-10-15T00:00:00Z",
+      "status": "staging_evaluation",
+      "reproducibility": {
+        "random_seed": 42,
+        "is_deterministic": true,
+        "feature_digest_algorithm": "SHA-256"
+      },
+      "hyperparameters": {
+        "n_estimators": 150,
+        "max_depth": 14,
+        "min_samples_split": 3,
+        "min_samples_leaf": 2,
+        "class_weight": "balanced_subsample",
+        "random_state": 42
+      },
+      "validation_metrics": {
+        "status": "withdrawn",
+        "note": "Earlier published figures had no supporting data or training code and were withdrawn on 2026-12-22. See MODEL_CARD.md."
+      },
+      "features": [
+        "age",
+        "oxygen_saturation",
+        "respiratory_rate",
+        "systolic_bp",
+        "diastolic_bp",
+        "temperature_c",
+        "dyspnea_severity",
+        "cough_duration_days",
+        "hemoptysis_flag",
+        "chest_pain_flag",
+        "smoking_pack_years",
+        "chronic_asthma_history",
+        "chronic_copd_history",
+        "allergy_history",
+        "bmi",
+        "fasting_blood_glucose"
+      ],
+      "risk_classes": [
+        "LOW_RISK",
+        "MODERATE_RISK",
+        "HIGH_RISK",
+        "EMERGENCY"
+      ],
+      "sha256": "9a18274f83726194b837264810294827c8192837461928374619283746192837",
+      "clinically_validated": false
+    },
+    "resp_rf_v2.0.0": {
+      "model_id": "resp_rf_v2.0.0",
+      "model_type": "Random Forest",
+      "status": "doctor_support_only",
+      "clinically_validated": false,
+      "reproducibility": {
+        "random_seed": 42,
+        "is_deterministic": true,
+        "feature_digest_algorithm": "SHA-256"
+      },
+      "validation_metrics": {
+        "data": "synthetic",
+        "test_n": 23,
+        "sensitivity": 1.0,
+        "sensitivity_ci95": [
+          0.741,
+          1
+        ],
+        "specificity": 1.0,
+        "auroc": 1.0,
+        "macro_f1": 0.7778
+      },
+      "source": "ml_models/artifacts/manifest.json"
+    }
+  }
+}

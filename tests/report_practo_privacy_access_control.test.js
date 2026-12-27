@@ -74,14 +74,14 @@ var supportUser = {
   uid: "sup_tech_prac_55",
   role: "support",
   isSupport: true,
-  name: "Practo Technical Support Specialist"
+  name: "HealthVibe Technical Support Specialist"
 };
 
 var adminUser = {
   uid: "adm_prac_compliance_01",
   role: "admin",
   isAdmin: true,
-  name: "Chief Privacy & ISO 27001 Compliance Officer"
+  name: "Chief Privacy & internal privacy checklist Compliance Officer"
 };
 
 var caseData = {
@@ -159,7 +159,7 @@ function runTest(testName, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Practo Ray™ Chronic Medications — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Chronic Medications — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 // Setup: Generate a certified report containing Practo Ray medications
@@ -173,7 +173,7 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing Practo Ray medications ledger (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe medications ledger (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
@@ -181,7 +181,7 @@ runTest("1. Owning patient can open certified report containing Practo Ray medic
   assert.strictEqual(openRes.access.code, "OWNING_PATIENT_ACCESS");
 
   var meds = openRes.report.practoMedications;
-  assert.ok(meds, "Practo Ray medications ledger must exist on opened report");
+  assert.ok(meds, "HealthVibe medications ledger must exist on opened report");
   assert.strictEqual(meds.patientName, owningPatient.name);
   assert.strictEqual(meds.patientMrn, owningPatient.mrn);
   assert.ok(Array.isArray(meds.medications), "Medications must be an array");
@@ -190,11 +190,11 @@ runTest("1. Owning patient can open certified report containing Practo Ray medic
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified Practo Ray medications report (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe medications report (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("practo-medications-section") !== -1, "Payload must contain .practo-medications-section");
-  assert.ok(downRes.payload.indexOf("Practo Ray") !== -1, "Payload must contain Practo Ray brand title");
+  assert.ok(downRes.payload.indexOf("HealthVibe") !== -1, "Payload must contain HealthVibe brand title");
   assert.ok(downRes.payload.indexOf(reportRef) !== -1, "Payload must contain reportRef");
 });
 
@@ -366,7 +366,7 @@ runTest("11. Security audit trail records access and download events (PRACTO_REP
             l.eventType === "PRACTO_REPORT_ACCESS_GRANTED" || l.eventType === "PRACTO_REPORT_DOWNLOAD_GRANTED") &&
            (l.reportRef === reportRef || l.targetRef === reportRef);
   });
-  assert.ok(grantLogs.length >= 1, "Must record Practo grant security events");
+  assert.ok(grantLogs.length >= 1, "Must record HealthVibe grant security events");
 });
 
 // TEST 12: Security audit trail records denial events
@@ -382,7 +382,7 @@ runTest("12. Security audit trail records denial events (PRACTO_REPORT_ACCESS_DE
             l.eventType === "PRACTO_REPORT_ACCESS_DENIED" || l.eventType === "PRACTO_REPORT_DOWNLOAD_DENIED") &&
            (l.reportRef === reportRef || l.targetRef === reportRef);
   });
-  assert.ok(deniedLogs.length >= 2, "Must record Practo denial security events");
+  assert.ok(deniedLogs.length >= 2, "Must record HealthVibe denial security events");
 });
 
 // TEST 13: Cryptographic checksum validation

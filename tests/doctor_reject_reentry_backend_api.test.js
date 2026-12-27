@@ -564,14 +564,36 @@ const superAdminProfile = {
       /must be at least 10 characters/
     );
 
-    // Successful standalone execution
-    const res = await DoctorService.rejectOrRequestReentry({
-      caseId: 'CASE-CLIENT-TEST',
-      mode: 'reentry',
-      reasonCategory: 'INCOMPLETE_MEASUREMENTS',
-      requiredFields: ['spo2', 'temperature'],
-      doctorNote: 'Please re-measure temperature and SpO2 with resting protocol.'
-    });
+    // The request reaches the server; success comes from the server's answer only.
+    const realFetch = global.fetch;
+    let sent = null;
+    global.fetch = async (url, init) => {
+      sent = { url, method: init.method, body: JSON.parse(init.body) };
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          success: true,
+          mode: sent.body.mode,
+          targetStatus: 'more_info_requested',
+          reentryRecord: { reasonCategory: sent.body.reasonCategory, requiredFields: sent.body.requiredFields }
+        })
+      };
+    };
+    let res;
+    try {
+      res = await DoctorService.rejectOrRequestReentry({
+        caseId: 'CASE-CLIENT-TEST',
+        mode: 'reentry',
+        reasonCategory: 'INCOMPLETE_MEASUREMENTS',
+        requiredFields: ['spo2', 'temperature'],
+        doctorNote: 'Please re-measure temperature and SpO2 with resting protocol.'
+      });
+    } finally {
+      global.fetch = realFetch;
+    }
+    assert.strictEqual(sent.url, '/api/cases/CASE-CLIENT-TEST/reject-reentry');
+    assert.strictEqual(sent.method, 'POST');
 
     assert.strictEqual(res.success, true);
     assert.strictEqual(res.mode, 'reentry');

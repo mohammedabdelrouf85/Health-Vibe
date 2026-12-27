@@ -24,7 +24,7 @@ var doctorHighRiskService = require('../backend/doctor-high-risk-service');
 
 console.log('================================================================================');
 console.log('🛡️ HEALTH VIBE AI: DOCTOR HIGH-RISK BACKEND & SECURITY TEST SUITE');
-console.log('   NuvoAir Benchmark | Verified Doctor Authorization & Audit Non-Repudiation');
+console.log('   HealthVibe Benchmark | Verified Doctor Authorization & Audit Non-Repudiation');
 console.log('================================================================================\n');
 
 var testsPassed = 0;
@@ -55,8 +55,8 @@ var mockAuditService = {
 };
 
 // ── Test 1: Service Initialization & Default Emergency Cases ────────────────
-runTest('Backend Service Initialization & NuvoAir Default Emergency Cases', function() {
-  doctorHighRiskService.resetStore();
+runTest('Backend Service Initialization & HealthVibe Default Emergency Cases', function() {
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
 
   var doctorId = 'dr_sarah_cleopatra';
   var data = doctorHighRiskService.getDoctorHighRiskAlerts(doctorId);
@@ -81,7 +81,7 @@ runTest('Backend Service Initialization & NuvoAir Default Emergency Cases', func
   assert(case2.vitals.spO2 < 88);
 
   // Settings
-  assert.strictEqual(data.settings.emailNotifications, true);
+  assert.strictEqual(data.settings.emailNotifications, false);
   assert.strictEqual(data.settings.soundAlarm, true);
   assert.strictEqual(data.settings.visualPulse, true);
   assert.strictEqual(data.settings.alertThresholdSpO2, 88);
@@ -89,7 +89,7 @@ runTest('Backend Service Initialization & NuvoAir Default Emergency Cases', func
 
 // ── Test 2: Emergency Case Ingestion & Critical Hypoxemia Detection ─────────
 runTest('Emergency Case Ingestion & Critical Hypoxemia Auto-Detection (SpO2 < 88%)', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_cleopatra';
 
   // Ingest critical case with SpO2 = 81%
@@ -114,9 +114,8 @@ runTest('Emergency Case Ingestion & Critical Hypoxemia Auto-Detection (SpO2 < 88
   assert(res.alert, 'Must return created alert');
   assert.strictEqual(res.alert.mrn, 'MRN-NUVO-9902');
   assert.strictEqual(res.alert.triageLevel, 'red', 'SpO2 81% must trigger red triage level automatically');
-  assert.strictEqual(res.emailDispatched, true, 'Emergency email alert must be dispatched');
-  assert.strictEqual(res.alert.emailSentTo, 'dr.sarah@cleopatra-hospitals.com');
-  assert(res.alert.emailSentAt, 'emailSentAt timestamp must be recorded');
+  assert.strictEqual(res.emailDispatched, false, 'No e-mail is reported as sent without a mail provider');
+  assert(!res.alert.emailSentTo && !res.alert.emailSentAt);
 
   // Verify list count updated
   var list = doctorHighRiskService.getDoctorHighRiskAlerts(doctorId);
@@ -133,7 +132,7 @@ runTest('Emergency Case Ingestion & Critical Hypoxemia Auto-Detection (SpO2 < 88
 
 // ── Test 3: 1-Tap Clinical Acknowledgment & Doctor Session State Update ───────
 runTest('1-Tap Clinical Acknowledgment & Doctor Session State Update', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_cleopatra';
   var doctorUser = { name: 'Dr. Sarah Mahmoud', email: 'dr.sarah@cleopatra-hospitals.com' };
 
@@ -165,34 +164,34 @@ runTest('1-Tap Clinical Acknowledgment & Doctor Session State Update', function(
 });
 
 // ── Test 4: NuvoAir 1-Click Clinical Directives Execution ────────────────────
-runTest('NuvoAir 1-Click Clinical Directives Execution (O2, Nebulizer, ICU Escalation, Exam)', function() {
-  doctorHighRiskService.resetStore();
+runTest('HealthVibe 1-Click Clinical Directives Execution (O2, Nebulizer, ICU Escalation, Exam)', function() {
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_cleopatra';
   var doctorUser = { name: 'Dr. Sarah Mahmoud' };
 
   // 1. High-Flow O2 Protocol
   var o2Res = doctorHighRiskService.executeTriageAction(doctorId, 'alert_hr_201', 'o2_protocol', 'Immediate Venturi mask 60%', doctorUser);
   assert.strictEqual(o2Res.alert.triageActionTaken, 'o2_protocol');
-  assert.strictEqual(o2Res.directiveSummary.order, 'HIGH_FLOW_VENTURI_O2_TARGET_94_PERCENT');
-  assert(o2Res.directiveSummary.protocolToken.indexOf('NRB-O2-') === 0);
+  assert.strictEqual(o2Res.directiveSummary.status, 'RECORDED_NOT_DELIVERED');
+  assert.strictEqual(o2Res.directiveSummary.order, undefined, 'No order is invented');
   assert.strictEqual(o2Res.alert.acknowledged, true);
 
   // 2. Nebulizer & Steroids
   var nebRes = doctorHighRiskService.executeTriageAction(doctorId, 'alert_hr_201', 'nebulizer', 'Salbutamol + IV Methylprednisolone', doctorUser);
   assert.strictEqual(nebRes.alert.triageActionTaken, 'nebulizer');
-  assert(Array.isArray(nebRes.directiveSummary.medications));
-  assert(nebRes.directiveSummary.orderId.indexOf('RX-STAT-') === 0);
+  assert.strictEqual(nebRes.directiveSummary.medications, undefined, 'No medicine or dose is chosen automatically');
+  assert.strictEqual(nebRes.directiveSummary.orderId, undefined);
 
   // 3. ICU / RRT Escalation
   var icuRes = doctorHighRiskService.executeTriageAction(doctorId, 'alert_hr_202', 'escalate_icu', 'Severe impending resp failure', doctorUser);
   assert.strictEqual(icuRes.alert.triageActionTaken, 'escalate_icu');
-  assert.strictEqual(icuRes.directiveSummary.icuEscalationLevel, 'RESUSCITATION_LEVEL_1');
-  assert(icuRes.directiveSummary.rrtPageToken.indexOf('RRT-DISPATCH-') === 0);
+  assert.strictEqual(icuRes.delivered, false, 'The ICU is not reported as called');
+  assert.strictEqual(icuRes.directiveSummary.rrtPageToken, undefined);
 
   // 4. Start Direct Exam
   var examRes = doctorHighRiskService.executeTriageAction(doctorId, 'alert_hr_202', 'exam', 'Commencing immediate bedside exam', doctorUser);
   assert.strictEqual(examRes.alert.triageActionTaken, 'exam');
-  assert.strictEqual(examRes.directiveSummary.worklistStatus, 'IN_CONSULTATION');
+  assert.strictEqual(examRes.directiveSummary.actionType, 'exam');
 
   // Invalid action rejection
   assert.throws(function() {
@@ -204,20 +203,17 @@ runTest('NuvoAir 1-Click Clinical Directives Execution (O2, Nebulizer, ICU Escal
 
 // ── Test 5: Verified Physician Email Dispatch & Clinical Content ─────────────
 runTest('Verified Physician Email Dispatch & Clinical Content Rendering', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_cleopatra';
 
   var emailRes = doctorHighRiskService.dispatchUrgentEmail(doctorId, 'alert_hr_201', 'dr.sarah@cleopatra-hospitals.com');
-  assert.strictEqual(emailRes.success, true);
-  assert.strictEqual(emailRes.emailSentTo, 'dr.sarah@cleopatra-hospitals.com');
-  assert(emailRes.emailSentAt);
-  assert(emailRes.subject.indexOf('[URGENT] High-Risk Critical Patient Arrival') !== -1);
-  assert(emailRes.subject.indexOf('SpO2 84%') !== -1);
+  assert.strictEqual(emailRes.success, false);
+  assert(!emailRes.emailSentTo && !emailRes.emailSentAt, 'Nothing was sent');
+  assert.strictEqual(emailRes.error, 'EMAIL_CHANNEL_NOT_CONNECTED');
 
   // Preview audit copy
   var preview = doctorHighRiskService.getHighRiskEmailAuditPreview(doctorId, 'alert_hr_201');
-  assert(preview.headers.from.indexOf('nuvoair-alerts@healthvibe.ai') !== -1);
-  assert(preview.headers.to.indexOf('dr.sarah@cleopatra-hospitals.com') !== -1);
+  assert.strictEqual(preview.headers.from, undefined, 'No invented sender address');
   assert.strictEqual(preview.patientSnapshot.patientName, 'Ahmed Mahmoud Kamal');
   assert.strictEqual(preview.patientSnapshot.vitals.spO2, 84);
   assert(preview.deepLinkUrl.indexOf('caseId=') !== -1);
@@ -225,11 +221,11 @@ runTest('Verified Physician Email Dispatch & Clinical Content Rendering', functi
 
 // ── Test 6: Notification Preferences Retrieval & Safe Updates ────────────────
 runTest('Notification Preferences Retrieval & Safe Parameter Updates', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_cleopatra';
 
   var initialSettings = doctorHighRiskService.getHighRiskSettings(doctorId);
-  assert.strictEqual(initialSettings.emailNotifications, true);
+  assert.strictEqual(initialSettings.emailNotifications, false);
   assert.strictEqual(initialSettings.soundAlarm, true);
 
   // Update preferences
@@ -340,7 +336,7 @@ runTest('Medical Audit Log Integrity (DOCTOR_HIGH_RISK_* Non-Repudiation)', func
 
 // ── Test 10: High-Volume Concurrency & Performance SLA (< 10ms SLA) ──────────
 runTest('High-Volume Concurrency & Performance SLA (< 10ms per transition)', function() {
-  doctorHighRiskService.resetStore();
+  doctorHighRiskService.resetStore(require('./fixtures/doctor-demo-data').BACKEND_ALERTS);
   var doctorId = 'dr_sarah_benchmark';
   var iterations = 3000;
 
@@ -359,5 +355,5 @@ runTest('High-Volume Concurrency & Performance SLA (< 10ms per transition)', fun
 
 console.log('================================================================================');
 console.log('🎉 ALL ' + testsPassed + '/' + testsTotal + ' BACKEND & SECURITY TESTS PASSED! (100% SUCCESS)');
-console.log('   NuvoAir Medical High-Risk Red Alert Service & Endpoints are production-ready.');
+console.log('   HealthVibe High-Risk Red Alert Service & Endpoints are production-ready.');
 console.log('================================================================================\n');

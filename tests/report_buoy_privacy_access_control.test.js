@@ -84,7 +84,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Buoy Health™ Clinical Governance — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Clinical Governance — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -120,7 +120,7 @@ runTest("Owning patient can open certified report containing Buoy disclaimer (20
 });
 
 // TEST 2: Owning patient download report
-runTest("Owning patient can download certified Buoy Health report with provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("Owning patient can download certified HealthVibe report with provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = reportGen.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("buoy-disclaimer-box") !== -1);

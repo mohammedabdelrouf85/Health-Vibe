@@ -32,7 +32,7 @@ var sampleCase = {
 };
 
 console.log("\n=======================================================");
-console.log(" Rology™ Report Footer & AI Model QR Layout Tests ");
+console.log(" HealthVibe Report Footer & AI Model QR Layout Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -59,12 +59,12 @@ runTest("1.1 Renders semantic .rology-report-footer container with data attribut
   assert.ok(html.indexOf('data-model-version="HV-AI-v2.4.1-RologySpec"') !== -1, "Should bind model version");
 });
 
-runTest("1.2 Renders signature Rology Clinical Governance standard badge", function() {
+runTest("1.2 Renders signature HealthVibe Clinical Governance standard badge", function() {
   var htmlAr = reportsUI.renderRologyReportFooter(sampleCase, { isEn: false });
-  assert.ok(htmlAr.indexOf('معيار رولوجي (Rology™)') !== -1, "Arabic footer should include Rology standard badge");
+  assert.ok(htmlAr.indexOf('معيار هيلث فايب') !== -1, "Arabic footer should include HealthVibe standard badge");
 
   var htmlEn = reportsUI.renderRologyReportFooter(sampleCase, { isEn: true });
-  assert.ok(htmlEn.indexOf('Rology™ Telemedicine') !== -1 && htmlEn.indexOf('AI Teleradiology Standard') !== -1, "English footer should include Rology standard badge");
+  assert.ok(htmlEn.indexOf('HealthVibe Telemedicine') !== -1 && htmlEn.indexOf('AI Teleradiology Standard') !== -1, "English footer should include HealthVibe standard badge");
 });
 
 // 2. AI Model Version & Engine Architecture
@@ -77,13 +77,13 @@ runTest("2.1 Displays AI Model Version and Rule Engine Version pills with BiDi i
 
 runTest("2.2 Fallbacks gracefully to default model version when omitted", function() {
   var dossier = reportsUI.formatRologyReportFooter({}, true, false);
-  assert.strictEqual(dossier.modelVersion, "HV-AI-v2.4.1-RologySpec", "Default model version should be RologySpec v2.4.1");
-  assert.strictEqual(dossier.ruleEngineVersion, "RuleEngine-v3.2-MENA", "Default rule engine should be MENA v3.2");
+  assert.ok(/Not recorded|غير مسجل/.test(dossier.modelVersion), "A missing model version must not be invented");
+  assert.ok(/Not recorded|غير مسجل/.test(dossier.ruleEngineVersion), "A missing rule version must not be invented");
 });
 
 // 3. Vector SVG QR Code & Frame
 runTest("3.1 Generates pure-JS resolution-independent vector SVG QR code", function() {
-  var svg = reportsUI.generateSvgQrCode("https://verify.healthvibe.ai/reports/HV-REP-TEST?chk=12345", { size: 140 });
+  var svg = reportsUI.generateSvgQrCode("https://healthvibes.app/verify?ref=HV-REP-TEST?chk=12345", { size: 140 });
   assert.ok(svg.indexOf('<svg class="rology-qr-svg"') !== -1, "SVG should have class rology-qr-svg");
   assert.ok(svg.indexOf('viewBox="0 0') !== -1, "SVG should declare scalable viewBox");
   assert.ok(svg.indexOf('<path d="M') !== -1, "SVG should render crisp module paths");
@@ -103,7 +103,7 @@ runTest("3.2 Embeds scan frame target with corner brackets and prompt", function
 runTest("4.1 Renders monospace verification URL link", function() {
   var html = reportsUI.renderRologyReportFooter(sampleCase, { isEn: true });
   assert.ok(html.indexOf('class="rology-verification-url"') !== -1, "Should render .rology-verification-url link");
-  assert.ok(html.indexOf('https://verify.healthvibe.ai/reports/HV-REP-2026-ROL801') !== -1, "URL should target official verification domain");
+  assert.ok(html.indexOf('https://healthvibes.app/verify?ref=HV-REP-2026-ROL801') !== -1, "URL should target official verification domain");
   assert.ok(html.indexOf('target="_blank"') !== -1, "Link should open in new tab");
 });
 
@@ -115,11 +115,10 @@ runTest("4.2 Displays SHA-256 Checksum pill and tamper-evident seal", function()
 });
 
 // 5. Compliance & Regulatory Badges
-runTest("5.1 Renders ISO 13485:2016 and CE-MDR regulatory certification tags", function() {
+runTest("5.1 Renders internal quality checklist and internal checklist regulatory certification tags", function() {
   var html = reportsUI.renderRologyReportFooter(sampleCase, { isEn: true });
-  assert.ok(html.indexOf('ISO 13485:2016') !== -1, "Must contain ISO 13485 certification");
-  assert.ok(html.indexOf('CE-MDR') !== -1, "Must contain CE-MDR SaMD reference");
-  assert.ok(html.indexOf('HIPAA') !== -1, "Must contain HIPAA safeguard reference");
+  assert.strictEqual(html.indexOf('ISO 13485'), -1, "Must not claim a certification");
+  
 });
 
 // 6. Support Role Redaction Shield
@@ -146,7 +145,7 @@ runTest("7.1 validateRologyReportFooter achieves 100% score on complete footer",
 });
 
 console.log("\n-------------------------------------------------------");
-console.log(" Rology Layout Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
+console.log(" HealthVibe Layout Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
 console.log("-------------------------------------------------------\n");
 
 if (testsPassed !== totalTests) {

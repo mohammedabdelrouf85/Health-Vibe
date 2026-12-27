@@ -24,7 +24,7 @@ const fs = require('fs');
 const reviewedHistoryService = require('../doctor-reviewed-history-service.js');
 const auditService = require('../audit-service.js');
 
-console.log('🛡️ Starting Doctor Reviewed Cases History Backend & Security QA Tests (Rology Benchmark)...\n');
+console.log('🛡️ Starting Doctor Reviewed Cases History Backend & Security QA Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -403,7 +403,7 @@ runTest('Multi-Dimension Filtering (Today, Week, Month & Risk Priority)', () => 
 });
 
 // ── Test 8: Rology KPI Strip Calculation ─────────────────────────────────────
-runTest('Rology Summary KPI Metrics Strip Calculation', () => {
+runTest('HealthVibe Summary KPI Metrics Strip Calculation', () => {
   const options = { doctorId: 'doc-menna-01', doctorEmail: 'dr.menna@healthvibe.ai' };
   const res = reviewedHistoryService.filterAndSortReviewedCases(mockCases, options);
 
@@ -460,7 +460,7 @@ runTest('Pagination and Limit / Offset Math', () => {
 });
 
 // ── Test 12: Certified PDF Document Sheet Data Generation ───────────────────
-runTest('Certified PDF Document Sheet Data Generation (Rology Format)', () => {
+runTest('Certified PDF Document Sheet Data Generation (HealthVibe Format)', () => {
   const caseRecord = mockCases[0];
   const doctorIdentity = {
     name: 'د. منة شريف',
@@ -504,7 +504,7 @@ runTest('Certified PDF Document Sheet Data Generation (Rology Format)', () => {
         email: 'dr.menna@healthvibe.ai',
         clinicId: 'clinic-pulmo-cairo'
       },
-      headers: { 'user-agent': 'Mozilla/5.0 MedicalDevice Rology' },
+      headers: { 'user-agent': 'Mozilla/5.0 MedicalDevice HealthVibe' },
       socket: { remoteAddress: '10.0.0.12' }
     };
 
@@ -565,7 +565,7 @@ runTest('Certified PDF Document Sheet Data Generation (Rology Format)', () => {
   console.log('   - Patient Account Zero-Trust Rejection: VERIFIED (403 Forbidden)');
   console.log('   - Multi-Field Bilingual Deep Search: VERIFIED (Name, MRN, National ID, Phone, Rx)');
   console.log('   - Multi-Dimension Filtering: VERIFIED (Date Periods & Risk Priority)');
-  console.log('   - Rology Summary KPI Strip: VERIFIED (Total, Today, Critical, 100% Sealed)');
+  console.log('   - HealthVibe Summary KPI Strip: VERIFIED (Total, Today, Critical, 100% Sealed)');
   console.log('   - Advanced Clinical Sorting: VERIFIED (Lowest SpO2, Oldest, Newest)');
   console.log('   - Sandbox Quarantine Partitioning: VERIFIED');
   console.log('   - Certified PDF Preview Document Sheet Payload: VERIFIED');

@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  HealthTag Patient Dossier: Privacy & Access Control Automated Tests');
+console.log('  HealthVibe Patient Dossier: Privacy & Access Control Automated Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;

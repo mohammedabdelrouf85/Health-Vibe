@@ -159,7 +159,7 @@ runTest("OM-EMP-STA-10: Audit trail logs initialize, update, retrieve, and prefe
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  One Medical Empty States Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Empty States Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

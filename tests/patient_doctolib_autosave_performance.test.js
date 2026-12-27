@@ -78,10 +78,10 @@ runTest("DOC-PRF-02: Touch-action manipulation optimization: eliminates 300ms mo
   var css = fs.readFileSync(stylesPath, "utf8");
 
   var startIdx = css.indexOf("DOCTOLIB™ REAL-TIME DRAFT AUTOSAVE");
-  assert.ok(startIdx !== -1, "Doctolib section must exist in styles.css");
+  assert.ok(startIdx !== -1, "HealthVibe section must exist in styles.css");
 
   var doctolibCss = css.substring(startIdx);
-  assert.ok(doctolibCss.indexOf("touch-action: manipulation") !== -1, "Doctolib CSS must explicitly specify touch-action: manipulation");
+  assert.ok(doctolibCss.indexOf("touch-action: manipulation") !== -1, "HealthVibe CSS must explicitly specify touch-action: manipulation");
 });
 
 // ---------------------------------------------------------------------------
@@ -159,18 +159,18 @@ runTest("DOC-PRF-06: Minimal DOM complexity budget: total element count across c
 // ---------------------------------------------------------------------------
 // TEST 7: DOC-PRF-07
 // ---------------------------------------------------------------------------
-runTest("DOC-PRF-07: CSS stylesheet compactness: Doctolib autosave CSS rules footprint < 15KB to protect First Contentful Paint", function () {
+runTest("DOC-PRF-07: CSS stylesheet compactness: HealthVibe autosave CSS rules footprint < 15KB to protect First Contentful Paint", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
   var startIdx = css.indexOf("DOCTOLIB™ REAL-TIME DRAFT AUTOSAVE");
-  assert.ok(startIdx !== -1, "Doctolib styles must be present in app/styles.css");
+  assert.ok(startIdx !== -1, "HealthVibe styles must be present in app/styles.css");
 
   var nextSectionIdx = css.indexOf("NUVOAIR MEDICAL™ VISUAL PULSE OXIMETRY GUIDANCE STYLES", startIdx);
   var doctolibCss = nextSectionIdx !== -1 ? css.substring(startIdx, nextSectionIdx) : css.substring(startIdx);
   var byteSize = Buffer.byteLength(doctolibCss, "utf8");
 
-  assert.ok(byteSize < 15360, "Doctolib CSS footprint must remain under 15KB (got " + (byteSize / 1024).toFixed(2) + " KB)");
+  assert.ok(byteSize < 15360, "HealthVibe CSS footprint must remain under 15KB (got " + (byteSize / 1024).toFixed(2) + " KB)");
 });
 
 // ---------------------------------------------------------------------------
@@ -286,7 +286,7 @@ runTest("DOC-PRF-14: Continuous stress load test: 500 rapid alternating form upd
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Doctolib Autosave Performance Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Autosave Performance Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

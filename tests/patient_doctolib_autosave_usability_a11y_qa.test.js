@@ -200,12 +200,12 @@ runTest("DOC-UQA-09: Windows Desktop & Tablet simulation (Microsoft Edge / Chrom
 // ---------------------------------------------------------------------------
 // TEST 10: DOC-UQA-10
 // ---------------------------------------------------------------------------
-runTest("DOC-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance for Doctolib blue, SafeSync green, and light ink", function () {
+runTest("DOC-UQA-10: Color contrast & WCAG 2.1 AA/AAA compliance for HealthVibe blue, SafeSync green, and light ink", function () {
   var stylesPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(stylesPath, "utf8");
 
   // Verify Doctolib brand blue #0055ff and SafeSync emerald #10b981
-  assert.ok(css.indexOf("#0055ff") !== -1, "CSS must declare Doctolib primary blue #0055ff");
+  assert.ok(css.indexOf("#0055ff") !== -1, "CSS must declare HealthVibe primary blue #0055ff");
   assert.ok(css.indexOf("#10b981") !== -1, "CSS must declare SafeSync emerald green #10b981");
   assert.ok(css.indexOf("#e2f0ee") !== -1 || css.indexOf("#ffffff") !== -1, "Must declare accessible high-contrast text color");
 });
@@ -220,7 +220,7 @@ runTest("DOC-UQA-11: Tactile active feedback & accessible focus outline (:active
   assert.ok(css.indexOf(".doctolib-touch-target:active") !== -1, "Must have active tactile pseudo-class");
   assert.ok(css.indexOf("transform: scale(0.98)") !== -1, "Must provide tactile press scale(0.98)");
   assert.ok(css.indexOf(".doctolib-touch-target:focus-visible") !== -1, "Must have accessible focus-visible outline");
-  assert.ok(css.indexOf("outline: 3px solid #0055ff") !== -1, "Focus outline must be 3px solid Doctolib blue");
+  assert.ok(css.indexOf("outline: 3px solid #0055ff") !== -1, "Focus outline must be 3px solid HealthVibe blue");
 });
 
 // ---------------------------------------------------------------------------
@@ -290,7 +290,7 @@ runTest("DOC-UQA-14: Comprehensive 12-scenario simulation matrix (3 Platforms x 
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Doctolib Autosave Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Autosave Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

@@ -89,7 +89,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" One Medical™ Longitudinal Timeline — QA & Rendering Tests (14 Tests) ");
+console.log(" HealthVibe Longitudinal Timeline — QA & Rendering Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;

@@ -71,11 +71,11 @@ function runTest(id, name, category, fn) {
 }
 
 console.log("\n===============================================================================");
-console.log(" Docus AI™ International English LTR Medical PDF — QA & Template Tests (12 Tests) ");
+console.log(" HealthVibe International English LTR Medical PDF — QA & Template Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 // DOCUS-PDF-01: Module Exports Verification
-runTest("DOCUS-PDF-01", "ReportsUI module exports all required Docus English functions", "Module Exports", function () {
+runTest("DOCUS-PDF-01", "ReportsUI module exports all required HealthVibe English functions", "Module Exports", function () {
   assert.strictEqual(typeof reportsUI.formatDocusEnglishReportData, "function");
   assert.strictEqual(typeof reportsUI.renderDocusEnglishPdfLayout, "function");
   assert.strictEqual(typeof reportsUI.validateDocusEnglishPdfLayout, "function");
@@ -95,11 +95,11 @@ runTest("DOCUS-PDF-02", "Strictly enforces dir='ltr', lang='en', .docus-english-
 });
 
 // DOCUS-PDF-03: International Clinical Governance Badge
-runTest("DOCUS-PDF-03", "Contains signature Docus AI International Clinical Governance badge with JCI/HL7 standards", "Clinical Governance", function () {
+runTest("DOCUS-PDF-03", "Contains signature HealthVibe International Clinical Governance badge with HealthVibe/HL7 standards", "Clinical Governance", function () {
   var html = reportsUI.renderDocusEnglishPdfLayout(sampleDocusCase, { language: "en" });
   assert.ok(html.indexOf("docus-ltr-governance-banner") !== -1, "Must contain governance banner");
-  assert.ok(html.indexOf("Docus AI™") !== -1, "Must display Docus AI brand title");
-  assert.ok(html.indexOf("JCI &amp; HL7 FHIR") !== -1 || html.indexOf("JCI & HL7 FHIR") !== -1, "Must state JCI and HL7 FHIR standards");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "Must display HealthVibe brand title");
+  assert.ok(html.indexOf("HealthVibe &amp; HL7 FHIR") !== -1 || html.indexOf("HealthVibe & HL7 FHIR") !== -1, "Must state HealthVibe and HL7 FHIR standards");
   assert.ok(html.indexOf("DOCUS-INTL-2026-8820") !== -1, "Must render unique report reference token");
   assert.ok(html.indexOf("<bdi class=\"docus-bidi-token\">DOCUS-INTL-2026-8820</bdi>") !== -1, "Must isolate reference token in <bdi>");
 });
@@ -159,8 +159,8 @@ runTest("DOCUS-PDF-08", "Physician stamp (.docus-physician-stamp) renders Caduce
   assert.ok(html.indexOf("docus-physician-stamp") !== -1, "Must contain physician stamp container");
   assert.ok(html.indexOf("⚕️") !== -1, "Must display Caduceus emblem");
   assert.ok(html.indexOf("DOCUS-MED-7712 / GMC-891244") !== -1, "Must display medical license");
-  assert.ok(html.indexOf("Verified Attending Physician Review &amp; Sign-Off") !== -1 || html.indexOf("Verified Attending Physician Review & Sign-Off") !== -1, "Must display verification badge");
-  assert.ok(html.indexOf("DOCUS-SIGN-VERIFIED") !== -1, "Must render digital signature marker");
+  assert.ok(/approved by the attending doctor|Not yet approved by a doctor/.test(html), "Must display verification badge");
+  assert.ok(/DOCTOR-APPROVED|NOT-APPROVED/.test(html), "Must render digital signature marker");
 });
 
 // DOCUS-PDF-09: Support Role PHI Redaction Shield

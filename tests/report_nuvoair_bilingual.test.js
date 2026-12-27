@@ -16,7 +16,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18n = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  NuvoAir Medical™ Bilingual & BiDi Localization Automated Tests');
+console.log('  HealthVibe Bilingual & BiDi Localization Automated Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -105,7 +105,7 @@ runTest('Evaluation timestamp displays localized calendar formatting', function 
 });
 
 // Test 5: i18n Dictionary Parity for all NuvoAir keys
-runTest('Full parity across app/i18n.js dictionaries for all NuvoAir keys', function () {
+runTest('Full parity across app/i18n.js dictionaries for all HealthVibe keys', function () {
   const requiredNuvoAirKeys = [
     'nuvoairTitle',
     'nuvoairStandard',
@@ -144,11 +144,11 @@ runTest('Full parity across app/i18n.js dictionaries for all NuvoAir keys', func
 runTest('Reference range labels and table subtitles are localized accurately', function () {
   const htmlAr = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockCase, { language: 'ar' });
   assert(htmlAr.indexOf('المرجع:') !== -1, 'Arabic must display localized "المرجع:" label');
-  assert(htmlAr.indexOf('معيار جدول نيوفوإير الطبي™') !== -1, 'Arabic must display localized clean-table subtitle');
+  assert(htmlAr.indexOf('معيار جدول هيلث فايب™') !== -1, 'Arabic must display localized clean-table subtitle');
 
   const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockCase, { language: 'en' });
   assert(htmlEn.indexOf('Ref:') !== -1, 'English must display "Ref:" label');
-  assert(htmlEn.indexOf('NuvoAir Clean-Table™ Standard') !== -1, 'English must display clean-table standard subtitle');
+  assert(htmlEn.indexOf('HealthVibe Clean-Table™ Standard') !== -1, 'English must display clean-table standard subtitle');
 });
 
 // Test 7: Alignment, Typography, and Font Stacks Verification
@@ -163,7 +163,7 @@ runTest('Enforces strict typography and alignment parity without layout distorti
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  NuvoAir Bilingual Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe Bilingual Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('-------------------------------------------------------------------------------\n');
 
 if (passedTests !== totalTests) {

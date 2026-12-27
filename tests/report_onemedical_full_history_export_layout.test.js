@@ -77,7 +77,7 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("==================================================");
-console.log("Suite #90: One Medical™ Full History Export Layout");
+console.log("Suite #90: HealthVibe Full History Export Layout");
 console.log("==================================================");
 
 // Test 1: Module exports verification
@@ -99,13 +99,13 @@ try {
   var htmlEn = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: true });
   assert.ok(htmlEn.indexOf("onemedical-full-history-export") !== -1, "Root container onemedical-full-history-export must exist");
   assert.ok(htmlEn.indexOf("onemedical-export-brand") !== -1, "Brand section must exist");
-  assert.ok(htmlEn.indexOf("One Medical") !== -1, "One Medical brand name must be visible");
+  assert.ok(htmlEn.indexOf("HealthVibe") !== -1, "HealthVibe brand name must be visible");
   assert.ok(htmlEn.indexOf("onemedical-export-governance-badge") !== -1, "Governance badge must exist");
   assert.ok(htmlEn.indexOf("onemedical-export-title") !== -1, "Export title must exist");
   assert.ok(htmlEn.indexOf("onemedical-export-subtitle") !== -1, "Export subtitle must exist");
 
   testsPassed++;
-  console.log("  [PASS] Test 2: Governance header with One Medical branding & badge");
+  console.log("  [PASS] Test 2: Governance header with HealthVibe branding & badge");
 } catch (e) {
   console.error("  [FAIL] Test 2: " + e.message);
 }
@@ -115,11 +115,11 @@ try {
   var htmlAr = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: false });
   assert.ok(htmlAr.indexOf("onemedical-hospital-transfer-notice") !== -1, "Notice container must exist");
   assert.ok(htmlAr.indexOf("HL7 FHIR") !== -1, "Notice must reference HL7 FHIR standards");
-  assert.ok(htmlAr.indexOf("ISO 27701") !== -1, "Notice must reference ISO 27701 standards");
+  assert.ok(htmlAr.indexOf("internal privacy checklist") !== -1, "Notice must reference internal privacy checklist standards");
   assert.ok(htmlAr.indexOf("🏥") !== -1, "Notice must include hospital emblem");
 
   testsPassed++;
-  console.log("  [PASS] Test 3: Hospital intake notice with HL7 FHIR & ISO 27701 standards");
+  console.log("  [PASS] Test 3: Hospital intake notice with HL7 FHIR & internal privacy checklist standards");
 } catch (e) {
   console.error("  [FAIL] Test 3: " + e.message);
 }
@@ -216,7 +216,7 @@ try {
 try {
   var html = ReportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: true });
   assert.ok(html.indexOf("onemedical-external-hospital-transfer-seal") !== -1, "Transfer seal container must exist");
-  assert.ok(html.indexOf("ISO 27701 &amp; HIPAA Compliant Dossier") !== -1 || html.indexOf("ISO 27701 & HIPAA Compliant Dossier") !== -1, "ISO 27701 & HIPAA compliance must be stated");
+  assert.ok(html.indexOf("Confidential medical dossier") !== -1 && html.indexOf("HIPAA") === -1, "Dossier must be marked confidential without claiming HIPAA compliance");
 
   testsPassed++;
   console.log("  [PASS] Test 10: Certified multi-hospital transfer seal & standards");

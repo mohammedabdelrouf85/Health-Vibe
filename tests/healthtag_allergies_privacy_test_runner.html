@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HealthTag™ Verified Allergies Alert — Privacy & Access Control Interactive Test Runner</title>
+  <title>HealthVibe Verified Allergies Alert — Privacy & Access Control Interactive Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -157,12 +157,12 @@
 <body>
 
   <div class="header-banner">
-    <div class="header-badge">🛡️ HealthTag™ Security & Privacy Suite</div>
+    <div class="header-badge">🛡️ HealthVibe Security & Privacy Suite</div>
     <h1 style="margin: 0 0 10px 0; font-size: 26px; font-weight: 800;">
       Allergies Alert — Privacy & Access Control Interactive Runner
     </h1>
     <p style="margin: 0; opacity: 0.94; font-size: 14px; max-width: 860px; line-height: 1.6;">
-      Benchmark: HealthTag Clinical Safety & Hypersensitivity Registry Standard. Enforces strict Patient & Assigned Physician exclusivity (200), blocks third-party cross-patient access (403), blocks unassigned clinicians (403), shields PHI for technical support, and detects cryptographic tampering (422).
+      Benchmark: HealthVibe Clinical Safety & Hypersensitivity Registry Standard. Enforces strict Patient & Assigned Physician exclusivity (200), blocks third-party cross-patient access (403), blocks unassigned clinicians (403), shields PHI for technical support, and detects cryptographic tampering (422).
     </p>
   </div>
 
@@ -237,8 +237,8 @@
 
   <script>
     var tests = [
-      "1. Owning patient can open certified report containing HealthTag allergies alert (200 OWNING_PATIENT_ACCESS)",
-      "2. Owning patient can download certified HealthTag allergies report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)",
+      "1. Owning patient can open certified report containing HealthVibe allergies alert (200 OWNING_PATIENT_ACCESS)",
+      "2. Owning patient can download certified HealthVibe allergies report with digital provenance watermark (200 OWNING_PATIENT_ACCESS)",
       "3. Assigned attending physician can open and download report (200 ASSIGNED_DOCTOR_ACCESS)",
       "4. Care team physician in careTeamDoctorIds can access and download report (200 ASSIGNED_DOCTOR_ACCESS)",
       "5. Third-party stranger patient is strictly blocked with 403 ACCESS_DENIED (FORBIDDEN_CROSS_PATIENT_ACCESS)",
@@ -305,7 +305,7 @@
           code: "FORBIDDEN_CROSS_PATIENT_ACCESS",
           role: "patient (unauthorized)",
           name: "Unauthorized Stranger Patient (UID: pat_htag_stranger_99)",
-          allergies: "BLOCKED: Cross-patient health records access is strictly prohibited by HIPAA/ISO 27001.",
+          allergies: "BLOCKED: Cross-patient health records access is strictly prohibited by HIPAA/internal privacy checklist.",
           color: "#f87171",
           audit: "[AUDIT 23:40:04Z] HEALTHTAG_REPORT_ACCESS_DENIED: actorId=pat_htag_stranger_99 reason=FORBIDDEN_CROSS_PATIENT_ACCESS status=403"
         },
@@ -343,7 +343,7 @@
         '<div style="font-size: 15px; font-weight: 800; color: ' + data.color + '; margin-bottom: 8px;">' + data.status + ' (' + data.code + ')</div>',
         '<div style="color: #cbd5e1; margin-bottom: 4px;">• Actor Identity: <strong>' + data.name + '</strong> [' + data.role + ']</div>',
         '<div style="color: #94a3b8; margin-bottom: 8px;">• Clinical Hypersensitivity Content: <em>' + data.allergies + '</em></div>',
-        '<div style="color: #64748b; font-size: 11.5px;">• Cryptographic Anti-Spoofing: Verified by HealthTag Digital Trust Authority</div>'
+        '<div style="color: #64748b; font-size: 11.5px;">• Cryptographic Anti-Spoofing: Verified by HealthVibe Digital Trust Authority</div>'
       ].join("");
 
       auditBox.innerHTML += "<br>" + data.audit;

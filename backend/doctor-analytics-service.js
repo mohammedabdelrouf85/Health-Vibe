@@ -90,69 +90,30 @@ function buildDoctorUpcomingAppointments(appointments = [], pendingCases = [], o
   const isEn = Boolean(options.isEn);
   const filter = options.appointmentFilter || options.apptFilter || 'all';
 
-  let list = [];
-  if (Array.isArray(appointments) && appointments.length > 0) {
-    list = appointments.map((a, idx) => {
-      const dayVal = a.day || a.dateLabel || (idx % 3 === 0 ? 'today' : (idx % 3 === 1 ? 'tomorrow' : 'upcoming'));
-      return {
-        id: a.id || `appt-${idx}`,
-        caseId: a.caseId || a.id,
-        patientName: a.patientName || a.name || (isEn ? 'Patient' : 'مريض'),
-        patientNameEn: a.patientNameEn || a.nameEn || 'Patient',
-        mrn: a.mrn || a.fileNumber || `MRN-${1000 + idx}`,
-        age: a.age || (25 + (idx * 5) % 45),
-        gender: a.gender || (idx % 2 === 0 ? 'male' : 'female'),
-        timeStr: a.timeStr || a.time || (isEn ? '10:30 AM' : '10:30 ص'),
-        time: a.time || a.timeStr || (isEn ? '10:30 AM' : '10:30 ص'),
-        day: dayVal,
-        dateLabel: dayVal,
-        type: a.type || (idx % 2 === 0 ? 'in_person' : 'telehealth'),
-        status: a.status || (idx === 0 ? 'waiting' : (idx === 1 ? 'confirmed' : 'upcoming')),
-        o2: Number(a.o2 ?? a.spo2 ?? 96),
-        spo2: Number(a.spo2 ?? a.o2 ?? 96),
-        chiefComplaint: a.chiefComplaint || a.complaint || a.reason || (isEn ? 'Clinical review & vitals check' : 'متابعة سريرية وفحص العلامات الحيوية')
-      };
-    });
-  } else {
-    const basePending = Array.isArray(pendingCases) && pendingCases.length > 0 ? pendingCases : [
-      { id: 'case-demo-1', name: 'أحمد محمود العوضي', nameEn: 'Ahmed Mahmoud', mrn: 'MRN-8801', o2: 95, chiefComplaint: 'متابعة قياسات الضغط وتعديل جرعة الدواء', priority: 'normal' },
-      { id: 'case-demo-2', name: 'سارة عبد الرحمن', nameEn: 'Sarah Abdelrahman', mrn: 'MRN-8802', o2: 89, chiefComplaint: 'نوبة ربو شعبي حادة وضيق تنفس مستمر', priority: 'urgent' },
-      { id: 'case-demo-3', name: 'محمد حسن الشافعي', nameEn: 'Mohamed Hassan', mrn: 'MRN-8803', o2: 97, chiefComplaint: 'متابعة ما بعد الالتهاب الرئوي واستشارة الدواء', priority: 'normal' },
-      { id: 'case-demo-4', name: 'منى إبراهيم الخولي', nameEn: 'Mona El-Kholy', mrn: 'MRN-8804', o2: 94, chiefComplaint: 'مراجعة تحاليل دي دايمر واضطراب تجلط الدم', priority: 'high' },
-      { id: 'case-demo-5', name: 'خالد عبد السلام', nameEn: 'Khaled Abdelsalam', mrn: 'MRN-8805', o2: 96, chiefComplaint: 'استشارة ضبط دهون الدم ومتلازمة الأيض', priority: 'normal' }
-    ];
-
-    const slots = [
-      { timeAr: '09:30 ص', timeEn: '09:30 AM', day: 'today', type: 'in_person', status: 'waiting' },
-      { timeAr: '10:15 ص', timeEn: '10:15 AM', day: 'today', type: 'telehealth', status: 'confirmed' },
-      { timeAr: '11:00 ص', timeEn: '11:00 AM', day: 'today', type: 'in_person', status: 'confirmed' },
-      { timeAr: '12:30 م', timeEn: '12:30 PM', day: 'today', type: 'telehealth', status: 'upcoming' },
-      { timeAr: '04:00 م', timeEn: '04:00 PM', day: 'tomorrow', type: 'in_person', status: 'confirmed' },
-      { timeAr: '05:30 م', timeEn: '05:30 PM', day: 'tomorrow', type: 'telehealth', status: 'upcoming' }
-    ];
-
-    list = basePending.slice(0, 6).map((c, i) => {
-      const slot = slots[i % slots.length];
-      return {
-        id: `appt-${c.id || i}`,
-        caseId: c.id,
-        patientName: c.name || c.patientName || (isEn ? 'Patient' : 'مريض'),
-        patientNameEn: c.nameEn || c.patientNameEn || 'Patient',
-        mrn: c.mrn || c.fileNumber || `MRN-${2000 + i}`,
-        age: c.age || (28 + (i * 7) % 40),
-        gender: c.gender || (i % 2 === 0 ? 'male' : 'female'),
-        timeStr: isEn ? slot.timeEn : slot.timeAr,
-        time: isEn ? slot.timeEn : slot.timeAr,
-        day: slot.day,
-        dateLabel: slot.day,
-        type: slot.type,
-        status: slot.status,
-        o2: Number(c.o2 ?? c.oxygenLevel ?? 96) || 96,
-        spo2: Number(c.o2 ?? c.oxygenLevel ?? 96) || 96,
-        chiefComplaint: c.chiefComplaint || c.clinicalDiagnosis || c.doctorDiagnosis || (isEn ? 'Routine respiratory review' : 'متابعة سريرية دورية')
-      };
-    });
-  }
+  // Booked appointments only. With none booked the list is empty; pending cases are not appointments.
+  const list = (Array.isArray(appointments) ? appointments : []).map((a, idx) => {
+    const dayVal = a.day || a.dateLabel || null;
+    const oxygen = a.spo2 ?? a.o2 ?? null;
+    const time = a.timeStr || a.time || null;
+    return {
+      id: a.id || `appt-${idx}`,
+      caseId: a.caseId || null,
+      patientName: a.patientName || a.name || (isEn ? 'Patient' : 'مريض'),
+      patientNameEn: a.patientNameEn || a.nameEn || a.patientName || 'Patient',
+      mrn: a.mrn || a.fileNumber || null,
+      age: a.age ?? null,
+      gender: a.gender || null,
+      timeStr: time,
+      time,
+      day: dayVal,
+      dateLabel: dayVal,
+      type: a.type || null,
+      status: a.status || null,
+      o2: oxygen === null ? null : Number(oxygen),
+      spo2: oxygen === null ? null : Number(oxygen),
+      chiefComplaint: a.chiefComplaint || a.complaint || a.reason || null
+    };
+  });
 
   if (filter === 'today') return list.filter(a => a.day === 'today' || a.dateLabel === 'today');
   if (filter === 'tomorrow') return list.filter(a => a.day === 'tomorrow' || a.dateLabel === 'tomorrow');
@@ -245,8 +206,8 @@ function calculateDoctorAnalytics(cases = [], appointments = [], options = {}) {
     }
   }
 
-  const avgTatMinutes = tatCount > 0 ? Math.max(1, Math.round(totalTatMs / (tatCount * 60000))) : 18;
-  const slaComplianceRate = tatCount > 0 ? Math.round((slaCompliantCount / tatCount) * 100) : 98.4;
+  const avgTatMinutes = tatCount > 0 ? Math.max(1, Math.round(totalTatMs / (tatCount * 60000))) : null;
+  const slaComplianceRate = tatCount > 0 ? Math.round((slaCompliantCount / tatCount) * 100) : null;
 
   // Caseload condition distribution
   const conditions = {
@@ -343,6 +304,11 @@ async function fetchDoctorAnalytics(db, options = {}) {
     }
   }
 
+  // A doctor sees their own appointments only.
+  if (!isOwner) {
+    rawAppointments = rawAppointments.filter(a => [a.doctorId, a.doctorUid, a.assignedDoctorId].includes(doctorId));
+  }
+
   // Calculate analytics
   const analytics = calculateDoctorAnalytics(rawCases, rawAppointments, {
     timeframe,
@@ -390,8 +356,8 @@ async function recordDoctorAnalyticsAudit(db, auditData = {}) {
     summary: {
       totalReviewed: analyticsSummary?.totalReviewed ?? 0,
       todayReviewed: analyticsSummary?.todayReviewed ?? 0,
-      avgTatMinutes: analyticsSummary?.avgTatMinutes ?? 0,
-      slaComplianceRate: analyticsSummary?.slaComplianceRate ?? 0,
+      avgTatMinutes: analyticsSummary?.avgTatMinutes ?? null,
+      slaComplianceRate: analyticsSummary?.slaComplianceRate ?? null,
       upcomingAppointmentsCount: Array.isArray(analyticsSummary?.upcomingAppointments) ? analyticsSummary.upcomingAppointments.length : 0
     }
   };
@@ -407,7 +373,7 @@ async function recordDoctorAnalyticsAudit(db, auditData = {}) {
 }
 
 /**
- * Dispatches an appointment reminder and logs an authoritative audit event.
+ * Records a reminder request and logs an authoritative audit event.
  */
 async function sendDoctorAppointmentReminder(db, options = {}) {
   const {
@@ -431,18 +397,19 @@ async function sendDoctorAppointmentReminder(db, options = {}) {
   };
 
   const metadata = {
-    action: 'DOCTOR_APPOINTMENT_REMINDER_SENT',
+    action: 'DOCTOR_APPOINTMENT_REMINDER_REQUESTED',
     appointmentId,
     patientName: patientName || null,
-    channel: 'whatsapp_push',
+    channel: null,
+    delivered: false,
     clinicId: clinicId || null,
-    sentAt: new Date().toISOString()
+    requestedAt: new Date().toISOString()
   };
 
   if (db) {
     await recordAuditEvent(db, {
       req,
-      type: AUDIT_EVENT_TYPES.DOCTOR_APPOINTMENT_REMINDER_SENT,
+      type: AUDIT_EVENT_TYPES.DOCTOR_APPOINTMENT_REMINDER_REQUESTED,
       actor,
       targetUserId: doctorId,
       clinicId: clinicId || null,
@@ -450,11 +417,14 @@ async function sendDoctorAppointmentReminder(db, options = {}) {
     });
   }
 
+  // No WhatsApp, SMS or push provider is connected: say so instead of reporting a delivery.
   return {
-    ok: true,
+    ok: false,
+    delivered: false,
+    error: 'REMINDER_CHANNEL_NOT_CONNECTED',
     appointmentId,
-    message: 'Appointment reminder dispatched successfully via secure clinical channels.',
-    sentAt: metadata.sentAt
+    message: 'The reminder was not sent: no messaging channel is connected. Contact the patient directly.',
+    sentAt: null
   };
 }
 

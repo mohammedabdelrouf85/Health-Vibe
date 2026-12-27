@@ -8,8 +8,30 @@
   const STAGING_PROJECT_ID = "health-vibes-staging";
   const DEV_PROJECT_ID = "health-vibes-dev";
   const LOCAL_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0", ""];
-  const PRODUCTION_HOSTS = ["healthvibe.ai", "app.healthvibe.ai", "health-vibes-a4b3b.web.app", "health-vibes-a4b3b.firebaseapp.com"];
-  const STAGING_HOSTS = ["staging.healthvibe.ai", "health-vibes-staging.web.app", "health-vibes-staging.firebaseapp.com"];
+  const PRODUCTION_HOSTS = [
+    "healthvibes.com",
+    "www.healthvibes.com",
+    "healthvibes.app",
+    "www.healthvibes.app",
+    "healthvibe.ai",
+    "app.healthvibe.ai",
+    "health-vibes-a4b3b.web.app",
+    "health-vibes-a4b3b.firebaseapp.com"
+  ];
+  const DEMO_HOSTS = [
+    "demo.healthvibes.app",
+    "demo.healthvibe.ai"
+  ];
+  const STAGING_HOSTS = ["staging.healthvibe.ai", "staging.healthvibes.app", "health-vibes-staging.web.app", "health-vibes-staging.firebaseapp.com"];
+
+  // Enforce HTTPS upgrade immediately for any non-localhost connection (PRD Page 10 / Request 36)
+  if (typeof window !== "undefined" && window.location && window.location.protocol === "http:") {
+    const host = (window.location.hostname || "").toLowerCase();
+    const isLocal = LOCAL_HOSTS.includes(host) || host.endsWith(".local");
+    if (!isLocal) {
+      window.location.replace(window.location.href.replace(/^http:/, "https:"));
+    }
+  }
 
   // Live Production Firebase Project Configuration
   const PROD_FIREBASE = {
@@ -83,6 +105,26 @@
       },
       firebase: STAGING_FIREBASE
     },
+    demo: {
+      name: "demo",
+      label: "Demo Sandbox (بيئة العرض والتجربة الفورية)",
+      badge: "🧪 DEMO SANDBOX",
+      apiBaseUrl: "",
+      allowDemoSeed: true,
+      isDemoEnvironment: true,
+      debug: true,
+      emulators: {
+        enabled: false
+      },
+      appCheck: {
+        provider: "recaptcha-v3",
+        // Empty until a real reCAPTCHA v3 key is registered in Firebase App Check for this domain.
+        // App Check stays off while it is empty; a made-up key would only fail on every request.
+        siteKey: "",
+        isTokenAutoRefreshEnabled: true
+      },
+      firebase: PROD_FIREBASE
+    },
     production: {
       name: "production",
       label: "Production (البيئة التشغيلية)",
@@ -95,7 +137,9 @@
       },
       appCheck: {
         provider: "recaptcha-v3",
-        siteKey: "6LcHealthVibesProductionSiteKeyConfigured",
+        // Empty until a real reCAPTCHA v3 key is registered in Firebase App Check for this domain.
+        // App Check stays off while it is empty; a made-up key would only fail on every request.
+        siteKey: "",
         isTokenAutoRefreshEnabled: true
       },
       firebase: PROD_FIREBASE
@@ -108,9 +152,11 @@
 
     const hostname = ((window.location && window.location.hostname) || "").toLowerCase();
     const isLocalHost = LOCAL_HOSTS.includes(hostname) || hostname.endsWith(".local");
+    const isDemoHost = DEMO_HOSTS.includes(hostname);
     const isProductionHost = PRODUCTION_HOSTS.includes(hostname);
     const isStagingHost = STAGING_HOSTS.includes(hostname);
 
+    if (isDemoHost) return "demo";
     if (isProductionHost) return "production";
     if (isStagingHost) return "staging";
 
@@ -118,6 +164,7 @@
     try {
       const urlParams = new URLSearchParams(window.location.search);
       const queryEnv = (urlParams.get("env") || "").toLowerCase().trim();
+      if (queryEnv === "demo" || queryEnv === "sandbox") return "demo";
       if (queryEnv === "development" || queryEnv === "dev") return "development";
       if (queryEnv === "staging" || queryEnv === "stage") return "staging";
       if (queryEnv === "production" || queryEnv === "prod") return "production";
@@ -125,7 +172,7 @@
 
     try {
       const stored = (localStorage.getItem("HV_ENVIRONMENT") || "").toLowerCase().trim();
-      if (stored === "development" || stored === "staging" || stored === "production") return stored;
+      if (stored === "demo" || stored === "development" || stored === "staging" || stored === "production") return stored;
     } catch (e) {}
 
     if (isLocalHost) return "development";
@@ -143,6 +190,7 @@
     const expected = {
       development: DEV_PROJECT_ID,
       staging: STAGING_PROJECT_ID,
+      demo: PROD_PROJECT_ID,
       production: PROD_PROJECT_ID
     }[env];
     const appCheck = config.appCheck || {};
@@ -159,8 +207,13 @@
         throw new Error("[Health Vibe AI] Development App Check requires the debug provider and a configured debug token.");
       }
     } else {
-      if (appCheckProvider !== "recaptcha-v3" || !appCheckSiteKey) {
-        throw new Error(`[Health Vibe AI] ${env} App Check requires the recaptcha-v3 provider and a configured site key.`);
+      if (appCheckProvider !== "recaptcha-v3") {
+        throw new Error(`[Health Vibe AI] ${env} App Check requires the recaptcha-v3 provider.`);
+      }
+      if (!appCheckSiteKey) {
+        console.warn(`[Health Vibe AI] App Check is off in ${env}: no reCAPTCHA v3 site key is configured.`);
+      } else if (env === "production" && !/^6L[A-Za-z0-9_-]{38}$/.test(appCheckSiteKey)) {
+        throw new Error("[Health Vibe AI] The production App Check site key is not a valid reCAPTCHA key.");
       }
     }
     if (env === "development" && projectId === PROD_PROJECT_ID && !usingEmulators) {
@@ -168,6 +221,11 @@
     }
     if (env === "staging" && projectId !== STAGING_PROJECT_ID) {
       throw new Error(`[Health Vibe AI] Staging must use Firebase project ${STAGING_PROJECT_ID}; got ${projectId}.`);
+    }
+    if (env === "demo") {
+      if (config.allowDemoSeed !== true) {
+        throw new Error("[Health Vibe AI] Demo environment must allow demo seeding.");
+      }
     }
     if (env === "production") {
       if (projectId !== PROD_PROJECT_ID) {
@@ -184,18 +242,6 @@
   }
 
   validateEnvironmentConfig(activeConfig);
-
-  const ADMIN_ACCESS = {
-    revokedVerificationEmails: [
-      "devilunderurwater@gmail.com"
-    ],
-    ownerEmails: [
-      "mennamahmoudtawfik281@gmail.com",
-      "mohammedabdelrouf85@gmail.com",
-      "sondoselbehery287@gmail.com",
-      "badr46694@gmail.com"
-    ]
-  };
 
   // Check emulator toggle via URL param or localStorage in dev only.
   if (typeof window !== "undefined" && activeEnvName === "development") {
@@ -217,10 +263,10 @@
     environment: activeConfig.name,
     apiBaseUrl: activeConfig.apiBaseUrl,
     allowDemoSeed: activeConfig.allowDemoSeed,
+    isDemoEnvironment: Boolean(activeConfig.isDemoEnvironment),
     debug: activeConfig.debug,
     emulators: activeConfig.emulators,
     appCheck: activeConfig.appCheck,
-    adminAccess: ADMIN_ACCESS,
     firebase: activeConfig.firebase,
     expectedFirebaseProjectId: activeConfig.expectedFirebaseProjectId,
 
@@ -231,12 +277,13 @@
     // Environment helpers
     isDevelopment: () => CONFIG.environment === "development",
     isStaging: () => CONFIG.environment === "staging",
+    isDemo: () => CONFIG.environment === "demo",
     isProduction: () => CONFIG.environment === "production",
 
     // Environment Switchers
     setEnvironment(envName) {
-      if (!["development", "staging", "production"].includes(envName)) {
-        throw new Error("Invalid environment: must be 'development', 'staging', or 'production'");
+      if (!["development", "staging", "demo", "production"].includes(envName)) {
+        throw new Error("Invalid environment: must be 'development', 'staging', 'demo', or 'production'");
       }
       try {
         const host = ((window.location && window.location.hostname) || "").toLowerCase();

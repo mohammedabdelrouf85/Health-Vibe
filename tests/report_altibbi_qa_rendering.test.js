@@ -49,7 +49,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Altibbi™ Arabic RTL PDF — QA & Cross-Platform Rendering (12 Tests) ");
+console.log(" HealthVibe Arabic RTL PDF — QA & Cross-Platform Rendering (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -82,7 +82,7 @@ runTest("ALTIBBI-QA-01", "Mandatory fields completeness audit achieves 100% scor
 
 // ALTIBBI-QA-02: Missing Elements Detection
 runTest("ALTIBBI-QA-02", "Missing elements detection catches incomplete layout markup with detailed diagnostics", "Diagnostics & Verification", function() {
-  var partialHtml = '<div class="broken-report"><p>Incomplete Altibbi Layout</p></div>';
+  var partialHtml = '<div class="broken-report"><p>Incomplete HealthVibe Layout</p></div>';
   var validation = reportsUI.validateAltibbiArabicPdfLayout(partialHtml);
   assert.strictEqual(validation.isValid, false, "Incomplete HTML must be marked invalid");
   assert.strictEqual(validation.isComplete, false, "Incomplete HTML must be marked incomplete");
@@ -247,8 +247,8 @@ runTest("ALTIBBI-QA-12", "Full system parity across reports-ui.js, backend stand
 
   // 5. Flutter Dart mobile screen parity
   var flutterDart = fs.readFileSync('mobile/lib/ui/screens/report_detail_screen.dart', 'utf8');
-  assert.ok(flutterDart.indexOf("altibbi_rtl_pdf_badge") !== -1, "Flutter screen must include Altibbi badge");
-  assert.ok(flutterDart.indexOf("altibbi_rtl_watermark") !== -1, "Flutter screen must include Altibbi watermark");
+  assert.ok(flutterDart.indexOf("altibbi_rtl_pdf_badge") !== -1, "Flutter screen must include HealthVibe badge");
+  assert.ok(flutterDart.indexOf("altibbi_rtl_watermark") !== -1, "Flutter screen must include HealthVibe watermark");
 });
 
 console.log("\n-------------------------------------------------------------------------------");

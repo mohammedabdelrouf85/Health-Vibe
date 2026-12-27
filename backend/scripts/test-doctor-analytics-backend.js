@@ -23,7 +23,7 @@ const fs = require('fs');
 const doctorAnalyticsService = require('../doctor-analytics-service.js');
 const auditService = require('../audit-service.js');
 
-console.log('🛡️ Starting Doctor Performance Analytics Backend & Security QA Tests (TabeebHub Benchmark)...\n');
+console.log('🛡️ Starting Doctor Performance Analytics Backend & Security QA Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -409,13 +409,13 @@ function createMockDb() {
       clinicId: 'clinic-cairo-01'
     });
 
-    assert.strictEqual(result.ok, true, 'Reminder dispatch result should be ok');
+    assert.strictEqual(result.ok, false, 'Nothing is reported as sent while no messaging provider is connected');
     assert.strictEqual(result.appointmentId, 'appt-patient-990');
-    assert.ok(result.sentAt, 'sentAt timestamp should be present');
+    assert.ok(!result.sentAt, 'No sent time for a reminder that was not sent');
 
     assert.strictEqual(db.collections.audit_events.length, 1, 'Should record 1 reminder audit event');
     const event = db.collections.audit_events[0];
-    assert.strictEqual(event.type, auditService.AUDIT_EVENT_TYPES.DOCTOR_APPOINTMENT_REMINDER_SENT);
+    assert.strictEqual(event.type, auditService.AUDIT_EVENT_TYPES.DOCTOR_APPOINTMENT_REMINDER_REQUESTED);
     assert.strictEqual(event.actor.uid, 'doc-remind-1');
     assert.strictEqual(event.details.appointmentId, 'appt-patient-990');
   });

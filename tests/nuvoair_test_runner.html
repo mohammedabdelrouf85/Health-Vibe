@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>NuvoAir Medical Test Runner</title>
+  <title>HealthVibe Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <style>
     body { font-family: monospace; padding: 20px; background: #0f172a; color: #f8fafc; }
@@ -12,7 +12,7 @@
   </style>
 </head>
 <body>
-  <h1>NuvoAir Medical Vitals &amp; Symptoms Automated In-Browser Verification</h1>
+  <h1>HealthVibe Vitals &amp; Symptoms Automated In-Browser Verification</h1>
   <div id="log"></div>
   <div id="preview-container"></div>
 
@@ -51,7 +51,7 @@
 
     const reportsUI = window.HealthVibes && window.HealthVibes.ReportsUI;
 
-    it('ReportsUI is loaded and exports NuvoAir functions', () => {
+    it('ReportsUI is loaded and exports HealthVibe functions', () => {
       assert(reportsUI, 'reportsUI must exist on window.HealthVibes');
       assert.strictEqual(typeof reportsUI.renderNuvoAirVitalsAndSymptomsSummary, 'function', 'renderNuvoAirVitalsAndSymptomsSummary must be a function');
       assert.strictEqual(typeof reportsUI.validateNuvoAirVitalsAndSymptomsSummary, 'function', 'validateNuvoAirVitalsAndSymptomsSummary must be a function');
@@ -81,7 +81,7 @@
       patientNotes: 'يشكو من صعوبة في صعود الدرج'
     };
 
-    it('Renders Arabic NuvoAir Vitals and Symptoms Card with BiDi isolation', () => {
+    it('Renders Arabic HealthVibe Vitals and Symptoms Card with BiDi isolation', () => {
       const html = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'ar' });
       assert(html.indexOf('nuvoair-vitals-symptoms-card') !== -1, 'Must contain container class');
       assert(html.indexOf('dir="rtl"') !== -1, 'Arabic must have dir="rtl"');
@@ -102,7 +102,7 @@
       assert.strictEqual(val.vitalsTriage.hasTemp, true, 'Must detect Temp');
     });
 
-    it('Renders English NuvoAir Card correctly', () => {
+    it('Renders English HealthVibe Card correctly', () => {
       const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'en' });
       assert(htmlEn.indexOf('dir="ltr"') !== -1, 'English must have dir="ltr"');
       assert(htmlEn.indexOf('Oxygen Saturation (SpO2)') !== -1, 'Must have English SpO2 title');
@@ -131,11 +131,11 @@
     it('Verifies bilingual reference labels and typography alignment', () => {
       const htmlAr = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'ar' });
       assert(htmlAr.indexOf('المرجع:') !== -1, 'Arabic must have المرجع:');
-      assert(htmlAr.indexOf('معيار جدول نيوفوإير الطبي™') !== -1, 'Arabic must have table subtitle');
+      assert(htmlAr.indexOf('معيار جدول هيلث فايب™') !== -1, 'Arabic must have table subtitle');
 
       const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockRecord, { language: 'en' });
       assert(htmlEn.indexOf('Ref:') !== -1, 'English must have Ref:');
-      assert(htmlEn.indexOf('NuvoAir Clean-Table™ Standard') !== -1, 'English must have table subtitle');
+      assert(htmlEn.indexOf('HealthVibe Clean-Table™ Standard') !== -1, 'English must have table subtitle');
     });
 
     const summaryDiv = document.createElement('h2');

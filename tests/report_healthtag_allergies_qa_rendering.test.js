@@ -114,8 +114,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("\n===============================================================================");
-console.log(" HealthTag™ Verified Allergies Alert — QA & Cross-Platform Rendering Test Suite");
-console.log(" Benchmark: HealthTag | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" HealthVibe Verified Allergies Alert — QA & Cross-Platform Rendering Test Suite");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // HTAG-QA-01: Mandatory Fields Completeness Audit
@@ -289,7 +289,7 @@ runTest("HTAG-QA-10", "BiDi isolation integrity (<bdi class='healthtag-bidi-toke
   assert.ok(htmlAr.indexOf("<bdi class=\"healthtag-bidi-token\">MRN-HTAG-7712</bdi>") !== -1, "MRN must be isolated in Arabic");
   assert.ok(htmlAr.indexOf("<bdi class=\"healthtag-bidi-token\">SCFHS-882194</bdi>") !== -1, "License must be isolated in Arabic");
   assert.ok(htmlAr.indexOf("<bdi class=\"healthtag-bidi-token\">2026-01-15</bdi>") !== -1, "Date must be isolated in Arabic");
-  assert.ok(htmlEn.indexOf("<bdi class=\"healthtag-bidi-token\">HealthTag-VERIFIED</bdi>") !== -1, "Seal must be isolated in English");
+  assert.ok(htmlEn.indexOf("<bdi class=\"healthtag-bidi-token\">HealthVibe-VERIFIED</bdi>") !== -1, "Seal must be isolated in English");
 });
 
 // HTAG-QA-11: Full 16-Scenario Simulation Matrix

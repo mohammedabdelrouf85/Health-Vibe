@@ -90,7 +90,7 @@ runTest("OM-EMP-BIL-07: Zero raw placeholders, undefined, NaN, or [object Object
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  One Medical Empty States Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Empty States Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

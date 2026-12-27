@@ -25,7 +25,7 @@ var vm = require('vm');
 function runTests() {
   console.log('================================================================================');
   console.log('⚡ HEALTH VIBE AI: NUVOAIR HIGH-RISK PERFORMANCE & SHORTCUTS TEST SUITE');
-  console.log('   NuvoAir Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
+  console.log('   HealthVibe Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
   console.log('================================================================================\n');
 
   // Load files
@@ -146,6 +146,7 @@ function runTests() {
   var context = vm.createContext(mockWin);
   vm.runInContext(doctorUiCode, context);
   var DoctorUI = mockWin.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
   assert(DoctorUI, 'DoctorUI must be exported');
 
   // ---------------------------------------------------------------------------
@@ -382,10 +383,10 @@ function runTests() {
   // ---------------------------------------------------------------------------
   // Test 10: NuvoAir Keyboard Shortcuts Helper Modal & Esc Dismissal
   // ---------------------------------------------------------------------------
-  console.log('\n🧪 Test 10: NuvoAir Keyboard Shortcuts Helper Modal (Render, Open, DOM Lifecycle, Esc Dismissal)');
+  console.log('\n🧪 Test 10: HealthVibe Keyboard Shortcuts Helper Modal (Render, Open, DOM Lifecycle, Esc Dismissal)');
   {
     var modalHtmlEn = DoctorUI.renderHighRiskShortcutsModalHtml(true);
-    assert(modalHtmlEn.includes('NuvoAir High-Risk Rapid Triage Accelerators'));
+    assert(modalHtmlEn.includes('HealthVibe High-Risk Rapid Triage Accelerators'));
     assert(modalHtmlEn.includes('Alt + H'));
     assert(modalHtmlEn.includes('Alt + Shift + E'));
     assert(modalHtmlEn.includes('Alt + Q'));
@@ -403,12 +404,12 @@ function runTests() {
     DoctorUI.handleHighRiskEmergencyKeydown(escEvent);
     assert(elementsMap['doctorHighRiskShortcutsModalContainer'] === undefined, 'Shortcuts modal should be dismissed on Esc');
 
-    console.log('   ✓ Passed: NuvoAir Keyboard Shortcuts Helper Modal & Esc Dismissal');
+    console.log('   ✓ Passed: HealthVibe Keyboard Shortcuts Helper Modal & Esc Dismissal');
   }
 
   console.log('\n================================================================================');
   console.log('🎉 ALL 10/10 NUVOAIR PERFORMANCE & SHORTCUTS TESTS PASSED! (100% SUCCESS)');
-  console.log('   Sub-second SLA (< 1s) and NuvoAir Rapid Triage Accelerators certified.');
+  console.log('   Sub-second SLA (< 1s) and HealthVibe Rapid Triage Accelerators certified.');
   console.log('================================================================================\n');
 }
 

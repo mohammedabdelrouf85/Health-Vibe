@@ -21,7 +21,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18n = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  Docus AI Reviewing Medical Doctor & Authentication Dossier Block Tests');
+console.log('  HealthVibe Reviewing Medical Doctor & Authentication Dossier Block Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -88,7 +88,7 @@ runTest('Syndicate / medical license number is isolated within <bdi class="bidi-
 });
 
 // Test 4: Official Docus AI verified doctor checkmark badge
-runTest('Renders official Docus AI "Verified Attending Physician" checkmark badge', function () {
+runTest('Renders official HealthVibe "Verified Attending Physician" checkmark badge', function () {
   const htmlAr = reportsUI.renderDocusDoctorReviewerBlock(certifiedDoctorRecord, { language: 'ar' });
   assert(htmlAr.indexOf('class="docus-verified-badge"') !== -1, 'Must contain .docus-verified-badge');
   assert(htmlAr.indexOf('data-doctor-verified="true"') !== -1, 'Must have data-doctor-verified="true"');
@@ -110,7 +110,7 @@ runTest('Displays exact clinical approval timestamp with localized formatting', 
 runTest('Generates official SVG clinical digital stamp with Caduceus emblem and license', function () {
   const stampSvg = reportsUI.generateDocusDoctorStampSvg('د. سارة المنصور', 'MOH-DOC-99214', '2026-10-27', false);
   assert(stampSvg.indexOf('class="docus-doctor-stamp-svg"') !== -1, 'Must contain svg stamp class');
-  assert(stampSvg.indexOf('DOCUS AI • CERTIFIED') !== -1, 'Must contain certification heading');
+  assert(stampSvg.indexOf('HEALTHVIBE • CLINICAL') !== -1, 'Must contain certification heading');
   assert(stampSvg.indexOf('LIC: MOH-DOC-99214') !== -1, 'Must contain license in stamp');
   assert(stampSvg.indexOf('viewBox="0 0 140 140"') !== -1, 'Must have scalable 140x140 viewBox');
 });

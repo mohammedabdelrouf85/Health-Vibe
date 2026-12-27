@@ -144,7 +144,7 @@ runTest("KH-VOI-UQA-10: 16-scenario simulation matrix (2 Languages x 2 Listening
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  K Health Voice Input Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Voice Input Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

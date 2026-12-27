@@ -350,7 +350,7 @@ runTest("DOC-STA-14: Non-repudiation audit trail logs all save, retrieve, purge,
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Doctolib Draft Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Draft Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

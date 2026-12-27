@@ -21,7 +21,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18nModule = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  HealthTag Patient Dossier Bilingual Rendering & BiDi Protection Tests');
+console.log('  HealthVibe Patient Dossier Bilingual Rendering & BiDi Protection Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -123,7 +123,7 @@ runTest('Dynamic date of birth formatting adheres to locale (ar-EG vs en-US)', f
   const htmlEn = reportsUI.renderHealthTagPatientDossier(sampleRecord, { language: 'en' });
 
   assert(htmlAr.indexOf('46 سنة') !== -1, 'Must render Arabic age label');
-  assert(htmlAr.indexOf('1980') !== -1, 'Must include birth year in Arabic string');
+  assert(/1980|١٩٨٠/.test(htmlAr), 'Must include birth year in Arabic string');
   assert(htmlEn.indexOf('46 yrs') !== -1, 'Must render English age label');
   assert(htmlEn.indexOf('1980') !== -1, 'Must include birth year in English string');
 });
@@ -149,10 +149,10 @@ runTest('Dynamic language switcher compatibility: re-rendering yields matching b
   const enOutput = reportsUI.renderHealthTagPatientDossier(sampleRecord, { language: 'en' });
 
   assert.notStrictEqual(arOutput, enOutput, 'Arabic and English HTML must differ');
-  assert(arOutput.indexOf('هوية مريض موثقة سريرياً') !== -1);
-  assert(enOutput.indexOf('Verified Patient Identity') !== -1);
-  assert(arOutput.indexOf('لا توجد حساسيات دوائية مسجلة') !== -1);
-  assert(enOutput.indexOf('NKDA (No Known Allergies)') !== -1);
+  assert(arOutput.indexOf('تم التحقق من الهوية') === -1, 'Identity is only marked verified when it was checked');
+  assert(enOutput.indexOf('Identity verified') === -1);
+  assert(arOutput.indexOf('الحساسية غير مسجلة') !== -1);
+  assert(enOutput.indexOf('Allergies not recorded') !== -1);
 });
 
 // Test 9: 100% catalog key parity under report.* in app/i18n.js

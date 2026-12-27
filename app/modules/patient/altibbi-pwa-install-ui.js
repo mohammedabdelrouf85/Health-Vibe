@@ -105,9 +105,9 @@
       return {
         brandTag: "PWA Standard™",
         mainTitle: "Progressive Web App (PWA) — HealthVibe AI Mobile Install",
-        mainSubtitle: "Altibbi™ Telehealth Standard for Universal Mobile Health Access & Offline Resilience",
+        mainSubtitle: "HealthVibe Telehealth Standard for Universal Mobile Health Access & Offline Resilience",
         bannerTitle: "Install HealthVibe AI on Your Device",
-        bannerSubtitle: "Lightweight, offline-resilient PWA certified to Altibbi™ Telehealth Standard",
+        bannerSubtitle: "Lightweight, offline-resilient PWA certified to HealthVibe Telehealth Standard",
         installNowBtn: "📲 Install App Now",
         iphoneGuideBtn: "🍏 iPhone Guide",
         dismissBtnAria: "Dismiss",
@@ -130,9 +130,9 @@
     return {
       brandTag: "PWA Standard™",
       mainTitle: "تطبيق الويب التقدمي (PWA) — HealthVibe AI كأيقونة على هاتفك",
-      mainSubtitle: "معيار الطبي Altibbi™ للوصول السريري الشامل وتحمّل شبكات 3G/4G في مصر والشرق الأوسط",
+      mainSubtitle: "معيار الطبي HealthVibe للوصول السريري الشامل وتحمّل شبكات 3G/4G في مصر والشرق الأوسط",
       bannerTitle: "ثبّت تطبيق HealthVibe AI على هاتفك مجاناً",
-      bannerSubtitle: "تطبيق ويب تقدمي (PWA) خفيف وسريع يعمل دون إنترنت في مصر بمعيار الطبي Altibbi™",
+      bannerSubtitle: "تطبيق ويب تقدمي (PWA) خفيف وسريع يعمل دون إنترنت في مصر بمعيار الطبي HealthVibe",
       installNowBtn: "📲 تثبيت التطبيق الآن",
       iphoneGuideBtn: "🍏 طريقة الآيفون",
       dismissBtnAria: "إغلاق مؤقت",
@@ -197,8 +197,8 @@
       : "Install HealthVibe AI on Your Device";
 
     var subtitle = isAr
-      ? "تطبيق ويب تقدمي (PWA) خفيف وسريع يعمل دون إنترنت في مصر بمعيار الطبي Altibbi™"
-      : "Lightweight, offline-resilient PWA certified to Altibbi™ Telehealth Standard";
+      ? "تطبيق ويب تقدمي (PWA) خفيف وسريع يعمل دون إنترنت في مصر بمعيار الطبي HealthVibe"
+      : "Lightweight, offline-resilient PWA certified to HealthVibe Telehealth Standard";
 
     return [
       '<div class="altibbi-pwa-banner ' + (isAr ? 'altibbi-rtl' : 'altibbi-ltr') + '" id="altibbiPwaBanner" role="region" aria-label="' + escapeHtml(title) + '" dir="' + (isAr ? 'rtl' : 'ltr') + '">',
@@ -211,7 +211,7 @@
       '      <div class="altibbi-banner-info">',
       '        <div class="altibbi-badge-strip">',
       '          <span class="altibbi-badge-pwa">PWA</span>',
-      '          <span class="altibbi-badge-partner">Altibbi™ Standard</span>',
+      '          <span class="altibbi-badge-partner">HealthVibe Standard</span>',
       '          <span class="altibbi-badge-size"><bdi class="altibbi-bidi">&lt; 5MB</bdi></span>',
       '        </div>',
       '        <h3 class="altibbi-banner-title">' + escapeHtml(title) + '</h3>',
@@ -364,7 +364,7 @@
       '  <div class="altibbi-showcase-header">',
       '    <div class="altibbi-header-branding">',
       '      <div class="altibbi-logo-badge">',
-      '        <span class="altibbi-logo-text">Altibbi</span>',
+      '        <span class="altibbi-logo-text">HealthVibe</span>',
       '        <span class="altibbi-badge-tag">' + escapeHtml(t.brandTag) + '</span>',
       '      </div>',
       '      <div class="altibbi-header-titles">',
@@ -536,7 +536,7 @@
     }
 
     // Check 5: Altibbi branding & PWA badges present
-    if (str.indexOf("Altibbi") !== -1 && str.indexOf("PWA") !== -1) {
+    if (str.indexOf("HealthVibe") !== -1 && str.indexOf("PWA") !== -1) {
       checks.push("ALTIBBI_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_ALTIBBI_BRANDING");

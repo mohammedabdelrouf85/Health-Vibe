@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vezeeta™ Official WhatsApp Business Share — Privacy & Access Control Runner</title>
+  <title>HealthVibe Official WhatsApp Business Share — Privacy & Access Control Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -131,9 +131,9 @@
 <body>
 
   <div class="header-card">
-    <h1>🛡️ Vezeeta™ Official WhatsApp Share — Suite #83 (Privacy & Access Control)</h1>
+    <h1>🛡️ HealthVibe Official WhatsApp Share — Suite #83 (Privacy & Access Control)</h1>
     <p>
-      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC) والتكامل المشفر لمعيار فيزيتا (Vezeeta™):
+      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC) والتكامل المشفر لمعيار هيلث فايب:
       التأكد من أن المريض صاحب الحساب وطبيبه المعين فقط يمكنهما فتح أو تحميل التقرير الطبي،
       مع الرفض القاطع للمرضى الغرباء برمز 403، والأطباء غير المعينين برمز 403، وغير المسجلين برمز 401،
       وحجب بيانات PHI تلقائياً للدعم الفني، ورفض التلاعب التشفيري برمز 422.
@@ -198,7 +198,7 @@
       expiryDate: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
       clinicName: "مركز هيلث فايب الطبي",
       status: "delivered",
-      governanceBadge: "🛡️ تكامل WhatsApp Business API الرسمي • معيار فيزيتا (Vezeeta™)"
+      governanceBadge: "🛡️ تكامل WhatsApp Business API الرسمي • معيار هيلث فايب"
     };
 
     function clearActiveButtons() {
@@ -298,7 +298,7 @@
           auditEvent: "VEZEETA_LINK_ACCESS_EXPIRED",
           reason: "This secure WhatsApp download link has expired after 72 hours for patient data protection"
         }, null, 2);
-        target.innerHTML = '<div style="background:#fef2f2; border:1px solid #ef4444; border-radius:8px; padding:18px; color:#b91c1c; font-weight:700;">⏱️ انتهت صلاحية الرابط المشفر (410): مضت مدة الـ 72 ساعة المقررة وفق معيار فيزيتا لحماية الخصوصية. يرجى طلب إعادة إرسال إشعار WhatsApp جديد من عيادتك.</div>';
+        target.innerHTML = '<div style="background:#fef2f2; border:1px solid #ef4444; border-radius:8px; padding:18px; color:#b91c1c; font-weight:700;">⏱️ انتهت صلاحية الرابط المشفر (410): مضت مدة الـ 72 ساعة المقررة وفق معيار هيلث فايب لحماية الخصوصية. يرجى طلب إعادة إرسال إشعار WhatsApp جديد من عيادتك.</div>';
       } else if (role === 'tamper') {
         document.getElementById('btn-tamper').classList.add('active');
         logBox.textContent = JSON.stringify({

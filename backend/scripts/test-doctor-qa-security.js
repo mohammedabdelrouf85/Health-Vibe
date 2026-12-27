@@ -265,6 +265,7 @@ runTest('PDF Report Footer Metadata Contract & Official Stamp Verification', () 
   const approvedCase = {
     id: 'case-test-pdf-7788',
     patientId: 'patient-karim-55',
+    approvingDoctorId: 'doc-pdf-1',
     status: 'approved',
     doctorApproved: true,
     reportRef: 'HV-REP-PDF7788',
@@ -278,6 +279,8 @@ runTest('PDF Report Footer Metadata Contract & Official Stamp Verification', () 
         recommendations: ['Maintain regular ICS inhaler', 'Avoid cold air triggers']
       },
       doctorIdentity: {
+        uid: 'doc-pdf-1',
+        verified: true,
         name: 'Dr. Youssef Nabil',
         specialty: 'Pediatric Pulmonology',
         licenseNumber: 'EGY-MED-77112',

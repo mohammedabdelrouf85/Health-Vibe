@@ -281,7 +281,7 @@ runTest("VEZ-PRF-14: Continuous stress load test (500 full render + audit cycles
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Vezeeta Speed Optimizer Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Speed Optimizer Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

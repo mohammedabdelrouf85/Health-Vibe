@@ -24,7 +24,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('⚡ Starting Doctor Reviewed Cases History Performance & Shortcuts Tests (Rology Benchmark)...\n');
+console.log('⚡ Starting Doctor Reviewed Cases History Performance & Shortcuts Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -262,7 +262,7 @@ runTest('Shortcuts Modal Documents Archive Navigation, Modals & Rapid Approval',
 
   // Cheat sheet contains quick review
   assert(
-    doctorUiJs.includes('Quick Review & Certified Summary (Rology)') &&
+    doctorUiJs.includes('Quick Review & Certified Summary (HealthVibe)') &&
     doctorUiJs.includes('Space') &&
     doctorUiJs.includes('V'),
     'Shortcuts modal must document Space and V for quick inspection'
@@ -270,7 +270,7 @@ runTest('Shortcuts Modal Documents Archive Navigation, Modals & Rapid Approval',
 
   // Cheat sheet contains preview PDF
   assert(
-    doctorUiJs.includes('Preview Certified PDF Document (Rology)') &&
+    doctorUiJs.includes('Preview Certified PDF Document (HealthVibe)') &&
     doctorUiJs.includes('Alt + P'),
     'Shortcuts modal must document P and Alt+P for PDF preview'
   );

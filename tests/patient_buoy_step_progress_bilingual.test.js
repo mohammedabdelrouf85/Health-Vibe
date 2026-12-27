@@ -226,7 +226,7 @@ runTest("BUOY-BIL-12: Mobile Flutter localization parity in mobile/lib/core/loca
   assert.ok(dart.indexOf("'buoy_step_progress_badge'") !== -1, "Dart must define buoy_step_progress_badge");
   assert.ok(dart.indexOf("'buoy_step_progress_watermark'") !== -1, "Dart must define buoy_step_progress_watermark");
   assert.ok(dart.indexOf("شريط تقدم التقييم السريري") !== -1, "Dart must contain Arabic Buoy translation");
-  assert.ok(dart.indexOf("Buoy Health™ Step Progress Bar") !== -1, "Dart must contain English Buoy translation");
+  assert.ok(dart.indexOf("HealthVibe Step Progress Bar") !== -1, "Dart must contain English Buoy translation");
 });
 
 // ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@ var assert = require("assert");
 var ReportGenerationService = require("../backend/report-generation-service.js");
 
 console.log("\n===============================================================================");
-console.log("  K Health Backend Care Plan Generation & Dual-Table Linking Test Suite");
+console.log("  HealthVibe Backend Care Plan Generation & Dual-Table Linking Test Suite");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -36,7 +36,7 @@ function runTest(testNum, testTitle, testFn) {
 ReportGenerationService.resetStores();
 
 // TEST 1: Service K Health Method Exports
-runTest(1, "ReportGenerationService exports K Health care plan builder, HTML section, and retrieval methods", function () {
+runTest(1, "ReportGenerationService exports HealthVibe care plan builder, HTML section, and retrieval methods", function () {
   assert.ok(ReportGenerationService, "ReportGenerationService must be defined");
   assert.equal(typeof ReportGenerationService.buildKHealthCarePlan, "function", "buildKHealthCarePlan must be exported");
   assert.equal(typeof ReportGenerationService.buildBackendKHealthSection, "function", "buildBackendKHealthSection must be exported");
@@ -82,7 +82,7 @@ runTest(2, "Extracts 4 recovery pillars (Medications, Monitoring, Lifestyle, Tim
 
   var carePlan = ReportGenerationService.buildKHealthCarePlan(caseData, timing, false, doctorInfo);
   assert.ok(carePlan, "Care plan object must be generated");
-  assert.equal(carePlan.standard, "K Health Personalized Clinical Care Protocol", "Must specify K Health protocol standard");
+  assert.equal(carePlan.standard, "HealthVibe Personalized Clinical Care Protocol", "Must specify HealthVibe protocol standard");
   assert.ok(carePlan.clinicianApproval, "Clinician approval banner must be present");
   assert.equal(carePlan.clinicianApproval.doctorName, "د. خالد السعيد");
   assert.equal(carePlan.clinicianApproval.doctorLicense, "SA-MED-9942");
@@ -113,10 +113,10 @@ runTest(3, "Generates supportive non-pharmacological care advice when no medicat
 
   var carePlanAr = ReportGenerationService.buildKHealthCarePlan(caseData, timing, false);
   assert.equal(carePlanAr.pillars.medications.count, 0, "Medications count must be 0");
-  assert.ok(carePlanAr.pillars.medications.items[0].instructions.indexOf("لا توجد وصفات دوائية جديدة") !== -1, "Must generate Arabic fallback message");
+  assert.ok(carePlanAr.pillars.medications.items[0].instructions.indexOf("اسأل طبيبك") !== -1, "Must generate Arabic fallback message");
 
   var carePlanEn = ReportGenerationService.buildKHealthCarePlan(caseData, timing, true);
-  assert.ok(carePlanEn.pillars.medications.items[0].instructions.indexOf("No new prescription medications required") !== -1, "Must generate English fallback message");
+  assert.ok(carePlanEn.pillars.medications.items[0].instructions.indexOf("Ask your doctor") !== -1, "Must generate English fallback message");
 });
 
 // TEST 4: Emergency Red-Flags Detection & Emergency Banner Generation
@@ -137,7 +137,7 @@ runTest(4, "Detects critical emergency red flags and configures emergency banner
 });
 
 // TEST 5: Atomic Dual-Table Linking (reports & patient_history)
-runTest(5, "generateReport saves K Health care plan in 'reports' table and links atomically into 'patient_history' table", function () {
+runTest(5, "generateReport saves HealthVibe care plan in 'reports' table and links atomically into 'patient_history' table", function () {
   var doctorAuth = { uid: "doc_khealth_link_01", role: "doctor", name: "Dr. Tariq Al-Ghamdi", licenseNumber: "MED-KHL-701" };
   var caseData = {
     id: "case_khealth_link_01",
@@ -183,7 +183,7 @@ runTest(5, "generateReport saves K Health care plan in 'reports' table and links
 });
 
 // TEST 6: Standalone HTML Document Generation with K Health 4 Pillars & Checklist
-runTest(6, "Builds standalone printable HTML report embedding K Health card, 4 pillars grid, and checklist", function () {
+runTest(6, "Builds standalone printable HTML report embedding HealthVibe card, 4 pillars grid, and checklist", function () {
   var doctorAuth = { uid: "doc_khealth_02", role: "doctor", name: "Dr. Mona Al-Zahrani", licenseNumber: "MED-KHL-202" };
   var caseData = {
     id: "case_khealth_html_02",
@@ -357,7 +357,7 @@ runTest(10, "Blocks unauthorized users, cross-patient access, and unassigned doc
 });
 
 console.log("\n===============================================================================");
-console.log("  K Health Backend Care Plan Test Suite Complete: " + testsPassed + "/" + totalTests + " Passed");
+console.log("  HealthVibe Backend Care Plan Test Suite Complete: " + testsPassed + "/" + totalTests + " Passed");
 console.log("===============================================================================\n");
 
 if (testsPassed !== totalTests) {

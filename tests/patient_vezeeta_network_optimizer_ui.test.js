@@ -247,7 +247,7 @@ runTest("VEZ-OPT-11: Responsive CSS rules in app/styles.css (.vezeeta-optimizer-
 
   var marker = "VEZEETA™ MOBILE 3G/4G NETWORK OPTIMIZER & FAST LOADING STYLES";
   var idx = stylesCss.indexOf(marker);
-  assert.ok(idx !== -1, "Vezeeta CSS section marker must exist");
+  assert.ok(idx !== -1, "HealthVibe CSS section marker must exist");
 
   var vezeetaCss = stylesCss.substring(idx);
   assert.ok(vezeetaCss.indexOf("@media (max-width: 640px)") !== -1, "Must define mobile responsive rules <= 640px");
@@ -296,7 +296,7 @@ runTest("VEZ-OPT-14: Automated Usability & Speed audit achieves 100% compliant r
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Vezeeta Speed Optimizer UI Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Speed Optimizer UI Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount === totalCount) {

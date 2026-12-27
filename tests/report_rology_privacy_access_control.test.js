@@ -64,7 +64,7 @@ var supportUser = {
   uid: "sup_rology_tech_01",
   role: "support",
   isSupport: true,
-  name: "دعم فني منصة رولوجي"
+  name: "دعم فني منصة هيلث فايب"
 };
 
 var adminUser = {
@@ -90,7 +90,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Rology™ Clinical Governance — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Clinical Governance — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -116,20 +116,20 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("Owning patient can open certified report containing Rology footer (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("Owning patient can open certified report containing HealthVibe footer (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
   assert.strictEqual(openRes.access.actorRole, "patient");
   var footer = openRes.report.rologyReportFooter || openRes.report.rologyFooter;
-  assert.ok(footer, "Rology footer must exist on opened report");
+  assert.ok(footer, "HealthVibe footer must exist on opened report");
   assert.strictEqual(footer.modelVersion, "HV-AI-v2.4.1-RologySpec");
   var verifyUrl = footer.verificationUrl || footer.qrVerificationUrl;
   assert.ok(verifyUrl.indexOf(caseData.id) !== -1 || verifyUrl.indexOf(reportRef) !== -1, "Verification URL must reference report");
 });
 
 // TEST 2: Owning patient download report
-runTest("Owning patient can download certified Rology report with provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("Owning patient can download certified HealthVibe report with provenance watermark (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("rology-report-footer") !== -1, "Payload must contain .rology-report-footer");

@@ -46,8 +46,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #103: HealthTag™ Fast Emergency ID — Privacy & Access Control Tests ");
-console.log(" Benchmark: HealthTag | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #103: HealthVibe Fast Emergency ID — Privacy & Access Control Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Setup Test Mock Data

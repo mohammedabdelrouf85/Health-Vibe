@@ -49,8 +49,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #118: NuvoAir™ Side-by-Side Comparison — Privacy & Access Control Tests ");
-console.log(" Benchmark: NuvoAir Medical | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #118: HealthVibe Side-by-Side Comparison — Privacy & Access Control Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Setup Test Mock Data
@@ -127,7 +127,7 @@ var reportId = generatedReport.report.id;
 // -----------------------------------------------------------------------------
 // Test 1: NUVO-PAC-01 - Patient Account Owner Access
 // -----------------------------------------------------------------------------
-runTest("NUVO-PAC-01", "Legitimate patient account owner can view and retrieve their NuvoAir clinical comparison record", function () {
+runTest("NUVO-PAC-01", "Legitimate patient account owner can view and retrieve their HealthVibe clinical comparison record", function () {
   var res = backend.getNuvoAirComparisonRecord(comparisonId, patientOwnerAuth);
   assert.ok(res.success, "Query must succeed for patient owner");
   assert.strictEqual(res.comparisonId, comparisonId, "Comparison ID must match");
@@ -141,7 +141,7 @@ runTest("NUVO-PAC-01", "Legitimate patient account owner can view and retrieve t
 // -----------------------------------------------------------------------------
 // Test 2: NUVO-PAC-02 - Assigned Attending Physician Access
 // -----------------------------------------------------------------------------
-runTest("NUVO-PAC-02", "Assigned attending physician can view and retrieve patient's NuvoAir clinical comparison record", function () {
+runTest("NUVO-PAC-02", "Assigned attending physician can view and retrieve patient's HealthVibe clinical comparison record", function () {
   var res = backend.getNuvoAirComparisonRecord(comparisonId, assignedDoctorAuth);
   assert.ok(res.success, "Query must succeed for assigned doctor");
   assert.strictEqual(res.comparisonId, comparisonId, "Comparison ID must match");

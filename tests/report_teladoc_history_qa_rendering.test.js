@@ -127,8 +127,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Teladoc Health™ Chronic & Surgical History — QA & Cross-Platform Rendering Tests");
-console.log(" Benchmark: Teladoc Health | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" HealthVibe Chronic & Surgical History — QA & Cross-Platform Rendering Tests");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // TELADOC-QA-01: Mandatory fields completeness audit

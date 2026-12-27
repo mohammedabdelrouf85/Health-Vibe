@@ -85,7 +85,7 @@ runTest("NUVO-STA-02: createGuidanceSession initializes session with unique sess
   NuvoAirOximeterStateService.resetState();
 
   var session = NuvoAirOximeterStateService.createGuidanceSession("PAT-001", {
-    deviceModel: "NuvoAir Medical™ Air Next & CMS50D-BT"
+    deviceModel: "HealthVibe Air Next & CMS50D-BT"
   }, patientA);
 
   assert.ok(session, "Session must be created");
@@ -133,7 +133,7 @@ runTest("NUVO-STA-04: Cryptographic checksum generation (HV-NUVOAIR-...) produce
     placementSimulated: true,
     certifiedReady: false,
     certifiedSqi: 98,
-    deviceModel: "NuvoAir Air Next",
+    deviceModel: "HealthVibe Air Next",
     updatedAt: "2026-11-04T12:00:00.000Z"
   };
 
@@ -376,7 +376,7 @@ runTest("NUVO-STA-14: Zero-PHI shielding for Technical Support role ([REDACTED -
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  NuvoAir Oximeter Guidance Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Oximeter Guidance Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

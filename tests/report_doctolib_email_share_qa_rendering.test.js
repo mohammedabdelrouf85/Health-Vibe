@@ -81,8 +81,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Doctolib™ Secure Email Share — QA & Cross-Platform Rendering Tests");
-console.log(" Benchmark: Doctolib | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" HealthVibe Secure Email Share — QA & Cross-Platform Rendering Tests");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // DOCTOLIB-QA-01: Mandatory fields completeness audit

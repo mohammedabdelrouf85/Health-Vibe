@@ -226,8 +226,8 @@ runTest("VEZ-BIL-12: Flutter Mobile localization parity in mobile/lib/core/local
 
   assert.ok(dartContent.indexOf("vezeeta_optimizer_badge") !== -1, "Must contain vezeeta_optimizer_badge in Dart");
   assert.ok(dartContent.indexOf("vezeeta_optimizer_watermark") !== -1, "Must contain vezeeta_optimizer_watermark in Dart");
-  assert.ok(dartContent.indexOf("مُحسّن سرعة الموبايل في مصر (Vezeeta™ 3G/4G Speed Optimizer)") !== -1, "Must contain Arabic badge translation");
-  assert.ok(dartContent.indexOf("Vezeeta™ 3G/4G Mobile Speed & Asset Optimizer") !== -1, "Must contain English badge translation");
+  assert.ok(dartContent.indexOf("مُحسّن سرعة الموبايل في مصر (HealthVibe 3G/4G Speed Optimizer)") !== -1, "Must contain Arabic badge translation");
+  assert.ok(dartContent.indexOf("HealthVibe 3G/4G Mobile Speed & Asset Optimizer") !== -1, "Must contain English badge translation");
 });
 
 // ---------------------------------------------------------------------------
@@ -255,7 +255,7 @@ runTest("VEZ-BIL-14: Zero raw template placeholders, untranslated keys, or undef
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Vezeeta Speed Optimizer Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Speed Optimizer Bilingual Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount === totalCount) {

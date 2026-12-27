@@ -27,8 +27,8 @@ var totalTests = 14;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Kry™ Official Secure SMS Share — Privacy & Access Control Test Suite");
-console.log(" Benchmark: Kry | Priority: P2 High Priority Backend Security Exclusivity");
+console.log(" HealthVibe Official Secure SMS Share — Privacy & Access Control Test Suite");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority Backend Security Exclusivity");
 console.log("===============================================================================\n");
 
 function runTest(testName, fn) {
@@ -98,7 +98,7 @@ var generatedReportResult = backendService.generateReport({
   recipientPhone: owningPatient.phone,
   assignedDoctorId: assignedDoctor.id,
   careTeamDoctorIds: [careTeamDoctor.id],
-  summary: "Certified Kry European telehealth clinical consultation and secure SMS notification dispatch"
+  summary: "Certified HealthVibe European telehealth clinical consultation and secure SMS notification dispatch"
 }, assignedDoctor, { isEn: false });
 
 var reportId = generatedReportResult.report.id;
@@ -106,7 +106,7 @@ var reportRef = generatedReportResult.report.reportRef;
 var shareToken = generatedReportResult.report.krySmsShare.token;
 
 // 1. Owning patient can open report
-runTest("1. Owning patient can open certified report containing Kry SMS share (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe SMS share (200 OWNING_PATIENT_ACCESS)", function() {
   var res = backendService.openReport(reportId, owningPatient);
   assert(res && res.success, "Owning patient must successfully open report");
   assert(res.report, "Returned report must exist");

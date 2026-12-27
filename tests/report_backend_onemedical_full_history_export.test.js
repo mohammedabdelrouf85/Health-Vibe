@@ -55,7 +55,7 @@ var testsPassed = 0;
 var totalTests = 0;
 
 console.log("\n===============================================================================");
-console.log(" One Medical™ Full History Export — Backend Generation Tests (Suite #91) ");
+console.log(" HealthVibe Full History Export — Backend Generation Tests (Suite #91) ");
 console.log("===============================================================================\n");
 
 function runTest(id, name, category, fn) {
@@ -73,7 +73,7 @@ function runTest(id, name, category, fn) {
 backend.resetStores();
 
 // Test 1: Module exports verification
-runTest("ONEMED-BE-01", "Backend service exports all required One Medical Full History Export methods", "Module Exports", function() {
+runTest("ONEMED-BE-01", "Backend service exports all required HealthVibe Full History Export methods", "Module Exports", function() {
   assert.strictEqual(typeof backend.sanitizeOneMedicalFullHistoryBackendText, "function");
   assert.strictEqual(typeof backend.generateOneMedicalDossierToken, "function");
   assert.strictEqual(typeof backend.buildOneMedicalFullHistoryExportData, "function");
@@ -136,7 +136,7 @@ runTest("ONEMED-BE-04", "Verifies bidirectional cross-referencing between report
 });
 
 // Test 5: Standalone documentHtml compiles One Medical Full History Export section
-runTest("ONEMED-BE-05", "Compiles standalone documentHtml containing One Medical Full History Export section", "Document HTML Compilation", function() {
+runTest("ONEMED-BE-05", "Compiles standalone documentHtml containing HealthVibe Full History Export section", "Document HTML Compilation", function() {
   var genResult = backend.generateReport(sampleCaseData, sampleDoctor, { language: "ar" });
   var docHtml = genResult.report.documentHtml;
 

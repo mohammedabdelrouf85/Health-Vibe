@@ -183,7 +183,7 @@ runTest("ADA-TTS-STA-10: Audit trail logs initialize, retrieve, playback, and pr
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Ada Health TTS Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe TTS Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

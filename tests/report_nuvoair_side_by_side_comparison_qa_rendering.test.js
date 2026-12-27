@@ -66,8 +66,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #119: NuvoAir™ Side-by-Side Comparison — QA & Cross-Platform Tests ");
-console.log(" Benchmark: NuvoAir Medical | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #119: HealthVibe Side-by-Side Comparison — QA & Cross-Platform Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedComparisonData = {
@@ -106,7 +106,7 @@ var mockCertifiedComparisonData = {
 // -----------------------------------------------------------------------------
 // Test 1: NUVO-QA-01 - Completeness score 100% on certified section
 // -----------------------------------------------------------------------------
-runTest("NUVO-QA-01", "Mandatory elements completeness audit achieves 100% score on certified NuvoAir Comparison section", function () {
+runTest("NUVO-QA-01", "Mandatory elements completeness audit achieves 100% score on certified HealthVibe Comparison section", function () {
   var html = reportsUI.renderNuvoAirComparisonSection(mockCertifiedComparisonData, { isEn: false });
   var validation = reportsUI.validateNuvoAirComparisonSection(html);
 
@@ -339,7 +339,7 @@ runTest("NUVO-QA-12", "Zero-PHI leakage audit for technical support role enforci
 // -----------------------------------------------------------------------------
 // Test 13: NUVO-QA-13 - High-contrast WCAG AA / AAA accessibility
 // -----------------------------------------------------------------------------
-runTest("NUVO-QA-13", "High-contrast WCAG AA / AAA accessibility verification for NuvoAir teal branding (#0d9488) and trajectory pills", function () {
+runTest("NUVO-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe teal branding (#0d9488) and trajectory pills", function () {
   var sim = reportsUI.simulateNuvoAirComparisonPlatformRendering(mockCertifiedComparisonData, "windows", false);
 
   assert.ok(sim.specs.accessibilityContrastRatio >= 4.5, "Contrast ratio must satisfy WCAG AA (>= 4.5:1)");

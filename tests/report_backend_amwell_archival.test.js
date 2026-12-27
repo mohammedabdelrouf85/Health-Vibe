@@ -88,15 +88,15 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #96: Amwell™ Converge Cloud Archival — Backend Generation Tests ");
-console.log(" Benchmark: Amwell | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #96: HealthVibe Cloud Archival — Backend Generation Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Reset state before tests
 backendService.resetStores();
 
 // AMW-BE-01: Module exports verification
-runTest("AMW-BE-01", "Backend service exports all required Amwell archival methods", function () {
+runTest("AMW-BE-01", "Backend service exports all required HealthVibe archival methods", function () {
   assert.strictEqual(typeof backendService.sanitizeAmwellBackendText, "function", "sanitizeAmwellBackendText must be exported");
   assert.strictEqual(typeof backendService.generateAmwellImmutabilityHash, "function", "generateAmwellImmutabilityHash must be exported");
   assert.strictEqual(typeof backendService.buildAmwellArchivalData, "function", "buildAmwellArchivalData must be exported");
@@ -109,7 +109,7 @@ runTest("AMW-BE-01", "Backend service exports all required Amwell archival metho
 });
 
 // AMW-BE-02: buildAmwellArchivalData generates WORM cloud archival record
-runTest("AMW-BE-02", "buildAmwellArchivalData generates WORM cloud archival record with SHA-256 hash, 10-year retention, and dual-region metadata", function () {
+runTest("AMW-BE-02", "buildAmwellArchivalData generates read-only cloud archival record with SHA-256 hash, 10-year retention, and dual-region metadata", function () {
   var archival = backendService.buildAmwellArchivalData(sampleCaseData, false, true);
 
   assert.ok(archival.archivalId && archival.archivalId.indexOf("AMW-ARC-") === 0, "archivalId must have AMW-ARC- prefix");
@@ -118,13 +118,11 @@ runTest("AMW-BE-02", "buildAmwellArchivalData generates WORM cloud archival reco
   assert.strictEqual(archival.retentionYears, 10, "Retention must be 10 years");
   assert.strictEqual(archival.isProtectedAgainstDeletion, true, "Must be protected against deletion");
   assert.strictEqual(archival.antiDeletionLock, true, "Must have anti-deletion lock");
-  assert.ok(archival.cloudVaultProvider.indexOf("AWS S3 Glacier WORM Vault") !== -1, "Must cite AWS S3 Glacier WORM provider");
-  assert.ok(archival.primaryRegion.indexOf("eu-central-1") !== -1, "Primary region must be Frankfurt");
-  assert.ok(archival.replicaRegion.indexOf("ch-zurich-1") !== -1, "Replica region must be Zurich");
+  assert.ok(/Not recorded|غير مسجل/.test(archival.cloudVaultProvider), "Must not claim a storage provider that is not connected");
 });
 
 // AMW-BE-03: Dual-table linking across reports and patient_history
-runTest("AMW-BE-03", "generateReport creates and links Amwell archival record across reports and patient_history tables", function () {
+runTest("AMW-BE-03", "generateReport creates and links HealthVibe archival record across reports and patient_history tables", function () {
   var genRes = backendService.generateReport(sampleCaseData, doctorAuth, { isEn: true });
   assert.strictEqual(genRes.success, true, "generateReport must succeed");
 
@@ -186,7 +184,7 @@ runTest("AMW-BE-05", "archiveReportWithAmwellProtection archives existing report
 runTest("AMW-BE-06", "Multi-region geo-redundant storage metadata verifies primary Frankfurt vault + Zurich DR zone (100% sync)", function () {
   var archival = backendService.buildAmwellArchivalData(sampleCaseData, false, true);
 
-  assert.strictEqual(archival.replicationStatus, "100% Geo-Redundant Synchronized", "Must report 100% sync");
+  assert.ok(/Not recorded|غير مسجل/.test(archival.replicationStatus), "Must not claim a backup that did not happen");
   assert.strictEqual(archival.backupSyncStatus, "SYNCHRONIZED_100_PERCENT", "Must report SYNCHRONIZED_100_PERCENT");
   assert.strictEqual(archival.disasterRecoveryVerified, true, "Must report disasterRecoveryVerified: true");
   assert.ok(archival.cloudObjectId.indexOf(archival.patientMrn) !== -1, "Object key must contain patient MRN");

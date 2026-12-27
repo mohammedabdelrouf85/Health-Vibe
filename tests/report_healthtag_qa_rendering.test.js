@@ -19,7 +19,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  HealthTag Patient Dossier: QA, Cross-Platform & Failure Resilience Tests');
+console.log('  HealthVibe Patient Dossier: QA, Cross-Platform & Failure Resilience Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;

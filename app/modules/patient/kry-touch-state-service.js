@@ -263,7 +263,7 @@
     // Enforce >= 48px minimum
     var targetSize = clean.minTargetSizePx ? parseInt(clean.minTargetSizePx, 10) : current.minTargetSizePx;
     if (targetSize < 48) {
-      targetSize = 48; // Kry accessibility floor
+      targetSize = 48; // HealthVibe accessibility floor
     }
 
     var updated = Object.assign({}, current, {

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>NuvoAir Medical QA &amp; Cross-Platform Rendering Test Runner</title>
+  <title>HealthVibe QA &amp; Cross-Platform Rendering Test Runner</title>
   <style>
     body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
     h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>NuvoAir Medical™ QA, Cross-Platform &amp; Failure Resilience Verification Runner</h1>
+  <h1>HealthVibe QA, Cross-Platform &amp; Failure Resilience Verification Runner</h1>
   <div id="results"></div>
 
   <!-- Browser Shims for CommonJS and Node builtins -->
@@ -261,7 +261,7 @@
     // Final summary DOM element
     const summaryEl = document.createElement('div');
     summaryEl.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
-    summaryEl.textContent = `NuvoAir QA & Cross-Platform Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
+    summaryEl.textContent = `HealthVibe QA & Cross-Platform Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
     document.body.appendChild(summaryEl);
   </script>
 </body>

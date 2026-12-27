@@ -49,14 +49,14 @@ var sampleBilingualShare = {
   doctorSpecialtyEn: "Specialist General Medicine & Family Practice",
   approvalDate: "2026-11-01 10:30 UTC",
   shortLinkId: "k7x9m2",
-  shortLink: "https://kry.care/r/k7x9m2",
+  shortLink: "https://healthvibes.app/verify?s=k7x9m2",
   securityToken: "kry_sec_99a8b7c6d5",
   token: "kry_sec_99a8b7c6d5",
   downloadUrl: "https://healthvibe.app/reports/download?token=kry_sec_99a8b7c6d5",
   expiresInHours: 72,
   expiryDate: "2026-11-04 10:30 UTC",
-  clinicName: "مركز كراي / هيلث فايب الطبي",
-  clinicNameEn: "Kry / HealthVibe Clinical Center",
+  clinicName: "مركز هيلث فايب / هيلث فايب الطبي",
+  clinicNameEn: "HealthVibe Clinical Center",
   status: "delivered",
   smsGateway: "TeleSign / Sinch EU Carrier"
 };
@@ -65,8 +65,8 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Kry™ Secure Clinical SMS Notification — Bilingual & Typographic Tests");
-console.log(" Benchmark: Kry (European Telehealth Standard) | Priority: P1 MVP Bilingual Parity");
+console.log(" HealthVibe Secure Clinical SMS Notification — Bilingual & Typographic Tests");
+console.log(" Benchmark: HealthVibe (European Telehealth Standard) | Priority: P1 MVP Bilingual Parity");
 console.log("===============================================================================\n");
 
 function runTest(id, title, testFn) {
@@ -81,30 +81,30 @@ function runTest(id, title, testFn) {
 }
 
 // KRY-BI-01: Arabic Medical Terminology
-runTest("KRY-BI-01", "Arabic clinical notification terminology conforms to Kry Standard", function () {
+runTest("KRY-BI-01", "Arabic clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlAr = reportsUI.renderKrySmsShareSection(sampleBilingualShare, false);
 
-  assert.ok(htmlAr.indexOf("إشعار التقرير الطبي عبر الرسائل النصية القصيرة الآمنة (Kry™)") !== -1, "Must include Arabic title");
+  assert.ok(htmlAr.indexOf("إشعار التقرير الطبي عبر الرسائل النصية القصيرة الآمنة (HealthVibe)") !== -1, "Must include Arabic title");
   assert.ok(htmlAr.indexOf("فتح الرابط الآمن والمصادقة وتنزيل التقرير") !== -1, "Must include Arabic CTA button text");
   assert.ok(htmlAr.indexOf("صلاحية الرابط المشفر: 72 ساعة • يتطلب المصادقة بالهوية الرقمية") !== -1, "Must include Arabic expiry notice");
   assert.ok(htmlAr.indexOf("رقم هاتف المريض (SMS)") !== -1, "Must include Arabic recipient phone label");
   assert.ok(htmlAr.indexOf("الرمز المرجعي للتقرير") !== -1, "Must include Arabic report reference label");
   assert.ok(htmlAr.indexOf("تاريخ ووقت المصادقة الإكلينيكية") !== -1, "Must include Arabic approval timestamp label");
-  assert.ok(htmlAr.indexOf("معيار أمان البيانات الطبية (Zero-PHI / GDPR / HIPAA)") !== -1 || htmlAr.indexOf("Zero-PHI / GDPR / HIPAA") !== -1, "Must include Arabic Zero-PHI privacy text");
+  assert.ok(htmlAr.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "Must include Arabic Zero-PHI privacy text");
   assert.ok(htmlAr.indexOf("BankID") !== -1, "Must reference BankID / National eID in authentication directive");
 });
 
 // KRY-BI-02: English Medical Terminology
-runTest("KRY-BI-02", "English clinical notification terminology conforms to Kry Standard", function () {
+runTest("KRY-BI-02", "English clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlEn = reportsUI.renderKrySmsShareSection(sampleBilingualShare, true);
 
-  assert.ok(htmlEn.indexOf("Kry™ Secure Clinical SMS Notification &amp; Short Link Dispatch") !== -1 || htmlEn.indexOf("Kry™ Secure Clinical SMS Notification & Short Link Dispatch") !== -1, "Must include English title");
+  assert.ok(htmlEn.indexOf("HealthVibe Secure Clinical SMS Notification &amp; Short Link Dispatch") !== -1 || htmlEn.indexOf("HealthVibe Secure Clinical SMS Notification & Short Link Dispatch") !== -1, "Must include English title");
   assert.ok(htmlEn.indexOf("Open Secure SMS Link &amp; Authenticate") !== -1 || htmlEn.indexOf("Open Secure SMS Link & Authenticate") !== -1, "Must include English CTA button text");
   assert.ok(htmlEn.indexOf("Encrypted Link Validity: 72 Hours • National eID / BankID Authentication Required") !== -1, "Must include English expiry notice");
   assert.ok(htmlEn.indexOf("Patient Mobile Phone (SMS)") !== -1, "Must include English phone label");
   assert.ok(htmlEn.indexOf("Report Reference Code") !== -1, "Must include English reference label");
   assert.ok(htmlEn.indexOf("Clinical Certification Timestamp") !== -1, "Must include English timestamp label");
-  assert.ok(htmlEn.indexOf("Zero-PHI") !== -1, "Must include Zero-PHI privacy notice");
+  assert.ok(htmlEn.indexOf("No medical details in the message:") !== -1, "Must include Zero-PHI privacy notice");
   assert.ok(htmlEn.indexOf("BankID") !== -1, "Must reference BankID in English auth notice");
 });
 
@@ -139,8 +139,8 @@ runTest("KRY-BI-05", "Mobile CTA card, buttons, and badges adapt cleanly to RTL 
 
   assert.ok(htmlAr.indexOf("kry-sms-preview-card") !== -1, "Arabic must contain SMS preview card");
   assert.ok(htmlEn.indexOf("kry-sms-preview-card") !== -1, "English must contain SMS preview card");
-  assert.ok(htmlAr.indexOf("kry-sms-cta-btn") !== -1, "Arabic must contain Kry SMS CTA button");
-  assert.ok(htmlEn.indexOf("kry-sms-cta-btn") !== -1, "English must contain Kry SMS CTA button");
+  assert.ok(htmlAr.indexOf("kry-sms-cta-btn") !== -1, "Arabic must contain HealthVibe SMS CTA button");
+  assert.ok(htmlEn.indexOf("kry-sms-cta-btn") !== -1, "English must contain HealthVibe SMS CTA button");
   assert.ok(htmlAr.indexOf("kry-expiry-pill") !== -1, "Arabic must contain expiry pill");
   assert.ok(htmlEn.indexOf("kry-expiry-pill") !== -1, "English must contain expiry pill");
   assert.ok(htmlAr.indexOf("btn-kry-copy-link") !== -1, "Arabic must contain copy link button");
@@ -177,7 +177,7 @@ runTest("KRY-BI-08", "BiDi isolation protects secure URL protocols and non-repud
 });
 
 // KRY-BI-09: 100% Translation Key Parity
-runTest("KRY-BI-09", "100% translation key parity exists between Arabic and English catalogs for Kry", function () {
+runTest("KRY-BI-09", "100% translation key parity exists between Arabic and English catalogs for HealthVibe", function () {
   var kryKeys = [
     "krySmsShareTitle",
     "krySmsShareSubtitle",

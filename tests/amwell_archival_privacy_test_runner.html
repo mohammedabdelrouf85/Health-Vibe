@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amwell™ Converge Cloud Archival — Privacy & Access Control Runner</title>
+  <title>HealthVibe Cloud Archival — Privacy & Access Control Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -158,10 +158,10 @@
 
   <div class="header-card">
     <h1>
-      <span>🛡️</span> Amwell™ Converge — وحدة فحص الأمان والتحكم بالوصول وقفل الحذف الدائم (Privacy & WORM Lock)
+      <span>🛡️</span> HealthVibe — وحدة فحص الأمان والتحكم بالوصول وقفل الحذف الدائم (Privacy & read-only Lock)
     </h1>
     <p>
-      أداة الاختبار التفاعلية للتحقق من سياسات أمان منصة Amwell السريرية: حظر الوصول غير المصرح به، قفل WORM الصارم ضد الحذف العرضي (HTTP 423)، حجب بيانات PHI لفريق الدعم، وتوثيق سجلات التدقيق الجنائي غير القابلة للإنكار.
+      أداة الاختبار التفاعلية للتحقق من سياسات أمان منصة HealthVibe السريرية: حظر الوصول غير المصرح به، قفل read-only الصارم ضد الحذف العرضي (HTTP 423)، حجب بيانات PHI لفريق الدعم، وتوثيق سجلات التدقيق الجنائي غير القابلة للإنكار.
     </p>
 
     <!-- Test Badges -->
@@ -176,7 +176,7 @@
       <div class="test-pill">✓ AMW-PAC-08: حجب PHI للدعم الفني (Support Shield)</div>
       <div class="test-pill">✓ AMW-PAC-09: تحميل إثبات الحفظ الدائم (Proof Download)</div>
       <div class="test-pill">✓ AMW-PAC-10: منع الدعم من تحميل PHI (403 Blocked)</div>
-      <div class="test-pill">✓ AMW-PAC-11: قفل الحذف WORM الصارم (423 Locked)</div>
+      <div class="test-pill">✓ AMW-PAC-11: قفل الحذف read-only الصارم (423 Locked)</div>
       <div class="test-pill">✓ AMW-PAC-12: صد محاولات الحذف غير المصرحة (403 Denied)</div>
       <div class="test-pill">✓ AMW-PAC-13: التحقق من بصمة SHA-256 المشفرة</div>
       <div class="test-pill">✓ AMW-PAC-14: سجل تدقيق غير قابل للتلاعب (Audit Vault)</div>
@@ -211,7 +211,7 @@
         <span>🔓</span> بدون مصادقة (401 Unauthorized)
       </button>
       <button class="btn-role btn-danger" onclick="simulateDeleteAttempt()">
-        <span>🗑️</span> محاكاة محاولة الحذف العرضي (WORM Lock Test)
+        <span>🗑️</span> محاكاة محاولة الحذف العرضي (read-only Lock Test)
       </button>
     </div>
   </div>
@@ -224,13 +224,13 @@
   <!-- Live Audit Trail Log Stream -->
   <div class="role-switcher-card">
     <div class="role-switcher-title">
-      <span>📜</span> سجل التدقيق الأمني الفوري (Amwell Immutable Security Audit Trail):
+      <span>📜</span> سجل التدقيق الأمني الفوري (HealthVibe Immutable Security Audit Trail):
     </div>
     <div id="auditLogContainer" class="audit-terminal">
       <div class="audit-line">
         <span class="audit-time">[2026-11-02 21:18:00]</span>
         <span class="audit-tag granted">SYSTEM_READY</span>
-        <span>Amwell Converge Security & Access Isolation initialized.</span>
+        <span>HealthVibe Security & Access Isolation initialized.</span>
       </div>
     </div>
   </div>
@@ -249,7 +249,7 @@
       patientMrn: "HV-AMW-001-ALPHA",
       assignedDoctorId: "doc_assigned_881",
       careTeamDoctorIds: ["doc_careteam_882"],
-      cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone",
+      cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare API Dual-Zone",
       primaryRegion: "eu-central-1 (مستودع فرانكفورت المؤسسي)",
       replicaRegion: "ch-zurich-1 (منطقة سويسرا للتعافي من الكوارث)",
       cloudObjectId: "amwell-worm-archive/records/2026/HV-AMW-001-ALPHA/REP-2026-9921.worm.enc",
@@ -301,7 +301,7 @@
         appendAudit('AMWELL_ARCHIVAL_ACCESS_DENIED', 'denied', 'HTTP 403 FORBIDDEN_CROSS_PATIENT_ACCESS - Actor: pat_stranger_999 attempted unauthorized access');
         mount.innerHTML = '<div class="security-banner-denied">' +
           '<h2 style="margin:0 0 8px 0; color:#fecaca;">⛔ تم حظر الوصول: 403 FORBIDDEN_CROSS_PATIENT_ACCESS</h2>' +
-          '<p style="margin:0;">غير مصرح لك بالاطلاع على السجل الأرشيفي لمريض آخر. تم تسجيل هذه المحاولة الجنائية في سجل التدقيق الأمني لمنصة Amwell Converge.</p>' +
+          '<p style="margin:0;">غير مصرح لك بالاطلاع على السجل الأرشيفي لمريض آخر. تم تسجيل هذه المحاولة الجنائية في سجل التدقيق الأمني لمنصة HealthVibe.</p>' +
           '</div>';
       } else if (role === 'unassignedDoc') {
         appendAudit('AMWELL_ARCHIVAL_ACCESS_DENIED', 'denied', 'HTTP 403 FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS - Actor: doc_unassigned_777 is not assigned to this case');
@@ -319,11 +319,11 @@
     }
 
     function simulateDeleteAttempt() {
-      appendAudit('AMWELL_DELETION_ATTEMPT_BLOCKED', 'locked', 'HTTP 423 LOCKED_WORM_ANTI_DELETION_POLICY: Purge request rejected by Amwell WORM Vault Immutable Controller');
+      appendAudit('AMWELL_DELETION_ATTEMPT_BLOCKED', 'locked', 'HTTP 423 LOCKED_WORM_ANTI_DELETION_POLICY: Purge request rejected by HealthVibe read-only Vault Immutable Controller');
       var mount = document.getElementById('archivalMount');
       mount.innerHTML = '<div class="security-banner-locked">' +
         '<h2 style="margin:0 0 8px 0; color:#fde68a;">🔒 تم رفض الحذف قطعيّاً: HTTP 423 LOCKED_WORM_ANTI_DELETION_POLICY</h2>' +
-        '<p style="margin:0 0 12px 0;">هذا التقرير السريري معتمد ومحمي بسياسة WORM (Write Once, Read Many) الصارمة ضد الحذف العرضي أو المتعمد.</p>' +
+        '<p style="margin:0 0 12px 0;">هذا التقرير السريري معتمد ومحمي بسياسة read-only (Write Once, Read Many) الصارمة ضد الحذف العرضي أو المتعمد.</p>' +
         '<div style="font-size:0.85rem; background:rgba(0,0,0,0.2); padding:10px; border-radius:6px; display:inline-block;">' +
         '<span>فترة الحفظ القانونية الإلزامية: <strong>10 سنوات (تنتهي في 2036)</strong></span> • ' +
         '<span>بصمة عدم التغيير: <code>SHA256:d8e8fca2dc49c...</code></span>' +

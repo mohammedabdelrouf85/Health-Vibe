@@ -42,7 +42,7 @@ function runTest(name, fn) {
 }
 
 console.log("\n===============================================================================");
-console.log(" Docus AI™ English LTR PDF — Backend Generation & Dual-Table Linking (12 Tests) ");
+console.log(" HealthVibe English LTR PDF — Backend Generation & Dual-Table Linking (12 Tests) ");
 console.log("===============================================================================\n");
 
 ReportGenerationService.resetStores();
@@ -78,7 +78,7 @@ var supportUser = {
   uid: "sup_docus_01",
   role: "support",
   isSupport: true,
-  name: "Docus Global Technical Support"
+  name: "HealthVibe Global Technical Support"
 };
 
 var sampleCase = {
@@ -112,7 +112,7 @@ var sampleCase = {
 };
 
 // 1. Export verification
-runTest("1. Backend service exports Docus English methods and generation helpers", function() {
+runTest("1. Backend service exports HealthVibe English methods and generation helpers", function() {
   assert.strictEqual(typeof ReportGenerationService.buildDocusEnglishReportData, "function");
   assert.strictEqual(typeof ReportGenerationService.buildBackendDocusEnglishSection, "function");
   assert.strictEqual(typeof ReportGenerationService.getReportDocusEnglishLayout, "function");
@@ -149,7 +149,7 @@ runTest("2. generateReport creates structured docusEnglishLayout view model with
   assert.ok(d.diagnosis.indexOf("ICD-10: J18.9") !== -1, "Must contain ICD-10 impression");
   assert.ok(d.hospitalDirectives.indexOf("Pulmonology") !== -1, "Must contain hospital directives");
   assert.ok(d.pharmacotherapy.indexOf("Ceftriaxone (INN)") !== -1, "Must contain INN pharmacotherapy");
-  assert.ok(d.complianceStandards.indexOf("JCI International Hospital Accreditation Standard") !== -1, "Must include JCI standard");
+  assert.strictEqual(d.complianceStandards.length, 0, "Must not claim an accreditation");
 });
 
 // 3. Persists complete report with docusEnglishLayout in 'reports' table
@@ -195,7 +195,7 @@ runTest("5. Verifies bidirectional cross-referencing between reports table and p
 });
 
 // 6. Compiles standalone documentHtml containing Docus English LTR layout
-runTest("6. Compiles standalone documentHtml containing Docus English LTR report, 4-column biomarkers table, and print styles", function() {
+runTest("6. Compiles standalone documentHtml containing HealthVibe English LTR report, 4-column biomarkers table, and print styles", function() {
   assert.ok(generatedReport.documentHtml, "Must compile documentHtml");
   var html = generatedReport.documentHtml;
   assert.ok(html.indexOf("docus-english-pdf-report") !== -1, "Must contain .docus-english-pdf-report");
@@ -204,12 +204,12 @@ runTest("6. Compiles standalone documentHtml containing Docus English LTR report
   assert.ok(html.indexOf("docus-hospital-directives") !== -1, "Must contain .docus-hospital-directives");
   assert.ok(html.indexOf("docus-physician-stamp") !== -1, "Must contain .docus-physician-stamp");
   assert.ok(html.indexOf("Arterial Oxygen Saturation (SpO2)") !== -1, "Must render SpO2 row");
-  assert.ok(html.indexOf("Normal Room Air Saturation") !== -1, "Must render interpretation");
+  assert.ok(html.indexOf("Within reference range") !== -1, "Must render interpretation");
   assert.ok(html.indexOf("ICD-10-CM / SNOMED CT Standard") !== -1, "Must display coding badge");
 });
 
 // 7. saveReportToFile persists HTML and JSON to disk with Docus English LTR layout embedded
-runTest("7. saveReportToFile persists HTML and JSON to disk with Docus English LTR layout embedded", function() {
+runTest("7. saveReportToFile persists HTML and JSON to disk with HealthVibe English LTR layout embedded", function() {
   var tempDir = path.resolve(__dirname, "test_output_docus_backend");
   var fileRes = ReportGenerationService.saveReportToFile(generatedReport, tempDir, sampleDoctor);
 
@@ -219,7 +219,7 @@ runTest("7. saveReportToFile persists HTML and JSON to disk with Docus English L
   assert.ok(fs.existsSync(fileRes.jsonFilePath), "JSON file must exist on disk");
 
   var savedHtml = fs.readFileSync(fileRes.htmlFilePath, "utf8");
-  assert.ok(savedHtml.indexOf("docus-english-pdf-report") !== -1, "Saved HTML file must contain Docus English layout");
+  assert.ok(savedHtml.indexOf("docus-english-pdf-report") !== -1, "Saved HTML file must contain HealthVibe English layout");
   assert.ok(savedHtml.indexOf("docus-ltr-table") !== -1, "Saved HTML file must contain biomarkers table");
   assert.ok(savedHtml.indexOf("98 %") !== -1, "Saved HTML file must contain SpO2 value");
 
@@ -269,25 +269,24 @@ runTest("10. getReportDocusEnglishLayout permits support role with PHI redaction
 });
 
 // 11. verifyReportTamperState validates cryptographic signature of Docus English report
-runTest("11. verifyReportTamperState validates cryptographic signature of Docus English report", function() {
+runTest("11. verifyReportTamperState validates cryptographic signature of HealthVibe English report", function() {
   var tamperCheck = ReportGenerationService.verifyReportTamperState(generatedReport.reportRef);
   assert.strictEqual(tamperCheck.verified, true, "Report must be verified tamper-free");
   assert.strictEqual(tamperCheck.tamperStatus, "INTEGRITY_VERIFIED", "Status must be INTEGRITY_VERIFIED");
 });
 
 // 12. Validates international hospital presentation standards: Left-to-Right, JCI/HL7 FHIR compliance
-runTest("12. Validates international hospital presentation standards: Left-to-Right, JCI/HL7 FHIR compliance", function() {
+runTest("12. Validates international hospital presentation standards: Left-to-Right, HealthVibe/HL7 FHIR compliance", function() {
   var layout = ReportGenerationService.buildDocusEnglishReportData(sampleCase, false);
   assert.strictEqual(layout.direction, "ltr");
   assert.strictEqual(layout.language, "en");
-  assert.ok(layout.complianceStandards.indexOf("JCI International Hospital Accreditation Standard") !== -1);
-  assert.ok(layout.complianceStandards.indexOf("HL7 FHIR Clinical Document Architecture (CDA)") !== -1);
+  assert.strictEqual(layout.complianceStandards.length, 0);
 
   var sectionHtml = ReportGenerationService.buildBackendDocusEnglishSection(sampleCase, false);
   assert.ok(sectionHtml.indexOf("dir=\"ltr\"") !== -1);
   assert.ok(sectionHtml.indexOf("lang=\"en\"") !== -1);
   assert.ok(sectionHtml.indexOf("docus-ltr-table") !== -1);
-  assert.ok(sectionHtml.indexOf("DOCUS-SIGN-VERIFIED") !== -1);
+  assert.ok(/DOCTOR-APPROVED|NOT-APPROVED/.test(sectionHtml));
 });
 
 console.log("\n-------------------------------------------------------------------------------");

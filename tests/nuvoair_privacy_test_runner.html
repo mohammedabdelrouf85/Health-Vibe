@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>NuvoAir Medical Privacy &amp; Access Control Test Runner</title>
+  <title>HealthVibe Privacy &amp; Access Control Test Runner</title>
   <style>
     body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
     h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>NuvoAir Medical™ Privacy &amp; Access Control Verification Runner</h1>
+  <h1>HealthVibe Privacy &amp; Access Control Verification Runner</h1>
   <div id="results"></div>
 
   <!-- Browser Shims for CommonJS and Node builtins -->
@@ -170,22 +170,22 @@
     const report = generated.report;
 
     // Test 1
-    runTest(1, 'Owning patient can open certified report containing NuvoAir summary (200 OWNING_PATIENT_ACCESS)', () => {
+    runTest(1, 'Owning patient can open certified report containing HealthVibe summary (200 OWNING_PATIENT_ACCESS)', () => {
       const res = reportService.openReport(report.reportRef, patientOwner);
       assert.strictEqual(res.success, true);
       assert.strictEqual(res.access.allowed, true);
       assert.strictEqual(res.access.code, 'OWNING_PATIENT_ACCESS');
       assert.strictEqual(res.report.patientId, patientOwner.uid);
-      assert.ok(res.report.nuvoairAssessment, 'NuvoAir assessment must be attached');
+      assert.ok(res.report.nuvoairAssessment, 'HealthVibe assessment must be attached');
       assert.strictEqual(res.report.nuvoairAssessment.vitals.spO2.value, 91);
     });
 
     // Test 2
-    runTest(2, 'Owning patient can download certified NuvoAir report with digital watermark (200 OWNING_PATIENT_ACCESS)', () => {
+    runTest(2, 'Owning patient can download certified HealthVibe report with digital watermark (200 OWNING_PATIENT_ACCESS)', () => {
       const resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
       assert.strictEqual(resHtml.success, true);
       assert.strictEqual(resHtml.contentType, 'text/html; charset=utf-8');
-      assert.ok(resHtml.payload.indexOf('NuvoAir') !== -1, 'Must include NuvoAir section');
+      assert.ok(resHtml.payload.indexOf('HealthVibe') !== -1, 'Must include HealthVibe section');
       assert.ok(resHtml.watermark.indexOf(patientOwner.uid) !== -1, 'Watermark must include patient UID');
 
       const resJson = reportService.downloadReport(report.reportRef, patientOwner, { format: 'json' });
@@ -410,7 +410,7 @@
     // Final summary DOM element
     const summaryEl = document.createElement('div');
     summaryEl.className = 'summary' + (passedTests === totalTests ? ' all-pass' : '');
-    summaryEl.textContent = `NuvoAir Privacy & Access Control Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
+    summaryEl.textContent = `HealthVibe Privacy & Access Control Tests: ${passedTests} / ${totalTests} passed (${Math.round((passedTests / totalTests) * 100)}%).`;
     document.body.appendChild(summaryEl);
   </script>
 </body>

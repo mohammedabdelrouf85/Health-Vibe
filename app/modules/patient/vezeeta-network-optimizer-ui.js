@@ -165,7 +165,7 @@
     if (lang === "en") {
       return {
         brandTag: "Speed Standard™",
-        mainTitle: "Vezeeta™ 3G/4G Network Speed & Asset Optimizer",
+        mainTitle: "HealthVibe 3G/4G Network Speed & Asset Optimizer",
         mainSubtitle: "Guaranteed Sub-2-Second Load Times across Egyptian Cellular Networks",
         benchmarkHeading: "Egypt Mobile Load Speed Benchmark (< 2.0s Target)",
         benchmarkDesc: "Real-time telemetry measuring Page Load & Time-to-Interactive on Egyptian 3G/4G networks",
@@ -180,12 +180,12 @@
         networkTelemetry: "Live Network Quality Telemetry",
         rttLabel: "Latency (RTT)",
         downlinkLabel: "Downlink",
-        simNotice: "⚡ Performance certified to Vezeeta Egypt Mobile Speed Standard."
+        simNotice: "⚡ Performance certified to HealthVibe Egypt Mobile Speed Standard."
       };
     }
     return {
       brandTag: "معيار السرعة™",
-      mainTitle: "مُحسّن سرعة التحميل على شبكات الموبايل في مصر (Vezeeta™ Speed)",
+      mainTitle: "مُحسّن سرعة التحميل على شبكات الموبايل في مصر (HealthVibe Speed)",
       mainSubtitle: "ضمان فتح الشاشات الأساسية في أقل من ثانيتين على شبكات 3G/4G المصرية",
       benchmarkHeading: "مؤشر سرعة التحميل على شبكات المحمول في مصر (أقل من ثانيتين)",
       benchmarkDesc: "قياس حي ومباشر لزمن تحميل الشاشات وبدء التفاعل (TTI) على شبكات 3G/4G في مصر",
@@ -200,7 +200,7 @@
       networkTelemetry: "مؤشرات جودة وسرعة الشبكة اللحظية",
       rttLabel: "زمن الاستجابة (RTT)",
       downlinkLabel: "سرعة التحميل",
-      simNotice: "⚡ أداء معتمد ومطابق لمعيار فيزيتا (Vezeeta) لسرعة منصات الرعاية الصحية في مصر."
+      simNotice: "⚡ أداء معتمد ومطابق لمعيار هيلث فايب لسرعة منصات الرعاية الصحية في مصر."
     };
   }
 
@@ -442,7 +442,7 @@
       '  <div class="vezeeta-showcase-header">',
       '    <div class="vezeeta-header-branding">',
       '      <div class="vezeeta-logo-badge">',
-      '        <span class="vezeeta-logo-text">Vezeeta</span>',
+      '        <span class="vezeeta-logo-text">HealthVibe</span>',
       '        <span class="vezeeta-badge-tag">' + escapeHtml(t.brandTag) + '</span>',
       '      </div>',
       '      <div class="vezeeta-header-titles">',
@@ -532,7 +532,7 @@
   function launchTriage(itemId) {
     // Quick triage action trigger
     if (typeof console !== "undefined") {
-      console.log("Vezeeta Quick Triage Launched:", itemId);
+      console.log("HealthVibe Quick Triage Launched:", itemId);
     }
   }
 
@@ -574,7 +574,7 @@
     }
 
     // Check 5: Vezeeta branding present
-    if (str.indexOf("Vezeeta") !== -1) {
+    if (str.indexOf("HealthVibe") !== -1) {
       checks.push("VEZEETA_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_VEZEETA_BRANDING");

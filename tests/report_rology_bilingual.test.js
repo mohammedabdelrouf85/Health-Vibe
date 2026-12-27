@@ -21,7 +21,7 @@ var reportsUI = require('../app/modules/reports/reports-ui.js');
 var i18n = require('../app/i18n.js');
 
 console.log("\n=======================================================");
-console.log(" Rology™ Bilingual Arabic/English & BiDi Tests ");
+console.log(" HealthVibe Bilingual Arabic/English & BiDi Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -58,28 +58,28 @@ var sampleCase = {
 runTest("1. Arabic footer matches official certified PRD medical AI terminology", function() {
   var arData = reportsUI.formatRologyReportFooter(sampleCase, false, false);
   assert.strictEqual(arData.supportRedacted, false);
-  assert.ok(arData.governanceBadge.indexOf("معيار رولوجي (Rology™)") !== -1, "Arabic badge must match Rology standard");
-  assert.ok(arData.modelDisplayName.indexOf("هيلث فايب ميد فيجن ريسبينت") !== -1, "Arabic model name must be localized");
+  assert.ok(arData.governanceBadge.indexOf("معيار هيلث فايب") !== -1, "Arabic badge must match HealthVibe standard");
+  assert.ok(arData.modelDisplayName.indexOf("نموذج التقييم") !== -1, "Arabic model name must be localized");
 
   var htmlAr = reportsUI.renderRologyReportFooter(sampleCase, { language: 'ar', isEn: false });
   assert.ok(htmlAr.indexOf("محرك وإصدار الذكاء الاصطناعي") !== -1, "Arabic column header must appear");
   assert.ok(htmlAr.indexOf("امسح الكود للتحقق الإلكتروني") !== -1, "Arabic QR prompt must appear");
   assert.ok(htmlAr.indexOf("التوثيق الرقمي والختم التشفيري") !== -1, "Arabic provenance title must appear");
-  assert.ok(htmlAr.indexOf("سجل موثق رقمياً ومحمي بالختم التشفيري ضد التلاعب") !== -1, "Arabic tamper note must appear");
+  assert.ok(htmlAr.indexOf("البصمة الرقمية تساعد في اكتشاف أي تعديل") !== -1, "Arabic tamper note must appear");
 });
 
 // TEST 2: English Teleradiology AI Text Parity
 runTest("2. English footer matches official certified PRD clinical teleradiology terminology", function() {
   var enData = reportsUI.formatRologyReportFooter(sampleCase, true, false);
   assert.strictEqual(enData.supportRedacted, false);
-  assert.ok(enData.governanceBadge.indexOf("Rology™ Telemedicine") !== -1 && enData.governanceBadge.indexOf("AI Teleradiology Standard") !== -1, "English badge must match Rology standard");
-  assert.ok(enData.modelDisplayName.indexOf("MedVision-RespiNet") !== -1, "English model name must be present");
+  assert.ok(enData.governanceBadge.indexOf("HealthVibe Telemedicine") !== -1 && enData.governanceBadge.indexOf("AI Teleradiology Standard") !== -1, "English badge must match HealthVibe standard");
+  assert.ok(enData.modelDisplayName.indexOf("assessment model") !== -1, "English model name must be present");
 
   var htmlEn = reportsUI.renderRologyReportFooter(sampleCase, { language: 'en', isEn: true });
   assert.ok(htmlEn.indexOf("AI Model &amp; Engine Governance") !== -1 || htmlEn.indexOf("AI Model & Engine Governance") !== -1, "English column header must appear");
   assert.ok(htmlEn.indexOf("Scan to verify clinical authenticity") !== -1, "English QR prompt must appear");
   assert.ok(htmlEn.indexOf("Cryptographic Provenance") !== -1, "English provenance title must appear");
-  assert.ok(htmlEn.indexOf("Cryptographically sealed &amp; tamper-evident") !== -1 || htmlEn.indexOf("Cryptographically sealed & tamper-evident") !== -1, "English tamper note must appear");
+  assert.ok(htmlEn.indexOf("The checksum helps detect changes") !== -1, "English tamper note must appear");
 });
 
 // TEST 3: Arabic Directionality & Typography
@@ -113,7 +113,7 @@ runTest("6. Verification URL, SHA-256 Checksum, and Report Reference are preserv
   assert.ok(htmlAr.indexOf('<bdi>' + sampleCase.reportRef + '</bdi>') !== -1, "Report reference must be isolated in <bdi>");
   assert.ok(htmlAr.indexOf('<bdi>' + sampleCase.checksum + '</bdi>') !== -1, "SHA-256 Checksum must be isolated in <bdi>");
   assert.ok(htmlAr.indexOf('<a class="rology-verification-url"') !== -1, "Verification URL must have dedicated class");
-  assert.ok(htmlAr.indexOf('<bdi>https://verify.healthvibe.ai/reports/' + sampleCase.reportRef) !== -1, "Verification URL must be wrapped in <bdi>");
+  assert.ok(htmlAr.indexOf('<bdi>https://healthvibes.app/verify?ref=' + sampleCase.reportRef) !== -1, "Verification URL must be wrapped in <bdi>");
 });
 
 // TEST 7: Support Role Bilingual PHI Redaction
@@ -128,7 +128,7 @@ runTest("7. Support role view provides complete bilingual PHI confidentiality pr
 });
 
 // TEST 8: Full 100% Parity in app/i18n.js
-runTest("8. app/i18n.js contains 100% matched keys for Arabic and English Rology strings", function() {
+runTest("8. app/i18n.js contains 100% matched keys for Arabic and English HealthVibe strings", function() {
   var ar = i18n.translations.ar;
   var en = i18n.translations.en;
 
@@ -181,7 +181,7 @@ runTest("10. Stylesheet confirms .rology-footer-ar, .rology-footer-en, font stac
 });
 
 console.log("\n-------------------------------------------------------");
-console.log(" Rology Bilingual Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
+console.log(" HealthVibe Bilingual Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
 console.log("-------------------------------------------------------\n");
 
 if (testsPassed !== totalTests) {

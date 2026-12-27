@@ -67,7 +67,7 @@ var supportUser = {
   uid: "sup_docus_tech_01",
   role: "support",
   isSupport: true,
-  name: "Docus Global Technical Support"
+  name: "HealthVibe Global Technical Support"
 };
 
 var adminUser = {
@@ -110,7 +110,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Docus AI™ English LTR PDF — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe English LTR PDF — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -136,13 +136,13 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing Docus English LTR layout (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe English LTR layout (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
   assert.strictEqual(openRes.access.actorRole, "patient");
   var layout = openRes.report.docusEnglishLayout;
-  assert.ok(layout, "Docus English layout must exist on opened report");
+  assert.ok(layout, "HealthVibe English layout must exist on opened report");
   assert.strictEqual(layout.direction, "ltr");
   assert.strictEqual(layout.vitals.spo2, 98);
   assert.strictEqual(layout.patientName, owningPatient.name);
@@ -150,7 +150,7 @@ runTest("1. Owning patient can open certified report containing Docus English LT
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified Docus report with 4-column biomarkers table (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe report with 4-column biomarkers table (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("docus-english-pdf-report") !== -1, "Payload must contain .docus-english-pdf-report");

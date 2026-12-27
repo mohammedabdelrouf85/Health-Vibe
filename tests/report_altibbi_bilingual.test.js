@@ -24,7 +24,7 @@ var backend = require('../backend/report-generation-service.js');
 var i18n = require('../app/i18n.js');
 
 console.log("\n=======================================================");
-console.log(" Altibbi™ Bilingual Arabic/English & BiDi Tests ");
+console.log(" HealthVibe Bilingual Arabic/English & BiDi Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;
@@ -79,13 +79,13 @@ runTest("1. Arabic layout matches official certified PRD medical & clinical term
   assert.ok(arData.treatmentPlan.indexOf("الاستمرار على المشروبات الدافئة") !== -1, "Arabic treatment plan must appear");
 
   var htmlAr = reportsUI.renderAltibbiArabicPdfLayout(sampleCase, { language: 'ar', isEn: false });
-  assert.ok(htmlAr.indexOf("اعتماد الطبي (Altibbi™) للتقارير والطباعة باللغة العربية") !== -1, "Arabic governance badge must appear");
+  assert.ok(htmlAr.indexOf("HealthVibe") !== -1, "Arabic governance badge must appear");
   assert.ok(htmlAr.indexOf("المؤشر الحيوي / العَرَض") !== -1, "Arabic table column header must appear");
   assert.ok(htmlAr.indexOf("القيمة المقاسة") !== -1, "Arabic table column header must appear");
   assert.ok(htmlAr.indexOf("المدى المرجعي") !== -1, "Arabic table column header must appear");
   assert.ok(htmlAr.indexOf("التقييم السريري") !== -1, "Arabic table column header must appear");
   assert.ok(htmlAr.indexOf("تشبع الأكسجين (SpO2)") !== -1, "Arabic SpO2 label must appear");
-  assert.ok(htmlAr.indexOf("طبيعي ومستقر") !== -1, "Arabic normal assessment must appear");
+  assert.ok(htmlAr.indexOf("داخل المدى المرجعي") !== -1, "Arabic normal assessment must appear");
 });
 
 // TEST 2: English Telehealth Text Parity
@@ -96,14 +96,14 @@ runTest("2. English layout matches official certified PRD clinical telehealth te
   assert.strictEqual(enData.language, "en");
 
   var htmlEn = reportsUI.renderAltibbiArabicPdfLayout(sampleCase, { language: 'en', isEn: true });
-  assert.ok(htmlEn.indexOf("Altibbi™ Certified Arabic RTL Medical PDF Standard") !== -1, "English governance badge must appear");
+  assert.ok(htmlEn.indexOf("Arabic report") !== -1, "English governance badge must appear");
   assert.ok(htmlEn.indexOf("High-Readability Ligature Preservation") !== -1, "English subtitle must appear");
   assert.ok(htmlEn.indexOf("Clinical Indicator / Symptom") !== -1, "English table column header must appear");
   assert.ok(htmlEn.indexOf("Measured Value") !== -1, "English table column header must appear");
   assert.ok(htmlEn.indexOf("Reference Range") !== -1, "English table column header must appear");
   assert.ok(htmlEn.indexOf("Clinical Assessment") !== -1, "English table column header must appear");
   assert.ok(htmlEn.indexOf("Oxygen Saturation (SpO2)") !== -1, "English SpO2 label must appear");
-  assert.ok(htmlEn.indexOf("Optimal Normal") !== -1, "English normal assessment must appear");
+  assert.ok(htmlEn.indexOf("Within reference range") !== -1, "English normal assessment must appear");
 });
 
 // TEST 3: Arabic Directionality & Typography
@@ -157,7 +157,7 @@ runTest("7. Support role view provides complete bilingual PHI confidentiality pr
 });
 
 // TEST 8: Full 100% Parity in app/i18n.js
-runTest("8. app/i18n.js contains 100% matched keys for Arabic and English Altibbi strings", function() {
+runTest("8. app/i18n.js contains 100% matched keys for Arabic and English HealthVibe strings", function() {
   var ar = i18n.translations.ar;
   var en = i18n.translations.en;
 
@@ -227,7 +227,7 @@ runTest("11. Backend buildBackendAltibbiArabicSection generates equivalent bilin
   var backendHtmlEn = backend.buildBackendAltibbiArabicSection(sampleCase, true, false);
   assert.ok(backendHtmlEn.indexOf('altibbi-en') !== -1, "Backend must generate English layout");
   assert.ok(backendHtmlEn.indexOf('dir="ltr"') !== -1, "Backend direction must be LTR");
-  assert.ok(backendHtmlEn.indexOf('Altibbi™ Certified Arabic RTL Medical PDF Standard') !== -1, "Backend must output English badge");
+  assert.ok(backendHtmlEn.indexOf('HealthVibe Certified Arabic RTL Medical PDF Standard') !== -1, "Backend must output English badge");
 });
 
 // TEST 12: Cross-Platform Responsive & BiDi Rendering Integrity
@@ -247,7 +247,7 @@ runTest("12. Simulates Android, iOS Safari, Windows Desktop, and Print with zero
 });
 
 console.log("\n-------------------------------------------------------");
-console.log(" Altibbi Bilingual Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
+console.log(" HealthVibe Bilingual Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
 console.log("-------------------------------------------------------\n");
 
 if (testsPassed !== totalTests) {

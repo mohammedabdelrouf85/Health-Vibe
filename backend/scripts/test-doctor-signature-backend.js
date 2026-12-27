@@ -99,7 +99,7 @@ function testDoctorVerificationRules() {
 
 // 3. Test Audit Trail Event Types & Structure
 function testAuditTrailStructure() {
-  console.log('🔹 Test 3: Audit Trail Events Structure (Docus AI Standard)');
+  console.log('🔹 Test 3: Audit Trail Events Structure (HealthVibe Standard)');
   const auditService = require('../audit-service');
 
   assert(auditService.AUDIT_EVENT_TYPES.CLINICAL_REPORT_DIGITALLY_SIGNED, 'CLINICAL_REPORT_DIGITALLY_SIGNED event type must exist');
@@ -257,6 +257,7 @@ function testPdfFooterMetadataContract() {
   const mockApprovedCase = {
     id: 'case-pdf-001',
     reportRef: 'HV-REP-PDF001',
+    approvingDoctorId: 'doc-pdf-1',
     status: 'approved',
     doctorApproved: true,
     approvedAt: '2026-10-21T00:00:00Z',
@@ -265,6 +266,8 @@ function testPdfFooterMetadataContract() {
       versions: { reportVersion: '1.0.0' },
       dates: { approvedAt: '2026-10-21T00:00:00Z' },
       doctorIdentity: {
+        uid: 'doc-pdf-1',
+        verified: true,
         name: 'Dr. Fatima Zahra',
         specialty: 'Endocrinology & Diabetes',
         licenseNumber: 'EGY-MED-12345',

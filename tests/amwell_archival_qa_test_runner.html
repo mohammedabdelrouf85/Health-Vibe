@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amwell™ Converge Cloud Archival — QA & Cross-Platform Test Runner</title>
+  <title>HealthVibe Cloud Archival — QA & Cross-Platform Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -188,10 +188,10 @@
 
   <div class="header-card">
     <h1>
-      <span>🧪</span> Amwell™ Converge — وحدة فحص الجودة ومحاكاة المنصات (QA & Cross-Platform Rendering)
+      <span>🧪</span> HealthVibe — وحدة فحص الجودة ومحاكاة المنصات (QA & Cross-Platform Rendering)
     </h1>
     <p>
-      أداة الفحص الشامل واختبار حالات الفشل والتعافي لمنظومة الأرشفة السحابية WORM وفق معيار Amwell: محاكاة أنظمة تشغيل Android وiOS وWindows، التأكد من اكتمال 100% من الحقول الإلزامية، اختبار الهجمات والبيانات التالفة، وفحص أنماط الطباعة عالية الدقة.
+      أداة الفحص الشامل واختبار حالات الفشل والتعافي لمنظومة الأرشفة السحابية read-only وفق معيار HealthVibe: محاكاة أنظمة تشغيل Android وiOS وWindows، التأكد من اكتمال 100% من الحقول الإلزامية، اختبار الهجمات والبيانات التالفة، وفحص أنماط الطباعة عالية الدقة.
     </p>
 
     <!-- 14 QA Tests -->
@@ -208,7 +208,7 @@
       <div class="test-pill">✓ AMW-QA-10: عزل الرموز التقنية BiDi عبر كافة المنصات</div>
       <div class="test-pill">✓ AMW-QA-11: مصفوفة المحاكاة الشاملة (16 سيناريو عبر المنصات)</div>
       <div class="test-pill">✓ AMW-QA-12: حجب بيانات PHI لفريق الدعم (Zero-PHI Shielding)</div>
-      <div class="test-pill">✓ AMW-QA-13: التباين العالي WCAG AAA لألوان وهوية Amwell</div>
+      <div class="test-pill">✓ AMW-QA-13: التباين العالي WCAG AAA لألوان وهوية HealthVibe</div>
       <div class="test-pill">✓ AMW-QA-14: تطابق المنظومة (Web, Backend, CSS, Mobile)</div>
     </div>
   </div>
@@ -234,7 +234,7 @@
     <div class="control-group-title">⚡ 2. اختبار حالات الفشل والبيانات المشوهة (Failure Modes & Attack Resilience):</div>
     <div class="button-group">
       <button class="btn-action active" id="btnDataCertified" onclick="setDataMode('certified')">
-        <span>✅</span> بيانات معتمدة وسليمة (Certified WORM Data)
+        <span>✅</span> بيانات معتمدة وسليمة (Certified read-only Data)
       </button>
       <button class="btn-action btn-warning" id="btnDataCorrupted" onclick="setDataMode('corrupted')">
         <span>⚠️</span> حقن بيانات تالفة / ناقصة (Corrupted Data Fallback)
@@ -270,13 +270,13 @@
   <!-- Mandatory Fields Audit Table -->
   <div style="margin-top: 32px;">
     <h3 style="color: #38bdf8; font-size: 1.15rem; margin-bottom: 10px;">
-      📋 جدول تدقيق الحقول الإلزامية وعناصر الأرشفة الـ 16 (Amwell 16-Point Inspection Checklist)
+      📋 جدول تدقيق الحقول الإلزامية وعناصر الأرشفة الـ 16 (HealthVibe 16-Point Inspection Checklist)
     </h3>
     <table class="checklist-table">
       <thead>
         <tr>
           <th>العنصر / الحقل السريري (Field)</th>
-          <th>معيار Amwell Converge™</th>
+          <th>معيار HealthVibe</th>
           <th>الحالة عبر المنصة</th>
           <th>النتيجة</th>
         </tr>
@@ -301,7 +301,7 @@
       patientNameEn: "Dr. Hoda Abdel-Rahim El-Menshawy",
       patientMrn: "HV-AMW-9921-X",
       assignedDoctorId: "doc_assigned_881",
-      cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone",
+      cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare API Dual-Zone",
       primaryRegion: "eu-central-1 (مستودع فرانكفورت المؤسسي)",
       primaryRegionEn: "eu-central-1 (Frankfurt Enterprise Vault)",
       replicaRegion: "ch-zurich-1 (منطقة سويسرا للتعافي من الكوارث)",
@@ -400,8 +400,8 @@
 
       var fieldLabels = {
         container: "حاوية الأرشفة السحابية الرئيسية (.amwell-archival-section)",
-        governanceBadge: "شارة الحوكمة والاعتماد (Amwell™ Converge Cloud Vault)",
-        antiDeletionBanner: "لافتة قفل الحماية الصارم ضد الحذف (WORM Lock Active)",
+        governanceBadge: "شارة الحوكمة والاعتماد (HealthVibe Cloud Vault)",
+        antiDeletionBanner: "لافتة قفل الحماية الصارم ضد الحذف (read-only Lock Active)",
         metaGrid: "شبكة بيانات المستودع السحابي المتكرر (Meta Grid)",
         cloudVaultInfo: "بطاقة المستودع السحابي الرئيسي (Primary Vault)",
         replicaRegion: "بطاقة المنطقة الجغرافية الاحتياطية (Replica Zone)",
@@ -429,7 +429,7 @@
           : '<span style="background:#7f1d1d; color:#fca5a5; padding:2px 8px; border-radius:4px; font-weight:700;">FAIL</span>';
 
         tr.innerHTML = '<td><strong>' + item.name + '</strong><br><span style="color:#94a3b8; font-size:0.75rem;">' + nameArabic + '</span></td>' +
-          '<td>Amwell Converge Standard</td>' +
+          '<td>HealthVibe Standard</td>' +
           '<td>' + statusBadge + '</td>' +
           '<td>' + resultTag + '</td>';
         tbody.appendChild(tr);

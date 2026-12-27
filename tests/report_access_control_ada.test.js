@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Clinical Report Access Control & Privacy Enforcement Tests');
+console.log('  HealthVibe Clinical Report Access Control & Privacy Enforcement Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -175,7 +175,7 @@ runTest('HTML download generates valid document with digital provenance watermar
   assert(download.filename.endsWith('.html'));
   assert(download.payload.indexOf('HV-REP-') !== -1);
   assert(download.payload.indexOf('HV-AUTH-') !== -1);
-  assert(download.payload.indexOf('Certified Ada Health Document') !== -1);
+  assert(download.payload.indexOf('Certified HealthVibe Document') !== -1);
   assert(download.payload.indexOf('download-provenance-watermark') !== -1);
 });
 

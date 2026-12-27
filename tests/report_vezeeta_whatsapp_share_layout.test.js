@@ -29,7 +29,7 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("==================================================");
-console.log("Suite #80: Vezeeta™ WhatsApp Business Notification Layout");
+console.log("Suite #80: HealthVibe WhatsApp Business Notification Layout");
 console.log("==================================================");
 
 // Test 1: Module exports verification
@@ -40,7 +40,7 @@ try {
   assert.strictEqual(typeof ReportsUI.validateVezeetaWhatsAppShareSection, "function", "validateVezeetaWhatsAppShareSection must be exported");
   assert.strictEqual(typeof ReportsUI.simulateVezeetaWhatsAppPlatformRendering, "function", "simulateVezeetaWhatsAppPlatformRendering must be exported");
 
-  console.log("✓ Test 1 Passed: Vezeeta UI methods successfully exported.");
+  console.log("✓ Test 1 Passed: HealthVibe UI methods successfully exported.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 1 Failed:", e.message);
@@ -53,14 +53,14 @@ try {
 
   assert.ok(htmlAr.indexOf("vezeeta-header-banner") !== -1, "AR banner must have vezeeta-header-banner class");
   assert.ok(htmlAr.indexOf("vezeeta-governance-badge") !== -1, "AR banner must have governance badge");
-  assert.ok(htmlAr.indexOf("Vezeeta") !== -1 || htmlAr.indexOf("فيزيتا") !== -1, "AR must include Vezeeta branding");
+  assert.ok(htmlAr.indexOf("HealthVibe") !== -1 || htmlAr.indexOf("هيلث فايب") !== -1, "AR must include HealthVibe branding");
   assert.ok(htmlAr.indexOf("WhatsApp Business API") !== -1 || htmlAr.indexOf("واتساب") !== -1, "AR must reference WhatsApp Business API");
 
   assert.ok(htmlEn.indexOf("vezeeta-header-banner") !== -1, "EN banner must have vezeeta-header-banner class");
   assert.ok(htmlEn.indexOf("WhatsApp Business API Integration") !== -1, "EN banner must reference WhatsApp Business API");
-  assert.ok(htmlEn.indexOf("Vezeeta Standard") !== -1, "EN banner must reference Vezeeta Standard");
+  assert.ok(htmlEn.indexOf("HealthVibe Standard") !== -1, "EN banner must reference HealthVibe Standard");
 
-  console.log("✓ Test 2 Passed: Governance banner and Vezeeta accreditation verified.");
+  console.log("✓ Test 2 Passed: Governance banner and HealthVibe accreditation verified.");
   testsPassed++;
 } catch (e) {
   console.error("✗ Test 2 Failed:", e.message);
@@ -119,8 +119,8 @@ try {
   var html = ReportsUI.renderVezeetaWhatsAppShareSection(mockShareRecord, { isEn: true });
 
   assert.ok(html.indexOf("vezeeta-zero-phi-notice") !== -1, "Zero-PHI notice element must exist");
-  assert.ok(html.indexOf("Zero-PHI") !== -1, "Zero-PHI label must be present");
-  assert.ok(html.indexOf("GDPR") !== -1 || html.indexOf("HIPAA") !== -1, "Notice must reference GDPR/HIPAA privacy standard");
+  assert.ok(html.indexOf("No medical details in the message:") !== -1 || html.indexOf("لا تفاصيل طبية في الرسالة:") !== -1, "Privacy label must be present");
+  assert.ok(html.indexOf("GDPR") === -1 && html.indexOf("HIPAA") === -1, "Notice must not claim GDPR/HIPAA compliance");
 
   console.log("✓ Test 6 Passed: Zero-PHI compliance notice verified.");
   testsPassed++;

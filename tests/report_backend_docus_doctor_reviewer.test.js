@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Docus AI Reviewing Doctor Backend Generation & Dual-Table Security Tests');
+console.log('  HealthVibe Reviewing Doctor Backend Generation & Dual-Table Security Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -62,13 +62,14 @@ const caseData = {
   patientGender: 'ذكر',
   bloodGroup: 'O+',
   clinicalDiagnosis: 'Acute Bronchial Spasm with Controlled SpO2',
-  medications: 'Salbutamol 100mcg Inhaler 2 puffs PRN'
+  medications: 'Salbutamol 100mcg Inhaler 2 puffs PRN',
+  approvedAt: '2026-10-30T10:30:00.000Z'
 };
 
 let generatedResult = null;
 
 // Test 1: generateReport embeds complete Docus AI reviewing doctor dossier metadata
-runTest('generateReport embeds complete Docus AI reviewing doctor dossier metadata', function () {
+runTest('generateReport embeds complete HealthVibe reviewing doctor dossier metadata', function () {
   generatedResult = reportService.generateReport(caseData, doctorAuth);
   const rep = generatedResult.report;
 
@@ -91,7 +92,7 @@ runTest('Server-side SVG clinical digital stamp (doctorStampSvg) is generated on
   const rep = generatedResult.report;
   assert(rep.doctorStampSvg, 'Report must contain doctorStampSvg');
   assert(rep.doctorStampSvg.indexOf('<svg class="docus-doctor-stamp-svg"') !== -1, 'Must contain SVG stamp element');
-  assert(rep.doctorStampSvg.indexOf('DOCUS AI • CERTIFIED') !== -1, 'Must contain DOCUS AI CERTIFIED badge');
+  assert(rep.doctorStampSvg.indexOf('HEALTHVIBE • CLINICAL') !== -1, 'Must contain DOCUS AI CERTIFIED badge');
   assert(rep.doctorStampSvg.indexOf('MOH-DOC-99214') !== -1, 'Must embed doctor license in stamp');
 });
 

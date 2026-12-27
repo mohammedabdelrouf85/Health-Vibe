@@ -400,7 +400,7 @@ runTest("VEZ-STA-15: Support role is strictly read-only (403 on mutations) & pre
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Vezeeta Speed Optimizer Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Speed Optimizer Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

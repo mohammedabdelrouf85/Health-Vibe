@@ -102,7 +102,7 @@ global.currentLanguage = "en";
 
     // English Modal Assertions
     assert.ok(modalHtmlEn.includes('Reject Assessment & Request Patient Re-entry'), 'Must render English modal title');
-    assert.ok(modalHtmlEn.includes('K Health Intake Protocol'), 'Must render English K Health tag');
+    assert.ok(modalHtmlEn.includes('HealthVibe Intake Protocol'), 'Must render English HealthVibe tag');
     assert.ok(modalHtmlEn.includes('Reject & Request Re-entry'), 'Must render English Mode 1 title');
     assert.ok(modalHtmlEn.includes('Definitive Rejection'), 'Must render English Mode 2 title');
     assert.ok(modalHtmlEn.includes('Clinical Rejection Category'), 'Must render English category step');
@@ -123,13 +123,13 @@ global.currentLanguage = "en";
     const bannerHtmlEn = doctorUI.renderReentryStatusAlertBanner(flaggedCase, true);
 
     assert.ok(bannerHtmlEn.includes('Assessment Intake Rejected — Awaiting Patient Re-entry'), 'Must render English banner title');
-    assert.ok(bannerHtmlEn.includes('K Health Intake Protocol:'), 'Must render English protocol label');
+    assert.ok(bannerHtmlEn.includes('HealthVibe Intake Protocol:'), 'Must render English protocol label');
     assert.ok(bannerHtmlEn.includes('Pending Re-entry'), 'Must render English pending pill');
     assert.ok(bannerHtmlEn.includes('Flagged items for re-entry:'), 'Must render English flagged items label');
     assert.ok(bannerHtmlEn.includes('Update Re-entry Request'), 'Must render English resume action button');
 
     passedTests++;
-    console.log('  ✓ Clinical English interface rendered with accurate K Health medical terminology.');
+    console.log('  ✓ Clinical English interface rendered with accurate HealthVibe medical terminology.');
   }
 
   // ─────────────────────────────────────────────────────────────────────────────
@@ -170,7 +170,7 @@ global.currentLanguage = "en";
     const bannerHtmlAr = doctorUI.renderReentryStatusAlertBanner(flaggedCase, false);
 
     assert.ok(bannerHtmlAr.includes('تم رفض التقييم المبدئي — بانتظار إعادة إدخال المريض للقياسات'), 'Must render Arabic banner title');
-    assert.ok(bannerHtmlAr.includes('بروتوكول حوكمة الفرز (K Health):'), 'Must render Arabic protocol label');
+    assert.ok(bannerHtmlAr.includes('بروتوكول حوكمة الفرز (HealthVibe):'), 'Must render Arabic protocol label');
     assert.ok(bannerHtmlAr.includes('معلق لإعادة القياس'), 'Must render Arabic pending pill');
     assert.ok(bannerHtmlAr.includes('القياسات المطلوب تصحيحها وإعادتها:'), 'Must render Arabic flagged items label');
     assert.ok(bannerHtmlAr.includes('تعديل أو متابعة طلب إعادة القياس'), 'Must render Arabic resume action button');

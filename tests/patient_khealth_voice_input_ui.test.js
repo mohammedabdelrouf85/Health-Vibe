@@ -161,7 +161,7 @@ runTest("KH-VOI-12: Automated Accessibility & Security audit scores 100% in AR &
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  K Health Voice Input UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Voice Input UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

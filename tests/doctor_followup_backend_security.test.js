@@ -441,7 +441,7 @@ async function runSuite() {
       user: verifiedDoctorUser,
       doctorProfile: verifiedDoctorProfile,
       doctorIdentity: verifiedDoctorIdentity,
-      metadata: { ip: '192.168.1.100', userAgent: 'Doctolib-Web-Integration' }
+      metadata: { ip: '192.168.1.100', userAgent: 'HealthVibe-Web-Integration' }
     });
 
     assert.ok(syncResult.success, 'Calendar sync must succeed');

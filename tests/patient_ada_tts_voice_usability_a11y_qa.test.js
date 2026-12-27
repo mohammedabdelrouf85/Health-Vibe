@@ -153,7 +153,7 @@ runTest("ADA-TTS-UQA-10: 24-scenario simulation matrix (2 Languages x 3 Speeds x
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Ada Health TTS Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe TTS Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

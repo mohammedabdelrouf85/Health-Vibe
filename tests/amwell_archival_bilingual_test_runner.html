@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Amwell™ Converge Cloud Archival — Bilingual & Typographic Test Runner</title>
+  <title>HealthVibe Cloud Archival — Bilingual & Typographic Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -143,10 +143,10 @@
 
   <div class="header-card">
     <h1>
-      <span>🌐</span> Amwell™ Converge — وحدة فحص التعريب وثنائية اللغة وعزل النصوص (Bilingual & BiDi Verification)
+      <span>🌐</span> HealthVibe — وحدة فحص التعريب وثنائية اللغة وعزل النصوص (Bilingual & BiDi Verification)
     </h1>
     <p>
-      أداة الاختبار التفاعلية للتحقق من تكامل واجهة الأرشفة السحابية الدائمة (WORM Cloud Archival) باللغتين العربية والإنجليزية، وسلامة اتجاهات النصوص وعزل المعرفات التقنية (BiDi Token Isolation).
+      أداة الاختبار التفاعلية للتحقق من تكامل واجهة الأرشفة السحابية الدائمة (read-only Cloud Archival) باللغتين العربية والإنجليزية، وسلامة اتجاهات النصوص وعزل المعرفات التقنية (BiDi Token Isolation).
     </p>
 
     <!-- Test Suites Badges -->
@@ -156,7 +156,7 @@
       <div class="test-pill">✓ AMW-BI-03: عزل معرّف الكائن السحابي (&lt;bdi&gt;)</div>
       <div class="test-pill">✓ AMW-BI-04: عزل أسماء المناطق الجغرافية</div>
       <div class="test-pill">✓ AMW-BI-05: عزل مزودي المستودعات السحابية</div>
-      <div class="test-pill">✓ AMW-BI-06: عزل بصمات SHA-256 وسجل WORM</div>
+      <div class="test-pill">✓ AMW-BI-06: عزل بصمات SHA-256 وسجل read-only</div>
       <div class="test-pill">✓ AMW-BI-07: عزل لقطات النسخ الاحتياطي والتواريخ</div>
       <div class="test-pill">✓ AMW-BI-08: تطابق قواميس الترجمة (15 مفتاحاً)</div>
       <div class="test-pill">✓ AMW-BI-09: لافتة قفل الحماية ضد الحذف العرضي</div>
@@ -194,7 +194,7 @@
     <span>حزمة الخطوط: <strong id="lblActiveFont">Cairo, Tajawal (Arabic)</strong></span>
     <span>اتجاه المحاذاة: <strong id="lblActiveAlign">Right (يمين)</strong></span>
     <span>عدد رموز BiDi المحمية: <strong id="lblBidiCount">14 معرّفاً تقنياً معزولاً</strong></span>
-    <span>حالة الأمان والـ WORM: <strong style="color: #166534;">✓ LOCKED_IMMUTABLE</strong></span>
+    <span>حالة الأمان والـ read-only: <strong style="color: #166534;">✓ LOCKED_IMMUTABLE</strong></span>
   </div>
 
   <!-- Live Archival Section Preview -->
@@ -234,7 +234,7 @@
       patientName: "د. سارة إبراهيم الشناوي",
       patientNameEn: "Sarah Jenkins, PhD",
       patientMrn: "HV-AMW-9921-X",
-      cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone",
+      cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare API Dual-Zone",
       primaryRegion: "eu-central-1 (مستودع فرانكفورت المؤسسي)",
       primaryRegionEn: "eu-central-1 (Frankfurt Enterprise Vault)",
       replicaRegion: "ch-zurich-1 (منطقة سويسرا للتعافي من الكوارث)",

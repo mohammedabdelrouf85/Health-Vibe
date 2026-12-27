@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Practo Ray™ Chronic Medications — Privacy & Access Control Interactive Test Runner</title>
+  <title>HealthVibe Chronic Medications — Privacy & Access Control Interactive Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -201,14 +201,14 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
       <div>
         <h1 style="margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
-          <span>💊</span> Practo Ray™ Chronic Medications & Inhalers — Privacy & Access Control Interactive Runner
+          <span>💊</span> HealthVibe Chronic Medications & Inhalers — Privacy & Access Control Interactive Runner
         </h1>
         <p style="margin: 6px 0 0 0; opacity: 0.95; font-size: 13px;">
-          Strict Patient & Attending Physician Exclusivity • 403 Forbidden Defense • Support PHI Shielding • Audit Trail • ISO 27001 & HIPAA
+          Strict Patient & Attending Physician Exclusivity • 403 Forbidden Defense • Support PHI Shielding • Audit Trail • internal privacy checklist & HIPAA
         </p>
       </div>
       <div style="background: rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 700;">
-        Benchmark: Practo Ray™ E-Rx Security Standard
+        Benchmark: HealthVibe E-Rx Security Standard
       </div>
     </div>
   </div>
@@ -257,8 +257,8 @@
     <!-- Live Audit Trail Log -->
     <h4 style="margin: 16px 0 8px 0; color: #0369a1; font-size: 13px;">📜 Security Audit Trail Log (Real-Time Enforcement Events):</h4>
     <div class="audit-terminal" id="audit-terminal">
-[AUDIT] Security subsystem initialized for Practo Ray™ Chronic Medications & Inhalers Ledger.
-[AUDIT] Enforcing strict doctor/patient exclusivity per ISO 27001 & HIPAA privacy controls.
+[AUDIT] Security subsystem initialized for HealthVibe Chronic Medications & Inhalers Ledger.
+[AUDIT] Enforcing strict doctor/patient exclusivity per internal privacy checklist & HIPAA privacy controls.
     </div>
 
     <!-- Preview Container -->
@@ -270,7 +270,7 @@
   <!-- Access Control Matrix -->
   <div class="matrix-card">
     <h3 style="margin-top: 0; color: #28328c; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-      <span>📋</span> Practo Ray™ Security & Privacy Authorization Matrix
+      <span>📋</span> HealthVibe Security & Privacy Authorization Matrix
     </h3>
     <table class="matrix-table">
       <thead>
@@ -333,7 +333,7 @@
           <td><code>200 OK (SUPPORT_AUDIT_ACCESS)</code></td>
         </tr>
         <tr>
-          <td><strong>Compliance Officer</strong><br><span style="font-size: 11px; color: #64748b;">(ISO 27001 Admin)</span></td>
+          <td><strong>Compliance Officer</strong><br><span style="font-size: 11px; color: #64748b;">(internal privacy checklist Admin)</span></td>
           <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
           <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
           <td><span class="badge-allow">✓ ALLOWED (200)</span></td>
@@ -365,7 +365,7 @@
       strangerPatient: { uid: 'pat_prac_stranger_99', role: 'patient', patientId: 'pat_prac_stranger_99', name: 'Unauthorized Stranger Patient' },
       unassignedDoctor: { uid: 'doc_stranger_prac_999', role: 'doctor', name: 'Dr. External Unassigned Clinician' },
       supportUser: { uid: 'sup_tech_prac_55', role: 'support', isSupport: true, name: 'Support Specialist' },
-      adminUser: { uid: 'adm_prac_compliance_01', role: 'admin', isAdmin: true, name: 'ISO 27001 Compliance Officer' },
+      adminUser: { uid: 'adm_prac_compliance_01', role: 'admin', isAdmin: true, name: 'internal privacy checklist Compliance Officer' },
       unauthenticated: null
     };
 
@@ -453,7 +453,7 @@
         }
         logAudit('EVENT: PRACTO_MEDICATIONS_SAVED successfully by ' + user.name + ' (' + user.role + ') for patient ' + patientId);
         statusContainer.innerHTML =
-          '<div class="result-alert alert-success"><span>✅</span> <strong>200 OK:</strong> Medications saved successfully. Practo Ray™ audit trail updated and linked to patient medical history.</div>';
+          '<div class="result-alert alert-success"><span>✅</span> <strong>200 OK:</strong> Medications saved successfully. HealthVibe audit trail updated and linked to patient medical history.</div>';
         return;
       }
 

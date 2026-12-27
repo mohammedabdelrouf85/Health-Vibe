@@ -108,9 +108,9 @@ function verifyDoctorAuthorization(doctorProfile, doctorIdentity = null) {
     };
   }
 
-  const doctorName = doctorProfile.displayName || doctorProfile.name || 'Licensed Doctor';
-  const doctorLicense = doctorIdentity?.licenseNumber || doctorProfile.doctorLicense || doctorProfile.syndicateCardNumber || doctorProfile.licenseNumber || 'EG-MED-VERIFIED';
-  const doctorSpecialty = doctorIdentity?.specialty || doctorProfile.specialty || 'General / Respiratory Medicine';
+  const doctorName = doctorProfile.displayName || doctorProfile.name || null;
+  const doctorLicense = doctorIdentity?.licenseNumber || doctorProfile.doctorLicense || doctorProfile.syndicateCardNumber || doctorProfile.licenseNumber || null;
+  const doctorSpecialty = doctorIdentity?.specialty || doctorProfile.specialty || null;
 
   return {
     isAuthorized: true,

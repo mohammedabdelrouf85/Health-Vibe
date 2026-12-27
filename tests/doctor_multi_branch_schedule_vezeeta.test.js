@@ -25,7 +25,7 @@ const vm = require('vm');
 
 console.log('================================================================================');
 console.log('🏥 HEALTH VIBE AI: DOCTOR MULTI-BRANCH CLINIC & SCHEDULE TEST SUITE');
-console.log('   Vezeeta Benchmark | Multi-Branch Affiliation, Quick Switcher & Audit Security');
+console.log('   HealthVibe Benchmark | Multi-Branch Affiliation, Quick Switcher & Audit Security');
 console.log('================================================================================\n');
 
 let testsPassed = 0;
@@ -206,7 +206,8 @@ vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 
 const DoctorUI = doctorUiContext.module.exports || doctorUiContext.window.HealthVibes.DoctorUI;
-const doctorBranchesBackend = require('../backend/doctor-branches-service');
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
+const doctorBranchesBackend = require('./fixtures/doctor-demo-data').withDemoBranches(require('../backend/doctor-branches-service'));
 
 // ── 4. Execute Test Suite ────────────────────────────────────────────────────
 
@@ -290,7 +291,7 @@ runTest('Clinical Appointment Lifecycle Management (Examine, Confirm, Reschedule
 
   // WhatsApp Reminder
   DoctorUI.sendBranchAppointmentReminder('branch_cairo_main', apptId);
-  assert.ok(mockWin._lastToast && mockWin._lastToast.indexOf('WhatsApp') !== -1 || mockWin._lastToast.indexOf('واتساب') !== -1, 'WhatsApp reminder toast dispatched');
+  assert.ok(mockWin._lastToast && !/successfully|بنجاح/.test(mockWin._lastToast), 'The reminder is not reported as sent');
 
   // Reschedule
   DoctorUI.rescheduleBranchAppointmentPrompt('branch_cairo_main', apptId);
@@ -392,8 +393,8 @@ runTest('Backend Service & Medical Audit Log Recording (DOCTOR_BRANCH_* Events)'
 
   // Backend Dispatch Reminder
   const remRes = doctorBranchesBackend.dispatchAppointmentReminder(doctorId, 'branch_cairo_main', 'appt_cairo_101');
-  assert.strictEqual(remRes.success, true);
-  assert.strictEqual(remRes.channel, 'whatsapp');
+  assert.strictEqual(remRes.success, false, 'Not reported as sent: no messaging provider is connected');
+  assert.strictEqual(remRes.delivered, false);
 });
 
 // TEST 8: Verified Doctor Security & Validation Checks

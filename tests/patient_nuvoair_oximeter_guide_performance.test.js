@@ -106,7 +106,7 @@ runTest("NUVO-PRF-04: High-throughput state persistence: 1,000 saves & checksum 
 runTest("NUVO-PRF-05: State payload compactness: uncompressed JSON guidance session payload under 1.5 KB", function () {
   NuvoAirOximeterStateService.resetState();
   var session = NuvoAirOximeterStateService.createGuidanceSession("PAT-001", {
-    deviceModel: "NuvoAir Air Next & CMS50D-BT",
+    deviceModel: "HealthVibe Air Next & CMS50D-BT",
     pitfallsReviewed: ["cold_fingers", "nail_polish", "hand_movement", "shallow_insertion"],
     clinicalNotes: "Patient has history of mild asthma."
   }, patientA);
@@ -128,20 +128,20 @@ runTest("NUVO-PRF-06: Minimal DOM complexity budget: total element count across 
 });
 
 // NUVO-PRF-07: CSS Stylesheet Compactness
-runTest("NUVO-PRF-07: CSS stylesheet compactness: NuvoAir Oximeter Guidance CSS rules footprint < 12KB to protect First Contentful Paint", function () {
+runTest("NUVO-PRF-07: CSS stylesheet compactness: HealthVibe Oximeter Guidance CSS rules footprint < 12KB to protect First Contentful Paint", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
   var startMarker = "NUVOAIR MEDICAL™ VISUAL PULSE OXIMETRY GUIDANCE STYLES";
   var endMarker = "ALTIBBI™ PWA SUPPORT & MOBILE INSTALL BANNER STYLES";
   var idx = css.indexOf(startMarker);
-  assert.ok(idx !== -1, "NuvoAir CSS section must exist in styles.css");
+  assert.ok(idx !== -1, "HealthVibe CSS section must exist in styles.css");
 
   var endIdx = css.indexOf(endMarker);
   var nuvoCss = endIdx !== -1 ? css.substring(idx, endIdx) : css.substring(idx);
   var sizeBytes = Buffer.byteLength(nuvoCss, "utf8");
 
-  assert.ok(sizeBytes < 12288, "NuvoAir CSS rules footprint must be under 12KB (was " + (sizeBytes / 1024).toFixed(2) + " KB)");
+  assert.ok(sizeBytes < 12288, "HealthVibe CSS rules footprint must be under 12KB (was " + (sizeBytes / 1024).toFixed(2) + " KB)");
 });
 
 // NUVO-PRF-08: Zero Cumulative Layout Shift (CLS = 0) Defense
@@ -243,7 +243,7 @@ runTest("NUVO-PRF-14: Continuous stress load test: 500 rapid alternating step an
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  NuvoAir Oximeter Guidance Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Oximeter Guidance Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================");
 
 if (passedCount === totalCount) {

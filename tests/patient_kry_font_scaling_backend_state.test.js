@@ -153,7 +153,7 @@ runTest("KRY-FSC-STA-10: Audit trail logs initialize, update, retrieve, and pref
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Kry Font Scaling Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Font Scaling Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

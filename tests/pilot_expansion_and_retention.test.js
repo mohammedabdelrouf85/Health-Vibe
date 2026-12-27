@@ -266,12 +266,14 @@ async function runTests() {
 
   // Case study verification
   assert.strictEqual(PILOT_CASE_STUDY.partner.institutionName, 'Nile Chest Care Center');
-  assert.strictEqual(PILOT_CASE_STUDY.testimonialQuote.consentStatus, 'SIGNED_BILATERAL_CONSENT_ON_FILE');
+  // Until the clinic's data and consent are on file, the study stays marked unverified.
+  assert.strictEqual(PILOT_CASE_STUDY.evidenceStatus, 'UNVERIFIED');
+  assert.strictEqual(PILOT_CASE_STUDY.testimonialQuote.consentStatus, 'NO_SIGNED_CONSENT_ON_FILE');
   assert.ok(PILOT_CASE_STUDY.privacyGuarantee.includes('Zero Patient Health Information'));
 
   console.log('  ✓ Aggregate results JSON confirmed 100% de-identified (320 assessments, 72% triage drop).');
   console.log('  ✓ Automated scanner confirms ZERO patient emails, phone numbers, or national IDs.');
-  console.log('  ✓ Pilot Case Study confirmed with verified bilateral consent status.\n');
+  console.log('  ✓ Pilot Case Study is marked unverified.\n');
 
   // ─────────────────────────────────────────────────────────────────
   // TEST 6: Express Expansion Endpoints Integration
@@ -302,11 +304,8 @@ async function runTests() {
               res2.on('end', () => {
                 server.close();
                 try {
-                  assert.strictEqual(res2.statusCode, 200);
-                  const body2 = JSON.parse(data2);
-                  assert.strictEqual(body2.success, true);
-                  assert.strictEqual(body2.phiExposed, false);
-                  assert.strictEqual(body2.caseStudy.id, 'CASE_STUDY_NILE_CHEST_2026');
+                  assert.strictEqual(res2.statusCode, 404, 'An unverified case study must not be served');
+                  assert.strictEqual(JSON.parse(data2).error, 'CASE_STUDY_NOT_PUBLISHED');
                   console.log('  ✓ GET /api/expansion/stages and /api/expansion/case-study passed.\n');
                   resolve();
                 } catch (e) {

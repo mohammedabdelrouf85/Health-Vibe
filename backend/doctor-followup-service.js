@@ -237,9 +237,9 @@ function verifyDoctorAuthorization(user, doctorProfile = null, doctorIdentity = 
     }
   }
 
-  const doctorName = doctorProfile?.displayName || doctorProfile?.name || user.displayName || user.name || 'Licensed Attending Doctor';
-  const doctorLicense = doctorIdentity?.licenseNumber || doctorProfile?.doctorLicense || doctorProfile?.syndicateCardNumber || doctorProfile?.licenseNumber || 'EG-MED-VERIFIED';
-  const doctorSpecialty = doctorIdentity?.specialty || doctorProfile?.specialty || 'Pulmonology / Internal Medicine';
+  const doctorName = doctorProfile?.displayName || doctorProfile?.name || user.displayName || user.name || null;
+  const doctorLicense = doctorIdentity?.licenseNumber || doctorProfile?.doctorLicense || doctorProfile?.syndicateCardNumber || doctorProfile?.licenseNumber || null;
+  const doctorSpecialty = doctorIdentity?.specialty || doctorProfile?.specialty || null;
 
   return {
     isAuthorized: true,
@@ -642,7 +642,7 @@ async function syncFollowUpWithCalendar(caseId, bookingData = {}, { db, user, do
   const mode = bookingData.mode || plan.mode || 'clinic';
 
   // Sanitize notes and prevent script injection
-  const rawNotes = bookingData.notes || `[Doctolib Follow-up Sync] Window: ${plan.window}. Directives: ${plan.instructions || 'Routine re-assessment.'}`;
+  const rawNotes = bookingData.notes || `[HealthVibe Follow-up Sync] Window: ${plan.window}. Directives: ${plan.instructions || 'Routine re-assessment.'}`;
   const sanitizedNotes = sanitizeText(rawNotes);
 
   const appointmentPayload = {

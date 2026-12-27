@@ -19,7 +19,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const reportService = require('../backend/report-generation-service');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Report Header QA, Cross-Platform & Failure Resilience Tests');
+console.log('  HealthVibe Report Header QA, Cross-Platform & Failure Resilience Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -109,7 +109,7 @@ runTest('Corrupted date input falls back gracefully without producing "Invalid D
 
   assert(html.indexOf('Invalid Date') === -1, 'HTML must never contain "Invalid Date"');
   assert(html.indexOf('NaN') === -1, 'HTML must never contain NaN timestamps');
-  assert(html.indexOf('+03:00') !== -1 || html.indexOf('EEST') !== -1, 'Must include accurate timezone indicator');
+  assert(html.indexOf('Not recorded') !== -1 || html.indexOf('غير مسجل') !== -1, 'A corrupted date must read as not recorded, never as today');
   assert(html.indexOf('data-issued-date') !== -1, 'Must attach valid data-issued-date attribute');
 });
 

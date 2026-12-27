@@ -63,8 +63,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #114: Vezeeta™ Patient Feedback — QA & Cross-Platform Tests ");
-console.log(" Benchmark: Vezeeta | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #114: HealthVibe Patient Feedback — QA & Cross-Platform Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedFeedbackData = {
@@ -87,7 +87,7 @@ var mockCertifiedFeedbackData = {
 };
 
 // VZT-QA-01: Mandatory elements completeness audit achieves 100% score on certified Vezeeta Patient Feedback section
-runTest("VZT-QA-01", "Mandatory elements completeness audit achieves 100% score on certified Vezeeta Patient Feedback section", function () {
+runTest("VZT-QA-01", "Mandatory elements completeness audit achieves 100% score on certified HealthVibe Patient Feedback section", function () {
   var html = reportsUI.renderVezeetaFeedbackSection(mockCertifiedFeedbackData, { isEn: false });
   var validation = reportsUI.validateVezeetaFeedbackSection(html);
 
@@ -149,7 +149,7 @@ runTest("VZT-QA-03", "Corrupted / Malformed input data resilience with clean cli
   var corruptedRes = reportsUI.renderVezeetaFeedbackSection(corruptedData);
   assert.ok(corruptedRes.indexOf("vezeeta-feedback-section") !== -1, "Corrupted types must not crash renderer");
   assert.ok(corruptedRes.indexOf("VZT-FB-") !== -1, "Must apply safe default feedback ID");
-  assert.ok(corruptedRes.indexOf("5 / 5") !== -1, "Must fallback to default safe rating");
+  assert.strictEqual(corruptedRes.indexOf("5 / 5"), -1, "A missing rating must not become five stars");
 });
 
 // VZT-QA-04: Anti-XSS sanitization neutralizes malicious payloads across all fields
@@ -259,7 +259,7 @@ runTest("VZT-QA-10", "BiDi isolation integrity across rating score (5 / 5), feed
 
   assert.ok(html.indexOf('<bdi class="vezeeta-bidi-token">5 / 5</bdi>') !== -1, "Score label must be isolated in <bdi>");
   assert.ok(html.indexOf('<bdi class="vezeeta-bidi-token">' + mockCertifiedFeedbackData.feedbackId + '</bdi>') !== -1, "Feedback ID must be isolated in <bdi>");
-  assert.ok(html.indexOf("98.4%") !== -1, "CSAT index must be preserved");
+  assert.strictEqual(html.indexOf("98.4%"), -1, "An unmeasured satisfaction score must not be shown");
 });
 
 // VZT-QA-11: Full 16-scenario simulation matrix (4 Platforms x 2 Security States x 2 Languages)
@@ -309,12 +309,12 @@ runTest("VZT-QA-12", "Zero-PHI leakage audit for technical support role enforcin
 });
 
 // VZT-QA-13: High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#0070cd), star ratings, and print styles
-runTest("VZT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for Vezeeta blue (#0070cd), star ratings, and print styles", function () {
+runTest("VZT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#0070cd), star ratings, and print styles", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".vezeeta-feedback-section") !== -1, "Styles must define .vezeeta-feedback-section");
-  assert.ok(cssContent.indexOf("#0070cd") !== -1, "Vezeeta blue primary #0070cd must be present");
+  assert.ok(cssContent.indexOf("#0070cd") !== -1, "HealthVibe blue primary #0070cd must be present");
   assert.ok(cssContent.indexOf(".vezeeta-stars-widget") !== -1, "Stars widget styling must be present");
   assert.ok(cssContent.indexOf(".vezeeta-star-btn") !== -1, "Star button styling must be present");
   assert.ok(cssContent.indexOf(".vezeeta-dimension-chip") !== -1, "Dimension chip styling must be present");

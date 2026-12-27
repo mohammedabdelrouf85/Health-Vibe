@@ -207,7 +207,7 @@ runTest("filterDiagnosticCatalog accurately filters by category, search text, an
 // -----------------------------------------------------------------------------
 // Test 3: Clinical Workup Bundles & Presets
 // -----------------------------------------------------------------------------
-runTest("Investigation presets include standard Egyptian clinical bundles (Vezeeta style)", () => {
+runTest("Investigation presets include standard Egyptian clinical bundles (HealthVibe style)", () => {
   const presets = DoctorService.getInvestigationPresets();
   assert(presets.respiratory_infection, "Respiratory infection preset must exist");
   assert.deepStrictEqual(presets.respiratory_infection.codes, ["CBC", "CRP", "CHEST_XRAY"]);

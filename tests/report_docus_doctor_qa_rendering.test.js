@@ -18,7 +18,7 @@ const assert = require('assert');
 const reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  Docus AI Reviewing Doctor: QA, Cross-Platform & Resilience Tests');
+console.log('  HealthVibe Reviewing Doctor: QA, Cross-Platform & Resilience Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;

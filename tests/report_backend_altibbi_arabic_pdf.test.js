@@ -23,7 +23,7 @@ var path = require('path');
 var backend = require('../backend/report-generation-service.js');
 
 console.log("\n==================================================================");
-console.log(" Altibbi™ Arabic RTL PDF Backend Generation & Linking Test Suite ");
+console.log(" HealthVibe Arabic RTL PDF Backend Generation & Linking Test Suite ");
 console.log("==================================================================\n");
 
 var testsPassed = 0;
@@ -102,7 +102,7 @@ var sampleCaseData = {
 };
 
 // Test 1: Service Exports
-runTest("1. Backend service exports Altibbi methods and generation helpers", function() {
+runTest("1. Backend service exports HealthVibe methods and generation helpers", function() {
   assert.strictEqual(typeof backend.buildAltibbiArabicReportData, 'function');
   assert.strictEqual(typeof backend.buildBackendAltibbiArabicSection, 'function');
   assert.strictEqual(typeof backend.getReportAltibbiArabicLayout, 'function');
@@ -127,7 +127,7 @@ runTest("2. generateReport creates structured altibbiArabicLayout view model wit
   assert.strictEqual(generatedReport.altibbiArabicLayout.vitals.respRate, 18, "Respiratory rate must be 18");
   assert.strictEqual(generatedReport.altibbiArabicLayout.vitals.temperature, 36.9, "Temperature must be 36.9");
   assert.strictEqual(generatedReport.altibbiArabicLayout.vitals.bloodPressure, "120/78", "Blood pressure must match");
-  assert.ok(generatedReport.altibbiArabicLayout.governanceBadge.indexOf('الطبي') !== -1 || generatedReport.altibbiArabicLayout.governanceBadge.indexOf('Altibbi') !== -1, "Must contain Altibbi badge");
+  assert.ok(generatedReport.altibbiArabicLayout.governanceBadge.indexOf('الطبي') !== -1 || generatedReport.altibbiArabicLayout.governanceBadge.indexOf('HealthVibe') !== -1, "Must contain HealthVibe badge");
 });
 
 // Test 3: Dual-Table Persistence (Reports Table)
@@ -175,7 +175,7 @@ runTest("5. Verifies bidirectional cross-referencing between reports table and p
 });
 
 // Test 6: Embedded Standalone HTML
-runTest("6. Compiles standalone documentHtml containing Altibbi RTL report, RTL medical table, and font styles", function() {
+runTest("6. Compiles standalone documentHtml containing HealthVibe RTL report, RTL medical table, and font styles", function() {
   assert.ok(generatedReport.documentHtml, "Must compile documentHtml");
   var html = generatedReport.documentHtml;
   assert.ok(html.indexOf('altibbi-arabic-pdf-report') !== -1, "HTML must contain .altibbi-arabic-pdf-report");
@@ -186,7 +186,7 @@ runTest("6. Compiles standalone documentHtml containing Altibbi RTL report, RTL 
 });
 
 // Test 7: File Persistence to Disk
-runTest("7. saveReportToFile persists HTML and JSON to disk with Altibbi RTL layout embedded", function() {
+runTest("7. saveReportToFile persists HTML and JSON to disk with HealthVibe RTL layout embedded", function() {
   var tempDir = path.resolve(__dirname, 'test_output_altibbi');
   var fileRes = backend.saveReportToFile(generatedReport, tempDir, sampleDoctor);
 
@@ -196,8 +196,8 @@ runTest("7. saveReportToFile persists HTML and JSON to disk with Altibbi RTL lay
   assert.ok(fs.existsSync(fileRes.jsonFilePath), "JSON file must exist on disk");
 
   var savedHtml = fs.readFileSync(fileRes.htmlFilePath, 'utf8');
-  assert.ok(savedHtml.indexOf("altibbi-arabic-pdf-report") !== -1, "Saved HTML file must contain Altibbi layout");
-  assert.ok(savedHtml.indexOf("altibbi-rtl-table") !== -1, "Saved HTML file must contain Altibbi medical table");
+  assert.ok(savedHtml.indexOf("altibbi-arabic-pdf-report") !== -1, "Saved HTML file must contain HealthVibe layout");
+  assert.ok(savedHtml.indexOf("altibbi-rtl-table") !== -1, "Saved HTML file must contain HealthVibe medical table");
   assert.ok(savedHtml.indexOf("98 %") !== -1, "Saved HTML file must contain SpO2 value");
 
   var savedJson = JSON.parse(fs.readFileSync(fileRes.jsonFilePath, 'utf8'));
@@ -247,7 +247,7 @@ runTest("10. getReportAltibbiArabicLayout permits support role with PHI redactio
 });
 
 // Test 11: Cryptographic Integrity State
-runTest("11. verifyReportTamperState validates cryptographic signature of Altibbi report", function() {
+runTest("11. verifyReportTamperState validates cryptographic signature of HealthVibe report", function() {
   var tamper = backend.verifyReportTamperState(generatedReport.reportRef);
   assert.strictEqual(tamper.verified, true, "Signature must be cryptographically valid");
   assert.strictEqual(tamper.tamperStatus, "INTEGRITY_VERIFIED");
@@ -264,7 +264,7 @@ runTest("12. Validates typography preservation, non-broken Arabic text, and bidi
 });
 
 console.log("\n------------------------------------------------------------------");
-console.log(" Altibbi Backend Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
+console.log(" HealthVibe Backend Tests: " + testsPassed + " / " + totalTests + " Passed (" + Math.round((testsPassed / totalTests) * 100) + "%)");
 console.log("------------------------------------------------------------------\n");
 
 if (testsPassed !== totalTests) {

@@ -46,8 +46,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #101: HealthTag™ Fast Emergency ID — Backend Generation Tests ");
-console.log(" Benchmark: HealthTag | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #101: HealthVibe Fast Emergency ID — Backend Generation Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var doctorAuth = {
@@ -116,7 +116,7 @@ var sampleEmergencyCase = {
 };
 
 // HT-BE-01: Module exports verification
-runTest("HT-BE-01", "Backend service exports all required HealthTag Emergency ID methods", function () {
+runTest("HT-BE-01", "Backend service exports all required HealthVibe Emergency ID methods", function () {
   assert.strictEqual(typeof backendService.buildHealthTagEmergencyIdData, "function", "buildHealthTagEmergencyIdData must be a function");
   assert.strictEqual(typeof backendService.buildBackendHealthTagEmergencyIdSection, "function", "buildBackendHealthTagEmergencyIdSection must be a function");
   assert.strictEqual(typeof backendService.generateHealthTagTriageToken, "function", "generateHealthTagTriageToken must be a function");

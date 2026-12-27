@@ -20,7 +20,7 @@ const assert = require('assert');
 const directoryService = require('../doctor-patient-directory-service');
 const { AUDIT_EVENT_TYPES } = require('../audit-service');
 
-console.log('🛡️ Starting QA & Security Test Suite: Doctor Patient Directory Search & Filtering (Practo Benchmark)...\n');
+console.log('🛡️ Starting QA & Security Test Suite: Doctor Patient Directory Search & Filtering (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;

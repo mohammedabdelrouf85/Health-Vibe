@@ -154,7 +154,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Practo Ray™ Chronic Medications — Backend Generation Tests (12 Tests) ");
+console.log(" HealthVibe Chronic Medications — Backend Generation Tests (12 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -223,7 +223,7 @@ runTest("PRAC-BE-04", "Atomically links practoMedicationsSnapshot into 'patient_
   assert.strictEqual(histEntry.practoMedicationsSnapshot.totalMeds, 3);
   assert.strictEqual(histEntry.practoMedicationsSnapshot.inhalersCount, 2);
   assert.strictEqual(histEntry.practoMedicationsSnapshot.avgAdherence, 94);
-  assert.ok(histEntry.practoMedicationsSnapshot.governanceBadge.indexOf("Practo Ray") !== -1);
+  assert.ok(histEntry.practoMedicationsSnapshot.governanceBadge.indexOf("HealthVibe") !== -1);
 });
 
 // PRAC-BE-05: Bidirectional Linking
@@ -236,11 +236,11 @@ runTest("PRAC-BE-05", "Verifies bidirectional cross-referencing between reports 
 });
 
 // PRAC-BE-06: Standalone HTML Compilation
-runTest("PRAC-BE-06", "Compiles standalone documentHtml containing Practo Ray medications section with cards, table, and safety notice", "Standalone HTML Compilation", function() {
+runTest("PRAC-BE-06", "Compiles standalone documentHtml containing HealthVibe medications section with cards, table, and safety notice", "Standalone HTML Compilation", function() {
   var html = genResult.report.documentHtml;
   assert.ok(html.indexOf("practo-medications-section") !== -1, "HTML must contain .practo-medications-section");
   assert.ok(html.indexOf("practo-governance-banner") !== -1, "HTML must contain governance banner");
-  assert.ok(html.indexOf("Practo Ray") !== -1, "HTML must contain Practo Ray brand title");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "HTML must contain HealthVibe brand title");
   assert.ok(html.indexOf("Symbicort Turbuhaler") !== -1, "HTML must render Symbicort card");
   assert.ok(html.indexOf("Ventolin Evohaler") !== -1, "HTML must render Ventolin card");
   assert.ok(html.indexOf("Singulair") !== -1, "HTML must render Singulair card");

@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Health Vibe AI - Server-authoritative Zero-Trust RBAC Backend",
   "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
   "scripts": {
     "start": "node server.js",
     "start:dev": "node server.js",
@@ -12,6 +15,7 @@
     "test:e2e": "node ../tests/e2e_happy_path.test.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",

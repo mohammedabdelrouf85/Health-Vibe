@@ -299,7 +299,7 @@ runTest("NUVO-UQA-14: Comprehensive 16-scenario simulation matrix (4 Viewports x
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  NuvoAir Oximeter Guidance Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Oximeter Guidance Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================");
 
 if (failCount > 0) {

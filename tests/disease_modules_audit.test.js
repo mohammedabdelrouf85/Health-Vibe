@@ -244,7 +244,7 @@ console.log('▶ TEST 5: Diabetes Mellitus & Glycemic Management Mapping');
 
   // Implausible glucose rejected
   assert.throws(() => diabetesService.validateGlucoseValue(15, 'mg/dL'));
-  assert.throws(() => diabetesService.validateGlucoseValue(850, 'mg/dL'));
+  assert.throws(() => diabetesService.validateGlucoseValue(1050, 'mg/dL'));
 
   // 2. Recording real glucose reading
   const reading = diabetesService.recordGlucoseReading({

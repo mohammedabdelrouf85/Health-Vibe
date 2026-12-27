@@ -143,20 +143,20 @@ runTest("ALTI-PRF-06: Minimal DOM complexity budget: total element count across 
 // ---------------------------------------------------------------------------
 // TEST 7: ALTI-PRF-07
 // ---------------------------------------------------------------------------
-runTest("ALTI-PRF-07: CSS stylesheet compactness: Altibbi PWA CSS rules footprint < 15KB to protect First Contentful Paint", function () {
+runTest("ALTI-PRF-07: CSS stylesheet compactness: HealthVibe PWA CSS rules footprint < 15KB to protect First Contentful Paint", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
   var marker = "PWA SUPPORT & MOBILE INSTALL BANNER STYLES";
   var endMarker = "VEZEETA™ MOBILE 3G/4G NETWORK OPTIMIZER";
   var idx = css.indexOf(marker);
-  assert.ok(idx !== -1, "Altibbi PWA CSS section must exist in styles.css");
+  assert.ok(idx !== -1, "HealthVibe PWA CSS section must exist in styles.css");
 
   var endIdx = css.indexOf(endMarker);
   var pwaCss = endIdx !== -1 ? css.substring(idx, endIdx) : css.substring(idx);
   var sizeBytes = Buffer.byteLength(pwaCss, "utf8");
 
-  assert.ok(sizeBytes < 15360, "Altibbi PWA CSS footprint must be under 15KB (was " + (sizeBytes / 1024).toFixed(2) + " KB)");
+  assert.ok(sizeBytes < 15360, "HealthVibe PWA CSS footprint must be under 15KB (was " + (sizeBytes / 1024).toFixed(2) + " KB)");
 });
 
 // ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ runTest("ALTI-PRF-12: Instant bidirectional language switching latency under 5ms
 // ---------------------------------------------------------------------------
 // TEST 13: ALTI-PRF-13
 // ---------------------------------------------------------------------------
-runTest("ALTI-PRF-13: Non-blocking script loading: Altibbi PWA UI and state service modules registered with defer in index.html", function () {
+runTest("ALTI-PRF-13: Non-blocking script loading: HealthVibe PWA UI and state service modules registered with defer in index.html", function () {
   var htmlPath = path.join(__dirname, "../app/index.html");
   var html = fs.readFileSync(htmlPath, "utf8");
 
@@ -277,7 +277,7 @@ runTest("ALTI-PRF-14: Continuous stress load test: 500 rapid alternating evaluat
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi PWA Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe PWA Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount === totalCount) {

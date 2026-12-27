@@ -173,6 +173,7 @@ const doctorUiContext = {
 vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 const DoctorUI = doctorUiContext.window.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 
 async function runTests() {
 // =============================================================================
@@ -220,7 +221,7 @@ console.log('   ✓ Resuming restores Available 🟢 status in 1 step');
 // =============================================================================
 // TEST 3: Altibbi Header Widget UI Rendering (Available vs Unavailable)
 // =============================================================================
-console.log('\n🧪 Test 3: Altibbi Header Widget UI Rendering');
+console.log('\n🧪 Test 3: HealthVibe Header Widget UI Rendering');
 // Case A: Available
 DoctorUI.setDoctorAvailabilityState({ isAvailable: true, dutyStatus: 'on_duty' });
 const widgetHtmlAvailable = DoctorUI.renderDoctorAvailabilityHeaderWidget(false);
@@ -285,7 +286,7 @@ doctors.forEach(doc => {
   assert.ok(doc.nameAr, 'Doctor must have nameAr');
   assert.ok(doc.nameEn, 'Doctor must have nameEn');
   assert.ok(doc.specialtyAr, 'Doctor must have specialtyAr');
-  assert.ok(doc.badge, 'Doctor must have badge');
+  assert.strictEqual(typeof doc.badge, 'string', 'Doctor must have a badge field');
 });
 console.log('   ✓ All covering doctors belong to Cairo Clinic and are properly certified');
 
@@ -379,7 +380,7 @@ assert.strictEqual(transferredCase.status, 'assigned', 'Case must remain assigne
 console.log('   ✓ Quick individual case handover confirmed with audit timestamp');
 
 console.log('\n====================================================================');
-console.log('🎉 ALL 9 TEST SUITES PASSED! Altibbi Doctor Availability is rock solid.');
+console.log('🎉 ALL 9 TEST SUITES PASSED! HealthVibe Doctor Availability is rock solid.');
 console.log('====================================================================');
 }
 

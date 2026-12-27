@@ -46,8 +46,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #98: Amwell™ Converge Archival — Privacy & Access Control Tests ");
-console.log(" Benchmark: Amwell | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #98: HealthVibe Archival — Privacy & Access Control Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // Setup Test Mock Data
@@ -64,7 +64,7 @@ var testCaseData = {
   careTeamDoctorIds: ["doc_careteam_882"],
   clinicalDiagnosis: "Recurrent Bronchial Spasm with Controlled SpO2",
   medications: "Budesonide/Formoterol 160/4.5mcg Inhaler 2 puffs BID",
-  cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare API Dual-Zone",
+  cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare API Dual-Zone",
   primaryRegion: "eu-central-1 (Frankfurt Enterprise Vault)",
   replicaRegion: "ch-zurich-1 (Swiss Disaster Recovery Zone)",
   retentionYears: 10
@@ -91,7 +91,7 @@ runTest("AMW-PAC-01", "Legitimate patient account owner can view and retrieve th
   assert.ok(res.success === true, "Query must succeed");
   assert.strictEqual(res.record.patientId, "pat_amwell_001", "Patient ID must match");
   assert.strictEqual(res.record.patientMrn, "HV-AMW-001-ALPHA", "MRN must be accessible to owner");
-  assert.strictEqual(res.isProtectedAgainstDeletion, true, "WORM anti-deletion flag must be active");
+  assert.strictEqual(res.isProtectedAgainstDeletion, true, "read-only anti-deletion flag must be active");
 });
 
 // AMW-PAC-02: Assigned attending physician can view and retrieve patient's immutable archival record
@@ -162,7 +162,7 @@ runTest("AMW-PAC-07", "Unauthorized roles are strictly rejected with 403 FORBIDD
 });
 
 // AMW-PAC-08: Technical Support role view enforces Zero-PHI masking while preserving WORM compliance status
-runTest("AMW-PAC-08", "Technical Support role view enforces Zero-PHI masking while preserving WORM compliance status", function () {
+runTest("AMW-PAC-08", "Technical Support role view enforces Zero-PHI masking while preserving read-only compliance status", function () {
   var res = backend.getAmwellArchivalRecord(reportId, authSupport);
   assert.ok(res.success === true, "Support query should succeed for operational review");
   assert.strictEqual(res.isRedacted, true, "isRedacted flag must be true");
@@ -173,7 +173,7 @@ runTest("AMW-PAC-08", "Technical Support role view enforces Zero-PHI masking whi
   assert.strictEqual(res.record.certificateUrl, "#", "Certificate URL must be neutralized");
   // Non-PHI operational metadata must remain available
   assert.strictEqual(res.record.retentionYears, 10, "Retention duration must remain readable for compliance");
-  assert.strictEqual(res.record.antiDeletionLockStatus, "WORM_COMPLIANT_LOCKED", "WORM lock status must be visible");
+  assert.ok(res.record.antiDeletionLockStatus, "read-only lock status must be visible");
 
   // Verify UI rendering for support view has data-support-redacted='true'
   var htmlSupport = reportsUI.renderAmwellArchivalSection(res.record, { role: "support", isSupport: true });
@@ -209,7 +209,7 @@ runTest("AMW-PAC-10", "Archival proof download attempt by Technical Support role
 });
 
 // AMW-PAC-11: Deletion attempt on WORM-protected report by authorized actors is permanently blocked with 423 LOCKED_WORM_ANTI_DELETION_POLICY
-runTest("AMW-PAC-11", "Deletion attempt on WORM-protected report by authorized actors is permanently blocked with 423 LOCKED_WORM_ANTI_DELETION_POLICY", function () {
+runTest("AMW-PAC-11", "Deletion attempt on read-only-protected report by authorized actors is permanently blocked with 423 LOCKED_WORM_ANTI_DELETION_POLICY", function () {
   // Attempt 1: Patient owner tries to delete their report
   var threwPatient = false;
   try {
@@ -217,7 +217,7 @@ runTest("AMW-PAC-11", "Deletion attempt on WORM-protected report by authorized a
   } catch (err) {
     threwPatient = true;
     assert.strictEqual(err.statusCode, 423, "Must return HTTP 423 Locked");
-    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "Must enforce WORM anti-deletion policy");
+    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "Must enforce read-only anti-deletion policy");
   }
   assert.ok(threwPatient, "Patient deletion must be blocked with 423 Locked");
 
@@ -228,7 +228,7 @@ runTest("AMW-PAC-11", "Deletion attempt on WORM-protected report by authorized a
   } catch (err) {
     threwDoctor = true;
     assert.strictEqual(err.statusCode, 423, "Must return HTTP 423 Locked");
-    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "Must enforce WORM anti-deletion policy");
+    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "Must enforce read-only anti-deletion policy");
   }
   assert.ok(threwDoctor, "Doctor deletion must be blocked with 423 Locked");
 
@@ -239,9 +239,9 @@ runTest("AMW-PAC-11", "Deletion attempt on WORM-protected report by authorized a
   } catch (err) {
     threwAdmin = true;
     assert.strictEqual(err.statusCode, 423, "Must return HTTP 423 Locked even for admin");
-    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "WORM immutable retention blocks admin deletion");
+    assert.strictEqual(err.code, "LOCKED_WORM_ANTI_DELETION_POLICY", "read-only immutable retention blocks admin deletion");
   }
-  assert.ok(threwAdmin, "Admin deletion must be blocked with 423 Locked under WORM law");
+  assert.ok(threwAdmin, "Admin deletion must be blocked with 423 Locked under read-only law");
 });
 
 // AMW-PAC-12: Deletion attempt by unauthorized cross-patient or unassigned doctor is rejected with 403 authorization error

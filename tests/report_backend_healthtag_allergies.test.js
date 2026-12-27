@@ -64,12 +64,12 @@ function runTest(testId, description, fn) {
 }
 
 console.log("\n===============================================================================");
-console.log(" HealthTag Allergies Alert Ledger — Backend Generation Test Suite");
-console.log(" Benchmark: HealthTag | Priority: P1 MVP Backend / Security | Node v8.11.1 ES5");
+console.log(" HealthVibe Allergies Alert Ledger — Backend Generation Test Suite");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Backend / Security | Node v8.11.1 ES5");
 console.log("===============================================================================\n");
 
 // HTAG-BE-01: Module exports
-runTest("HTAG-BE-01", "Backend service exports HealthTag allergies data builders and mutation APIs", function() {
+runTest("HTAG-BE-01", "Backend service exports HealthVibe allergies data builders and mutation APIs", function() {
   assert.strictEqual(typeof backendService.buildHealthTagAllergiesReportData, "function", "Must export buildHealthTagAllergiesReportData");
   assert.strictEqual(typeof backendService.buildBackendHealthTagAllergiesSection, "function", "Must export buildBackendHealthTagAllergiesSection");
   assert.strictEqual(typeof backendService.getPatientHealthTagAllergies, "function", "Must export getPatientHealthTagAllergies");
@@ -153,7 +153,7 @@ runTest("HTAG-BE-04", "Atomically links healthTagAllergiesSnapshot into 'patient
   assert.strictEqual(snapshot.drugCount, 2, "Snapshot must contain drugCount = 2");
   assert.strictEqual(snapshot.hasAnaphylaxisRisk, true, "Snapshot must have hasAnaphylaxisRisk = true");
   assert.strictEqual(snapshot.isNkda, false, "Snapshot must have isNkda = false");
-  assert.ok(snapshot.governanceBadge.indexOf("HealthTag") !== -1, "Snapshot must contain HealthTag governance badge");
+  assert.ok(snapshot.governanceBadge, "Snapshot must contain a badge");
 });
 
 // HTAG-BE-05: Bidirectional cross-referencing between tables
@@ -167,7 +167,7 @@ runTest("HTAG-BE-05", "Verifies bidirectional cross-referencing between 'reports
 });
 
 // HTAG-BE-06: Compiles standalone documentHtml with allergies alert section
-runTest("HTAG-BE-06", "Compiles standalone documentHtml containing HealthTag Allergies alert section", function() {
+runTest("HTAG-BE-06", "Compiles standalone documentHtml containing HealthVibe Allergies alert section", function() {
   var html = genResult.report.documentHtml;
   assert.ok(html && html.length > 1000, "Must compile full HTML document");
 

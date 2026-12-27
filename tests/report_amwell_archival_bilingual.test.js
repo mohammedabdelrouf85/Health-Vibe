@@ -49,7 +49,7 @@ var mockArchivalData = {
   patientName: "د. سارة إبراهيم الشناوي",
   patientNameEn: "Sarah Jenkins, PhD",
   patientMrn: "HV-AMW-9921-X",
-  cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare Dual-Zone",
+  cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare Dual-Zone",
   primaryRegion: "eu-central-1 (Frankfurt Enterprise Vault)",
   replicaRegion: "ch-zurich-1 (Swiss Disaster Recovery Zone)",
   cloudObjectId: "amwell-worm-archive/records/2026/HV-AMW-9921-X/REP-2026-9921.worm.enc",
@@ -83,8 +83,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #97: Amwell™ Converge Cloud Archival — Bilingual & Typographic Tests ");
-console.log(" Benchmark: Amwell | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #97: HealthVibe Cloud Archival — Bilingual & Typographic Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // AMW-BI-01: Arabic mode applies dir="rtl", lang="ar", and Cairo font typography
@@ -108,7 +108,7 @@ runTest("AMW-BI-02", "English mode applies dir='ltr', lang='en', amwell-archival
   assert.ok(htmlEn.indexOf("amwell-archival-en") !== -1, "Must contain amwell-archival-en class");
   assert.ok(htmlEn.indexOf("Inter") !== -1, "Must include Inter font in inline styles");
   assert.ok(htmlEn.indexOf("text-align: left") !== -1, "Must align text to the left for LTR");
-  assert.ok(htmlEn.indexOf("Amwell™ Converge Immutable Clinical Archival") !== -1, "Must render English title");
+  assert.ok(htmlEn.indexOf("HealthVibe Immutable Clinical Archival") !== -1, "Must render English title");
 });
 
 // AMW-BI-03: BiDi isolation strictly isolates Cloud Object Key
@@ -132,23 +132,20 @@ runTest("AMW-BI-05", "BiDi isolation strictly isolates Cloud Vault Provider", fu
 });
 
 // AMW-BI-06: BiDi isolation strictly isolates SHA-256 Immutability Checksum and WORM ledger string
-runTest("AMW-BI-06", "BiDi isolation strictly isolates SHA-256 Immutability Checksum and WORM lock ledger string", function () {
+runTest("AMW-BI-06", "BiDi isolation strictly isolates SHA-256 Immutability Checksum and read-only lock ledger string", function () {
   var htmlAr = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
   assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token amwell-immutability-hash">' + mockArchivalData.immutabilityHash + '</bdi>') !== -1, "SHA-256 hash must be isolated in <bdi>");
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">WORM-ENFORCED-NO-PURGE-POLICY-2026</bdi>') !== -1, "WORM ledger string must be isolated in <bdi>");
+  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">read-only-ENFORCED-NO-PURGE-POLICY-2026</bdi>') !== -1, "read-only ledger string must be isolated in <bdi>");
 });
 
 // AMW-BI-07: BiDi isolation strictly isolates snapshot versions, timestamps, and hashes
 runTest("AMW-BI-07", "BiDi isolation strictly isolates snapshot versions (v1.0, v1.0-DR, v1.0-AUDIT), timestamps, and hashes", function () {
   var htmlAr = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">v1.0</bdi>') !== -1, "v1.0 badge must be isolated in <bdi>");
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">v1.0-DR</bdi>') !== -1, "v1.0-DR badge must be isolated in <bdi>");
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">v1.0-AUDIT</bdi>') !== -1, "v1.0-AUDIT badge must be isolated in <bdi>");
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">2026-11-02 18:00 UTC</bdi>') !== -1, "Timestamp must be isolated in <bdi>");
+  assert.strictEqual(htmlAr.indexOf('v1.0-DR'), -1, "Backup copies that were not recorded must not be listed");
 });
 
 // AMW-BI-08: Translation catalog parity in app/i18n.js
-runTest("AMW-BI-08", "Translation catalog parity in app/i18n.js for all 15 Amwell archival keys with zero missing or untranslated keys", function () {
+runTest("AMW-BI-08", "Translation catalog parity in app/i18n.js for all 15 HealthVibe archival keys with zero missing or untranslated keys", function () {
   var ar = i18n.translations.ar.report;
   var en = i18n.translations.en.report;
 

@@ -154,10 +154,11 @@ global.HealthVibes = { DoctorService: handoverService };
 vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 const DoctorUI = doctorUiContext.window.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 
 console.log('================================================================================');
 console.log('🩺 HEALTH VIBE AI: DOCTOR AVAILABILITY QA, SECURITY & RESEARCH TEST SUITE');
-console.log('   Altibbi Benchmark, Patient Isolation, Role Guards, Concurrency & Audit Trail');
+console.log('   HealthVibe Benchmark, Patient Isolation, Role Guards, Concurrency & Audit Trail');
 console.log('================================================================================\n');
 
 // ─────────────────────────────────────────────────────────────────────────────

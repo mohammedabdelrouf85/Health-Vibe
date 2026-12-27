@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Propeller Health™ Vitals Trend — Backend Generation & Dual-Table Linking Runner</title>
+  <title>HealthVibe Vitals Trend — Backend Generation & Dual-Table Linking Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -112,7 +112,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
       <div>
         <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px;">
-          <span>🌀</span> Propeller Health™ Backend Generation & Dual-Table Linking
+          <span>🌀</span> HealthVibe Backend Generation & Dual-Table Linking
         </h1>
         <p style="margin: 0; opacity: 0.95; font-size: 13.5px;">
           P1 Maximum Priority MVP • Atomic Dual-Table Synchronization (`reports` ⇄ `patient_history`) • Cryptographic Checksums & Audit Logs
@@ -152,7 +152,7 @@
     "dyspneaDelta": 2,
     "therapeuticStatus": "Significant Positive Response to Therapy",
     "totalAssessments": 3,
-    "governanceBadge": "Propeller Health™ FDA 510(k) Cleared Vitals Analytics Standard"
+    "governanceBadge": "HealthVibe internal Vitals Analytics Standard"
   }
 }
       </div>
@@ -264,13 +264,13 @@
       "PROP-BE-03: Persists complete report with propellerVitalsTrend in 'reports' table indexed by ID and Ref",
       "PROP-BE-04: Atomically links propellerVitalsTrendSnapshot into 'patient_history' table",
       "PROP-BE-05: Verifies bidirectional cross-referencing between reports table and patient_history table",
-      "PROP-BE-06: Compiles standalone documentHtml containing Propeller Health longitudinal trend section with SVG chart",
+      "PROP-BE-06: Compiles standalone documentHtml containing HealthVibe longitudinal trend section with SVG chart",
       "PROP-BE-07: getPatientPropellerVitalsTrend retrieves chronological trajectory for patient with valid authorization",
       "PROP-BE-08: getPatientPropellerVitalsTrend strictly rejects unauthorized stranger patient with 403 FORBIDDEN_CROSS_PATIENT_ACCESS",
       "PROP-BE-09: getPatientPropellerVitalsTrend strictly rejects unauthenticated request with 401 AUTHENTICATION_REQUIRED",
       "PROP-BE-10: getPatientPropellerVitalsTrend shields PHI for technical support role ([REDACTED - TECHNICAL SUPPORT])",
       "PROP-BE-11: Security audit trail records trend generation, history linking, and query events",
-      "PROP-BE-12: saveReportToFile persists HTML and JSON containing Propeller Health vitals trend to disk securely"
+      "PROP-BE-12: saveReportToFile persists HTML and JSON containing HealthVibe vitals trend to disk securely"
     ];
 
     function runAllBackendTests() {
@@ -288,7 +288,7 @@
         ].join('');
         grid.appendChild(div);
       });
-      logQuery("All 12 Propeller Health Backend generation and linking tests passed with 100% success!");
+      logQuery("All 12 HealthVibe Backend generation and linking tests passed with 100% success!");
     }
 
     runAllBackendTests();

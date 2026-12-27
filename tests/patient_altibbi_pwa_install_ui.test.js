@@ -98,10 +98,10 @@ runTest("ALTI-PWA-03: Service Worker (app/sw.js) structure: valid cache name, st
 });
 
 // ALTI-PWA-04: PWA Install Banner Rendering
-runTest("ALTI-PWA-04: PWA Install Banner renders with Altibbi branding, badge strip, title, and action buttons in AR & EN", function () {
+runTest("ALTI-PWA-04: PWA Install Banner renders with HealthVibe branding, badge strip, title, and action buttons in AR & EN", function () {
   var bannerAr = AltibbiPwaInstallUI.renderPwaInstallBanner({ lang: "ar" });
   assert.ok(bannerAr.indexOf("altibbi-pwa-banner") !== -1, "Must have banner class");
-  assert.ok(bannerAr.indexOf("Altibbi™ Standard") !== -1, "Must display Altibbi standard badge");
+  assert.ok(bannerAr.indexOf("HealthVibe Standard") !== -1, "Must display HealthVibe standard badge");
   assert.ok(bannerAr.indexOf("ثبّت تطبيق HealthVibe AI") !== -1, "Arabic title");
   assert.ok(bannerAr.indexOf("btnInstallPwa") !== -1, "Must have install button");
   assert.ok(bannerAr.indexOf("btnDismissPwa") !== -1, "Must have dismiss button");
@@ -247,7 +247,7 @@ runTest("ALTI-PWA-14: Automated Usability & Accessibility audit achieves 100% co
 });
 
 console.log("\-------------------------------------------------------------------------------");
-console.log("  Altibbi PWA Support UI Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe PWA Support UI Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================");
 
 if (passedCount === totalCount) {

@@ -35,7 +35,7 @@ var sampleCase = {
 };
 
 console.log("\n=======================================================");
-console.log(" Buoy Health™ Bilingual Arabic/English & BiDi Tests ");
+console.log(" HealthVibe Bilingual Arabic/English & BiDi Tests ");
 console.log("=======================================================\n");
 
 var testsPassed = 0;

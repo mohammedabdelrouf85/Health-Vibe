@@ -53,7 +53,7 @@ var sampleDocusCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Docus AI™ English LTR PDF — QA & Cross-Platform Rendering (14 Tests) ");
+console.log(" HealthVibe English LTR PDF — QA & Cross-Platform Rendering (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -88,7 +88,7 @@ runTest("DOCUS-QA-01", "Mandatory fields completeness audit achieves 100% score 
 
 // DOCUS-QA-02: Missing Elements Detection
 runTest("DOCUS-QA-02", "Missing elements detection catches incomplete layout markup with detailed diagnostic list", "Diagnostics & Verification", function() {
-  var partialHtml = '<div class="broken-report"><p>Incomplete Docus Layout</p></div>';
+  var partialHtml = '<div class="broken-report"><p>Incomplete HealthVibe Layout</p></div>';
   var validation = reportsUI.validateDocusEnglishPdfLayout(partialHtml);
   assert.strictEqual(validation.isValid, false, "Incomplete HTML must be marked invalid");
   assert.strictEqual(validation.isComplete, false, "Incomplete HTML must be marked incomplete");
@@ -192,9 +192,9 @@ runTest("DOCUS-QA-08", "Simulates A4 Medical Laser Paper Print (2480x3508px, 300
 });
 
 // DOCUS-QA-09: International Hospital Presentation Standards
-runTest("DOCUS-QA-09", "International hospital presentation standards (JCI & HL7 FHIR compliance ribbons and INN pharmacotherapy)", "Hospital Presentation Standards", function() {
+runTest("DOCUS-QA-09", "International hospital presentation standards (HealthVibe & HL7 FHIR compliance ribbons and INN pharmacotherapy)", "Hospital Presentation Standards", function() {
   var html = reportsUI.renderDocusEnglishPdfLayout(sampleDocusCase, { language: "en" });
-  assert.ok(html.indexOf("JCI") !== -1, "Must include JCI accreditation notice");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "Must include HealthVibe accreditation notice");
   assert.ok(html.indexOf("HL7 FHIR") !== -1, "Must include HL7 FHIR compliance notice");
   assert.ok(html.indexOf("ICD-10") !== -1, "Must mention ICD-10 standard terminology");
   assert.ok(html.indexOf("(INN)") !== -1, "Must prescribe INN generic pharmacotherapy protocol");
@@ -266,7 +266,7 @@ runTest("DOCUS-QA-13", "Attending physician stamp integrity & Caduceus emblem re
   assert.ok(html.indexOf("Dr. Tarek El-Gendy") !== -1, "Must render physician name");
   assert.ok(html.indexOf("DOCUS-MED-7712") !== -1, "Must render physician license");
   assert.ok(html.indexOf("Consultant Pulmonologist") !== -1, "Must render specialty");
-  assert.ok(html.indexOf("DOCUS-SIGN-VERIFIED") !== -1 || html.indexOf("Verified Attending Physician") !== -1, "Must render verification label");
+  assert.ok(/DOCTOR-APPROVED|NOT-APPROVED/.test(html), "Must render verification label");
   assert.ok(html.indexOf("⚕️") !== -1, "Must render Caduceus emblem");
 });
 
@@ -301,8 +301,8 @@ runTest("DOCUS-QA-14", "Full system parity across reports-ui.js, backend standal
 
   // 6. Flutter Dart mobile screen parity
   var flutterDart = fs.readFileSync("mobile/lib/ui/screens/report_detail_screen.dart", "utf8");
-  assert.ok(flutterDart.indexOf("docus_english_pdf_badge") !== -1, "Flutter screen must include Docus badge");
-  assert.ok(flutterDart.indexOf("docus_english_watermark") !== -1, "Flutter screen must include Docus watermark");
+  assert.ok(flutterDart.indexOf("docus_english_pdf_badge") !== -1, "Flutter screen must include HealthVibe badge");
+  assert.ok(flutterDart.indexOf("docus_english_watermark") !== -1, "Flutter screen must include HealthVibe watermark");
 
   var flutterLoc = fs.readFileSync("mobile/lib/core/localization/app_localizations.dart", "utf8");
   assert.ok(flutterLoc.indexOf("docus_english_pdf_badge") !== -1, "Flutter localizations must include docus_english_pdf_badge");

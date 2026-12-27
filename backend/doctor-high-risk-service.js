@@ -13,111 +13,28 @@
 'use strict';
 
 // Initial realistic emergency cases benchmarked to NuvoAir clinical pathways
-var DEFAULT_HIGH_RISK_ALERTS = [
-  {
-    id: "alert_hr_201",
-    caseId: "case_hr_asthma_01",
-    patientId: "patient_ahmed_kamal",
-    patientNameAr: "أحمد محمود كمال",
-    patientNameEn: "Ahmed Mahmoud Kamal",
-    mrn: "MRN-NUVO-8941",
-    age: 46,
-    gender: "male",
-    conditionAr: "نوبة ربو شعبي حادة مفرطة الشدة مع نقص أكسجة حاد",
-    conditionEn: "Severe Acute Asthma Exacerbation with Hypoxemia",
-    triageLevel: "red",
-    urgencyScore: 98,
-    vitals: {
-      spO2: 84, // Critical < 88%
-      heartRate: 134,
-      respiratoryRate: 34,
-      bloodPressure: "160/98",
-      pefPercent: 38
-    },
-    redFlags: [
-      "Oxygen saturation 84% on ambient air",
-      "Unable to speak full sentences with intercostal retractions",
-      "Severe inspiratory stridor refractory to rescue bronchodilators"
-    ],
-    arrivedAt: new Date(Date.now() - 3 * 60000).toISOString(),
-    facilityAr: "مستشفى كليوباترا - مصر الجديدة",
-    facilityEn: "Cleopatra Hospital - Heliopolis",
-    clinicId: "clinic_cairo_main",
-    branchId: "branch_cairo_main",
-    acknowledged: false,
-    acknowledgedBy: null,
-    acknowledgedByName: null,
-    acknowledgedAt: null,
-    emailDispatched: true,
-    emailSentTo: "dr.sarah@cleopatra-hospitals.com",
-    emailSentAt: new Date(Date.now() - 3 * 60000).toISOString(),
-    triagedAt: null,
-    triageActionTaken: null,
-    triageDoctorId: null,
-    triageNotes: null
-  },
-  {
-    id: "alert_hr_202",
-    caseId: "case_hr_copd_02",
-    patientId: "patient_fathia_hassan",
-    patientNameAr: "فتحية إبراهيم حسن",
-    patientNameEn: "Fathia Ibrahim Hassan",
-    mrn: "MRN-NUVO-7623",
-    age: 68,
-    gender: "female",
-    conditionAr: "تفاقم حاد لمرض السدة الرئوية المزمنة (COPD) مع اشتباه فشل تنفسي",
-    conditionEn: "Acute Exacerbation of Severe COPD with Impending Resp Failure",
-    triageLevel: "red",
-    urgencyScore: 95,
-    vitals: {
-      spO2: 86,
-      heartRate: 118,
-      respiratoryRate: 30,
-      bloodPressure: "155/92",
-      pefPercent: 42
-    },
-    redFlags: [
-      "Peripheral & central cyanosis with lethargy",
-      "Hypercapnia suspicion with SpO2 86%"
-    ],
-    arrivedAt: new Date(Date.now() - 8 * 60000).toISOString(),
-    facilityAr: "مجمع عيادات التجمع الخامس التخصصي",
-    facilityEn: "5th Settlement Specialty Complex",
-    clinicId: "clinic_5th_settlement",
-    branchId: "branch_5th_settlement",
-    acknowledged: false,
-    acknowledgedBy: null,
-    acknowledgedByName: null,
-    acknowledgedAt: null,
-    emailDispatched: true,
-    emailSentTo: "dr.sarah@cleopatra-hospitals.com",
-    emailSentAt: new Date(Date.now() - 8 * 60000).toISOString(),
-    triagedAt: null,
-    triageActionTaken: null,
-    triageDoctorId: null,
-    triageNotes: null
-  }
-];
+// Alerts come from real cases only. Tests put their own records here through resetStore(alerts).
+var DEFAULT_HIGH_RISK_ALERTS = [];
+var _seedAlerts = DEFAULT_HIGH_RISK_ALERTS;
 
 var DEFAULT_SETTINGS = {
-  emailNotifications: true,
+  emailNotifications: false,
   soundAlarm: true,
   visualPulse: true,
   smsAlerts: false,
   quietMode: false,
-  doctorEmail: "dr.sarah@cleopatra-hospitals.com",
+  doctorEmail: null,
   alertThresholdSpO2: 88
 };
 
 // In-Memory store by doctorId
 var _doctorAlertsStore = {};
 var _doctorSettingsStore = {};
-var _emailDispatchAuditStore = [];
 
 function ensureDoctorAlerts(doctorId) {
   var dId = doctorId || "default";
   if (!_doctorAlertsStore[dId]) {
-    _doctorAlertsStore[dId] = JSON.parse(JSON.stringify(DEFAULT_HIGH_RISK_ALERTS));
+    _doctorAlertsStore[dId] = JSON.parse(JSON.stringify(_seedAlerts));
   }
   return _doctorAlertsStore[dId];
 }
@@ -174,17 +91,6 @@ function getHighRiskAlertById(doctorId, alertId) {
     }
   }
 
-  // Cross-clinic/hospital triage registry search
-  var doctorKeys = Object.keys(_doctorAlertsStore);
-  for (var k = 0; k < doctorKeys.length; k++) {
-    var otherAlerts = _doctorAlertsStore[doctorKeys[k]];
-    for (var j = 0; j < otherAlerts.length; j++) {
-      if (otherAlerts[j].id === alertId) {
-        return otherAlerts[j];
-      }
-    }
-  }
-
   var err = new Error("ALERT_NOT_FOUND: Critical alert not found with ID " + alertId);
   err.code = "ALERT_NOT_FOUND";
   err.statusCode = 404;
@@ -205,8 +111,8 @@ function createHighRiskAlert(doctorId, data) {
   var alerts = ensureDoctorAlerts(doctorId);
   var settings = ensureDoctorSettings(doctorId);
   var vitals = data.vitals || {};
-  var spO2 = typeof vitals.spO2 === "number" ? vitals.spO2 : 88;
-  var isRed = spO2 < 88 || (data.urgencyScore && data.urgencyScore >= 90) || data.triageLevel === "red";
+  var spO2 = typeof vitals.spO2 === "number" ? vitals.spO2 : null;
+  var isRed = (spO2 !== null && spO2 < 88) || (data.urgencyScore && data.urgencyScore >= 90) || data.triageLevel === "red";
 
   var newAlert = {
     id: data.id || ("alert_hr_" + (Date.now() % 100000)),
@@ -215,27 +121,25 @@ function createHighRiskAlert(doctorId, data) {
     patientNameAr: data.patientNameAr || data.patientName,
     patientNameEn: data.patientNameEn || data.patientName,
     mrn: data.mrn,
-    age: data.age || 45,
-    gender: data.gender || "male",
-    conditionAr: data.conditionAr || "اشتباه أزمة تنفسية حادة مهددة للحياة",
-    conditionEn: data.conditionEn || "Severe Acute Respiratory Distress",
+    age: data.age || null,
+    gender: data.gender || null,
+    conditionAr: data.conditionAr || null,
+    conditionEn: data.conditionEn || null,
     triageLevel: isRed ? "red" : (data.triageLevel || "amber"),
-    urgencyScore: data.urgencyScore || (isRed ? 96 : 80),
+    urgencyScore: data.urgencyScore || null,
     vitals: {
       spO2: spO2,
-      heartRate: vitals.heartRate || 125,
-      respiratoryRate: vitals.respiratoryRate || 32,
-      bloodPressure: vitals.bloodPressure || "150/95",
-      pefPercent: vitals.pefPercent || 40
+      heartRate: vitals.heartRate || null,
+      respiratoryRate: vitals.respiratoryRate || null,
+      bloodPressure: vitals.bloodPressure || null,
+      pefPercent: vitals.pefPercent || null
     },
-    redFlags: Array.isArray(data.redFlags) ? data.redFlags : [
-      "Severe physiological compromise with SpO2 " + spO2 + "%"
-    ],
+    redFlags: Array.isArray(data.redFlags) ? data.redFlags : (spO2 !== null && spO2 < 88 ? ["SpO2 " + spO2 + "%"] : []),
     arrivedAt: new Date().toISOString(),
-    facilityAr: data.facilityAr || "مستشفى كليوباترا - مصر الجديدة",
-    facilityEn: data.facilityEn || "Cleopatra Hospital - Heliopolis",
-    clinicId: data.clinicId || "clinic_cairo_main",
-    branchId: data.branchId || "branch_cairo_main",
+    facilityAr: data.facilityAr || null,
+    facilityEn: data.facilityEn || null,
+    clinicId: data.clinicId || null,
+    branchId: data.branchId || null,
     acknowledged: false,
     acknowledgedBy: null,
     acknowledgedByName: null,
@@ -249,23 +153,8 @@ function createHighRiskAlert(doctorId, data) {
     triageNotes: null
   };
 
-  // Automated emergency email dispatch if configured and alert is Red
+  // This module has no mail provider, so an alert is never marked as e-mailed.
   var emailDispatched = false;
-  if (isRed && settings.emailNotifications && settings.doctorEmail) {
-    newAlert.emailDispatched = true;
-    newAlert.emailSentTo = settings.doctorEmail;
-    newAlert.emailSentAt = new Date().toISOString();
-    emailDispatched = true;
-
-    _emailDispatchAuditStore.push({
-      alertId: newAlert.id,
-      patientName: newAlert.patientNameEn,
-      mrn: newAlert.mrn,
-      spO2: spO2,
-      sentTo: settings.doctorEmail,
-      timestamp: newAlert.emailSentAt
-    });
-  }
 
   alerts.unshift(newAlert);
 
@@ -285,7 +174,7 @@ function acknowledgeHighRiskAlert(doctorId, alertId, doctorUser) {
 
   alert.acknowledged = true;
   alert.acknowledgedBy = doctorId;
-  alert.acknowledgedByName = user.name || user.displayName || "Verified Attending Doctor";
+  alert.acknowledgedByName = user.name || user.displayName || null;
   alert.acknowledgedAt = new Date().toISOString();
 
   return {
@@ -318,40 +207,21 @@ function executeTriageAction(doctorId, alertId, actionType, notes, doctorUser) {
   if (!alert.acknowledgedAt) {
     alert.acknowledgedAt = alert.triagedAt;
     alert.acknowledgedBy = doctorId;
-    alert.acknowledgedByName = user.name || user.displayName || "Verified Attending Doctor";
+    alert.acknowledgedByName = user.name || user.displayName || null;
   }
 
-  var directiveSummary = {
-    actionType: actionType,
-    executedBy: doctorId,
-    executedAt: alert.triagedAt,
-    notes: alert.triageNotes
-  };
-
-  if (actionType === "o2_protocol") {
-    directiveSummary.order = "HIGH_FLOW_VENTURI_O2_TARGET_94_PERCENT";
-    directiveSummary.targetNursingStation = alert.branchId || "emergency_room";
-    directiveSummary.protocolToken = "NRB-O2-" + (Date.now() % 100000);
-  } else if (actionType === "nebulizer") {
-    directiveSummary.medications = [
-      "Salbutamol 5mg Nebulization",
-      "Ipratropium Bromide 500mcg",
-      "Methylprednisolone 60mg IV Push"
-    ];
-    directiveSummary.orderId = "RX-STAT-" + (Date.now() % 100000);
-  } else if (actionType === "escalate_icu") {
-    directiveSummary.icuEscalationLevel = "RESUSCITATION_LEVEL_1";
-    directiveSummary.targetUnit = "PULMONARY_ICU_RAPID_RESPONSE";
-    directiveSummary.rrtPageToken = "RRT-DISPATCH-" + (Date.now() % 100000);
-  } else if (actionType === "exam") {
-    directiveSummary.worklistStatus = "IN_CONSULTATION";
-    directiveSummary.room = "Exam Room 3";
-  }
-
+  // Records the doctor's decision. It reaches nobody by itself: no order, page or dose is issued here.
   return {
     alert: alert,
-    directiveSummary: directiveSummary,
-    message: "NuvoAir clinical directive [" + actionType + "] successfully dispatched."
+    delivered: false,
+    directiveSummary: {
+      actionType: actionType,
+      recordedBy: doctorId,
+      recordedAt: alert.triagedAt,
+      notes: alert.triageNotes,
+      status: "RECORDED_NOT_DELIVERED"
+    },
+    message: "Decision [" + actionType + "] recorded. No team was notified: contact them directly."
   };
 }
 
@@ -359,33 +229,14 @@ function executeTriageAction(doctorId, alertId, actionType, notes, doctorUser) {
  * 6. DISPATCH URGENT EMAIL ALERT TO VERIFIED PHYSICIAN
  */
 function dispatchUrgentEmail(doctorId, alertId, recipientEmail, doctorUser) {
-  var alert = getHighRiskAlertById(doctorId, alertId);
-  var settings = ensureDoctorSettings(doctorId);
-  var targetEmail = recipientEmail || settings.doctorEmail || "dr.sarah@cleopatra-hospitals.com";
-
-  var nowIso = new Date().toISOString();
-  alert.emailDispatched = true;
-  alert.emailSentTo = targetEmail;
-  alert.emailSentAt = nowIso;
-
-  var emailRecord = {
-    alertId: alert.id,
-    patientName: alert.patientNameEn,
-    mrn: alert.mrn,
-    spO2: alert.vitals.spO2,
-    sentTo: targetEmail,
-    subject: "🚨 [URGENT] High-Risk Critical Patient Arrival: " + alert.patientNameEn + " (SpO2 " + alert.vitals.spO2 + "%) - NuvoAir Medical Alert",
-    timestamp: nowIso
-  };
-
-  _emailDispatchAuditStore.push(emailRecord);
-
+  getHighRiskAlertById(doctorId, alertId);
   return {
-    success: true,
-    emailSentTo: targetEmail,
-    emailSentAt: nowIso,
-    subject: emailRecord.subject,
-    message: "Urgent emergency email alert dispatched successfully."
+    success: false,
+    delivered: false,
+    error: "EMAIL_CHANNEL_NOT_CONNECTED",
+    emailSentTo: null,
+    emailSentAt: null,
+    message: "The e-mail was not sent: no mail provider is connected to these alerts. Call the doctor directly."
   };
 }
 
@@ -396,15 +247,14 @@ function getHighRiskEmailAuditPreview(doctorId, alertId) {
   var alert = getHighRiskAlertById(doctorId, alertId);
   var vitals = alert.vitals;
 
-  var subject = "🚨 [URGENT] High-Risk Critical Patient Arrival: " + alert.patientNameEn + " (SpO2 " + vitals.spO2 + "%) - NuvoAir Medical Alert";
+  var subject = "🚨 [URGENT] High-Risk Critical Patient Arrival: " + alert.patientNameEn + " (SpO2 " + (vitals.spO2 === null ? "not recorded" : vitals.spO2 + "%") + ") - HealthVibe Alert";
 
   return {
     headers: {
-      from: "nuvoair-alerts@healthvibe.ai (HealthVibes Clinical Emergency Service)",
-      to: alert.emailSentTo || "dr.sarah@cleopatra-hospitals.com (Verified Attending Pulmonologist)",
+      to: alert.emailSentTo || ensureDoctorSettings(doctorId).doctorEmail || null,
       subject: subject,
-      priority: "🔴 High / Emergency Escalation (Resuscitation Level 1)",
-      sentAt: alert.emailSentAt || alert.arrivedAt
+      priority: "High",
+      sentAt: alert.emailSentAt || null
     },
     patientSnapshot: {
       patientName: alert.patientNameEn,
@@ -415,7 +265,7 @@ function getHighRiskEmailAuditPreview(doctorId, alertId) {
       facility: alert.facilityEn,
       vitals: vitals
     },
-    deepLinkUrl: "https://healthvibe.ai/doctor/workspace?caseId=" + alert.caseId + "&alertId=" + alert.id
+    deepLinkUrl: "https://healthvibes.app/?caseId=" + encodeURIComponent(alert.caseId) + "&alertId=" + alert.id
   };
 }
 
@@ -522,7 +372,13 @@ function validatePatientAccess(doctorId, alert, doctorProfile) {
  * 11. ATOMIC INTAKE CLAIM FOR UNASSIGNED CRITICAL CASES
  */
 function claimHighRiskAlert(doctorId, alertId, doctorUser) {
-  var alert = getHighRiskAlertById(doctorId, alertId);
+  // A case another doctor already took is reported as taken, not as missing.
+  var takenElsewhere = Object.keys(_doctorAlertsStore).some(function(otherId) {
+    return otherId !== doctorId && _doctorAlertsStore[otherId].some(function(a) {
+      return a.id === alertId && a.claimedAt && a.assignedDoctorId && a.assignedDoctorId !== doctorId;
+    });
+  });
+  var alert = takenElsewhere ? { assignedDoctorId: "another-doctor" } : getHighRiskAlertById(doctorId, alertId);
   var user = doctorUser || {};
 
   if (alert.assignedDoctorId && alert.assignedDoctorId !== doctorId) {
@@ -533,7 +389,7 @@ function claimHighRiskAlert(doctorId, alertId, doctorUser) {
   }
 
   alert.assignedDoctorId = doctorId;
-  alert.assignedDoctorName = user.name || user.displayName || "Attending Physician";
+  alert.assignedDoctorName = user.name || user.displayName || null;
   alert.claimedAt = new Date().toISOString();
 
   return {
@@ -567,10 +423,10 @@ function transferHighRiskCase(fromDoctorId, toDoctorId, alertId, reason, doctorU
   };
 }
 
-function resetStore() {
+function resetStore(seedAlerts) {
+  _seedAlerts = Array.isArray(seedAlerts) ? seedAlerts : DEFAULT_HIGH_RISK_ALERTS;
   _doctorAlertsStore = {};
   _doctorSettingsStore = {};
-  _emailDispatchAuditStore = [];
 }
 
 module.exports = {

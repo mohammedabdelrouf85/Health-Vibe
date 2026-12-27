@@ -114,7 +114,7 @@ var caseData = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Propeller Health™ Vitals Trend — Privacy & Access Control Tests (14 Tests) ");
+console.log(" HealthVibe Vitals Trend — Privacy & Access Control Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -140,14 +140,14 @@ var reportRef = genRes.report.reportRef;
 var reportId = genRes.report.id;
 
 // TEST 1: Owning patient open report
-runTest("1. Owning patient can open certified report containing Propeller Health vitals trend (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("1. Owning patient can open certified report containing HealthVibe vitals trend (200 OWNING_PATIENT_ACCESS)", function() {
   var openRes = backend.openReport(reportRef, owningPatient);
   assert.strictEqual(openRes.success, true);
   assert.strictEqual(openRes.access.allowed, true);
   assert.strictEqual(openRes.access.actorRole, "patient");
   assert.strictEqual(openRes.access.code, "OWNING_PATIENT_ACCESS");
   var trend = openRes.report.propellerVitalsTrend;
-  assert.ok(trend, "Propeller Health vitals trend must exist on opened report");
+  assert.ok(trend, "HealthVibe vitals trend must exist on opened report");
   assert.strictEqual(trend.patientName, owningPatient.name);
   assert.strictEqual(trend.patientMrn, owningPatient.mrn);
   assert.ok(Array.isArray(trend.points), "Trend points must be an array");
@@ -155,12 +155,12 @@ runTest("1. Owning patient can open certified report containing Propeller Health
 });
 
 // TEST 2: Owning patient download report
-runTest("2. Owning patient can download certified Propeller Health report (200 OWNING_PATIENT_ACCESS)", function() {
+runTest("2. Owning patient can download certified HealthVibe report (200 OWNING_PATIENT_ACCESS)", function() {
   var downRes = backend.downloadReport(reportRef, owningPatient, { format: 'html' });
   assert.strictEqual(downRes.success, true);
   assert.ok(downRes.payload.indexOf("propeller-vitals-trend-section") !== -1, "Payload must contain .propeller-vitals-trend-section");
   assert.ok(downRes.payload.indexOf("propeller-trend-chart-svg") !== -1, "Payload must contain trend chart svg");
-  assert.ok(downRes.payload.indexOf("Propeller Health") !== -1, "Payload must contain Propeller Health brand title");
+  assert.ok(downRes.payload.indexOf("HealthVibe") !== -1, "Payload must contain HealthVibe brand title");
   assert.ok(downRes.payload.indexOf(reportRef) !== -1, "Payload must contain reportRef");
 });
 

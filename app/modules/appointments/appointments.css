@@ -1,0 +1,1957 @@
+/**
+ * Health Vibe AI - Appointments Module Styles (Vezeeta-Inspired Interactive Calendar)
+ * 
+ * Features:
+ * - Vezeeta Doctor Showcase Card & Specialty Filter Bar
+ * - Interactive Calendar Strip with Week & Month Navigation
+ * - Grouped Morning & Evening Time Slots with Availability Badges
+ * - 3-Mode Consultation Switcher (In-Clinic, Telehealth Video, Report Follow-up)
+ * - Family Member Beneficiary Selector (Seamless Family Profiles Integration)
+ * - Mobile Slide-Up Bottom Sheet & Desktop Confirmation Modal
+ * - High-Contrast WCAG AA Compliant in Dark & Light Modes
+ * - Mobile Touch-First Ergonomics (Min 44px Touch Targets)
+ */
+
+/* ==========================================================================
+   1. GRID & CONTAINER LAYOUT
+   ========================================================================== */
+
+#screen-appointments {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+#screen-appointments .content-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 22px;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  #screen-appointments .content-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ==========================================================================
+   2. VEZEETA DOCTOR SELECTOR & SHOWCASE CARD
+   ========================================================================== */
+
+.vezeeta-doctor-filter-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+}
+.vezeeta-doctor-filter-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.vezeeta-filter-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: var(--ink, #f8fafc);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 40px;
+}
+
+.vezeeta-filter-chip:hover {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.vezeeta-filter-chip.active {
+  background: linear-gradient(135deg, var(--teal, #0d9488), var(--teal-2, #0f766e));
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+}
+
+.vezeeta-doctor-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  margin-bottom: 16px;
+  position: relative;
+  transition: all 0.25s ease;
+}
+
+.vezeeta-doctor-card:hover {
+  border-color: rgba(13, 148, 136, 0.4);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.vezeeta-doctor-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.vezeeta-doctor-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.2), rgba(59, 130, 246, 0.2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  border: 2px solid var(--teal, #0d9488);
+}
+
+.vezeeta-online-beacon {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 2.5px solid var(--surface, #0f172a);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4);
+  animation: pulse-beacon 2s infinite;
+}
+
+@keyframes pulse-beacon {
+  0% { transform: scale(1); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4); }
+  50% { transform: scale(1.15); box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4); }
+}
+
+.vezeeta-doctor-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vezeeta-doctor-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.vezeeta-doctor-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  margin: 0;
+}
+
+.vezeeta-badge-verified {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vezeeta-doctor-specialty {
+  font-size: 13px;
+  color: var(--muted, #94a3b8);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.vezeeta-doctor-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.vezeeta-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.vezeeta-rating-pill {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+/* ==========================================================================
+   3. CONSULTATION MODE SWITCHER
+   ========================================================================== */
+
+.vezeeta-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 480px) {
+  .vezeeta-modes-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.vezeeta-mode-card {
+  border: 1.5px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  padding: 12px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.vezeeta-mode-card:hover {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.06);
+  transform: translateY(-2px);
+}
+
+.vezeeta-mode-card.active {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.12);
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.2);
+}
+
+.vezeeta-mode-card strong {
+  display: block;
+  font-size: 13px;
+  color: var(--ink, #f8fafc);
+  margin-bottom: 2px;
+}
+
+.vezeeta-mode-card span {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+}
+
+/* CliniDo Enhanced Consultation Type & Commute Relief System */
+.clinido-mode-selector-wrap {
+  margin-bottom: 18px;
+}
+
+.clinido-mode-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.clinido-card-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+
+[dir="ltr"] .clinido-card-badge {
+  right: auto;
+  left: 6px;
+}
+
+.clinido-badge-commute {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(13, 148, 136, 0.25));
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.clinido-badge-exam {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(37, 99, 235, 0.25));
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.clinido-badge-followup {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.25));
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.clinido-mode-details-card {
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 10px;
+  margin-bottom: 16px;
+  animation: clinidoFadeIn 0.25s ease-out;
+  transition: all 0.2s ease;
+}
+
+@keyframes clinidoFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.clinido-details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.clinido-details-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+}
+
+.clinido-details-desc {
+  font-size: 12.5px;
+  color: var(--muted, #94a3b8);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.clinido-perks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clinido-perk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(13, 148, 136, 0.08);
+  border: 1px solid rgba(13, 148, 136, 0.2);
+  color: var(--teal, #0d9488);
+  font-weight: 600;
+}
+
+.clinido-perk-pill.location {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.2);
+  color: #3b82f6;
+}
+
+.clinido-perk-pill.warn {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+}
+
+/* ==========================================================================
+   4. INTERACTIVE CALENDAR STRIP & MONTH PICKER
+   ========================================================================== */
+
+.vezeeta-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.vezeeta-calendar-month-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vezeeta-calendar-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vezeeta-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: var(--ink, #f8fafc);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.vezeeta-nav-btn:hover {
+  background: var(--teal, #0d9488);
+  color: #fff;
+  border-color: var(--teal, #0d9488);
+}
+
+.vezeeta-calendar-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.vezeeta-day-card {
+  flex: 0 0 76px;
+  min-width: 76px;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--ink, #f8fafc);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 84px;
+}
+
+.vezeeta-day-card:hover {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.06);
+  transform: translateY(-2px);
+}
+
+.vezeeta-day-card.active {
+  background: linear-gradient(145deg, var(--teal, #0d9488), var(--teal-2, #0f766e));
+  color: #ffffff !important;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+}
+
+.vezeeta-day-card.active .vezeeta-day-name,
+.vezeeta-day-card.active .vezeeta-day-number,
+.vezeeta-day-card.active .vezeeta-day-status {
+  color: #ffffff !important;
+}
+
+.vezeeta-day-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.vezeeta-day-number {
+  font-size: 18px;
+  font-weight: 800;
+  margin: 3px 0;
+}
+
+.vezeeta-day-status {
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.vezeeta-day-status.has-slots {
+  color: #10b981;
+}
+
+.vezeeta-day-status.fully-booked {
+  color: #ef4444;
+}
+
+.vezeeta-day-status.on-leave {
+  color: #f59e0b;
+}
+
+/* ==========================================================================
+   5. GROUPED TIME SLOTS (MORNING & EVENING)
+   ========================================================================== */
+
+.vezeeta-slots-section {
+  margin-bottom: 14px;
+}
+
+.vezeeta-slots-header {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted, #94a3b8);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.vezeeta-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .vezeeta-slots-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.vezeeta-slot-button {
+  padding: 10px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--ink, #f8fafc);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.vezeeta-slot-button:hover:not(:disabled) {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.vezeeta-slot-button.active {
+  background: var(--teal, #0d9488);
+  color: #ffffff !important;
+  border-color: var(--teal, #0d9488);
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+}
+
+.vezeeta-slot-button.active strong,
+.vezeeta-slot-button.active span {
+  color: #ffffff !important;
+}
+
+.vezeeta-slot-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: transparent;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.vezeeta-slot-button strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  display: block;
+}
+
+.vezeeta-slot-button span {
+  font-size: 10.5px;
+  color: var(--muted, #94a3b8);
+  display: block;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   6. BENEFICIARY SELECTOR (FAMILY PROFILES INTEGRATION)
+   ========================================================================== */
+
+.vezeeta-patient-beneficiary-wrap {
+  margin-bottom: 14px;
+}
+
+.vezeeta-beneficiary-options {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.vezeeta-beneficiary-btn {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  color: var(--ink, #f8fafc);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  min-height: 42px;
+  transition: all 0.2s ease;
+}
+
+.vezeeta-beneficiary-btn.active {
+  background: rgba(13, 148, 136, 0.15);
+  border-color: var(--teal, #0d9488);
+  color: var(--teal, #0d9488);
+}
+
+/* ==========================================================================
+   7. VEZEETA BOTTOM SHEET & CONFIRMATION MODAL
+   ========================================================================== */
+
+.vezeeta-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 16px;
+}
+
+.vezeeta-modal-overlay.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.vezeeta-modal-dialog,
+.vezeeta-modal-sheet {
+  background: var(--surface, #0f172a);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  transform: translateY(20px) scale(0.97);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vezeeta-modal-overlay.open .vezeeta-modal-dialog,
+.vezeeta-modal-overlay.open .vezeeta-modal-sheet {
+  transform: translateY(0) scale(1);
+}
+
+/* Slide up from bottom on mobile devices (<768px) */
+@media (max-width: 767.98px) {
+  .vezeeta-modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .vezeeta-modal-dialog,
+  .vezeeta-modal-sheet {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    max-height: 88vh;
+    transform: translateY(100%);
+  }
+  .vezeeta-modal-overlay.open .vezeeta-modal-dialog,
+  .vezeeta-modal-overlay.open .vezeeta-modal-sheet {
+    transform: translateY(0);
+  }
+}
+
+.vezeeta-modal-header {
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.vezeeta-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  margin: 0;
+}
+
+.vezeeta-modal-close {
+  background: transparent;
+  border: none;
+  color: var(--muted, #94a3b8);
+  font-size: 20px;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.vezeeta-modal-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink, #f8fafc);
+}
+
+.vezeeta-modal-body {
+  padding: 20px;
+}
+
+.vezeeta-summary-recap {
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.vezeeta-recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.05));
+}
+
+.vezeeta-recap-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.vezeeta-recap-label {
+  color: var(--muted, #94a3b8);
+}
+
+.vezeeta-recap-value {
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+}
+
+.vezeeta-quick-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.vezeeta-reason-chip {
+  font-size: 11.5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--line, rgba(255, 255, 255, 0.15));
+  background: var(--surface-2, rgba(255, 255, 255, 0.02));
+  color: var(--muted, #94a3b8);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vezeeta-reason-chip:hover {
+  border-color: var(--teal, #0d9488);
+  color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.06);
+}
+
+.vezeeta-calendar-integration-box {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vezeeta-calendar-integration-box span {
+  font-size: 12.5px;
+  color: var(--ink, #f8fafc);
+}
+
+.vezeeta-google-cal-btn,
+.vezeeta-gcal-btn {
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   8. ENHANCED BOOKED APPOINTMENTS LIST & TABS
+   ========================================================================== */
+
+.vezeeta-booked-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  padding-bottom: 10px;
+}
+
+.vezeeta-tab-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: var(--muted, #94a3b8);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.vezeeta-tab-btn.active {
+  background: var(--surface-2, rgba(255, 255, 255, 0.08));
+  color: var(--teal, #0d9488);
+}
+
+.vezeeta-appt-action-btn {
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 38px;
+}
+
+/* ==========================================================================
+   9. DOCTOLIB PRE-VISIT MEDICAL DOSSIER LINKAGE (AUTO-ATTACHMENT UI)
+   ========================================================================== */
+
+.doctolib-attached-dossier-card {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1.5px solid rgba(13, 148, 136, 0.38);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 18px rgba(13, 148, 136, 0.12);
+  margin-bottom: 16px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.doctolib-attached-dossier-card:hover {
+  border-color: rgba(13, 148, 136, 0.55);
+  box-shadow: 0 6px 24px rgba(13, 148, 136, 0.18);
+}
+
+.dossier-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(13, 148, 136, 0.2);
+}
+
+.dossier-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dossier-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--teal, #0d9488);
+}
+
+.dossier-icon {
+  font-size: 16px;
+}
+
+.dossier-verified-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dossier-detach-btn {
+  background: transparent;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  transition: all 0.15s ease;
+}
+
+.dossier-detach-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: #ef4444;
+}
+
+.dossier-card-body {
+  margin-bottom: 12px;
+}
+
+.dossier-vitals-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.dossier-vital-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.dossier-vital-label {
+  color: var(--muted, #94a3b8);
+  font-weight: 500;
+}
+
+.dossier-ref-code {
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.dossier-diag-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 10px;
+  border-left: 3px solid var(--teal, #0d9488);
+}
+
+[dir="rtl"] .dossier-diag-row {
+  border-left: none;
+  border-right: 3px solid var(--teal, #0d9488);
+}
+
+.dossier-diag-icon {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.dossier-diag-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink, #f8fafc);
+  line-height: 1.4;
+}
+
+.dossier-notice {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+  line-height: 1.5;
+  opacity: 0.95;
+}
+
+.dossier-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dossier-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 10px;
+  border-color: var(--teal, #0d9488);
+  color: var(--teal, #0d9488);
+  min-height: 42px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dossier-preview-btn:hover {
+  background: rgba(13, 148, 136, 0.15);
+}
+
+/* Doctolib Attached Dossier Badge in Booked Appointment Cards */
+.doctolib-card-attached-dossier {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(13, 148, 136, 0.08);
+  border: 1px solid rgba(13, 148, 136, 0.28);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.doctolib-card-attached-dossier .dossier-mini-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.doctolib-card-attached-dossier .dossier-mini-btn {
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 8px;
+  min-height: 36px;
+}
+
+/* Mobile Responsiveness for Dossier components */
+@media (max-width: 640px) {
+  .doctolib-attached-dossier-card {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .dossier-badge-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .dossier-card-footer {
+    justify-content: stretch;
+  }
+  .dossier-preview-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .dossier-detach-btn {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .doctolib-card-attached-dossier {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .doctolib-card-attached-dossier .dossier-mini-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+/* ==========================================================================
+   8. OKADOC 1-CLICK RESCHEDULE & CANCELLATION FLOW (MOBILE & DESKTOP)
+   ========================================================================== */
+
+.okadoc-recap-box {
+  background: var(--surface-2, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.okadoc-recap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.okadoc-recap-doctor {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.okadoc-recap-spec {
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+  margin-bottom: 8px;
+}
+
+.okadoc-previous-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px dashed rgba(239, 68, 68, 0.3);
+  font-size: 12px;
+  color: #ef4444;
+}
+
+.okadoc-previous-slot-text {
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.okadoc-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  margin: 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.okadoc-date-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.okadoc-day-chip {
+  flex: 0 0 auto;
+  min-width: 64px;
+  min-height: 58px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: var(--ink, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: all 0.2s ease;
+}
+
+.okadoc-day-chip .day-name {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  font-weight: 500;
+}
+
+.okadoc-day-chip .day-num {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.okadoc-day-chip:hover {
+  background: rgba(13, 148, 136, 0.1);
+  border-color: var(--teal, #0d9488);
+}
+
+.okadoc-day-chip.active {
+  background: var(--teal, #0d9488);
+  border-color: var(--teal, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+}
+
+.okadoc-day-chip.active .day-name {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.okadoc-slots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.okadoc-slot-btn {
+  min-height: 46px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  color: var(--ink, #f8fafc);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: all 0.2s ease;
+}
+
+.okadoc-slot-btn:hover:not(:disabled) {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.08);
+}
+
+.okadoc-slot-btn.active {
+  background: var(--teal, #0d9488);
+  border-color: var(--teal, #0d9488);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+}
+
+.okadoc-slot-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: rgba(0, 0, 0, 0.15);
+  border-color: transparent;
+}
+
+.okadoc-reason-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.okadoc-reason-option:hover {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.06);
+}
+
+.okadoc-reason-option.selected {
+  border-color: var(--teal, #0d9488);
+  background: rgba(13, 148, 136, 0.12);
+}
+
+.okadoc-reason-option input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--teal, #0d9488);
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.okadoc-reason-text {
+  font-size: 13px;
+  color: var(--ink, #f8fafc);
+  line-height: 1.4;
+}
+
+.okadoc-notice-box {
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 14px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--brand-accent, #3b82f6);
+  line-height: 1.5;
+}
+
+.okadoc-success-box {
+  text-align: center;
+  padding: 16px;
+}
+
+.okadoc-calendar-confirmation-card {
+  text-align: center;
+  padding: 4px;
+}
+
+.okadoc-booking-success-modal .vezeeta-modal-dialog {
+  max-width: 540px;
+  width: 95%;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.okadoc-success-badge-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.okadoc-success-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  font-size: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08);
+  animation: okadocPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes okadocPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.08);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.02);
+  }
+}
+
+.okadoc-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--teal, #0d9488);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.okadoc-card-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink, #f8fafc);
+  margin: 8px 0 6px;
+}
+
+.okadoc-card-subtitle {
+  font-size: 13px;
+  color: var(--muted, #94a3b8);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.okadoc-recap-box {
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-align: start;
+  margin-bottom: 14px;
+}
+
+.okadoc-recap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 12.5px;
+  border-bottom: 1px dashed var(--line, rgba(255, 255, 255, 0.06));
+}
+
+.okadoc-recap-row:last-child {
+  border-bottom: none;
+}
+
+.okadoc-recap-row.highlight-row {
+  background: rgba(13, 148, 136, 0.05);
+  padding: 8px 6px;
+  border-radius: 8px;
+  border-bottom: none;
+  margin: 4px 0;
+}
+
+.okadoc-recap-label {
+  color: var(--muted, #94a3b8);
+  font-weight: 500;
+}
+
+.okadoc-recap-value {
+  color: var(--ink, #f8fafc);
+  font-weight: 600;
+  text-align: end;
+}
+
+.okadoc-recap-value.doctor-highlight {
+  color: var(--teal, #0d9488);
+  font-weight: 700;
+}
+
+.okadoc-recap-value.time-badge {
+  color: var(--teal, #0d9488);
+  font-weight: 700;
+  background: rgba(13, 148, 136, 0.12);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.okadoc-recap-value.venue-badge {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.okadoc-recap-value.venue-badge.video {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+}
+
+.okadoc-recap-value.venue-badge.clinic {
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.okadoc-recap-value.code-badge {
+  font-family: monospace;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11.5px;
+}
+
+.okadoc-prep-notice {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: start;
+  margin-bottom: 16px;
+}
+
+.prep-notice-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #f59e0b;
+  margin-bottom: 4px;
+}
+
+.prep-notice-text {
+  font-size: 12px;
+  color: var(--ink, #f8fafc);
+  opacity: 0.9;
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.prep-notice-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  border-top: 1px solid rgba(245, 158, 11, 0.15);
+  padding-top: 6px;
+}
+
+.okadoc-cal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.okadoc-btn-google-cal {
+  flex: 1 1 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1f2937;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.okadoc-btn-google-cal:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.okadoc-btn-google-cal:active {
+  transform: translateY(0);
+}
+
+.google-cal-svg-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.okadoc-btn-ics {
+  flex: 1;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  color: var(--ink, #f8fafc);
+  font-weight: 600;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.okadoc-btn-ics:hover {
+  background: var(--surface-2, rgba(255, 255, 255, 0.14));
+  border-color: var(--teal, #0d9488);
+}
+
+.okadoc-btn-copy {
+  flex: 0 0 auto;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  color: var(--ink, #f8fafc);
+  font-weight: 600;
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.okadoc-btn-copy:hover {
+  background: var(--surface-2, rgba(255, 255, 255, 0.14));
+  border-color: var(--teal, #0d9488);
+}
+
+.okadoc-card-footer {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.okadoc-quick-cal-btn {
+  transition: all 0.2s ease;
+}
+
+.okadoc-quick-cal-btn:hover {
+  background: rgba(66, 133, 244, 0.1);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+  .okadoc-cal-actions {
+    flex-direction: column;
+  }
+  .okadoc-btn-google-cal,
+  .okadoc-btn-ics,
+  .okadoc-btn-copy {
+    width: 100%;
+    min-height: 48px;
+  }
+  .okadoc-card-footer {
+    flex-direction: column;
+  }
+  .okadoc-card-footer button {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+/* ==========================================================================
+   DOCTOLIB NO-SHOW REMINDERS & 1-CLICK ATTENDANCE CONFIRMATION
+   ========================================================================== */
+
+.doctolib-reminder-hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
+  border: 1px solid rgba(13, 148, 136, 0.3);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.doctolib-reminder-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0d9488, #3b82f6, #10b981);
+}
+
+.doctolib-reminder-hero.urgent-2h {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(245, 158, 11, 0.08) 100%);
+}
+
+.doctolib-reminder-hero.urgent-2h::before {
+  background: linear-gradient(90deg, #ef4444, #f59e0b);
+}
+
+.doctolib-reminder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.doctolib-reminder-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.doctolib-reminder-icon {
+  font-size: 26px;
+  animation: pulse-gentle 2s infinite ease-in-out;
+}
+
+@keyframes pulse-gentle {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.doctolib-reminder-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink, #f8fafc);
+  margin: 0;
+}
+
+.doctolib-badge-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(13, 148, 136, 0.15);
+  color: var(--teal, #0d9488);
+  border: 1px solid rgba(13, 148, 136, 0.3);
+}
+
+.doctolib-badge-countdown.badge-24h {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.doctolib-badge-countdown.badge-2h {
+  background: rgba(239, 68, 68, 0.18);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.35);
+  animation: pulse-badge 1.5s infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+.doctolib-reminder-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  margin-bottom: 18px;
+}
+
+.doctolib-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.doctolib-detail-label {
+  font-size: 12px;
+  color: var(--muted, #94a3b8);
+  font-weight: 500;
+}
+
+.doctolib-detail-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #f8fafc);
+}
+
+.doctolib-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.doctolib-btn-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+  min-height: 46px;
+}
+
+.doctolib-btn-confirm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+}
+
+.doctolib-btn-confirm:active {
+  transform: translateY(0);
+}
+
+.doctolib-btn-confirm.confirmed {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  border: 1px solid #10b981;
+  cursor: default;
+  box-shadow: none;
+}
+
+.doctolib-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--surface-3, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  color: var(--ink, #f8fafc);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.doctolib-btn-secondary:hover {
+  background: var(--surface-2, rgba(255, 255, 255, 0.12));
+  border-color: var(--teal, #0d9488);
+}
+
+.doctolib-btn-cancel-link {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.doctolib-btn-cancel-link:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: #ef4444;
+}
+
+/* Reminder Preferences Modal & Chips */
+.doctolib-preferences-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.doctolib-preferences-modal.active {
+  display: flex;
+}
+
+.doctolib-preferences-box {
+  background: var(--surface-1, #1e293b);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 20px;
+  max-width: 520px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  position: relative;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.doctolib-channel-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+@media (max-width: 500px) {
+  .doctolib-channel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.doctolib-channel-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: var(--surface-2, rgba(255, 255, 255, 0.04));
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.doctolib-channel-chip:hover {
+  border-color: var(--teal, #0d9488);
+}
+
+.doctolib-channel-chip.active {
+  border-color: #0d9488;
+  background: rgba(13, 148, 136, 0.1);
+}
+
+.doctolib-channel-chip input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal, #0d9488);
+  cursor: pointer;
+}
+
+/* Doctor Schedule Confirmation Badges */
+.doctolib-patient-confirmed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.doctolib-patient-unconfirmed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.doctolib-nudge-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid rgba(13, 148, 136, 0.4);
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--teal, #0d9488);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.doctolib-nudge-btn:hover {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+

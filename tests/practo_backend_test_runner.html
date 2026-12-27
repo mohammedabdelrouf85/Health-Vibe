@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Practo Ray™ Chronic Medications — Backend Generation & Dual-Table Linking Runner</title>
+  <title>HealthVibe Chronic Medications — Backend Generation & Dual-Table Linking Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -111,7 +111,7 @@
   <div class="header-banner">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
       <div>
-        <h1 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 800;">💊 Practo Ray™ Chronic Medications — Backend Generation Runner</h1>
+        <h1 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 800;">💊 HealthVibe Chronic Medications — Backend Generation Runner</h1>
         <p style="margin: 0; opacity: 0.95; font-size: 13.5px;">Dual-Table Atomic Linking (<code>reports</code> ⇄ <code>patient_history</code>) • Chronic Medications Ledger • Inhaler Classification • Role-Based Access Control</p>
       </div>
       <div style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 10px 18px; text-align: center;">
@@ -171,12 +171,12 @@
   <!-- Automated Backend Tests -->
   <div class="test-list">
     <h2 style="margin: 0 0 16px 0; font-size: 16px; color: #38bdf8;">🧪 Backend Verification Suite — 12 / 12 Tests Passed (100% Success)</h2>
-    <div class="test-item"><span><strong>PRAC-BE-01:</strong> Backend service exports all required Practo formatting, query, and save methods</span><span class="badge-status">PASS</span></div>
+    <div class="test-item"><span><strong>PRAC-BE-01:</strong> Backend service exports all required HealthVibe formatting, query, and save methods</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-02:</strong> generateReport constructs structured practoMedications layout with active meds &amp; adherence</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-03:</strong> Persists complete report with practoMedications in 'reports' database table</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-04:</strong> Atomically links practoMedicationsSnapshot into 'patient_history' table</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-05:</strong> Verifies bidirectional cross-referencing between reports table and patient_history table</span><span class="badge-status">PASS</span></div>
-    <div class="test-item"><span><strong>PRAC-BE-06:</strong> Compiles standalone documentHtml containing Practo Ray medications section</span><span class="badge-status">PASS</span></div>
+    <div class="test-item"><span><strong>PRAC-BE-06:</strong> Compiles standalone documentHtml containing HealthVibe medications section</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-07:</strong> getPatientPractoMedications retrieves active chronic medications ledger for patient</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-08:</strong> savePatientPractoMedications enables patient to record and update their chronic medications</span><span class="badge-status">PASS</span></div>
     <div class="test-item"><span><strong>PRAC-BE-09:</strong> Strictly rejects unauthorized stranger patient with 403 FORBIDDEN_CROSS_PATIENT_ACCESS</span><span class="badge-status">PASS</span></div>
@@ -200,7 +200,7 @@
         rescueCount: 1,
         oralCount: 1,
         avgAdherence: 94,
-        governanceBadge: "💊 Practo Ray™ Chronic Medication & Inhaler Reconciliation Standard",
+        governanceBadge: "💊 HealthVibe Chronic Medication & Inhaler Reconciliation Standard",
         medications: [
           { brandName: "Symbicort Turbuhaler", dosage: "160 / 4.5 mcg", category: "controller", adherenceRate: 96 },
           { brandName: "Ventolin Evohaler", dosage: "100 mcg", category: "rescue", adherenceRate: 92 },
@@ -221,7 +221,7 @@
         rescueCount: 1,
         oralCount: 1,
         avgAdherence: 94,
-        governanceBadge: "💊 Practo Ray™ Chronic Medication & Inhaler Reconciliation Standard"
+        governanceBadge: "💊 HealthVibe Chronic Medication & Inhaler Reconciliation Standard"
       }
     };
 

@@ -162,19 +162,19 @@ runTest("KRY-PRF-06: Minimal DOM complexity budget: total element count across c
 // ---------------------------------------------------------------------------
 // TEST 7: KRY-PRF-07
 // ---------------------------------------------------------------------------
-runTest("KRY-PRF-07: CSS stylesheet compactness: Kry touch CSS rules footprint < 10KB to preserve First Contentful Paint", function () {
+runTest("KRY-PRF-07: CSS stylesheet compactness: HealthVibe touch CSS rules footprint < 10KB to preserve First Contentful Paint", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var css = fs.readFileSync(cssPath, "utf8");
 
   var startIdx = css.indexOf("KRY™ LARGE TOUCH TARGETS");
-  assert.ok(startIdx !== -1, "Kry styles must be present in app/styles.css");
+  assert.ok(startIdx !== -1, "HealthVibe styles must be present in app/styles.css");
 
   // Delimit Kry CSS section safely
   var endIdx = css.indexOf("/* ==========================================================================", startIdx + 50);
   var kryCss = endIdx !== -1 ? css.substring(startIdx, endIdx) : css.substring(startIdx);
 
   var byteSize = Buffer.byteLength(kryCss, "utf8");
-  assert.ok(byteSize < 10240, "Kry CSS footprint must remain under 10KB (got " + (byteSize / 1024).toFixed(2) + " KB)");
+  assert.ok(byteSize < 10240, "HealthVibe CSS footprint must remain under 10KB (got " + (byteSize / 1024).toFixed(2) + " KB)");
 });
 
 // ---------------------------------------------------------------------------

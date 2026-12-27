@@ -151,7 +151,7 @@ runTest("PRACTO-NTF-PRF-12: Continuous stress load test (500 full render + audit
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Practo Notification Center Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Notification Center Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

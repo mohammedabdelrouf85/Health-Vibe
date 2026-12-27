@@ -130,7 +130,7 @@ runTest("PRACTO-NTF-UQA-10: 16-scenario matrix (2 Languages x 4 Filters x 2 Pane
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Practo Notification Center Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Notification Center Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

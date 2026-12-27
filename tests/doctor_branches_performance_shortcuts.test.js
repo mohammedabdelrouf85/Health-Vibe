@@ -30,7 +30,7 @@ var vm = require('vm');
 
 console.log('================================================================================');
 console.log('⚡ HEALTH VIBE AI: DOCTOR BRANCHES PERFORMANCE & SHORTCUTS TEST SUITE');
-console.log('   Vezeeta Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
+console.log('   HealthVibe Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
 console.log('================================================================================\n');
 
 // ── 1. Mock DOM Infrastructure ───────────────────────────────────────────────
@@ -242,6 +242,7 @@ vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 
 var DoctorUI = doctorUiContext.module.exports || doctorUiContext.window.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 mockWin.HealthVibes.DoctorUI = DoctorUI;
 
 var testsPassed = 0;
@@ -549,7 +550,7 @@ runTest('Shortcuts Modal Documentation & CSS Styling', function() {
   assert.ok(shortcutsModal, 'Doctor shortcuts modal must be created and mounted');
 
   var modalHtml = shortcutsModal.innerHTML;
-  assert.ok(modalHtml.indexOf('Clinic & Hospital Branches (Vezeeta)') !== -1 || modalHtml.indexOf('فروع العيادات والمستشفيات (Vezeeta)') !== -1, 'Shortcuts modal must include Vezeeta branches section');
+  assert.ok(modalHtml.indexOf('Clinic & Hospital Branches (HealthVibe)') !== -1 || modalHtml.indexOf('فروع العيادات والمستشفيات (HealthVibe)') !== -1, 'Shortcuts modal must include HealthVibe branches section');
   assert.ok(modalHtml.indexOf('Alt + B') !== -1, 'Modal must document Alt + B');
   assert.ok(modalHtml.indexOf('Alt + 1..5') !== -1, 'Modal must document Alt + 1..5');
   assert.ok(modalHtml.indexOf('Alt + C') !== -1, 'Modal must document Alt + C');

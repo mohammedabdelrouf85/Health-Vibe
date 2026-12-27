@@ -21,7 +21,7 @@ const vm = require('vm');
 
 console.log('================================================================================');
 console.log('🌐 HEALTH VIBE AI: DOCTOR AVAILABILITY BILINGUAL & CLINICAL TRANSLATION SUITE');
-console.log('   Altibbi Benchmark | Clinical English UI & Seamless AR/EN Patient Directives');
+console.log('   HealthVibe Benchmark | Clinical English UI & Seamless AR/EN Patient Directives');
 console.log('================================================================================\n');
 
 // ── 1. Load i18n Module ───────────────────────────────────────────────────────
@@ -169,6 +169,7 @@ const doctorUiContext = {
 vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 const DoctorUI = doctorUiContext.window.HealthVibes.DoctorUI;
+require('../../tests/fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 
 // ── Test Execution Tracking ──────────────────────────────────────────────────
 let testsPassed = 0;
@@ -279,7 +280,7 @@ runTest('Arabic Medical Doctor Availability Header Widget (RTL, Formal Terminolo
 // =============================================================================
 // TEST 4: Clinical English Availability Modal Dialog (Multi-Step Governance)
 // =============================================================================
-runTest('Clinical English Availability Modal Dialog (LTR, 5 Governance Steps, Altibbi Standard)', () => {
+runTest('Clinical English Availability Modal Dialog (LTR, 5 Governance Steps, HealthVibe Standard)', () => {
   const modalEn = DoctorUI.renderDoctorAvailabilityModalHtml(true);
 
   // Direction and Dialog Container
@@ -310,7 +311,7 @@ runTest('Clinical English Availability Modal Dialog (LTR, 5 Governance Steps, Al
   // Step 4: Covering On-Duty Doctor Selection (Same Clinic)
   assert(modalEn.includes('4. Assign Covering On-Duty Doctor in Same Clinic'), 'Must render English Step 4 title');
   assert(modalEn.includes('Safety Rule: Governed strictly to verified active doctors within the same clinic boundary (Cairo Clinic).'), 'Must render English same-clinic rule notice');
-  assert(modalEn.includes('Clinic On-Call Triage Pool (Multi-doctor)'), 'Must render English On-Call Pool name');
+  assert(modalEn.includes('Clinic queue (no specific doctor)'), 'Must render English On-Call Pool name');
   assert(modalEn.includes('Dr. Mona Samy'), 'Must render Dr. Mona in English');
   assert(modalEn.includes('Senior Consultant Pulmonologist'), 'Must render specialty in English');
   assert(modalEn.includes('Prof. Dr. Tarek Mahmoud'), 'Must render Prof. Dr. Tarek in English');

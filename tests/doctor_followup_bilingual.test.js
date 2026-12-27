@@ -129,7 +129,7 @@ const { translations } = require('../app/i18n');
 
 console.log('================================================================================');
 console.log('🌐 HEALTH VIBE AI: DOCTOR RECOMMEND FOLLOW-UP BILINGUAL TEST SUITE');
-console.log('   Clinical English, Certified Arabic, Bidirectional Input (dir=auto) & Doctolib');
+console.log('   Clinical English, Certified Arabic, Bidirectional Input (dir=auto) & HealthVibe');
 console.log('================================================================================\n');
 
 let totalTests = 0;
@@ -162,7 +162,7 @@ runTest('Clinical English Doctor UI renders professional terminology and English
   const htmlEn = DoctorUI.renderFollowUpSchedulingStationHtml(mockCase, true);
 
   // 1. Header & Section Region
-  assert.ok(htmlEn.includes('5. Recommend Follow-up Window (Doctolib Scheduling)'), 'English header must be present');
+  assert.ok(htmlEn.includes('5. Recommend Follow-up Window (HealthVibe Scheduling)'), 'English header must be present');
   assert.ok(htmlEn.includes('aria-label="Recommend Follow-up Window & Calendar Booking"'), 'English ARIA label must be present');
   assert.ok(htmlEn.includes('Select the clinically recommended follow-up interval'), 'English subtitle must be present');
 
@@ -206,7 +206,7 @@ runTest('Certified Arabic Medical UI renders formal Arabic terminology and prese
   const htmlAr = DoctorUI.renderFollowUpSchedulingStationHtml(mockCase, false);
 
   // 1. Header & Section Region in Arabic
-  assert.ok(htmlAr.includes('5. توصية بموعد متابعة محدد والربط بجدول المواعيد (Doctolib)'), 'Arabic header must be present');
+  assert.ok(htmlAr.includes('5. توصية بموعد متابعة محدد والربط بجدول المواعيد (HealthVibe)'), 'Arabic header must be present');
   assert.ok(htmlAr.includes('aria-label="توصية بموعد متابعة محدد والربط بتقويم المواعيد"'), 'Arabic ARIA label must be present');
   assert.ok(htmlAr.includes('اختيار موعد المتابعة السريرية الموصى به (خلال 24 ساعة، 3 أيام، أسبوع، أو شهر)'), 'Arabic subtitle must be present');
 
@@ -365,7 +365,7 @@ runTest('linkToAppointmentBooking generates bilingual pre-filled structured note
   // 1. In English Locale
   global.currentLanguage = 'en';
   DoctorUI.linkToAppointmentBooking(caseId);
-  assert.ok(mockNotesInput.value.includes('[Recommended Follow-up Window (Doctolib)]'), 'Must contain English Doctolib tag');
+  assert.ok(mockNotesInput.value.includes('[Recommended Follow-up Window (HealthVibe)]'), 'Must contain English HealthVibe tag');
   assert.ok(mockNotesInput.value.includes('Window: Within 3 Days'), 'Must contain English window label');
   assert.ok(mockNotesInput.value.includes('Consultation Mode: video'), 'Must contain English mode');
   assert.ok(mockNotesInput.value.includes('Physician Directives: Re-evaluate antibiotic efficacy'), 'Must contain English directives prefix');
@@ -375,7 +375,7 @@ runTest('linkToAppointmentBooking generates bilingual pre-filled structured note
   global.currentLanguage = 'ar';
   DoctorUI.setFollowUpInstructions(caseId, 'إعادة تقييم فاعلية المضاد الحيوي ومنحنى درجات الحرارة.');
   DoctorUI.linkToAppointmentBooking(caseId);
-  assert.ok(mockNotesInput.value.includes('[موعد متابعة سريري موصى به - Doctolib]'), 'Must contain Arabic Doctolib tag');
+  assert.ok(mockNotesInput.value.includes('[موعد متابعة سريري موصى به - HealthVibe]'), 'Must contain Arabic HealthVibe tag');
   assert.ok(mockNotesInput.value.includes('النافذة الموصى بها: خلال 3 أيام'), 'Must contain Arabic window label');
   assert.ok(mockNotesInput.value.includes('نوع الاستشارة: فيديو'), 'Must contain Arabic mode label');
   assert.ok(mockNotesInput.value.includes('تعليمات الطبيب المعالج: إعادة تقييم فاعلية المضاد الحيوي'), 'Must contain Arabic directives prefix');

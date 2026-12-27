@@ -40,7 +40,7 @@ function runTest(name, fn) {
 }
 
 // ── Test 1: Full Clinical English Dictionary Coverage ───────────────────────
-runTest('Full Clinical English Dictionary (Practo UI Standard)', () => {
+runTest('Full Clinical English Dictionary (HealthVibe UI Standard)', () => {
   assert.strictEqual(typeof DoctorUI.getDoctorDirectoryI18n, 'function', 'getDoctorDirectoryI18n must be exported');
   const en = DoctorUI.getDoctorDirectoryI18n(true);
 

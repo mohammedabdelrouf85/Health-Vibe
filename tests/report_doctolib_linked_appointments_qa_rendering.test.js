@@ -62,8 +62,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #109: Doctolib™ Linked Appointments — QA & Cross-Platform Tests ");
-console.log(" Benchmark: Doctolib | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #109: HealthVibe Linked Appointments — QA & Cross-Platform Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedAppointmentData = {
@@ -97,7 +97,7 @@ var mockCertifiedAppointmentData = {
 };
 
 // DOC-QA-01: Mandatory fields completeness audit achieves 100% score on certified Doctolib Linked Appointments section
-runTest("DOC-QA-01", "Mandatory fields completeness audit achieves 100% score on certified Doctolib Linked Appointments section", function () {
+runTest("DOC-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthVibe Linked Appointments section", function () {
   var html = reportsUI.renderDoctolibLinkedAppointmentsSection(mockCertifiedAppointmentData, { isEn: false });
   var validation = reportsUI.validateDoctolibLinkedAppointmentsSection(html);
 
@@ -159,7 +159,7 @@ runTest("DOC-QA-03", "Corrupted / Malformed input data resilience with clean cli
   };
   var corruptedRes = reportsUI.renderDoctolibLinkedAppointmentsSection(corruptedData);
   assert.ok(corruptedRes.indexOf("doctolib-appointments-section") !== -1, "Corrupted types must not crash renderer");
-  assert.ok(corruptedRes.indexOf("DOC-REF-") !== -1, "Must apply safe default booking ref");
+  assert.strictEqual(corruptedRes.indexOf("DOC-REF-"), -1, "A booking reference must never be invented");
 });
 
 // DOC-QA-04: Anti-XSS sanitization neutralizes malicious payloads across all fields
@@ -320,12 +320,12 @@ runTest("DOC-QA-12", "Zero-PHI leakage audit for technical support role enforcin
 });
 
 // DOC-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("DOC-QA-13", "High-contrast WCAG AA / AAA accessibility verification for Doctolib blue (#0082c3), healthcare cyan, and print styles", function () {
+runTest("DOC-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe blue (#0082c3), healthcare cyan, and print styles", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   assert.ok(cssContent.indexOf(".doctolib-appointments-section") !== -1, "Styles must define .doctolib-appointments-section");
-  assert.ok(cssContent.indexOf("#0082c3") !== -1, "Doctolib blue primary #0082c3 must be present");
+  assert.ok(cssContent.indexOf("#0082c3") !== -1, "HealthVibe blue primary #0082c3 must be present");
   assert.ok(cssContent.indexOf(".doctolib-appointments-hero") !== -1, "Hero styling must be present");
   assert.ok(cssContent.indexOf(".doctolib-journey-stepper") !== -1, "Care journey stepper styling must be present");
   assert.ok(cssContent.indexOf(".doctolib-appointment-card") !== -1, "Appointment card styling must be present");

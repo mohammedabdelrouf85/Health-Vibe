@@ -25,8 +25,8 @@ var reportService = require('../backend/report-generation-service');
 var reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  K Health Clinical Care™ Privacy & Access Control Automated Tests');
-console.log('  Benchmark: ISO 27701 & HIPAA PHI Protection (Patient & Physician Exclusivity)');
+console.log('  HealthVibe Privacy & Access Control Automated Tests');
+console.log('  Benchmark: internal privacy checklist & HIPAA PHI Protection (Patient & Physician Exclusivity)');
 console.log('===============================================================================\n');
 
 var passedTests = 0;
@@ -77,6 +77,7 @@ var caseData = {
   patientGender: 'ذكر',
   diagnosis: 'التهاب الشعب الهوائية الحاد مع تشنج قصبي خفيف',
   followUpTime: 'خلال 48 إلى 72 ساعة',
+  approvedAt: '2026-10-30T10:30:00.000Z',
   vitals: {
     spO2: 95,
     respiratoryRate: 20,
@@ -119,24 +120,24 @@ var generated = reportService.generateReport(caseData, doctorAttending);
 var report = generated.report;
 
 // TEST 1: Owning patient can open report containing K Health care plan
-runTest('Owning patient can open certified report containing K Health care plan (200 OWNING_PATIENT_ACCESS)', function () {
+runTest('Owning patient can open certified report containing HealthVibe care plan (200 OWNING_PATIENT_ACCESS)', function () {
   var res = reportService.openReport(report.reportRef, patientOwner);
   assert.strictEqual(res.success, true);
   assert.strictEqual(res.access.allowed, true);
   assert.strictEqual(res.access.code, 'OWNING_PATIENT_ACCESS');
   assert.strictEqual(res.report.patientId, patientOwner.uid);
-  assert.ok(res.report.khealthCarePlan, 'K Health Care Plan must be attached');
+  assert.ok(res.report.khealthCarePlan, 'HealthVibe Plan must be attached');
   assert.strictEqual(res.report.khealthCarePlan.isApproved, true);
 });
 
 // TEST 2: Owning patient can download report containing K Health care plan with digital watermark
-runTest('Owning patient can download certified K Health report with digital watermark (200 OWNING_PATIENT_ACCESS)', function () {
+runTest('Owning patient can download certified HealthVibe report with digital watermark (200 OWNING_PATIENT_ACCESS)', function () {
   var resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
   assert.strictEqual(resHtml.success, true);
   assert.strictEqual(resHtml.contentType, 'text/html; charset=utf-8');
-  assert.ok(resHtml.payload.indexOf('K Health') !== -1, 'Must include K Health section');
+  assert.ok(resHtml.payload.indexOf('HealthVibe') !== -1, 'Must include HealthVibe section');
   assert.ok(resHtml.watermark.indexOf(patientOwner.uid) !== -1, 'Watermark must include patient UID');
-  assert.ok(resHtml.watermark.indexOf('K Health Clinical Care™') !== -1, 'Watermark standard must include K Health Clinical Care');
+  assert.ok(resHtml.watermark.indexOf('HealthVibe') !== -1, 'Watermark standard must include HealthVibe');
 
   var resJson = reportService.downloadReport(report.reportRef, patientOwner, { format: 'json' });
   assert.strictEqual(resJson.success, true);
@@ -255,7 +256,7 @@ runTest('getReportKHealthCarePlan strictly enforces access control and shields P
     assert.strictEqual(err.statusCode, 403);
     assert.strictEqual(err.code, 'FORBIDDEN_UNASSIGNED_DOCTOR_ACCESS');
   }
-  assert.strictEqual(unassignedBlocked, true, 'Unassigned doctor must be blocked from K Health care plan');
+  assert.strictEqual(unassignedBlocked, true, 'Unassigned doctor must be blocked from HealthVibe care plan');
 
   // Support role receives redacted care plan
   var supportPlan = reportService.getReportKHealthCarePlan(report.reportRef, { uid: 'agent_support_1', role: 'support' });
@@ -395,7 +396,7 @@ runTest('canAccessReport accurately grants or restricts permissions across Patie
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  K Health Privacy Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe Privacy Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('===============================================================================\n');
 
 if (passedTests !== totalTests) {

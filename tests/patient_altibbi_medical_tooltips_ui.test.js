@@ -110,7 +110,7 @@ runTest("ALTI-TIP-10: Automated Accessibility & Security audit scores 100% in AR
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi Medical Tooltips UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Medical Tooltips UI Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

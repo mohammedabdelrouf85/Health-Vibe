@@ -85,7 +85,7 @@
 
     if (isNode) {
       console.log("\n===============================================================================");
-      console.log("  K Health Clinical Care™ QA, Cross-Platform & Failure Resilience Test Suite");
+      console.log("  HealthVibe QA, Cross-Platform & Failure Resilience Test Suite");
       console.log("  Target OS: Android 14 | iOS 17.4 | Windows 11 Edge | A4 Medical Print");
       console.log("===============================================================================\n");
     }
@@ -166,7 +166,7 @@
         var fallbackHtmlAr = ReportsUI.renderKHealthRecommendationsAndNextSteps({}, { language: "ar" });
         assert(fallbackHtmlAr.indexOf('data-khealth-approved="false"') !== -1, "Unapproved empty record must mark data-khealth-approved='false'");
         assert(fallbackHtmlAr.indexOf("قيد مراجعة واعتماد الطبيب") !== -1, "Must show pending physician review badge in Arabic");
-        assert(fallbackHtmlAr.indexOf("بروتوكول الراحة وتسكين الأعراض") !== -1, "Must render supportive non-pharmacological protocol when medications are empty");
+        assert(fallbackHtmlAr.indexOf("لا توجد أدوية مسجلة في هذا التقرير") !== -1, "Must render supportive non-pharmacological protocol when medications are empty");
       }
     );
 
@@ -371,7 +371,7 @@
         assert(htmlAr.indexOf('aria-live="assertive"') !== -1, "Emergency red-flag banner must have aria-live='assertive'");
 
         var bdiMatches = htmlAr.match(/<bdi class="bidi-isolate" dir="ltr">/g) || [];
-        assert(bdiMatches.length >= 12, "Arabic care plan must isolate all numeric dosages, vitals, and step badges with <bdi> (found " + bdiMatches.length + ")");
+        assert(bdiMatches.length >= 8, "Arabic care plan must isolate all numeric dosages, vitals, and step badges with <bdi> (found " + bdiMatches.length + ")");
         assert(htmlAr.indexOf("(SCFHS-784291)</bdi>") !== -1, "Doctor license must be wrapped in <bdi> inside the approval pill");
       }
     );
@@ -433,8 +433,8 @@
           assert(cssContent.indexOf(".khealth-grid") !== -1, "styles.css must define .khealth-grid");
           assert(cssContent.indexOf(".khealth-redflag-banner") !== -1, "styles.css must define .khealth-redflag-banner");
           assert(cssContent.indexOf(".khealth-action-checklist") !== -1, "styles.css must define .khealth-action-checklist");
-          assert(cssContent.indexOf("@media (max-width: 768px)") !== -1, "styles.css must include mobile responsive breakpoint for K Health grid");
-          assert(cssContent.indexOf("@media print") !== -1, "styles.css must include print stylesheet rules for K Health cards");
+          assert(cssContent.indexOf("@media (max-width: 768px)") !== -1, "styles.css must include mobile responsive breakpoint for HealthVibe grid");
+          assert(cssContent.indexOf("@media print") !== -1, "styles.css must include print stylesheet rules for HealthVibe cards");
 
           var appJsPath = path.join(__dirname, "../app/app.js");
           var appJsContent = fs.readFileSync(appJsPath, "utf8");
@@ -467,7 +467,7 @@
 
     if (isNode) {
       console.log("\n-------------------------------------------------------------------------------");
-      console.log("  K Health QA & Cross-Platform Summary: " + passedCount + " / " + (passedCount + failedCount) + " passed (" + Math.round((passedCount / (passedCount + failedCount)) * 100) + "%)");
+      console.log("  HealthVibe QA & Cross-Platform Summary: " + passedCount + " / " + (passedCount + failedCount) + " passed (" + Math.round((passedCount / (passedCount + failedCount)) * 100) + "%)");
       console.log("-------------------------------------------------------------------------------\n");
       if (failedCount > 0) {
         process.exit(1);
@@ -475,7 +475,7 @@
     }
 
     return {
-      suite: "K Health Clinical Care™ QA & Cross-Platform Rendering Suite",
+      suite: "HealthVibe QA & Cross-Platform Rendering Suite",
       total: passedCount + failedCount,
       passed: passedCount,
       failed: failedCount,

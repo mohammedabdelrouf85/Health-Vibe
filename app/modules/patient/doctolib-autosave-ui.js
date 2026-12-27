@@ -52,7 +52,7 @@
     { id: "over_1_week", labelAr: "أكثر من أسبوع", labelEn: "Over 1 week", badgeAr: "مزمن/ممتد", badgeEn: "Extended" }
   ];
 
-  // In-memory fallback if localStorage is disabled or running in Node.js
+  // In-memory fallback if sessionStorage is disabled or running in Node.js
   var _memoryStorage = {};
 
   // =========================================================================
@@ -90,7 +90,7 @@
       return {
         brandTag: "SafeSync™",
         mainTitle: "Clinical Intake Assessment — Real-Time SafeSync™",
-        mainSubtitle: "Doctolib™ Clinical Draft Protection Standard: Zero Data Loss Intake",
+        mainSubtitle: "HealthVibe Clinical Draft Protection Standard: Zero Data Loss Intake",
         statusIdle: "Autosave active & protected",
         statusSaving: "Auto-saving draft...",
         statusSaved: "Saved automatically at {time}",
@@ -119,7 +119,7 @@
     return {
       brandTag: "SafeSync™",
       mainTitle: "استمارة التقييم السريري الذكية — الحفظ التلقائي الآمن",
-      mainSubtitle: "معيار Doctolib™ لحفظ مسودات الاستشارات الطبية وحماية بيانات المريض من الفقدان العرضي",
+      mainSubtitle: "معيار HealthVibe لحفظ مسودات الاستشارات الطبية وحماية بيانات المريض من الفقدان العرضي",
       statusIdle: "الحفظ التلقائي نشط ومحمي",
       statusSaving: "جاري حفظ المسودة تلقائياً...",
       statusSaved: "تم الحفظ تلقائياً في {time}",
@@ -189,11 +189,11 @@
   function getStorageEngine(storageOverride) {
     if (storageOverride) return storageOverride;
     try {
-      if (typeof window !== "undefined" && window.localStorage) {
+      if (typeof window !== "undefined" && window.sessionStorage) {
         var testKey = "__doc_test__";
-        window.localStorage.setItem(testKey, "1");
-        window.localStorage.removeItem(testKey);
-        return window.localStorage;
+        window.sessionStorage.setItem(testKey, "1");
+        window.sessionStorage.removeItem(testKey);
+        return window.sessionStorage;
       }
     } catch (e) {
       // Fallback
@@ -344,7 +344,7 @@
       '<div class="doctolib-autosave-badge ' + statusClass + '" role="status" aria-live="polite" aria-atomic="true">',
       '  <span class="doctolib-badge-icon">' + iconHtml + '</span>',
       '  <span class="doctolib-badge-text">' + messageHtml + '</span>',
-      '  <span class="doctolib-badge-shield" title="Doctolib SafeSync™">' + escapeHtml(t.encryptedBadge) + '</span>',
+      '  <span class="doctolib-badge-shield" title="HealthVibe SafeSync™">' + escapeHtml(t.encryptedBadge) + '</span>',
       '</div>'
     ].join("\n");
   }
@@ -527,7 +527,7 @@
       '  <div class="doctolib-showcase-header">',
       '    <div class="doctolib-header-branding">',
       '      <div class="doctolib-logo-badge">',
-      '        <span class="doctolib-logo-text">Doctolib</span>',
+      '        <span class="doctolib-logo-text">HealthVibe</span>',
       '        <span class="doctolib-badge-tag">' + escapeHtml(t.brandTag) + '</span>',
       '      </div>',
       '      <div class="doctolib-header-titles">',
@@ -749,7 +749,7 @@
   function handleSubmitIntake() {
     var data = collectFormDataFromDOM();
     saveDraft(data);
-    alert("Doctolib SafeSync: تم اعتماد بيانات التقييم واستكمال الفرز السريري.");
+    alert("HealthVibe SafeSync: تم اعتماد بيانات التقييم واستكمال الفرز السريري.");
   }
 
   function switchLanguage(newLang) {
@@ -808,7 +808,7 @@
     }
 
     // Check 6: Doctolib branding badge
-    if (str.indexOf("Doctolib") !== -1 && str.indexOf("SafeSync") !== -1) {
+    if (str.indexOf("HealthVibe") !== -1 && str.indexOf("SafeSync") !== -1) {
       checks.push("DOCTOLIB_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_DOCTOLIB_BRANDING");

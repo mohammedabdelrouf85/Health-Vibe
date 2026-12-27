@@ -228,8 +228,8 @@ runTest("DOC-BIL-12: Mobile Flutter localization parity in mobile/lib/core/local
 
   assert.ok(dart.indexOf("'doctolib_autosave_badge'") !== -1, "Dart must contain doctolib_autosave_badge");
   assert.ok(dart.indexOf("'doctolib_autosave_watermark'") !== -1, "Dart must contain doctolib_autosave_watermark");
-  assert.ok(dart.indexOf("Doctolib™ Real-Time Draft SafeSync & Autosave") !== -1, "Dart must contain English badge");
-  assert.ok(dart.indexOf("الحفظ التلقائي للمسودات (Doctolib™ SafeSync)") !== -1, "Dart must contain Arabic badge");
+  assert.ok(dart.indexOf("HealthVibe Real-Time Draft SafeSync & Autosave") !== -1, "Dart must contain English badge");
+  assert.ok(dart.indexOf("الحفظ التلقائي للمسودات (HealthVibe SafeSync)") !== -1, "Dart must contain Arabic badge");
 });
 
 // ---------------------------------------------------------------------------
@@ -263,7 +263,7 @@ runTest("DOC-BIL-14: Zero text overflow or truncation simulation across mobile s
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Doctolib Autosave Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Autosave Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

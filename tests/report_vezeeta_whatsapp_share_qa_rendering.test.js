@@ -60,7 +60,7 @@ var sampleVezeetaData = {
   expiryDate: "2026-11-04 10:30 UTC",
   clinicName: "HealthVibe Medical Center",
   status: "delivered",
-  governanceBadge: "🛡️ تكامل WhatsApp Business API الرسمي • معيار فيزيتا (Vezeeta™)"
+  governanceBadge: "🛡️ تكامل WhatsApp Business API الرسمي • معيار هيلث فايب"
 };
 
 var testsPassed = 0;
@@ -82,8 +82,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Vezeeta™ Official WhatsApp Share — QA & Cross-Platform Rendering Tests");
-console.log(" Benchmark: Vezeeta | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" HealthVibe Official WhatsApp Share — QA & Cross-Platform Rendering Tests");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // VEZEETA-QA-01: Mandatory fields completeness audit
@@ -338,7 +338,7 @@ runTest("VEZEETA-QA-12", "Zero-PHI compliance and Second-Factor (PIN / 2FA) vali
 });
 
 // VEZEETA-QA-13: High-contrast WCAG AA accessibility verification for action colors
-runTest("VEZEETA-QA-13", "High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), Vezeeta blue (#0070cd), expiry badges, and Zero-PHI alerts", function () {
+runTest("VEZEETA-QA-13", "High-contrast WCAG AA accessibility verification for WhatsApp green (#25D366, #128C7E), HealthVibe blue (#0070cd), expiry badges, and Zero-PHI alerts", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 

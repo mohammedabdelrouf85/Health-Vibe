@@ -264,7 +264,7 @@ async function runTest(name, fn) {
   // ---------------------------------------------------------------------------
   // TEST 3: Alt+B and Arabic Alt+ل / Alt+لا 1-Click Calendar Sync Shortcut
   // ---------------------------------------------------------------------------
-  await runTest('Global Alt+B and Arabic Alt+ل / Alt+لا trigger Doctolib 1-Click calendar sync', () => {
+  await runTest('Global Alt+B and Arabic Alt+ل / Alt+لا trigger HealthVibe 1-Click calendar sync', () => {
     const caseId = 'case_shortcut_sync_777';
     global.activeDoctorCaseId = caseId;
     global.activeCaseId = caseId;
@@ -297,7 +297,7 @@ async function runTest(name, fn) {
 
     assert.strictEqual(global._lastScreen, 'appointments', 'Must navigate to appointments screen on Alt+B');
     assert.strictEqual(global._lastApptType, 'video', 'Must sync consultation mode on Alt+B');
-    assert.ok(mockNotesInput.value.includes('Doctolib'), 'Must pre-fill Doctolib structured notes on Alt+B');
+    assert.ok(mockNotesInput.value.includes('HealthVibe'), 'Must pre-fill HealthVibe structured notes on Alt+B');
 
     // 2. Dispatch Arabic Alt+ل
     global._lastScreen = null;
@@ -585,7 +585,7 @@ async function runTest(name, fn) {
   // ---------------------------------------------------------------------------
   // TEST 8: Doctor Shortcuts Modal (F1 / Alt+/) Toggles & Esc Key Dismissal
   // ---------------------------------------------------------------------------
-  await runTest('Doctor Shortcuts Modal displays Doctolib shortcuts and Esc dismisses modal', () => {
+  await runTest('Doctor Shortcuts Modal displays HealthVibe shortcuts and Esc dismisses modal', () => {
     const listeners = (global.document._listeners && global.document._listeners.get('keydown')) || [];
 
     // Open via F1

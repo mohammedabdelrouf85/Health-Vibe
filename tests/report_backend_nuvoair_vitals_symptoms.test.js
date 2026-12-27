@@ -12,7 +12,7 @@ var assert = require("assert");
 var ReportGenerationService = require("../backend/report-generation-service.js");
 
 console.log("\n===============================================================================");
-console.log("  NuvoAir Medical™ Backend Vitals & Symptoms Generation & Dual-Table Test Suite");
+console.log("  HealthVibe Backend Vitals & Symptoms Generation & Dual-Table Test Suite");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -36,7 +36,7 @@ function runTest(testNum, testTitle, testFn) {
 ReportGenerationService.resetStores();
 
 // TEST 1: Service NuvoAir Method Exports
-runTest(1, "ReportGenerationService exports NuvoAir assessment, table, file saving, and timeline methods", function () {
+runTest(1, "ReportGenerationService exports HealthVibe assessment, table, file saving, and timeline methods", function () {
   assert.ok(ReportGenerationService, "ReportGenerationService must be defined");
   assert.equal(typeof ReportGenerationService.buildNuvoAirAssessment, "function", "buildNuvoAirAssessment must be exported");
   assert.equal(typeof ReportGenerationService.formatBackendNuvoAirSeverity, "function", "formatBackendNuvoAirSeverity must be exported");
@@ -67,7 +67,7 @@ runTest(2, "Extracts SpO2, RR, Temp (Celsius & Fahrenheit), and Pulse with accur
 
   var assessment = ReportGenerationService.buildNuvoAirAssessment(caseData, timing, true);
   assert.ok(assessment, "Assessment object must be generated");
-  assert.equal(assessment.standard.indexOf("NuvoAir Medical"), 0, "Must reference NuvoAir Medical standard");
+  assert.equal(assessment.standard.indexOf("HealthVibe"), 0, "Must reference HealthVibe standard");
   
   // SpO2
   assert.equal(assessment.vitals.spO2.value, 93, "SpO2 must be 93%");
@@ -163,7 +163,7 @@ runTest(4, "generateReport saves record into 'reports' table and links atomicall
 });
 
 // TEST 5: Standalone HTML Document Generation with NuvoAir Clean Table & Hero Grid
-runTest(5, "Builds standalone printable HTML report embedding NuvoAir card, vitals grid, and clean table", function () {
+runTest(5, "Builds standalone printable HTML report embedding HealthVibe card, vitals grid, and clean table", function () {
   var doctorAuth = { uid: "doc_nuvo_02", role: "doctor", name: "Dr. Laila Karim" };
   var caseData = {
     id: "case_html_embed_02",

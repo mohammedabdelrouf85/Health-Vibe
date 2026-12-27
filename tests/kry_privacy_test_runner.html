@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kry™ Official Secure Clinical SMS Share — Privacy & Access Control Runner</title>
+  <title>HealthVibe Official Secure Clinical SMS Share — Privacy & Access Control Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -131,9 +131,9 @@
 <body>
 
   <div class="header-card">
-    <h1>🛡️ Kry™ Official Secure SMS Share — Suite #88 (Privacy & Access Control)</h1>
+    <h1>🛡️ HealthVibe Official Secure SMS Share — Suite #88 (Privacy & Access Control)</h1>
     <p>
-      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC) والتكامل المشفر لمعيار كراي الأوروبي (Kry / Livi):
+      التحقق الصارم من سياسة الأمان والتحكم في الوصول (RBAC) والتكامل المشفر لهيلث فايب الأوروبي (HealthVibe / Livi):
       التأكد من أن المريض صاحب الحساب وطبيبه المعين فقط يمكنهما فتح أو تحميل التقرير الطبي،
       مع الرفض القاطع للمرضى الغرباء برمز 403، والأطباء غير المعينين برمز 403، وغير المسجلين برمز 401،
       وحجب بيانات PHI تلقائياً للدعم الفني، ورفض التلاعب التشفيري برمز 422، وانتهاء الروابط بعد 72 ساعة برمز 410.
@@ -175,7 +175,7 @@
     <pre id="auditLogBox" class="log-display">// اختر دوراً أو حالة لفحص الاستجابة وسجل الأمان</pre>
 
     <div class="preview-box">
-      <h4 style="margin: 0 0 12px 0; color: #4c1d95;">معاينة واجهة إشعار كراي الآمن وفق الصلاحية المختارة:</h4>
+      <h4 style="margin: 0 0 12px 0; color: #4c1d95;">معاينة واجهة إشعار هيلث فايب الآمن وفق الصلاحية المختارة:</h4>
       <div id="renderTarget"></div>
     </div>
   </div>
@@ -198,7 +198,7 @@
       downloadUrl: "https://healthvibe.app/reports/download?token=kry_sec_token_882233",
       expiresInHours: 72,
       expiryDate: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
-      clinicName: "مركز كراي / هيلث فايب الطبي",
+      clinicName: "مركز هيلث فايب / هيلث فايب الطبي",
       status: "delivered",
       smsGateway: "TeleSign / Sinch EU Carrier"
     };
@@ -262,7 +262,7 @@
           actor: "pat_stranger_lars_993 (Lars Bergstrom)",
           role: "patient",
           blocked: true,
-          reason: "Cross-patient unauthorized access attempt strictly blocked by Kry security guard",
+          reason: "Cross-patient unauthorized access attempt strictly blocked by HealthVibe security guard",
           securityAuditEvents: [
             { event: "KRY_SMS_SHARE_REPORT_ACCESS_DENIED", actorId: "pat_stranger_lars_993", reason: "FORBIDDEN_CROSS_PATIENT_ACCESS" },
             { event: "KRY_TOKEN_ACCESS_DENIED", token: "kry_sec_token_882233" }

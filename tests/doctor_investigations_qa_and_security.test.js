@@ -39,7 +39,7 @@ const DoctorService = require('../app/modules/doctor/doctor-service');
 
 console.log('================================================================================');
 console.log('🧪 HEALTH VIBE AI: DOCTOR ORDER INVESTIGATIONS QA, SECURITY & RESEARCH TEST SUITE');
-console.log('   Clinical Guidelines, Patient Isolation, Security Gates & Audit Logs (Vezeeta)');
+console.log('   Clinical Guidelines, Patient Isolation, Security Gates & Audit Logs (HealthVibe)');
 console.log('================================================================================\n');
 
 // -----------------------------------------------------------------------------

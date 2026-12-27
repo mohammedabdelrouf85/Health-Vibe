@@ -34,7 +34,7 @@ void main() {
       expect(report.verificationUrl, contains('/api/reports/verify/'));
     });
 
-    test('Parses NuvoAir Medical vitals and symptoms accurately', () {
+    test('Parses HealthVibe vitals and symptoms accurately', () {
       final nuvoairJson = {
         'caseId': 'case_nuvoair_test_01',
         'report': {
@@ -87,7 +87,7 @@ void main() {
       expect(CaseStatusHelper.toKey(CaseStatusType.pending), equals('status_pending'));
     });
 
-    test('Parses K Health Care Plan follow-up timeline, approval status, and 4 action steps', () {
+    test('Parses HealthVibe Plan follow-up timeline, approval status, and 4 action steps', () {
       final khealthJson = {
         'caseId': 'case_khealth_mobile_01',
         'report': {

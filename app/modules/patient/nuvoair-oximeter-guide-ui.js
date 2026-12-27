@@ -130,7 +130,7 @@
       return {
         brandTag: "Medical™",
         mainTitle: "Visual Oximetry Guidance — Pulse Oximeter Finger Placement",
-        mainSubtitle: "NuvoAir Medical™ Standard: Accurate Respiratory Biomarker & SpO2 Measurement",
+        mainSubtitle: "HealthVibe Standard: Accurate Respiratory Biomarker & SpO2 Measurement",
         toggleWrongBtn: "👁️ View Wrong Placement",
         toggleCorrectBtn: "✓ View Correct Placement",
         diagramLabel: "📐 Device & Optical Sensor Diagram",
@@ -153,7 +153,7 @@
     return {
       brandTag: "Medical™",
       mainTitle: "إرشادات القياس البصرية — وضعية إصبع مقياس الأكسجين (Pulse Oximeter)",
-      mainSubtitle: "معيار NuvoAir Medical™ للحصول على قراءات أكسجين ونبض سريرية دقيقة ومنع القراءات الخاطئة",
+      mainSubtitle: "معيار HealthVibe للحصول على قراءات أكسجين ونبض سريرية دقيقة ومنع القراءات الخاطئة",
       toggleWrongBtn: "👁️ محاكاة الوضعية الخاطئة",
       toggleCorrectBtn: "✓ عرض الوضعية الصحيحة",
       diagramLabel: "📐 المخطط التوضيحي للجهاز والحساس البصري",
@@ -448,7 +448,7 @@
       '  <div class="nuvoair-showcase-header">',
       '    <div class="nuvoair-header-branding">',
       '      <div class="nuvoair-logo-badge">',
-      '        <span class="nuvoair-logo-text">NuvoAir</span>',
+      '        <span class="nuvoair-logo-text">HealthVibe</span>',
       '        <span class="nuvoair-badge-tag">' + escapeHtml(t.brandTag) + '</span>',
       '      </div>',
       '      <div class="nuvoair-header-titles">',
@@ -536,7 +536,7 @@
   }
 
   function confirmReady() {
-    alert("NuvoAir Medical: تم التحقق من استقرار وضعية الإصبع. جاري فتح استمارة تسجيل الأكسجين والنبض.");
+    alert("HealthVibe: تم التحقق من استقرار وضعية الإصبع. جاري فتح استمارة تسجيل الأكسجين والنبض.");
   }
 
   function switchLanguage(newLang) {
@@ -590,7 +590,7 @@
     }
 
     // Check 5: NuvoAir Medical branding & ISO accreditation
-    if (str.indexOf("NuvoAir") !== -1 && str.indexOf("Medical") !== -1) {
+    if (str.indexOf("HealthVibe") !== -1 && str.indexOf("Medical") !== -1) {
       checks.push("NUVOAIR_BRANDING_PRESENT");
     } else {
       failures.push("MISSING_NUVOAIR_BRANDING");

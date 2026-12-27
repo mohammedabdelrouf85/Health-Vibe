@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Doctolib™ Care Journey & Linked Clinic Appointments — Privacy & Access Control Runner</title>
+  <title>HealthVibe Care Journey & Linked Clinic Appointments — Privacy & Access Control Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
@@ -185,10 +185,10 @@
   <div class="header-card">
     <h1>
       <span>🛡️</span>
-      <span>Doctolib™ Care Journey & Linked Clinic Appointments — اختبارات الأمان والتحكم في الوصول (Privacy & Access Control)</span>
+      <span>HealthVibe Care Journey & Linked Clinic Appointments — اختبارات الأمان والتحكم في الوصول (Privacy & Access Control)</span>
     </h1>
     <p>
-      محاكي التحكم في صلاحيات الوصول لربط تقارير التقييم بمواعيد العيادات ورحلة العلاج المتكاملة (Doctolib™ Mon Parcours de Soins).
+      محاكي التحكم في صلاحيات الوصول لربط تقارير التقييم بمواعيد العيادات ورحلة العلاج المتكاملة (HealthVibe Mon Parcours de Soins).
       يتحقق من حصرية الوصول للمريض صاحب الموعد وطبيبه المعالج المعين، مع حجب البيانات الحساسة Zero-PHI عن الدعم الفني، ورفض الوصول العابر.
     </p>
 
@@ -348,7 +348,7 @@
       if (!check.allowed) {
         badgeContainer.innerHTML = '<span class="role-badge role-denied">⛔ وصول محظور (' + (check.statusCode || 403) + ')</span>';
         statusPanel.innerHTML = '<div class="status-alert status-forbidden"><span>⛔</span><strong>' + (check.code || 'ACCESS_DENIED') + ':</strong> ' + (check.message || 'غير مصرح لك بعرض بيانات هذا الموعد الطبي.') + '</div>';
-        renderTarget.innerHTML = '<div style="padding: 40px; text-align: center; color: #ef4444; background: rgba(239, 68, 68, 0.08); border: 1px dashed #ef4444; border-radius: 8px;"><h3>🔒 لا تملك صلاحية الاطلاع على تفاصيل هذا الموعد</h3><p style="font-size: 0.9rem; color: #94a3b8;">هذا السجل الطبي محمي بسياسات الخصوصية Doctolib™ Privacy ومقتصر حصراً على المريض صاحب الموعد وطبيبه المعالج المعين.</p></div>';
+        renderTarget.innerHTML = '<div style="padding: 40px; text-align: center; color: #ef4444; background: rgba(239, 68, 68, 0.08); border: 1px dashed #ef4444; border-radius: 8px;"><h3>🔒 لا تملك صلاحية الاطلاع على تفاصيل هذا الموعد</h3><p style="font-size: 0.9rem; color: #94a3b8;">هذا السجل الطبي محمي بسياسات الخصوصية HealthVibe Privacy ومقتصر حصراً على المريض صاحب الموعد وطبيبه المعالج المعين.</p></div>';
         btnContainer.innerHTML = window.reportsUI.renderDoctolibAppointmentPassDownloadButton(baseAppointmentData, user, { language: 'ar' });
         addAuditEntry('DOCTOLIB_APPOINTMENT_ACCESS_DENIED', user ? user.uid : 'unauthenticated', 'Reason: ' + check.code);
         return;

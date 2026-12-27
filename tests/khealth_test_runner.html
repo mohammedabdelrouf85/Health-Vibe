@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>K Health Recommendations Test Runner</title>
+  <title>HealthVibe Recommendations Test Runner</title>
   <link rel="stylesheet" href="../app/styles.css">
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; padding: 20px; background: #0f172a; color: #f8fafc; }
@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>⚡ K Health Clinical Care™ Recommendations &amp; Next Steps Automated In-Browser Verification</h1>
+  <h1>⚡ HealthVibe Recommendations &amp; Next Steps Automated In-Browser Verification</h1>
   <div id="log"></div>
   <div id="preview-container"></div>
 
@@ -60,7 +60,7 @@
 
     const reportsUI = window.HealthVibes && window.HealthVibes.ReportsUI;
 
-    it('ReportsUI is loaded and exports all K Health care plan functions', () => {
+    it('ReportsUI is loaded and exports all HealthVibe care plan functions', () => {
       assert(reportsUI, 'reportsUI must exist on window.HealthVibes');
       assert.strictEqual(typeof reportsUI.formatKHealthCarePlan, 'function', 'formatKHealthCarePlan must be a function');
       assert.strictEqual(typeof reportsUI.renderKHealthRecommendationsAndNextSteps, 'function', 'renderKHealthRecommendationsAndNextSteps must be a function');
@@ -105,13 +105,13 @@
       }
     };
 
-    it('Renders Arabic K Health Care Plan with 4 Pillars and Clinician Approval', () => {
+    it('Renders Arabic HealthVibe Plan with 4 Pillars and Clinician Approval', () => {
       const html = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { language: 'ar' });
       assert(html.indexOf('khealth-recommendations-card khealth-ar') !== -1, 'Must contain container class and khealth-ar');
       assert(html.indexOf('dir="rtl"') !== -1, 'Arabic must have dir="rtl"');
       assert(html.indexOf('data-khealth-approved="true"') !== -1, 'Must have data-khealth-approved="true"');
       assert(html.indexOf('khealth-brand-badge') !== -1, 'Must have brand badge');
-      assert(html.indexOf('K Health Clinical Care™') !== -1, 'Must mention K Health Clinical Care');
+      assert(html.indexOf('HealthVibe') !== -1, 'Must mention HealthVibe');
       assert(html.indexOf('data-pillar="medication"') !== -1, 'Must contain medication pillar');
       assert(html.indexOf('data-pillar="monitoring"') !== -1, 'Must contain monitoring pillar');
       assert(html.indexOf('data-pillar="lifestyle"') !== -1, 'Must contain lifestyle pillar');
@@ -147,7 +147,7 @@
       assert.strictEqual(val.missingSteps.length, 0, 'No steps missing');
     });
 
-    it('Renders English K Health Care Plan correctly with LTR direction', () => {
+    it('Renders English HealthVibe Plan correctly with LTR direction', () => {
       const htmlEn = reportsUI.renderKHealthRecommendationsAndNextSteps(mockRecord, { language: 'en' });
       assert(htmlEn.indexOf('khealth-recommendations-card khealth-en') !== -1, 'English must have khealth-en');
       assert(htmlEn.indexOf('dir="ltr"') !== -1, 'English must have dir="ltr"');

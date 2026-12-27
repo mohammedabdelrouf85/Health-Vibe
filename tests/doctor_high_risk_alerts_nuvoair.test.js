@@ -23,7 +23,7 @@ const vm = require('vm');
 function runTests() {
   console.log('================================================================================');
   console.log('🚨 HEALTH VIBE AI: NUVOAIR DOCTOR HIGH-RISK RED ALERT TEST SUITE');
-  console.log('   NuvoAir Benchmark | Emergency Banner, Clinical Triage & Email Dispatch');
+  console.log('   HealthVibe Benchmark | Emergency Banner, Clinical Triage & Email Dispatch');
   console.log('================================================================================\n');
 
   // Load files
@@ -112,6 +112,7 @@ function runTests() {
   const context = vm.createContext(mockWin);
   vm.runInContext(doctorUiCode, context);
   const DoctorUI = mockWin.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 
   // ---------------------------------------------------------------------------
   // Test 1: Initial State & High-Risk Defaults
@@ -135,11 +136,11 @@ function runTests() {
     assert.strictEqual(case1.emailDispatched, true, 'Email dispatch flag should be true');
 
     const settings = DoctorUI.getHighRiskSettings();
-    assert.strictEqual(settings.emailNotifications, true);
+    assert.strictEqual(settings.emailNotifications, false);
     assert.strictEqual(settings.soundAlarm, true);
     assert.strictEqual(settings.visualPulse, true);
     assert.strictEqual(settings.quietMode, false);
-    assert(settings.doctorEmail && settings.doctorEmail.includes('@'));
+    assert(!settings.doctorEmail, 'No e-mail address is invented');
 
     console.log('   ✓ Passed: Initial State & High-Risk Defaults');
   }
@@ -196,7 +197,7 @@ function runTests() {
   // ---------------------------------------------------------------------------
   // Test 4: NuvoAir 1-Click Clinical Directives Execution
   // ---------------------------------------------------------------------------
-  console.log('\n🧪 Test 4: NuvoAir 1-Click Clinical Directives (O2 Protocol, Nebulizer, ICU Escalation, Exam)');
+  console.log('\n🧪 Test 4: HealthVibe 1-Click Clinical Directives (O2 Protocol, Nebulizer, ICU Escalation, Exam)');
   {
     // Test High-Flow O2 Protocol
     const resO2 = DoctorUI.executeHighRiskO2Protocol();
@@ -221,7 +222,7 @@ function runTests() {
     assert.strictEqual(resExam.triageActionTaken, 'exam');
     assert.strictEqual(modeSwitched, true, 'Should switch doctor workspace mode to worklist');
 
-    console.log('   ✓ Passed: NuvoAir 1-Click Clinical Directives');
+    console.log('   ✓ Passed: HealthVibe 1-Click Clinical Directives');
   }
 
   // ---------------------------------------------------------------------------
@@ -258,8 +259,8 @@ function runTests() {
   {
     const emailHtml = DoctorUI.renderHighRiskEmailPreviewModalHtml('alert_hr_201', false);
     assert(emailHtml.includes('doctorHighRiskEmailModalOverlay'), 'Email modal backdrop present');
-    assert(emailHtml.includes('nuvoair-alerts@healthvibe.ai'), 'From header matches verified dispatch system');
-    assert(emailHtml.includes('dr.sarah@cleopatra-hospitals.com'), 'To header matches verified physician');
+    assert(emailHtml.includes('لم يُرسل'), 'The preview says the e-mail was not sent');
+    assert(!emailHtml.includes('nuvoair-alerts@healthvibe.ai'), 'No invented sender address');
     assert(emailHtml.includes('🚨 [URGENT] High-Risk Critical Patient Arrival'), 'Subject line format verified');
     assert(emailHtml.includes('SpO2 84%'), 'Subject line includes SpO2 84%');
     assert(emailHtml.includes('MRN-NUVO-8941'), 'Email body includes patient MRN');
@@ -383,7 +384,7 @@ function runTests() {
       assert(enVal.length > 0, `Empty English translation for: ${k}`);
     });
 
-    console.log(`   ✓ Passed: 100% Bilingual Parity across all ${requiredKeys.length} NuvoAir high-risk keys`);
+    console.log(`   ✓ Passed: 100% Bilingual Parity across all ${requiredKeys.length} HealthVibe high-risk keys`);
   }
 
   console.log('\n================================================================================');

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>K Health Clinical Care™ Privacy &amp; Access Control Test Runner</title>
+  <title>HealthVibe Privacy &amp; Access Control Test Runner</title>
   <style>
     body { font-family: monospace; padding: 24px; background: #0f172a; color: #f8fafc; font-size: 13px; line-height: 1.6; }
     h1 { color: #38bdf8; font-size: 20px; border-bottom: 2px solid #334155; padding-bottom: 8px; }
@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>⚡ K Health Clinical Care™ Privacy &amp; Access Control Verification Runner</h1>
+  <h1>⚡ HealthVibe Privacy &amp; Access Control Verification Runner</h1>
   <div id="results"></div>
 
   <!-- Browser Shims for CommonJS and Node builtins -->
@@ -160,7 +160,7 @@
     const generated = reportService.generateReport(caseData, doctorAttending);
     const report = generated.report;
 
-    runTest('Owning patient can open report containing K Health care plan (200 OWNING_PATIENT_ACCESS)', function() {
+    runTest('Owning patient can open report containing HealthVibe care plan (200 OWNING_PATIENT_ACCESS)', function() {
       const res = reportService.openReport(report.reportRef, patientOwner);
       assert.strictEqual(res.success, true);
       assert.strictEqual(res.access.allowed, true);
@@ -168,10 +168,10 @@
       assert.ok(res.report.khealthCarePlan);
     });
 
-    runTest('Owning patient can download report with digital watermark containing K Health standard', function() {
+    runTest('Owning patient can download report with digital watermark containing HealthVibe standard', function() {
       const resHtml = reportService.downloadReport(report.reportRef, patientOwner, { format: 'html' });
       assert.strictEqual(resHtml.success, true);
-      assert.ok(resHtml.watermark.indexOf('K Health Clinical Care™') !== -1);
+      assert.ok(resHtml.watermark.indexOf('HealthVibe') !== -1);
     });
 
     runTest('Assigned physician can open and download report (200 ASSIGNED_DOCTOR_ACCESS)', function() {
@@ -218,7 +218,7 @@
       assert.strictEqual(res.clinicianApproval.doctorLicense, '[REDACTED_SUPPORT_VIEW]');
     });
 
-    runTest('Audit logs record K Health access and denial events', function() {
+    runTest('Audit logs record HealthVibe access and denial events', function() {
       const logs = reportService.getReportSecurityAuditEvents(report.reportRef);
       assert.ok(logs.length >= 2);
     });

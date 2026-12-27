@@ -62,8 +62,8 @@ var totalTests = 12;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Vezeeta™ Official WhatsApp Business Notification — Bilingual & Typographic Tests");
-console.log(" Benchmark: Vezeeta | Priority: P1 MVP Arabic/English Rendering Parity");
+console.log(" HealthVibe Official WhatsApp Business Notification — Bilingual & Typographic Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Arabic/English Rendering Parity");
 console.log("===============================================================================\n");
 
 function runTest(id, title, testFn) {
@@ -78,29 +78,29 @@ function runTest(id, title, testFn) {
 }
 
 // VEZEETA-BI-01: Arabic Medical Terminology
-runTest("VEZEETA-BI-01", "Arabic clinical notification terminology conforms to Vezeeta Standard", function () {
+runTest("VEZEETA-BI-01", "Arabic clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlAr = reportsUI.renderVezeetaWhatsAppShareSection(sampleBilingualShare, false);
 
-  assert.ok(htmlAr.indexOf("إشعار التقرير الطبي عبر واتساب للأعمال (Vezeeta™)") !== -1, "Must include Arabic title");
+  assert.ok(htmlAr.indexOf("إشعار التقرير الطبي عبر واتساب للأعمال (HealthVibe)") !== -1, "Must include Arabic title");
   assert.ok(htmlAr.indexOf("عرض وتحميل التقرير الطبي (رابط مشفر)") !== -1, "Must include Arabic CTA button text");
   assert.ok(htmlAr.indexOf("صلاحية الرابط المشفر: 72 ساعة • نافذة الرسائل التفاعلية: 24 ساعة") !== -1, "Must include Arabic expiry notice");
   assert.ok(htmlAr.indexOf("رقم هاتف المريض (WhatsApp)") !== -1, "Must include Arabic recipient phone label");
   assert.ok(htmlAr.indexOf("الرمز المرجعي للتقرير") !== -1, "Must include Arabic report reference label");
   assert.ok(htmlAr.indexOf("تاريخ ووقت المصادقة الإكلينيكية") !== -1, "Must include Arabic approval timestamp label");
-  assert.ok(htmlAr.indexOf("لحماية البيانات الصحية (Zero-PHI / GDPR / HIPAA)") !== -1, "Must include Arabic Zero-PHI privacy text");
+  assert.ok(htmlAr.indexOf("لحماية البيانات الصحية") !== -1, "Must include Arabic Zero-PHI privacy text");
 });
 
 // VEZEETA-BI-02: English Medical Terminology
-runTest("VEZEETA-BI-02", "English clinical notification terminology conforms to Vezeeta Standard", function () {
+runTest("VEZEETA-BI-02", "English clinical notification terminology conforms to HealthVibe Standard", function () {
   var htmlEn = reportsUI.renderVezeetaWhatsAppShareSection(sampleBilingualShare, true);
 
-  assert.ok(htmlEn.indexOf("Vezeeta™ Official WhatsApp Business Report Notification") !== -1, "Must include English title");
+  assert.ok(htmlEn.indexOf("HealthVibe Official WhatsApp Business Report Notification") !== -1, "Must include English title");
   assert.ok(htmlEn.indexOf("Download Certified Medical Report") !== -1, "Must include English CTA button text");
   assert.ok(htmlEn.indexOf("Encrypted Link Validity: 72 Hours • Messaging Session Window: 24 Hours") !== -1, "Must include English expiry notice");
   assert.ok(htmlEn.indexOf("Patient WhatsApp Phone Number") !== -1, "Must include English phone label");
   assert.ok(htmlEn.indexOf("Report Reference Code") !== -1, "Must include English reference label");
   assert.ok(htmlEn.indexOf("Clinical Certification Timestamp") !== -1, "Must include English timestamp label");
-  assert.ok(htmlEn.indexOf("Zero-PHI") !== -1, "Must include Zero-PHI privacy notice");
+  assert.ok(htmlEn.indexOf("No medical details in the message:") !== -1, "Must include Zero-PHI privacy notice");
 });
 
 // VEZEETA-BI-03: Arabic Directionality & Typography
@@ -171,7 +171,7 @@ runTest("VEZEETA-BI-08", "BiDi isolation protects secure URL protocols and non-r
 });
 
 // VEZEETA-BI-09: 100% Translation Key Parity
-runTest("VEZEETA-BI-09", "100% translation key parity exists between Arabic and English catalogs for Vezeeta", function () {
+runTest("VEZEETA-BI-09", "100% translation key parity exists between Arabic and English catalogs for HealthVibe", function () {
   var vezeetaKeys = [
     "vezeetaWhatsAppShareTitle",
     "vezeetaWhatsAppShareSubtitle",

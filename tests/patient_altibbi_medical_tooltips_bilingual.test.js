@@ -88,7 +88,7 @@ runTest("ALTI-TIP-BIL-07: Zero raw placeholders, undefined, NaN, or [object Obje
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi Medical Tooltips Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Medical Tooltips Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

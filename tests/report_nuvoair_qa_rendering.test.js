@@ -23,7 +23,7 @@ var path = require('path');
 var reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  NuvoAir Medical™ QA, Cross-Platform & Failure Resilience Tests');
+console.log('  HealthVibe QA, Cross-Platform & Failure Resilience Tests');
 console.log('===============================================================================\n');
 
 var passedTests = 0;
@@ -254,7 +254,7 @@ runTest('Complete cross-platform bilingual matrix (Android, iOS, Windows, Print 
 });
 
 // TEST 12: Stylesheet integrity verification
-runTest('Confirms styles.css contains all dedicated NuvoAir class definitions, print and mobile queries', function () {
+runTest('Confirms styles.css contains all dedicated HealthVibe class definitions, print and mobile queries', function () {
   var stylesPath = path.join(__dirname, '..', 'app', 'styles.css');
   var css = fs.readFileSync(stylesPath, 'utf8');
 
@@ -271,7 +271,7 @@ runTest('Confirms styles.css contains all dedicated NuvoAir class definitions, p
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  NuvoAir QA Rendering Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe QA Rendering Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('===============================================================================\n');
 
 if (passedTests !== totalTests) {

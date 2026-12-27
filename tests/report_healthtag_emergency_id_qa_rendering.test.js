@@ -62,8 +62,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #104: HealthTag™ Fast Emergency ID — QA & Cross-Platform Tests ");
-console.log(" Benchmark: HealthTag | Priority: P2 High Priority | Node v8.11.1");
+console.log(" Suite #104: HealthVibe Fast Emergency ID — QA & Cross-Platform Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedEmergencyIdData = {
@@ -104,7 +104,7 @@ var mockCertifiedEmergencyIdData = {
 };
 
 // HT-QA-01: Mandatory fields completeness audit achieves 100% score on certified HealthTag Emergency ID section
-runTest("HT-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthTag Emergency ID section", function () {
+runTest("HT-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthVibe Emergency ID section", function () {
   var html = reportsUI.renderHealthTagEmergencyIdSection(mockCertifiedEmergencyIdData, { isEn: false });
   var validation = reportsUI.validateHealthTagEmergencyIdSection(html);
 
@@ -112,7 +112,7 @@ runTest("HT-QA-01", "Mandatory fields completeness audit achieves 100% score on 
   assert.strictEqual(validation.isComplete, true, "Section must be marked complete");
   assert.strictEqual(validation.completenessScore, 100, "Completeness score must be exactly 100%");
   assert.strictEqual(validation.missingElements.length, 0, "No missing elements permitted");
-  assert.strictEqual(validation.hasGovernanceBadge, true, "Must include HealthTag governance badge");
+  assert.strictEqual(validation.hasGovernanceBadge, true, "Must include HealthVibe governance badge");
   assert.strictEqual(validation.hasHeroCard, true, "Must include hero card");
   assert.strictEqual(validation.hasBloodTypeVal, true, "Must include blood type badge");
   assert.strictEqual(validation.hasEmergencyGrid, true, "Must include emergency grid");
@@ -166,7 +166,7 @@ runTest("HT-QA-03", "Corrupted / Malformed input data resilience with clean clin
   };
   var corruptedRes = reportsUI.renderHealthTagEmergencyIdSection(corruptedData);
   assert.ok(corruptedRes.indexOf("healthtag-emergency-id-section") !== -1, "Corrupted types must not crash renderer");
-  assert.ok(corruptedRes.indexOf("O+") !== -1, "Must apply safe default blood type");
+  assert.strictEqual(corruptedRes.indexOf("O+"), -1, "A missing blood type must never be invented");
 });
 
 // HT-QA-04: Anti-XSS sanitization neutralizes malicious payloads across all fields
@@ -327,7 +327,7 @@ runTest("HT-QA-12", "Zero-PHI leakage audit for technical support role enforcing
 });
 
 // HT-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("HT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthTag emergency red, warning amber, and high-contrast text", function () {
+runTest("HT-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe emergency red, warning amber, and high-contrast text", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 

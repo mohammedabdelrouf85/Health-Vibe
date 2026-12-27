@@ -23,7 +23,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('⚡ Starting Doctor Analytics Performance & Shortcuts Tests (TabeebHub Benchmark)...\n');
+console.log('⚡ Starting Doctor Analytics Performance & Shortcuts Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;

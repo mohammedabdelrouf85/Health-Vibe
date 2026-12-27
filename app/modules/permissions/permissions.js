@@ -14,10 +14,14 @@
     DOCTOR: "doctor",
     CLINIC_ADMIN: "clinic_admin",
     SUPPORT: "support",
+    OPS: "ops",
+    CLINICAL_QA: "clinical_qa",
     SUPER_ADMIN: "super_admin"
   };
 
-  const ADMIN_ROLES = [ROLES.CLINIC_ADMIN, ROLES.SUPER_ADMIN];
+  const ADMIN_ROLES = [ROLES.CLINIC_ADMIN, ROLES.SUPER_ADMIN, ROLES.OPS, ROLES.CLINICAL_QA, ROLES.SUPPORT];
+  const ADMIN_SUB_ROLES = [ROLES.SUPER_ADMIN, ROLES.OPS, ROLES.CLINICAL_QA, ROLES.SUPPORT];
+  const NON_CLINICAL_ADMIN_ROLES = [ROLES.OPS, ROLES.CLINICAL_QA, ROLES.SUPPORT];
   const VALID_ROLES = Object.values(ROLES);
 
   const PERMISSIONS = {
@@ -40,7 +44,13 @@
     MANAGE_AI_MODELS: "manage:ai_models",
     MANAGE_USER_ROLES: "manage:user_roles",
     MANAGE_USERS: "manage:users",
-    VIEW_SYSTEM_METRICS: "view:system_metrics"
+    VIEW_SYSTEM_METRICS: "view:system_metrics",
+    MANAGE_SYSTEM_SETTINGS: "manage:system_settings",
+    VIEW_CLINICAL_METRICS_AGGREGATE: "view:clinical_metrics_aggregate",
+    VIEW_SUPPORT_QUEUE: "view:support_queue",
+    VIEW_CLINICS: "view:clinics",
+    MANAGE_CLINICS: "manage:clinics",
+    MANAGE_CLINIC_DOCTORS: "manage:clinic_doctors"
   };
 
   const ROLE_PERMISSIONS_MAP = {
@@ -71,9 +81,30 @@
       PERMISSIONS.REJECT_DOCTOR_APPLICATION,
       PERMISSIONS.MANAGE_AI_MODELS,
       PERMISSIONS.MANAGE_USERS,
-      PERMISSIONS.VIEW_SYSTEM_METRICS
+      PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.VIEW_CLINICS,
+      PERMISSIONS.MANAGE_CLINIC_DOCTORS
     ],
-    [ROLES.SUPPORT]: [PERMISSIONS.VIEW_SYSTEM_METRICS],
+    [ROLES.OPS]: [
+      PERMISSIONS.VIEW_ADMIN_DASHBOARD,
+      PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.MANAGE_SYSTEM_SETTINGS,
+      PERMISSIONS.VIEW_AUDIT_LOG,
+      PERMISSIONS.VIEW_CLINICS
+    ],
+    [ROLES.CLINICAL_QA]: [
+      PERMISSIONS.VIEW_ADMIN_DASHBOARD,
+      PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.MANAGE_AI_MODELS,
+      PERMISSIONS.VIEW_CLINICAL_METRICS_AGGREGATE,
+      PERMISSIONS.VIEW_AUDIT_LOG,
+      PERMISSIONS.VIEW_CLINICS
+    ],
+    [ROLES.SUPPORT]: [
+      PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.VIEW_SUPPORT_QUEUE,
+      PERMISSIONS.VIEW_CLINICS
+    ],
     [ROLES.SUPER_ADMIN]: [
       PERMISSIONS.VIEW_ADMIN_DASHBOARD,
       PERMISSIONS.VIEW_AUDIT_LOG,
@@ -83,36 +114,47 @@
       PERMISSIONS.MANAGE_USER_ROLES,
       PERMISSIONS.MANAGE_USERS,
       PERMISSIONS.VIEW_SYSTEM_METRICS,
+      PERMISSIONS.MANAGE_SYSTEM_SETTINGS,
+      PERMISSIONS.VIEW_CLINICAL_METRICS_AGGREGATE,
       PERMISSIONS.VIEW_PATIENT_DASHBOARD,
-      PERMISSIONS.VIEW_OWN_CASES
+      PERMISSIONS.VIEW_OWN_CASES,
+      PERMISSIONS.VIEW_CLINICS,
+      PERMISSIONS.MANAGE_CLINICS,
+      PERMISSIONS.MANAGE_CLINIC_DOCTORS
     ]
   };
 
   const ROLE_ALLOWED_SCREENS = {
     [ROLES.PATIENT]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
-      "history", "appointments", "feedback", "assistant", "report", "verify-report",
+      "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.DOCTOR_PENDING]: [
-      "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report",
+      "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.DOCTOR]: [
-      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report",
+      "doctor", "doctor-schedule", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "verify-report",
+      "profile", "history", "appointments", "feedback", "doctor", "doctor-schedule", "report", "admin", "audit", "kpi", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ],
+    [ROLES.OPS]: [
+      "profile", "admin", "audit", "kpi", "verify-report", "verify"
+    ],
+    [ROLES.CLINICAL_QA]: [
+      "profile", "admin", "audit", "kpi", "verify-report", "verify"
+    ],
     [ROLES.SUPPORT]: [
-      "profile", "kpi", "verify-report"
+      "profile", "kpi", "verify-report", "verify"
     ],
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
       "history", "appointments", "feedback", "assistant", "verification",
-      "doctor", "kpi", "report", "admin", "audit", "verify-report",
+      "doctor", "doctor-schedule", "kpi", "report", "admin", "audit", "verify-report", "verify",
       "diabetes", "hypertension", "blood-disorders", "obesity"
     ]
   };
@@ -120,12 +162,12 @@
   const AUTH_REQUIRED_SCREENS = [
     "consent", "profile", "assessment", "pending", "result",
     "history", "appointments", "feedback", "assistant", "report",
-    "verification", "doctor", "kpi", "admin", "audit",
+    "verification", "doctor", "doctor-schedule", "kpi", "admin", "audit",
     "diabetes", "hypertension", "blood-disorders", "obesity"
   ];
 
   const VERIFICATION_REQUIRED_SCREENS = [
-    "assessment", "result", "doctor", "admin", "audit", "kpi", "report"
+    "assessment", "result", "doctor", "doctor-schedule", "admin", "audit", "kpi", "report"
   ];
 
   const CONSENT_REQUIRED_SCREENS = ["assessment"];
@@ -154,12 +196,26 @@
     return normalizeRole(role) === ROLES.SUPPORT;
   }
 
+  function isOpsRole(role) {
+    return normalizeRole(role) === ROLES.OPS;
+  }
+
+  function isClinicalQaRole(role) {
+    return normalizeRole(role) === ROLES.CLINICAL_QA;
+  }
+
+  function isNonClinicalAdminRole(role) {
+    const r = normalizeRole(role);
+    return NON_CLINICAL_ADMIN_ROLES.includes(r);
+  }
+
   function getRoleDefaultScreen(role) {
     const r = normalizeRole(role);
+    if (r === ROLES.SUPPORT) return "kpi";
+    if (r === ROLES.CLINICAL_QA) return "kpi";
     if (isAdminRole(r)) return "admin";
     if (r === ROLES.DOCTOR) return "doctor";
     if (r === ROLES.DOCTOR_PENDING) return "verification";
-    if (r === ROLES.SUPPORT) return "kpi";
     return "patient";
   }
 
@@ -182,6 +238,8 @@
   const Permissions = {
     ROLES,
     ADMIN_ROLES,
+    ADMIN_SUB_ROLES,
+    NON_CLINICAL_ADMIN_ROLES,
     VALID_ROLES,
     PERMISSIONS,
     ROLE_PERMISSIONS_MAP,
@@ -194,6 +252,9 @@
     isDoctorRole,
     isAnyDoctorRole,
     isSupportRole,
+    isOpsRole,
+    isClinicalQaRole,
+    isNonClinicalAdminRole,
     getRoleDefaultScreen,
     hasPermission,
     canAccessScreen

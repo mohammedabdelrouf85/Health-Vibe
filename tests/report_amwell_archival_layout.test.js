@@ -8,7 +8,7 @@
  *
  * Verifies:
  * 1. AMW-UI-01: ReportsUI module exports all required Amwell archival layout functions.
- * 2. AMW-UI-02: Governance header renders Amwell Converge™ branding, WORM archival badge, and HIPAA § 164.312 accreditation.
+ * 2. AMW-UI-02: Governance header renders Amwell Converge™ branding, WORM archival badge, without a compliance claim.
  * 3. AMW-UI-03: Anti-Accidental Deletion & Tamper-Proof Lock active banner displays prominent protection shield and legal hold explanation.
  * 4. AMW-UI-04: Multi-region geo-redundant storage metadata grid renders Primary Cloud Vault, Replica Zone, Cloud Object Key, and replication status.
  * 5. AMW-UI-05: Mandatory statutory retention policy card renders 10-year preservation window, expiration date, and immutable ledger rule.
@@ -46,7 +46,7 @@ var mockArchivalData = {
   patientName: "د. سارة إبراهيم الشناوي",
   patientNameEn: "Sarah Jenkins, PhD",
   patientMrn: "HV-AMW-9921-X",
-  cloudVaultProvider: "AWS S3 Glacier WORM Vault & Google Cloud Healthcare Dual-Zone",
+  cloudVaultProvider: "AWS S3 Glacier read-only Vault & Google Cloud Healthcare Dual-Zone",
   primaryRegion: "eu-central-1 (Frankfurt Enterprise Vault)",
   replicaRegion: "ch-zurich-1 (Swiss Disaster Recovery Zone)",
   cloudObjectId: "amwell-worm-archive/records/2026/HV-AMW-9921-X/REP-2026-9921.worm.enc",
@@ -80,12 +80,12 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #95: Amwell™ Converge Immutable Clinical Archival — Layout & Template ");
-console.log(" Benchmark: Amwell | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #95: HealthVibe Immutable Clinical Archival — Layout & Template ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // AMW-UI-01: Module exports verification
-runTest("AMW-UI-01", "ReportsUI module exports all required Amwell archival layout functions", function () {
+runTest("AMW-UI-01", "ReportsUI module exports all required HealthVibe archival layout functions", function () {
   assert.strictEqual(typeof reportsUI.sanitizeAmwellText, "function", "sanitizeAmwellText must be exported");
   assert.strictEqual(typeof reportsUI.formatAmwellArchivalData, "function", "formatAmwellArchivalData must be exported");
   assert.strictEqual(typeof reportsUI.renderAmwellArchivalSection, "function", "renderAmwellArchivalSection must be exported");
@@ -93,16 +93,16 @@ runTest("AMW-UI-01", "ReportsUI module exports all required Amwell archival layo
   assert.strictEqual(typeof reportsUI.simulateAmwellArchivalPlatformRendering, "function", "simulateAmwellArchivalPlatformRendering must be exported");
 });
 
-// AMW-UI-02: Governance header renders Amwell Converge branding, WORM badge, and HIPAA accreditation
-runTest("AMW-UI-02", "Governance header renders Amwell Converge branding, WORM archival badge, and HIPAA § 164.312 accreditation", function () {
+// AMW-UI-02: Governance header renders Amwell Converge branding, archive badge, no compliance claim
+runTest("AMW-UI-02", "Governance header renders HealthVibe branding, read-only archival badge, without a compliance claim", function () {
   var html = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
 
   assert.ok(html.indexOf("amwell-archival-section") !== -1, "Root container amwell-archival-section must exist");
   assert.ok(html.indexOf("amwell-archival-brand") !== -1, "Brand element must exist");
-  assert.ok(html.indexOf("Amwell™ Converge") !== -1, "Amwell Converge brand title must be present");
+  assert.ok(html.indexOf("HealthVibe") !== -1, "HealthVibe brand title must be present");
   assert.ok(html.indexOf("amwell-governance-badge") !== -1, "Governance badge container must exist");
-  assert.ok(html.indexOf("WORM") !== -1, "WORM standard must be specified in badge");
-  assert.ok(html.indexOf("164.312") !== -1, "HIPAA § 164.312 must be referenced in governance");
+  assert.ok(html.indexOf("read-only") !== -1, "read-only standard must be specified in badge");
+  assert.ok(html.indexOf("164.312") === -1, "Must not claim HIPAA § 164.312 compliance");
 });
 
 // AMW-UI-03: Anti-Accidental Deletion & Tamper-Proof Lock active banner
@@ -114,8 +114,8 @@ runTest("AMW-UI-03", "Anti-Accidental Deletion & Tamper-Proof Lock active banner
   assert.ok(htmlEn.indexOf("amwell-anti-deletion-banner") !== -1, "English banner must exist");
   assert.ok(htmlAr.indexOf("قفل الحماية ضد الحذف والتعديل نشط") !== -1, "Arabic anti-deletion lock text must be present");
   assert.ok(htmlEn.indexOf("Anti-Accidental Deletion & Tamper Lock Active") !== -1, "English anti-deletion lock text must be present");
-  assert.ok(htmlAr.indexOf("WORM") !== -1, "Arabic banner must cite WORM policy");
-  assert.ok(htmlEn.indexOf("WORM") !== -1, "English banner must cite WORM policy");
+  assert.ok(htmlAr.indexOf("read-only") !== -1, "Arabic banner must cite read-only policy");
+  assert.ok(htmlEn.indexOf("read-only") !== -1, "English banner must cite read-only policy");
 });
 
 // AMW-UI-04: Multi-region geo-redundant storage metadata grid
@@ -126,7 +126,7 @@ runTest("AMW-UI-04", "Multi-region geo-redundant storage metadata grid renders P
   assert.ok(html.indexOf("amwell-primary-vault") !== -1, "Primary vault card must exist");
   assert.ok(html.indexOf("amwell-replica-region") !== -1, "Replica zone card must exist");
   assert.ok(html.indexOf("amwell-cloud-object") !== -1, "Cloud object key card must exist");
-  assert.ok(html.indexOf("AWS S3 Glacier WORM Vault") !== -1, "Cloud provider must be displayed");
+  assert.ok(html.indexOf("AWS S3 Glacier read-only Vault") !== -1, "Cloud provider must be displayed");
   assert.ok(html.indexOf("eu-central-1") !== -1, "Primary region must be displayed");
   assert.ok(html.indexOf("ch-zurich-1") !== -1, "Replica region must be displayed");
   assert.ok(html.indexOf("amwell-worm-archive/records/2026/HV-AMW-9921-X/REP-2026-9921.worm.enc") !== -1, "Object key must be displayed");
@@ -151,20 +151,17 @@ runTest("AMW-UI-06", "Archival snapshots timeline displays certified master rele
 
   assert.ok(html.indexOf("amwell-snapshots-section") !== -1, "Snapshots container must exist");
   assert.ok(html.indexOf("amwell-snapshot-timeline") !== -1, "Timeline list must exist");
-  assert.ok(html.indexOf("v1.0") !== -1, "Master snapshot v1.0 badge must exist");
-  assert.ok(html.indexOf("v1.0-DR") !== -1, "Disaster recovery mirror snapshot v1.0-DR must exist");
-  assert.ok(html.indexOf("v1.0-AUDIT") !== -1, "Audit ledger snapshot v1.0-AUDIT must exist");
-  assert.ok(html.indexOf("amwell-snapshot-row") !== -1, "Snapshot rows must be rendered");
+  assert.strictEqual(html.indexOf("v1.0-DR"), -1, "Backup copies that were not recorded must not be listed");
 });
 
 // AMW-UI-07: Cryptographic immutability proof receipt box renders SHA-256 hash
-runTest("AMW-UI-07", "Cryptographic immutability proof receipt box renders SHA-256 tamper-evident hash and WORM lock enforcement ledger", function () {
+runTest("AMW-UI-07", "Cryptographic immutability proof receipt box renders SHA-256 tamper-evident hash and read-only lock enforcement ledger", function () {
   var html = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
 
   assert.ok(html.indexOf("amwell-proof-receipt-box") !== -1, "Receipt box must exist");
   assert.ok(html.indexOf("amwell-immutability-hash") !== -1, "Hash container must exist");
   assert.ok(html.indexOf("SHA256:d8e8fca2dc49c54d1197825b8b939fe9204857b21a8c903ef") !== -1, "Exact SHA256 checksum must be displayed");
-  assert.ok(html.indexOf("WORM-ENFORCED-NO-PURGE-POLICY-2026") !== -1, "WORM lock ledger string must be displayed");
+  assert.ok(html.indexOf("read-only-ENFORCED-NO-PURGE-POLICY-2026") !== -1, "read-only lock ledger string must be displayed");
 });
 
 // AMW-UI-08: Interactive CTA buttons and actions row
@@ -198,11 +195,11 @@ runTest("AMW-UI-09", "Arabic RTL (dir='rtl', lang='ar') and English LTR (dir='lt
 runTest("AMW-UI-10", "BiDi isolation integrity (<bdi class='amwell-bidi-token'>) across object IDs, SHA-256 hashes, timestamps, regions, and retention years", function () {
   var htmlAr = reportsUI.renderAmwellArchivalSection(mockArchivalData, { isEn: false });
 
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">AWS S3 Glacier WORM Vault') !== -1, "Vault provider must be BiDi isolated");
+  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">AWS S3 Glacier read-only Vault') !== -1, "Vault provider must be BiDi isolated");
   assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">eu-central-1') !== -1, "Region must be BiDi isolated");
   assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">amwell-worm-archive/') !== -1, "Object path must be BiDi isolated");
   assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token amwell-immutability-hash">SHA256:') !== -1, "Checksum must be BiDi isolated");
-  assert.ok(htmlAr.indexOf('<bdi class="amwell-bidi-token">v1.0</bdi>') !== -1, "Version tag must be BiDi isolated");
+  
 });
 
 // AMW-UI-11: Technical support role triggers PHI shielding ([REDACTED - TECHNICAL SUPPORT])

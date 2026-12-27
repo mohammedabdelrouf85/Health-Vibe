@@ -151,7 +151,7 @@ runTest("OM-EMP-PRF-12: Continuous stress load test (500 full render + audit cyc
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  One Medical Empty States Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Empty States Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

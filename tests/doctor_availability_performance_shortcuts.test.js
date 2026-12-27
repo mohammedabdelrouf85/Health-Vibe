@@ -28,7 +28,7 @@ const vm = require('vm');
 
 console.log('================================================================================');
 console.log('⚡ HEALTH VIBE AI: DOCTOR AVAILABILITY PERFORMANCE & SHORTCUTS TEST SUITE');
-console.log('   Altibbi Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
+console.log('   HealthVibe Benchmark | Sub-Second History Load SLA & Rapid Keyboard Approval');
 console.log('================================================================================\n');
 
 // ── 1. Mock DOM Infrastructure ───────────────────────────────────────────────
@@ -203,6 +203,7 @@ const doctorUiContext = {
 vm.createContext(doctorUiContext);
 vm.runInContext(doctorUiSource, doctorUiContext);
 const DoctorUI = doctorUiContext.window.HealthVibes.DoctorUI;
+require('./fixtures/doctor-demo-data').loadDemoUi(DoctorUI);
 
 // ── 3. Test Runner ───────────────────────────────────────────────────────────
 let testsPassed = 0;

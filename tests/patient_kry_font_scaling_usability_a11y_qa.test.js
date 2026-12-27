@@ -114,7 +114,7 @@ runTest("KRY-FSC-UQA-08: 20-scenario matrix (2 Languages x 5 Font Scales x 2 Con
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Kry Font Scaling Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Font Scaling Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

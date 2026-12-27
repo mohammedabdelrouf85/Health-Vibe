@@ -24,8 +24,8 @@ var reportsUI = require('../app/modules/reports/reports-ui');
 var i18nModule = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  K Health Personalized Care Plan: Bilingual (Arabic / English) Test Suite');
-console.log('  Benchmark: K Health Clinician-Approved 4-Pillar Framework');
+console.log('  HealthVibe Personalized Care Plan: Bilingual (Arabic / English) Test Suite');
+console.log('  Benchmark: HealthVibe Clinician-Approved 4-Pillar Framework');
 console.log('===============================================================================\n');
 
 var passedTests = 0;
@@ -93,9 +93,9 @@ runTest('Arabic mode renders dir="rtl", lang="ar", khealth-ar class, Cairo/Tajaw
   assert(htmlAr.indexOf('class="khealth-recommendations-card khealth-ar"') !== -1, 'Must contain .khealth-recommendations-card.khealth-ar');
   assert(htmlAr.indexOf('Cairo') !== -1 && htmlAr.indexOf('Tajawal') !== -1, 'Must specify Cairo and Tajawal Arabic font stack');
   assert(htmlAr.indexOf('direction: rtl; text-align: right;') !== -1, 'Must enforce inline RTL direction and right alignment');
-  assert(htmlAr.indexOf('الخطة العلاجية والتوصيات السريرية المعتمدة') !== -1, 'Must contain Arabic care plan header');
-  assert(htmlAr.indexOf('معيار الأعمدة الأربعة للتعافي السريري') !== -1, 'Must contain Arabic 4-pillar subtitle');
-  assert(htmlAr.indexOf('⚡ K Health Clinical Care™') !== -1, 'Must display K Health brand badge');
+  assert(htmlAr.indexOf('خطة الطبيب وإرشادات عامة') !== -1, 'Must contain Arabic care plan header');
+  assert(htmlAr.indexOf('والباقي إرشادات عامة') !== -1, 'Must contain Arabic 4-pillar subtitle');
+  assert(htmlAr.indexOf('⚡ HealthVibe') !== -1, 'Must display HealthVibe brand badge');
   assert(htmlAr.indexOf('الخطة الدوائية والالتزام بالعلاج') !== -1, 'Must contain Arabic medication pillar title');
   assert(htmlAr.indexOf('المراقبة المنزلية والفحوصات المطلوبة') !== -1, 'Must contain Arabic monitoring pillar title');
   assert(htmlAr.indexOf('نمط الحياة والترطيب والتعافي') !== -1, 'Must contain Arabic lifestyle pillar title');
@@ -114,9 +114,9 @@ runTest('English mode renders dir="ltr", lang="en", khealth-en class, Inter/Robo
   assert(htmlEn.indexOf('class="khealth-recommendations-card khealth-en"') !== -1, 'Must contain .khealth-recommendations-card.khealth-en');
   assert(htmlEn.indexOf('Inter') !== -1 && htmlEn.indexOf('Roboto') !== -1, 'Must specify Inter and Roboto English font stack');
   assert(htmlEn.indexOf('direction: ltr; text-align: left;') !== -1, 'Must enforce inline LTR direction and left alignment');
-  assert(htmlEn.indexOf('Clinician-Approved Personalized Care Plan') !== -1, 'Must contain English care plan header');
-  assert(htmlEn.indexOf('4-Pillar Clinical Framework') !== -1, 'Must contain English 4-pillar subtitle');
-  assert(htmlEn.indexOf('⚡ K Health Clinical Care™') !== -1, 'Must display K Health brand badge');
+  assert(htmlEn.indexOf('plan and general guidance') !== -1, 'Must contain English care plan header');
+  assert(htmlEn.indexOf('the rest is general guidance') !== -1, 'Must contain English 4-pillar subtitle');
+  assert(htmlEn.indexOf('⚡ HealthVibe') !== -1, 'Must display HealthVibe brand badge');
   assert(htmlEn.indexOf('Medication &amp; Adherence Plan') !== -1 || htmlEn.indexOf('Medication & Adherence Plan') !== -1, 'Must contain English medication pillar title');
   assert(htmlEn.indexOf('Home Monitoring &amp; Investigations') !== -1 || htmlEn.indexOf('Home Monitoring & Investigations') !== -1, 'Must contain English monitoring pillar title');
   assert(htmlEn.indexOf('Lifestyle, Hydration &amp; Recovery') !== -1 || htmlEn.indexOf('Lifestyle, Hydration & Recovery') !== -1, 'Must contain English lifestyle pillar title');
@@ -134,15 +134,13 @@ runTest('Numeric dosages, frequencies, timelines, and emergency hotlines are pro
   assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">') !== -1, 'Arabic must contain bidi-isolate elements');
   assert(htmlAr.indexOf('90%') !== -1, 'Arabic must specify 90% SpO2 threshold');
   assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">90%</bdi>') !== -1, 'SpO2 90% must be isolated');
-  assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">2.0 - 2.5') !== -1, 'Hydration liters must be isolated');
-  assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">30° - 45°</bdi>') !== -1, 'Sleep elevation angle must be isolated');
+  assert(htmlAr.indexOf('2.0 - 2.5') === -1, 'No fluid volume the doctor did not record');
+  
   assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">997 / 123</bdi>') !== -1, 'Emergency hotline numbers must be isolated in Arabic');
 
   // English checks
   assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">') !== -1, 'English must contain bidi-isolate elements');
   assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">90%</bdi>') !== -1, 'English SpO2 90% must be isolated');
-  assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">2.0 - 2.5 Liters</bdi>') !== -1, 'English fluid intake must be isolated');
-  assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">30° - 45°</bdi>') !== -1, 'English sleep elevation angle must be isolated');
   assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">911 / 997 / 123</bdi>') !== -1, 'Emergency hotline numbers must be isolated in English');
 });
 
@@ -185,37 +183,29 @@ runTest('Renders supportive non-pharmacological care advice with BiDi dosage iso
   };
 
   var htmlAr = reportsUI.renderKHealthRecommendationsAndNextSteps(noMedsRecord, { language: 'ar' });
-  assert(htmlAr.indexOf('بروتوكول الراحة وتسكين الأعراض') !== -1, 'Arabic supportive protocol title');
-  assert(htmlAr.indexOf('الباراسيتامول') !== -1, 'Arabic paracetamol guidance');
-  assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">500 - 1000 ملغم</bdi>') !== -1, 'Arabic paracetamol dose in bidi isolate');
-  assert(htmlAr.indexOf('داعم ومسكن') !== -1, 'Arabic supportive badge');
+  assert(htmlAr.indexOf('لا توجد أدوية مسجلة في هذا التقرير') !== -1, 'Arabic supportive protocol title');
+  assert(htmlAr.indexOf('الباراسيتامول') === -1, 'No medicine is suggested automatically');
 
   var htmlEn = reportsUI.renderKHealthRecommendationsAndNextSteps(noMedsRecord, { language: 'en' });
-  assert(htmlEn.indexOf('Maintenance &amp; Symptom Relief Protocol') !== -1 || htmlEn.indexOf('Maintenance & Symptom Relief Protocol') !== -1, 'English supportive protocol title');
-  assert(htmlEn.indexOf('paracetamol') !== -1, 'English paracetamol guidance');
-  assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">500mg - 1000mg</bdi>') !== -1, 'English paracetamol dose in bidi isolate');
-  assert(htmlEn.indexOf('Supportive') !== -1, 'English supportive badge');
+  assert(htmlEn.indexOf('No medicines recorded in this report') !== -1, 'English empty medicines text');
+  assert(htmlEn.indexOf('paracetamol') === -1, 'No medicine is suggested automatically');
 });
 
 // TEST 6: Patient Action Checklist (Steps 1 to 4) bilingual rendering
 runTest('Patient Action Checklist renders all 4 steps with badges, localized headings, and timeframes', function () {
   var htmlAr = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: 'ar' });
-  assert(htmlAr.indexOf('ابدأ الخطة العلاجية والدوائية اليوم') !== -1, 'Arabic step 1 heading');
-  assert(htmlAr.indexOf('سجل القياسات الحيوية اليومية في التطبيق') !== -1, 'Arabic step 2 heading');
-  assert(htmlAr.indexOf('طبق بروتوكول الترطيب والراحة والنوم المرتفع') !== -1, 'Arabic step 3 heading');
-  assert(htmlAr.indexOf('احجز موعد إعادة التقييم السريري') !== -1, 'Arabic step 4 heading');
-  assert(htmlAr.indexOf('اليوم الأول (فوري)') !== -1, 'Arabic step 1 timeframe');
-  assert(htmlAr.indexOf('يومياً (صباحاً ومساءً)') !== -1, 'Arabic step 2 timeframe');
-  assert(htmlAr.indexOf('<bdi class="bidi-isolate" dir="ltr">2-2.5 لتر</bdi>') !== -1, 'Arabic step 3 fluid target in <bdi>');
+  assert(htmlAr.indexOf('اقرأ خطة الطبيب') !== -1, 'Arabic step 1 heading');
+  assert(htmlAr.indexOf('انتبه لعلامات الخطر') !== -1, 'Arabic step 2 heading');
+  assert(htmlAr.indexOf('احضر موعد المتابعة') !== -1, 'Arabic step 3 heading');
+  assert(htmlAr.indexOf('حافظ على أدويتك كما وُصفت') !== -1, 'Arabic step 4 heading');
+  assert(htmlAr.indexOf('2-2.5') === -1, 'No fluid amount is invented');
 
   var htmlEn = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: 'en' });
-  assert(htmlEn.indexOf('Initiate Treatment Regimen Today') !== -1, 'English step 1 heading');
-  assert(htmlEn.indexOf('Log Daily Home Vitals') !== -1, 'English step 2 heading');
-  assert(htmlEn.indexOf('Apply Supportive Recovery Protocol') !== -1, 'English step 3 heading');
-  assert(htmlEn.indexOf('Check In for Follow-Up Evaluation') !== -1, 'English step 4 heading');
-  assert(htmlEn.indexOf('Day 1 (Immediate)') !== -1, 'English step 1 timeframe');
-  assert(htmlEn.indexOf('Daily (Morning &amp; Evening)') !== -1 || htmlEn.indexOf('Daily (Morning & Evening)') !== -1, 'English step 2 timeframe');
-  assert(htmlEn.indexOf('<bdi class="bidi-isolate" dir="ltr">2-2.5L</bdi>') !== -1, 'English step 3 fluid target in <bdi>');
+  assert(htmlEn.indexOf('Read the doctor&#39;s plan') !== -1, 'English step 1 heading');
+  assert(htmlEn.indexOf('Watch for warning signs') !== -1, 'English step 2 heading');
+  assert(htmlEn.indexOf('Attend your follow-up') !== -1, 'English step 3 heading');
+  assert(htmlEn.indexOf('Keep your medicines as prescribed') !== -1, 'English step 4 heading');
+  assert(htmlEn.indexOf('2-2.5') === -1, 'No fluid amount is invented');
 });
 
 // TEST 7: Support role PHI Redaction Shield bilingual rendering
@@ -226,8 +216,8 @@ runTest('Support view (isSupport: true) redacts clinical directives with bilingu
   assert(htmlSupportAr.indexOf('lang="ar"') !== -1 && htmlSupportAr.indexOf('dir="rtl"') !== -1, 'Arabic support view must set lang="ar" and dir="rtl"');
   assert(htmlSupportAr.indexOf('الخطة العلاجية وتوصيات الطبيب محجوبة') !== -1, 'Arabic redaction title');
   assert(htmlSupportAr.indexOf('بيانات سريرية محجوبة') !== -1, 'Arabic redaction pill');
-  assert(htmlSupportAr.indexOf('ISO 27701') !== -1, 'Must reference ISO 27701');
-  assert(htmlSupportAr.indexOf('HIPAA') !== -1, 'Must reference HIPAA');
+  assert(htmlSupportAr.indexOf('لحماية خصوصية البيانات الصحية') !== -1, 'Must say why the data is hidden');
+  assert(htmlSupportAr.indexOf('HIPAA') === -1, 'Must not claim HIPAA compliance');
 
   var htmlSupportEn = reportsUI.renderKHealthRecommendationsAndNextSteps(sampleRecord, { language: 'en', isSupport: true });
   assert(htmlSupportEn.indexOf('khealth-support-redacted') !== -1, 'Must contain khealth-support-redacted class');
@@ -237,7 +227,7 @@ runTest('Support view (isSupport: true) redacts clinical directives with bilingu
 });
 
 // TEST 8: Full catalog parity across app/i18n.js for K Health keys
-runTest('Full parity across app/i18n.js dictionaries for all K Health keys', function () {
+runTest('Full parity across app/i18n.js dictionaries for all HealthVibe keys', function () {
   var requiredKHealthKeys = [
     'kHealthTitle',
     'kHealthStandard',
@@ -345,7 +335,7 @@ runTest('Bilingual QA validation & cross-platform typography simulation pass 100
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  K Health Bilingual Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe Bilingual Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('-------------------------------------------------------------------------------\n');
 
 if (passedTests !== totalTests) {

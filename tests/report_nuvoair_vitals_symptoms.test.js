@@ -19,7 +19,7 @@ const assert = require('assert');
 const reportsUI = require('../app/modules/reports/reports-ui');
 
 console.log('\n===============================================================================');
-console.log('  NuvoAir Medical™ Clinical Vitals & Symptoms Summary Automated Tests');
+console.log('  HealthVibe Clinical Vitals & Symptoms Summary Automated Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -70,7 +70,7 @@ runTest('Renders .nuvoair-vitals-symptoms-card container with accessible semanti
   assert(htmlAr.indexOf('dir="rtl"') !== -1, 'Arabic must have dir="rtl"');
   assert(htmlAr.indexOf('role="region"') !== -1, 'Must have role="region"');
   assert(htmlAr.indexOf('data-testid="nuvoair-vitals-symptoms-summary"') !== -1, 'Must have data-testid');
-  assert(htmlAr.indexOf('NuvoAir Medical™') !== -1, 'Must contain NuvoAir Medical brand badge');
+  assert(htmlAr.indexOf('HealthVibe') !== -1, 'Must contain HealthVibe brand badge');
 
   const htmlEn = reportsUI.renderNuvoAirVitalsAndSymptomsSummary(mockClinicalRecord, { language: 'en' });
   assert(htmlEn.indexOf('class="nuvoair-vitals-symptoms-card nuvoair-en"') !== -1, 'Must contain .nuvoair-vitals-symptoms-card.nuvoair-en');
@@ -189,7 +189,7 @@ runTest('Handles missing / unrecorded vitals gracefully with fallback', function
 });
 
 console.log('\n-------------------------------------------------------------------------------');
-console.log('  NuvoAir Core Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
+console.log('  HealthVibe Core Tests Completed: ' + passedTests + ' / ' + totalTests + ' passed.');
 console.log('-------------------------------------------------------------------------------\n');
 
 if (passedTests !== totalTests) {

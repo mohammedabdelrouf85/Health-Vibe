@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const DoctorUI = require('../../app/modules/doctor/doctor-ui.js');
 
-console.log('🌐 Starting Doctor Analytics Bilingual & Medical Translation Tests (TabeebHub Benchmark)...\n');
+console.log('🌐 Starting Doctor Analytics Bilingual & Medical Translation Tests (HealthVibe Benchmark)...\n');
 
 let testsPassed = 0;
 let testsTotal = 0;
@@ -49,7 +49,7 @@ runTest('Full Clinical English Dictionary Coverage (getDoctorAnalyticsI18n)', ()
   // Header
   assert.strictEqual(en.header.title, 'Doctor Performance Analytics & Clinic Schedule');
   assert(en.header.subtitle.includes('Clinical intelligence, response turnaround time'));
-  assert.strictEqual(en.header.badgeLive, 'Live TabeebHub SLA Active');
+  assert.strictEqual(en.header.badgeLive, 'Live HealthVibe SLA Active');
 
   // Timeframe
   assert.strictEqual(en.timeframe.label, 'Performance Period:');
@@ -101,7 +101,7 @@ runTest('Professional Medical Arabic Localization Dictionary (getDoctorAnalytics
   // Header
   assert.strictEqual(ar.header.title, 'إحصائيات أداء الطبيب وجدول مواعيد العيادة');
   assert(ar.header.subtitle.includes('مؤشرات الأداء السريرية'));
-  assert.strictEqual(ar.header.badgeLive, 'مباشر • معايير TabeebHub نشطة');
+  assert.strictEqual(ar.header.badgeLive, 'مباشر • معايير HealthVibe نشطة');
 
   // Timeframe
   assert.strictEqual(ar.timeframe.label, 'فترة التحليل:');

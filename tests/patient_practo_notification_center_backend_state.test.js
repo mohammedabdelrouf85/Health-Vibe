@@ -162,7 +162,7 @@ runTest("PRACTO-NTF-STA-10: Audit trail logs push, read, and preference mutation
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Practo Notification Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Notification Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

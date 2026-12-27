@@ -52,7 +52,8 @@ assert.ok(devCfg.appCheck.debugToken);
 
 const prodCfg = loadConfig('production');
 assert.equal(prodCfg.appCheck.provider, "recaptcha-v3");
-assert.ok(prodCfg.appCheck.siteKey);
+// No key yet is honest (App Check stays off); a made-up placeholder is not.
+assert.match(prodCfg.appCheck.siteKey, /^(|6L[A-Za-z0-9_-]{38})$/);
 assert.notEqual(prodCfg.appCheck.siteKey, RECAPTCHA_TEST_SITE_KEY);
 console.log("  OK: Provider and key presence are validated without printing secrets.");
 

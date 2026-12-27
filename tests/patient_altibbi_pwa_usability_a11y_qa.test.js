@@ -196,7 +196,7 @@ runTest("ALTI-UQA-06: Android Chrome one-tap install banner usability: prominent
   assert.ok(bannerAr.indexOf("altibbi-btn-install") !== -1, "Primary install CTA button must be present");
   assert.ok(bannerAr.indexOf("📲 تثبيت التطبيق الآن") !== -1, "Primary install label must be prominent");
   assert.ok(bannerAr.indexOf("altibbi-badge-pwa") !== -1, "PWA badge must be displayed");
-  assert.ok(bannerAr.indexOf("Altibbi™ Standard") !== -1, "Altibbi standard endorsement badge must be displayed");
+  assert.ok(bannerAr.indexOf("HealthVibe Standard") !== -1, "HealthVibe standard endorsement badge must be displayed");
   assert.ok(bannerAr.indexOf("altibbi-btn-dismiss") !== -1, "Dismiss button must be present");
   assert.ok(bannerAr.indexOf("HealthVibes.AltibbiPwaInstallUI.dismissPrompt()") !== -1, "Dismiss handler must be wired");
 });
@@ -364,7 +364,7 @@ runTest("ALTI-UQA-14: Comprehensive 16-scenario simulation matrix (4 Viewports x
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi PWA Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe PWA Usability & A11y QA Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

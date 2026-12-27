@@ -116,7 +116,7 @@ runTest("ADA-TTS-BIL-08: Zero raw template placeholders, undefined, NaN, or [obj
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Ada Health TTS Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe TTS Bilingual Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

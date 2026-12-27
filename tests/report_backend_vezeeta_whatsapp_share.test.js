@@ -26,8 +26,8 @@ var totalTests = 13;
 var testsPassed = 0;
 
 console.log("===============================================================================");
-console.log(" Vezeeta™ Official WhatsApp Business Notification & Dispatch — Backend Tests");
-console.log(" Benchmark: Vezeeta | Priority: P1 MVP Backend Generation & Table Linking");
+console.log(" HealthVibe Official WhatsApp Business Notification & Dispatch — Backend Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Backend Generation & Table Linking");
 console.log("===============================================================================\n");
 
 function runTest(testNum, testName, testFn) {
@@ -74,7 +74,7 @@ var supportAuth = {
 };
 
 // 1. VEZEETA-BE-01: Exports verification
-runTest("VEZEETA-BE-01", "Backend service exports all Vezeeta dispatch & query methods", function() {
+runTest("VEZEETA-BE-01", "Backend service exports all HealthVibe dispatch & query methods", function() {
   assert.strictEqual(typeof ReportGenerationService.buildVezeetaWhatsAppShareReportData, "function");
   assert.strictEqual(typeof ReportGenerationService.buildBackendVezeetaWhatsAppShareSection, "function");
   assert.strictEqual(typeof ReportGenerationService.dispatchVezeetaWhatsAppShare, "function");
@@ -105,7 +105,7 @@ runTest("VEZEETA-BE-02", "generateReport constructs structured vezeetaWhatsAppSh
   assert(rep.vezeetaWhatsAppShare, "Report must contain vezeetaWhatsAppShare property");
   assert.strictEqual(rep.vezeetaWhatsAppShare.recipientPhone, patientA.phone);
   assert.strictEqual(rep.vezeetaWhatsAppShare.expiresInHours, 72);
-  assert.strictEqual(rep.vezeetaWhatsAppShare.status, "delivered");
+  assert.strictEqual(rep.vezeetaWhatsAppShare.status, "not_sent");
   assert(rep.vezeetaWhatsAppShare.downloadUrl.indexOf("token=vzt_") !== -1, "Must contain tokenized download URL with vzt_");
   assert(rep.vezeetaWhatsAppShare.whatsappDeepLink.indexOf("https://wa.me/") !== -1, "Must contain WhatsApp deep link");
 });
@@ -131,7 +131,7 @@ runTest("VEZEETA-BE-04", "Atomically links vezeetaWhatsAppShareSnapshot into pat
   assert(historyEntry.vezeetaWhatsAppShareSnapshot, "History entry must contain vezeetaWhatsAppShareSnapshot");
   assert.strictEqual(historyEntry.vezeetaWhatsAppShareSnapshot.recipientPhone, patientA.phone);
   assert.strictEqual(historyEntry.vezeetaWhatsAppShareSnapshot.expiresInHours, 72);
-  assert.strictEqual(historyEntry.vezeetaWhatsAppShareSnapshot.status, "delivered");
+  assert.strictEqual(historyEntry.vezeetaWhatsAppShareSnapshot.status, "not_sent");
   assert.strictEqual(historyEntry.vezeetaWhatsAppShareSnapshot.templateId, "hv_clinical_report_ready_v1");
 });
 
@@ -146,7 +146,7 @@ runTest("VEZEETA-BE-05", "Verifies bidirectional cross-referencing between repor
 });
 
 // 6. VEZEETA-BE-06: Compiles standalone documentHtml
-runTest("VEZEETA-BE-06", "Compiles standalone documentHtml containing Vezeeta WhatsApp notification card", function() {
+runTest("VEZEETA-BE-06", "Compiles standalone documentHtml containing HealthVibe WhatsApp notification card", function() {
   var html = generatedReportResult.report.documentHtml;
   assert(html, "documentHtml must be generated");
   assert(html.indexOf("vezeeta-whatsapp-section") !== -1, "documentHtml must include vezeeta-whatsapp-section");

@@ -317,7 +317,7 @@
         <div class="ada-step-header">
           <div class="ada-step-badge">
             <span class="ada-badge-icon">⚡</span>
-            <span>${isEn ? "Ada Health™ Rapid Sign-up" : "تسجيل سريع مبسط — معيار Ada Health"}</span>
+            <span>${isEn ? "HealthVibe Rapid Sign-up" : "تسجيل سريع مبسط — معيار HealthVibe"}</span>
           </div>
           <h3 class="ada-step-heading">${isEn ? "Create Patient Account" : "إنشاء حساب مريض جديد"}</h3>
           <p class="ada-step-subheading">
@@ -418,7 +418,7 @@
           </div>
           <h3 class="ada-step-heading">${isEn ? "Demographics & Body Baseline" : "البيانات الشخصية وقياسات الجسم"}</h3>
           <p class="ada-step-subheading">
-            ${isEn ? "This enables Ada Health AI to calibrate clinical reference ranges for spirometry & vitals." : "تساعد هذه القياسات محرك الذكاء الاصطناعي على ضبط النطاقات السريرية المرجعية للتنفس ومؤشراتك الحيوية."}
+            ${isEn ? "This enables HealthVibe AI to calibrate clinical reference ranges for spirometry & vitals." : "تساعد هذه القياسات محرك الذكاء الاصطناعي على ضبط النطاقات السريرية المرجعية للتنفس ومؤشراتك الحيوية."}
           </p>
         </div>
 
@@ -691,7 +691,7 @@
               <span>Health Vibe AI</span>
             </div>
             <div class="ada-benchmark-pill">
-              <span>⭐ Ada Health™ Onboarding Protocol</span>
+              <span>⭐ HealthVibe Onboarding Protocol</span>
             </div>
           </div>
 

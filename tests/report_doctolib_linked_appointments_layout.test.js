@@ -61,8 +61,8 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #105: Doctolib™ Care Journey & Linked Clinic Appointments — Layout Tests ");
-console.log(" Benchmark: Doctolib | Priority: P1 Highest MVP | Node v8.11.1");
+console.log(" Suite #105: HealthVibe Care Journey & Linked Clinic Appointments — Layout Tests ");
+console.log(" Benchmark: HealthVibe | Priority: P1 Highest MVP | Node v8.11.1");
 console.log("===============================================================================\n");
 
 var mockCertifiedAppointmentData = {
@@ -92,7 +92,7 @@ var mockCertifiedAppointmentData = {
 };
 
 // DOC-APT-01: ReportsUI exports all required Doctolib Linked Appointments layout and formatting methods
-runTest("DOC-APT-01", "ReportsUI exports all required Doctolib Linked Appointments layout and formatting methods", function () {
+runTest("DOC-APT-01", "ReportsUI exports all required HealthVibe Linked Appointments layout and formatting methods", function () {
   assert.strictEqual(typeof reportsUI.sanitizeDoctolibAppointmentsText, "function", "sanitizeDoctolibAppointmentsText must be exported");
   assert.strictEqual(typeof reportsUI.formatDoctolibLinkedAppointmentsData, "function", "formatDoctolibLinkedAppointmentsData must be exported");
   assert.strictEqual(typeof reportsUI.renderDoctolibLinkedAppointmentsSection, "function", "renderDoctolibLinkedAppointmentsSection must be exported");
@@ -101,14 +101,14 @@ runTest("DOC-APT-01", "ReportsUI exports all required Doctolib Linked Appointmen
 });
 
 // DOC-APT-02: Renders container (.doctolib-appointments-section) with Doctolib brand gradient, logo badge, and Care Journey pill
-runTest("DOC-APT-02", "Renders container (.doctolib-appointments-section) with Doctolib brand gradient, logo badge, and Care Journey pill", function () {
+runTest("DOC-APT-02", "Renders container (.doctolib-appointments-section) with HealthVibe brand gradient, logo badge, and Care Journey pill", function () {
   var html = reportsUI.renderDoctolibLinkedAppointmentsSection(mockCertifiedAppointmentData, { isEn: false });
 
   assert.ok(html.indexOf("doctolib-appointments-section") !== -1, "Must contain root section container");
   assert.ok(html.indexOf("doctolib-appointments-hero") !== -1, "Must contain hero banner");
-  assert.ok(html.indexOf("doctolib-logo-badge") !== -1, "Must contain Doctolib logo badge");
+  assert.ok(html.indexOf("doctolib-logo-badge") !== -1, "Must contain HealthVibe logo badge");
   assert.ok(html.indexOf("doctolib-care-journey-badge") !== -1, "Must contain Care Journey badge");
-  assert.ok(html.indexOf("Doctolib Mon Parcours de Soins") !== -1, "Must display Doctolib care pathway text");
+  assert.ok(html.indexOf("HealthVibe Mon Parcours de Soins") !== -1, "Must display HealthVibe care pathway text");
 });
 
 // DOC-APT-03: Renders 4-phase Care Journey Stepper with active progress indicators

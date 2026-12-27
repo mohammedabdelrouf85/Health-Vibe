@@ -89,7 +89,7 @@ var sampleCase = {
 };
 
 console.log("\n===============================================================================");
-console.log(" Propeller Health™ Vitals Trend — QA & Rendering Tests (14 Tests) ");
+console.log(" HealthVibe Vitals Trend — QA & Rendering Tests (14 Tests) ");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;

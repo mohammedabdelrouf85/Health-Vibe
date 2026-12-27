@@ -21,7 +21,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18n = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  Docus AI Reviewing Doctor Bilingual Rendering & BiDi Protection Tests');
+console.log('  HealthVibe Reviewing Doctor Bilingual Rendering & BiDi Protection Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -125,8 +125,8 @@ runTest('Official SVG digital stamp displays localized ribbon ("اعتماد ط�
 
   assert(stampAr.indexOf('اعتماد طبي موثق') !== -1, 'Arabic stamp must have Arabic ribbon text');
   assert(stampEn.indexOf('VERIFIED REVIEW') !== -1, 'English stamp must have English ribbon text');
-  assert(stampAr.indexOf('DOCUS AI • CERTIFIED') !== -1, 'Stamp must preserve platform brand');
-  assert(stampEn.indexOf('DOCUS AI • CERTIFIED') !== -1, 'Stamp must preserve platform brand');
+  assert(stampAr.indexOf('HEALTHVIBE • CLINICAL') !== -1, 'Stamp must preserve platform brand');
+  assert(stampEn.indexOf('HEALTHVIBE • CLINICAL') !== -1, 'Stamp must preserve platform brand');
 });
 
 // Test 6: Doctor monogram initial extraction extracts Arabic initials for Arabic names and Latin for English
@@ -143,8 +143,8 @@ runTest('Governance and compliance disclaimer renders in proper language without
   const htmlAr = reportsUI.renderDocusDoctorReviewerBlock(sampleRecord, { language: 'ar' });
   const htmlEn = reportsUI.renderDocusDoctorReviewerBlock(sampleEnRecord, { language: 'en' });
 
-  assert(htmlAr.indexOf('تمت مراجعة واعتماد هذا السجل الطبي بدقة') !== -1, 'Must contain Arabic governance note');
-  assert(htmlEn.indexOf('This medical record has been independently evaluated and certified') !== -1, 'Must contain English governance note');
+  assert(htmlAr.indexOf('بيانات الطبيب كما هي مسجلة') !== -1, 'Must contain Arabic governance note');
+  assert(htmlEn.indexOf('Doctor details as recorded in this report') !== -1, 'Must contain English governance note');
 });
 
 // Test 8: Dynamic language switcher integration

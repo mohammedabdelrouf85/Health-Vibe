@@ -105,12 +105,12 @@ function runTest(id, title, testFn) {
 }
 
 console.log("===============================================================================");
-console.log(" Teladoc Health™ Chronic & Surgical History — Bilingual & Typographic Tests");
-console.log(" Benchmark: Teladoc Health | Priority: P1 MVP Product/Frontend | Node v8.11.1 ES5");
+console.log(" HealthVibe Chronic & Surgical History — Bilingual & Typographic Tests");
+console.log(" Benchmark: HealthVibe | Priority: P1 MVP Product/Frontend | Node v8.11.1 ES5");
 console.log("===============================================================================\n");
 
 // TELADOC-BI-01: Arabic Medical Terminology
-runTest('TELADOC-BI-01', 'Arabic clinical and surgical terminology conforms to Teladoc Whole-Person Care standard', function () {
+runTest('TELADOC-BI-01', 'Arabic clinical and surgical terminology conforms to HealthVibe Whole-Person Care standard', function () {
   var htmlAr = reportsUI.renderTeladocHistorySection(sampleBilingualRecord, false);
 
   assert.ok(htmlAr.indexOf('سجل الأمراض المزمنة والعمليات الجراحية السابقة') !== -1, 'Must include Arabic section header');
@@ -124,10 +124,10 @@ runTest('TELADOC-BI-01', 'Arabic clinical and surgical terminology conforms to T
 });
 
 // TELADOC-BI-02: English Medical Terminology
-runTest('TELADOC-BI-02', 'English clinical and surgical terminology conforms to Teladoc standard', function () {
+runTest('TELADOC-BI-02', 'English clinical and surgical terminology conforms to HealthVibe standard', function () {
   var htmlEn = reportsUI.renderTeladocHistorySection(sampleBilingualRecord, true);
 
-  assert.ok(htmlEn.indexOf('Teladoc Health™ Chronic Conditions & Surgical History Ledger') !== -1, 'Must include English title');
+  assert.ok(htmlEn.indexOf('HealthVibe Chronic Conditions & Surgical History Ledger') !== -1, 'Must include English title');
   assert.ok(htmlEn.indexOf('Documented Chronic Conditions') !== -1, 'Must include English conditions heading');
   assert.ok(htmlEn.indexOf('Prior Surgical History') !== -1, 'Must include English surgeries heading');
   assert.ok(htmlEn.indexOf('Clinically Controlled') !== -1, 'Must include English controlled status');
@@ -203,7 +203,7 @@ runTest('TELADOC-BI-08', 'BiDi isolation protects mixed medical codes and percen
 });
 
 // TELADOC-BI-09: 100% Translation Key Parity in app/i18n.js
-runTest('TELADOC-BI-09', 'Translation key parity exists between Arabic and English catalogs for Teladoc Health', function () {
+runTest('TELADOC-BI-09', 'Translation key parity exists between Arabic and English catalogs for HealthVibe', function () {
   var teladocKeys = [
     'teladocHistoryTitle',
     'teladocHistorySubtitle',
@@ -265,7 +265,7 @@ runTest('TELADOC-BI-11', 'Backend standalone HTML compilation maintains bilingua
   assert.ok(backendHtmlAr.indexOf('teladoc-history-ar') !== -1, 'Backend AR must include teladoc-history-ar');
   assert.ok(backendHtmlEn.indexOf('teladoc-history-en') !== -1, 'Backend EN must include teladoc-history-en');
   assert.ok(backendHtmlAr.indexOf('سجل الأمراض المزمنة والعمليات الجراحية السابقة') !== -1, 'Backend AR must include Arabic title');
-  assert.ok(backendHtmlEn.indexOf('Teladoc Health™ Chronic Conditions & Surgical History Ledger') !== -1, 'Backend EN must include English title');
+  assert.ok(backendHtmlEn.indexOf('HealthVibe Chronic Conditions & Surgical History Ledger') !== -1, 'Backend EN must include English title');
 });
 
 // TELADOC-BI-12: Full Cross-Platform Typographic Integrity

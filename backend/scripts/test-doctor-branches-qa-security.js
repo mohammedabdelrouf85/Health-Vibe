@@ -22,11 +22,11 @@ var assert = require('assert');
 var path = require('path');
 var fs = require('fs');
 
-var doctorBranchesService = require('../doctor-branches-service');
+var doctorBranchesService = require('../../tests/fixtures/doctor-demo-data').withDemoBranches(require('../doctor-branches-service'));
 
 console.log('================================================================================');
 console.log('🛡️ HEALTH VIBE AI: DOCTOR MULTI-BRANCH QA & SECURITY TEST SUITE');
-console.log('   Vezeeta Benchmark | Patient Data Segregation & Permission Isolation');
+console.log('   HealthVibe Benchmark | Patient Data Segregation & Permission Isolation');
 console.log('================================================================================\n');
 
 var testsPassed = 0;
@@ -515,9 +515,8 @@ runTest('Clinical Directives & Recommendations Bilingual Integrity (dir="auto", 
     branchId,
     'appt_cairo_101'
   );
-  assert.strictEqual(remRes.success, true);
-  assert.strictEqual(remRes.channel, 'whatsapp');
-  assert.ok(remRes.phone);
+  assert.strictEqual(remRes.success, false, 'Not reported as sent: no messaging provider is connected');
+  assert.strictEqual(remRes.delivered, false);
 
   // 3. Doctor enters English clinical directives
   var englishDirectives = "Prescribed inhaled corticosteroid regimen BID. Fast 8 hours prior to fasting lipid profile test in 2 weeks.";

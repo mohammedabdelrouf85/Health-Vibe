@@ -191,7 +191,7 @@ async function runTests() {
 
   // --- SECTION 1: DOCTOR SERVICE TAXONOMY & VALIDATION ---
 
-  test("DoctorService includes all 5 K Health Rejection Categories and 6 Re-entry Fields", () => {
+  test("DoctorService includes all 5 HealthVibe Rejection Categories and 6 Re-entry Fields", () => {
     assert.strictEqual(DoctorService.REJECTION_REENTRY_CATEGORIES.length, 5);
     assert(DoctorService.REJECTION_REENTRY_CATEGORIES.includes("INCOMPLETE_MEASUREMENTS"));
     assert(DoctorService.REJECTION_REENTRY_CATEGORIES.includes("CONTRADICTORY_VITALS"));
@@ -260,7 +260,7 @@ async function runTests() {
 
   // --- SECTION 2: UI MODAL HTML RENDERING & K HEALTH PROTOCOL ---
 
-  test("renderRejectReentryModalHtml generates complete responsive K Health intake modal", () => {
+  test("renderRejectReentryModalHtml generates complete responsive HealthVibe intake modal", () => {
     const testCase = {
       id: "CASE-REJECT-UI",
       patientName: "منى الشاذلي",
@@ -270,7 +270,7 @@ async function runTests() {
 
     const modalHtmlAr = DoctorUI.renderRejectReentryModalHtml(testCase, false);
     assert(modalHtmlAr.includes("doctorRejectReentryModal"), "Must include modal container ID");
-    assert(modalHtmlAr.includes("K Health Intake Protocol"), "Must include K Health protocol banner");
+    assert(modalHtmlAr.includes("HealthVibe Intake Protocol"), "Must include HealthVibe protocol banner");
     assert(modalHtmlAr.includes("modeCard_reentry"), "Must include reentry mode card");
     assert(modalHtmlAr.includes("modeCard_definitive"), "Must include definitive rejection mode card");
     assert(modalHtmlAr.includes("reentryFieldsSection"), "Must include required fields checklist section");
@@ -407,7 +407,7 @@ async function runTests() {
 
     const bannerAr = DoctorUI.renderReentryStatusAlertBanner(flaggedCase, false);
     assert(bannerAr.includes("doctor-reentry-alert-card"), "Must render alert card");
-    assert(bannerAr.includes("K Health"));
+    assert(bannerAr.includes("HealthVibe"));
     assert(bannerAr.includes("SpO2"));
     assert(bannerAr.includes("SpO2 sensor slipped"));
 

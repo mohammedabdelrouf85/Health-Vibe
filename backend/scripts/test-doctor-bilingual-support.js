@@ -37,12 +37,12 @@ runTest('Digital Signature SVG Bilingual Rendering & Styles', () => {
   // English Calligraphy
   const svgEn = DoctorUI.generateDigitalSignatureSvg('Dr. John Doe', true, { style: 'calligraphy' });
   assert(svgEn.includes('aria-label="Digital Signature of Dr. John Doe"'), 'Must have English aria-label');
-  assert(svgEn.includes('SECURE DIGITAL SIGNATURE • VERIFIED'), 'Must have English security micro-label');
+  assert(svgEn.includes('ELECTRONIC SIGNATURE'), 'Must have English security micro-label');
 
   // Arabic Calligraphy
   const svgAr = DoctorUI.generateDigitalSignatureSvg('د. طارق المنصور', false, { style: 'calligraphy' });
   assert(svgAr.includes('aria-label="التوقيع الرقمي للطبيب د. طارق المنصور"'), 'Must have Arabic aria-label');
-  assert(svgAr.includes('توقيع رقمي مشفر • معتمد رسمياً'), 'Must have Arabic security micro-label');
+  assert(svgAr.includes('توقيع إلكتروني'), 'Must have Arabic security micro-label');
 
   // Classic & Executive styles
   const svgClassic = DoctorUI.generateDigitalSignatureSvg('Dr. Sarah', true, { style: 'classic' });
@@ -80,7 +80,8 @@ runTest('Patient PDF Footer Station LTR/RTL Direction & Bilingual Badges', () =>
     name: 'Dr. Mona Fikry',
     specialty: 'Chest Diseases & Allergies',
     licenseNumber: 'EGY-MED-55112',
-    clinic: 'Health Vibe Chest Center'
+    clinic: 'Health Vibe Chest Center',
+    isVerified: true
   };
   const mockCase = {
     id: 'case-bi-101',

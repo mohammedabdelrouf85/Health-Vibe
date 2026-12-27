@@ -598,7 +598,7 @@ const personas = {
 
   // Verify critical rules criteria:
   // 1. Blocks suspended accounts via isAuthenticated()
-  assert.ok(rulesContent.includes('!isSuspended()'), 'Rules require !isSuspended()');
+  assert.ok(rulesContent.includes('!flagsSuspended(account)'), 'Rules require an account that is not suspended');
   // 2. Patient self-access
   assert.ok(rulesContent.includes('data.patientId == request.auth.uid'), 'Rules enforce patientId == request.auth.uid');
   // 3. Doctor linked assignment check

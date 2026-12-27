@@ -129,12 +129,12 @@ function runTest(testId, description, fn) {
 }
 
 console.log("===============================================================================");
-console.log(" Suite #94: One Medical™ Full History Export — QA & Cross-Platform Rendering ");
-console.log(" Benchmark: One Medical | Priority: P2 High Priority QA/Medical | Node v8.11.1");
+console.log(" Suite #94: HealthVibe Full History Export — QA & Cross-Platform Rendering ");
+console.log(" Benchmark: HealthVibe | Priority: P2 High Priority QA/Medical | Node v8.11.1");
 console.log("===============================================================================\n");
 
 // ONEMED-EXP-QA-01: Mandatory fields completeness audit
-runTest("ONEMED-EXP-QA-01", "Mandatory fields completeness audit achieves 100% score on certified One Medical full history export dossier", function () {
+runTest("ONEMED-EXP-QA-01", "Mandatory fields completeness audit achieves 100% score on certified HealthVibe full history export dossier", function () {
   var html = reportsUI.renderOneMedicalFullHistoryExport(mockPatientDossier, { isEn: false });
   var validation = reportsUI.validateOneMedicalFullHistoryExport(html);
 
@@ -456,12 +456,12 @@ runTest("ONEMED-EXP-QA-12", "Zero-PHI leakage audit for technical support role e
 });
 
 // ONEMED-EXP-QA-13: High-contrast WCAG AA / AAA accessibility verification
-runTest("ONEMED-EXP-QA-13", "High-contrast WCAG AA / AAA accessibility verification for One Medical brand colors (#0f766e, #115e59), alerts, intake badges, and transfer seals", function () {
+runTest("ONEMED-EXP-QA-13", "High-contrast WCAG AA / AAA accessibility verification for HealthVibe brand colors (#0f766e, #115e59), alerts, intake badges, and transfer seals", function () {
   var cssPath = path.join(__dirname, "../app/styles.css");
   var cssContent = fs.readFileSync(cssPath, "utf8");
 
   // One Medical brand colors (#0f766e, #115e59) in styles.css
-  assert.ok(cssContent.indexOf("#0f766e") !== -1 || cssContent.indexOf("#00473e") !== -1, "CSS must define One Medical emerald teal brand colors");
+  assert.ok(cssContent.indexOf("#0f766e") !== -1 || cssContent.indexOf("#00473e") !== -1, "CSS must define HealthVibe emerald teal brand colors");
   assert.ok(cssContent.indexOf(".onemedical-full-history-export") !== -1, "CSS must define .onemedical-full-history-export");
   assert.ok(cssContent.indexOf(".onemedical-export-cta-btn") !== -1, "CSS must define .onemedical-export-cta-btn");
   assert.ok(cssContent.indexOf(".onemedical-hospital-transfer-notice") !== -1, "CSS must define .onemedical-hospital-transfer-notice");
@@ -520,7 +520,7 @@ runTest("ONEMED-EXP-QA-14", "Full system parity across reports-ui.js, report-gen
   var screenPath = path.join(__dirname, "../mobile/lib/ui/screens/report_detail_screen.dart");
   if (fs.existsSync(screenPath)) {
     var screenContent = fs.readFileSync(screenPath, "utf8");
-    assert.ok(screenContent.indexOf("onemedical_full_history_export_badge") !== -1 || screenContent.indexOf("onemedical") !== -1, "Report detail screen must reference One Medical");
+    assert.ok(screenContent.indexOf("onemedical_full_history_export_badge") !== -1 || screenContent.indexOf("onemedical") !== -1, "Report detail screen must reference HealthVibe");
   }
 });
 

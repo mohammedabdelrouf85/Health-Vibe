@@ -11,7 +11,7 @@ var assert = require("assert");
 var ReportGenerationService = require("../backend/report-generation-service.js");
 
 console.log("\n===============================================================================");
-console.log("  Ada Health Clinical Report Backend Generation & Dual-Table Linking Test Suite");
+console.log("  HealthVibe Clinical Report Backend Generation & Dual-Table Linking Test Suite");
 console.log("===============================================================================\n");
 
 var testsPassed = 0;
@@ -55,11 +55,10 @@ runTest(2, "Generates report with authoritative platform branding, vector SVG lo
   assert.ok(res.success, "Generation must succeed");
   var r = res.report;
 
-  assert.equal(r.branding.platformName, "HealthVibe AI™", "Platform name must be HealthVibe AI™");
-  assert.ok(r.branding.tagline.indexOf("Respiratory Intelligence") !== -1, "Tagline must cite respiratory intelligence");
-  assert.ok(r.branding.governanceStandard.indexOf("Ada Health Clinical Standard") !== -1, "Must cite Ada Health Standard");
-  assert.ok(r.branding.governanceStandard.indexOf("ISO 13485") !== -1, "Must cite ISO 13485");
-  assert.ok(r.branding.governanceStandard.indexOf("HIPAA") !== -1, "Must cite HIPAA compliance");
+  assert.equal(r.branding.platformName, "HealthVibe AI", "Platform name must be HealthVibe AI™");
+  assert.ok(r.branding.tagline.indexOf("Clinical decision support") !== -1, "Tagline must say it supports doctors");
+  assert.ok(r.branding.governanceStandard.indexOf("HealthVibe clinical report") !== -1, "Must cite HealthVibe Standard");
+  assert.ok(r.branding.governanceStandard.indexOf("HIPAA") === -1, "Must not claim HIPAA compliance");
   assert.equal(r.branding.hasVectorLogo, true, "Must have vector SVG logo flag");
   assert.ok(r.documentHtml.indexOf("report-brand-svg-logo") !== -1, "Generated document HTML must embed vector logo SVG");
 });

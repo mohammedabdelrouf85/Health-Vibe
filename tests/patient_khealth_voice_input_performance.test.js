@@ -155,7 +155,7 @@ runTest("KH-VOI-PRF-12: Continuous stress load test (500 full render + audit cyc
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  K Health Voice Input Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
+console.log("  HealthVibe Voice Input Performance Tests Completed: " + passedCount + " / " + totalCount + " passed.");
 console.log("===============================================================================\n");
 
 if (passedCount !== totalCount) {

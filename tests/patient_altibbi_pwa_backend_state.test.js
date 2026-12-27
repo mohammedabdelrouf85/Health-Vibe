@@ -407,7 +407,7 @@ runTest("ALTI-STA-14: Zero-PHI shielding for Technical Support role ([REDACTED -
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi PWA Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe PWA Backend State Tests Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

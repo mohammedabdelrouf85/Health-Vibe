@@ -108,7 +108,7 @@ runTest("ALTI-TIP-UQA-08: 16-scenario matrix (2 Languages x 8 Medical Terms)", f
 });
 
 console.log("\n-------------------------------------------------------------------------------");
-console.log("  Altibbi Medical Tooltips Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
+console.log("  HealthVibe Medical Tooltips Usability & A11y QA Completed: " + passCount + " / " + (passCount + failCount) + " passed.");
 console.log("===============================================================================\n");
 
 if (failCount > 0) {

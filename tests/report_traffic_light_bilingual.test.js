@@ -21,7 +21,7 @@ const reportsUI = require('../app/modules/reports/reports-ui');
 const i18n = require('../app/i18n');
 
 console.log('\n===============================================================================');
-console.log('  Ada Health Traffic-Light Risk Badge: Bilingual & BiDi Rendering Tests');
+console.log('  HealthVibe Traffic-Light Risk Badge: Bilingual & BiDi Rendering Tests');
 console.log('===============================================================================\n');
 
 let passedTests = 0;
@@ -98,12 +98,12 @@ runTest('Compact pill variant renders .risk-pill-ar (dir="rtl") vs .risk-pill-en
 });
 
 // Test 6: Localized protocol ribbon displays Ada Health Arabic vs English text
-runTest('Localized protocol ribbon displays Ada Health Arabic vs English text correctly', function () {
+runTest('Localized protocol ribbon displays HealthVibe Arabic vs English text correctly', function () {
   const htmlAr = reportsUI.renderTrafficLightRiskBadge('medium', { language: 'ar' });
-  assert(htmlAr.indexOf('بروتوكول فرز آدا هيلث (Ada Health)') !== -1);
+  assert(htmlAr.indexOf('بروتوكول فرز آدا هيلث (HealthVibe)') !== -1);
 
   const htmlEn = reportsUI.renderTrafficLightRiskBadge('medium', { language: 'en' });
-  assert(htmlEn.indexOf('Ada Health Triage Protocol') !== -1);
+  assert(htmlEn.indexOf('HealthVibe Triage Protocol') !== -1);
 });
 
 // Test 7: Triage headings and clinical guidance render proper localized text without corruption
