@@ -41,7 +41,7 @@
           <textarea id="doctorMedicationsInput" rows="2" dir="auto" ${off}>${esc(medications)}</textarea>
           <label for="doctorRecommendationsInput">${t("التوصيات للمريض، كل توصية في سطر", "Recommendations for the patient, one per line")}</label>
           <div class="rw-tools" role="toolbar" aria-label="${t("أدوات التوصيات", "Recommendation tools")}">
-            <button type="button" class="soft-button" data-rw="dir-rtl" ${off}>عربي</button>
+            <button type="button" class="soft-button" data-rw="dir-rtl" ${off}>${t("عربي", "Arabic")}</button>
             <button type="button" class="soft-button" data-rw="dir-ltr" ${off}>English</button>
             <button type="button" class="soft-button" data-rw="number" ${off}>${t("ترقيم", "Number")}</button>
             <button type="button" class="soft-button" data-rw="template" ${off}>${t("أضف المسودة المقترحة", "Insert suggested draft")}</button>

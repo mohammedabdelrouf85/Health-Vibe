@@ -159,8 +159,7 @@ body .sidebar .account-card { flex: none; margin: 6px 0 0; padding: 9px 12px; bo
 body .sidebar .sidebar-account-actions { flex: none; margin: 8px 0 0; gap: 8px; }
 body .sidebar .sidebar-account-actions button { min-height: 40px; height: 40px; margin: 0; }
 body .sidebar .sidebar-delete-btn { flex: none; height: 48px; min-height: 48px; margin: 4px 0 0; padding: 0 12px; }
-html[dir=ltr] .sidebar .sidebar-delete-btn { margin-left: 56px; width: calc(100% - 56px); }
-html[dir=rtl] .sidebar .sidebar-delete-btn { margin-right: 104px; width: calc(100% - 104px); }
+body .sidebar .sidebar-delete-btn { align-self: center; justify-content: center; width: fit-content; }
 #hvNet { position: fixed; z-index: 900; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; border-radius: 20px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); font-size: 13px; font-weight: 600; pointer-events: none; }
 #hvNet i { width: 10px; height: 10px; border-radius: 50%; background: #c81e3a; }
 #hvNet.on i { background: #13b886; }

@@ -136,7 +136,7 @@
       },
       en: {
         deckSubtitle: "Executive Presentation",
-        langToggleBtn: "العربية",
+        langToggleBtn: "Arabic",
         fullscreenBtn: "⛶ Fullscreen",
         clinicPortalBtn: "🏥 Clinic Portal",
         slideLabel: "Slide",
@@ -443,8 +443,8 @@
       const langBtn = document.getElementById("btnLangToggle");
       if (langBtn) {
         langBtn.textContent = t.langToggleBtn;
-        langBtn.title = lang === "ar" ? "Switch to English presentation" : "التبديل إلى العرض باللغة العربية";
-        langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English presentation" : "التبديل إلى العرض باللغة العربية");
+        langBtn.title = lang === "ar" ? "Switch to English presentation" : "Switch to Arabic presentation";
+        langBtn.setAttribute("aria-label", lang === "ar" ? "Switch to English presentation" : "Switch to Arabic presentation");
       }
 
       const portalBtn = document.getElementById("headerClinicPortal");

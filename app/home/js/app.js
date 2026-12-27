@@ -20,7 +20,7 @@
 
   // ---- navigation --------------------------------------------------------
   function drawNav() {
-    const other = HV.lang === 'ar' ? 'English' : 'العربية', me = HV.data.me;
+    const other = HV.lang === 'ar' ? 'English' : 'Arabic', me = HV.data.me;
     $('#skip').textContent = L('Skip to content', 'انتقل إلى المحتوى');
     $('#nav').innerHTML = `<a class="logo" href="#home" aria-label="${L('Health Vibe, home', 'هيلث فايب، الرئيسية')}"><img src="img/logo-mark.webp" alt="" width="62" height="42"></a>
       <nav aria-label="${L('Main', 'القائمة الرئيسية')}">${HV.nav().map(x => `<a href="#${x[0]}">${x[1]}</a>`).join('')}<svg class="pulse" viewBox="0 0 90 18" aria-hidden="true"><path pathLength="1" d="M0 12h28l5-7 6 12 8-16 6 13 4-2h33"/></svg></nav>
@@ -376,17 +376,16 @@
       try { await job(); after(); } catch (e) { say(why(e), true); }
       b.disabled = false;
     };
-    // Administrators stay here for the dashboard; everyone else continues to their own workspace in the app.
+    // Every sign-in opens the app's Home, whatever screen was open before. Only a form started here continues.
     const inside = async () => {
       say(L('Signed in', 'تم الدخول'));
-      if (next) location.href = HV.app(next); else if (await HV.data.isAdmin()) location.hash = 'admin'; else location.href = HV.app();
+      try { sessionStorage.removeItem('hv_active_screen'); localStorage.removeItem('hv_active_screen'); } catch (e) { /* storage blocked */ }
+      location.href = HV.app(next || 'screen=patient');
     };
     // The app sends people here with the screen they wanted and, after a timeout, the reason they were signed out.
     let notice = '';
     try {
-      next = next || sessionStorage.getItem('hv_after_sign_in') || '';
       notice = sessionStorage.getItem('hv_sign_in_notice') || '';
-      sessionStorage.removeItem('hv_after_sign_in');
       sessionStorage.removeItem('hv_sign_in_notice');
     } catch (e) { /* storage blocked */ }
     if (notice) say(notice);

@@ -1661,12 +1661,12 @@ function applyLanguage(language) {
   allLangButtons.forEach((btn) => {
     const langLabel = btn.querySelector(".lang-label");
     if (langLabel) {
-      langLabel.textContent = language === "ar" ? "English" : "العربية";
+      langLabel.textContent = language === "ar" ? "English" : "Arabic";
     } else {
-      btn.textContent = language === "ar" ? "English" : "العربية";
+      btn.textContent = language === "ar" ? "English" : "Arabic";
     }
-    btn.title = language === "ar" ? "Switch to English" : "التبديل إلى اللغة العربية";
-    btn.setAttribute("aria-label", language === "ar" ? "Switch interface to English" : "تبديل الواجهة إلى العربية");
+    btn.title = language === "ar" ? "Switch to English" : "Switch to Arabic";
+    btn.setAttribute("aria-label", language === "ar" ? "Switch interface to English" : "Switch interface to Arabic");
   });
 
   // 8. Refresh theme UI labels with localized text
@@ -3473,7 +3473,7 @@ function renderSavedAccountsSwitcher() {
     item.innerHTML = `
       <span class="chip-avatar">${initial}</span>
       <span class="chip-info">
-        <strong>${roleIcon} ${displayName}</strong>
+        <strong data-person-name>${roleIcon} ${displayName}</strong>
         <span>${acc.email}</span>
       </span>
       <span class="chip-arrow">→</span>
@@ -6073,7 +6073,7 @@ function renderDoctorQueueItems(allCases) {
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px;">
         <div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
           ${demoTag}
-          <strong>${isEn ? (c.nameEn || c.patientNameEn || c.name || c.patientName) : (c.name || c.patientName || c.nameEn || c.patientNameEn)}</strong>
+          <strong data-person-name>${isEn ? (c.nameEn || c.patientNameEn || c.name || c.patientName) : (c.name || c.patientName || c.nameEn || c.patientNameEn)}</strong>
         </div>
         ${statusPillHtml}
       </div>
@@ -7775,8 +7775,6 @@ if (APP_ENV.isLocalhost && APP_ENV.allowDemoSeed) {
 /** Opens the sign-in page of the front site, which replaced the sign-in window here. */
 function goToSignIn(notice) {
   try {
-    const screen = new URLSearchParams(window.location.search).get("screen") || (initialHash.startsWith("#screen=") ? initialHash.slice(8) : "");
-    if (screen) sessionStorage.setItem("hv_after_sign_in", "screen=" + encodeURIComponent(screen));
     if (notice) sessionStorage.setItem("hv_sign_in_notice", notice);
   } catch (e) { /* storage blocked: the page still opens, without the message */ }
   window.location.replace("/home/#login");
@@ -9018,6 +9016,10 @@ function transitionToApp(user, options = {}) {
     let savedScreen = "";
     try {
       savedScreen = sessionStorage.getItem("hv_active_screen") || "";
+      // Before the session is known, a refresh shows the default screen and stores it. Go back to the one that
+      // was open, unless the person has already moved on.
+      if (bootSavedScreen && (!savedScreen || savedScreen === getRoleDefaultScreen(ROLES.PATIENT))) savedScreen = bootSavedScreen;
+      bootSavedScreen = "";
     } catch(e) {}
     const initialParams = new URLSearchParams(window.location.search);
     const urlScreen = initialParams.get("screen");
@@ -9035,6 +9037,12 @@ function transitionToApp(user, options = {}) {
       targetScreen = "complete-medical-profile";
     }
     showScreen(targetScreen);
+    // The address asked for a first screen only. Leaving it there would send every refresh back to that screen.
+    if (urlScreen && urlScreen !== "verify-report" && urlScreen !== "verify") {
+      initialParams.delete("screen");
+      const rest = initialParams.toString();
+      try { history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash); } catch (e) {}
+    }
   }
   applyLanguage(currentLanguage);
   dismissLoader();
@@ -12643,7 +12651,7 @@ async function renderAdminAccountsReportView(container, isEn, hasCaseData) {
                   const uName = u.name || u.displayName || u.email.split('@')[0];
                   return `
                     <tr style="border-bottom: 1px solid var(--line);">
-                      <td style="padding: 12px; font-weight: 600;">${uName}</td>
+                      <td data-person-name style="padding: 12px; font-weight: 600;">${uName}</td>
                       <td style="padding: 12px; font-family: monospace; color: var(--muted);">${u.email}</td>
                       <td style="padding: 12px;"><span class="pill info">${englishRoleLabels[u.role] || u.role || 'patient'}</span></td>
                       <td style="padding: 12px;"><span class="pill pending" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">غير مؤكد (Regular)</span></td>
@@ -12684,7 +12692,7 @@ async function renderAdminAccountsReportView(container, isEn, hasCaseData) {
                 const uName = u.name || u.displayName || u.email.split('@')[0];
                 return `
                   <tr style="border-bottom: 1px solid var(--line);">
-                    <td style="padding: 10px 12px; font-weight: 600;">${uName} ${isOwner ? '<span class="owner-badge">👑 Owner</span>' : ''}</td>
+                    <td style="padding: 10px 12px; font-weight: 600;" data-person-name>${uName} ${isOwner ? '<span class="owner-badge">👑 Owner</span>' : ''}</td>
                     <td style="padding: 10px 12px; font-family: monospace; color: var(--muted);">${u.email}</td>
                     <td style="padding: 10px 12px;"><span class="pill info">${englishRoleLabels[u.role] || u.role}</span></td>
                     <td style="padding: 10px 12px;">
@@ -13007,7 +13015,7 @@ async function renderReportScreen(targetCaseId = null) {
             </div>
             <div class="meta-row">
               <span class="label">${isEn ? "Patient Name" : "المريض"}</span>
-              <strong class="val">${caseData.name || caseData.patientName || user.displayName || user.email}</strong>
+              <strong data-person-name class="val">${caseData.name || caseData.patientName || user.displayName || user.email}</strong>
             </div>
             <div class="meta-row">
               <span class="label">${isEn ? "Recorded SpO2" : "نسبة الأكسجين"}</span>
@@ -13015,7 +13023,7 @@ async function renderReportScreen(targetCaseId = null) {
             </div>
             <div class="meta-row">
               <span class="label">${isEn ? "Reviewing Doctor" : "الطبيب المعالج"}</span>
-              <strong class="val">${caseData.assignedDoctorName || caseData.reviewedBy || (isEn ? "Assigned Pulmonologist" : "طبيب الرعاية المسند")}</strong>
+              <strong data-person-name class="val">${caseData.assignedDoctorName || caseData.reviewedBy || (isEn ? "Assigned Pulmonologist" : "طبيب الرعاية المسند")}</strong>
             </div>
             <div class="meta-row">
               <span class="label">${isEn ? "Submitted At" : "تاريخ الإرسال"}</span>
@@ -13400,7 +13408,7 @@ async function renderReportScreen(targetCaseId = null) {
         <div class="report-physician-meta-card" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px;">
           <div>
             <span style="font-size: 11px; color: var(--muted); display: block;">${isEn ? "Attending Physician" : "الطبيب المعتمد"}</span>
-            <strong style="font-size: 13.5px; color: var(--teal);">${doctorName}</strong>
+            <strong data-person-name style="font-size: 13.5px; color: var(--teal);">${doctorName}</strong>
             <small style="display: block; color: var(--muted); font-size: 10.5px; font-family: monospace;">${doctorLicense}</small>
           </div>
           <div>
@@ -13923,7 +13931,7 @@ async function renderReportScreen(targetCaseId = null) {
                 </div>
                 <div>
                   <div style="font-size: 12.5px; color: var(--muted);">${isEn ? "Electronically Certified & Signed by:" : "تم الاعتماد والتوقيع الإلكتروني السريري بواسطة:"}</div>
-                  <strong style="font-size: 16px; color: var(--ink); display: block; margin-top: 2px;">${doctorName}</strong>
+                  <strong data-person-name style="font-size: 16px; color: var(--ink); display: block; margin-top: 2px;">${doctorName}</strong>
                   <span style="font-size: 12px; color: var(--teal); font-weight: 600;">${doctorSpecialty} • ${doctorLicense}</span>
                   <div style="font-size: 11px; color: var(--muted); margin-top: 6px; font-family: monospace;">
                     Digital Hash: ${escapeHtml(caseData.signatureHash || missing)}
@@ -18634,7 +18642,7 @@ async function renderVerificationScreen() {
             <span class="pill ok" style="font-size: 13px; padding: 6px 14px;">Verified Doctor ✓</span>
           </div>
           <div class="summary-list" style="margin: 24px 0;">
-            <div><span>${isEn ? "Doctor Name" : "اسم الطبيب"}</span><strong>${userData.doctorAppName || userData.name || user.displayName || user.email}</strong></div>
+            <div><span>${isEn ? "Doctor Name" : "اسم الطبيب"}</span><strong data-person-name>${userData.doctorAppName || userData.name || user.displayName || user.email}</strong></div>
             <div><span>${isEn ? "Syndicate License #" : "رقم ترخيص النقابة"}</span><strong style="color: var(--teal);">${recordedClinicalText(userData.licenseNumber, isEn)}</strong></div>
             <div><span>${isEn ? "Specialty" : "التخصص الطبي"}</span><strong>${userData.specialty || (isEn ? "Pulmonology & Respiratory" : "أمراض الصدر والجهاز التنفسي")}</strong></div>
             <div><span>${isEn ? "Hospital / Clinic" : "الجهة الطبية"}</span><strong>${userData.clinic || (isEn ? "Kasr Al-Ainy Hospital" : "مستشفى القصر العيني التعليمي")}</strong></div>
@@ -18707,7 +18715,7 @@ async function renderVerificationScreen() {
           <div style="background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
             <h4 style="margin: 0 0 14px; font-size: 15px; color: var(--teal-2);">${isEn ? "Application Summary & Uploaded Credentials" : "ملخص بيانات الطلب والمستندات المرفقة"}</h4>
             <div class="summary-list">
-              <div><span>${isEn ? "Doctor Name" : "اسم الطبيب"}</span><strong>${userData.doctorAppName || user.displayName || user.email}</strong></div>
+              <div><span>${isEn ? "Doctor Name" : "اسم الطبيب"}</span><strong data-person-name>${userData.doctorAppName || user.displayName || user.email}</strong></div>
               <div><span>${isEn ? "Syndicate License #" : "رقم ترخيص النقابة"}</span><strong style="color: var(--teal); font-family: monospace;">${userData.licenseNumber || "--"}</strong></div>
               <div><span>${isEn ? "Specialty" : "التخصص الطبي"}</span><strong>${userData.specialty || "--"}</strong></div>
               <div><span>${isEn ? "Hospital / Clinic" : "الجهة الطبية"}</span><strong>${userData.clinic || "--"}</strong></div>
@@ -19060,7 +19068,7 @@ async function renderAdminApplications() {
         <div class="admin-app-card" style="margin-bottom: 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; transition: border-color 0.2s;">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h4 style="margin: 0; font-size: 17px; color: var(--ink);">${escapeHtmlAttr(app.name || app.displayName || 'طبيب')}</h4>
+              <h4 data-person-name style="margin: 0; font-size: 17px; color: var(--ink);">${escapeHtmlAttr(app.name || app.displayName || 'طبيب')}</h4>
               <div style="display: flex; gap: 10px; align-items: center; margin-top: 4px; font-size: 13px; color: var(--muted); flex-wrap: wrap;">
                 <span>📧 ${escapeHtmlAttr(app.email || '--')}</span> • <span>🏥 ${escapeHtmlAttr(app.clinic || '--')}</span>
               </div>
@@ -19897,7 +19905,7 @@ async function renderAdminUsageConversionAnalytics(serverAnalytics = null) {
       } else if (docs.length > 0) {
         docTbody.innerHTML = docs.map(d => `
           <tr>
-            <td><strong>${escapeHtml(d.doctorName)}</strong><small style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(d.clinicName)}</small></td>
+            <td><strong data-person-name>${escapeHtml(d.doctorName)}</strong><small style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(d.clinicName)}</small></td>
             <td>${d.reviewsCount}</td>
             <td><strong>${d.avgReviewDisplay || naText}</strong></td>
             <td>${d.convertedBookings}</td>
@@ -21639,7 +21647,7 @@ async function renderAdminUsers() {
 
         html += `
           <tr style="border-bottom: 1px solid var(--line); ${isUserSuspended ? 'background: rgba(239, 68, 68, 0.04);' : ''}">
-            <td style="padding: 12px 14px; font-weight: 600; color: var(--ink);">
+            <td data-person-name style="padding: 12px 14px; font-weight: 600; color: var(--ink);">
               ${userNameStr}
               ${isOwner ? `<span class="owner-badge" style="margin-inline-start: 6px;">👑 Owner</span>` : ''}
               ${isUserSuspended ? `<span style="margin-inline-start: 6px; font-size: 11px; color: #ef4444; font-weight: bold;">[BLOCKED]</span>` : ''}

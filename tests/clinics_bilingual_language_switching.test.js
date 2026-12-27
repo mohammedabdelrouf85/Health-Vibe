@@ -161,7 +161,7 @@ async function runBrowserTests() {
     assert.strictEqual(enLang, 'en', 'Document lang attribute should update to "en"');
     assert.strictEqual(enDir, 'ltr', 'Document dir attribute should update to "ltr"');
     assert.strictEqual(enBodyDir, 'ltr', 'Body dir attribute should update to "ltr"');
-    assert.strictEqual(enToggleText, 'عربي', 'Toggle button should now display "عربي"');
+    assert.strictEqual(enToggleText, 'Arabic', 'Toggle button should now display "Arabic"');
     assert.ok(enHeroHeadline.includes('AI-augmented'), 'Hero headline translated to English');
     assert.ok(enHeroEyebrow.includes('Smart Clinical Operating System'), 'Hero eyebrow translated to English');
     assert.ok(enSimCase1 === 'Critical', 'Priority example (no invented patient) translated to English');
@@ -170,7 +170,7 @@ async function runBrowserTests() {
     assert.ok(enCalcRev.includes('EGP'), 'Calculator revenue formatted with "EGP" in English');
     assert.strictEqual(enPilotCost, '100% Free Pilot Evaluation', 'Pilot badge translated to English');
     assert.ok(enPageTitle.includes('Health Vibe AI for Clinics'), 'Document title localized to English');
-    console.log('  ✓ Switched to English: lang="en", dir="ltr", button="عربي", copy fully translated.');
+    console.log('  ✓ Switched to English: lang="en", dir="ltr", button="Arabic", copy fully translated.');
 
     // Step 4c: Verify Mirroring & Zero Overflow in English (LTR)
     const enOverflow = await page.evaluate(() => {

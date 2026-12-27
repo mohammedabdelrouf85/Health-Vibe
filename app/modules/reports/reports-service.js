@@ -840,7 +840,7 @@
         📥 ${isEn ? "Download PDF" : "تنزيل PDF معتمد"}
       </button>
       <button type="button" class="btn-lang" onclick="window.openCertifiedReportLang ? window.openCertifiedReportLang('${isEn ? 'ar' : 'en'}') : window.location.search = '?lang=${isEn ? 'ar' : 'en'}'">
-        🌐 ${isEn ? "العربية" : "English"}
+        🌐 ${isEn ? "Arabic" : "English"}
       </button>
       <button type="button" class="btn-close" onclick="window.close()">
         ✖️ ${isEn ? "Close" : "إغلاق"}

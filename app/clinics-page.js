@@ -415,9 +415,9 @@
 
       const toggleBtn = document.getElementById("clinicLangToggle");
       if (toggleBtn) {
-        toggleBtn.textContent = isAr ? "EN" : "عربي";
-        toggleBtn.title = isAr ? "Switch to English" : "التبديل إلى اللغة العربية";
-        toggleBtn.setAttribute("aria-label", isAr ? "Switch language to English" : "تبديل اللغة إلى العربية");
+        toggleBtn.textContent = isAr ? "EN" : "Arabic";
+        toggleBtn.title = isAr ? "Switch to English" : "Switch to Arabic";
+        toggleBtn.setAttribute("aria-label", isAr ? "Switch language to English" : "Switch language to Arabic");
       }
 
       const dict = clinicTranslations[lang];

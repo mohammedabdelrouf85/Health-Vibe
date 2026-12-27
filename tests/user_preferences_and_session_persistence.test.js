@@ -219,6 +219,26 @@ async function runTest(name, fn) {
     assert.ok(stylesContent.includes('[data-density="spacious"]'), "styles.css must style [data-density='spacious']");
   });
 
+  // TEST 9: The language button writes hv_lang itself; moving between screens must not bring the old language back
+  await runTest("TEST 9: A screen checkpoint keeps the language and theme chosen last", () => {
+    const store = { hv_lang: "ar", hv_theme: "dark" };
+    const storage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
+    const element = () => ({ dataset: {}, classList: { add() {}, remove() {} } });
+    const document = { documentElement: element(), body: element(), addEventListener() {}, readyState: "complete" };
+    const window = { addEventListener() {} };
+    const source = fs.readFileSync(path.join(ROOT, "app", "user-preferences-service.js"), "utf8");
+    require("vm").runInNewContext(source, { window, document, localStorage: storage, sessionStorage: storage, setTimeout: () => 0, clearTimeout() {}, console });
+    const prefs = window.HVUserPreferences;
+    prefs.checkpointSession("screen-profile");
+    store.hv_lang = "en";
+    store.hv_theme = "light";
+    prefs.checkpointSession("screen-history");
+    assert.strictEqual(store.hv_lang, "en");
+    assert.strictEqual(store.hv_theme, "light");
+    assert.strictEqual(document.documentElement.dir, "ltr");
+    assert.strictEqual(document.documentElement.lang, "en");
+  });
+
   console.log("\n==================================================================");
   console.log(`🎉 ALL ${passedTests} USER PREFERENCES & SESSION TESTS PASSED!`);
   console.log("==================================================================");

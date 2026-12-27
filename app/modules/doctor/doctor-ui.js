@@ -3714,7 +3714,7 @@
             <div class="patient-strip-main">
               <span class="patient-avatar-mini" aria-hidden="true">👤</span>
               <div class="patient-strip-details">
-                <strong>${escapeHtml(patientName)}</strong>
+                <strong data-person-name>${escapeHtml(patientName)}</strong>
                 <span class="case-id-tag">#${shortId}</span>
               </div>
             </div>
@@ -4393,7 +4393,7 @@
             <div class="patient-strip-main">
               <span class="patient-avatar-mini" aria-hidden="true">👤</span>
               <div class="patient-strip-details">
-                <strong>${escapeHtml(patientName)}</strong>
+                <strong data-person-name>${escapeHtml(patientName)}</strong>
                 <span class="case-id-tag">#${shortId}</span>
               </div>
             </div>

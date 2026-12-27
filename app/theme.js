@@ -169,7 +169,42 @@
 
   var one = function (s) { return s.replace(/\s+/g, " ").trim(); };
   var NUM = /\d[\d,.]*|--/g;
+  var patterns = null;
   var templates = null; // English entries that contain numbers, keyed with the numbers taken out
+
+  // People's names typed in Arabic, shown in Latin letters on English pages. The stored name does not change.
+  var PEOPLE = "#userName, .family-chip-name, .family-member-name, .patient-name, .identity-name, .appt-patient-name, .doc-name-heading, [data-person-name]";
+  var KNOWN = {
+    "محمد": "Mohamed", "أحمد": "Ahmed", "احمد": "Ahmed", "محمود": "Mahmoud", "مصطفى": "Mostafa", "مصطفي": "Mostafa", "علي": "Ali", "على": "Ali", "عمر": "Omar", "عمرو": "Amr", "حسن": "Hassan", "حسين": "Hussein",
+    "إبراهيم": "Ibrahim", "ابراهيم": "Ibrahim", "يوسف": "Youssef", "خالد": "Khaled", "طارق": "Tarek", "كريم": "Karim", "سعيد": "Saeed", "سامي": "Samy", "سمير": "Samir", "رؤوف": "Raouf", "رءوف": "Raouf", "عبدالرؤوف": "Abdelraouf", "عبدالرءوف": "Abdelraouf",
+    "الرؤوف": "El-Raouf", "عبدالله": "Abdullah", "الله": "Allah", "عبدالرحمن": "Abdelrahman", "عبد": "Abdel", "أبو": "Abu", "ابو": "Abu", "أم": "Umm", "بن": "Bin", "إسلام": "Islam", "اسلام": "Islam", "إيمان": "Iman", "ايمان": "Iman", "فاطمة": "Fatma", "فاطمه": "Fatma",
+    "عائشة": "Aisha", "مريم": "Mariam", "منى": "Mona", "مني": "Mona", "نور": "Nour", "سارة": "Sara", "ساره": "Sara", "هدى": "Hoda", "ياسمين": "Yasmin", "آية": "Aya", "اية": "Aya", "هبة": "Heba", "دينا": "Dina", "رانيا": "Rania", "شيماء": "Shaimaa", "زينب": "Zeinab", "نورهان": "Nourhan",
+    "سيد": "Sayed", "السيد": "El-Sayed", "صلاح": "Salah", "عادل": "Adel", "جمال": "Gamal", "هشام": "Hesham", "وليد": "Walid", "ياسر": "Yasser", "أشرف": "Ashraf", "اشرف": "Ashraf", "شريف": "Sherif", "حمدي": "Hamdy", "فتحي": "Fathy", "مجدي": "Magdy", "أيمن": "Ayman", "ايمن": "Ayman", "زياد": "Ziad", "مازن": "Mazen", "آدم": "Adam", "ادم": "Adam", "د.": "Dr.", "دكتور": "Dr.", "دكتورة": "Dr."
+  };
+  var LETTERS = { "ا": "a", "أ": "a", "إ": "e", "آ": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "g", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "k", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "ة": "a", "و": "o", "ؤ": "o", "ي": "y", "ى": "a", "ئ": "e", "ء": "" };
+  function latinName(name) {
+    return name.replace(/[\u0600-\u06FF.]+/g, function (word) {
+      var plain = word.replace(/[\u064B-\u0652\u0640]/g, "");
+      if (KNOWN[plain]) return KNOWN[plain];
+      var el = /^ال(?=..)/.test(plain);
+      var out = (el ? plain.slice(2) : plain).split("").map(function (c) { return LETTERS[c] !== undefined ? LETTERS[c] : /[\u0600-\u06FF]/.test(c) ? "" : c; }).join("");
+      return (el ? "El-" : "") + out.charAt(0).toUpperCase() + out.slice(1);
+    });
+  }
+  var people = {}; // Arabic names met on this page -> Latin letters
+  function meet(name) {
+    var full = one(name);
+    if (!hasArabic.test(full) || people[full]) return;
+    people[full] = latinName(full);
+    var first = full.split(" ")[0];
+    if (first.length > 2 && !people[first]) people[first] = latinName(first);
+  }
+  function withPeople(text) {
+    Object.keys(people).sort(function (a, b) { return b.length - a.length; }).forEach(function (name) {
+      text = text.split(/([\u0600-\u06FF]+(?: [\u0600-\u06FF]+)*)/).map(function (part) { return part === name ? people[name] : part; }).join("");
+    });
+    return text;
+  }
 
   /** English for a whole Arabic label: exact, without its icon, with other numbers, or "label: value". */
   function toEnglish(key) {
@@ -191,6 +226,19 @@
         return hit.replace(NUM, function () { return nums[i++]; });
       }
     }
+    if (!patterns) {
+      patterns = (window.HV_EN_PATTERNS || []).map(function (p) {
+        var source = p[0].split("{}").map(function (x) { return x.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&"); }).join("(.+?)");
+        return [new RegExp("^" + source + "$"), p[1]];
+      });
+    }
+    for (var n = 0; n < patterns.length; n++) {
+      var found = patterns[n][0].exec(key);
+      if (found) {
+        var v = 1;
+        return patterns[n][1].replace(/\{\}/g, function () { var x = found[v++]; return toEnglish(x) || x; });
+      }
+    }
     var at = key.indexOf(": ");
     if (at > 0) {
       var label = en[key.slice(0, at + 1)] || en[key.slice(0, at)];
@@ -207,6 +255,7 @@
     if (lang === "en" && hasArabic.test(text)) {
       var en = toEnglish(key);
       if (en !== undefined) return text.replace(body, function () { return en; });
+      text = withPeople(text);
     }
     var m = PAIR.exec(text);
     var copy = m && one(m[2] || m[3]);
@@ -238,7 +287,8 @@
     }
     var was = seen.get(node);
     var from = was && was.to === node.data ? was.from : node.data;
-    var to = pick(from, lang);
+    if (arabicOnly && el.closest(PEOPLE)) meet(from);
+    var to = arabicOnly && /Avatar$/.test(el.id) ? latinName(from) : pick(from, lang);
     if (to === from && !was) return;
     var choice = el.closest(".choice");
     if (choice) choice.dataset.hvSource = one(from); // app.js stores this answer, not the translated label
@@ -285,7 +335,7 @@
     if (window.HV_EN || loading || pageLang() !== "en") return;
     loading = true;
     var s = document.createElement("script");
-    s.src = "./theme-en.js?v=1.0";
+    s.src = "./theme-en.js?v=1.2";
     s.onload = function () { walk(document.body, true); };
     s.onerror = function () { loading = false; };
     document.head.appendChild(s);

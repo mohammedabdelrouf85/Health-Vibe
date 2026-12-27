@@ -108,10 +108,27 @@
   }
 
   /**
+   * The language and theme buttons write their own keys. Those keys are what the person chose last on this
+   * device, so an older copy held in memory or on the server must never overwrite them.
+   */
+  function withDeviceChoices(prefs) {
+    const theme = safeStorageGet('hv_theme');
+    const language = safeStorageGet('hv_lang');
+    return {
+      ...prefs,
+      ...(theme ? { theme } : {}),
+      ...(language ? { language, direction: language === 'en' ? 'ltr' : 'rtl' } : {})
+    };
+  }
+
+  /**
    * Loads preferences from localStorage with fallback to defaults.
    */
   function loadLocalPreferences() {
-    if (memoryPrefs) return { ...memoryPrefs };
+    if (memoryPrefs) {
+      memoryPrefs = withDeviceChoices(memoryPrefs);
+      return { ...memoryPrefs };
+    }
 
     const raw = safeStorageGet(STORAGE_KEY);
     let parsed = {};
@@ -227,7 +244,7 @@
           if (res.ok) {
             const data = await res.json();
             if (data.preferences) {
-              memoryPrefs = { ...memoryPrefs, ...data.preferences };
+              memoryPrefs = withDeviceChoices({ ...memoryPrefs, ...data.preferences });
               safeStorageSet(STORAGE_KEY, JSON.stringify(memoryPrefs));
             }
           }
@@ -261,10 +278,10 @@
       if (data && data.preferences) {
         const local = loadLocalPreferences();
         // Server preferences take precedence for cross-device continuity
-        const merged = {
+        const merged = withDeviceChoices({
           ...local,
           ...data.preferences
-        };
+        });
         memoryPrefs = merged;
         safeStorageSet(STORAGE_KEY, JSON.stringify(merged));
         applyPreferencesToDOM(merged);
