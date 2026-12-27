@@ -294,6 +294,13 @@ async function run(name, fn) {
     await run("patients cannot modify privileged role fields", async () => {
       const patientDb = db(env, "patient-a", { email_verified: true, role: "patient", clinicId: "clinic-a" });
       await assertFails(patientDb.collection("users").doc("patient-a").update({ role: "clinic_admin" }));
+      // Doctor access rests on these account fields, so nobody may set them on their own account.
+      const approval = { role: "doctor", verifiedDoctor: true, doctorApplicationStatus: "approved" };
+      for (const [field, value] of Object.entries(approval)) {
+        await assertFails(patientDb.collection("users").doc("patient-a").update({ [field]: value }));
+        const fresh = db(env, `fresh-${field}`, { email_verified: true });
+        await assertFails(fresh.collection("users").doc(`fresh-${field}`).set({ name: "x", [field]: value }));
+      }
     });
 
     await run("clinic admins cannot modify role fields for users", async () => {

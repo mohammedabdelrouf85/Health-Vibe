@@ -25472,8 +25472,8 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
     const clinicName = window._patientClinicName || "";
 
     // حساب الأولوية المتوقعة باستخدام ملف الحدود الطبية الموحد
-    const _submitSpo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(oxygenLevel);
-    const priority = isCritical ? "urgent" : (_submitSpo2Class && _submitSpo2Class.isHigh ? "high" : "normal");
+    const submitOxygenAlert = window.HealthVibes?.ClinicalThresholds?.patientSpo2Alert(oxygenLevel);
+    const priority = isCritical ? "urgent" : (submitOxygenAlert === "moderate" ? "high" : "normal");
     const priorityAr = { urgent: "🚨 عاجل", high: "⚠️ عالية", normal: "✔️ عادية" };
     const smokingHistoryResult = buildSmokingHistory(smokingHistory).value;
     const smokingStatusLabel = { never: isEn ? "Never smoked" : "لم يدخن", current: isEn ? "Current smoker" : "مدخن حالياً", former: isEn ? "Former smoker" : "مدخن سابقاً", unknown: isEn ? "Not sure" : "غير معروف" }[smokingHistoryResult.cigaretteStatus];
