@@ -305,31 +305,31 @@ const ROLE_PERMISSIONS_MAP = {
 const ROLE_ALLOWED_SCREENS = {
   [ROLES.PATIENT]: [
     "patient", "consent", "profile", "assessment", "pending", "result",
-    "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify", "case-progress"
+    "history", "appointments", "feedback", "faq", "assistant", "report", "verify-report", "verify", "case-progress"
   ],
   [ROLES.DOCTOR_PENDING]: [
-    "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify", "case-progress"
+    "patient", "verification", "history", "appointments", "feedback", "faq", "report", "profile", "verify-report", "verify", "case-progress"
   ],
   [ROLES.DOCTOR]: [
-    "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "telehealth-governance"
+    "doctor", "verification", "history", "appointments", "feedback", "faq", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "telehealth-governance"
   ],
   [ROLES.DOCTOR_VERIFIED]: [
-    "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "telehealth-governance"
+    "doctor", "verification", "history", "appointments", "feedback", "faq", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "telehealth-governance"
   ],
   [ROLES.CLINIC_ADMIN]: [
-    "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "cloud-cost-monitoring", "dynamic-catalogs", "translation-quality", "pilot-feedback"
+    "profile", "history", "appointments", "feedback", "faq", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "cloud-cost-monitoring", "dynamic-catalogs", "translation-quality", "pilot-feedback"
   ],
   [ROLES.SUPPORT]: [
-    "profile", "kpi", "verify-report", "verify"
+    "profile", "kpi", "faq", "verify-report", "verify"
   ],
   [ROLES.CLINICAL_SAFETY_OFFICER]: [
     "patient", "consent", "profile", "assessment", "pending", "result",
-    "history", "appointments", "feedback", "assistant", "verification",
+    "history", "appointments", "feedback", "faq", "assistant", "verification",
     "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "cloud-cost-monitoring", "dynamic-catalogs", "translation-quality", "pilot-feedback"
   ],
   [ROLES.SUPER_ADMIN]: [
     "patient", "consent", "profile", "assessment", "pending", "result",
-    "history", "appointments", "feedback", "assistant", "verification",
+    "history", "appointments", "feedback", "faq", "assistant", "verification",
     "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "cloud-cost-monitoring", "dynamic-catalogs", "translation-quality", "pilot-feedback"
   ]
 };
@@ -1797,6 +1797,9 @@ function validateClientRuntimeConfig(config, firebaseClientConfig) {
   if (env === "production" && projectId !== productionProjectId) {
     throw new Error(`[Health Vibe] Production must use Firebase project ${productionProjectId}; got ${projectId}.`);
   }
+  if (env === "demo" && projectId === productionProjectId) {
+    throw new Error(`[Health Vibe] CRITICAL: Demo environment cannot connect to the production Firebase project (${productionProjectId}).`);
+  }
   if (env === "development" && projectId === productionProjectId && !emulatorsEnabled) {
     throw new Error("[Health Vibe] Development cannot use the production Firebase project unless emulators are enabled.");
   }
@@ -2444,8 +2447,8 @@ async function renderAdminBackupUI() {
   }
 }
 
-// Connect to Emulators if explicitly enabled in Development environment
-if (runtimeConfig.environment === "development" && runtimeConfig.emulators && runtimeConfig.emulators.enabled) {
+// Connect to Emulators if explicitly enabled in Development or Demo environment
+if ((runtimeConfig.environment === "development" || runtimeConfig.environment === "demo") && runtimeConfig.emulators && runtimeConfig.emulators.enabled) {
   try {
     const fsHost = runtimeConfig.emulators.firestoreHost || "localhost";
     const fsPort = runtimeConfig.emulators.firestorePort || 8080;
@@ -2478,7 +2481,8 @@ const API_BASE_URL = (runtimeConfig.apiBaseUrl || "").replace(/\/$/, "");
 const APP_ENV = {
   name: runtimeConfig.environment || "production",
   isLocalhost: ["localhost", "127.0.0.1", ""].includes(window.location.hostname),
-  allowDemoSeed: runtimeConfig.environment === "development" &&
+  allowDemoSeed: (runtimeConfig.environment === "development" || runtimeConfig.environment === "demo") &&
+    firebaseConfig.projectId !== "health-vibes-a4b3b" &&
     runtimeConfig.allowDemoSeed === true &&
     new URLSearchParams(window.location.search).get("seedDemo") === "true"
 };
@@ -2997,9 +3001,10 @@ async function getAllKnownAccounts() {
     console.warn("Firestore users query restricted:", e.message);
   }
 
-  // 4. Accounts in cases collection
+  // 4. Accounts in cases collection (capped at 50 reads)
   try {
-    const caseSnap = await db.collection("cases").get();
+    const casesRef = db.collection("cases");
+    const caseSnap = await (typeof casesRef.limit === "function" ? casesRef.limit(50) : casesRef).get();
     if (caseSnap && !caseSnap.empty) {
       caseSnap.docs.forEach(doc => {
         const d = doc.data();
@@ -3196,11 +3201,15 @@ async function getCases(options = {}) {
       // Rules cannot filter hidden drafts out of a query. Query published records explicitly.
       query = query.where("doctorApproved", "==", true);
     } else if (role !== ROLES.SUPER_ADMIN) return [];
-    const maxLimit = (options && options.limit) ? options.limit : 50;
+    const maxLimit = Math.min((options && options.limit) ? Number(options.limit) || 50 : 50, 50);
+    if (options && options.startAfterDoc && typeof query.startAfter === "function") {
+      query = query.startAfter(options.startAfterDoc);
+    }
     if (typeof query.limit === "function") {
       query = query.limit(maxLimit);
     }
     const snap = await query.get();
+    window._lastCasesPageDoc = snap.docs.length > 0 ? snap.docs[snap.docs.length - 1] : null;
     cases = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
     // Client-side sort by submittedAt or createdAt descending
@@ -6520,6 +6529,11 @@ function updateNavVisibility() {
       ? (el.classList.contains("nav-item") ? "flex" : "inline-flex")
       : "none";
   });
+
+  // Dynamically load role-specific admin/doctor/reports scripts ONLY after authenticated login
+  if (auth && auth.currentUser && window.LazyModuleLoader && typeof window.LazyModuleLoader.ensureRoleModules === "function") {
+    window.LazyModuleLoader.ensureRoleModules(roleForSales).catch(() => {});
+  }
   const siteBackBtn = document.getElementById("siteBackToAppBtn");
   if (siteBackBtn) {
     siteBackBtn.style.display = (auth && auth.currentUser) ? "inline-flex" : "none";
@@ -7909,7 +7923,10 @@ async function verifySingleSnapshotUI(backupId) {
         }).then(r => r.json()));
 
     if (res && res.success) {
-      alert(`✅ فحص سلامة النسخة سليم 100%:\nمعرف النسخة: ${res.backupId}\nالبصمة الرقمية: ${res.checksumSha256 || 'مطابقة'}\nالتشفير: AES-256-GCM سليم وموثق\nزمن الاستعادة المقدر: أقل من 15 دقيقة (SLA < 1h)`);
+      const integrityLabel = res.valid === true
+      ? "مطابقة"
+      : (res.valid === false ? "غير مطابقة" : "غير متاح");
+    alert(`نتيجة فحص سلامة النسخة:\nمعرف النسخة: ${res.backupId || 'غير متاح'}\nالبصمة الرقمية: ${res.checksumSha256 || 'غير متاح'}\nحالة التطابق: ${integrityLabel}\nالتشفير: ${res.encryption || 'غير متاح'}\nزمن الاستعادة المقدر: ${res.estimatedRestoreTime || 'غير متاح'}`);
     } else {
       alert(`⚠️ تنبيه سلامة النسخة: ${res?.message || 'فشل التحقق من النسخة'}`);
     }
@@ -11356,10 +11373,21 @@ function showScreen(name) {
   }
 
   // ── Run all centralized route guards ──────────────────────────────────────
+  const openFaqTab = name === "faq";
   const resolvedName = applyRouteGuards(name);
   if (resolvedName !== name) {
     console.warn(`[showScreen] Redirected '${name}' → '${resolvedName}' by route guard.`);
     name = resolvedName;
+  }
+  if (openFaqTab && name === "faq") {
+    name = "feedback";
+    if (typeof switchSupportTab === "function") {
+      setTimeout(() => switchSupportTab("faq"), 0);
+    }
+  }
+  // Trigger on-demand screen module loading (no-op if already loaded)
+  if (window.LazyModuleLoader && typeof window.LazyModuleLoader.ensureScreenModules === "function") {
+    window.LazyModuleLoader.ensureScreenModules(name).catch(() => {});
   }
 
   const activeCaseId = options.caseId || (name === "report" ? window._selectedReportCaseId : null);
@@ -12217,14 +12245,14 @@ async function renderReportScreen(targetCaseId = null) {
       // Query latest case for this patient safely (works without composite index)
       let docs = [];
       try {
-        const snap = await db.collection("cases").where("patientId", "==", user.uid).get();
+        const snap = await db.collection("cases").where("patientId", "==", user.uid).limit(50).get();
         if (!snap.empty) docs = snap.docs.map(d => maskUnapprovedPatientCase({ id: d.id, ...d.data() }));
       } catch (e) {
         console.warn("Direct patientId query failed in report:", e.message);
       }
       if (docs.length === 0 && user.email) {
         try {
-          const emailSnap = await db.collection("cases").where("patientEmail", "==", user.email).get();
+          const emailSnap = await db.collection("cases").where("patientEmail", "==", user.email).limit(50).get();
           if (!emailSnap.empty) docs = emailSnap.docs.map(d => maskUnapprovedPatientCase({ id: d.id, ...d.data() }));
         } catch(e) {}
       }
@@ -13224,14 +13252,14 @@ async function renderResultScreen() {
   try {
     let docs = [];
     try {
-      const snap = await db.collection("cases").where("patientId", "==", user.uid).get();
+      const snap = await db.collection("cases").where("patientId", "==", user.uid).limit(50).get();
       if (!snap.empty) docs = snap.docs.map(d => maskUnapprovedPatientCase({ id: d.id, ...d.data() }));
     } catch(err1) {
       console.warn("patientId result query error:", err1.message);
     }
     if (docs.length === 0 && user.email) {
       try {
-        const snapEmail = await db.collection("cases").where("patientEmail", "==", user.email).get();
+        const snapEmail = await db.collection("cases").where("patientEmail", "==", user.email).limit(50).get();
         if (!snapEmail.empty) docs = snapEmail.docs.map(d => maskUnapprovedPatientCase({ id: d.id, ...d.data() }));
       } catch(err2) {
         console.warn("patientEmail result query error:", err2.message);
@@ -15147,17 +15175,20 @@ function populateFeedbackCategories() {
 }
 
 function setFeedbackRating(val) {
-  val = Math.max(1, Math.min(5, Number(val) || 5));
+  const numVal = Number(val);
+  const hasRating = Number.isFinite(numVal) && numVal >= 1 && numVal <= 5;
+  const normalized = hasRating ? Math.round(numVal) : 0;
   const hiddenInput = document.getElementById("feedbackRatingValue");
-  if (hiddenInput) hiddenInput.value = val;
+  if (hiddenInput) hiddenInput.value = normalized ? String(normalized) : "";
 
   const container = document.getElementById("starRatingWidget");
   if (container) {
     const stars = container.querySelectorAll(".star-item");
     stars.forEach(s => {
       const starVal = Number(s.dataset.val) || 0;
-      s.classList.toggle("active", starVal <= val);
-      s.style.color = starVal <= val ? "var(--amber-text)" : "var(--muted)";
+      const isSelected = hasRating && starVal <= normalized;
+      s.classList.toggle("active", isSelected);
+      s.style.color = isSelected ? "var(--amber-text)" : "var(--muted)";
     });
   }
 
@@ -15171,22 +15202,31 @@ function setFeedbackRating(val) {
       5: { ar: "5 / 5 (ممتاز / Excellent)", en: "5 / 5 (Excellent)" }
     };
     const isEn = typeof currentLanguage !== "undefined" && currentLanguage === "en";
-    labelEl.textContent = ratingLabels[val] ? (isEn ? ratingLabels[val].en : ratingLabels[val].ar) : `${val} / 5`;
+    if (!hasRating) {
+      labelEl.style.color = "var(--muted)";
+      labelEl.textContent = isEn ? "No rating selected yet" : "لم يتم اختيار تقييم بعد";
+    } else {
+      labelEl.style.color = "var(--amber-text)";
+      labelEl.textContent = ratingLabels[normalized] ? (isEn ? ratingLabels[normalized].en : ratingLabels[normalized].ar) : `${normalized} / 5`;
+    }
   }
 }
 
 function setModalFeedbackRating(val) {
-  val = Math.max(1, Math.min(5, Number(val) || 5));
+  const numVal = Number(val);
+  const hasRating = Number.isFinite(numVal) && numVal >= 1 && numVal <= 5;
+  const normalized = hasRating ? Math.round(numVal) : 0;
   const hiddenInput = document.getElementById("modalFeedbackRatingValue");
-  if (hiddenInput) hiddenInput.value = val;
+  if (hiddenInput) hiddenInput.value = normalized ? String(normalized) : "";
 
   const container = document.getElementById("modalStarRating");
   if (container) {
     const stars = container.querySelectorAll(".m-star");
     stars.forEach(s => {
       const starVal = Number(s.dataset.val) || 0;
-      s.classList.toggle("active", starVal <= val);
-      s.style.color = starVal <= val ? "var(--amber-text)" : "var(--muted)";
+      const isSelected = hasRating && starVal <= normalized;
+      s.classList.toggle("active", isSelected);
+      s.style.color = isSelected ? "var(--amber-text)" : "var(--muted)";
     });
   }
 }
@@ -15208,7 +15248,7 @@ function openFeedbackModal(options = {}) {
     catSelect.value = defaultCategory;
   }
 
-  setModalFeedbackRating(5);
+  setModalFeedbackRating(0);
   const commentEl = document.getElementById("modalFeedbackComment");
   if (commentEl) commentEl.value = "";
 
@@ -15248,11 +15288,20 @@ async function handleFeedbackSubmit() {
     return;
   }
 
-  const ratingVal = Number(document.getElementById("feedbackRatingValue")?.value || 5);
+  const rawRating = document.getElementById("feedbackRatingValue")?.value;
+  const ratingVal = rawRating ? Number(rawRating) : 0;
   const category = document.getElementById("feedbackCategorySelect")?.value || "general";
   const refInput = document.getElementById("feedbackRefInput")?.value?.trim() || "";
   const commentInput = document.getElementById("feedbackCommentInput")?.value?.trim() || "";
   const isPublic = Boolean(document.getElementById("feedbackIsPublic")?.checked);
+
+  const selectedTicketType = document.getElementById("feedbackTypeSelect")?.value || "technical_support";
+  if (selectedTicketType === "experience_rating" && (!ratingVal || ratingVal < 1 || ratingVal > 5)) {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Please select a star rating (1 to 5)." : "يرجى اختيار تقييم من 1 إلى 5 نجوم أولاً.");
+    }
+    return;
+  }
 
   if (!commentInput || commentInput.length < 2) {
     if (typeof showToast === "function") {
@@ -15311,7 +15360,9 @@ async function handleFeedbackSubmit() {
     }
     const charCounter = document.getElementById("feedbackCharCount");
     if (charCounter) charCounter.textContent = "0 / 1000 حرف";
-    setFeedbackRating(5);
+    const publicCheckbox = document.getElementById("feedbackIsPublic");
+    if (publicCheckbox) publicCheckbox.checked = false;
+    setFeedbackRating(0);
 
     await renderFeedbackHistory();
     await loadAndRenderSupportTickets();
@@ -15346,9 +15397,17 @@ async function submitModalFeedback() {
   const modal = document.getElementById("feedbackModal");
   const ctx = (modal && modal._feedbackContext) || {};
 
-  const ratingVal = Number(document.getElementById("modalFeedbackRatingValue")?.value || 5);
+  const rawModalRating = document.getElementById("modalFeedbackRatingValue")?.value;
+  const ratingVal = rawModalRating ? Number(rawModalRating) : 0;
   const category = document.getElementById("modalFeedbackCategory")?.value || "doctor_report";
   const commentInput = document.getElementById("modalFeedbackComment")?.value?.trim() || "";
+
+  if (!ratingVal || ratingVal < 1 || ratingVal > 5) {
+    if (typeof showToast === "function") {
+      showToast(isEn ? "Please select a star rating (1 to 5)." : "يرجى اختيار تقييم من 1 إلى 5 نجوم أولاً.");
+    }
+    return;
+  }
 
   if (!commentInput || commentInput.length < 2) {
     if (typeof showToast === "function") {
@@ -15371,7 +15430,7 @@ async function submitModalFeedback() {
         role: userRole,
         caseId: ctx.caseId || null,
         appointmentId: ctx.appointmentId || null,
-        isPublic: true
+        isPublic: false
       })
     }, data => data.success === true && (data.feedbackId || data.ticketId));
     purgeSensitiveLegacyStorage();
@@ -16558,7 +16617,7 @@ async function getLatestPatientCaseId(user) {
     if (latestCaseId) return latestCaseId;
   } catch (_) {}
   try {
-    const snap = await db.collection("cases").where("patientId", "==", user.uid).get();
+    const snap = await db.collection("cases").where("patientId", "==", user.uid).limit(50).get();
     const cases = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
       .sort((a, b) => (toMillis(b.submittedAt || b.createdAt || b.updatedAt) || 0) - (toMillis(a.submittedAt || a.createdAt || a.updatedAt) || 0));
     return cases[0]?.id || null;
@@ -17673,19 +17732,37 @@ function getCaseSubmittedAt(item) {
   return toMillis(item.submittedAt || item.createdAt || item.created_at || item.date);
 }
 
-async function renderAdminMetrics() {
+async function renderAdminMetrics(options = {}) {
   const isEn = currentLanguage === "en";
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const todayStartMs = todayStart.getTime();
+  const ADMIN_PAGE_LIMIT = 50;
+  window.ADMIN_CASES_PAGE_LIMIT = ADMIN_PAGE_LIMIT;
 
   try {
-    const [serverMetrics, appsSnapshot, casesSnapshot, modelSnapshot] = await Promise.all([
+    const appsRef = db.collection("doctor_applications");
+    const boundedAppsQuery = typeof appsRef.limit === "function" ? appsRef.limit(ADMIN_PAGE_LIMIT) : appsRef;
+
+    let casesQuery = db.collection("cases");
+    if (options && options.startAfterDoc && typeof casesQuery.startAfter === "function") {
+      casesQuery = casesQuery.startAfter(options.startAfterDoc);
+    }
+    const boundedCasesQuery = typeof casesQuery.limit === "function" ? casesQuery.limit(ADMIN_PAGE_LIMIT) : casesQuery;
+    const casesCountPromise = (typeof db.collection("cases").count === "function")
+      ? db.collection("cases").count().get().then(s => (s && s.data ? Number(s.data().count) : null)).catch(() => null)
+      : Promise.resolve(null);
+
+    const [serverMetrics, appsSnapshot, casesSnapshot, casesAggCount, modelSnapshot] = await Promise.all([
       (typeof callBackend === "function" ? callBackend("/api/admin/metrics") : Promise.resolve(null)).catch(() => null),
-      db.collection("doctor_applications").get().catch(err => { console.warn("Apps get error", err.message); return { docs: [] }; }),
-      db.collection("cases").get().catch(err => { console.warn("Cases get error", err.message); return { docs: [] }; }),
+      boundedAppsQuery.get().catch(err => { console.warn("Apps get error", err.message); return { docs: [] }; }),
+      boundedCasesQuery.get().catch(err => { console.warn("Cases get error", err.message); return { docs: [] }; }),
+      casesCountPromise,
       db.collection("ai_model_metrics").orderBy("createdAt", "desc").limit(1).get().catch(() => null)
     ]);
+    window._lastAdminCaseDoc = casesSnapshot && Array.isArray(casesSnapshot.docs) && casesSnapshot.docs.length > 0
+      ? casesSnapshot.docs[casesSnapshot.docs.length - 1]
+      : null;
 
     // 1. ALL KNOWN REAL USERS (Verified + Regular/Unverified)
     const users = await getAllKnownAccounts();
@@ -17729,12 +17806,15 @@ async function renderAdminMetrics() {
       ? (isEn ? `${branchCount} active branches` : `${branchCount} فروع وعيادات معتمدة`)
       : (isEn ? "No branches registered yet" : "لا توجد فروع مسجلة بعد"));
 
-    // 4. CASES
+    // 4. CASES (aggregate count via count() or server metrics; sampled docs capped at 50)
     const cases = (casesSnapshot?.docs || [])
       .map(doc => ({ id: doc.id, ...doc.data() }))
       .filter(c => c && c.isDemo !== true);
 
-    const totalCases = cases.length;
+    const serverTotalCases = typeof serverMetrics?.totalCases === "number" ? serverMetrics.totalCases : null;
+    const totalCases = (typeof casesAggCount === "number" && Number.isFinite(casesAggCount))
+      ? casesAggCount
+      : (serverTotalCases !== null ? serverTotalCases : cases.length);
     const casesToday = cases.filter(c => getCaseSubmittedAt(c) >= todayStartMs).length;
     setText("adminTotalCasesCount", formatMetric(totalCases));
     setText("adminCasesTodayBadge", isEn ? `+${casesToday} today` : `+${casesToday} اليوم`);
@@ -21598,7 +21678,7 @@ window.exportUserData = async function() {
       };
 
       if (db) {
-        const snap = await db.collection("cases").where("patientId", "==", user.uid).get().catch(() => null);
+        const snap = await db.collection("cases").where("patientId", "==", user.uid).limit(50).get().catch(() => null);
         if (snap) {
           snap.forEach(docSnap => {
             exportPayload.cases.push({ id: docSnap.id, ...docSnap.data() });
@@ -23807,7 +23887,7 @@ async function probeAllContainers() {
       listEl.innerHTML = '';
 
       if (overallBadge) {
-        overallBadge.textContent = result.overallHealth || '100% سليم';
+        overallBadge.textContent = result.overallHealth || 'غير متاح';
         overallBadge.className = 'pill success';
       }
 
@@ -24326,8 +24406,8 @@ async function benchmarkCacheLatency(iterations = 50) {
         `عدد الاستعلامات المنفذة: ${res.iterations} استعلام متتالي`,
         `متوسط زمن الاسترجاع (Average): ${res.avgLatencyMs} مللي ثانية (< 5ms SLA)`,
         `زمن الاستجابة المعياري (P95): ${res.p95LatencyMs} مللي ثانية`,
-        `التحقق من التوقيع الرقمي HMAC-SHA256: سليم 100% (صفر تلاعب)`,
-        `التوافق مع ضوابط حماية البيانات: Zero-PHI مؤكد بنسبة 100%`
+        `التحقق من التوقيع الرقمي HMAC-SHA256: ${res.signatureValid === true ? 'سليم' : (res.signatureValid === false ? 'فشل التحقق' : 'غير متاح')}`,
+        `التوافق مع ضوابط حماية البيانات (Zero-PHI): ${res.zeroPhiVerified === true ? 'مؤكد من الفحص' : (res.zeroPhiVerified === false ? 'يتطلب مراجعة' : 'غير متاح')}`
       ];
 
       metrics.forEach(m => {
@@ -24954,7 +25034,7 @@ async function refreshSecurityScanStatus() {
       zapBadge.textContent = `OWASP ZAP: ${data.tools.owaspZap.status === 'passed' ? 'ممتثل (5 قواطع)' : 'تحذير'}`;
     }
     if (gateBadge) {
-      gateBadge.textContent = `بوابة الأمان: ${data.gateStatus === 'passed' ? 'ممتثلة (100%)' : 'معلقة'}`;
+      gateBadge.textContent = `بوابة الأمان: ${data.gateStatus === 'passed' ? 'ممتثلة' : (data.gateStatus === 'failed' ? 'غير ممتثلة' : 'غير متاح')}`;
     }
 
     return data;

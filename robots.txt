@@ -1,79 +1,80 @@
 # Health Vibe AI - Production Robots Directives
-# Optimized for Googlebot, Bingbot, and Applebot indexing in Egypt and globally.
-# Strictly prohibits crawling of patient clinical records, doctor queues, administrative portals, and API routes.
+# Serves real public routes from Firebase Hosting public directory (`app/`).
+# Strictly prohibits crawling of private records, API routes, internal decks, and query views.
 
 User-agent: Googlebot
 Allow: /
 Allow: /index.html
-Allow: /app/
-Allow: /app/index.html
-Allow: /app/clinics.html
+Allow: /clinics
+Allow: /clinics.html
+Allow: /privacy
+Allow: /privacy.html
 Allow: /sitemap.xml
 Allow: /*.css
 Allow: /*.js
 Allow: /*.png
 Allow: /*.jpg
 Allow: /*.webp
+Allow: /*.ico
 Disallow: /api/
 Disallow: /records/
 Disallow: /private/
-Disallow: /app/?view=patient
-Disallow: /app/?view=doctor
-Disallow: /app/?view=admin
-Disallow: /app/?screen=*
-Disallow: /app/pitch.html
+Disallow: /?view=patient
+Disallow: /?view=doctor
+Disallow: /?view=admin
+Disallow: /?screen=*
+Disallow: /pitch
+Disallow: /pitch.html
+Disallow: /404.html
 Disallow: /output/
 Disallow: /scratch/
 Disallow: /.deployments/
 
 User-agent: Googlebot-Mobile
 Allow: /
-Allow: /app/
 Disallow: /api/
 Disallow: /records/
 Disallow: /private/
 
 User-agent: Bingbot
 Allow: /
-Allow: /app/
 Disallow: /api/
 Disallow: /records/
 Disallow: /private/
 
 User-agent: Applebot
 Allow: /
-Allow: /app/
 Disallow: /api/
 Disallow: /records/
 Disallow: /private/
 
 User-agent: *
-# Public indexable pages & assets
 Allow: /
 Allow: /index.html
-Allow: /app/
-Allow: /app/index.html
-Allow: /app/clinics.html
+Allow: /clinics
+Allow: /clinics.html
+Allow: /privacy
+Allow: /privacy.html
 Allow: /sitemap.xml
 Allow: /*.css
 Allow: /*.js
 Allow: /*.png
 Allow: /*.jpg
 Allow: /*.webp
-
-# Protected private, patient-identifiable, account, and administrative routes (DO NOT INDEX)
+Allow: /*.ico
 Disallow: /api/
 Disallow: /records/
 Disallow: /private/
-Disallow: /app/?view=patient
-Disallow: /app/?view=doctor
-Disallow: /app/?view=admin
-Disallow: /app/?screen=*
-Disallow: /app/pitch.html
+Disallow: /?view=patient
+Disallow: /?view=doctor
+Disallow: /?view=admin
+Disallow: /?screen=*
+Disallow: /pitch
 Disallow: /pitch.html
+Disallow: /404.html
 Disallow: /output/
 Disallow: /scratch/
 Disallow: /.deployments/
 
 # Sitemap location
-Sitemap: https://healthvibe.ai/sitemap.xml
+Sitemap: https://healthvibes.app/sitemap.xml

@@ -57,6 +57,7 @@ assert.ok(csp, "firebase.json headers must include 'Content-Security-Policy'.");
 assert.ok(csp.includes("default-src 'self'"), "CSP must define default-src 'self'.");
 assert.ok(csp.includes("script-src"), "CSP must define script-src.");
 assert.ok(!/script-src\s+[^;]*'unsafe-inline'/.test(csp), "CSP script-src must not allow inline script blocks.");
+assert.ok(!csp.includes("localhost:4000") && !csp.includes("127.0.0.1:4000"), "Production CSP in firebase.json must NOT whitelist localhost.");
 assert.ok(csp.includes("script-src-attr 'unsafe-inline'"), "Temporary inline handler allowance must be isolated to script-src-attr during migration.");
 assert.ok(csp.includes("https://www.gstatic.com"), "CSP script-src must whitelist https://www.gstatic.com (Firebase SDK).");
 assert.ok(csp.includes("https://www.google.com") || csp.includes("https://www.recaptcha.net"), "CSP script-src must whitelist reCAPTCHA/AppCheck.");
@@ -107,26 +108,27 @@ assert.ok(hsts.includes('includeSubDomains'), "HSTS must includeSubDomains.");
 console.log("  ✓ Strict-Transport-Security: max-age=31536000; includeSubDomains; preload verified.");
 
 // -----------------------------------------------------------------------------
-// TEST 7: Permissions-Policy Hardware Isolation
+// TEST 7: Permissions-Policy Hardware Isolation (Allow same-origin camera/mic only)
 // -----------------------------------------------------------------------------
 console.log("\n▶ TEST 7: Permissions-Policy Hardware Isolation");
 const permissionsPolicy = headerMap['permissions-policy'];
 assert.ok(permissionsPolicy, "Permissions-Policy header must be present.");
-assert.ok(permissionsPolicy.includes('camera=()'), "Permissions-Policy must disable camera.");
-assert.ok(permissionsPolicy.includes('microphone=()'), "Permissions-Policy must disable microphone.");
+assert.ok(permissionsPolicy.includes('camera=(self)'), "Permissions-Policy must allow same-origin camera for telehealth/capture.");
+assert.ok(permissionsPolicy.includes('microphone=(self)'), "Permissions-Policy must allow same-origin microphone for voice/telehealth.");
 assert.ok(permissionsPolicy.includes('geolocation=()'), "Permissions-Policy must disable geolocation.");
-console.log("  ✓ Permissions-Policy camera=(), microphone=(), geolocation=() verified.");
+assert.ok(permissionsPolicy.includes('payment=()'), "Permissions-Policy must disable payment.");
+console.log("  ✓ Permissions-Policy camera=(self), microphone=(self), geolocation=(), payment=() verified.");
 
 // -----------------------------------------------------------------------------
-// TEST 8: Static HTML Meta Tag Defense-in-Depth in app/index.html
+// TEST 8: Single Source of Truth (No Duplicate Meta CSP in app/index.html)
 // -----------------------------------------------------------------------------
-console.log("\n▶ TEST 8: Static HTML Meta Tag Defense-in-Depth");
+console.log("\n▶ TEST 8: Single Source of Truth (No Duplicate Meta CSP)");
 const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
 assert.ok(
-  indexHtml.includes('<meta http-equiv="Content-Security-Policy"'),
-  "app/index.html must include <meta http-equiv=\"Content-Security-Policy\"> for static hosting resilience."
+  !indexHtml.includes('<meta http-equiv="Content-Security-Policy"'),
+  "app/index.html must NOT duplicate Content-Security-Policy meta tag; firebase.json header is the single source of truth."
 );
-console.log("  ✓ Client-side meta Content-Security-Policy verified in app/index.html.");
+console.log("  ✓ Duplicate meta CSP removed from app/index.html (single HTTP header policy).");
 
 // -----------------------------------------------------------------------------
 // TEST 9: Server-Authoritative CSP in backend/server.js

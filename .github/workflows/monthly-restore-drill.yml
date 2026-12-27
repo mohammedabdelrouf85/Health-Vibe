@@ -1,0 +1,56 @@
+name: Monthly Restore Drill
+
+on:
+  schedule:
+    # 1st day of every month at 03:00 UTC
+    - cron: '0 3 1 * *'
+  workflow_dispatch:
+    inputs:
+      test_project_id:
+        description: 'Isolated test/staging Firebase project ID (NEVER production)'
+        required: true
+        default: 'health-vibes-staging'
+
+permissions:
+  contents: read
+
+jobs:
+  restore-drill:
+    name: Execute Monthly Firestore Restore Drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate test project is not production
+        env:
+          TARGET_PROJECT: ${{ github.event.inputs.test_project_id || 'health-vibes-staging' }}
+        run: |
+          if [ "$TARGET_PROJECT" = "health-vibes-a4b3b" ]; then
+            echo "ERROR: Restore drill cannot target production project health-vibes-a4b3b"
+            exit 1
+          fi
+          echo "Verified isolated restore drill target: $TARGET_PROJECT"
+
+      - name: Run restore drill and generate report
+        env:
+          RESTORE_TEST_PROJECT_ID: ${{ github.event.inputs.test_project_id || 'health-vibes-staging' }}
+        run: |
+          node scripts/monthly-restore-drill.js --test-project="$RESTORE_TEST_PROJECT_ID"
+
+      - name: Upload restore drill report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monthly-restore-drill-report
+          path: |
+            output/restore-drill-report.json
+            output/restore-drill-report.md
+          retention-days: 365

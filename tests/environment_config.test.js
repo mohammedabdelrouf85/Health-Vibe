@@ -94,13 +94,74 @@ runTest("Resolves to 'production' on live domain (e.g. app.healthvibe.ai)", () =
 });
 
 runTest("Resolves staging to a separate Firebase project and API", () => {
-  const cfg = loadConfigWithEnv({ hostname: "staging.healthvibe.ai" });
+  const cfg = loadConfigWithEnv({ hostname: "staging.healthvibes.app" });
   assert.strictEqual(cfg.environment, "staging");
   assert.strictEqual(cfg.isStaging(), true);
-  assert.strictEqual(cfg.apiBaseUrl, "https://staging.healthvibe.ai");
+  assert.strictEqual(cfg.apiBaseUrl, "https://staging.healthvibes.app");
   assert.strictEqual(cfg.allowDemoSeed, false);
   assert.strictEqual(cfg.firebase.projectId, "health-vibes-staging");
   assert.strictEqual(cfg.expectedFirebaseProjectId, "health-vibes-staging");
+});
+
+runTest("Resolves demo to its own isolated Firebase project away from production hosts", () => {
+  const cfgHost = loadConfigWithEnv({ hostname: "demo.healthvibes.app" });
+  assert.strictEqual(cfgHost.environment, "demo");
+  assert.strictEqual(cfgHost.isDemo(), true);
+  assert.strictEqual(cfgHost.isProduction(), false);
+  assert.strictEqual(cfgHost.firebase.projectId, "health-vibes-demo");
+  assert.strictEqual(cfgHost.expectedFirebaseProjectId, "health-vibes-demo");
+  assert.notStrictEqual(cfgHost.firebase.projectId, "health-vibes-a4b3b");
+  assert.strictEqual(cfgHost.isPlaceholderFirebaseConfig, true);
+
+  const cfgQuery = loadConfigWithEnv({ hostname: "localhost", search: "?env=demo" });
+  assert.strictEqual(cfgQuery.environment, "demo");
+  assert.strictEqual(cfgQuery.firebase.projectId, "health-vibes-demo");
+
+  const cfgProtectedProd = loadConfigWithEnv({ hostname: "healthvibes.app", search: "?env=demo" });
+  assert.strictEqual(cfgProtectedProd.environment, "production");
+  assert.strictEqual(cfgProtectedProd.isProduction(), true);
+  assert.strictEqual(cfgProtectedProd.firebase.projectId, "health-vibes-a4b3b");
+});
+
+runTest("Enforces pairwise distinct Firebase projectIds across development, demo, staging, and production", () => {
+  const cfg = loadConfigWithEnv({ hostname: "localhost" });
+  const ids = [
+    cfg.environments.development.firebase.projectId,
+    cfg.environments.demo.firebase.projectId,
+    cfg.environments.staging.firebase.projectId,
+    cfg.environments.production.firebase.projectId
+  ];
+  assert.strictEqual(new Set(ids).size, 4, `Expected 4 distinct projectIds; got ${ids.join(", ")}`);
+});
+
+runTest("Hard guard blocks demo from connecting to production, staging, or dev Firebase projects", () => {
+  const cfg = loadConfigWithEnv({ hostname: "localhost" });
+  assert.throws(() => {
+    cfg.validateEnvironmentConfig({
+      name: "demo",
+      emulators: { enabled: true },
+      appCheck: { provider: "debug", debugToken: "healthvibe-demo-debug-token" },
+      firebase: { projectId: "health-vibes-a4b3b" }
+    });
+  }, /Demo environment cannot connect to the production Firebase project/i);
+
+  assert.throws(() => {
+    cfg.validateEnvironmentConfig({
+      name: "demo",
+      emulators: { enabled: false },
+      appCheck: { provider: "debug", debugToken: "healthvibe-demo-debug-token" },
+      firebase: { projectId: "health-vibes-a4b3b" }
+    });
+  }, /Demo environment cannot connect to the production Firebase project/i);
+
+  assert.throws(() => {
+    cfg.validateEnvironmentConfig({
+      name: "demo",
+      emulators: { enabled: true },
+      appCheck: { provider: "debug", debugToken: "healthvibe-demo-debug-token" },
+      firebase: { projectId: "health-vibes-staging" }
+    });
+  }, /Demo must use Firebase project health-vibes-demo/i);
 });
 
 runTest("Allows explicit query override only away from production hosts", () => {

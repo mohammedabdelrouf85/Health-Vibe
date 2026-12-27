@@ -1,42 +1,147 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <!-- Health Vibe AI Public Homepage Launcher (Egypt & Global) -->
   <url>
-    <loc>https://healthvibe.ai/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://healthvibe.ai/?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="ar-EG" href="https://healthvibe.ai/?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://healthvibe.ai/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="en-EG" href="https://healthvibe.ai/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibe.ai/" />
-    <lastmod>2026-10-17</lastmod>
+    <loc>https://healthvibes.app/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/" />
+    <lastmod>2026-12-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
-
-  <!-- Health Vibe AI Patient & Community Health Hub -->
   <url>
-    <loc>https://healthvibe.ai/app/</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://healthvibe.ai/app/?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="ar-EG" href="https://healthvibe.ai/app/?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://healthvibe.ai/app/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="en-EG" href="https://healthvibe.ai/app/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibe.ai/app/" />
-    <lastmod>2026-10-17</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <loc>https://healthvibes.app/anticoagulation-inr.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/anticoagulation-inr.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
-
-  <!-- B2B Clinics & Specialized Medical Centers Hub -->
   <url>
-    <loc>https://healthvibe.ai/app/clinics.html</loc>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://healthvibe.ai/app/clinics.html?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="ar-EG" href="https://healthvibe.ai/app/clinics.html?lang=ar" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://healthvibe.ai/app/clinics.html?lang=en" />
-    <xhtml:link rel="alternate" hreflang="en-EG" href="https://healthvibe.ai/app/clinics.html?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibe.ai/app/clinics.html" />
-    <lastmod>2026-10-17</lastmod>
+    <loc>https://healthvibes.app/cardiovascular-risk.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/cardiovascular-risk.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/clinics.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/clinics.html" />
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/diabetes.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/diabetes.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/hypertension.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/hypertension.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/lipid-dyslipidemia.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/lipid-dyslipidemia.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/lipid-visual-interpreter.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/lipid-visual-interpreter.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/nutrition-activity.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/nutrition-activity.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/obesity-metabolic.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/obesity-metabolic.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/privacy.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/pulmonary-fibrosis.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/pulmonary-fibrosis.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://healthvibes.app/thrombosis-coagulation.html</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="ar-EG" href="=ar" />
+    <xhtml:link rel="alternate" hreflang="en" href="=en" />
+    <xhtml:link rel="alternate" hreflang="en-EG" href="=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://healthvibes.app/thrombosis-coagulation.html" />
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>

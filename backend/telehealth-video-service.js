@@ -754,6 +754,91 @@ async function terminateRoomsForAppointment(db, appointmentId, reason = 'Appoint
 }
 
 /**
+ * Generates short-lived coturn REST API (HMAC-SHA1) TURN credentials and STUN/TURN
+ * iceServers configuration for WebRTC calls across strict mobile carrier NATs.
+ *
+ * Env vars:
+ *   - STUN_URLS: comma-separated STUN URIs (default: stun:stun.l.google.com:19302)
+ *   - TURN_URLS: comma-separated TURN/TURNS URIs (e.g. turn:turn.healthvibes.app:3478?transport=udp,turns:turn.healthvibes.app:5349?transport=tcp)
+ *   - TURN_SHARED_SECRET: coturn `static-auth-secret` (never hardcoded!)
+ *   - TELEHEALTH_FALLBACK_PHONE: optional clinic/operator fallback phone number
+ */
+function generateTurnCredentials({
+  userId,
+  ttlSeconds = 3600,
+  stunUrls = null,
+  turnUrls = null,
+  sharedSecret = null,
+  fallbackPhone = null,
+  nowUnixSec = Math.floor(Date.now() / 1000)
+} = {}) {
+  if (!userId) {
+    const err = new Error('userId is required to issue ephemeral TURN credentials.');
+    err.code = 'INVALID_TURN_USER';
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const safeTtl = Math.min(Math.max(Number(ttlSeconds) || 3600, 300), 86400);
+  const rawStun = stunUrls || process.env.STUN_URLS || 'stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302';
+  const stunList = (Array.isArray(rawStun) ? rawStun : String(rawStun).split(','))
+    .map(s => String(s || '').trim())
+    .filter(Boolean);
+
+  const rawTurn = turnUrls !== null ? turnUrls : (process.env.TURN_URLS || '');
+  const turnList = (Array.isArray(rawTurn) ? rawTurn : String(rawTurn).split(','))
+    .map(s => String(s || '').trim())
+    .filter(Boolean);
+
+  const secret = String(sharedSecret !== null ? sharedSecret : (process.env.TURN_SHARED_SECRET || '')).trim();
+  const iceServers = [];
+  if (stunList.length > 0) {
+    iceServers.push({ urls: stunList });
+  }
+
+  const turnConfigured = Boolean(turnList.length > 0 && secret);
+  let expiresAtUnix = null;
+  let expiresAt = null;
+
+  if (turnConfigured) {
+    expiresAtUnix = nowUnixSec + safeTtl;
+    expiresAt = new Date(expiresAtUnix * 1000).toISOString();
+    const safeUid = String(userId).replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 64) || 'user';
+    const username = `${expiresAtUnix}:${safeUid}`;
+    const credential = crypto.createHmac('sha1', secret).update(username).digest('base64');
+
+    iceServers.push({
+      urls: turnList,
+      username,
+      credential
+    });
+  }
+
+  const resolvedFallbackPhone = String(
+    fallbackPhone !== null ? fallbackPhone : (process.env.TELEHEALTH_FALLBACK_PHONE || '')
+  ).trim() || null;
+
+  return {
+    iceServers,
+    iceTransportPolicy: 'all',
+    turnConfigured,
+    ttlSeconds: safeTtl,
+    expiresAtUnix,
+    expiresAt,
+    warning: turnConfigured
+      ? null
+      : 'TURN_NOT_CONFIGURED: Only STUN is available; calls across strict mobile carrier NATs may fail. Configure TURN_URLS and TURN_SHARED_SECRET.',
+    fallback: {
+      audioOnlySupported: true,
+      audioBitrateBps: 32000,
+      phoneFallbackEnabled: Boolean(resolvedFallbackPhone),
+      fallbackPhone: resolvedFallbackPhone,
+      autoFallbackTimeoutMs: 10000
+    }
+  };
+}
+
+/**
  * Clears in-memory stores between test runs.
  */
 function clearTelehealthMemoryStore() {
@@ -768,6 +853,7 @@ module.exports = {
   DEFAULT_GRACE_WINDOW_MINUTES,
   RECONNECTION_GRACE_PERIOD_SECONDS,
   getTelehealthProviderConfig,
+  generateTurnCredentials,
   validateAndRecordTelehealthConsent,
   calculateRoomTimeWindow,
   createTelehealthRoom,

@@ -24,8 +24,56 @@
         "function": "api"
       },
       {
-        "source": "**",
-        "destination": "/index.html"
+        "source": "/privacy",
+        "destination": "/privacy.html"
+      },
+      {
+        "source": "/clinics",
+        "destination": "/clinics.html"
+      },
+      {
+        "source": "/pitch",
+        "destination": "/pitch.html"
+      },
+      {
+        "source": "/hypertension",
+        "destination": "/hypertension.html"
+      },
+      {
+        "source": "/cardiovascular-risk",
+        "destination": "/cardiovascular-risk.html"
+      },
+      {
+        "source": "/obesity-metabolic",
+        "destination": "/obesity-metabolic.html"
+      },
+      {
+        "source": "/nutrition-activity",
+        "destination": "/nutrition-activity.html"
+      },
+      {
+        "source": "/lipid-dyslipidemia",
+        "destination": "/lipid-dyslipidemia.html"
+      },
+      {
+        "source": "/lipid-visual-interpreter",
+        "destination": "/lipid-visual-interpreter.html"
+      },
+      {
+        "source": "/thrombosis-coagulation",
+        "destination": "/thrombosis-coagulation.html"
+      },
+      {
+        "source": "/anticoagulation-inr",
+        "destination": "/anticoagulation-inr.html"
+      },
+      {
+        "source": "/pulmonary-fibrosis",
+        "destination": "/pulmonary-fibrosis.html"
+      },
+      {
+        "source": "/diabetes",
+        "destination": "/diabetes.html"
       }
     ],
     "headers": [
@@ -34,7 +82,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; media-src 'self' data: blob:; connect-src 'self' http://localhost:4000 http://127.0.0.1:4000 https://healthvibe.ai https://*.healthvibe.ai https://staging.healthvibe.ai https://*.cloudfunctions.net https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://firebaseinstallations.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://health-vibes-a4b3b.firebaseapp.com https://health-vibes-staging.firebaseapp.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';"
+            "value": "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; media-src 'self' data: blob:; connect-src 'self' https://healthvibes.app https://*.healthvibes.app https://staging.healthvibes.app https://healthvibe.ai https://*.healthvibe.ai https://staging.healthvibe.ai https://*.cloudfunctions.net https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://firebaseinstallations.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://health-vibes-a4b3b.firebaseapp.com https://health-vibes-staging.firebaseapp.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';"
           },
           {
             "key": "X-Content-Type-Options",
@@ -54,11 +102,56 @@
           },
           {
             "key": "Permissions-Policy",
-            "value": "camera=(), microphone=(), geolocation=(), payment=()"
+            "value": "camera=(self), microphone=(self), geolocation=(), payment=()"
           },
           {
             "key": "Strict-Transport-Security",
             "value": "max-age=31536000; includeSubDomains; preload"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css|png|jpg|jpeg|webp|ico|woff2)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/sw-precache-manifest.json",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, no-store, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
           }
         ]
       }

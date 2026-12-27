@@ -111,7 +111,7 @@ async function runTests() {
     assert.strictEqual(clinicsRes.statusCode, 200);
     assert.strictEqual(clinicsRes.body.metadata.locale, 'en_US');
     assert.ok(clinicsRes.body.metadata.title.includes('Clinics & Medical Centers'));
-    assert.strictEqual(clinicsRes.body.metadata.canonical, 'https://healthvibe.ai/app/clinics.html');
+    assert.strictEqual(clinicsRes.body.metadata.canonical, 'https://healthvibes.app/app/clinics.html');
 
     // 3. Patient App Arabic metadata
     const appRes = await makeRequest('GET', '/api/public/seo-metadata?page=app&lang=ar');
@@ -213,7 +213,7 @@ async function runTests() {
             metadata: {
               title: 'Health Vibe AI مصر | فحص واستشارات الرئة المعتمدة',
               description: 'أحدث منظومة رقمية لفرز أمراض الصدر في مصر.',
-              canonical: 'https://healthvibe.ai/app/',
+              canonical: 'https://healthvibes.app/app/',
               locale: 'ar_EG'
             }
           })

@@ -91,23 +91,23 @@
   const ROLE_ALLOWED_SCREENS = {
     [ROLES.PATIENT]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
-      "history", "appointments", "feedback", "assistant", "report", "verify-report", "verify", "case-progress"
+      "history", "appointments", "feedback", "faq", "assistant", "report", "verify-report", "verify", "case-progress"
     ],
     [ROLES.DOCTOR_PENDING]: [
-      "patient", "verification", "history", "appointments", "feedback", "report", "profile", "verify-report", "verify", "case-progress"
+      "patient", "verification", "history", "appointments", "feedback", "faq", "report", "profile", "verify-report", "verify", "case-progress"
     ],
     [ROLES.DOCTOR]: [
-      "doctor", "verification", "history", "appointments", "feedback", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "clinical-sandbox"
+      "doctor", "verification", "history", "appointments", "feedback", "faq", "report", "profile", "kpi", "patient", "verify-report", "verify", "case-progress", "clinical-sandbox"
     ],
     [ROLES.CLINIC_ADMIN]: [
-      "profile", "history", "appointments", "feedback", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "clinical-sandbox", "dev-workbench"
+      "profile", "history", "appointments", "feedback", "faq", "doctor", "report", "admin", "audit", "kpi", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "clinical-sandbox", "dev-workbench"
     ],
     [ROLES.SUPPORT]: [
-      "profile", "kpi", "verify-report", "verify"
+      "profile", "kpi", "faq", "verify-report", "verify"
     ],
     [ROLES.SUPER_ADMIN]: [
       "patient", "consent", "profile", "assessment", "pending", "result",
-      "history", "appointments", "feedback", "assistant", "verification",
+      "history", "appointments", "feedback", "faq", "assistant", "verification",
       "doctor", "kpi", "report", "admin", "audit", "compliance", "verify-report", "verify", "case-progress", "telehealth-governance", "backup-disaster-recovery", "clinical-sandbox", "dev-workbench"
     ]
   };

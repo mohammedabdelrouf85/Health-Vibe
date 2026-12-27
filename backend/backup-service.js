@@ -12,7 +12,141 @@ const path = require('path');
 
 const BACKUP_DIR = path.resolve(process.env.HEALTH_VIBE_BACKUP_DIR || path.join(__dirname, '..', 'scratch', 'secure-backups'));
 const DEFAULT_RETENTION_DAYS = Number(process.env.BACKUP_RETENTION_DAYS || 30);
-const BACKUP_VERSION = '2.0.0';
+const BACKUP_VERSION = '2.1.0';
+const BACKUP_CATALOG_COLLECTION = 'backup_catalog';
+
+const PITR_AND_SCHEDULED_BACKUP_POLICY = Object.freeze({
+  pitrEnabled: true,
+  pitrRetentionDays: 7,
+  scheduledBackups: [
+    { name: 'daily', recurrence: 'DAILY', retention: '14d', retentionDays: 14 },
+    { name: 'weekly', recurrence: 'WEEKLY', retention: '90d', retentionDays: 90 }
+  ],
+  dedicatedBucketEnv: 'BACKUP_ARCHIVE_BUCKET',
+  monthlyRestoreDrillCron: '0 3 1 * *',
+  productionProjectId: 'health-vibes-a4b3b'
+});
+
+function isEphemeralServerlessRuntime(env = process.env) {
+  return Boolean(
+    env.K_SERVICE ||
+    env.FUNCTION_TARGET ||
+    env.CLOUD_RUN_JOB ||
+    env.GAE_ENV ||
+    env.NODE_ENV === 'production'
+  );
+}
+
+function assertBackupBucketIsolation(primaryBucketName, archiveBucketName) {
+  const archive = String(archiveBucketName || '').trim();
+  const primary = String(primaryBucketName || '').trim();
+  if (!archive) {
+    const err = new Error('BACKUP_ARCHIVE_BUCKET is required for off-site backups.');
+    err.code = 'CLOUD_BACKUP_BUCKET_REQUIRED';
+    throw err;
+  }
+  if (primary && archive.toLowerCase() === primary.toLowerCase()) {
+    const err = new Error(`Backup archive bucket ('${archive}') must be separate from the primary runtime storage bucket ('${primary}').`);
+    err.code = 'BACKUP_BUCKET_NOT_ISOLATED';
+    throw err;
+  }
+  return true;
+}
+
+async function uploadSnapshotToBucket(archiveBucket, manifest, vault) {
+  if (!archiveBucket || typeof archiveBucket.file !== 'function') {
+    const err = new Error('Valid off-site GCS backup bucket instance is required.');
+    err.code = 'CLOUD_BACKUP_BUCKET_REQUIRED';
+    throw err;
+  }
+  const prefix = `backups/${manifest.backupId}`;
+  const vaultFile = archiveBucket.file(`${prefix}/payload.vault.json`);
+  const manifestFile = archiveBucket.file(`${prefix}/manifest.json`);
+
+  // Store ONLY the AES-256-GCM encrypted vault + metadata manifest in GCS (never plaintext payload.json)
+  await vaultFile.save(Buffer.from(JSON.stringify(vault, null, 2), 'utf-8'), {
+    metadata: {
+      contentType: 'application/json',
+      metadata: {
+        backupId: manifest.backupId,
+        checksumSha256: manifest.checksum?.hash || '',
+        encryptionAlgorithm: 'AES-256-GCM'
+      }
+    },
+    resumable: false
+  });
+
+  await manifestFile.save(Buffer.from(JSON.stringify(manifest, null, 2), 'utf-8'), {
+    metadata: { contentType: 'application/json' },
+    resumable: false
+  });
+
+  return {
+    bucket: archiveBucket.name || process.env.BACKUP_ARCHIVE_BUCKET || 'configured-archive-bucket',
+    prefix,
+    vaultObject: `${prefix}/payload.vault.json`,
+    manifestObject: `${prefix}/manifest.json`
+  };
+}
+
+async function loadSnapshotFromBucket(archiveBucket, backupId) {
+  if (!archiveBucket || typeof archiveBucket.file !== 'function') return null;
+  assertSafeBackupId(backupId);
+  const prefix = `backups/${backupId}`;
+  const manifestFile = archiveBucket.file(`${prefix}/manifest.json`);
+  const vaultFile = archiveBucket.file(`${prefix}/payload.vault.json`);
+
+  const [manifestBuf] = await manifestFile.download();
+  const manifest = JSON.parse(Buffer.from(manifestBuf).toString('utf-8'));
+
+  const [vaultBuf] = await vaultFile.download();
+  const encryptedVault = JSON.parse(Buffer.from(vaultBuf).toString('utf-8'));
+  try {
+    const payloadString = decryptBackupVault(encryptedVault);
+    return { manifest, payloadString, encryptedVault, source: 'gcs-dedicated-bucket' };
+  } catch (err) {
+    if (err.code === 'TAMPER_DETECTED') {
+      return { manifest, payloadString: null, encryptedVault, tamperDetected: true, error: err.message, source: 'gcs-dedicated-bucket' };
+    }
+    throw err;
+  }
+}
+
+async function listBackupSnapshotsFromCloud({ firestoreDb = null, archiveBucket = null, limit = 50 } = {}) {
+  const byId = new Map(listBackupSnapshots().map(m => [m.backupId, m]));
+
+  if (firestoreDb && typeof firestoreDb.collection === 'function') {
+    try {
+      const snap = await firestoreDb.collection(BACKUP_CATALOG_COLLECTION).limit(limit).get();
+      if (snap && !snap.empty) {
+        for (const doc of snap.docs) {
+          const data = doc.data();
+          if (data && data.backupId) byId.set(data.backupId, data);
+        }
+      }
+    } catch (err) {
+      console.warn('[BACKUP CATALOG WARN] Failed to read Firestore backup_catalog:', err.message);
+    }
+  }
+
+  if (archiveBucket && typeof archiveBucket.getFiles === 'function') {
+    try {
+      const [files] = await archiveBucket.getFiles({ prefix: 'backups/' });
+      for (const file of files) {
+        if (!String(file.name || '').endsWith('/manifest.json')) continue;
+        try {
+          const [buf] = await file.download();
+          const manifest = JSON.parse(Buffer.from(buf).toString('utf-8'));
+          if (manifest && manifest.backupId) byId.set(manifest.backupId, manifest);
+        } catch (_) {}
+      }
+    } catch (err) {
+      console.warn('[BACKUP BUCKET WARN] Failed to list manifests from archive bucket:', err.message);
+    }
+  }
+
+  return Array.from(byId.values()).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+}
 
 const FIRESTORE_COLLECTIONS = Object.freeze([
   'users',
@@ -195,7 +329,7 @@ function assertSafeBackupId(backupId) {
   }
 }
 
-function saveSnapshot(manifest, payloadString) {
+function saveSnapshot(manifest, payloadString, { allowPlaintextLocal = process.env.NODE_ENV !== 'production' } = {}) {
   const paths = getBackupPaths(manifest.backupId);
   fs.mkdirSync(paths.dir, { recursive: true, mode: 0o700 });
 
@@ -203,9 +337,12 @@ function saveSnapshot(manifest, payloadString) {
   const vault = encryptBackupVault(payloadString);
   fs.writeFileSync(paths.vaultPath, JSON.stringify(vault, null, 2), { encoding: 'utf-8', mode: 0o600 });
 
-  // 2. Write payload and manifest with restricted permissions
-  fs.writeFileSync(paths.payloadPath, payloadString, { encoding: 'utf-8', mode: 0o600 });
+  // 2. Never write plaintext payload.json in production; only local dev/unit tests when opted in
+  if (allowPlaintextLocal) {
+    fs.writeFileSync(paths.payloadPath, payloadString, { encoding: 'utf-8', mode: 0o600 });
+  }
   fs.writeFileSync(paths.manifestPath, JSON.stringify(manifest, null, 2), { encoding: 'utf-8', mode: 0o600 });
+  return vault;
 }
 
 function loadSnapshot(backupId) {
@@ -396,9 +533,23 @@ async function createBackupSnapshot({
   storageTier = 'hot_cloud',
   firestoreDb = null,
   storageBucket = null,
+  archiveBucket = null,
   mockData = null,
   retentionDays = DEFAULT_RETENTION_DAYS
 } = {}) {
+  const isServerlessOrProd = isEphemeralServerlessRuntime({ ...process.env, NODE_ENV: environment });
+  const allowEphemeralDisk = process.env.ALLOW_EPHEMERAL_BACKUP_DISK === 'true';
+
+  if (archiveBucket) {
+    assertBackupBucketIsolation(storageBucket?.name || process.env.FIREBASE_STORAGE_BUCKET, archiveBucket.name || process.env.BACKUP_ARCHIVE_BUCKET);
+  } else if (isServerlessOrProd && !allowEphemeralDisk) {
+    const err = new Error(
+      'Refusing to write production/Cloud Functions backup to ephemeral local disk. Configure a dedicated off-site BACKUP_ARCHIVE_BUCKET and pass archiveBucket.'
+    );
+    err.code = 'CLOUD_BACKUP_BUCKET_REQUIRED';
+    throw err;
+  }
+
   const startedAtMs = Date.now();
   const timestamp = new Date(startedAtMs).toISOString();
   const backupId = `backup_${timestamp.replace(/[:.]/g, '-')}_${crypto.randomBytes(2).toString('hex')}`;
@@ -437,10 +588,21 @@ async function createBackupSnapshot({
       days: retentionDays,
       expiresAt: new Date(finishedAtMs + retentionDays * 24 * 60 * 60 * 1000).toISOString()
     },
-    backupStore: {
-      type: 'independent-local-secure',
-      path: BACKUP_DIR
-    },
+    backupStore: archiveBucket
+      ? {
+          type: 'gcs-dedicated-bucket',
+          bucket: archiveBucket.name || process.env.BACKUP_ARCHIVE_BUCKET,
+          prefix: `backups/${backupId}`,
+          localDiskUsed: false,
+          isolatedFromPrimaryBucket: true,
+          pitrPolicy: { enabled: PITR_AND_SCHEDULED_BACKUP_POLICY.pitrEnabled, retentionDays: PITR_AND_SCHEDULED_BACKUP_POLICY.pitrRetentionDays }
+        }
+      : {
+          type: 'independent-local-secure',
+          path: BACKUP_DIR,
+          localDiskUsed: true,
+          warning: 'Local disk is ephemeral in Cloud Functions/Cloud Run; use BACKUP_ARCHIVE_BUCKET for production.'
+        },
     scope: {
       firestoreCollections: collectionNames,
       storagePrefixes: STORAGE_PREFIXES
@@ -476,8 +638,26 @@ async function createBackupSnapshot({
     status: 'COMPLETED'
   };
 
-  saveSnapshot(manifest, payloadString);
-  pruneExpiredBackups(finishedAtMs, retentionDays);
+  const vault = encryptBackupVault(payloadString);
+
+  if (archiveBucket) {
+    const uploaded = await uploadSnapshotToBucket(archiveBucket, manifest, vault);
+    manifest.backupStore.vaultObject = uploaded.vaultObject;
+    manifest.backupStore.manifestObject = uploaded.manifestObject;
+  } else {
+    saveSnapshot(manifest, payloadString, { allowPlaintextLocal: environment !== 'production' });
+    pruneExpiredBackups(finishedAtMs, retentionDays);
+  }
+
+  // Persist backup manifest metadata in Firestore so catalog survives container restarts
+  if (firestoreDb && typeof firestoreDb.collection === 'function') {
+    try {
+      await firestoreDb.collection(BACKUP_CATALOG_COLLECTION).doc(backupId).set(manifest);
+    } catch (err) {
+      console.warn('[BACKUP CATALOG WARN] Failed to persist backup manifest to Firestore:', err.message);
+    }
+  }
+
   backupRegistry.unshift({ manifest, payloadString });
 
   return manifest;
@@ -991,10 +1171,17 @@ function exportBackupCatalogCsv(snapshots = []) {
 
 module.exports = {
   BACKUP_DIR,
+  BACKUP_CATALOG_COLLECTION,
+  PITR_AND_SCHEDULED_BACKUP_POLICY,
   FIRESTORE_COLLECTIONS,
   STORAGE_PREFIXES,
   DR_PLAN_SLA,
   MASTER_BACKUP_KEY,
+  isEphemeralServerlessRuntime,
+  assertBackupBucketIsolation,
+  uploadSnapshotToBucket,
+  loadSnapshotFromBucket,
+  listBackupSnapshotsFromCloud,
   encryptBackupVault,
   decryptBackupVault,
   maskNationalId,

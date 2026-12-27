@@ -47,4 +47,10 @@
 
   window.showAuth = showAuth;
   window.hideAuth = hideAuth;
+
+  if (typeof window !== "undefined" && "serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    });
+  }
 })();

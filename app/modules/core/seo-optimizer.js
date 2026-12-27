@@ -17,6 +17,8 @@
 })(typeof self !== 'undefined' ? self : this, function() {
   'use strict';
 
+  const SITE_ORIGIN = 'https://healthvibes.app';
+
   const EGYPT_GEO_METADATA = Object.freeze({
     region: 'EG-C',
     placename: 'Cairo, Egypt',
@@ -32,30 +34,30 @@
 
   const SEO_CONFIGS = Object.freeze({
     home: {
-      canonical: 'https://healthvibe.ai/',
+      canonical: `${SITE_ORIGIN}/`,
       titleAr: 'Health Vibe AI | منظومة الفرز السريري والاستشارات التنفسية في مصر',
       titleEn: 'Health Vibe AI | Smart Respiratory Clinical Triage & Patient Health Hub',
       descAr: 'منظومة Health Vibe AI الذكية لتقييم وصحة الجهاز التنفسي في مصر: فرز سريري معتمد بإشراف نخبة من أطباء الصدرية والحساسية في القاهرة والجيزة. متابعة حالات السعال، الربو، وضيق التنفس وفق المعايير الطبية المعتمدة.',
       descEn: 'AI-supported respiratory health pre-triage reviewed by certified doctors in Egypt. Safe, structured clinical care for cough, asthma, and dyspnea symptoms.',
-      image: 'https://healthvibe.ai/app/logo-dark.webp',
+      image: `${SITE_ORIGIN}/app/logo-dark.webp`,
       type: 'website'
     },
     app: {
-      canonical: 'https://healthvibe.ai/app/',
+      canonical: `${SITE_ORIGIN}/app/`,
       titleAr: 'Health Vibe AI | بوابة المرضى والتقييم السريري التنفسي الذكي',
       titleEn: 'Health Vibe AI | Patient Respiratory Health Assessment & Triage Portal',
       descAr: 'بوابة التقييم الصحي الذكي للأعراض التنفسية: تشخيص استباقي مدعوم بالذكاء الاصطناعي وبإشراف طبي كامل. متابعة حالات الحساسية الصدرية، الالتهاب الرئوي، وقياس كفاءة التنفس.',
       descEn: 'Intelligent pre-triage decision support software for respiratory symptoms. Certified physician review, clinical reports, and structured care plans.',
-      image: 'https://healthvibe.ai/app/logo-dark.webp',
+      image: `${SITE_ORIGIN}/app/logo-dark.webp`,
       type: 'website'
     },
     clinics: {
-      canonical: 'https://healthvibe.ai/app/clinics.html',
+      canonical: `${SITE_ORIGIN}/app/clinics.html`,
       titleAr: 'Health Vibe AI للعيادات والمراكز الطبية في مصر | نظام إدارة الفرز التنفسي والمواعيد الذكي',
       titleEn: 'Health Vibe AI for Clinics & Medical Centers | Smart Respiratory Triage & Practice Management',
       descAr: 'المنظومة الأولى للعيادات ومراكز الصدرية في مصر: فرز استباقي مدعوم بالذكاء الاصطناعي، ربط المواعيد عبر الواتساب، تقارير طبية معتمدة رقمياً، وتخفيض التغيب عن العيادات إلى أقل من 4%.',
       descEn: 'AI-assisted pre-triage, certified digital reports, and automated WhatsApp appointment reminders for medical centers and pulmonology practices in Egypt.',
-      image: 'https://healthvibe.ai/app/logo-dark.webp',
+      image: `${SITE_ORIGIN}/app/logo-dark.webp`,
       type: 'website'
     }
   });
@@ -139,17 +141,17 @@
       return {
         '@context': 'https://schema.org',
         '@type': 'MedicalOrganization',
-        '@id': 'https://healthvibe.ai/#organization',
+        '@id': `${SITE_ORIGIN}/#organization`,
         'name': 'Health Vibe AI Egypt',
         'alternateName': 'هيلث فايب مصر للرعاية والفرز السريري التنفسي',
-        'url': 'https://healthvibe.ai',
+        'url': `${SITE_ORIGIN}`,
         'logo': {
           '@type': 'ImageObject',
-          'url': 'https://healthvibe.ai/app/logo-dark.webp',
+          'url': `${SITE_ORIGIN}/app/logo-dark.webp`,
           'width': '512',
           'height': '512'
         },
-        'image': 'https://healthvibe.ai/app/logo-dark.webp',
+        'image': `${SITE_ORIGIN}/app/logo-dark.webp`,
         'description': 'المنظومة الذكية الرائدة في مصر لدعم القرار السريري والفرز الاستباقي لأمراض الجهاز التنفسي والربو تحت إشراف أطباء متخصصين معتمدين.',
         'medicalSpecialty': [
           'Pulmonology',
@@ -232,7 +234,7 @@
     /**
      * Builds Schema.org MedicalWebPage graph for consumer and patient portal.
      */
-    generateMedicalWebPageGraph(url = 'https://healthvibe.ai/app/') {
+    generateMedicalWebPageGraph(url = `${SITE_ORIGIN}/app/`) {
       return {
         '@context': 'https://schema.org',
         '@graph': [
@@ -268,11 +270,11 @@
         '@graph': [
           {
             '@type': 'SoftwareApplication',
-            '@id': 'https://healthvibe.ai/app/clinics.html#software',
+            '@id': `${SITE_ORIGIN}/app/clinics.html#software`,
             'name': 'Health Vibe AI - Clinic Operating System',
             'applicationCategory': 'HealthApplication',
             'operatingSystem': 'Web Browser, iOS, Android',
-            'url': 'https://healthvibe.ai/app/clinics.html',
+            'url': `${SITE_ORIGIN}/app/clinics.html`,
             'description': 'Clinical decision-support and queue management software for pulmonology clinics and hospitals in Egypt.',
             'offers': {
               '@type': 'Offer',
@@ -283,10 +285,10 @@
           },
           {
             '@type': 'MedicalBusiness',
-            '@id': 'https://healthvibe.ai/app/clinics.html#business',
+            '@id': `${SITE_ORIGIN}/app/clinics.html#business`,
             'name': 'Health Vibe AI Technologies Egypt',
-            'url': 'https://healthvibe.ai/app/clinics.html',
-            'logo': 'https://healthvibe.ai/app/logo-dark.webp',
+            'url': `${SITE_ORIGIN}/app/clinics.html`,
+            'logo': `${SITE_ORIGIN}/app/logo-dark.webp`,
             'description': 'AI-assisted clinical triage, automated WhatsApp patient reminders, and digital pulmonary record management.',
             'medicalSpecialty': 'Pulmonology',
             'currenciesAccepted': 'EGP, USD',
@@ -321,7 +323,7 @@
       const title = this.scrubPhi(rawTitle);
       const desc = this.scrubPhi(rawDesc);
       const canonicalCandidate = overrides.canonical || config.canonical;
-      const safeCanonical = this.isTrustedCanonical(canonicalCandidate) ? canonicalCandidate : 'https://healthvibe.ai/';
+      const safeCanonical = this.isTrustedCanonical(canonicalCandidate) ? canonicalCandidate : `${SITE_ORIGIN}/`;
       const locale = isArabic ? 'ar_EG' : 'en_US';
       const alternateLocale = isArabic ? 'en_US' : 'ar_EG';
 

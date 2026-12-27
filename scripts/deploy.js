@@ -16,11 +16,20 @@ const ENV_PROJECT_MAP = {
   production: 'health-vibes-a4b3b'
 };
 
+const ALL_DEPLOY_COMPONENTS = [
+  { id: 'hosting', label: 'Hosting (app/)', source: 'app/' },
+  { id: 'functions', label: 'Cloud Functions (backend/)', source: 'backend/index.js' },
+  { id: 'firestore:rules', label: 'Firestore Security Rules', source: 'firestore.rules' },
+  { id: 'firestore:indexes', label: 'Firestore Composite Indexes', source: 'firestore.indexes.json' },
+  { id: 'storage', label: 'Storage Security Rules', source: 'storage.rules' }
+];
+
 function parseArgs() {
   const args = process.argv.slice(2);
   let env = 'staging';
   let dryRun = process.env.DRY_RUN === 'true';
   let force = false;
+  let only = null;
 
   for (const arg of args) {
     if (arg.startsWith('--env=')) {
@@ -29,10 +38,12 @@ function parseArgs() {
       dryRun = true;
     } else if (arg === '--force') {
       force = true;
+    } else if (arg.startsWith('--only=')) {
+      only = arg.split('=')[1].split(',').map((s) => s.trim()).filter(Boolean);
     }
   }
 
-  return { env, dryRun, force };
+  return { env, dryRun, force, only };
 }
 
 function ensureDeploymentsDir(rootDir) {
@@ -76,7 +87,7 @@ function checkStagingGate(rootDir) {
   console.log('[Health Vibe Deploy Gate] Staging verification gate PASSED.');
 }
 
-function runDeploy({ env = 'staging', dryRun = false, force = false } = {}) {
+function runDeploy({ env = 'staging', dryRun = false, force = false, only = null } = {}) {
   const rootDir = path.resolve(__dirname, '..');
   const targetProject = ENV_PROJECT_MAP[env];
 
@@ -121,15 +132,42 @@ function runDeploy({ env = 'staging', dryRun = false, force = false } = {}) {
   history.push(releaseRecord);
   saveHistory(depDir, env, history);
 
-  // 4. Execute Firebase deployment
+  // 4. Execute Firebase deployment (all 5 components by default)
+  const validIds = ALL_DEPLOY_COMPONENTS.map((c) => c.id);
+  const selectedIds = Array.isArray(only) && only.length > 0 ? only : validIds;
+  const deployedComponents = ALL_DEPLOY_COMPONENTS.filter((c) => selectedIds.includes(c.id));
+  const skippedComponents = ALL_DEPLOY_COMPONENTS.filter((c) => !selectedIds.includes(c.id));
+
   console.log(`\n[3/4] Deploying to Firebase (${targetProject})...`);
-  const deployCmd = `npx firebase-tools deploy --project ${targetProject} --only hosting,functions,firestore,storage`;
+  const deployCmd = `npx firebase-tools deploy --project ${targetProject} --only ${deployedComponents.map((c) => c.id).join(',')}`;
+
+  console.log('   Component Plan:');
+  for (const comp of ALL_DEPLOY_COMPONENTS) {
+    const isIncluded = deployedComponents.some((c) => c.id === comp.id);
+    const exists = fs.existsSync(path.join(rootDir, comp.source));
+    const statusLabel = isIncluded
+      ? (dryRun ? 'SIMULATED' : 'DEPLOYING')
+      : 'SKIPPED';
+    const warn = isIncluded && !exists ? ' [MISSING SOURCE]' : '';
+    console.log(`   - ${comp.id.padEnd(20)} : ${statusLabel} (${comp.label})${warn}`);
+  }
+
+  const missingIncluded = deployedComponents.filter((c) => !fs.existsSync(path.join(rootDir, c.source)));
+  if (missingIncluded.length > 0 && !dryRun) {
+    throw new Error(`Missing required deployment source(s): ${missingIncluded.map((c) => c.source).join(', ')}`);
+  }
+
+  releaseRecord.deployedComponents = deployedComponents.map((c) => c.id);
+  releaseRecord.skippedComponents = skippedComponents.map((c) => c.id);
 
   if (dryRun) {
     console.log(`[DRY-RUN] Simulated execution of: ${deployCmd}`);
-    console.log('[DRY-RUN] Emulating Cloud Functions deployment: backend -> exports.api + triggers');
-    console.log('[DRY-RUN] Emulating Hosting deployment: public: "app", rewrites: /api/**');
-    console.log('[DRY-RUN] Emulating Firestore Rules & Storage Rules synchronization');
+    deployedComponents.forEach((c) => console.log(`[DRY-RUN] Would deploy: ${c.id} (${c.source})`));
+    if (skippedComponents.length) {
+      skippedComponents.forEach((c) => console.log(`[DRY-RUN] Skipped: ${c.id} (${c.source})`));
+    } else {
+      console.log('[DRY-RUN] Skipped: none (all 5 components included).');
+    }
     console.log('[DRY-RUN] Deployment completed with simulated 200 OK.');
   } else {
     try {
@@ -165,4 +203,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { runDeploy, parseArgs, checkStagingGate, loadHistory, saveHistory };
+module.exports = { runDeploy, parseArgs, checkStagingGate, loadHistory, saveHistory, ALL_DEPLOY_COMPONENTS };

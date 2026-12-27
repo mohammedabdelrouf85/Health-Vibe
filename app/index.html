@@ -1,50 +1,51 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#07191b">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; media-src 'self' data: blob:; connect-src 'self' http://localhost:4000 http://127.0.0.1:4000 https://healthvibe.ai https://*.healthvibe.ai https://staging.healthvibe.ai https://*.cloudfunctions.net https://*.firebaseio.com https://*.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://*.firebasestorage.app https://firebaseinstallations.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://health-vibes-a4b3b.firebaseapp.com https://health-vibes-staging.firebaseapp.com https://*.firebaseapp.com https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self';">
-  <title>Health Vibe AI | Smart Respiratory Clinical Triage & Patient Health Hub</title>
+  <!-- CSP is enforced via HTTP header in firebase.json (single source of truth; no duplicate meta tag) -->
+  <title>هيلث فايب مصر | Health Vibe AI — الفرز السريري والرعاية التنفسية</title>
   <meta name="description" content="منظومة Health Vibe AI الذكية لتقييم وصحة الجهاز التنفسي في مصر: فرز سريري استباقي مدعوم بالذكاء الاصطناعي وبإشراف طبي كامل. متابعة صحية آمنة لحالات السعال والربو وضيق التنفس.">
-  <link rel="canonical" href="https://healthvibe.ai/app/">
-  <link rel="alternate" hreflang="ar" href="https://healthvibe.ai/app/?lang=ar">
-  <link rel="alternate" hreflang="ar-EG" href="https://healthvibe.ai/app/?lang=ar">
-  <link rel="alternate" hreflang="en" href="https://healthvibe.ai/app/?lang=en">
-  <link rel="alternate" hreflang="en-EG" href="https://healthvibe.ai/app/?lang=en">
-  <link rel="alternate" hreflang="x-default" href="https://healthvibe.ai/app/">
+  <link rel="canonical" href="https://healthvibes.app/app/">
+  <link rel="alternate" hreflang="ar" href="https://healthvibes.app/app/?lang=ar">
+  <link rel="alternate" hreflang="ar-EG" href="https://healthvibes.app/app/?lang=ar">
+  <link rel="alternate" hreflang="en" href="https://healthvibes.app/app/?lang=en">
+  <link rel="alternate" hreflang="en-EG" href="https://healthvibes.app/app/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://healthvibes.app/app/">
   <meta id="metaRobots" name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <meta name="author" content="Health Vibe AI Egypt">
   <meta name="geo.region" content="EG-C">
   <meta name="geo.placename" content="Cairo, Egypt">
   <meta name="geo.position" content="30.0444;31.2357">
   <meta name="ICBM" content="30.0444, 31.2357">
-  <meta property="og:title" content="Health Vibe AI | Smart Respiratory Clinical Triage">
-  <meta property="og:description" content="AI-supported respiratory health pre-triage reviewed by certified doctors in Egypt. Safe, structured care for respiratory symptoms.">
+  <meta property="og:title" content="هيلث فايب مصر | Health Vibe AI — الفرز السريري والرعاية التنفسية">
+  <meta property="og:description" content="منظومة Health Vibe AI للفرز السريري والرعاية التنفسية بإشراف أطباء متخصصين معتمدين في مصر.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://healthvibe.ai/app/">
-  <meta property="og:image" content="https://healthvibe.ai/app/logo-dark.webp">
+  <meta property="og:url" content="https://healthvibes.app/app/">
+  <meta property="og:image" content="https://healthvibes.app/app/og-share.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Health Vibe AI Egypt - Smart Respiratory Clinical Triage">
+  <meta property="og:image:alt" content="هيلث فايب مصر — Health Vibe AI للفرز السريري والرعاية التنفسية">
   <meta property="og:site_name" content="Health Vibe AI Egypt | هيلث فايب مصر">
   <meta property="og:locale" content="ar_EG">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@HealthVibeAI">
   <meta name="twitter:creator" content="@HealthVibeAI">
-  <meta name="twitter:title" content="Health Vibe AI - Smart Respiratory Assessment">
-  <meta name="twitter:description" content="Clinical pre-triage decision support software with physician review and certification in Egypt.">
-  <meta name="twitter:image" content="https://healthvibe.ai/app/logo-dark.webp">
+  <meta name="twitter:title" content="هيلث فايب مصر | Health Vibe AI — التقييم السريري للتنفس">
+  <meta name="twitter:description" content="منظومة فرز سريري مساعدة بإشراف ومراجعة أطباء معتمدين في مصر.">
+  <meta name="twitter:image" content="https://healthvibes.app/app/og-share.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "MedicalWebPage",
-        "@id": "https://healthvibe.ai/app/#webpage",
-        "url": "https://healthvibe.ai/app/",
+        "@id": "https://healthvibes.app/app/#webpage",
+        "url": "https://healthvibes.app/app/",
         "name": "Health Vibe AI Patient & Clinical Assessment Portal",
         "description": "Evidence-grounded respiratory pre-triage decision support hub for patients and clinicians in Egypt.",
         "medicalAudience": {
@@ -56,12 +57,12 @@
       },
       {
         "@type": "MedicalOrganization",
-        "@id": "https://healthvibe.ai/#organization",
+        "@id": "https://healthvibes.app/#organization",
         "name": "Health Vibe AI Egypt",
         "alternateName": "هيلث فايب مصر للفرز السريري والرعاية التنفسية",
-        "url": "https://healthvibe.ai",
-        "logo": "https://healthvibe.ai/app/logo-dark.webp",
-        "image": "https://healthvibe.ai/app/logo-dark.webp",
+        "url": "https://healthvibes.app",
+        "logo": "https://healthvibes.app/app/logo-dark.webp",
+        "image": "https://healthvibes.app/app/og-share.jpg",
         "description": "المنظومة الأولى في مصر لدعم القرار السريري والفرز الاستباقي لأمراض الجهاز التنفسي والربو تحت إشراف أطباء متخصصين معتمدين.",
         "medicalSpecialty": [
           "Pulmonology",
@@ -103,7 +104,12 @@
     ]
   }
   </script>
-  <link rel="icon" type="image/webp" href="./logo-light-mark.webp">
+  <link rel="icon" type="image/x-icon" href="./favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Health Vibe AI">
   <link rel="alternate icon" type="image/png" href="./logo-light.png">
   <link rel="preload" href="./styles.css?v=5.0" as="style">
   <link rel="stylesheet" href="./styles.css?v=5.0">
@@ -127,7 +133,7 @@
           <span></span>
         </div>
       </div>
-      <h1>Health Vibe AI</h1>
+      <h2>Health Vibe AI</h2>
       <p>Preparing a clearer, safer healthcare experience</p>
       <div class="loading-bar"><span></span></div>
     </div>
@@ -567,6 +573,10 @@
         <button class="nav-item" data-screen="dynamic-catalogs" style="display:none;" data-i18n-title="nav.dynamicCatalogs"><span class="nav-icon">🏛️</span><span class="nav-label" data-i18n="nav.dynamicCatalogs">المحافظات والتخصصات الطبية</span></button>
         <button class="nav-item" data-screen="translation-quality" style="display:none;" data-i18n-title="nav.translationQuality"><span class="nav-icon">🌐</span><span class="nav-label" data-i18n="nav.translationQuality">فحص جودة الترجمات والنصوص الطبية</span></button>
         <button class="nav-item" data-screen="pilot-feedback" style="display:none;" data-i18n-title="nav.pilotFeedback"><span class="nav-icon">🚀</span><span class="nav-label" data-i18n="nav.pilotFeedback">متابعة شهر التجربة والجاهزية</span></button>
+        <button type="button" class="nav-item" data-screen="faq" data-i18n-title="nav.faq" title="الأسئلة الشائعة">
+          <span class="nav-icon">❓</span>
+          <span class="nav-label" data-i18n="nav.faq">الأسئلة الشائعة</span>
+        </button>
         <button type="button" class="nav-item" onclick="showPublicLandingPage()" data-i18n-title="nav.publicLanding" title="الموقع التعريفي الرئيسي" style="border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px;">
           <span class="nav-icon">🌐</span>
           <span class="nav-label" data-i18n="nav.publicLanding">الموقع التعريفي الرئيسي</span>
@@ -650,7 +660,7 @@
         <div class="hero-panel app-hero">
           <div>
             <span class="eyebrow" id="patientHeroTitle" data-i18n="patient.welcome">Welcome</span>
-            <h1 data-i18n="patient.heroTitle">Track breathing with your doctor in one clear path</h1>
+            <h2 data-i18n="patient.heroTitle">Track breathing with your doctor in one clear path</h2>
             <p data-i18n="patient.heroSubtitle">Enter symptoms and measurements. The doctor receives a rule-based risk preview before approving any report shown to you.</p>
             <div class="hero-actions">
               <button class="solid-button large" data-screen="assessment" data-i18n="patient.startBreathingAssessment">Start breathing assessment</button>
@@ -1273,7 +1283,7 @@
                 <span id="secBanditStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">Bandit SAST: ممتثل (0 ثغرات)</span>
                 <span id="secDependabotStatusBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">Dependabot: مُفعّل (أسبوعي)</span>
                 <span id="secOwaspZapStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">OWASP ZAP: ممتثل (5 قواطع)</span>
-                <span id="secOverallGateBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">بوابة الأمان: ممتثلة (100%)</span>
+                <span id="secOverallGateBadge" class="pill pending" style="font-size: 12px; padding: 4px 10px;">بوابة الأمان: غير متاح</span>
                 <button type="button" class="soft-button" id="btnRefreshSecStatus" onclick="refreshSecurityScanStatus()" style="font-size: 13px; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
                   <span>🔄</span> تحديث حالة الأمان
                 </button>
@@ -1394,7 +1404,7 @@
                 </p>
               </div>
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <span id="obsOverallHealthBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">النظام سليم (100% ممتثل)</span>
+                <span id="obsOverallHealthBadge" class="pill pending" style="font-size: 12px; padding: 4px 10px;">الحالة: غير متاح</span>
                 <span id="obsSentryStatusBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">Sentry: متصل ومؤمن</span>
                 <span id="obsCloudLoggingStatusBadge" class="pill info" style="font-size: 12px; padding: 4px 10px;">Cloud Logging: نشط ومترابط</span>
                 <span id="obsZeroPhiBadge" class="pill success" style="font-size: 12px; padding: 4px 10px;">Zero-PHI: ممتثل لقانون 151</span>
@@ -1434,7 +1444,7 @@
               <!-- Crash-Free Rate -->
               <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(16, 185, 129, 0.03);">
                 <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">معدل الجلسات الخالية من الانهيار</div>
-                <div id="obsCrashFreeRateValue" style="font-size: 22px; font-weight: 700; color: #059669;">100%</div>
+                <div id="obsCrashFreeRateValue" style="font-size: 22px; font-weight: 700; color: var(--muted);">غير متاح</div>
                 <div style="font-size: var(--font-size-label, 12px); color: #059669; margin-top: 2px;">SLO المستهدف: ≥ 99.5%</div>
               </div>
 
@@ -1456,7 +1466,7 @@
               <div style="border: 1px solid var(--border-color, rgba(0,0,0,0.08)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
                 <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">أحداث Sentry المسجلة</div>
                 <div id="obsSentryEventsCount" style="font-size: 22px; font-weight: 700; color: var(--ink);">0</div>
-                <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">جميعها معماة ومطهرة 100%</div>
+                <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">حالة التطهير: غير متاح</div>
               </div>
 
               <!-- Cloud Logs -->
@@ -1620,7 +1630,7 @@
             <div id="containerProbeResults" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <strong style="font-size: 13px;">📊 نتائج فحص جاهزية الحاويات الحية (Container Probes)</strong>
-                <span id="containerProbeOverallStatus" class="pill success" style="font-size: var(--font-size-label, 12px);">100% سليم</span>
+                <span id="containerProbeOverallStatus" class="pill pending" style="font-size: var(--font-size-label, 12px);">غير متاح</span>
               </div>
               <ul id="containerProbeList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
               </ul>
@@ -1713,7 +1723,7 @@
             <div id="scalingBenchmarkResults" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <strong style="font-size: 13px;">📊 نتائج اختبار طفرة التزامن (Concurrency Surge Benchmark)</strong>
-                <span id="scalingBenchmarkP95" class="pill success" style="font-size: var(--font-size-label, 12px);">P95: 28ms | 100% نجاح</span>
+                <span id="scalingBenchmarkP95" class="pill pending" style="font-size: var(--font-size-label, 12px);">غير متاح</span>
               </div>
               <ul id="scalingBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
               </ul>
@@ -1823,7 +1833,7 @@
             <div id="cacheBenchmarkResultsCard" style="display: none; margin-top: 14px; border: 1px solid var(--border-color, rgba(0,0,0,0.06)); border-radius: 8px; padding: 12px; background: rgba(0,0,0,0.01);">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                 <strong style="font-size: 13px;">📊 نتائج فحص أداء وسرعة الكاش (Cache Latency SLA)</strong>
-                <span id="cacheBenchmarkLatencyBadge" class="pill success" style="font-size: var(--font-size-label, 12px);">P95: 1.8ms | ممتاز</span>
+                <span id="cacheBenchmarkLatencyBadge" class="pill pending" style="font-size: var(--font-size-label, 12px);">غير متاح</span>
               </div>
               <ul id="cacheBenchmarkList" style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
               </ul>
@@ -2269,7 +2279,7 @@
         <div class="center-state">
           <div class="review-orbit"><span></span></div>
           <span class="pill pending" data-i18n="pending.statusBadge">بانتظار مراجعة الطبيب</span>
-          <h1 data-i18n="pending.successTitle">تم إرسال التقييم بنجاح</h1>
+          <h2 data-i18n="pending.successTitle">تم إرسال التقييم بنجاح</h2>
           <p data-i18n="pending.reviewNote">يراجع الطبيب الأعراض والقياسات ونتيجة الذكاء الاصطناعي قبل إصدار التقرير النهائي.</p>
 
           <!-- بطاقة طوارئ فورية تظهر عند انخفاض نسبة الأكسجين -->
@@ -2635,16 +2645,16 @@
                 </label>
                 <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                   <div id="starRatingWidget" class="star-rating-widget" style="display: flex; gap: 4px; font-size: 28px; cursor: pointer;">
-                    <span class="star-item active" data-val="1" onclick="setFeedbackRating(1)" title="1 نجمة" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-                    <span class="star-item active" data-val="2" onclick="setFeedbackRating(2)" title="2 نجوم" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-                    <span class="star-item active" data-val="3" onclick="setFeedbackRating(3)" title="3 نجوم" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-                    <span class="star-item active" data-val="4" onclick="setFeedbackRating(4)" title="4 نجوم" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-                    <span class="star-item active" data-val="5" onclick="setFeedbackRating(5)" title="5 نجوم" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
+                    <span class="star-item" data-val="1" onclick="setFeedbackRating(1)" title="1 نجمة" style="color: var(--muted); transition: transform 0.15s;">★</span>
+                    <span class="star-item" data-val="2" onclick="setFeedbackRating(2)" title="2 نجوم" style="color: var(--muted); transition: transform 0.15s;">★</span>
+                    <span class="star-item" data-val="3" onclick="setFeedbackRating(3)" title="3 نجوم" style="color: var(--muted); transition: transform 0.15s;">★</span>
+                    <span class="star-item" data-val="4" onclick="setFeedbackRating(4)" title="4 نجوم" style="color: var(--muted); transition: transform 0.15s;">★</span>
+                    <span class="star-item" data-val="5" onclick="setFeedbackRating(5)" title="5 نجوم" style="color: var(--muted); transition: transform 0.15s;">★</span>
                   </div>
-                  <span id="starRatingText" style="font-weight: 700; font-size: 13px; color: var(--amber-text);">
-                    5 / 5 (ممتاز / Excellent)
+                  <span id="starRatingText" style="font-weight: 700; font-size: 13px; color: var(--muted);">
+                    لم يتم اختيار تقييم بعد
                   </span>
-                  <input type="hidden" id="feedbackRatingValue" value="5">
+                  <input type="hidden" id="feedbackRatingValue" value="">
                 </div>
               </div>
 
@@ -2682,7 +2692,7 @@
 
               <!-- Anonymous / Public Checkbox -->
               <div class="form-group" style="margin-bottom: 18px; display: flex; align-items: center; gap: 8px;">
-                <input type="checkbox" id="feedbackIsPublic" checked style="accent-color: var(--teal); width: 16px; height: 16px;">
+                <input type="checkbox" id="feedbackIsPublic" style="accent-color: var(--teal); width: 16px; height: 16px;">
                 <label for="feedbackIsPublic" style="font-size: 13px; color: var(--ink); cursor: pointer;">
                   <span class="lang-ar">السماح بتضمين التقييم غير السريري في حائط آراء المنظومة</span>
                   <span class="lang-en">Share non-clinical rating on the platform feedback wall</span>
@@ -3365,7 +3375,7 @@
             <div class="kpi-mini-card" style="padding: 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color, rgba(255,255,255,0.06)); border-radius: 12px;">
               <div style="font-size: 12px; color: var(--muted);">تشفير النسخ المخزنة</div>
               <div style="font-size: 20px; font-weight: 800; color: #fbbf24; margin-top: 4px;">AES-256 / SHA-256</div>
-              <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">FIPS 140-2 Validated</div>
+              <div style="font-size: var(--font-size-label, 12px); color: var(--muted); margin-top: 2px;">التشفير: غير متاح</div>
             </div>
           </div>
 
@@ -4136,7 +4146,7 @@
             </div>
             <div style="background: var(--surface); border: 1px solid rgba(124, 58, 237, 0.35); border-radius: 12px; padding: 14px; text-align: right;">
               <span style="font-size: 12px; color: var(--muted); display: block;">معدل سلامة النسخ (Integrity Rate)</span>
-              <div id="kpiDrIntegrityRate" style="font-size: 20px; font-weight: 800; color: #7c3aed; margin-top: 4px;">100% سليم</div>
+              <div id="kpiDrIntegrityRate" style="font-size: 20px; font-weight: 800; color: var(--muted); margin-top: 4px;">غير متاح</div>
               <small style="color: #7c3aed; font-size: var(--font-size-label, 12px);">مطابقة كاملة لبصمات SHA-256</small>
             </div>
             <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: right;">
@@ -4159,7 +4169,7 @@
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 20px;">🧪</span>
                 <h3 style="margin: 0; font-size: 17px;">نتائج آخر محاكاة واختبار لاستعادة النظام (Disaster Recovery Simulation Drill)</h3>
-                <span id="drDrillSlaBadge" class="pill ok" style="font-size: var(--font-size-label, 12px); background: rgba(16, 185, 129, 0.15); color: var(--green-text);">جاهزية الاستعادة &lt; ساعة 🟢</span>
+                <span id="drDrillSlaBadge" class="pill pending" style="font-size: var(--font-size-label, 12px);">حالة الجاهزية: غير متاح</span>
               </div>
               <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted);">
                 محاكاة دورية شاملة للمراحل الخمس: التحقق من التجزئة الرقمية، فك تشفير المحفظة، مطابقة الجداول، الاسترجاع المعزول، وقياس الـ RTO
@@ -4261,10 +4271,10 @@
                   ميزانية مرحلة البداية: 5,000 EGP / شهرياً
                 </span>
                 <span id="costCircuitBreakerBadge" class="pill" style="background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); font-weight: 700; font-size: var(--font-size-label, 12px); padding: 4px 10px; border-radius: 99px;">
-                  قاطع الدائرة الآلي: جاهز
+                  قاطع الدائرة الآلي: غير متاح
                 </span>
               </div>
-              <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
+              <h2 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
                 مراقبة استهلاك وتكلفة الـ APIs الخارجية والسحابة
               </h1>
               <p style="margin: 0; font-size: 13.5px; color: #94a3b8; max-width: 760px; line-height: 1.6;">
@@ -4343,7 +4353,7 @@
             <strong id="costKpiRemainingBudget" style="font-size: 22px; color: var(--green-text); display: block; font-weight: 900;">5,000.00 EGP</strong>
             <div style="display: flex; justify-content: space-between; font-size: var(--font-size-label, 12px); margin-top: 6px; color: var(--muted);">
               <span>من أصل 5,000 ج.م</span>
-              <span id="costKpiRemainingPct" style="color: var(--green-text); font-weight: 700;">100% متاح</span>
+              <span id="costKpiRemainingPct" style="color: var(--muted); font-weight: 700;">غير متاح</span>
             </div>
           </article>
 
@@ -4513,7 +4523,7 @@
                   🟢 متزامن فورياً مع المنظومة
                 </span>
               </div>
-              <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
+              <h2 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
                 إدارة قوائم المحافظات والمدن والتخصصات الطبية
               </h1>
               <p style="margin: 0; font-size: 13.5px; color: #94a3b8; max-width: 800px; line-height: 1.6;">
@@ -4706,7 +4716,7 @@
                   🛡️ حظر ظهور أي نص غير معتمد للمريض
                 </span>
               </div>
-              <h1 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
+              <h2 style="margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
                 فحص جودة الترجمات والنصوص الطبية قبل النشر
               </h1>
               <p style="margin: 0; font-size: 13.5px; color: #94a3b8; max-width: 850px; line-height: 1.6;">
@@ -5041,10 +5051,10 @@
               <div style="display: flex; align-items: center; gap: 12px;">
                 <div style="font-size: 12.5px; font-weight: 700; color: #cbd5e1;">قرار الجاهزية التشغيلية الحالي:</div>
                 <div id="pilotDecisionBadge" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 20px; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: var(--green-text); font-weight: 800; font-size: 13px;">
-                  <span>🟢</span> <span id="pilotDecisionBadgeText">جاهزية تامة للإطلاق والتشغيل الكامل (Go Decision)</span>
+                  <span>⏳</span> <span id="pilotDecisionBadgeText">غير متاح</span>
                 </div>
                 <div id="pilotReadinessScorePill" style="font-size: 12.5px; color: #94a3b8; font-weight: 700;">
-                  درجة الجاهزية: <strong id="pilotReadinessScoreText" style="color: #fff;">96%</strong>
+                  درجة الجاهزية: <strong id="pilotReadinessScoreText" style="color: #fff;">غير متاح</strong>
                 </div>
               </div>
 
@@ -5872,13 +5882,13 @@
       <div style="margin-bottom: 12px;">
         <label style="display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px;">درجة التقييم:</label>
         <div id="modalStarRating" style="display: flex; gap: 6px; font-size: 28px; justify-content: center; cursor: pointer;">
-          <span class="m-star active" data-val="1" onclick="setModalFeedbackRating(1)" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-          <span class="m-star active" data-val="2" onclick="setModalFeedbackRating(2)" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-          <span class="m-star active" data-val="3" onclick="setModalFeedbackRating(3)" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-          <span class="m-star active" data-val="4" onclick="setModalFeedbackRating(4)" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
-          <span class="m-star active" data-val="5" onclick="setModalFeedbackRating(5)" style="color: var(--amber-text); transition: transform 0.15s;">★</span>
+          <span class="m-star" data-val="1" onclick="setModalFeedbackRating(1)" style="color: var(--muted); transition: transform 0.15s;">★</span>
+          <span class="m-star" data-val="2" onclick="setModalFeedbackRating(2)" style="color: var(--muted); transition: transform 0.15s;">★</span>
+          <span class="m-star" data-val="3" onclick="setModalFeedbackRating(3)" style="color: var(--muted); transition: transform 0.15s;">★</span>
+          <span class="m-star" data-val="4" onclick="setModalFeedbackRating(4)" style="color: var(--muted); transition: transform 0.15s;">★</span>
+          <span class="m-star" data-val="5" onclick="setModalFeedbackRating(5)" style="color: var(--muted); transition: transform 0.15s;">★</span>
         </div>
-        <input type="hidden" id="modalFeedbackRatingValue" value="5">
+        <input type="hidden" id="modalFeedbackRatingValue" value="">
       </div>
 
       <div style="margin-bottom: 12px;">

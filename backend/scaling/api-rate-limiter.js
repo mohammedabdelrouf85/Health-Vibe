@@ -26,6 +26,7 @@
 
 const crypto = require('crypto');
 const { defaultDistributedStateService } = require('./distributed-state-service');
+const firestoreTtlStore = require('./firestore-ttl-store');
 
 function buildRateLimitTiersFromEnv(env = process.env) {
   return {
@@ -131,6 +132,8 @@ const DEFAULT_GOVERNOR_CONFIG = Object.freeze({
 class ApiRateLimiter {
   constructor(options = {}) {
     this.stateService = options.stateService || defaultDistributedStateService;
+    this.persistentDb = options.db || null;
+    this.redisClient = options.redisClient || null;
     const dynamicTiers = buildRateLimitTiersFromEnv(process.env);
     this.tiers = Object.assign({}, dynamicTiers, options.tiers || {});
     this.config = Object.assign({}, DEFAULT_GOVERNOR_CONFIG, {
@@ -169,6 +172,19 @@ class ApiRateLimiter {
 
     // Periodic sweep for bounded memory consumption (anti-memory-leak)
     this._startSweepTimer();
+  }
+
+  setDatabase(firestoreDb) {
+    this.persistentDb = firestoreDb && typeof firestoreDb.collection === 'function' ? firestoreDb : null;
+  }
+
+  setRedisClient(client) {
+    this.redisClient = client || null;
+  }
+
+  _getRedisClient() {
+    if (this.redisClient) return this.redisClient;
+    return this.stateService && this.stateService.redisClient ? this.stateService.redisClient : null;
   }
 
   /**
@@ -411,23 +427,50 @@ class ApiRateLimiter {
     this.assertZeroPhi(identifier);
 
     const now = Date.now();
+    const redisClient = this._getRedisClient();
+    const db = this.persistentDb;
+    const useSharedStore = Boolean(redisClient || (db && typeof db.collection === 'function'));
 
     // 2. Anti-Brute-Force Lockout check for AUTH_SECURITY
     if (tier.name === 'AUTH_SECURITY') {
-      const lockoutExpires = this.authLockouts.get(identifier);
-      if (lockoutExpires && lockoutExpires > now) {
-        const remainingLockoutSec = Math.ceil((lockoutExpires - now) / 1000);
-        this.telemetry.rejectedRequests429++;
-        this.telemetry.violationsByTier[tier.name] = (this.telemetry.violationsByTier[tier.name] || 0) + 1;
-        return {
-          allowed: false,
-          limit: tier.maxRequests,
-          remaining: 0,
-          resetSeconds: remainingLockoutSec,
-          currentCount: tier.maxRequests + 1,
-          throttled: false,
-          isLockedOut: true
-        };
+      if (useSharedStore) {
+        const lockState = await firestoreTtlStore.getLockoutState({
+          db,
+          redisClient,
+          collection: firestoreTtlStore.DEFAULT_COLLECTIONS.AUTH_LOCKOUTS,
+          key: `api_rl:${identifier}`,
+          nowMs: now
+        });
+        if (lockState.locked) {
+          this.telemetry.rejectedRequests429++;
+          this.telemetry.violationsByTier[tier.name] = (this.telemetry.violationsByTier[tier.name] || 0) + 1;
+          return {
+            allowed: false,
+            limit: tier.maxRequests,
+            remaining: 0,
+            resetSeconds: lockState.waitSec,
+            currentCount: tier.maxRequests + 1,
+            throttled: false,
+            isLockedOut: true,
+            backend: lockState.backend
+          };
+        }
+      } else {
+        const lockoutExpires = this.authLockouts.get(identifier);
+        if (lockoutExpires && lockoutExpires > now) {
+          const remainingLockoutSec = Math.ceil((lockoutExpires - now) / 1000);
+          this.telemetry.rejectedRequests429++;
+          this.telemetry.violationsByTier[tier.name] = (this.telemetry.violationsByTier[tier.name] || 0) + 1;
+          return {
+            allowed: false,
+            limit: tier.maxRequests,
+            remaining: 0,
+            resetSeconds: remainingLockoutSec,
+            currentCount: tier.maxRequests + 1,
+            throttled: false,
+            isLockedOut: true
+          };
+        }
       }
     }
 
@@ -437,14 +480,73 @@ class ApiRateLimiter {
     const secureId = this.hashIdentifier(identifier);
     const bucketKey = `${tier.name}:${secureId}`;
 
-    // Sliding window timestamps array
-    let timestamps = this.windowStore.get(bucketKey) || [];
-    timestamps = timestamps.filter(ts => ts > windowStart);
-
     const baseLimit = tier.maxRequests;
     const effectiveLimit = this.config.ENABLE_BURST_ALLOWANCE
       ? baseLimit + (tier.burstAllowance || 0)
       : baseLimit;
+
+    // 3. Shared distributed sliding window (Redis -> Firestore TTL transaction)
+    if (useSharedStore) {
+      const sharedResult = await firestoreTtlStore.checkAndRecordSlidingWindow({
+        db,
+        redisClient,
+        collection: firestoreTtlStore.DEFAULT_COLLECTIONS.RATE_LIMITS,
+        key: bucketKey,
+        windowMs,
+        maxRequests: effectiveLimit,
+        nowMs: now
+      });
+
+      if (!sharedResult.allowed) {
+        this.telemetry.rejectedRequests429++;
+        this.telemetry.violationsByTier[tier.name] = (this.telemetry.violationsByTier[tier.name] || 0) + 1;
+
+        if (tier.name === 'AUTH_SECURITY') {
+          const lockUpdate = await firestoreTtlStore.recordLockoutFailure({
+            db,
+            redisClient,
+            collection: firestoreTtlStore.DEFAULT_COLLECTIONS.AUTH_LOCKOUTS,
+            key: `api_rl:${identifier}`,
+            maxAttempts: 3,
+            lockoutMs: 15 * 60 * 1000,
+            nowMs: now
+          });
+          if (lockUpdate.locked) {
+            this.telemetry.authLockoutsTriggered++;
+          }
+        }
+
+        return {
+          allowed: false,
+          limit: effectiveLimit,
+          remaining: 0,
+          resetSeconds: sharedResult.retryAfterSeconds,
+          currentCount: sharedResult.currentCount,
+          throttled: false,
+          backend: sharedResult.backend
+        };
+      }
+
+      this.telemetry.allowedRequests++;
+      const isThrottled = (sharedResult.currentCount - 1) >= baseLimit && (sharedResult.currentCount - 1) < effectiveLimit;
+      if (isThrottled) {
+        this.telemetry.throttledRequests++;
+      }
+
+      return {
+        allowed: true,
+        limit: effectiveLimit,
+        remaining: sharedResult.remaining,
+        resetSeconds: sharedResult.retryAfterSeconds,
+        currentCount: sharedResult.currentCount,
+        throttled: isThrottled,
+        backend: sharedResult.backend
+      };
+    }
+
+    // 4. Local in-memory fallback (ONLY when neither Redis nor Firestore is configured)
+    let timestamps = this.windowStore.get(bucketKey) || [];
+    timestamps = timestamps.filter(ts => ts > windowStart);
 
     // Calculate remaining
     const currentCount = timestamps.length;

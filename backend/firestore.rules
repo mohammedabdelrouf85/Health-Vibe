@@ -19,34 +19,42 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    // 🛑 BLOCK SUSPENDED ACCOUNTS
-    // Blocks all operations for accounts flagged as suspended in Auth claims or user documents
+    function tokenIsSuspended(t) {
+      return t.get('suspended', false) == true ||
+             t.get('status', '') == 'suspended' ||
+             t.get('disabled', false) == true ||
+             t.get('isSuspended', false) == true;
+    }
+
+    function userDocIsSuspended(u) {
+      return u.get('suspended', false) == true ||
+             u.get('status', '') == 'suspended' ||
+             u.get('accountStatus', '') == 'suspended' ||
+             u.get('disabled', false) == true ||
+             u.get('isSuspended', false) == true;
+    }
+
+    // 🛑 BLOCK SUSPENDED ACCOUNTS (compact single-lookup helpers to stay under Firestore 1,000-expression limit)
     function isSuspended() {
       return isUserAuthenticated() && (
-        ('suspended' in request.auth.token && request.auth.token.suspended == true) ||
-        ('status' in request.auth.token && request.auth.token.status == 'suspended') ||
-        ('disabled' in request.auth.token && request.auth.token.disabled == true) ||
-        ('isSuspended' in request.auth.token && request.auth.token.isSuspended == true) ||
-        (hasUserDoc() && (
-          ('suspended' in getUserData() && getUserData().suspended == true) ||
-          ('status' in getUserData() && getUserData().status == 'suspended') ||
-          ('accountStatus' in getUserData() && getUserData().accountStatus == 'suspended') ||
-          ('disabled' in getUserData() && getUserData().disabled == true) ||
-          ('isSuspended' in getUserData() && getUserData().isSuspended == true)
-        ))
+        tokenIsSuspended(request.auth.token) ||
+        (hasUserDoc() && userDocIsSuspended(getUserData()))
       );
+    }
+
+    function userDocAuthzOk(u) {
+      return !('authzVersion' in u) ||
+             request.auth.token.get('authzVersion', null) == u.authzVersion;
     }
 
     function isAuthenticated() {
       return isUserAuthenticated() && !isSuspended() &&
-        (!hasUserDoc() || !('authzVersion' in getUserData()) ||
-          ('authzVersion' in request.auth.token && request.auth.token.authzVersion == getUserData().authzVersion));
+        (!hasUserDoc() || userDocAuthzOk(getUserData()));
     }
 
     function isVerificationRevoked() {
       return isAuthenticated() &&
-             'email' in request.auth.token &&
-             request.auth.token.email.lower() in [
+             request.auth.token.get('email', '').lower() in [
                'devilunderurwater@gmail.com'
              ];
     }
@@ -56,8 +64,8 @@ service cloud.firestore {
     function isOwner() {
       return isAuthenticated() &&
              !isVerificationRevoked() &&
-             (('isOwner' in request.auth.token && request.auth.token.isOwner == true) ||
-              ('role' in request.auth.token && request.auth.token.role == 'super_admin'));
+             (request.auth.token.get('isOwner', false) == true ||
+              request.auth.token.get('role', '') == 'super_admin');
     }
 
     // Strict Email Verification check. Phone verification is not a substitute
@@ -68,13 +76,17 @@ service cloud.firestore {
       );
     }
 
+    function userDocSafeRole(u) {
+      return u.get('role', 'patient') in ['clinic_admin', 'super_admin', 'owner', 'admin']
+        ? 'patient'
+        : u.get('role', 'patient');
+    }
+
     // Role extraction: Custom Claims (tamper-proof JWT) take precedence over Firestore doc
     function getUserRole() {
       return !isAuthenticated() ? 'unauthenticated' :
              ('role' in request.auth.token) ? request.auth.token.role :
-             (hasUserDoc() &&
-              ('role' in getUserData()) &&
-              !(getUserData().role in ['clinic_admin', 'super_admin', 'owner', 'admin'])) ? getUserData().role : 'patient';
+             (hasUserDoc() ? userDocSafeRole(getUserData()) : 'patient');
     }
 
     function isAdmin() {
@@ -89,27 +101,30 @@ service cloud.firestore {
       return isAuthenticated() && getUserRole() == 'clinic_admin';
     }
 
+    function userDocClinicId(u) {
+      return u.get('clinicId', u.get('clinic', null));
+    }
+
     function authClinicId() {
-      return isAuthenticated() && 'clinicId' in request.auth.token ? request.auth.token.clinicId :
-             (hasUserDoc() && 'clinicId' in getUserData()) ? getUserData().clinicId :
-             (hasUserDoc() && 'clinic' in getUserData()) ? getUserData().clinic :
-             null;
+      return !isAuthenticated() ? null :
+             ('clinicId' in request.auth.token) ? request.auth.token.clinicId :
+             (hasUserDoc() ? userDocClinicId(getUserData()) : null);
+    }
+
+    function dataClinicId(data) {
+      return data.get('clinicId', data.get('clinic', data.get('branchId', null)));
     }
 
     function hasSameClinic(data) {
       return isClinicAdmin() && authClinicId() != null &&
-        (('clinicId' in data) ? data.clinicId == authClinicId() :
-         ('clinic' in data) ? data.clinic == authClinicId() :
-         ('branchId' in data) && data.branchId == authClinicId());
+             dataClinicId(data) == authClinicId();
     }
 
     function tokenClinicAdminFor(data) {
       return request.auth != null &&
-        ('role' in request.auth.token && request.auth.token.role == 'clinic_admin') &&
-        ('clinicId' in request.auth.token) &&
-        (('clinicId' in data) ? data.clinicId == request.auth.token.clinicId :
-         ('clinic' in data) ? data.clinic == request.auth.token.clinicId :
-         ('branchId' in data) && data.branchId == request.auth.token.clinicId);
+             request.auth.token.get('role', '') == 'clinic_admin' &&
+             ('clinicId' in request.auth.token) &&
+             dataClinicId(data) == request.auth.token.clinicId;
     }
 
     function isClinicAdminFor(data) {
@@ -139,20 +154,23 @@ service cloud.firestore {
       return isAuthenticated() && getUserRole() == 'doctor';
     }
 
+    function userDocIsVerifiedDoctor(u) {
+      return u.get('role', '') == 'doctor' &&
+             u.get('doctorApplicationStatus', '') == 'approved' &&
+             u.get('verifiedDoctor', false) == true;
+    }
+
     function isVerifiedDoctor() {
-      return isDoctor() && hasUserDoc() &&
-        getUserData().role == 'doctor' &&
-        getUserData().doctorApplicationStatus == 'approved' &&
-        getUserData().verifiedDoctor == true;
+      return isDoctor() && hasUserDoc() && userDocIsVerifiedDoctor(getUserData());
     }
 
     // Doctor can access cases assigned to their UID or Owner has universal access
     function isAssignedDoctor() {
       return isOwner() || (isVerifiedDoctor() && (
-        ('assignedDoctorId' in resource.data && resource.data.assignedDoctorId == request.auth.uid) ||
-        ('doctorId' in resource.data && resource.data.doctorId == request.auth.uid) ||
-        ('doctorUid' in resource.data && resource.data.doctorUid == request.auth.uid) ||
-        ('approvingDoctorId' in resource.data && resource.data.approvingDoctorId == request.auth.uid)
+        resource.data.get('assignedDoctorId', '') == request.auth.uid ||
+        resource.data.get('doctorId', '') == request.auth.uid ||
+        resource.data.get('doctorUid', '') == request.auth.uid ||
+        resource.data.get('approvingDoctorId', '') == request.auth.uid
       ));
     }
 
@@ -722,6 +740,43 @@ service cloud.firestore {
     match /privacy_tombstones/{tombstoneId} {
       allow read: if isOwner() || isPlatformAdmin();
       allow write: if false;
+    }
+
+    // =========================================================================
+    // 🔒 SERVER-AUTHORITATIVE DISTRIBUTED STATE & TTL COLLECTIONS
+    // Accessed exclusively via Firebase Admin SDK from backend instances.
+    // Configure Firestore TTL policy on `expiresAt` for rate_limits, auth_lockouts, email_otps.
+    // =========================================================================
+    match /rate_limits/{bucketId} {
+      allow read, write: if false;
+    }
+
+    match /auth_lockouts/{lockKey} {
+      allow read, write: if false;
+    }
+
+    match /email_otps/{otpKey} {
+      allow read, write: if false;
+    }
+
+    match /subscriptions/{clinicId} {
+      allow read, write: if false;
+    }
+
+    match /revenue_ledger/{ledgerId} {
+      allow read, write: if false;
+    }
+
+    match /followup_plans/{planId} {
+      allow read, write: if false;
+    }
+
+    match /patient_risk_timeline/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /rpm_telemetry/{telemetryId} {
+      allow read, write: if false;
     }
 
     // =========================================================================

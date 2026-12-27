@@ -8,6 +8,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { generateSitemap } = require('./generate-sitemap');
+const { generateSwManifest } = require('./generate-sw-manifest');
+const { generateAssetHashes } = require('./hash-assets');
 
 function parseArgs() {
   const args = process.argv.slice(2);
@@ -40,6 +43,15 @@ function getGitBranch() {
 
 function runBuild(targetEnv) {
   const rootDir = path.resolve(__dirname, '..');
+  // Regenerate content hashes, sitemap.xml, and SW precache manifest from actual public assets inside app/
+  try {
+    generateAssetHashes({ applyHtml: targetEnv === 'production' || targetEnv === 'staging' });
+    generateSitemap();
+    generateSwManifest();
+  } catch (e) {
+    errors.push(`Failed to generate asset hashes/sitemap/sw-manifest: ${e.message}`);
+  }
+
   console.log(`[Health Vibe Build] Starting build validation for environment: [${targetEnv.toUpperCase()}]`);
 
   const errors = [];

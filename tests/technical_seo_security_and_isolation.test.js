@@ -150,10 +150,10 @@ async function runTests() {
   console.log('▶ TEST 3: Canonical Domain Anti-Spoofing & Host Isolation');
 
   const validCanonicals = [
-    'https://healthvibe.ai/',
-    'https://healthvibe.ai/app/',
-    'https://healthvibe.ai/app/clinics.html',
-    'https://staging.healthvibe.ai/app/clinics.html',
+    'https://healthvibes.app/',
+    'https://healthvibes.app/app/',
+    'https://healthvibes.app/app/clinics.html',
+    'https://staging.healthvibes.app/app/clinics.html',
     'http://localhost:4000/app/',
     'http://127.0.0.1:4000/app/'
   ];

@@ -1327,7 +1327,7 @@ body.dark .verification-banner {
 
 .verification-banner.pulse-highlight {
   animation: bannerPulse 0.8s ease 3;
-  border-color: var(--amber) !important;
+  border-color: var(--amber);
   box-shadow: 0 0 24px rgba(240, 180, 41, 0.45);
 }
 
@@ -1416,14 +1416,14 @@ body.dark .verification-banner {
 }
 
 .verify-tab:hover:not(.active) {
-  background: var(--line) !important;
-  color: var(--ink) !important;
+  background: var(--line);
+  color: var(--ink);
 }
 
 .verify-tab.active {
-  border-color: var(--teal) !important;
-  background: rgba(14, 165, 233, 0.12) !important;
-  color: var(--teal-2) !important;
+  border-color: var(--teal);
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--teal-2);
   box-shadow: 0 0 10px rgba(14, 165, 233, 0.2);
 }
 
@@ -1548,7 +1548,7 @@ textarea {
 
 .auth-note {
   font-size: 12px;
-  margin-top: 14px !important;
+  margin-top: 14px;
 }
 
 .app-shell {
@@ -3218,7 +3218,7 @@ body.sidebar-open .sidebar {
   align-items: center;
   gap: 4px;
   background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: var(--font-size-label, 12px);
   font-weight: 800;
   padding: 3px 9px;
@@ -3615,7 +3615,7 @@ body.dark .emergency-alert-card.invalid-reading {
   padding: 10px 18px;
   border-radius: 12px;
   background: linear-gradient(135deg, #dc2626, #b91c1c);
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 13.5px;
   font-weight: 800;
   text-decoration: none;
@@ -3627,7 +3627,7 @@ body.dark .emergency-alert-card.invalid-reading {
 .emergency-call-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(220, 38, 38, 0.5);
-  color: #ffffff !important;
+  color: #ffffff;
 }
 
 .emergency-call-btn.secondary {
@@ -3751,7 +3751,7 @@ body.dark .emergency-pending-banner.warning {
   padding: 11px 22px;
   border-radius: 12px;
   background: linear-gradient(135deg, #dc2626, #b91c1c);
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 14px;
   font-weight: 800;
   text-decoration: none;
@@ -3763,7 +3763,7 @@ body.dark .emergency-pending-banner.warning {
 .emergency-big-call-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 22px rgba(220, 38, 38, 0.5);
-  color: #ffffff !important;
+  color: #ffffff;
 }
 
 .emergency-big-call-btn.warning-btn {
@@ -3799,7 +3799,7 @@ body.dark .emergency-pending-banner.warning {
    Emergency Guide Modal
    ========================================================================== */
 .emergency-guide-card {
-  width: min(540px, 100%) !important;
+  width: min(540px, 100%);
   max-height: 85vh;
   overflow-y: auto;
   text-align: right;
@@ -3815,11 +3815,11 @@ body[dir="ltr"] .emergency-guide-card,
   align-items: center;
   gap: 8px;
   font-size: 19px;
-  color: #dc2626 !important;
+  color: #dc2626;
 }
 
 body.dark .emergency-guide-card h3 {
-  color: #f87171 !important;
+  color: #f87171;
 }
 
 .guide-step-card {
@@ -3881,12 +3881,12 @@ body.dark .guide-step-card strong {
    Doctor Queue & Review Emergency Indicators
    ========================================================================== */
 .doctor-emergency-pill {
-  background: #ef4444 !important;
-  color: #ffffff !important;
-  font-weight: 800 !important;
-  font-size: var(--font-size-label, 12px) !important;
-  padding: 4px 8px !important;
-  border-radius: 999px !important;
+  background: #ef4444;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: var(--font-size-label, 12px);
+  padding: 4px 8px;
+  border-radius: 999px;
   animation: pulseRedGlow 1.8s infinite ease-in-out;
 }
 
@@ -4208,13 +4208,13 @@ body.dark .report-locked-card {
 }
 
 .doctor-report-builder-card:focus-within {
-  border-color: var(--teal) !important;
+  border-color: var(--teal);
 }
 
 .doctor-report-builder-card textarea:focus,
 .doctor-report-builder-card input:focus {
   outline: none;
-  border-color: var(--teal) !important;
+  border-color: var(--teal);
   box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.15);
 }
 
@@ -4259,9 +4259,9 @@ body.dark .report-page.official-certified-report {
 
   body,
   html {
-    background: #ffffff !important;
-    color: #000000 !important;
-    font-size: 11pt !important;
+    background: #ffffff;
+    color: #000000;
+    font-size: 11pt;
   }
 
   /* Hide everything on the page except the active report */
@@ -4291,26 +4291,26 @@ body.dark .report-page.official-certified-report {
   #screen-report,
   #screen-report.active,
   #reportContainer {
-    display: block !important;
-    position: static !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
+    display: block;
+    position: static;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
   }
 
   .report-page.official-certified-report {
-    border: 1.5px solid #333333 !important;
-    box-shadow: none !important;
-    padding: 24px !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    border-radius: 4px !important;
-    page-break-inside: auto !important;
-    break-inside: auto !important;
-    height: auto !important;
-    overflow: visible !important;
+    border: 1.5px solid #333333;
+    box-shadow: none;
+    padding: 24px;
+    margin: 0;
+    background: #ffffff;
+    color: #000000;
+    border-radius: 4px;
+    page-break-inside: auto;
+    break-inside: auto;
+    height: auto;
+    overflow: visible;
   }
 
   .report-page.official-certified-report .report-header,
@@ -4321,64 +4321,64 @@ body.dark .report-page.official-certified-report {
   .report-page.official-certified-report .report-signature-block,
   .report-page.official-certified-report .safety-note,
   .report-page.official-certified-report .report-badge {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    margin-bottom: 14px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 14px;
   }
 
   .report-page.official-certified-report .report-header {
-    border-bottom: 2px solid #000000 !important;
+    border-bottom: 2px solid #000000;
   }
 
   .report-page.official-certified-report strong,
   .report-page.official-certified-report span,
   .report-page.official-certified-report p,
   .report-page.official-certified-report div {
-    color: #000000 !important;
+    color: #000000;
   }
 
   .report-page.official-certified-report .pill {
-    border: 1px solid #000000 !important;
-    background: #f3f4f6 !important;
-    color: #000000 !important;
+    border: 1px solid #000000;
+    background: #f3f4f6;
+    color: #000000;
   }
 
   .official-clinical-seal {
-    border: 2px solid #16a34a !important;
-    background: #f0fdf4 !important;
+    border: 2px solid #16a34a;
+    background: #f0fdf4;
   }
 
   .qr-verify-box svg {
-    display: block !important;
+    display: block;
   }
 
   /* Bilingual typography for clinical PDF printing */
   body.print-lang-ar,
   body.print-lang-ar * {
-    font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif !important;
+    font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
   }
 
   body.print-lang-en,
   body.print-lang-en * {
-    font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+    font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
 
   .print-pagination {
-    display: flex !important;
+    display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: var(--font-size-label, 12px) !important;
-    color: #555555 !important;
-    border-top: 1px solid #cccccc !important;
-    padding-top: 8px !important;
-    margin-top: 20px !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
+    font-size: var(--font-size-label, 12px);
+    color: #555555;
+    border-top: 1px solid #cccccc;
+    padding-top: 8px;
+    margin-top: 20px;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
   .print-page-break {
-    page-break-after: always !important;
-    break-after: page !important;
+    page-break-after: always;
+    break-after: page;
   }
 }
 
@@ -4763,15 +4763,15 @@ body.dark .legal-content-body h4 {
 }
 
 .appt-type-btn.active {
-  background: var(--teal-solid) !important;
-  border-color: var(--teal-solid) !important;
-  color: var(--on-teal-solid) !important;
+  background: var(--teal-solid);
+  border-color: var(--teal-solid);
+  color: var(--on-teal-solid);
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
 }
 
 .appt-type-btn.active strong,
 .appt-type-btn.active span {
-  color: var(--on-teal-solid) !important;
+  color: var(--on-teal-solid);
 }
 
 .slot-list button {
@@ -4785,33 +4785,33 @@ html[dir="ltr"] .slot-list button {
 }
 
 .slot-list button.active {
-  background: var(--teal-solid) !important;
-  border-color: var(--teal-solid) !important;
-  color: var(--on-teal-solid) !important;
+  background: var(--teal-solid);
+  border-color: var(--teal-solid);
+  color: var(--on-teal-solid);
   box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
 }
 
 .slot-list button.active strong,
 .slot-list button.active span {
-  color: var(--on-teal-solid) !important;
+  color: var(--on-teal-solid);
 }
 
 .slot-list button.is-booked,
 .slot-list button:disabled {
   opacity: 0.72;
-  cursor: not-allowed !important;
-  background: var(--surface-3, var(--surface-2)) !important;
-  border-color: var(--line) !important;
+  cursor: not-allowed;
+  background: var(--surface-3, var(--surface-2));
+  border-color: var(--line);
   pointer-events: none;
 }
 
 .slot-list button.is-booked strong {
-  color: var(--muted) !important;
+  color: var(--muted);
   text-decoration: line-through;
 }
 
 .slot-list button.is-booked span {
-  color: var(--red-text) !important;
+  color: var(--red-text);
   font-weight: 600;
 }
 
@@ -5357,21 +5357,21 @@ body.dark .mobile-bottom-nav {
 /* Tablet & Mobile Breakpoint (max-width: 1060px) */
 @media (max-width: 1060px) {
   .sidebar {
-    z-index: 45 !important;
+    z-index: 45;
     box-shadow: -8px 0 32px rgba(0, 0, 0, 0.35);
     border-radius: 20px 0 0 20px;
-    right: 0 !important;
-    top: 0 !important;
-    bottom: 0 !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    width: min(310px, 85vw) !important;
-    transform: translateX(100%) !important;
-    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: min(310px, 85vw);
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   body.sidebar-open .sidebar {
-    transform: translateX(0) !important;
+    transform: translateX(0);
   }
 }
 
@@ -5382,8 +5382,8 @@ body.dark .mobile-bottom-nav {
   }
 
   .workspace {
-    padding-bottom: calc(76px + var(--sab)) !important;
-    margin-bottom: 0 !important;
+    padding-bottom: calc(76px + var(--sab));
+    margin-bottom: 0;
   }
 
   /* Prevent iOS auto-zoom on input focus */
@@ -5531,7 +5531,7 @@ body.dark .mobile-bottom-nav {
   /* Choice rows and options on phone */
   .choice-row.three,
   .choice-row.four {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .choice {
@@ -5565,16 +5565,16 @@ body.dark .mobile-bottom-nav {
 
   /* Mobile Bottom Sheet for Modals */
   .confirm-modal {
-    align-items: flex-end !important;
-    padding: 0 !important;
+    align-items: flex-end;
+    padding: 0;
   }
 
   .confirm-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    border-radius: 24px 24px 0 0 !important;
-    padding: 20px 18px calc(24px + var(--sab)) !important;
-    animation: mobileSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 18px calc(24px + var(--sab));
+    animation: mobileSheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .confirm-card::before {
@@ -5776,17 +5776,17 @@ body {
 
 :where(button, .solid-button, .outline-button, .soft-button, .danger-button, .google-button, .auth-submit-btn, .banner-btn, .slot-list button):disabled,
 :where(button, .solid-button, .outline-button, .soft-button, .danger-button, .google-button, .auth-submit-btn, .banner-btn, .slot-list button)[aria-disabled="true"] {
-  cursor: not-allowed !important;
+  cursor: not-allowed;
   opacity: .58;
   filter: grayscale(.25);
-  transform: none !important;
-  box-shadow: none !important;
+  transform: none;
+  box-shadow: none;
 }
 
 :where(button, .solid-button, .outline-button, .soft-button, .danger-button, .google-button, .auth-submit-btn, .banner-btn).is-loading,
 :where(button, .solid-button, .outline-button, .soft-button, .danger-button, .google-button, .auth-submit-btn, .banner-btn)[aria-busy="true"] {
   position: relative;
-  color: transparent !important;
+  color: transparent;
   pointer-events: none;
 }
 
@@ -5950,7 +5950,7 @@ body {
 #adminUsersTableContainer,
 .table-responsive-wrapper,
 .kpi-dashboard-wrapper div[style*="overflow-x: auto"] {
-  overflow-x: auto !important;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
 }
@@ -6020,7 +6020,7 @@ svg {
   .split-section,
   .doctor-layout,
   .content-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
 
   .site-nav {
@@ -6048,7 +6048,7 @@ svg {
   .site-section,
   .safety-band,
   #clinicsTeaser {
-    padding-inline: 16px !important;
+    padding-inline: 16px;
   }
 
   .site-hero h1,
@@ -6092,7 +6092,7 @@ svg {
   .emergency-alert-card,
   .emergency-pending-banner,
   .doctor-emergency-alert-banner {
-    padding: 14px !important;
+    padding: 14px;
   }
 
   .role-stack div,
@@ -6109,7 +6109,7 @@ svg {
   .choice-row.four,
   .metric-grid,
   .workflow-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
 
   .brand,
@@ -6353,13 +6353,13 @@ body.dark .doctor-draft-notice {
 }
 
 .btn-clinical.locked {
-  background: #64748b !important;
+  background: #64748b;
   opacity: 0.65;
-  cursor: not-allowed !important;
+  cursor: not-allowed;
 }
 
 .btn-clinical.locked:hover {
-  transform: none !important;
+  transform: none;
 }
 
 /* 3. Field-Level Comparison Modal */
@@ -6716,7 +6716,7 @@ body.dark .hv-alert-body strong {
   align-items: center;
   gap: 6px;
   background: #dc2626;
-  color: #ffffff !important;
+  color: #ffffff;
   font-weight: 700;
   font-size: 13px;
   padding: 7px 16px;
@@ -7383,12 +7383,12 @@ body.dark .hv-delay-warning {
 }
 
 .studio-med-card:hover {
-  border-color: var(--teal) !important;
+  border-color: var(--teal);
   box-shadow: 0 4px 14px rgba(14, 165, 233, 0.08);
 }
 
 .pharmacy-radio-card:hover {
-  border-color: var(--teal) !important;
+  border-color: var(--teal);
   transform: translateY(-2px);
   box-shadow: 0 4px 16px rgba(14, 165, 233, 0.1);
 }
@@ -7404,22 +7404,22 @@ body.dark .hv-delay-warning {
 /* PRINT MEDIA OVERRIDE FOR CERTIFIED PRESCRIPTION SLIP */
 @media print {
   body.modal-open #prescriptionSlipViewModal {
-    display: block !important;
-    position: static !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    width: 100% !important;
-    inset: auto !important;
+    display: block;
+    position: static;
+    background: #ffffff;
+    padding: 0;
+    width: 100%;
+    inset: auto;
     backdrop-filter: none !important;
   }
 
   body.modal-open #prescriptionSlipViewModal .printable-rx-slip-dialog {
-    max-width: 100% !important;
-    max-height: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    overflow: visible !important;
+    max-width: 100%;
+    max-height: none;
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+    overflow: visible;
   }
 
   body.modal-open #prescriptionSlipViewModal .no-print {
@@ -7427,11 +7427,11 @@ body.dark .hv-delay-warning {
   }
 
   body.modal-open #printableRxDocumentArea {
-    padding: 10mm 12mm !important;
-    border: 1.5px solid #000000 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    page-break-inside: avoid !important;
+    padding: 10mm 12mm;
+    border: 1.5px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    page-break-inside: avoid;
   }
 
   body.modal-open #app,
@@ -7663,9 +7663,9 @@ html[dir="ltr"] .support-tickets-table {
 }
 
 .catalog-tab-btn.active {
-  background: var(--surface) !important;
-  color: var(--ink) !important;
-  border-color: var(--line) !important;
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
@@ -7783,7 +7783,7 @@ body.hv-samsung-browser {
 }
 
 body.hv-samsung-browser * {
-  text-shadow: none !important;
+  text-shadow: none;
 }
 
 /* WebKit iOS Safari Momentum Scrolling & Touch Normalization */
@@ -7814,24 +7814,24 @@ body.hv-browser-firefox {
 
   .app-container,
   .main-content {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .solid-button,
   .outline-button,
   .soft-button {
-    padding: 8px 10px !important;
-    font-size: 12px !important;
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .kpi-grid,
   .panel-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
   }
 
   .brand-logo-text {
-    font-size: 14px !important;
+    font-size: 14px;
   }
 }
 
@@ -7850,12 +7850,12 @@ body.hv-low-power-mode .panel,
 body.hv-low-power-mode .modal-content {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 body.hv-low-power-mode * {
-  animation-duration: 0.05s !important;
-  transition-duration: 0.05s !important;
+  animation-duration: 0.05s;
+  transition-duration: 0.05s;
 }
 
 /* Notch & Safe-Area Padding Utility */
@@ -8674,3 +8674,20 @@ body.hv-low-power-mode * {
   top: 10px;
   left: 10px;
 }
+
+/* =============================================================================
+   Reusable Layout & Typography Utilities (Inline Style Migration Targets)
+   ============================================================================= */
+.hv-flex { display: flex; }
+.hv-flex-col { display: flex; flex-direction: column; }
+.hv-flex-between { display: flex; align-items: center; justify-content: space-between; }
+.hv-flex-center { display: flex; align-items: center; justify-content: center; }
+.hv-flex-wrap { flex-wrap: wrap; }
+.hv-gap-xs { gap: 4px; }
+.hv-gap-sm { gap: 8px; }
+.hv-gap-md { gap: 12px; }
+.hv-gap-lg { gap: 16px; }
+.hv-text-center { text-align: center; }
+.hv-muted-sm { color: var(--muted); font-size: var(--font-size-label, 12px); }
+.hv-card-pad { padding: 16px; }
+.hv-w-full { width: 100%; }

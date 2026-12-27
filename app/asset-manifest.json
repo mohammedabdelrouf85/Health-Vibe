@@ -1,0 +1,418 @@
+{
+    "generatedAt":  "2026-12-27T03:44:15.4615915Z",
+    "count":  103,
+    "assets":  {
+                   "app.js":  {
+                                  "hash":  "15e44ea6",
+                                  "versionedUrl":  "/=15e44ea6"
+                              },
+                   "bootstrap.js":  {
+                                        "hash":  "6c8cd8e4",
+                                        "versionedUrl":  "/=6c8cd8e4"
+                                    },
+                   "config.example.js":  {
+                                             "hash":  "7ba5c3a4",
+                                             "versionedUrl":  "/=7ba5c3a4"
+                                         },
+                   "config.js":  {
+                                     "hash":  "749c54d1",
+                                     "versionedUrl":  "/=749c54d1"
+                                 },
+                   "i18n.js":  {
+                                   "hash":  "1e9b282f",
+                                   "versionedUrl":  "/=1e9b282f"
+                               },
+                   "modules/admin/admin-service.js":  {
+                                                          "hash":  "f64303b0",
+                                                          "versionedUrl":  "/=f64303b0"
+                                                      },
+                   "modules/admin/admin-ui.js":  {
+                                                     "hash":  "5c95a4d1",
+                                                     "versionedUrl":  "/=5c95a4d1"
+                                                 },
+                   "modules/admin/dev-workbench-ui.js":  {
+                                                             "hash":  "4405627f",
+                                                             "versionedUrl":  "/=4405627f"
+                                                         },
+                   "modules/anticoagulation-inr/anticoagulation-inr.css":  {
+                                                                               "hash":  "71b7e1ea",
+                                                                               "versionedUrl":  "/=71b7e1ea"
+                                                                           },
+                   "modules/anticoagulation-inr/anticoagulation-inr-client.js":  {
+                                                                                     "hash":  "b8b51a2b",
+                                                                                     "versionedUrl":  "/=b8b51a2b"
+                                                                                 },
+                   "modules/anticoagulation-inr/anticoagulation-inr-ui.js":  {
+                                                                                 "hash":  "c4e2c14a",
+                                                                                 "versionedUrl":  "/=c4e2c14a"
+                                                                             },
+                   "modules/anticoagulation-inr/anticoagulation-inr-ui-controller.js":  {
+                                                                                            "hash":  "b80443ef",
+                                                                                            "versionedUrl":  "/=b80443ef"
+                                                                                        },
+                   "modules/appointments/appointments-service.js":  {
+                                                                        "hash":  "caf57737",
+                                                                        "versionedUrl":  "/=caf57737"
+                                                                    },
+                   "modules/appointments/appointments-ui.js":  {
+                                                                   "hash":  "576c5d92",
+                                                                   "versionedUrl":  "/=576c5d92"
+                                                               },
+                   "modules/assessment/assessment-comparison-ui.js":  {
+                                                                          "hash":  "cf4e8568",
+                                                                          "versionedUrl":  "/=cf4e8568"
+                                                                      },
+                   "modules/assessment/assessment-service.js":  {
+                                                                    "hash":  "d47d4daf",
+                                                                    "versionedUrl":  "/=d47d4daf"
+                                                                },
+                   "modules/assessment/assessment-ui.js":  {
+                                                               "hash":  "53111316",
+                                                               "versionedUrl":  "/=53111316"
+                                                           },
+                   "modules/assessment/assessment-validation.js":  {
+                                                                       "hash":  "a4373671",
+                                                                       "versionedUrl":  "/=a4373671"
+                                                                   },
+                   "modules/auth/auth-service.js":  {
+                                                        "hash":  "3d0c87ca",
+                                                        "versionedUrl":  "/=3d0c87ca"
+                                                    },
+                   "modules/auth/auth-ui.js":  {
+                                                   "hash":  "b39df04b",
+                                                   "versionedUrl":  "/=b39df04b"
+                                               },
+                   "modules/cardiovascular-risk/cardiovascular-risk.css":  {
+                                                                               "hash":  "88d9bee6",
+                                                                               "versionedUrl":  "/=88d9bee6"
+                                                                           },
+                   "modules/cardiovascular-risk/cardiovascular-risk-client.js":  {
+                                                                                     "hash":  "3915b067",
+                                                                                     "versionedUrl":  "/=3915b067"
+                                                                                 },
+                   "modules/cardiovascular-risk/cardiovascular-risk-ui.js":  {
+                                                                                 "hash":  "32e9fe40",
+                                                                                 "versionedUrl":  "/=32e9fe40"
+                                                                             },
+                   "modules/cardiovascular-risk/cardiovascular-risk-ui-controller.js":  {
+                                                                                            "hash":  "86ff6f48",
+                                                                                            "versionedUrl":  "/=86ff6f48"
+                                                                                        },
+                   "modules/core/api-client-adapter.js":  {
+                                                              "hash":  "c4c63cb5",
+                                                              "versionedUrl":  "/=c4c63cb5"
+                                                          },
+                   "modules/core/async-context-manager.js":  {
+                                                                 "hash":  "daeb089b",
+                                                                 "versionedUrl":  "/=daeb089b"
+                                                             },
+                   "modules/core/async-task-queue-client.js":  {
+                                                                   "hash":  "65d7561d",
+                                                                   "versionedUrl":  "/=65d7561d"
+                                                               },
+                   "modules/core/cicd-pipeline-client.js":  {
+                                                                "hash":  "d222259c",
+                                                                "versionedUrl":  "/=d222259c"
+                                                            },
+                   "modules/core/clinical-logging-client.js":  {
+                                                                   "hash":  "77f9510b",
+                                                                   "versionedUrl":  "/=77f9510b"
+                                                               },
+                   "modules/core/clinical-sandbox-client.js":  {
+                                                                   "hash":  "8db698cd",
+                                                                   "versionedUrl":  "/=8db698cd"
+                                                               },
+                   "modules/core/clinical-sandbox-ui.js":  {
+                                                               "hash":  "63ee97a0",
+                                                               "versionedUrl":  "/=63ee97a0"
+                                                           },
+                   "modules/core/container-ops-client.js":  {
+                                                                "hash":  "3f0b11d6",
+                                                                "versionedUrl":  "/=3f0b11d6"
+                                                            },
+                   "modules/core/database-migrations-client.js":  {
+                                                                      "hash":  "68636d0a",
+                                                                      "versionedUrl":  "/=68636d0a"
+                                                                  },
+                   "modules/core/database-migrations-ui.js":  {
+                                                                  "hash":  "1d1229f9",
+                                                                  "versionedUrl":  "/=1d1229f9"
+                                                              },
+                   "modules/core/data-source-service.js":  {
+                                                               "hash":  "1bff4b1c",
+                                                               "versionedUrl":  "/=1bff4b1c"
+                                                           },
+                   "modules/core/device-compatibility.js":  {
+                                                                "hash":  "29e22f4c",
+                                                                "versionedUrl":  "/=29e22f4c"
+                                                            },
+                   "modules/core/dev-workbench-client.js":  {
+                                                                "hash":  "4e411458",
+                                                                "versionedUrl":  "/=4e411458"
+                                                            },
+                   "modules/core/error-handler.js":  {
+                                                         "hash":  "3e4ff20a",
+                                                         "versionedUrl":  "/=3e4ff20a"
+                                                     },
+                   "modules/core/fastapi-ui-connector.js":  {
+                                                                "hash":  "f0c5b8ca",
+                                                                "versionedUrl":  "/=f0c5b8ca"
+                                                            },
+                   "modules/core/lazy-loader.js":  {
+                                                       "hash":  "cef956c1",
+                                                       "versionedUrl":  "/=cef956c1"
+                                                   },
+                   "modules/core/medical-cloud-storage-client.js":  {
+                                                                        "hash":  "cf777bba",
+                                                                        "versionedUrl":  "/=cf777bba"
+                                                                    },
+                   "modules/core/ml-model-client.js":  {
+                                                           "hash":  "109bfa6d",
+                                                           "versionedUrl":  "/=109bfa6d"
+                                                       },
+                   "modules/core/navigation-controller.js":  {
+                                                                 "hash":  "ede89980",
+                                                                 "versionedUrl":  "/=ede89980"
+                                                             },
+                   "modules/core/observability-client.js":  {
+                                                                "hash":  "5e445faf",
+                                                                "versionedUrl":  "/=5e445faf"
+                                                            },
+                   "modules/core/operational-switches-client.js":  {
+                                                                       "hash":  "35514b8e",
+                                                                       "versionedUrl":  "/=35514b8e"
+                                                                   },
+                   "modules/core/rate-limit-client.js":  {
+                                                             "hash":  "42aed0d1",
+                                                             "versionedUrl":  "/=42aed0d1"
+                                                         },
+                   "modules/core/redis-cache-client.js":  {
+                                                              "hash":  "2e31421e",
+                                                              "versionedUrl":  "/=2e31421e"
+                                                          },
+                   "modules/core/scaling-ops-client.js":  {
+                                                              "hash":  "12d3b41b",
+                                                              "versionedUrl":  "/=12d3b41b"
+                                                          },
+                   "modules/core/security-scanning-client.js":  {
+                                                                    "hash":  "82adcb89",
+                                                                    "versionedUrl":  "/=82adcb89"
+                                                                },
+                   "modules/core/sentry-cloud-observability.js":  {
+                                                                      "hash":  "afe1d5eb",
+                                                                      "versionedUrl":  "/=afe1d5eb"
+                                                                  },
+                   "modules/core/seo-optimizer.js":  {
+                                                         "hash":  "bc7d4a20",
+                                                         "versionedUrl":  "/=bc7d4a20"
+                                                     },
+                   "modules/core/system-health-client.js":  {
+                                                                "hash":  "a5b67af9",
+                                                                "versionedUrl":  "/=a5b67af9"
+                                                            },
+                   "modules/core/system-health-ui.js":  {
+                                                            "hash":  "c9c00f03",
+                                                            "versionedUrl":  "/=c9c00f03"
+                                                        },
+                   "modules/core/validation.js":  {
+                                                      "hash":  "014d2e1a",
+                                                      "versionedUrl":  "/=014d2e1a"
+                                                  },
+                   "modules/diabetes/diabetes.css":  {
+                                                         "hash":  "0a14b2fe",
+                                                         "versionedUrl":  "/=0a14b2fe"
+                                                     },
+                   "modules/diabetes/diabetes-client.js":  {
+                                                               "hash":  "660636de",
+                                                               "versionedUrl":  "/=660636de"
+                                                           },
+                   "modules/diabetes/diabetes-ui.js":  {
+                                                           "hash":  "40fa24ca",
+                                                           "versionedUrl":  "/=40fa24ca"
+                                                       },
+                   "modules/diabetes/diabetes-ui-controller.js":  {
+                                                                      "hash":  "c97b2ddd",
+                                                                      "versionedUrl":  "/=c97b2ddd"
+                                                                  },
+                   "modules/doctor/clinical-sandbox-ui.js":  {
+                                                                 "hash":  "f8b1a00e",
+                                                                 "versionedUrl":  "/=f8b1a00e"
+                                                             },
+                   "modules/doctor/doctor-service.js":  {
+                                                            "hash":  "95e33da7",
+                                                            "versionedUrl":  "/=95e33da7"
+                                                        },
+                   "modules/doctor/doctor-ui.js":  {
+                                                       "hash":  "5e39768d",
+                                                       "versionedUrl":  "/=5e39768d"
+                                                   },
+                   "modules/hypertension/hypertension.css":  {
+                                                                 "hash":  "48d537e7",
+                                                                 "versionedUrl":  "/=48d537e7"
+                                                             },
+                   "modules/hypertension/hypertension-client.js":  {
+                                                                       "hash":  "6db92b3c",
+                                                                       "versionedUrl":  "/=6db92b3c"
+                                                                   },
+                   "modules/hypertension/hypertension-ui.js":  {
+                                                                   "hash":  "4f381652",
+                                                                   "versionedUrl":  "/=4f381652"
+                                                               },
+                   "modules/hypertension/hypertension-ui-controller.js":  {
+                                                                              "hash":  "4f91ffc4",
+                                                                              "versionedUrl":  "/=4f91ffc4"
+                                                                          },
+                   "modules/lipid-dyslipidemia/lipid-dyslipidemia.css":  {
+                                                                             "hash":  "603376f5",
+                                                                             "versionedUrl":  "/=603376f5"
+                                                                         },
+                   "modules/lipid-dyslipidemia/lipid-dyslipidemia-client.js":  {
+                                                                                   "hash":  "5d3b7a17",
+                                                                                   "versionedUrl":  "/=5d3b7a17"
+                                                                               },
+                   "modules/lipid-dyslipidemia/lipid-dyslipidemia-ui.js":  {
+                                                                               "hash":  "5330a22d",
+                                                                               "versionedUrl":  "/=5330a22d"
+                                                                           },
+                   "modules/lipid-dyslipidemia/lipid-dyslipidemia-ui-controller.js":  {
+                                                                                          "hash":  "c51fc5ac",
+                                                                                          "versionedUrl":  "/=c51fc5ac"
+                                                                                      },
+                   "modules/lipid-visual-interpreter/lipid-visual-interpreter.css":  {
+                                                                                         "hash":  "57e48fe9",
+                                                                                         "versionedUrl":  "/=57e48fe9"
+                                                                                     },
+                   "modules/lipid-visual-interpreter/lipid-visual-interpreter-client.js":  {
+                                                                                               "hash":  "80c376cf",
+                                                                                               "versionedUrl":  "/=80c376cf"
+                                                                                           },
+                   "modules/lipid-visual-interpreter/lipid-visual-interpreter-ui.js":  {
+                                                                                           "hash":  "8e7f7b3f",
+                                                                                           "versionedUrl":  "/=8e7f7b3f"
+                                                                                       },
+                   "modules/lipid-visual-interpreter/lipid-visual-interpreter-ui-controller.js":  {
+                                                                                                      "hash":  "d45dac01",
+                                                                                                      "versionedUrl":  "/=d45dac01"
+                                                                                                  },
+                   "modules/notifications/notifications-service.js":  {
+                                                                          "hash":  "62a4577a",
+                                                                          "versionedUrl":  "/=62a4577a"
+                                                                      },
+                   "modules/notifications/notifications-ui.js":  {
+                                                                     "hash":  "67c9e863",
+                                                                     "versionedUrl":  "/=67c9e863"
+                                                                 },
+                   "modules/nutrition-activity/nutrition-activity.css":  {
+                                                                             "hash":  "2b2cdc47",
+                                                                             "versionedUrl":  "/=2b2cdc47"
+                                                                         },
+                   "modules/nutrition-activity/nutrition-activity-client.js":  {
+                                                                                   "hash":  "d969bb63",
+                                                                                   "versionedUrl":  "/=d969bb63"
+                                                                               },
+                   "modules/nutrition-activity/nutrition-activity-ui.js":  {
+                                                                               "hash":  "1195d47b",
+                                                                               "versionedUrl":  "/=1195d47b"
+                                                                           },
+                   "modules/nutrition-activity/nutrition-activity-ui-controller.js":  {
+                                                                                          "hash":  "3fe590c6",
+                                                                                          "versionedUrl":  "/=3fe590c6"
+                                                                                      },
+                   "modules/obesity-metabolic/obesity-metabolic.css":  {
+                                                                           "hash":  "202c561e",
+                                                                           "versionedUrl":  "/=202c561e"
+                                                                       },
+                   "modules/obesity-metabolic/obesity-metabolic-client.js":  {
+                                                                                 "hash":  "25d18358",
+                                                                                 "versionedUrl":  "/=25d18358"
+                                                                             },
+                   "modules/obesity-metabolic/obesity-metabolic-ui.js":  {
+                                                                             "hash":  "dbc062e7",
+                                                                             "versionedUrl":  "/=dbc062e7"
+                                                                         },
+                   "modules/obesity-metabolic/obesity-metabolic-ui-controller.js":  {
+                                                                                        "hash":  "7c25af07",
+                                                                                        "versionedUrl":  "/=7c25af07"
+                                                                                    },
+                   "modules/patient/case-progress-service.js":  {
+                                                                    "hash":  "793ca4bd",
+                                                                    "versionedUrl":  "/=793ca4bd"
+                                                                },
+                   "modules/patient/case-progress-ui.js":  {
+                                                               "hash":  "79319b1b",
+                                                               "versionedUrl":  "/=79319b1b"
+                                                           },
+                   "modules/patient/patient-service.js":  {
+                                                              "hash":  "5db483bd",
+                                                              "versionedUrl":  "/=5db483bd"
+                                                          },
+                   "modules/patient/patient-ui.js":  {
+                                                         "hash":  "fcf1b62e",
+                                                         "versionedUrl":  "/=fcf1b62e"
+                                                     },
+                   "modules/permissions/permissions.js":  {
+                                                              "hash":  "0fe50f21",
+                                                              "versionedUrl":  "/=0fe50f21"
+                                                          },
+                   "modules/prescriptions/prescription-service.js":  {
+                                                                         "hash":  "e28a1074",
+                                                                         "versionedUrl":  "/=e28a1074"
+                                                                     },
+                   "modules/prescriptions/prescription-ui.js":  {
+                                                                    "hash":  "27407f98",
+                                                                    "versionedUrl":  "/=27407f98"
+                                                                },
+                   "modules/pulmonary-fibrosis/pulmonary-fibrosis.css":  {
+                                                                             "hash":  "69e0e208",
+                                                                             "versionedUrl":  "/=69e0e208"
+                                                                         },
+                   "modules/pulmonary-fibrosis/pulmonary-fibrosis-client.js":  {
+                                                                                   "hash":  "54c99845",
+                                                                                   "versionedUrl":  "/=54c99845"
+                                                                               },
+                   "modules/pulmonary-fibrosis/pulmonary-fibrosis-ui.js":  {
+                                                                               "hash":  "635464f5",
+                                                                               "versionedUrl":  "/=635464f5"
+                                                                           },
+                   "modules/pulmonary-fibrosis/pulmonary-fibrosis-ui-controller.js":  {
+                                                                                          "hash":  "a522e11e",
+                                                                                          "versionedUrl":  "/=a522e11e"
+                                                                                      },
+                   "modules/reports/mobile-pdf-downloader.js":  {
+                                                                    "hash":  "69ea7460",
+                                                                    "versionedUrl":  "/=69ea7460"
+                                                                },
+                   "modules/reports/reports-service.js":  {
+                                                              "hash":  "7d8eb364",
+                                                              "versionedUrl":  "/=7d8eb364"
+                                                          },
+                   "modules/reports/reports-ui.js":  {
+                                                         "hash":  "592fa87d",
+                                                         "versionedUrl":  "/=592fa87d"
+                                                     },
+                   "modules/thrombosis-coagulation/thrombosis-coagulation.css":  {
+                                                                                     "hash":  "22769e7c",
+                                                                                     "versionedUrl":  "/=22769e7c"
+                                                                                 },
+                   "modules/thrombosis-coagulation/thrombosis-coagulation-client.js":  {
+                                                                                           "hash":  "65673742",
+                                                                                           "versionedUrl":  "/=65673742"
+                                                                                       },
+                   "modules/thrombosis-coagulation/thrombosis-coagulation-ui.js":  {
+                                                                                       "hash":  "2b6b0384",
+                                                                                       "versionedUrl":  "/=2b6b0384"
+                                                                                   },
+                   "modules/thrombosis-coagulation/thrombosis-coagulation-ui-controller.js":  {
+                                                                                                  "hash":  "6b2a6ae3",
+                                                                                                  "versionedUrl":  "/=6b2a6ae3"
+                                                                                              },
+                   "styles.css":  {
+                                      "hash":  "b678be7f",
+                                      "versionedUrl":  "/=b678be7f"
+                                  },
+                   "theme-boot.js":  {
+                                         "hash":  "1d17feb4",
+                                         "versionedUrl":  "/=1d17feb4"
+                                     }
+               }
+}

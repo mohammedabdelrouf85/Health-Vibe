@@ -335,28 +335,70 @@ function generateLedgerId() {
 }
 
 /**
- * Get or initialize subscription for a clinic
+ * Get or initialize subscription for a clinic.
+ * Firestore is the single source of truth when `db` is provided; in-memory Map is
+ * used strictly when `db` is null (isolated unit tests).
  */
 async function getClinicSubscription(db, clinicId) {
   if (!clinicId) return null;
 
-  if (db && typeof db.collection === 'function') {
-    try {
-      const snap = await db.collection('subscriptions').doc(clinicId).get();
-      if (snap.exists) {
-        return { id: snap.id, ...snap.data() };
-      }
-    } catch (err) {
-      console.warn('[BILLING DB WARN] Failed to fetch subscription from Firestore:', err.message);
+  const hasFirestore = Boolean(db && typeof db.collection === 'function');
+  if (hasFirestore) {
+    const docRef = db.collection('subscriptions').doc(clinicId);
+    const snap = await docRef.get();
+    if (snap && snap.exists) {
+      return { id: snap.id, ...snap.data() };
     }
+
+    // Initialize default 30-day trialing pilot and persist atomically to Firestore
+    const now = new Date();
+    const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const graceEnd = new Date(periodEnd.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const defaultSub = {
+      subscriptionId: generateSubscriptionId(clinicId),
+      clinicId,
+      planId: 'CLINIC_BASIC',
+      status: SUBSCRIPTION_STATUS.TRIALING,
+      billingCycle: 'monthly',
+      paymentMethod: PAYMENT_METHODS.PILOT_GRANT,
+      currentPeriodStart: now.toISOString(),
+      currentPeriodEnd: periodEnd.toISOString(),
+      gracePeriodEnd: graceEnd.toISOString(),
+      autoRenew: false,
+      usage: {
+        assessmentsThisMonth: 0,
+        activeDoctorsCount: 1,
+        storageBytes: 0,
+        lastResetDate: now.toISOString()
+      },
+      metadata: {
+        isPilotGrant: true,
+        notes: 'Initial 30-day complimentary clinical pilot'
+      },
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString()
+    };
+
+    if (typeof db.runTransaction === 'function') {
+      return db.runTransaction(async (tx) => {
+        const currentSnap = await tx.get(docRef);
+        if (currentSnap && currentSnap.exists) {
+          return { id: currentSnap.id, ...currentSnap.data() };
+        }
+        tx.set(docRef, defaultSub);
+        return defaultSub;
+      });
+    }
+
+    await docRef.set(defaultSub);
+    return defaultSub;
   }
 
-  // Fallback to in-memory store
+  // Fallback to in-memory store ONLY when no Firestore db is provided (unit tests)
   if (memorySubscriptions.has(clinicId)) {
     return memorySubscriptions.get(clinicId);
   }
 
-  // Default initial subscription is a 30-day trialing pilot on CLINIC_BASIC
   const now = new Date();
   const periodEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
   const graceEnd = new Date(periodEnd.getTime() + 14 * 24 * 60 * 60 * 1000);
@@ -388,6 +430,18 @@ async function getClinicSubscription(db, clinicId) {
 
   memorySubscriptions.set(clinicId, defaultSub);
   return defaultSub;
+}
+
+/**
+ * List all clinic subscriptions from Firestore (or memory fallback for unit tests with db = null).
+ */
+async function getAllSubscriptions(db, { limit = 500 } = {}) {
+  if (db && typeof db.collection === 'function') {
+    const snap = await db.collection('subscriptions').limit(limit).get();
+    if (!snap || snap.empty) return [];
+    return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  }
+  return Array.from(memorySubscriptions.values()).slice(0, limit);
 }
 
 /**
@@ -430,16 +484,12 @@ async function updateSubscription(db, clinicId, {
     updatedAt: now.toISOString()
   };
 
-  memorySubscriptions.set(clinicId, updatedSub);
-
   if (db && typeof db.collection === 'function') {
-    try {
-      await db.collection('subscriptions').doc(clinicId).set(updatedSub, { merge: true });
-    } catch (err) {
-      console.warn('[BILLING DB WARN] Failed to persist subscription to Firestore:', err.message);
-    }
+    await db.collection('subscriptions').doc(clinicId).set(updatedSub, { merge: true });
+    return updatedSub;
   }
 
+  memorySubscriptions.set(clinicId, updatedSub);
   return updatedSub;
 }
 
@@ -471,44 +521,65 @@ async function setSubscriptionPaymentStatus(db, clinicId, {
     }
   };
 
-  memorySubscriptions.set(clinicId, updatedSub);
-
   if (db && typeof db.collection === 'function') {
-    try {
-      await db.collection('subscriptions').doc(clinicId).set(updatedSub, { merge: true });
-    } catch (err) {
-      console.warn('[BILLING DB WARN] Failed to update subscription status in Firestore:', err.message);
-    }
+    await db.collection('subscriptions').doc(clinicId).set(updatedSub, { merge: true });
+    return updatedSub;
   }
 
+  memorySubscriptions.set(clinicId, updatedSub);
   return updatedSub;
 }
 
 /**
- * Increment assessment usage count
+ * Increment assessment usage count atomically across instances when Firestore is active.
  */
 async function recordAssessmentUsage(db, clinicId) {
-  const sub = await getClinicSubscription(db, clinicId);
+  if (!clinicId) return;
+
+  if (db && typeof db.collection === 'function') {
+    const docRef = db.collection('subscriptions').doc(clinicId);
+    const nowIso = new Date().toISOString();
+    if (typeof db.runTransaction === 'function') {
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(docRef);
+        const currentData = snap && snap.exists ? (snap.data() || {}) : {};
+        const currentUsage = currentData.usage || { assessmentsThisMonth: 0 };
+        const updatedUsage = {
+          ...currentUsage,
+          assessmentsThisMonth: (currentUsage.assessmentsThisMonth || 0) + 1,
+          lastUsedAt: nowIso
+        };
+        if (snap && snap.exists) {
+          tx.update(docRef, { usage: updatedUsage, updatedAt: nowIso });
+        } else {
+          tx.set(docRef, { clinicId, usage: updatedUsage, updatedAt: nowIso }, { merge: true });
+        }
+      });
+      return;
+    }
+
+    const sub = await getClinicSubscription(db, clinicId);
+    if (!sub) return;
+    const currentUsage = sub.usage || { assessmentsThisMonth: 0 };
+    const updatedUsage = {
+      ...currentUsage,
+      assessmentsThisMonth: (currentUsage.assessmentsThisMonth || 0) + 1,
+      lastUsedAt: nowIso
+    };
+    await docRef.set({ usage: updatedUsage, updatedAt: nowIso }, { merge: true });
+    return;
+  }
+
+  const sub = await getClinicSubscription(null, clinicId);
   if (!sub) return;
 
   const currentUsage = sub.usage || { assessmentsThisMonth: 0 };
-  const updatedUsage = {
+  sub.usage = {
     ...currentUsage,
     assessmentsThisMonth: (currentUsage.assessmentsThisMonth || 0) + 1,
     lastUsedAt: new Date().toISOString()
   };
-
-  sub.usage = updatedUsage;
   memorySubscriptions.set(clinicId, sub);
-
-  if (db && typeof db.collection === 'function') {
-    try {
-      await db.collection('subscriptions').doc(clinicId).update({
-        usage: updatedUsage,
-        updatedAt: new Date().toISOString()
-      });
-    } catch (_) {}
-  }
 }
 
 // =============================================================================
@@ -720,16 +791,12 @@ async function recordLedgerEntry(db, {
     isImmutable: true
   };
 
-  // Push to in-memory audit store
-  memoryRevenueLedger.push(entry);
-
-  // Persist to Firestore /revenue_ledger collection
+  // Persist to Firestore /revenue_ledger collection when db is available;
+  // in-memory array is used strictly for unit tests with db = null.
   if (db && typeof db.collection === 'function') {
-    try {
-      await db.collection('revenue_ledger').doc(ledgerId).set(entry);
-    } catch (err) {
-      console.warn('[REVENUE LEDGER DB WARN] Failed to persist ledger entry to Firestore:', err.message);
-    }
+    await db.collection('revenue_ledger').doc(ledgerId).set(entry);
+  } else {
+    memoryRevenueLedger.push(entry);
   }
 
   console.info('[REVENUE LEDGER]', JSON.stringify({
@@ -753,24 +820,21 @@ async function getLedgerEntries(db, {
   limit = 100
 } = {}) {
   if (db && typeof db.collection === 'function') {
-    try {
-      let q = db.collection('revenue_ledger');
-      if (clinicId) {
-        q = q.where('clinicId', '==', clinicId);
-      }
-      if (entryType) {
-        q = q.where('entryType', '==', entryType);
-      }
-      const snap = await q.limit(limit).get();
-      if (!snap.empty) {
-        return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-      }
-    } catch (err) {
-      console.warn('[REVENUE LEDGER DB WARN] Falling back to memory ledger:', err.message);
+    let q = db.collection('revenue_ledger');
+    if (clinicId) {
+      q = q.where('clinicId', '==', clinicId);
     }
+    if (entryType) {
+      q = q.where('entryType', '==', entryType);
+    }
+    const snap = await q.limit(limit).get();
+    if (!snap || snap.empty) {
+      return [];
+    }
+    return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
   }
 
-  // Fallback to in-memory store
+  // Fallback to in-memory store ONLY when no Firestore db is provided (unit tests)
   return memoryRevenueLedger
     .filter(entry => (!clinicId || entry.clinicId === clinicId) && (!entryType || entry.entryType === entryType))
     .slice(-limit)
@@ -824,6 +888,7 @@ module.exports = {
   PAYMENT_METHODS,
   LEDGER_ENTRY_TYPES,
   getClinicSubscription,
+  getAllSubscriptions,
   updateSubscription,
   setSubscriptionPaymentStatus,
   recordAssessmentUsage,

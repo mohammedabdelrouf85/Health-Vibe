@@ -31,9 +31,9 @@ async function runTests() {
   console.log('▶ TEST 1: Public Pages Titles, Meta Descriptions, Canonical & OG Tags');
 
   const publicPages = [
-    { file: 'index.html', canonical: 'https://healthvibe.ai/' },
-    { file: 'app/index.html', canonical: 'https://healthvibe.ai/app/' },
-    { file: 'app/clinics.html', canonical: 'https://healthvibe.ai/app/clinics.html' }
+    { file: 'index.html', canonical: 'https://healthvibes.app/' },
+    { file: 'app/index.html', canonical: 'https://healthvibes.app/app/' },
+    { file: 'app/clinics.html', canonical: 'https://healthvibes.app/app/clinics.html' }
   ];
 
   for (const page of publicPages) {
@@ -121,7 +121,7 @@ async function runTests() {
     assert.ok(rContent.includes('Disallow: /api/'), `${rPath} must disallow /api/`);
     assert.ok(rContent.includes('Disallow: /records/'), `${rPath} must disallow /records/`);
     assert.ok(rContent.includes('Disallow: /private/'), `${rPath} must disallow /private/`);
-    assert.ok(rContent.includes('Sitemap: https://healthvibe.ai/sitemap.xml'), `${rPath} must specify sitemap`);
+    assert.ok(rContent.includes('Sitemap: https://healthvibes.app/sitemap.xml'), `${rPath} must specify sitemap`);
     assert.ok(rContent.includes('Allow: /'), `${rPath} must allow public root`);
   }
 
@@ -140,9 +140,9 @@ async function runTests() {
 
     assert.ok(sContent.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'), 'Sitemap schema namespace required');
     assert.ok(sContent.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'xhtml alternate namespace required');
-    assert.ok(sContent.includes('<loc>https://healthvibe.ai/</loc>'), 'Homepage must be in sitemap');
-    assert.ok(sContent.includes('<loc>https://healthvibe.ai/app/</loc>'), 'App hub must be in sitemap');
-    assert.ok(sContent.includes('<loc>https://healthvibe.ai/app/clinics.html</loc>'), 'Clinics hub must be in sitemap');
+    assert.ok(sContent.includes('<loc>https://healthvibes.app/</loc>'), 'Homepage must be in sitemap');
+    assert.ok(sContent.includes('<loc>https://healthvibes.app/app/</loc>'), 'App hub must be in sitemap');
+    assert.ok(sContent.includes('<loc>https://healthvibes.app/app/clinics.html</loc>'), 'Clinics hub must be in sitemap');
     assert.ok(sContent.includes('hreflang="ar"'), 'Must have Arabic alternate in sitemap');
     assert.ok(sContent.includes('hreflang="en"'), 'Must have English alternate in sitemap');
   }
@@ -252,7 +252,7 @@ async function runTests() {
                     server.close();
                     try {
                       assert.strictEqual(res3.statusCode, 200);
-                      assert.ok(sData.includes('<loc>https://healthvibe.ai/</loc>'));
+                      assert.ok(sData.includes('<loc>https://healthvibes.app/</loc>'));
                       console.log('  ✓ Express server sends X-Robots-Tag: noindex on API routes.');
                       console.log('  ✓ Direct /robots.txt and /sitemap.xml endpoints return 200 with valid content.\n');
                       resolve();

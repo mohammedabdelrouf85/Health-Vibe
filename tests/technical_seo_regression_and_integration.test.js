@@ -41,19 +41,19 @@ async function runRegressionTests() {
   const publicPages = [
     {
       file: 'index.html',
-      canonical: 'https://healthvibe.ai/',
+      canonical: 'https://healthvibes.app/',
       expectedTitlePart: 'Health Vibe AI',
       expectedDescPart: 'القاهرة والجيزة'
     },
     {
       file: 'app/index.html',
-      canonical: 'https://healthvibe.ai/app/',
+      canonical: 'https://healthvibes.app/app/',
       expectedTitlePart: 'Patient Health Hub',
       expectedDescPart: 'الجهاز التنفسي في مصر'
     },
     {
       file: 'app/clinics.html',
-      canonical: 'https://healthvibe.ai/app/clinics.html',
+      canonical: 'https://healthvibes.app/app/clinics.html',
       expectedTitlePart: 'للعيادات والمراكز الطبية في مصر',
       expectedDescPart: 'مراكز الصدرية في مصر'
     }
@@ -226,7 +226,7 @@ async function runRegressionTests() {
     assert.ok(rContent.includes('Disallow: /app/?view=admin'), `${rPath} must block admin view`);
 
     // Sitemap location
-    assert.ok(rContent.includes('Sitemap: https://healthvibe.ai/sitemap.xml'), `${rPath} must declare sitemap location`);
+    assert.ok(rContent.includes('Sitemap: https://healthvibes.app/sitemap.xml'), `${rPath} must declare sitemap location`);
   }
 
   console.log('  ✓ Robots.txt directives confirmed: Crawler agents, media allowances, and strict PHI shields.\n');
@@ -355,7 +355,7 @@ async function runRegressionTests() {
                 try {
                   assert.strictEqual(resSitemap.statusCode, 200);
                   assert.strictEqual(resSitemap.headers['x-content-type-options'], 'nosniff');
-                  assert.ok(sBody.includes('<loc>https://healthvibe.ai/</loc>'));
+                  assert.ok(sBody.includes('<loc>https://healthvibes.app/</loc>'));
 
                   // 3. GET /api/config -> Must have X-Robots-Tag: noindex
                   http.get(`http://127.0.0.1:${port}/api/config`, (resApi) => {

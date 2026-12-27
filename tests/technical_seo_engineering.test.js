@@ -35,7 +35,7 @@ test('TECHNICAL SEO 1: index.html has complete Egyptian Geo-targeting, Canonical
   assert.ok(content.includes('القاهرة والجيزة'));
 
   // Canonical
-  assert.ok(content.includes('<link rel="canonical" href="https://healthvibe.ai/">'));
+  assert.ok(content.includes('<link rel="canonical" href="https://healthvibes.app/">'));
 
   // Hreflang alternates
   assert.ok(content.includes('hreflang="ar"'));
@@ -98,7 +98,7 @@ test('TECHNICAL SEO 3: app/clinics.html has B2B Egyptian clinic meta tags and Me
 
   // Title, Description, Canonical
   assert.ok(content.includes('Health Vibe AI للعيادات والمراكز الطبية في مصر'));
-  assert.ok(content.includes('<link rel="canonical" href="https://healthvibe.ai/app/clinics.html">'));
+  assert.ok(content.includes('<link rel="canonical" href="https://healthvibes.app/app/clinics.html">'));
   assert.ok(content.includes('name="geo.region" content="EG-C"'));
 
   // Hreflang
@@ -140,9 +140,9 @@ test('TECHNICAL SEO 4: sitemap.xml and app/sitemap.xml are valid XML with Egypti
     assert.ok(xml.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), `${sitemapPath} must declare xhtml namespace`);
 
     // Verify 3 core URLs
-    assert.ok(xml.includes('<loc>https://healthvibe.ai/</loc>'), 'Homepage must be in sitemap');
-    assert.ok(xml.includes('<loc>https://healthvibe.ai/app/</loc>'), 'App hub must be in sitemap');
-    assert.ok(xml.includes('<loc>https://healthvibe.ai/app/clinics.html</loc>'), 'Clinics hub must be in sitemap');
+    assert.ok(xml.includes('<loc>https://healthvibes.app/</loc>'), 'Homepage must be in sitemap');
+    assert.ok(xml.includes('<loc>https://healthvibes.app/app/</loc>'), 'App hub must be in sitemap');
+    assert.ok(xml.includes('<loc>https://healthvibes.app/app/clinics.html</loc>'), 'Clinics hub must be in sitemap');
 
     // Verify Egyptian hreflang alternates
     assert.ok(xml.includes('hreflang="ar"'), `${sitemapPath} must include ar hreflang`);
@@ -186,7 +186,7 @@ test('TECHNICAL SEO 5: robots.txt and app/robots.txt specify crawlers and protec
     assert.ok(content.includes('Disallow: /app/pitch.html') || content.includes('Disallow: /pitch.html'));
 
     // Sitemap declaration
-    assert.ok(content.includes('Sitemap: https://healthvibe.ai/sitemap.xml'), `${rPath} must link to sitemap`);
+    assert.ok(content.includes('Sitemap: https://healthvibes.app/sitemap.xml'), `${rPath} must link to sitemap`);
   }
 });
 

@@ -106,6 +106,8 @@ const caseProgressService = require('./case-progress-service');
 const dataSourceAuditService = require('./data-source-audit-service');
 const assistantService = require('./assistant-service');
 const { defaultApiRateLimiter, ApiRateLimiter, RATE_LIMIT_TIERS: API_RATE_LIMIT_TIERS } = require('./scaling/api-rate-limiter');
+const firestoreTtlStore = require('./scaling/firestore-ttl-store');
+const { defaultDistributedStateService } = require('./scaling/distributed-state-service');
 const medicalStorageService = require('./medical-storage-service');
 const { globalStorageTelemetry } = require('./storage-telemetry-service');
 const {
@@ -241,8 +243,13 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com; connect-src 'self' http://localhost:4000 http://127.0.0.1:4000 https://healthvibe.ai https://*.firebaseio.com https://*.googleapis.com https://*.google.com https://www.recaptcha.net; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';");
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=()');
+  res.setHeader(
+    'Content-Security-Policy',
+    isProduction
+      ? "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' https://healthvibes.app https://*.healthvibes.app https://staging.healthvibes.app https://*.firebaseio.com https://*.googleapis.com https://*.google.com https://www.recaptcha.net; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
+      : "default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://*.googleusercontent.com https://firebasestorage.googleapis.com https://*.firebasestorage.app; connect-src 'self' http://localhost:4000 http://127.0.0.1:4000 https://healthvibes.app https://*.firebaseio.com https://*.googleapis.com https://*.google.com https://www.recaptcha.net; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"
+  );
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
   if (isProduction) {
@@ -467,16 +474,34 @@ app.use((err, req, res, next) => {
 // =============================================================================
 // ⏱️ SLIDING WINDOW RATE LIMITER & SENSITIVE ROUTE DEFENSE
 // =============================================================================
+// Lazy accessors avoid TDZ before `const db = ...` is initialized further down
+function getPersistentDb() {
+  try {
+    if (typeof db !== 'undefined' && db && typeof db.collection === 'function') return db;
+    if (admin && admin.apps && admin.apps.length && typeof admin.firestore === 'function') {
+      return admin.firestore();
+    }
+  } catch (_) {}
+  return null;
+}
+
+function getSharedRedisClient() {
+  return defaultDistributedStateService && defaultDistributedStateService.redisClient
+    ? defaultDistributedStateService.redisClient
+    : null;
+}
+
 function createRateLimiter({
   windowMs = 60000,
   maxRequests = 100,
   message = 'Too many requests. Please slow down.',
   keyGenerator = null,
-  skip = null
+  skip = null,
+  limiterNamespace = 'default'
 } = {}) {
-  const requests = new Map();
+  const requestsFallback = new Map();
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     if (typeof skip === 'function' && skip(req)) {
       return next();
     }
@@ -491,29 +516,30 @@ function createRateLimiter({
       key = `ip:${clientIp}`;
     }
 
-    const now = Date.now();
-    const windowStart = now - windowMs;
-
-    const timestamps = (requests.get(key) || []).filter(ts => ts > windowStart);
-    if (timestamps.length >= maxRequests) {
-      const retryAfterSec = Math.max(Math.ceil((timestamps[0] + windowMs - now) / 1000), 1);
-      res.setHeader('Retry-After', retryAfterSec);
-      return res.status(429).json({
-        error: 'RATE_LIMIT_EXCEEDED',
-        message,
-        retryAfterSeconds: retryAfterSec
+    const namespacedKey = `${limiterNamespace}:${maxRequests}:${windowMs}:${key}`;
+    try {
+      const result = await firestoreTtlStore.checkAndRecordSlidingWindow({
+        db: getPersistentDb(),
+        redisClient: getSharedRedisClient(),
+        collection: firestoreTtlStore.DEFAULT_COLLECTIONS.RATE_LIMITS,
+        key: namespacedKey,
+        windowMs,
+        maxRequests,
+        nowMs: Date.now(),
+        fallbackMap: requestsFallback
       });
-    }
 
-    timestamps.push(now);
-    requests.set(key, timestamps);
-
-    if (requests.size > 5000) {
-      for (const [k, tsList] of requests.entries()) {
-        const fresh = tsList.filter(ts => ts > windowStart);
-        if (fresh.length === 0) requests.delete(k);
-        else requests.set(k, fresh);
+      if (!result.allowed) {
+        res.setHeader('Retry-After', result.retryAfterSeconds);
+        return res.status(429).json({
+          error: 'RATE_LIMIT_EXCEEDED',
+          message,
+          retryAfterSeconds: result.retryAfterSeconds
+        });
       }
+    } catch (err) {
+      // Fail-open on transient store errors to protect patient care availability
+      console.warn('[RATE LIMITER WARN] Shared store check failed, allowing request:', err.message);
     }
 
     next();
@@ -638,8 +664,44 @@ const timelineLimiter = createRateLimiter({
 });
 app.use('/api/patient/timeline', timelineLimiter);
 
-// OTP Lockout Tracking Registry (Anti-Brute Force)
+// OTP Lockout Tracking Registry (Redis / Firestore TTL backed; memory fallback ONLY for isolated tests)
 const otpLockouts = new Map();
+const OTP_LOCKOUT_MAX_ATTEMPTS = 5;
+const OTP_LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+
+async function checkOtpLockoutAsync(key) {
+  return firestoreTtlStore.getLockoutState({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.AUTH_LOCKOUTS,
+    key: `otp:${key}`,
+    nowMs: Date.now(),
+    fallbackMap: otpLockouts
+  });
+}
+
+async function recordOtpFailureAsync(key) {
+  return firestoreTtlStore.recordLockoutFailure({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.AUTH_LOCKOUTS,
+    key: `otp:${key}`,
+    maxAttempts: OTP_LOCKOUT_MAX_ATTEMPTS,
+    lockoutMs: OTP_LOCKOUT_DURATION_MS,
+    nowMs: Date.now(),
+    fallbackMap: otpLockouts
+  });
+}
+
+async function clearOtpLockoutAsync(key) {
+  return firestoreTtlStore.clearLockoutState({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.AUTH_LOCKOUTS,
+    key: `otp:${key}`,
+    fallbackMap: otpLockouts
+  });
+}
 
 function checkOtpLockout(key) {
   const record = otpLockouts.get(key);
@@ -653,8 +715,8 @@ function checkOtpLockout(key) {
 function recordOtpFailure(key) {
   const record = otpLockouts.get(key) || { attempts: 0, lockedUntil: 0 };
   record.attempts = (record.attempts || 0) + 1;
-  if (record.attempts >= 5) {
-    record.lockedUntil = Date.now() + 15 * 60 * 1000; // 15 minutes lockout
+  if (record.attempts >= OTP_LOCKOUT_MAX_ATTEMPTS) {
+    record.lockedUntil = Date.now() + OTP_LOCKOUT_DURATION_MS; // 15 minutes lockout
   }
   otpLockouts.set(key, record);
   return record;
@@ -1322,7 +1384,8 @@ app.post('/api/admin/backup/create', requireAuth, requireBackupRole(['super_admi
       initiator,
       environment: NODE_ENV,
       firestoreDb: db,
-      storageBucket: backupStorageBucket
+      storageBucket: backupStorageBucket,
+      archiveBucket: backupArchiveBucket
     });
 
     res.locals.backupId = manifest.backupId;
@@ -1360,7 +1423,10 @@ app.post('/api/admin/backup/create', requireAuth, requireBackupRole(['super_admi
 // Endpoint: List available backup snapshots
 app.get('/api/admin/backup/list', requireAuth, requireBackupRole(['super_admin', 'clinical_safety_officer', 'clinic_admin'], 'LIST_BACKUP_SNAPSHOTS'), auditOperationalAccess('BACKUP_SNAPSHOTS_LISTED'), async (req, res) => {
   try {
-    const snapshots = backupService.listBackupSnapshots();
+    const snapshots = await backupService.listBackupSnapshotsFromCloud({
+      firestoreDb: db,
+      archiveBucket: backupArchiveBucket
+    });
 
     await logBackupAuditEvent(req, {
       type: 'BACKUP_SNAPSHOTS_LISTED',
@@ -2829,8 +2895,11 @@ if (!admin.apps.length) {
 
 const db = admin.apps.length ? admin.firestore() : null;
 if (db) feedbackSupportService.setDb(db);
+if (db) caseFollowupService.setDatabase(db);
+if (db) defaultApiRateLimiter.setDatabase(db);
 if (db) operationalSwitchesService.init(db).catch(() => {});
 let backupStorageBucket = null;
+let backupArchiveBucket = null;
 if (admin.apps.length && typeof admin.storage === 'function') {
   try {
     backupStorageBucket = process.env.BACKUP_STORAGE_BUCKET
@@ -2838,6 +2907,13 @@ if (admin.apps.length && typeof admin.storage === 'function') {
       : admin.storage().bucket();
   } catch (err) {
     backupStorageBucket = null;
+  }
+  try {
+    backupArchiveBucket = process.env.BACKUP_ARCHIVE_BUCKET
+      ? admin.storage().bucket(process.env.BACKUP_ARCHIVE_BUCKET)
+      : null;
+  } catch (err) {
+    backupArchiveBucket = null;
   }
 }
 
@@ -9192,7 +9268,14 @@ app.post('/api/auth/send-verification-email', requireAuth, async (req, res) => {
     });
   }
 
-  const existing = activeEmailOtps.get(userId);
+  const existing = await firestoreTtlStore.getEphemeralDoc({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.EMAIL_OTPS,
+    key: userId,
+    nowMs: Date.now(),
+    fallbackMap: activeEmailOtps
+  });
   if (existing && Date.now() - existing.createdAt < 60000) {
     const waitSec = Math.ceil((60000 - (Date.now() - existing.createdAt)) / 1000);
     return res.status(429).json({
@@ -9203,15 +9286,24 @@ app.post('/api/auth/send-verification-email', requireAuth, async (req, res) => {
   }
 
   const code = Math.floor(100000 + Math.random() * 900000).toString();
-  const expiresAt = Date.now() + 10 * 60 * 1000;
+  const ttlMs = 10 * 60 * 1000;
+  const expiresAt = Date.now() + ttlMs;
   const hashSecret = process.env.OTP_HASH_SECRET || process.env.SESSION_SECRET || 'health-vibe-local-otp-secret';
   const codeHash = crypto.createHmac('sha256', hashSecret).update(`${userId}:${userEmail}:${code}`).digest('hex');
 
-  activeEmailOtps.set(userId, {
-    codeHash,
-    expiresAt,
-    createdAt: Date.now(),
-    email: userEmail
+  await firestoreTtlStore.setEphemeralDoc({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.EMAIL_OTPS,
+    key: userId,
+    data: {
+      codeHash,
+      expiresAt,
+      createdAt: Date.now(),
+      email: userEmail
+    },
+    ttlMs,
+    fallbackMap: activeEmailOtps
   });
 
   try {
@@ -9261,7 +9353,7 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
   }
 
   const lockoutKey = `email_otp_${userId}`;
-  const lockoutStatus = checkOtpLockout(lockoutKey);
+  const lockoutStatus = await checkOtpLockoutAsync(lockoutKey);
   if (lockoutStatus.locked) {
     return res.status(429).json({
       error: 'TOO_MANY_FAILED_ATTEMPTS',
@@ -9270,7 +9362,14 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
     });
   }
 
-  const record = activeEmailOtps.get(userId);
+  const record = await firestoreTtlStore.getEphemeralDoc({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.EMAIL_OTPS,
+    key: userId,
+    nowMs: Date.now(),
+    fallbackMap: activeEmailOtps
+  });
   if (!record) {
     return res.status(400).json({
       error: 'CODE_NOT_FOUND',
@@ -9279,7 +9378,13 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
   }
 
   if (Date.now() > record.expiresAt) {
-    activeEmailOtps.delete(userId);
+    await firestoreTtlStore.deleteEphemeralDoc({
+      db: getPersistentDb(),
+      redisClient: getSharedRedisClient(),
+      collection: firestoreTtlStore.DEFAULT_COLLECTIONS.EMAIL_OTPS,
+      key: userId,
+      fallbackMap: activeEmailOtps
+    });
     return res.status(400).json({
       error: 'CODE_EXPIRED',
       message: 'انتهت صلاحية رمز التحقق. يرجى طلب رمز جديد.'
@@ -9293,8 +9398,8 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
     : record.code === String(code).trim();
 
   if (!isMatch) {
-    const status = recordOtpFailure(lockoutKey);
-    const remaining = Math.max(5 - status.attempts, 0);
+    const status = await recordOtpFailureAsync(lockoutKey);
+    const remaining = Math.max(OTP_LOCKOUT_MAX_ATTEMPTS - status.attempts, 0);
     return res.status(400).json({
       error: 'CODE_MISMATCH',
       message: remaining > 0
@@ -9303,8 +9408,14 @@ app.post('/api/auth/verify-email-otp', requireAuth, async (req, res) => {
     });
   }
 
-  clearOtpLockout(lockoutKey);
-  activeEmailOtps.delete(userId);
+  await clearOtpLockoutAsync(lockoutKey);
+  await firestoreTtlStore.deleteEphemeralDoc({
+    db: getPersistentDb(),
+    redisClient: getSharedRedisClient(),
+    collection: firestoreTtlStore.DEFAULT_COLLECTIONS.EMAIL_OTPS,
+    key: userId,
+    fallbackMap: activeEmailOtps
+  });
 
   try {
     if (userId) {
@@ -9430,7 +9541,7 @@ app.post('/api/bot/verify-code', requireAuth, async (req, res) => {
   }
 
   const lockoutKey = userId || getClientIp(req);
-  const lockoutStatus = checkOtpLockout(lockoutKey);
+  const lockoutStatus = await checkOtpLockoutAsync(lockoutKey);
   if (lockoutStatus.locked) {
     return res.status(429).json({
       error: 'TOO_MANY_FAILED_ATTEMPTS',
@@ -9447,8 +9558,8 @@ app.post('/api/bot/verify-code', requireAuth, async (req, res) => {
   });
 
   if (!verifyResult.isValid) {
-    const status = recordOtpFailure(lockoutKey);
-    const remaining = Math.max(5 - status.attempts, 0);
+    const status = await recordOtpFailureAsync(lockoutKey);
+    const remaining = Math.max(OTP_LOCKOUT_MAX_ATTEMPTS - status.attempts, 0);
 
     if (verifyResult.reason === 'CODE_EXPIRED') {
       return res.status(400).json({ error: 'CODE_EXPIRED', message: verifyResult.message });
@@ -9471,7 +9582,7 @@ app.post('/api/bot/verify-code', requireAuth, async (req, res) => {
     });
   }
 
-  clearOtpLockout(lockoutKey);
+  await clearOtpLockoutAsync(lockoutKey);
 
   try {
     // 1. Mark phoneVerified in Firestore user document (STRICTLY NO emailVerified alteration!)
@@ -11419,6 +11530,9 @@ app.createRateLimiter = createRateLimiter;
 app.checkOtpLockout = checkOtpLockout;
 app.recordOtpFailure = recordOtpFailure;
 app.clearOtpLockout = clearOtpLockout;
+app.checkOtpLockoutAsync = checkOtpLockoutAsync;
+app.recordOtpFailureAsync = recordOtpFailureAsync;
+app.clearOtpLockoutAsync = clearOtpLockoutAsync;
 app.requireRecentAuth = requireRecentAuth;
 app.activeUserSessions = activeUserSessions;
 app.recordUserSession = recordUserSession;
@@ -11493,291 +11607,18 @@ app.post('/api/clinics/pilot/circuit-breaker/evaluate', requireAuth, requireDoct
 });
 
 // =============================================================================
-// 💳 SUBSCRIPTION, BILLING & REVENUE LEDGER ROUTES
+// 💳 SUBSCRIPTION, BILLING & REVENUE LEDGER ROUTES (extracted to backend/routes/billing-routes.js)
 // =============================================================================
-
-/**
- * GET /api/billing/plans
- * Comparison of Free Patient, Doctor Starter, Clinic Basic/Pro, Enterprise plans
- * Includes limits, features, onboarding fees, operating cost model, and provisional pricing notice.
- */
-app.get('/api/billing/plans', (req, res) => {
-  try {
-    res.json({
-      success: true,
-      plans: billingService.PLANS,
-      operatingCostModel: billingService.OPERATING_COST_MODEL,
-      initialSellablePlan: billingService.OPERATING_COST_MODEL.commercialRecommendation.initialSellablePlan,
-      pricingDecisionPending: billingService.PRICING_DECISION_PENDING,
-      pricingDisclaimer: billingService.PRICING_DISCLAIMER
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * GET /api/billing/subscription
- * Get clinic subscription status, current entitlements, and usage vs limits
- */
-app.get('/api/billing/subscription', requireAuth, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = req.query.clinicId && scope.role === ROLES.SUPER_ADMIN
-      ? req.query.clinicId
-      : (scope.clinicId || 'default_clinic');
-
-    const subscription = await billingService.getClinicSubscription(db, targetClinicId);
-    const plan = billingService.PLANS[subscription.planId] || billingService.PLANS.CLINIC_BASIC;
-
-    // Check entitlements for standard clinical actions
-    const intakeEntitlement = billingService.checkSubscriptionEntitlement(subscription, 'CREATE_ASSESSMENT');
-    const approvalEntitlement = billingService.checkSubscriptionEntitlement(subscription, 'APPROVE_ASSESSMENT');
-    const archiveEntitlement = billingService.checkSubscriptionEntitlement(subscription, 'READ_MEDICAL_RECORDS');
-
-    res.json({
-      success: true,
-      clinicId: targetClinicId,
-      subscription,
-      plan,
-      entitlements: {
-        canIntakeCases: intakeEntitlement.allowed,
-        canCertifyCases: approvalEntitlement.allowed,
-        canAccessMedicalArchive: archiveEntitlement.allowed,
-        intakeStatus: intakeEntitlement,
-        approvalStatus: approvalEntitlement
-      },
-      pricingDisclaimer: billingService.PRICING_DISCLAIMER
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * POST /api/billing/subscription/subscribe
- * Subscribes or upgrades a clinic to a plan (e.g. Doctor Starter, Clinic Basic)
- */
-app.post('/api/billing/subscription/subscribe', requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = req.body.clinicId && scope.role === ROLES.SUPER_ADMIN
-      ? req.body.clinicId
-      : (scope.clinicId || req.body.clinicId || 'default_clinic');
-
-    const { planId, billingCycle = 'monthly', paymentMethod, notes } = req.body || {};
-
-    if (!planId || !billingService.PLANS[planId]) {
-      return res.status(400).json({
-        error: 'INVALID_PLAN',
-        message: `Plan '${planId}' does not exist. Available: ${Object.keys(billingService.PLANS).join(', ')}`
-      });
-    }
-
-    const updatedSub = await billingService.updateSubscription(db, targetClinicId, {
-      planId,
-      billingCycle,
-      paymentMethod,
-      notes,
-      actorUid: req.user.uid
-    });
-
-    if (db) {
-      auditService.recordAuditEvent(db, {
-        type: 'SUBSCRIPTION_PLAN_CHANGED',
-        req,
-        clinicId: targetClinicId,
-        details: { planId, billingCycle, paymentMethod }
-      }).catch(() => {});
-    }
-
-    res.json({
-      success: true,
-      message: `Subscription successfully updated to ${billingService.PLANS[planId].name}.`,
-      subscription: updatedSub,
-      pricingDisclaimer: billingService.PRICING_DISCLAIMER
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * POST /api/billing/subscription/payment-status
- * Updates subscription payment state (active, past_due, canceled)
- * If recordPayment is provided, automatically writes an immutable ledger entry.
- */
-app.post('/api/billing/subscription/payment-status', requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = req.body.clinicId && scope.role === ROLES.SUPER_ADMIN
-      ? req.body.clinicId
-      : (scope.clinicId || req.body.clinicId || 'default_clinic');
-
-    const { status, reason, recordPayment } = req.body || {};
-
-    if (!status || !Object.values(billingService.SUBSCRIPTION_STATUS).includes(status)) {
-      return res.status(400).json({
-        error: 'INVALID_STATUS',
-        message: `Status must be one of: ${Object.values(billingService.SUBSCRIPTION_STATUS).join(', ')}`
-      });
-    }
-
-    const updatedSub = await billingService.setSubscriptionPaymentStatus(db, targetClinicId, {
-      status,
-      reason,
-      actorUid: req.user.uid
-    });
-
-    let ledgerRecord = null;
-    if (recordPayment && typeof recordPayment.grossAmount === 'number') {
-      ledgerRecord = await billingService.recordLedgerEntry(db, {
-        entryType: billingService.LEDGER_ENTRY_TYPES.PAYMENT_RECEIVED,
-        subscriptionId: updatedSub.subscriptionId,
-        clinicId: targetClinicId,
-        planId: updatedSub.planId,
-        grossAmount: recordPayment.grossAmount,
-        taxAmount: recordPayment.taxAmount || 0,
-        currency: recordPayment.currency || 'EGP',
-        paymentMethod: recordPayment.paymentMethod || updatedSub.paymentMethod,
-        gatewayRef: recordPayment.gatewayRef || null,
-        notes: reason || 'Subscription renewal payment',
-        recordedBy: req.user.uid
-      });
-    }
-
-    if (db) {
-      auditService.recordAuditEvent(db, {
-        type: 'SUBSCRIPTION_PAYMENT_STATUS_UPDATED',
-        req,
-        clinicId: targetClinicId,
-        details: { newStatus: status, reason, ledgerId: ledgerRecord?.id || null }
-      }).catch(() => {});
-    }
-
-    res.json({
-      success: true,
-      subscription: updatedSub,
-      ledgerRecord
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * GET /api/billing/ledger
- * Retrieve append-only revenue ledger entries
- * Scoped strictly to requester's clinic, or platform-wide for Super Admin.
- */
-app.get('/api/billing/ledger', requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = scope.role === ROLES.SUPER_ADMIN
-      ? (req.query.clinicId || null)
-      : scope.clinicId;
-
-    const entries = await billingService.getLedgerEntries(db, {
-      clinicId: targetClinicId,
-      entryType: req.query.entryType || null,
-      limit: parseInt(req.query.limit, 10) || 100
-    });
-
-    res.json({
-      success: true,
-      clinicId: targetClinicId || 'all_clinics',
-      entriesCount: entries.length,
-      entries
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * POST /api/billing/ledger/record
- * Authoritatively record an immutable financial transaction in the revenue ledger
- */
-app.post('/api/billing/ledger/record', requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = req.body.clinicId && scope.role === ROLES.SUPER_ADMIN
-      ? req.body.clinicId
-      : (scope.clinicId || req.body.clinicId || 'default_clinic');
-
-    const {
-      entryType,
-      subscriptionId,
-      planId,
-      grossAmount,
-      taxAmount = 0,
-      currency = 'EGP',
-      paymentMethod,
-      gatewayRef,
-      notes
-    } = req.body || {};
-
-    if (!entryType || typeof grossAmount !== 'number') {
-      return res.status(400).json({
-        error: 'INVALID_PAYLOAD',
-        message: 'entryType and numeric grossAmount are required.'
-      });
-    }
-
-    const entry = await billingService.recordLedgerEntry(db, {
-      entryType,
-      subscriptionId,
-      clinicId: targetClinicId,
-      planId,
-      grossAmount,
-      taxAmount,
-      currency,
-      paymentMethod,
-      gatewayRef,
-      notes,
-      recordedBy: req.user.uid
-    });
-
-    if (db) {
-      auditService.recordAuditEvent(db, {
-        type: 'REVENUE_LEDGER_ENTRY_RECORDED',
-        req,
-        clinicId: targetClinicId,
-        details: { ledgerId: entry.id, entryType, grossAmount, currency }
-      }).catch(() => {});
-    }
-
-    res.status(201).json({
-      success: true,
-      message: 'Ledger entry recorded successfully and marked immutable.',
-      entry
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
-
-/**
- * GET /api/billing/summary
- * Reconciled financial revenue summary (gross, refunds, net)
- */
-app.get('/api/billing/summary', requireAuth, requireAdmin, async (req, res) => {
-  try {
-    const scope = await resolveRequesterClinic(req);
-    const targetClinicId = scope.role === ROLES.SUPER_ADMIN
-      ? (req.query.clinicId || null)
-      : scope.clinicId;
-
-    const summary = await billingService.getRevenueSummary(db, { clinicId: targetClinicId });
-
-    res.json({
-      success: true,
-      summary
-    });
-  } catch (err) {
-    res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
-  }
-});
+const { createBillingRouter } = require('./routes/billing-routes');
+app.use('/api/billing', createBillingRouter({
+  billingService,
+  auditService,
+  db,
+  requireAuth,
+  requireAdmin,
+  resolveRequesterClinic,
+  ROLES
+}));
 
 // =============================================================================
 // 🚀 GRADUAL EXPANSION, RETENTION & PROGRESSION CRITERIA ROUTES
@@ -11808,9 +11649,9 @@ app.get('/api/expansion/stages', (req, res) => {
  */
 app.get('/api/expansion/metrics', requireAuth, requireAdmin, async (req, res) => {
   try {
-    // Collect registered clinics from memory subscriptions or Firestore
-    const subscriptions = Array.from(billingService._memorySubscriptions.values());
-    const ledger = Array.from(billingService._memoryRevenueLedger);
+    // Read registered clinics and revenue ledger from Firestore (memory fallback only when db = null)
+    const subscriptions = await billingService.getAllSubscriptions(db, { limit: 1000 });
+    const ledger = await billingService.getLedgerEntries(db, { limit: 1000 });
 
     const retention = expansionAnalyticsService.calculateClinicRetention(subscriptions);
     const arpc = expansionAnalyticsService.calculateRevenuePerClinic(subscriptions, ledger);
@@ -11864,149 +11705,21 @@ app.post('/api/expansion/evaluate-gate', requireAuth, requireAdmin, (req, res) =
 });
 
 // =============================================================================
-// 🤖 SEARCH ENGINE & ROBOTS DIRECTIVES (Anti-Scraping Protection & Edge Caching)
+// 🤖 SEARCH ENGINE, ROBOTS, SITEMAP & SEO TELEMETRY (extracted to backend/routes/seo-routes.js)
 // =============================================================================
 const SeoMonitoringService = require('./seo-monitoring-service');
+const { createSeoRouter } = require('./routes/seo-routes');
 const seoMonitoringService = new SeoMonitoringService();
-
 const publicSeoLimiter = createRateLimiter({
   windowMs: 60000,
   maxRequests: 120,
   message: 'Too many crawler/SEO requests. Please throttle search index requests.'
 });
-
-app.get('/robots.txt', publicSeoLimiter, (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=7200');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  seoMonitoringService.recordCrawlerVisit({
-    userAgent: req.headers['user-agent'],
-    path: '/robots.txt',
-    statusCode: 200,
-    cacheHit: true
-  });
-  const robotsPath = path.resolve(__dirname, '../app/robots.txt');
-  if (fs.existsSync(robotsPath)) {
-    res.type('text/plain').sendFile(robotsPath);
-  } else {
-    res.type('text/plain').send("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /records/\nSitemap: https://healthvibe.ai/sitemap.xml\n");
-  }
-});
-
-app.get('/sitemap.xml', publicSeoLimiter, (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=7200');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  const sitemapPath = path.resolve(__dirname, '../app/sitemap.xml');
-  const exists = fs.existsSync(sitemapPath);
-  seoMonitoringService.recordCrawlerVisit({
-    userAgent: req.headers['user-agent'],
-    path: '/sitemap.xml',
-    statusCode: exists ? 200 : 404,
-    cacheHit: true
-  });
-  if (exists) {
-    res.type('application/xml').sendFile(sitemapPath);
-  } else {
-    res.status(404).send('Not Found');
-  }
-});
-
-// =============================================================================
-// 🌐 PUBLIC SEO METADATA & TELEMETRY API (EDGE CACHING & CLOUD MONITORING)
-// =============================================================================
-
-app.get('/api/public/seo-metadata', publicSeoLimiter, (req, res) => {
-  const { page = 'home', lang = 'ar' } = req.query;
-  const isAr = lang === 'ar' || lang === 'ar-EG';
-
-  seoMonitoringService.recordCrawlerVisit({
-    userAgent: req.headers['user-agent'],
-    path: req.originalUrl || req.url,
-    statusCode: 200,
-    cacheHit: true
-  });
-
-  const configs = {
-    home: {
-      title: isAr ? 'Health Vibe AI | منظومة الفرز السريري والاستشارات التنفسية في مصر' : 'Health Vibe AI | Smart Respiratory Clinical Triage & Patient Health Hub',
-      description: isAr ? 'منظومة Health Vibe AI الذكية لتقييم وصحة الجهاز التنفسي في مصر: فرز سريري معتمد بإشراف نخبة من أطباء الصدرية والحساسية في القاهرة والجيزة.' : 'AI-supported respiratory health pre-triage reviewed by certified doctors in Egypt.',
-      canonical: 'https://healthvibe.ai/',
-      type: 'website'
-    },
-    app: {
-      title: isAr ? 'Health Vibe AI | بوابة المرضى والتقييم السريري التنفسي الذكي' : 'Health Vibe AI | Patient Respiratory Health Assessment & Triage Portal',
-      description: isAr ? 'بوابة التقييم الصحي الذكي للأعراض التنفسية: تشخيص استباقي مدعوم بالذكاء الاصطناعي وبإشراف طبي كامل.' : 'Intelligent pre-triage decision support software for respiratory symptoms in Egypt.',
-      canonical: 'https://healthvibe.ai/app/',
-      type: 'website'
-    },
-    clinics: {
-      title: isAr ? 'Health Vibe AI للعيادات والمراكز الطبية في مصر | نظام إدارة الفرز التنفسي والمواعيد الذكي' : 'Health Vibe AI for Clinics & Medical Centers | Smart Respiratory Triage & Practice Management',
-      description: isAr ? 'المنظومة الأولى للعيادات ومراكز الصدرية في مصر: فرز استباقي مدعوم بالذكاء الاصطناعي، ربط المواعيد عبر الواتساب، وتخفيض التغيب إلى أقل من 4%.' : 'AI-assisted pre-triage and automated WhatsApp appointment reminders for medical centers in Egypt.',
-      canonical: 'https://healthvibe.ai/app/clinics.html',
-      type: 'website'
-    }
-  };
-
-  const selected = configs[page] || configs.home;
-
-  res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.json({
-    success: true,
-    pageKey: page,
-    lang,
-    metadata: {
-      title: selected.title,
-      description: selected.description,
-      canonical: selected.canonical,
-      locale: isAr ? 'ar_EG' : 'en_US',
-      geo: {
-        region: 'EG-C',
-        placename: 'Cairo, Egypt',
-        position: '30.0444;31.2357',
-        icbm: '30.0444, 31.2357'
-      }
-    }
-  });
-});
-
-/**
- * GET /api/public/seo-metrics
- * Plaintext Prometheus OpenMetrics exposition or JSON summary for SRE Grafana dashboard.
- */
-app.get('/api/public/seo-metrics', (req, res) => {
-  if (req.headers.accept && req.headers.accept.includes('text/plain')) {
-    res.setHeader('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
-    return res.send(seoMonitoringService.toPrometheusMetrics());
-  }
-  res.json({
-    success: true,
-    telemetry: seoMonitoringService.getTelemetrySummary()
-  });
-});
-
-/**
- * POST /api/public/seo-telemetry/vitals
- * Ingests client Core Web Vitals telemetry (LCP, INP, CLS, TTFB).
- */
-app.post('/api/public/seo-telemetry/vitals', (req, res) => {
-  const result = seoMonitoringService.recordWebVital(req.body);
-  if (result.success) {
-    res.status(202).json({ success: true, metric: result.metric });
-  } else {
-    res.status(400).json({ success: false, error: result.error });
-  }
-});
-
-/**
- * POST /api/public/seo-telemetry/audit
- * Ingests automated SEO audit compliance metrics.
- */
-app.post('/api/public/seo-telemetry/audit', (req, res) => {
-  const entry = seoMonitoringService.recordAuditResult(req.body);
-  res.status(202).json({ success: true, entry });
-});
+app.use('/', createSeoRouter({
+  seoMonitoringService,
+  publicSeoLimiter,
+  appDir: path.resolve(__dirname, '../app')
+}));
 
 // =============================================================================
 // 👨‍⚕️ DOCTOR PUBLIC PROFILES, CLINIC MEMBERSHIPS & BOOKING AVAILABILITY
@@ -12483,6 +12196,30 @@ app.post('/api/telehealth/rooms/:roomId/reconnect', requireAuth, async (req, res
     res.json(result);
   } catch (err) {
     res.status(err.statusCode || 400).json({ error: err.code || 'RECONNECT_ERROR', message: err.message });
+  }
+});
+
+/**
+ * GET /api/telehealth/ice-servers
+ * Issues short-lived coturn REST API (HMAC-SHA1) TURN credentials bound to the authenticated user.
+ * Never caches credentials; includes audio-only and optional phone fallback metadata.
+ */
+app.get('/api/telehealth/ice-servers', requireAuth, (req, res) => {
+  try {
+    const requestedTtl = parseInt(req.query.ttl, 10) || 3600;
+    const ttlSeconds = Math.min(Math.max(requestedTtl, 300), 3600);
+    const config = telehealthVideoService.generateTurnCredentials({
+      userId: req.user.uid,
+      ttlSeconds
+    });
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    res.json({ success: true, ...config });
+  } catch (err) {
+    res.status(err.statusCode || 500).json({
+      error: err.code || 'ICE_CONFIG_ERROR',
+      message: err.message
+    });
   }
 });
 
@@ -13963,7 +13700,7 @@ app.put('/api/cases/:caseId/followup-plan/:planId', requireAuth, requireVerified
       updatedRemoteMonitoringConfig
     } = req.body || {};
 
-    const updatedPlan = caseFollowupService.modifyFollowupPlan({
+    const updatedPlan = await caseFollowupService.modifyFollowupPlanAsync({
       planId,
       doctorIdentity,
       modificationReason,
@@ -13997,7 +13734,7 @@ app.post('/api/cases/:caseId/followup-plan/:planId/cancel', requireAuth, require
     const { planId } = req.params;
     const { cancellationReason } = req.body || {};
 
-    const result = caseFollowupService.cancelFollowupPlan({
+    const result = await caseFollowupService.cancelFollowupPlanAsync({
       planId,
       doctorIdentity,
       cancellationReason
@@ -14013,12 +13750,12 @@ app.post('/api/cases/:caseId/followup-plan/:planId/cancel', requireAuth, require
  * POST /api/cases/:caseId/followup-plan/:planId/tasks/:taskId/complete
  * Records a completed task step with completion notes, metrics, and delay latency.
  */
-app.post('/api/cases/:caseId/followup-plan/:planId/tasks/:taskId/complete', requireAuth, (req, res) => {
+app.post('/api/cases/:caseId/followup-plan/:planId/tasks/:taskId/complete', requireAuth, async (req, res) => {
   try {
     const { planId, taskId } = req.params;
     const { completionNotes, actualMetrics } = req.body || {};
 
-    const result = caseFollowupService.completeTaskStep({
+    const result = await caseFollowupService.completeTaskStepAsync({
       planId,
       taskId,
       completedBy: { uid: req.user.uid, name: req.user.name || 'User', role: req.user.role },
@@ -14036,10 +13773,10 @@ app.post('/api/cases/:caseId/followup-plan/:planId/tasks/:taskId/complete', requ
  * GET /api/cases/:caseId/followup-plan/:planId/delays
  * Audits overdue tasks and returns automatic escalations (nurse outreach / urgent physician notification).
  */
-app.get('/api/cases/:caseId/followup-plan/:planId/delays', requireAuth, (req, res) => {
+app.get('/api/cases/:caseId/followup-plan/:planId/delays', requireAuth, async (req, res) => {
   try {
     const { planId } = req.params;
-    const auditReport = caseFollowupService.auditPlanDelaysAndOverdue(planId);
+    const auditReport = await caseFollowupService.auditPlanDelaysAndOverdueAsync(planId);
     res.json({ success: true, auditReport });
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
@@ -14050,12 +13787,12 @@ app.get('/api/cases/:caseId/followup-plan/:planId/delays', requireAuth, (req, re
  * POST /api/cases/:caseId/followup-plan/:planId/remote-monitoring
  * Records RPM telemetry. Enforces reliable source gating and prevents unapproved alerts from unreliable sources.
  */
-app.post('/api/cases/:caseId/followup-plan/:planId/remote-monitoring', requireAuth, (req, res) => {
+app.post('/api/cases/:caseId/followup-plan/:planId/remote-monitoring', requireAuth, async (req, res) => {
   try {
     const { planId } = req.params;
     const { patientId, metricType, value, unit, source, isReliableSource, sourceDetails } = req.body || {};
 
-    const result = caseFollowupService.recordRemoteMonitoringTelemetry({
+    const result = await caseFollowupService.recordRemoteMonitoringTelemetryAsync({
       planId,
       patientId: patientId || req.user.uid,
       metricType,
@@ -14076,7 +13813,7 @@ app.post('/api/cases/:caseId/followup-plan/:planId/remote-monitoring', requireAu
  * GET /api/patients/:patientId/risk-timeline
  * Returns the longitudinal patient risk trajectory with chronological milestones and alerts.
  */
-app.get('/api/patients/:patientId/risk-timeline', requireAuth, (req, res) => {
+app.get('/api/patients/:patientId/risk-timeline', requireAuth, async (req, res) => {
   try {
     const { patientId } = req.params;
     const { caseId } = req.query;
@@ -14085,7 +13822,7 @@ app.get('/api/patients/:patientId/risk-timeline', requireAuth, (req, res) => {
       return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Unauthorized to view patient risk timeline.' });
     }
 
-    const timeline = caseFollowupService.getPatientRiskTimeline(patientId, caseId || null);
+    const timeline = await caseFollowupService.getPatientRiskTimelineAsync(patientId, caseId || null);
     res.json({ success: true, riskTimeline: timeline });
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: err.message });
@@ -17537,157 +17274,11 @@ app.get('/metrics/clinical-sandbox', (req, res) => {
 });
 
 // =============================================================================
-// 🛠 DEVELOPER WORKBENCH & TECHNICAL DOCUMENTATION APIs
+// 🛠 DEVELOPER WORKBENCH & TECHNICAL DOCUMENTATION APIs (extracted to backend/routes/developer-workbench-routes.js)
 // =============================================================================
-const {
-  defaultClinicalModuleScaffolder
-} = require('./clinical-module-scaffolder');
-
-// 1. Diagnostics & Local Environment Status
-app.get('/api/dev/environment', (req, res) => {
-  const requestId = `req_dev_env_${Date.now().toString(36)}`;
-  try {
-    const environmentInfo = defaultClinicalModuleScaffolder.checkEnvironment();
-    return res.json({
-      ok: true,
-      requestId,
-      timestamp: new Date().toISOString(),
-      data: environmentInfo
-    });
-  } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      requestId,
-      timestamp: new Date().toISOString(),
-      error: 'DEV_ENV_CHECK_FAILED',
-      message: err.message
-    });
-  }
-});
-
-// 2. Deterministic Model Training Simulator
-app.post('/api/dev/train-model', (req, res) => {
-  const requestId = `req_dev_train_${Date.now().toString(36)}`;
-  const { seed = 42, epochs = 10, learningRate = 0.001, numSamples = 200 } = req.body || {};
-
-  if (typeof epochs !== 'number' || epochs < 1 || epochs > 100) {
-    return res.status(400).json({
-      ok: false,
-      requestId,
-      error: 'INVALID_TRAINING_PARAM',
-      message: 'Epochs must be an integer between 1 and 100.'
-    });
-  }
-
-  if (typeof learningRate !== 'number' || learningRate <= 0 || learningRate > 1.0) {
-    return res.status(400).json({
-      ok: false,
-      requestId,
-      error: 'INVALID_TRAINING_PARAM',
-      message: 'Learning rate must be a float between 0.0001 and 1.0.'
-    });
-  }
-
-  try {
-    const trainingResult = defaultClinicalModuleScaffolder.executeModelTrainingWorkflow({
-      seed,
-      epochs,
-      learningRate,
-      numSamples
-    });
-    return res.json({
-      ok: true,
-      requestId,
-      timestamp: new Date().toISOString(),
-      data: trainingResult
-    });
-  } catch (err) {
-    return res.status(500).json({
-      ok: false,
-      requestId,
-      error: 'TRAINING_FAILED',
-      message: err.message
-    });
-  }
-});
-
-// 3. Clinical Specialty Module Scaffolder
-app.post('/api/dev/scaffold-module', (req, res) => {
-  const requestId = `req_dev_scaffold_${Date.now().toString(36)}`;
-  const callerRole = req.headers['x-user-role'] || (req.user && req.user.role) || 'clinical_admin';
-  const callerClinicId = req.headers['x-clinic-id'] || (req.user && req.user.clinicId) || 'clinic_default';
-
-  try {
-    const scaffoldResult = defaultClinicalModuleScaffolder.scaffoldDiseaseModule(req.body, {
-      role: callerRole,
-      tenantId: callerClinicId
-    });
-    return res.status(201).json({
-      ok: true,
-      requestId,
-      timestamp: new Date().toISOString(),
-      data: scaffoldResult
-    });
-  } catch (err) {
-    let statusCode = 400;
-    let errorCode = 'SCAFFOLDING_FAILED';
-
-    if (err.message.includes('ZERO-PHI') || err.message.includes('Law 151/2020')) {
-      statusCode = 403;
-      errorCode = 'ZERO_PHI_VIOLATION';
-    } else if (err.message.includes('UNAUTHORIZED_DEVELOPER_ROLE')) {
-      statusCode = 403;
-      errorCode = 'DEVELOPER_ROLE_UNAUTHORIZED';
-    } else if (err.message.includes('MANDATORY_FIELD_MISSING') || err.message.includes('INVALID_MODULE_ID_FORMAT')) {
-      statusCode = 400;
-      errorCode = 'INVALID_MODULE_SPEC';
-    }
-
-    return res.status(statusCode).json({
-      ok: false,
-      requestId,
-      error: errorCode,
-      message: err.message,
-      timestamp: new Date().toISOString()
-    });
-  }
-});
-
-// 4. 5-Pillar Security & Zero-PHI Auditor
-app.post('/api/dev/security-audit', (req, res) => {
-  const requestId = `req_dev_audit_${Date.now().toString(36)}`;
-  try {
-    const auditResult = defaultClinicalModuleScaffolder.runComprehensiveSecurityAudit(req.body);
-    return res.json({
-      ok: true,
-      requestId,
-      timestamp: new Date().toISOString(),
-      data: auditResult
-    });
-  } catch (err) {
-    return res.status(400).json({
-      ok: false,
-      requestId,
-      error: 'SECURITY_AUDIT_FAILED',
-      message: err.message,
-      timestamp: new Date().toISOString()
-    });
-  }
-});
-
-// 5. SRE Telemetry & Cloud Observability Endpoints
-app.get('/api/monitoring/dev-tools', (req, res) => {
-  if (req.query.format === 'prometheus' || (req.headers.accept && req.headers.accept.includes('text/plain'))) {
-    res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
-    return res.send(defaultClinicalModuleScaffolder.getPrometheusMetrics());
-  }
-  return res.json(defaultClinicalModuleScaffolder.getTelemetrySummary());
-});
-
-app.get('/metrics/dev-tools', (req, res) => {
-  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
-  return res.send(defaultClinicalModuleScaffolder.getPrometheusMetrics());
-});
+const { defaultClinicalModuleScaffolder } = require('./clinical-module-scaffolder');
+const { createDeveloperWorkbenchRouter } = require('./routes/developer-workbench-routes');
+app.use('/', createDeveloperWorkbenchRouter({ defaultClinicalModuleScaffolder }));
 
 module.exports = app;
 
