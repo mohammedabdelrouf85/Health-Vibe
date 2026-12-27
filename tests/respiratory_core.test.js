@@ -73,6 +73,11 @@ for (const m of core.TIERS) for (const r of core.TIERS) for (const g of core.TIE
   assert.strictEqual(core.TIERS.indexOf(out), Math.max(...[r, g].map(t => core.TIERS.indexOf(t))));
 }
 
+// Triage tiers use 90/93; the warning a patient sees keeps the wider 92/95 until a pulmonologist signs the cutoffs.
+const thresholds = require('../app/modules/core/clinical-thresholds.js');
+assert.deepStrictEqual([89, 91, 92, 94, 95, 40, null].map(thresholds.patientSpo2Alert), ['critical', 'critical', 'moderate', 'moderate', 'normal', null, null]);
+assert.deepStrictEqual([89, 91, 93].map(v => thresholds.classifySpo2(v).tier), ['urgent', 'high', 'normal']);
+
 // Asthma grading and CURB-65 (#158, #159)
 const asthma = (ext, extra = {}) => core.gradeAsthmaExacerbation(read(withExt(ext, { riskKeys: ['asthma'], ...extra })));
 assert.strictEqual(core.gradeAsthmaExacerbation(read(base)).applicable, false);

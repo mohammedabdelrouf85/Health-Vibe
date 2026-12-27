@@ -44,6 +44,10 @@
     highBelow: 93
   });
 
+  // What the patient is told while filling in the form. Wider than the triage tiers above on purpose: until a
+  // pulmonologist signs the cutoffs, a borderline reading keeps its warning. The front page uses the same values.
+  const PATIENT_SPO2_ALERT = Object.freeze({ criticalBelow: 92, moderateBelow: 95 });
+
   function parseSpo2(raw) {
     if (raw === null || raw === undefined || raw === "") return null;
     const n = Number(raw);
@@ -102,12 +106,22 @@
     };
   }
 
+  /** @returns {"critical"|"moderate"|"normal"|null} the warning shown to the patient */
+  function patientSpo2Alert(rawValue) {
+    const { valid, value } = classifySpo2(rawValue);
+    if (!valid) return null;
+    if (value < PATIENT_SPO2_ALERT.criticalBelow) return "critical";
+    return value < PATIENT_SPO2_ALERT.moderateBelow ? "moderate" : "normal";
+  }
+
   return Object.freeze({
     VERSION,
     REVIEW_REQUIRED,
     CLINICAL_APPROVAL_STATUS,
     isModuleClinicallyApproved,
     SPO2,
+    PATIENT_SPO2_ALERT,
+    patientSpo2Alert,
     classifySpo2
   });
 });

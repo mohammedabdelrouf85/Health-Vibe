@@ -9764,6 +9764,8 @@ function isPublicVerifyRoute() {
 
 function showSignedOutUI() {
   if (isPublicVerifyRoute()) {
+    // Hides the menus of the app; the report check is open to everyone, the rest is not.
+    document.documentElement.classList.add("hv-out");
     if (app) {
       app.hidden = false;
       app.removeAttribute("hidden");
@@ -22379,16 +22381,17 @@ function updateOxygenWarning() {
   const oxygen = parsedOxygen.value;
   const ct = window.HealthVibes?.ClinicalThresholds;
   const spo2Class = ct && parsedOxygen.ok ? ct.classifySpo2(oxygen) : null;
-  const uMax = ct ? ct.SPO2.urgentBelow : 90;
-  const hMax = ct ? ct.SPO2.highBelow : 93;
+  const patientAlert = ct && parsedOxygen.ok ? ct.patientSpo2Alert(oxygen) : null;
+  const uMax = ct ? ct.PATIENT_SPO2_ALERT.criticalBelow : 92;
+  const hMax = ct ? ct.PATIENT_SPO2_ALERT.moderateBelow : 95;
   if (classification) {
     if (!parsedOxygen.ok || !spo2Class || !spo2Class.valid) {
       classification.textContent = "";
       classification.removeAttribute("data-severity");
-    } else if (spo2Class.isUrgent) {
+    } else if (patientAlert === "critical") {
       classification.textContent = isEn ? `Critical low oxygen (SpO₂ < ${uMax}%) — seek urgent medical assessment.` : `نقص أكسجة حرج (SpO₂ أقل من ${uMax}%) — اطلب تقييماً طبياً عاجلاً.`;
       classification.dataset.severity = "critical";
-    } else if (spo2Class.isHigh) {
+    } else if (patientAlert === "moderate") {
       classification.textContent = isEn ? `Moderately low oxygen (SpO₂ ${uMax}–${hMax - 1}%) — prompt clinician review is advised.` : `نقص أكسجة متوسط (SpO₂ من ${uMax}% إلى ${hMax - 1}%) — يُنصح بمراجعة الطبيب سريعاً.`;
       classification.dataset.severity = "moderate";
     } else {
@@ -22454,10 +22457,7 @@ function updateOxygenWarning() {
     return;
   }
 
-  const _ctBanner = window.HealthVibes?.ClinicalThresholds;
-  const _spo2BannerClass = _ctBanner ? _ctBanner.classifySpo2(oxygen) : null;
-  const _uBanner = _ctBanner ? _ctBanner.SPO2.urgentBelow : 90;
-  if (_spo2BannerClass && _spo2BannerClass.isUrgent) {
+  if (patientAlert === "critical") {
     warning.hidden = false;
     warning.className = "field-warning has-emergency-card";
     if (field) field.style.borderColor = "var(--red)";
@@ -22469,7 +22469,7 @@ function updateOxygenWarning() {
         </div>
         <p class="emergency-lead">
           ${isEn
-            ? `Oxygen saturation below ${_uBanner}% is critically low and requires urgent medical assessment. Call emergency services for severe symptoms.`
+            ? `Oxygen saturation below ${uMax}% is critically low and requires urgent medical assessment. Call emergency services for severe symptoms.`
             : 'هذه النسبة مصنفة كحرجة وتحتاج إلى تقييم طبي عاجل. اتصل بالإسعاف عند وجود أعراض شديدة.'}
         </p>
         <ul class="emergency-actions-list">
@@ -22492,7 +22492,7 @@ function updateOxygenWarning() {
     return;
   }
 
-  if (_spo2BannerClass && _spo2BannerClass.isHigh) {
+  if (patientAlert === "moderate") {
     warning.hidden = false;
     warning.className = "field-warning has-emergency-card";
     if (field) field.style.borderColor = "var(--amber)";
@@ -25703,9 +25703,9 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
 
         // ── تفعيل بانر الطوارئ البارز في شاشة الانتظار (بحدود clinical-thresholds.js) ──
         const pendingAlertEl = document.getElementById("pendingEmergencyAlert");
-        const _pendingSpo2Class = window.HealthVibes?.ClinicalThresholds?.classifySpo2(oxygenLevel);
+        const pendingOxygenAlert = window.HealthVibes?.ClinicalThresholds?.patientSpo2Alert(oxygenLevel);
         if (pendingAlertEl) {
-          if (_pendingSpo2Class && _pendingSpo2Class.isUrgent) {
+          if (pendingOxygenAlert === "critical") {
             pendingAlertEl.hidden = false;
             pendingAlertEl.className = "emergency-pending-banner critical";
             pendingAlertEl.innerHTML = `
@@ -25729,7 +25729,7 @@ document.getElementById("submitAssessment").addEventListener("click", async () =
                 </button>
               </div>
             `;
-          } else if (_pendingSpo2Class && _pendingSpo2Class.isHigh) {
+          } else if (pendingOxygenAlert === "moderate") {
             pendingAlertEl.hidden = false;
             pendingAlertEl.className = "emergency-pending-banner warning";
             pendingAlertEl.innerHTML = `

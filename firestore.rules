@@ -425,22 +425,13 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/cases/$(caseId));
     }
 
-    // Lightweight custom-claim helpers to stay well below Firestore's 1000-expression limit.
-    function isTokenVerifiedDoctor() {
-      return isAuthenticated() &&
-             ('role' in request.auth.token && request.auth.token.role == 'doctor') &&
-             ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true) &&
-             // The claim outlives a withdrawn approval by up to an hour, so the account decides.
-             isVerifiedDoctor();
-    }
-
     function isTokenSuperAdmin() {
       return isAuthenticated() &&
              ('role' in request.auth.token && request.auth.token.role == 'super_admin');
     }
 
     function isAssignedDoctorForCaseId(caseId) {
-      return isTokenVerifiedDoctor() &&
+      return isVerifiedDoctor() &&
              caseId is string &&
              caseExists(caseId) &&
              namesDoctor(caseDoc(caseId).data);
@@ -460,7 +451,7 @@ service cloud.firestore {
     }
 
     function isDoctorOfPatientRecord(data, patientId) {
-      return isTokenVerifiedDoctor() && (
+      return isVerifiedDoctor() && (
         namesDoctor(data) ||
         namesDoctorInCase('caseId' in data ? data.caseId : latestCaseOf(patientId), patientId)
       );
@@ -928,7 +919,7 @@ service cloud.firestore {
           isTokenSuperAdmin() ||
           ('patientId' in data && data.patientId == request.auth.uid) ||
           ('userId' in data && data.userId == request.auth.uid) ||
-          (isTokenVerifiedDoctor() && namesDoctor(data)) ||
+          (isVerifiedDoctor() && namesDoctor(data)) ||
           tokenClinicAdminFor(data)
         );
     }
@@ -1057,8 +1048,7 @@ service cloud.firestore {
                       isPlatformAdmin() ||
                       tokenClinicAdminFor(resource.data) ||
                       ('patientId' in resource.data && resource.data.patientId == request.auth.uid) ||
-                      (('role' in request.auth.token && request.auth.token.role == 'doctor') &&
-                       ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true) &&
+                      (isVerifiedDoctor() &&
                        (('assignedDoctorId' in resource.data && resource.data.assignedDoctorId == request.auth.uid) ||
                         ('doctorId' in resource.data && resource.data.doctorId == request.auth.uid) ||
                         ('doctorUid' in resource.data && resource.data.doctorUid == request.auth.uid))));
@@ -1070,8 +1060,7 @@ service cloud.firestore {
                          (!('to' in request.resource.data) || request.resource.data.to in ['draft', 'submitted', 'pending', 'triaged', 'under_review']) &&
                          (!('toStatus' in request.resource.data) || request.resource.data.toStatus in ['draft', 'submitted', 'pending', 'triaged', 'under_review']) &&
                          (!('newStatus' in request.resource.data) || request.resource.data.newStatus in ['draft', 'submitted', 'pending', 'triaged', 'under_review'])) ||
-                        (('role' in request.auth.token && request.auth.token.role == 'doctor') &&
-                         ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true) &&
+                        (isVerifiedDoctor() &&
                          (!('status' in request.resource.data) || !(request.resource.data.status in ['approved', 'closed'])) &&
                          (!('to' in request.resource.data) || !(request.resource.data.to in ['approved', 'closed'])) &&
                          (('assignedDoctorId' in request.resource.data && request.resource.data.assignedDoctorId == request.auth.uid) ||
