@@ -458,11 +458,12 @@
         durationDays: "{count} أيام",
         confirmDisclaimer: "أقر بصحة هذه القياسات والأعراض ومشاركتها مع الطبيب المعالج",
         submitAssessment: "تأكيد وإرسال التقييم للطبيب",
-        processingTitle: "جاري تحليل الأعراض بواسطة الذكاء الاصطناعي السريري...",
-        processingDesc: "بياناتك مشفرة ومحمية بالكامل. يتم تدقيق نسبة الأكسجين والمؤشرات الحيوية لإعداد التقرير المعتمد لطبيبك.",
-        processingStep1: "تشفير وتأمين البيانات السريرية (End-to-End Encryption)",
-        processingStep2: "معالجة الأعراض الحيوية ومستويات الأكسجين بنموذج الذكاء الاصطناعي",
-        processingStep3: "إعداد وثيقة الحالة وإرسالها لقائمة الطبيب المعتمد",
+        processingTitle: "بنجهز إجاباتك للدكتور...",
+        processingDesc: "بياناتك تُحفظ وتُرسل لمراجعة الطبيب المعالج. يتم التحقق من صحة المدخلات ومطابقة نسبة الأكسجين مع الحدود الموحدة.",
+        processingStep1: "التحقق من اكتمال الإجابات وتجهيزها للطبيب",
+        processingStep2: "مراجعة نسبة الأكسجين والأعراض وفق قواعد الفرز الموحدة",
+        processingStep3: "حفظ الحالة وإرسالها لقائمة الطبيب",
+        stepInitial: "الخطوة 1 من 4",
         antiDoubleSubmitNotice: "يرجى عدم إغلاق أو تحديث الصفحة حتى تكتمل المعالجة بأمان.",
         submittingButtonText: "⏳ جاري التحليل والإرسال بأمان...",
         editInfo: "تعديل البيانات",
@@ -616,9 +617,9 @@
         timelineReport: "إصدار التقرير",
         returnHome: "العودة للرئيسية ومتابعة الحالة",
         viewHistory: "عرض سجل الفحوصات",
-        expectedResponseBadge: "الوقت المتوقع لمراجعة الطبيب (SLA)",
-        expectedResponseTime: "خلال 15 - 30 دقيقة",
-        expectedResponseDesc: "يراجع الطبيب القياسات بعناية لضمان الدقة السريرية قبل إصدار التقرير النهائي. ستتلقى إشعاراً فور انتهاء المراجعة دون الحاجة للبقاء في هذه الشاشة.",
+        expectedResponseBadge: "حالة الرد المتوقعة",
+        expectedResponseTime: "غير محدد — لا يوجد طبيب متعيّن بجدول متاح حالياً",
+        expectedResponseDesc: "إذا ساءت الأعراض أو ظهر ضيق شديد في التنفس أو ألم في الصدر، اتصل بالإسعاف (123) فوراً أو توجّه لأقرب طوارئ.",
         reassuranceTitle: "طمأنينة وأمان سريري",
         reassuranceDesc: "حفاظاً على راحتك، لا تعرض المنصة أي أرقام تشخيصية مقلقة أو احتمالات تلقائية، ويبقى التقرير حصراً تحت مسؤولية وتدقيق الطبيب البشري المختص.",
         vitalsStatusLabel: "حالة تسجيل البيانات",
@@ -651,19 +652,19 @@
         prescribedMedications: "الوصفة الدوائية المعتمدة",
         noMedications: "لم يقم الطبيب بتحديد وصفة دوائية في هذه الزيارة.",
         clinicalDisclaimer: "إخلاء مسؤولية سريري معتمد: هذا التقرير صادر عن طبيب مرخص ومعتمد، ويعكس تقييماً سريرياً مبنياً على الأعراض والقياسات المقدمة.",
-    buoyDisclaimerTitle: "إخلاء مسؤولية طبي وقانوني إلزامي (HealthVibe Clinical Governance)",
-    buoyDisclaimerBody: "هذا التقرير الطبي وسجل التقييم السريري مُعد ومُعتمد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).",
-    buoyEmergencyCallout: "في حال الطوارئ الحادة أو الأعراض المهددة للحياة اتصل بالإسعاف:",
-    buoyGovernanceBadge: "Important notice",
-    buoyComplianceNote: "متوافق مع معايير الحوكمة السريرية وحماية بيانات المرضى:",
-    rologyFooterTitle: "تذييل التحقق الإلكتروني ونموذج الذكاء الاصطناعي (HealthVibe)",
-    rologyGovernanceBadge: "إصدارات التقرير والتحقق",
-    rologyModelVersion: "إصدار النموذج الذكي:",
-    rologyRuleEngine: "محرك القواعد السريرية:",
-    rologyScanPrompt: "امسح رمز QR للتحقق الفوري من صحة واعتماد التقرير",
-    rologyVerificationUrl: "رابط التحقق الإلكتروني:",
-    rologyTamperEvident: "البصمة الرقمية تساعد في اكتشاف أي تعديل على السجل.",
-    rologyLegalNotice: "هذا التقرير يساعد الطبيب في قراره، وليس ناتج جهاز طبي معتمد.",
+        buoyDisclaimerTitle: "إخلاء مسؤولية طبي وقانوني إلزامي (HealthVibe Clinical Governance)",
+        buoyDisclaimerBody: "هذا التقرير الطبي وسجل التقييم السريري مُعد ومُعتمد لأغراض التقييم والمتابعة الصحية والاسترشاد الطبي بناءً على المؤشرات الحيوية والأعراض المدخلة. لا يُعد هذا التقرير بديلاً عن الفحص السريري المباشر أو الطوارئ الطبية الحرجة. في حال شعرت بضيق تنفس حاد، ألم شديد بالصدر، أو أي أعراض طارئة تهدد الحياة، يرجى التوجه فوراً لأقرب قسم طوارئ أو الاتصال بالإسعاف (997 / 123 / 911).",
+        buoyEmergencyCallout: "في حال الطوارئ الحادة أو الأعراض المهددة للحياة اتصل بالإسعاف:",
+        buoyGovernanceBadge: "Important notice",
+        buoyComplianceNote: "متوافق مع معايير الحوكمة السريرية وحماية بيانات المرضى:",
+        rologyFooterTitle: "تذييل التحقق الإلكتروني ونموذج الذكاء الاصطناعي (HealthVibe)",
+        rologyGovernanceBadge: "إصدارات التقرير والتحقق",
+        rologyModelVersion: "إصدار النموذج الذكي:",
+        rologyRuleEngine: "محرك القواعد السريرية:",
+        rologyScanPrompt: "امسح رمز QR للتحقق الفوري من صحة واعتماد التقرير",
+        rologyVerificationUrl: "رابط التحقق الإلكتروني:",
+        rologyTamperEvident: "البصمة الرقمية تساعد في اكتشاف أي تعديل على السجل.",
+        rologyLegalNotice: "هذا التقرير يساعد الطبيب في قراره، وليس ناتج جهاز طبي معتمد.",
         altibbiReportTitle: "التقرير الطبي باللغة العربية (HealthVibe Arabic RTL PDF)",
         altibbiGovernanceBadge: "تقرير باللغة العربية",
         altibbiTableIndicator: "المؤشر الحيوي / العَرَض",
@@ -715,22 +716,38 @@
         oneMedicalKnownAllergies: "الحساسية والتفاعلات الدوائية",
         oneMedicalChronicConditions: "الأمراض المزمنة المسجلة",
         oneMedicalBaselineVitals: "المؤشرات الحيوية الأساسية",
-        oneMedicalExternalHospitalTransferSeal: "أعدّه هيلث فايب",
-        // Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection
-        amwellArchivalTitle: "أرشفة وحماية التقارير الطبية ضد الحذف (HealthVibe Immutable Cloud Vault)",
-        amwellArchivalSubtitle: "نسخ محمية من التقارير المعتمدة",
-        amwellArchivalGovernanceBadge: "أرشيف التقارير",
-        amwellAntiDeletionBanner: "هذا التقرير مقفول ضد التعديل داخل التطبيق",
-        amwellPrimaryCloudVault: "المستودع السحابي الرئيسي",
-        amwellReplicaRegion: "المنطقة الاحتياطية المتكررة",
-        amwellCloudObjectId: "معرّف الكائن السحابي (Object Key)",
-        amwellImmutabilityHash: "بصمة عدم التغيير (SHA-256 Hash)",
-        amwellRetentionPeriod: "فترة الحفظ الإلزامية",
-        amwellRetentionYears: "10 سنوات (أرشفة إكلينيكية قانونية مستمرة)",
-        amwellBackupStatus: "حالة النسخ المتزامن",
-        amwellBackupStatusValue: "متزامن ومتطابق بنسبة 100% (Geo-Redundant Synchronized)",
-        amwellVerifyArchivalBtn: "التحقق من شهادة الأرشفة السحابية",
-        amwellDownloadProofBtn: "تحميل إثبات الحفظ الدائم (Cryptographic Receipt)",
+        oneMedicalExternalHospitalTransferSeal: "أعدّه هيلث فايب",
+
+        // Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection
+
+        amwellArchivalTitle: "أرشفة وحماية التقارير الطبية ضد الحذف (HealthVibe Immutable Cloud Vault)",
+
+        amwellArchivalSubtitle: "نسخ محمية من التقارير المعتمدة",
+
+        amwellArchivalGovernanceBadge: "أرشيف التقارير",
+
+        amwellAntiDeletionBanner: "هذا التقرير مقفول ضد التعديل داخل التطبيق",
+
+        amwellPrimaryCloudVault: "المستودع السحابي الرئيسي",
+
+        amwellReplicaRegion: "المنطقة الاحتياطية المتكررة",
+
+        amwellCloudObjectId: "معرّف الكائن السحابي (Object Key)",
+
+        amwellImmutabilityHash: "بصمة عدم التغيير (SHA-256 Hash)",
+
+        amwellRetentionPeriod: "فترة الحفظ الإلزامية",
+
+        amwellRetentionYears: "10 سنوات (أرشفة إكلينيكية قانونية مستمرة)",
+
+        amwellBackupStatus: "حالة النسخ المتزامن",
+
+        amwellBackupStatusValue: "متزامن ومتطابق بنسبة 100% (Geo-Redundant Synchronized)",
+
+        amwellVerifyArchivalBtn: "التحقق من شهادة الأرشفة السحابية",
+
+        amwellDownloadProofBtn: "تحميل إثبات الحفظ الدائم (Cryptographic Receipt)",
+
         amwellRestoreSnapshotBtn: "معاينة النسخة الاحتياطية للتعافي من الكوارث",
         // HealthTag™ Fast Emergency Medical ID & Triage Pass
         healthtagEmergencyTitle: "بطاقة الطوارئ الطبية السريعة (HealthVibe Emergency Medical ID)",
@@ -2611,7 +2628,7 @@
         footerNote: "مصمم لكبار السن وضعاف البصر وفق معايير HealthVibe لإتاحة الرعاية الصحية."
       },
 
-                  nuvoairOximeterGuide: {
+      nuvoairOximeterGuide: {
         brandTag: "Medical™",
         mainTitle: "إرشادات القياس البصرية — وضعية إصبع مقياس الأكسجين (Pulse Oximeter)",
         mainSubtitle: "معيار HealthVibe للحصول على قراءات أكسجين ونبض سريرية دقيقة ومنع القراءات الخاطئة",
@@ -3680,11 +3697,12 @@
         durationDays: "{count} days",
         confirmDisclaimer: "I confirm these measurements are accurate and agree to share them with the physician",
         submitAssessment: "Confirm and Submit Assessment to Doctor",
-        processingTitle: "Analyzing Respiratory Vitals with Clinical AI...",
-        processingDesc: "Your data is securely encrypted. Verifying SpO2 and vital symptoms to prepare the certified report for your doctor.",
-        processingStep1: "Securing & encrypting clinical vitals (End-to-End Encryption)",
-        processingStep2: "Processing symptoms and SpO2 via clinical AI model",
-        processingStep3: "Generating clinical case document & dispatching to doctor",
+        processingTitle: "Preparing your answers for the doctor...",
+        processingDesc: "Your responses are being saved and sent for clinician review. Inputs and SpO2 are checked against the unified threshold rules.",
+        processingStep1: "Checking your responses and preparing them for the doctor",
+        processingStep2: "Applying unified SpO2 and symptom triage rules",
+        processingStep3: "Saving the case and sending it to the doctor queue",
+        stepInitial: "Step 1 of 4",
         antiDoubleSubmitNotice: "Please do not close or refresh this page while processing.",
         submittingButtonText: "⏳ Securely analyzing & submitting...",
         editInfo: "Edit Information",
@@ -3834,9 +3852,9 @@
         timelineReport: "Report Issuance",
         returnHome: "Return Home & Track Case",
         viewHistory: "View Assessment History",
-        expectedResponseBadge: "Expected Doctor Review Time (SLA)",
-        expectedResponseTime: "Within 15 - 30 minutes",
-        expectedResponseDesc: "The attending specialist carefully reviews recorded vitals to ensure clinical precision before releasing the final certified report. You will receive an immediate notification upon approval.",
+        expectedResponseBadge: "Expected Response Status",
+        expectedResponseTime: "Not determined — no assigned doctor schedule available",
+        expectedResponseDesc: "If symptoms worsen or you experience severe shortness of breath or chest pain, call emergency services (123) immediately.",
         reassuranceTitle: "Clinical Peace of Mind & Safety",
         reassuranceDesc: "For your reassurance, raw diagnostic scores and alarming automated probabilities are never shown prior to licensed clinician review.",
         vitalsStatusLabel: "Vitals Recording Status",
@@ -3869,19 +3887,19 @@
         prescribedMedications: "Prescribed Medications",
         noMedications: "No medications prescribed during this visit.",
         clinicalDisclaimer: "Certified Clinical Disclaimer: This report is certified by a licensed physician and reflects a clinical evaluation based on the recorded symptoms and vitals.",
-    buoyDisclaimerTitle: "Mandatory Medical & Legal Disclaimer (HealthVibe Clinical Governance)",
-    buoyDisclaimerBody: "This clinical assessment report is compiled and certified for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. If you experience severe shortness of breath, acute crushing chest pain, cyanosis, or any life-threatening symptoms, immediately seek emergency medical attention or contact emergency medical services (911 / 997 / 123).",
-    buoyEmergencyCallout: "In acute medical emergencies or life-threatening symptoms, call:",
-    buoyGovernanceBadge: "Important notice",
-    buoyComplianceNote: "Compliant with Clinical Governance & Health Data Protection:",
-    rologyFooterTitle: "Report Verification & AI Model Footer (HealthVibe)",
-    rologyGovernanceBadge: "Report versions and verification",
-    rologyModelVersion: "AI Model Version:",
-    rologyRuleEngine: "Clinical Rule Engine:",
-    rologyScanPrompt: "Scan QR code to verify clinical authenticity and digital signature",
-    rologyVerificationUrl: "Electronic Verification URL:",
-    rologyTamperEvident: "The checksum helps detect changes to this record.",
-    rologyLegalNotice: "This report supports the doctor's decision. It is not a certified medical device output.",
+        buoyDisclaimerTitle: "Mandatory Medical & Legal Disclaimer (HealthVibe Clinical Governance)",
+        buoyDisclaimerBody: "This clinical assessment report is compiled and certified for informational, monitoring, and clinical guidance purposes based on the recorded physiological vitals and symptoms. It does not replace an in-person emergency physical examination or definitive hospital evaluation. If you experience severe shortness of breath, acute crushing chest pain, cyanosis, or any life-threatening symptoms, immediately seek emergency medical attention or contact emergency medical services (911 / 997 / 123).",
+        buoyEmergencyCallout: "In acute medical emergencies or life-threatening symptoms, call:",
+        buoyGovernanceBadge: "Important notice",
+        buoyComplianceNote: "Compliant with Clinical Governance & Health Data Protection:",
+        rologyFooterTitle: "Report Verification & AI Model Footer (HealthVibe)",
+        rologyGovernanceBadge: "Report versions and verification",
+        rologyModelVersion: "AI Model Version:",
+        rologyRuleEngine: "Clinical Rule Engine:",
+        rologyScanPrompt: "Scan QR code to verify clinical authenticity and digital signature",
+        rologyVerificationUrl: "Electronic Verification URL:",
+        rologyTamperEvident: "The checksum helps detect changes to this record.",
+        rologyLegalNotice: "This report supports the doctor's decision. It is not a certified medical device output.",
         altibbiReportTitle: "HealthVibe Arabic RTL Medical PDF Report",
         altibbiGovernanceBadge: "Arabic report",
         altibbiTableIndicator: "Clinical Indicator / Symptom",
@@ -3933,22 +3951,38 @@
         oneMedicalKnownAllergies: "Known Drug & Food Allergies",
         oneMedicalChronicConditions: "Documented Chronic Conditions",
         oneMedicalBaselineVitals: "Baseline Physiological Vitals",
-        oneMedicalExternalHospitalTransferSeal: "Prepared by HealthVibe",
-        // Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection
-        amwellArchivalTitle: "HealthVibe Immutable Clinical Archival & Anti-Deletion Protection",
-        amwellArchivalSubtitle: "Protected copies of approved reports",
-        amwellArchivalGovernanceBadge: "Report archive",
-        amwellAntiDeletionBanner: "This report is locked against changes in the app",
-        amwellPrimaryCloudVault: "Primary Cloud Vault",
-        amwellReplicaRegion: "Geo-Redundant Replica Zone",
-        amwellCloudObjectId: "Cloud Object ID / Key",
-        amwellImmutabilityHash: "Immutability Cryptographic Checksum",
-        amwellRetentionPeriod: "Mandatory Retention Window",
-        amwellRetentionYears: "10 Years (Continuous Statutory Medical Retention)",
-        amwellBackupStatus: "Geo-Replication Status",
-        amwellBackupStatusValue: "100% Replicated & Synchronized",
-        amwellVerifyArchivalBtn: "Verify Cloud Archival Certificate",
-        amwellDownloadProofBtn: "Download Proof of Immutability (Receipt)",
+        oneMedicalExternalHospitalTransferSeal: "Prepared by HealthVibe",
+
+        // Amwell™ Converge Immutable Clinical Archival & Anti-Deletion Protection
+
+        amwellArchivalTitle: "HealthVibe Immutable Clinical Archival & Anti-Deletion Protection",
+
+        amwellArchivalSubtitle: "Protected copies of approved reports",
+
+        amwellArchivalGovernanceBadge: "Report archive",
+
+        amwellAntiDeletionBanner: "This report is locked against changes in the app",
+
+        amwellPrimaryCloudVault: "Primary Cloud Vault",
+
+        amwellReplicaRegion: "Geo-Redundant Replica Zone",
+
+        amwellCloudObjectId: "Cloud Object ID / Key",
+
+        amwellImmutabilityHash: "Immutability Cryptographic Checksum",
+
+        amwellRetentionPeriod: "Mandatory Retention Window",
+
+        amwellRetentionYears: "10 Years (Continuous Statutory Medical Retention)",
+
+        amwellBackupStatus: "Geo-Replication Status",
+
+        amwellBackupStatusValue: "100% Replicated & Synchronized",
+
+        amwellVerifyArchivalBtn: "Verify Cloud Archival Certificate",
+
+        amwellDownloadProofBtn: "Download Proof of Immutability (Receipt)",
+
         amwellRestoreSnapshotBtn: "Preview Disaster Recovery Snapshot",
         // HealthTag™ Fast Emergency Medical ID & Triage Pass
         healthtagEmergencyTitle: "HealthVibe Emergency Health ID & Fast Triage Pass",
@@ -5829,7 +5863,7 @@
         footerNote: "Designed for seniors and low-vision patients following HealthVibe WCAG accessibility standards."
       },
 
-                  nuvoairOximeterGuide: {
+      nuvoairOximeterGuide: {
         brandTag: "Medical™",
         mainTitle: "Visual Oximetry Guidance — Pulse Oximeter Finger Placement",
         mainSubtitle: "HealthVibe Standard: Accurate Respiratory Biomarker & SpO2 Measurement",
@@ -6577,7 +6611,7 @@
             initialLang = qLang;
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (!initialLang) {
         try {
@@ -6587,7 +6621,7 @@
               initialLang = stored;
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // Auto-detect from user device language (navigator.language / navigator.languages) if first visit
@@ -6742,7 +6776,7 @@
         if (typeof localStorage !== "undefined") {
           localStorage.setItem(STORAGE_KEY, lang);
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // Update HTML root and body attributes explicitly to prevent layout inversion and icon overlapping
       const targetDir = this.getDirection(lang);
@@ -6772,7 +6806,7 @@
             }
           });
           document.dispatchEvent(event);
-        } catch (e) {}
+        } catch (e) { }
       }
 
       // Notify registered subscribers

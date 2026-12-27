@@ -100,6 +100,15 @@
       console.warn("[AuthService] Could not send initial email verification:", err);
     }
 
+    // Refresh ID token so server-assigned custom claims (e.g. role=patient from onUserCreated) are picked up.
+    try {
+      if (typeof user.getIdToken === "function") {
+        await user.getIdToken(true);
+      }
+    } catch (err) {
+      console.warn("[AuthService] Could not refresh ID token after registration:", err);
+    }
+
     return user;
   }
 

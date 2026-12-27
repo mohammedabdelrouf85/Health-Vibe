@@ -54,12 +54,19 @@
     });
   }
 
+  function isClinicalModuleAllowed(moduleKey) {
+    if (isEnabled()) return true;
+    const ct = global.HealthVibes && global.HealthVibes.ClinicalThresholds;
+    if (!ct || typeof ct.isModuleClinicallyApproved !== "function") return false;
+    return ct.isModuleClinicallyApproved(moduleKey);
+  }
+
   function init() {
     guardActions();
     sync();
   }
 
-  global.HealthVibes.PreviewFeatures = { isEnabled, sync, init, notifyUnavailable, PREVIEW_ACTIONS };
+  global.HealthVibes.PreviewFeatures = { isEnabled, isClinicalModuleAllowed, sync, init, notifyUnavailable, PREVIEW_ACTIONS };
 
   if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

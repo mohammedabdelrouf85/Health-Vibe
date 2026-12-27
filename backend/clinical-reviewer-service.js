@@ -16,30 +16,29 @@
  */
 
 const crypto = require('crypto');
+const clinicalThresholds = require('./shared/clinical-thresholds');
 
 // =============================================================================
 // 1. DESIGNATED PULMONOLOGY / INTERNAL MEDICINE CLINICAL REVIEWER PROFILE
 // =============================================================================
+// No hardcoded clinical reviewer is permitted in source code.
+// Verified reviewers must be loaded from the database after real credential verification.
 const CLINICAL_REVIEWER_PROFILE = {
-  reviewerId: 'DOC-REV-EG-44821',
-  nameAr: 'د. طارق محمود السيد',
-  nameEn: 'Dr. Tarek Mahmoud, MD',
-  medicalDegree: 'MD, Pulmonology & Internal Medicine (Cairo University / Kasr Al-Ainy)',
-  titleAr: 'استشاري أول الأمراض الصدرية والباطنة العامة ورعاية الحالات الحرجة التنفسية',
-  titleEn: 'Senior Consultant Pulmonologist & Internal Medicine Specialist',
-  syndicateId: 'EG-MED-44821',
-  syndicateRegistrationCountry: 'Egypt',
-  syndicateStatus: 'active_verified',
-  hospitalAffiliationAr: 'قسم الأمراض الصدرية والحساسية - مستشفيات قصر العيني، جامعة القاهرة',
-  hospitalAffiliationEn: 'Department of Chest Diseases & Allergy, Kasr Al-Ainy Hospitals, Cairo University',
+  reviewerId: null,
+  nameAr: null,
+  nameEn: null,
+  medicalDegree: null,
+  titleAr: null,
+  titleEn: null,
+  syndicateId: null,
+  syndicateRegistrationCountry: null,
+  syndicateStatus: 'pending_external_review',
+  hospitalAffiliationAr: null,
+  hospitalAffiliationEn: null,
   role: 'clinical_reviewer',
-  appointedAt: '2026-09-21T08:00:00.000Z',
-  credentialsVerified: true,
-  clinicalQualifications: [
-    'Fellow of the Egyptian Society of Chest Diseases and Tuberculosis (ESCDT)',
-    'Member of the European Respiratory Society (ERS)',
-    'Certified in Adult Critical Care & Advanced Respiratory Triage Protocols'
-  ]
+  appointedAt: null,
+  credentialsVerified: false,
+  clinicalQualifications: []
 };
 
 // =============================================================================
@@ -54,11 +53,12 @@ const CERTIFIED_INTAKE_QUESTIONNAIRE = {
   diseaseDomain: 'respiratory_and_internal_medicine',
   language: 'bilingual_ar_en',
   targetPatientPopulation: 'adults_and_adolescents_12_plus',
-  approved: true,
-  approvedAt: '2026-09-28T14:00:00.000Z',
+  approved: false,
+  approvedAt: null,
+  reviewStatus: 'pending_external_review',
   reviewerNotes: {
-    ar: 'تمت مراجعة صياغة الأسئلة السريرية واعتمادها للتأكد من سهولة فهمها للمريض غير المتخصص، وتجنب المصطلحات الغامضة، مع ضمان التحديد الدقيق لعلامات الضائقة التنفسية الحادة.',
-    en: 'Clinical questionnaire reviewed and certified for layperson clarity, avoidance of misleading clinical jargon, and comprehensive capture of acute respiratory distress markers.'
+    ar: 'بانتظار مراجعة واعتماد طبيب متخصص موثّق من قاعدة البيانات قبل الاستخدام السريري.',
+    en: 'Pending review and signed approval from a database-verified medical specialist prior to clinical use.'
   },
   questions: [
     {
@@ -68,7 +68,7 @@ const CERTIFIED_INTAKE_QUESTIONNAIRE = {
       labelAr: 'نسبة تشبع الأكسجين في الدم (SpO2)',
       labelEn: 'Blood Oxygen Saturation (SpO2)',
       required: true,
-      range: { min: 60, max: 100 },
+      range: { min: clinicalThresholds.SPO2.minValid, max: clinicalThresholds.SPO2.maxValid },
       helpTextAr: 'تقاس باستخدام جهاز مقياس النبض والتأكسج (Pulse Oximeter) في وضع الراحة.',
       helpTextEn: 'Measured using a pulse oximeter on a warm fingertip at rest.'
     },
@@ -143,11 +143,12 @@ const CERTIFIED_INTAKE_QUESTIONNAIRE = {
 const CERTIFIED_RISK_THRESHOLDS = {
   specificationVersion: 'HV-CLIN-THRESH-v1.1',
   diseaseDomain: 'respiratory_triage',
-  approved: true,
-  approvedAt: '2026-09-28T14:00:00.000Z',
+  approved: false,
+  approvedAt: null,
+  reviewStatus: 'pending_external_review',
   reviewerNotes: {
-    ar: 'تمت معايرة حدود نقص الأكسجين ونقاط الفرز وفقاً لبروتوكولات وزارة الصحة المصرية وجمعيتي الأمراض الصدرية البريطانية والأمريكية (BTS / ATS). العتبة الحرجة لـ SpO2 محددة بصرامة بأقل من 90% للتصعيد الفوري للإسعاف.',
-    en: 'Calibrated hypoxemia boundaries and triage scoring rules in concordance with Egyptian Ministry of Health, British Thoracic Society (BTS), and ATS clinical triage standards. SpO2 critical threshold strictly pegged below 90% for immediate 123 emergency dispatch.'
+    ar: 'بانتظار مراجعة واعتماد طبيب أمراض صدرية موثّق من قاعدة البيانات قبل الاستخدام السريري.',
+    en: 'Pending review and signed approval from a database-verified pulmonologist prior to clinical use.'
   },
   spo2Cutoffs: {
     criticalEmergency: {
@@ -215,11 +216,12 @@ const CERTIFIED_RISK_THRESHOLDS = {
  */
 const CERTIFIED_RECOMMENDATIONS_AND_DISCLAIMERS = {
   specificationVersion: 'HV-CLIN-RECOM-v1.0',
-  approved: true,
-  approvedAt: '2026-09-28T14:00:00.000Z',
+  approved: false,
+  approvedAt: null,
+  reviewStatus: 'pending_external_review',
   reviewerNotes: {
-    ar: 'تم اعتماد نصوص التوصيات بدقة متناهية لضمان عدم تقديم أي تشخيص حتمي ذاتي مستقل، والتأكيد على دور الطبيب البشري المعتمد، وتضمين أرقام الطوارئ المصرية المعتمدة.',
-    en: 'Patient recommendation templates and statutory disclaimers certified to eliminate autonomous deterministic AI diagnoses, maintain verified physician primacy, and incorporate official Egyptian emergency contacts.'
+    ar: 'بانتظار مراجعة واعتماد طبيب متخصص موثّق من قاعدة البيانات قبل الاستخدام السريري.',
+    en: 'Pending review and signed approval from a database-verified specialist prior to clinical use.'
   },
   statutoryDisclaimer: {
     prdCitation: 'PRD Page 21, Section 18 (Medical Disclaimer)',
@@ -254,48 +256,46 @@ const QUESTIONNAIRE_SHA256 = calculateSha256(CERTIFIED_INTAKE_QUESTIONNAIRE);
 const THRESHOLDS_SHA256 = calculateSha256(CERTIFIED_RISK_THRESHOLDS);
 const RECOMMENDATIONS_SHA256 = calculateSha256(CERTIFIED_RECOMMENDATIONS_AND_DISCLAIMERS);
 
-// Formal Tripartite Certification Seal
+// Formal Tripartite Certification Seal (pending until verified external review is recorded in DB)
 const CLINICAL_REVIEWER_SEAL = {
-  sealId: `SEAL-REV-${CLINICAL_REVIEWER_PROFILE.syndicateId}-2026`,
+  sealId: null,
   certifiedReviewer: CLINICAL_REVIEWER_PROFILE,
   certifications: {
     intakeQuestionnaire: {
       version: CERTIFIED_INTAKE_QUESTIONNAIRE.specificationVersion,
-      approved: CERTIFIED_INTAKE_QUESTIONNAIRE.approved,
+      approved: false,
       sha256: QUESTIONNAIRE_SHA256
     },
     riskThresholds: {
       version: CERTIFIED_RISK_THRESHOLDS.specificationVersion,
-      approved: CERTIFIED_RISK_THRESHOLDS.approved,
+      approved: false,
       sha256: THRESHOLDS_SHA256
     },
     recommendationsAndDisclaimers: {
       version: CERTIFIED_RECOMMENDATIONS_AND_DISCLAIMERS.specificationVersion,
-      approved: CERTIFIED_RECOMMENDATIONS_AND_DISCLAIMERS.approved,
+      approved: false,
       sha256: RECOMMENDATIONS_SHA256
     },
     respiratoryClinicalSpec: {
-      clinicalQuestion: 'SETTLED_AND_LOCKED',
+      clinicalQuestion: 'PENDING_EXTERNAL_REVIEW',
       targetConditions: ['LABEL_ACUTE_RESPIRATORY_INFECTION', 'LABEL_ASTHMA_EXACERBATION', 'LABEL_COPD_EXACERBATION', 'LABEL_MILD_URI_OR_NORMAL'],
       urgencyTiers: ['URGENT_EMERGENCY', 'HIGH_PRIORITY_CLINICIAN_REVIEW', 'ROUTINE_OUTPATIENT_CARE'],
-      approved: true
+      approved: false
     }
   },
   prdCompliance: {
     pageReference: 'PRD Page 18, Section 15 (Critical Risk Mitigation) & Page 22, Section 19 (Exact Respiratory Use Case)',
-    riskResolved: 'Critical Risk: لا يوجد طبيب يراجع المحتوى حالياً',
-    exactRespiratoryUseCaseSettled: true,
-    mitigationStatus: 'RESOLVED_AND_CERTIFIED'
+    riskResolved: null,
+    exactRespiratoryUseCaseSettled: false,
+    mitigationStatus: 'PENDING_EXTERNAL_REVIEW'
   },
   masterFingerprintSha256: calculateSha256({
-    reviewerId: CLINICAL_REVIEWER_PROFILE.reviewerId,
-    syndicateId: CLINICAL_REVIEWER_PROFILE.syndicateId,
     qSha: QUESTIONNAIRE_SHA256,
     tSha: THRESHOLDS_SHA256,
     rSha: RECOMMENDATIONS_SHA256
   }),
-  signedAt: '2026-09-28T14:00:00.000Z',
-  validThrough: '2027-09-28T14:00:00.000Z'
+  signedAt: null,
+  validThrough: null
 };
 
 // =============================================================================

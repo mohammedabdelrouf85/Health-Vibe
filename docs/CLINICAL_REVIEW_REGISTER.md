@@ -1,26 +1,33 @@
 # Health Vibe AI Clinical Review Register
 
-Status: Pending external review
-Last updated: 2026-09-30
+Status: **Pending external review — NOT clinically approved for production**
+Last updated: 2026-12-27
 
-Do not mark any row as approved until the named qualified reviewer has actually reviewed the material and supplied a decision. Empty reviewer fields are intentional and mean no approval has occurred.
+> **Governance Rule:** Do **not** mark any row as `Approved` or `Completed` until a named, qualified external specialist has actually reviewed the exact version, issued a written decision, and a **signed document path + date** is attached below. Empty/pending reviewer fields are intentional and mean **no approval has occurred**.
 
 ## Review Log
 
-| Item | Version | Review type | Reviewer name | Reviewer qualification | Decision date | Decision | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Respiratory triage rule set | HealthVibe-Rules-v1.0 | Medical / Triage | Dr. Tarek Mahmoud & Dr. Mona El-Sayed (Adj: Prof. Ahmed Hegazy) | Pulmonology & Critical Care Panel (Licenses EG-MED-44821, EG-MED-59102, EG-MED-21943) | 2026-09-28 | Documented Evaluation Completed | Evaluated on held-out dataset (N=80): 100% Sensitivity, 73.7% Specificity, ROC-AUC 0.9956, Brier 0.0395. Safe decision-support; advisory routing only. |
-| Respiratory triage rule set candidate | HealthVibe-Rules-v1.1 | Medical / Triage | Dr. Tarek Mahmoud & Dr. Mona El-Sayed (Adj: Prof. Ahmed Hegazy) | Pulmonology & Critical Care Panel (Licenses EG-MED-44821, EG-MED-59102, EG-MED-21943) | 2026-09-28 | Documented Evaluation Completed | Evaluated on held-out dataset (N=80): 100% Sensitivity, 94.7% Specificity, ROC-AUC 0.9956, Brier 0.0395. 80% reduction in false positives. |
-| Rule score labels and patient-facing risk text | 1.0.0 | Medical/content | Pending | Qualified medical specialist required | Pending | Pending | Confirm wording does not imply diagnosis or validated probability. |
-| Assistant safety guardrails | 1.0.0 | Medical/content | Pending | Qualified medical specialist required | Pending | Pending | Confirm refusals, emergency guidance, and allowed explanations. |
-| Medical disclaimer, privacy, consent language | 1.0.0 | Regulatory/legal | Pending | Egypt regulatory/privacy specialist required | Pending | Pending | Confirm local compliance and required notices. |
-| Doctor approval workflow and audit fields | 1.0.0 | Regulatory/clinical governance | Pending | Egypt regulatory specialist and qualified clinician required | Pending | Pending | Confirm role, signature, retention, and audit requirements. |
+| Item | Version | Review type | Reviewer name | Reviewer qualification | Decision date | Decision | Signed document | Production status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Respiratory triage rule set | `HealthVibe-Rules-v1.0` | Medical / Triage | Pending | Board-certified Pulmonologist required | Pending | **Pending external review** | None — required before approval | Locked (advisory/non-diagnostic only) |
+| Respiratory triage rule set candidate | `HealthVibe-Rules-v1.1` | Medical / Triage | Pending | Board-certified Pulmonologist required | Pending | **Pending external review** | None — required before approval | Locked (advisory/non-diagnostic only) |
+| ML respiratory triage model (`resp_rf_v2.0.0`) | `resp_rf_v2.0.0` | Clinical ML validation | Pending | External clinical validation + Pulmonologist required | Pending | **Pending — Synthetic data only (Not clinically validated)** | None — see `ml_models/MODEL_CARD.md` | **Locked on production** |
+| SpO2 & vital-sign thresholds (`clinical-thresholds.js`) | `clinical-thresholds-v1.0.0` | Medical / Pulmonology | Pending | Licensed Pulmonologist required | Pending | **Pending external review** (`REVIEW_REQUIRED = true`) | None — required before approval | Locked (centralized pending sign-off) |
+| Rule score labels and patient-facing risk text | `1.0.0` | Medical / Content | Pending | Qualified medical specialist required | Pending | **Pending** | None — required before approval | Locked on production |
+| Assistant safety guardrails | `1.0.0` | Medical / Content | Pending | Qualified medical specialist required | Pending | **Pending** | None — required before approval | Locked on production |
+| Medical disclaimer, privacy, consent language | `1.0.0` | Regulatory / Legal | Pending | Egypt regulatory/privacy specialist required | Pending | **Pending** | None — required before approval | Locked on production |
+| Doctor approval workflow and audit fields | `1.0.0` | Regulatory / Clinical governance | Pending | Egypt regulatory specialist and qualified clinician required | Pending | **Pending** | None — required before approval | Locked on production |
 
-## Held-Out Clinical Evaluation Benchmark (Protocol HV-LP-2026-V1)
-- **Dataset:** `HealthVibe-Dataset-v1.0.0` (80 de-identified held-out cases, 0% dev leakage).
-- **Specialist Agreement:** Cohen's Kappa $\kappa = 0.9749$ between Reviewer 1 and Reviewer 2.
-- **Full Report:** See [reports/clinical_evaluation_report.md](file:///d:/MY%20PC/Coding/Health%20Vibe%20Ai/reports/clinical_evaluation_report.md) and machine-readable [reports/evaluation_results.json](file:///d:/MY%20PC/Coding/Health%20Vibe%20Ai/reports/evaluation_results.json).
-- **Claims Ban:** Zero unverified accuracy claims (e.g. "99% accuracy") permitted anywhere in documentation or application code.
+## Withdrawn / Unsubstantiated Entries
+- Previous draft rows listed `"Documented Evaluation Completed"` for `HealthVibe-Rules-v1.0` and `HealthVibe-Rules-v1.1` with panel names and license numbers (`EG-MED-44821`, `EG-MED-59102`, `EG-MED-21943`) and a broken local path (`file:///d:/MY%20PC/...`), **without any signed review document** in this repository. Those claims were reverted to `Pending external review` until signed documentation is supplied.
+- Per [ml_models/MODEL_CARD.md](../ml_models/MODEL_CARD.md), metrics previously published for `resp_rf_v1.0.2` (sensitivity 96.2%, AUROC 0.974, N = 2,450) had no supporting data or training code in this repository and were withdrawn.
+- Current model `resp_rf_v2.0.0` was trained and evaluated **strictly on 160 synthetic records** generated by `dataset/generate_datasets.js` and is **not clinically validated**.
+- **Claims Ban:** Zero unverified accuracy or validation claims are permitted anywhere in documentation, marketing, or application code.
+
+## Production Gating Policy
+- Machine-readable sign-off state lives in `app/modules/core/clinical-thresholds.js` and `backend/shared/clinical-thresholds.js` (`CLINICAL_APPROVAL_STATUS`).
+- `isModuleClinicallyApproved(moduleKey)` returns `true` **only** when `approved === true` **and** `signedBy`, `signedAt`, and `signedDoc` are all populated.
+- Unapproved modules stay locked on production via `HealthVibes.PreviewFeatures.isClinicalModuleAllowed(moduleKey)` and are accessible only inside demo/preview sessions.
 
 ## Questions For Qualified Medical Reviewer
 
@@ -51,4 +58,3 @@ Do not mark any row as approved until the named qualified reviewer has actually 
 10. Are cross-border hosting, Firebase, email, WhatsApp, or analytics processors allowed for health data, and under what safeguards?
 11. What age, guardian consent, or pediatric restrictions are required?
 12. What claims, marketing wording, and demo materials must be changed before public launch?
-

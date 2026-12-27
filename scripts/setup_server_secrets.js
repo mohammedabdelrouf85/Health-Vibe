@@ -9,7 +9,24 @@ const readline = require('readline');
 const { spawnSync } = require('child_process');
 const { GENERATED_KEYS } = require('../backend/production-secrets');
 
-const PROJECT = 'health-vibes-a4b3b';
+const ENV_PROJECTS = {
+  production: 'health-vibes-a4b3b',
+  staging: 'health-vibes-staging'
+};
+
+function resolveProject(args = process.argv.slice(2)) {
+  for (const arg of args) {
+    if (arg.startsWith('--project=')) return arg.split('=')[1].trim();
+    if (arg.startsWith('--env=')) {
+      const env = arg.split('=')[1].toLowerCase().trim();
+      if (!ENV_PROJECTS[env]) throw new Error(`Unknown env "${env}". Use staging or production.`);
+      return ENV_PROJECTS[env];
+    }
+  }
+  return ENV_PROJECTS.production;
+}
+
+const PROJECT = resolveProject();
 const FIREBASE = path.join(__dirname, '..', 'node_modules', 'firebase-tools', 'lib', 'bin', 'firebase.js');
 
 function firebase(args, input) {

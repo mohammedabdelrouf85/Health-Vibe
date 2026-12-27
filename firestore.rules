@@ -292,9 +292,29 @@ service cloud.firestore {
              (!('patientNotes' in data) || data.patientNotes == null || (data.patientNotes is string && data.patientNotes.size() <= 1000));
     }
 
+    // Canonical SpO2 thresholds — keep in sync with app/modules/core/clinical-thresholds.js
+    // Final clinical cutoffs must be reviewed and signed off by a licensed pulmonologist.
+    function spo2UrgentBelow() { return 90; }
+    function spo2HighBelow() { return 93; }
+
+    function isPriorityConsistentWithOxygenValue(val, priority) {
+      return (val < spo2UrgentBelow() && priority in ['urgent', 'emergency']) ||
+             (val >= spo2UrgentBelow() && val < spo2HighBelow() && priority in ['high', 'medium', 'urgent', 'emergency']) ||
+             (val >= spo2HighBelow());
+    }
+
+    function isPriorityConsistentWithOxygen(data) {
+      return !('priority' in data) || (
+        (!('oxygenLevel' in data) || !(data.oxygenLevel is number) || isPriorityConsistentWithOxygenValue(data.oxygenLevel, data.priority)) &&
+        (!('o2' in data) || !(data.o2 is number) || isPriorityConsistentWithOxygenValue(data.o2, data.priority))
+      );
+    }
+
     function isValidPriority(data) {
-      return !('priority' in data) || 
-             (data.priority is string && data.priority in ['normal', 'routine', 'urgent', 'emergency', 'low', 'medium', 'high']);
+      return !('priority' in data) ||
+             (data.priority is string &&
+              data.priority in ['normal', 'routine', 'urgent', 'emergency', 'low', 'medium', 'high'] &&
+              isPriorityConsistentWithOxygen(data));
     }
 
     function isValidAssessment(data) {
@@ -405,25 +425,33 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/cases/$(caseId));
     }
 
-    function isAssignedDoctorForCaseId(caseId) {
-      return caseExists(caseId) &&
-             namesDoctor(caseDoc(caseId).data) &&
-             isVerifiedDoctor();
+    // Lightweight custom-claim helpers to stay well below Firestore's 1000-expression limit.
+    function isTokenVerifiedDoctor() {
+      return isAuthenticated() &&
+             ('role' in request.auth.token && request.auth.token.role == 'doctor') &&
+             ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true);
     }
 
-    // Patient-level documents carry the case that gives a doctor access to them.
-    function latestCaseOf(patientId) {
-      return exists(/databases/$(database)/documents/users/$(patientId)) ?
-             get(/databases/$(database)/documents/users/$(patientId)).data.get('latestCaseId', null) : null;
+    function isTokenSuperAdmin() {
+      return isAuthenticated() &&
+             ('role' in request.auth.token && request.auth.token.role == 'super_admin');
+    }
+
+    function isAssignedDoctorForCaseId(caseId) {
+      return isTokenVerifiedDoctor() &&
+             caseId is string &&
+             caseExists(caseId) &&
+             namesDoctor(caseDoc(caseId).data);
     }
 
     function isDoctorOfPatientRecord(data, patientId) {
-      let caseId = 'caseId' in data ? data.caseId : latestCaseOf(patientId);
-      return caseId is string &&
-             caseExists(caseId) &&
-             caseDoc(caseId).data.patientId == patientId &&
-             namesDoctor(caseDoc(caseId).data) &&
-             isVerifiedDoctor();
+      return isTokenVerifiedDoctor() && (
+        namesDoctor(data) ||
+        ('caseId' in data && data.caseId is string &&
+         caseExists(data.caseId) &&
+         caseDoc(data.caseId).data.patientId == patientId &&
+         namesDoctor(caseDoc(data.caseId).data))
+      );
     }
 
     function hasAllowedCaseFileExtension(fileName) {
@@ -507,7 +535,7 @@ service cloud.firestore {
 
       allow create: if isAuthenticated() &&
                        isAssessmentIntakeEnabled() &&
-                       request.auth.token.role == 'patient' &&
+                       isPatient() &&
                        request.auth.token.email_verified == true && (
                         request.resource.data.patientId == request.auth.uid &&
                         (!('clinicId' in request.auth.token) ||
@@ -561,9 +589,9 @@ service cloud.firestore {
       allow read: if isAuthenticated() &&
                     !isNonClinicalAdminSubRole() &&
                     (resource.data.patientId == request.auth.uid ||
-                     isAssignedDoctorForCaseId(resource.data.caseId) ||
-                     isOwner() ||
-                     tokenClinicAdminFor(resource.data));
+                     isTokenSuperAdmin() ||
+                     tokenClinicAdminFor(resource.data) ||
+                     isDoctorOfPatientRecord(resource.data, resource.data.patientId));
 
       allow create: if isAuthenticated() &&
                       request.auth.token.role == 'patient' &&
@@ -689,6 +717,12 @@ service cloud.firestore {
     // 7. 📅 CLINICAL APPOINTMENTS (/appointments/{appointmentId})
     // =========================================================================
     // Dates are stored as YYYY-MM-DD. One day of slack covers time zones ahead of UTC.
+    function appointmentDoctorExists(data) {
+      return ('doctorId' in data && data.doctorId is string && exists(/databases/$(database)/documents/doctors/$(data.doctorId))) ||
+             ('assignedDoctorId' in data && data.assignedDoctorId is string && exists(/databases/$(database)/documents/doctors/$(data.assignedDoctorId))) ||
+             ('doctorUid' in data && data.doctorUid is string && exists(/databases/$(database)/documents/doctors/$(data.doctorUid)));
+    }
+
     function isUpcomingAppointmentDate(data) {
       return data.date is string &&
              data.date.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$') &&
@@ -734,6 +768,7 @@ service cloud.firestore {
                     request.resource.data.patientId == request.auth.uid &&
                     request.resource.data.status == 'pending' &&
                     isUpcomingAppointmentDate(request.resource.data) &&
+                    appointmentDoctorExists(request.resource.data) &&
                     getUserRole() in ['patient', 'doctor_pending'] &&
                     requesterClinicMatchesCreate(request.resource.data);
 
@@ -878,11 +913,10 @@ service cloud.firestore {
       return isAuthenticated() &&
         !isNonClinicalAdminSubRole() &&
         (
-          isOwner() ||
-          isPlatformAdmin() ||
-          (('patientId' in data && data.patientId == request.auth.uid) ||
-           ('userId' in data && data.userId == request.auth.uid)) ||
-          isDoctorLinkedRecord(data) ||
+          isTokenSuperAdmin() ||
+          ('patientId' in data && data.patientId == request.auth.uid) ||
+          ('userId' in data && data.userId == request.auth.uid) ||
+          (isTokenVerifiedDoctor() && namesDoctor(data)) ||
           tokenClinicAdminFor(data)
         );
     }
@@ -972,7 +1006,8 @@ service cloud.firestore {
     match /patients/{patientId} {
       allow read: if isAuthenticated() &&
                     (request.auth.uid == patientId ||
-                     isPlatformAdmin() ||
+                     isTokenSuperAdmin() ||
+                     tokenClinicAdminFor(resource.data) ||
                      isDoctorOfPatientRecord(resource.data, patientId));
       allow create, update: if isAuthenticated() &&
                               (request.auth.uid == patientId || isOwner() || isPlatformAdmin());
@@ -981,8 +1016,18 @@ service cloud.firestore {
 
     match /doctors/{doctorId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() &&
-                              (request.auth.uid == doctorId || isOwner() || isPlatformAdmin());
+      // Verification and doctor profile creation are restricted to Admin SDK / platform admins.
+      // Applicants submit requests in doctor_applications only.
+      allow create: if isOwner() || isPlatformAdmin();
+      allow update: if isOwner() || isPlatformAdmin() ||
+                       (isAuthenticated() &&
+                        request.auth.uid == doctorId &&
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+                          'verified', 'isVerified', 'verifiedDoctor', 'credentialsVerified',
+                          'verificationStatus', 'approvalStatus', 'status', 'approved',
+                          'approvedAt', 'approvedBy', 'verifiedAt', 'verifiedBy',
+                          'role', 'clinicId', 'licenseVerified', 'syndicateVerified'
+                        ]));
       allow delete: if isOwner() || isPlatformAdmin();
     }
 
@@ -994,15 +1039,40 @@ service cloud.firestore {
     }
 
     match /case_status_history/{historyId} {
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
+      allow read: if isAuthenticated() &&
+                     !isNonClinicalAdminSubRole() &&
+                     (isOwner() ||
+                      isPlatformAdmin() ||
+                      tokenClinicAdminFor(resource.data) ||
+                      ('patientId' in resource.data && resource.data.patientId == request.auth.uid) ||
+                      (('role' in request.auth.token && request.auth.token.role == 'doctor') &&
+                       ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true) &&
+                       (('assignedDoctorId' in resource.data && resource.data.assignedDoctorId == request.auth.uid) ||
+                        ('doctorId' in resource.data && resource.data.doctorId == request.auth.uid) ||
+                        ('doctorUid' in resource.data && resource.data.doctorUid == request.auth.uid))));
+      allow create: if isAuthenticated() &&
+                       (isOwner() ||
+                        isPlatformAdmin() ||
+                        (('patientId' in request.resource.data && request.resource.data.patientId == request.auth.uid) &&
+                         (!('status' in request.resource.data) || request.resource.data.status in ['draft', 'submitted', 'pending', 'triaged', 'under_review']) &&
+                         (!('to' in request.resource.data) || request.resource.data.to in ['draft', 'submitted', 'pending', 'triaged', 'under_review']) &&
+                         (!('toStatus' in request.resource.data) || request.resource.data.toStatus in ['draft', 'submitted', 'pending', 'triaged', 'under_review']) &&
+                         (!('newStatus' in request.resource.data) || request.resource.data.newStatus in ['draft', 'submitted', 'pending', 'triaged', 'under_review'])) ||
+                        (('role' in request.auth.token && request.auth.token.role == 'doctor') &&
+                         ('verifiedDoctor' in request.auth.token && request.auth.token.verifiedDoctor == true) &&
+                         (!('status' in request.resource.data) || !(request.resource.data.status in ['approved', 'closed'])) &&
+                         (!('to' in request.resource.data) || !(request.resource.data.to in ['approved', 'closed'])) &&
+                         (('assignedDoctorId' in request.resource.data && request.resource.data.assignedDoctorId == request.auth.uid) ||
+                          ('doctorId' in request.resource.data && request.resource.data.doctorId == request.auth.uid) ||
+                          ('doctorUid' in request.resource.data && request.resource.data.doctorUid == request.auth.uid))));
       allow update, delete: if false; // Append-only immutable history
     }
 
     match /medical_uploads/{uploadId} {
       allow read: if isAuthenticated() &&
                     (resource.data.patientId == request.auth.uid ||
-                     isPlatformAdmin() ||
+                     isTokenSuperAdmin() ||
+                     tokenClinicAdminFor(resource.data) ||
                      isDoctorOfPatientRecord(resource.data, resource.data.patientId));
       allow create: if isAuthenticated() && request.resource.data.patientId == request.auth.uid;
       allow update, delete: if isAuthenticated() &&
@@ -1015,8 +1085,8 @@ service cloud.firestore {
 
     match /audit_logs/{auditId} {
       allow read: if isOwner() || isPlatformAdmin();
-      allow create: if isAuthenticated();
-      allow update, delete: if false; // Immutable audit trail
+      // Server (Admin SDK) writes audit logs with authoritative uid from verified token.
+      allow create, update, delete: if false; // Immutable server-only audit trail
     }
 
     // =========================================================================

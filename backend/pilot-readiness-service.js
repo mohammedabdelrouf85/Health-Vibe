@@ -49,7 +49,7 @@ function verifyPilotPrerequisites(overrides = {}) {
       title: 'Pulmonology / Internal Medicine Reviewer Certification (PRD Page 18)',
       description: 'Formal certification of intake questionnaire, risk thresholds (SpO2), and patient recommendations by designated consultant.',
       satisfied: clinicalReviewerService.verifyAllComponentsApproved().certified,
-      evidence: 'backend/clinical-reviewer-service.js (Dr. Tarek Mahmoud, MD - Syndicate #44821)'
+      evidence: 'Pending external clinical review — verified reviewers must be loaded from database with signed documents.'
     },
     {
       id: 'AI_DIAGNOSIS_PROHIBITION',
